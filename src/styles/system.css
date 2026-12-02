@@ -240,6 +240,8 @@ main:focus {
   border-radius: 50%;
   cursor: pointer;
   z-index: 4;
+  /* its lettering is sized from the hub itself, not from the window */
+  container-type: inline-size;
   transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s;
   box-shadow:
     0 0 0 3px rgb(255 255 255 / 0.9),
@@ -247,7 +249,8 @@ main:focus {
 }
 
 .btn-spin-center .spin-label {
-  font-size: clamp(15px, 1.75vw, 25px);
+  font-size: clamp(13px, 1.6vw, 23px);
+  font-size: 25cqi;
   font-weight: 400;
   letter-spacing: 0.03em;
   line-height: 1;
@@ -256,10 +259,18 @@ main:focus {
 .btn-spin-center .spin-sub {
   font-family: var(--sans);
   font-size: clamp(8px, 0.72vw, 10.5px);
+  font-size: max(8px, 10.5cqi);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1;
   opacity: 0.62;
+}
+
+/* On a small wheel the second line would be unreadable: the word alone stays. */
+@container (max-width: 78px) {
+  .btn-spin-center .spin-sub {
+    display: none;
+  }
 }
 
 .btn-spin-center:hover:not(:disabled) {
