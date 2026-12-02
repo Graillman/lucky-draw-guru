@@ -23,6 +23,8 @@ import { Toaster } from "sonner";
 type HomeUI = {
   addTitle: string; titlePh: string; results: (n: string) => string; running: (n: string) => string;
   computing: string; drawsCount: string; pubTitle: string; pubText: string; pubOk: string; cancel: string;
+  /** Fields printed on the winner's ticket, and the locale used for its date. */
+  tDate: string; tTime: string; tEntries: string; locale: string;
 };
 const HOME_UI: Record<string, HomeUI> = {
   en: {
@@ -31,6 +33,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "Publish this wheel to the public gallery?",
     pubText: "Its title and every entry will be visible to anyone. Do not publish the names of real people. To keep a wheel private, use Share: the link contains the wheel and nothing is stored online.",
     pubOk: "Publish", cancel: "Cancel",
+    tDate: "Date", tTime: "Time", tEntries: "Entries", locale: "en-US",
   },
   fr: {
     addTitle: "Ajouter un titre", titlePh: "Titre du tirage",
@@ -38,6 +41,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "Publier cette roue dans la galerie publique ?",
     pubText: "Son titre et toutes ses entrées seront visibles par tout le monde. Ne publiez pas de noms de personnes réelles. Pour garder une roue privée, utilisez Partager : le lien contient la roue et rien n'est enregistré en ligne.",
     pubOk: "Publier", cancel: "Annuler",
+    tDate: "Date", tTime: "Heure", tEntries: "Entrées", locale: "fr-FR",
   },
   es: {
     addTitle: "Añadir un título", titlePh: "Título del sorteo",
@@ -45,6 +49,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "¿Publicar esta rueda en la galería pública?",
     pubText: "Su título y todas sus entradas serán visibles para cualquiera. No publiques nombres de personas reales. Para mantener una rueda privada, usa Compartir: el enlace contiene la rueda y no se guarda nada en línea.",
     pubOk: "Publicar", cancel: "Cancelar",
+    tDate: "Fecha", tTime: "Hora", tEntries: "Entradas", locale: "es-ES",
   },
   de: {
     addTitle: "Titel hinzufügen", titlePh: "Titel der Ziehung",
@@ -52,6 +57,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "Dieses Rad in der öffentlichen Galerie veröffentlichen?",
     pubText: "Titel und alle Einträge sind dann für jeden sichtbar. Veröffentliche keine Namen echter Personen. Um ein Rad privat zu halten, nutze „Teilen“: Der Link enthält das Rad, online wird nichts gespeichert.",
     pubOk: "Veröffentlichen", cancel: "Abbrechen",
+    tDate: "Datum", tTime: "Uhrzeit", tEntries: "Einträge", locale: "de-DE",
   },
   pt: {
     addTitle: "Adicionar um título", titlePh: "Título do sorteio",
@@ -59,6 +65,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "Publicar esta roda na galeria pública?",
     pubText: "O título e todas as entradas ficarão visíveis para qualquer pessoa. Não publique nomes de pessoas reais. Para manter uma roda privada, use Compartilhar: o link contém a roda e nada é guardado online.",
     pubOk: "Publicar", cancel: "Cancelar",
+    tDate: "Data", tTime: "Hora", tEntries: "Entradas", locale: "pt-BR",
   },
   it: {
     addTitle: "Aggiungi un titolo", titlePh: "Titolo dell'estrazione",
@@ -66,6 +73,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubTitle: "Pubblicare questa ruota nella galleria pubblica?",
     pubText: "Il titolo e tutte le voci saranno visibili a chiunque. Non pubblicare nomi di persone reali. Per mantenere privata una ruota, usa Condividi: il link contiene la ruota e non viene salvato nulla online.",
     pubOk: "Pubblica", cancel: "Annulla",
+    tDate: "Data", tTime: "Ora", tEntries: "Voci", locale: "it-IT",
   },
 };
 
@@ -179,6 +187,8 @@ const HomepageIslandInner = () => {
   const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number}[] | null>(null);
   const [activeTab, setActiveTab] = useState<number | 'results'>(0); // 0..N = wheel panel, 'results' = results tab
   const [showWinnerModal, setShowWinnerModal] = useState(false);
+  // When and among how many the draw was made: printed on the winner's ticket.
+  const [drawStamp, setDrawStamp] = useState<{ at: Date; entries: number } | null>(null);
   const [wheelBgImage, setWheelBgImage] = useState<string | null>(null);
   const imgInputRef = useRef<HTMLInputElement>(null);
 
@@ -285,6 +295,8 @@ const HomepageIslandInner = () => {
   };
 
   const displayParticipants = participants.length >= 2 ? participants : DEFAULT_NAMES;
+  const displayParticipantsRef = useRef(displayParticipants.length);
+  displayParticipantsRef.current = displayParticipants.length;
 
   // Total wheel count: 1 primary + extras
   const totalWheels = 1 + extraWheels.length;
@@ -338,6 +350,7 @@ const HomepageIslandInner = () => {
     setWinnersForRemoval(removal);
     setSpinCount(increment());
     setWinnerHistory(prev => [allWinners, ...prev].slice(0, 20));
+    setDrawStamp({ at: new Date(), entries: displayParticipantsRef.current });
     setShowWinnerModal(true);
     if (customizeConfig.launchConfetti) setShowConfetti(true);
     if (customizeConfig.resultSoundEnabled) playFanfare();
@@ -469,46 +482,44 @@ const HomepageIslandInner = () => {
         </div>
       )}
 
-      {/* Winner modal */}
+      {/* Winner: a ticket with the name, and the facts of the draw on its stub */}
       {showWinnerModal && winners.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={handleCloseModal}>
-          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-xl mx-4 overflow-hidden" onClick={e => e.stopPropagation()}>
-            <div className="bg-primary px-6 py-3">
-              <p className="text-primary-foreground font-bold text-base text-center">{t.winnerModalTitle}</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={handleCloseModal}>
+          <div className="ticket" role="dialog" aria-modal="true" aria-label={t.winnerModalTitle} onClick={e => e.stopPropagation()}>
+            <div className="ticket-main">
+              <p className="ticket-kicker">{drawTitle || t.winnerModalTitle}</p>
+              {winners.length === 1 ? (
+                <p className="ticket-name">{winners[0]}</p>
+              ) : (
+                <div className="ticket-names">
+                  {winners.map((w, i) => (
+                    <p key={i}>{w}</p>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-4 px-6 py-6 min-h-[96px]">
-              {/* Winner name(s) — left, vertically centered */}
-              <div className="flex-1 min-w-0 flex items-center">
-                {winners.length === 1 ? (
-                  <p className="text-4xl font-bold text-foreground truncate">{winners[0]}</p>
-                ) : (
-                  <div className="space-y-1 min-w-0 w-full">
-                    {winners.map((w, i) => (
-                      <p key={i} className="text-2xl font-bold text-foreground truncate">{w}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {/* Buttons — right, stacked */}
-              <div className="flex flex-col gap-2 shrink-0">
-                <button
-                  onClick={handleCloseModal}
-                  className="px-5 py-2.5 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted transition-colors whitespace-nowrap"
-                >
-                  {t.winnerModalClose}
-                </button>
+            <div className="ticket-stub">
+              {drawStamp && (
+                <dl className="ticket-facts">
+                  <div><dt>{ui.tDate}</dt><dd>{drawStamp.at.toLocaleDateString(ui.locale, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
+                  <div><dt>{ui.tTime}</dt><dd>{drawStamp.at.toLocaleTimeString(ui.locale, { hour: '2-digit', minute: '2-digit' })}</dd></div>
+                  <div><dt>{ui.tEntries}</dt><dd>{drawStamp.entries.toLocaleString(ui.locale)}</dd></div>
+                </dl>
+              )}
+              <div className="ticket-actions">
                 {customizeConfig.showRemoveButton && winnersForRemoval.some(({ wheelIdx }) => {
                   const wp = wheelIdx === 0 ? participants : extraWheels[wheelIdx - 1]?.participants ?? [];
                   return wp.length > 2;
                 }) && (
-                  <button
-                    onClick={handleRemoveFromModal}
-                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors whitespace-nowrap"
-                  >
+                  <button onClick={handleRemoveFromModal} className="ticket-btn">
                     {t.winnerModalRemove}
                   </button>
                 )}
+                <button onClick={handleCloseModal} className="ticket-btn ticket-btn-solid" autoFocus>
+                  {t.winnerModalClose}
+                </button>
               </div>
+              <p className="ticket-issuer">realwheelpicker.com</p>
             </div>
           </div>
         </div>
@@ -557,10 +568,10 @@ const HomepageIslandInner = () => {
         <main className="max-w-7xl mx-auto px-4 pb-2">
 
           {/* MAIN AREA: 2-column on desktop — wheel right-aligned to minimize gap with panel */}
-          <div className="flex flex-col lg:flex-row gap-[8px] items-start">
+          <div className="flex flex-col lg:flex-row lg:justify-center gap-4 lg:gap-10 items-center lg:items-start">
 
             {/* LEFT: Wheel zone */}
-            <div className="flex-1 min-w-0 flex flex-col items-center lg:items-end space-y-2">
+            <div className="min-w-0 w-full lg:w-auto flex flex-col items-center gap-3">
 
               {/* Title + wheel wrapped together so title centers over the wheel */}
               <div className="flex flex-col items-center gap-2" style={wheelOffsetY !== 0 ? { marginTop: wheelOffsetY } : undefined}>
@@ -588,7 +599,7 @@ const HomepageIslandInner = () => {
                 )}
 
                 {/* Wheels row */}
-                <div className="flex flex-row flex-nowrap gap-2 justify-center items-center overflow-x-auto max-w-full">
+                <div className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : "wheel-stage"}`}>
                   {Array.from({ length: totalWheels }, (_, idx) => (
                     <SpinningWheel
                       key={idx}
@@ -618,11 +629,11 @@ const HomepageIslandInner = () => {
               </div>{/* end title+wheel centering wrapper */}
 
               {/* Toolbar: Save | Share | Add Image | Fullscreen */}
-              <div className="flex items-center justify-center gap-1.5 px-1 flex-wrap">
+              <div className="order-last flex items-center justify-center gap-1 px-1 flex-wrap">
                 <button
                   onClick={() => setConfirmPublish(true)}
                   disabled={isSaving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
                   title={ui.pubTitle}
                 >
                   <BookMarked className="w-3.5 h-3.5" />
@@ -630,7 +641,7 @@ const HomepageIslandInner = () => {
                 </button>
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
                   title="Copy shareable link"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -638,7 +649,7 @@ const HomepageIslandInner = () => {
                 </button>
                 <button
                   onClick={() => imgInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
                   title="Add background image to wheel"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
@@ -652,7 +663,8 @@ const HomepageIslandInner = () => {
                     title="Remove image"
                   >✕</button>
                 )}
-                <FullscreenButton />
+                {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
+                <span className="hidden sm:inline-flex"><FullscreenButton /></span>
               </div>
 
               {/* Spin button + multiplier dropdown (single wheel only) */}
@@ -698,7 +710,7 @@ const HomepageIslandInner = () => {
                     <div className="relative">
                       <button
                         onClick={() => setShowMultiplierDropdown(v => !v)}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-primary/40 bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-all min-w-[64px]"
+                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm hover:border-foreground/40 transition-colors min-w-[68px]"
                         title={ui.drawsCount}
                       >
                         x{multiplier.toLocaleString()}
@@ -719,44 +731,35 @@ const HomepageIslandInner = () => {
                       )}
                     </div>
                   </div>
-                  <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span>{t.indexTrustFree}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{t.indexTrustNoSignup}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{t.indexTrustCrypto}</span>
-                  </p>
                 </div>
               )}
             </div>
 
             {/* RIGHT: Entries / Results panel */}
-            <div className="w-full lg:w-72 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+            <div className="w-full lg:w-80 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
 
-              {/* Tabs: wheel tabs + results */}
-              <div className="flex border-b border-border overflow-x-auto">
+              {/* Tabs: one per wheel, then the results. With a single wheel the
+                  first tab is simply called "Entries". */}
+              <div className="flex border-b border-border overflow-x-auto" role="tablist">
                 {Array.from({ length: totalWheels }, (_, idx) => (
                   <button
                     key={idx}
+                    role="tab"
+                    aria-selected={activeTab === idx}
                     onClick={() => setActiveTab(idx)}
-                    className={`flex-shrink-0 px-3 py-3 text-sm font-medium transition-colors ${
-                      activeTab === idx
-                        ? 'text-primary border-b-2 border-primary -mb-px bg-primary/5'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    className={`panel-tab ${activeTab === idx ? 'is-active' : ''}`}
                   >
-                    {t.wheelPrefix} {idx + 1}
+                    {totalWheels === 1 ? ui.tEntries : `${t.wheelPrefix} ${idx + 1}`}
                   </button>
                 ))}
                 <button
+                  role="tab"
+                  aria-selected={activeTab === 'results'}
                   onClick={() => setActiveTab('results')}
-                  className={`flex-shrink-0 px-3 py-3 text-sm font-medium transition-colors ${
-                    activeTab === 'results'
-                      ? 'text-primary border-b-2 border-primary -mb-px bg-primary/5'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`panel-tab ${activeTab === 'results' ? 'is-active' : ''}`}
                 >
-                  {t.indexResultsTab}{winnerHistory.length > 0 ? ` (${winnerHistory.length})` : ''}
+                  {t.indexResultsTab}
+                  {winnerHistory.length > 0 && <span className="panel-tab-count">{winnerHistory.length}</span>}
                 </button>
               </div>
 
@@ -785,11 +788,10 @@ const HomepageIslandInner = () => {
                   {totalWheels < 5 && (
                     <button
                       onClick={addWheel}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/40 hover:bg-primary/5 transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-border hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground hover:text-foreground"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {t.addWheel}
-                      <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary uppercase tracking-wide">New</span>
                     </button>
                   )}
                 </div>

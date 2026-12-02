@@ -12,6 +12,37 @@ const HUB_TEXT: Record<string, [string, string, string]> = {
   it: ["GIRA", "tocca qui", "Gira la ruota"],
 };
 
+// Wheel lettering: Anton (self-hosted, SIL OFL), a condensed poster face. Its
+// narrow letters let a name run along a slice at a larger size than a regular
+// sans, which is what fairground and game-show wheels do.
+const LABEL_FONT = "'Anton', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif";
+const INK = '#16161d';
+
+// Black or white lettering, whichever reads on the slice colour. White is kept
+// while it has a 3:1 contrast (large bold text), ink is used above that.
+const darkTextCache = new Map<string, boolean>();
+function needsDarkText(color: string): boolean {
+  const known = darkTextCache.get(color);
+  if (known !== undefined) return known;
+  let dark = false;
+  try {
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 1;
+    const x = probe.getContext('2d', { willReadFrequently: true });
+    if (x) {
+      x.fillStyle = '#000';
+      x.fillStyle = color;
+      x.fillRect(0, 0, 1, 1);
+      const [r, g, b] = x.getImageData(0, 0, 1, 1).data;
+      const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      dark = 1.05 / (luminance + 0.05) < 3;
+    }
+  } catch { /* keep white */ }
+  darkTextCache.set(color, dark);
+  return dark;
+}
+
 interface Participant {
   pseudo: string;
   weight: number;
@@ -248,12 +279,40 @@ export function SpinningWheel({
     img.src = backgroundImage;
   }, [backgroundImage]);
 
-  // dpr capped at 1 (was 2). On retina screens this means slightly less crisp
-  // text on segment labels, but the draw is 4x cheaper per frame — the wheel
-  // is large enough that the difference is barely visible, and the perf gain
-  // during the 60fps spin animation is dramatic (~480k pixels/frame instead
-  // of ~960k, then drawArcText, gradients, shadows on top).
-  const dpr = 1;
+  // Sharp on retina screens: the canvas is drawn at up to 2x. It starts at 1
+  // (what the server renders) and is raised after mount. Very long lists stay
+  // at 1 so the spin stays smooth on modest phones.
+  const [pixelRatio, setPixelRatio] = useState(1);
+  useEffect(() => {
+    setPixelRatio(participants.length > 80 ? 1 : Math.min(2, window.devicePixelRatio || 1));
+  }, [participants.length]);
+  const dpr = pixelRatio;
+  // Redraw once the wheel typeface has loaded: the fallback has other widths.
+  const [fontReady, setFontReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    if (!fonts || typeof fonts.load !== 'function') return;
+    fonts.load("400 24px Anton").then(() => { if (alive) setFontReady(true); }).catch(() => { /* fallback face */ });
+    return () => { alive = false; };
+  }, []);
+  // Size and wording of each label, computed once per list (not per frame).
+  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean }[] | null>(null);
+  // The flapper: knocked by each peg, it springs back.
+  const pointerRef = useRef<HTMLDivElement>(null);
+  const lastKickRef = useRef(0);
+  const kickPointer = () => {
+    const el = pointerRef.current;
+    if (!el || typeof el.animate !== 'function') return;
+    const now = performance.now();
+    if (now - lastKickRef.current < 45) return;
+    lastKickRef.current = now;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [{ transform: 'rotate(-19deg)' }, { transform: 'rotate(4deg)', offset: 0.62 }, { transform: 'rotate(0deg)' }],
+      { duration: 180, easing: 'ease-out' },
+    );
+  };
   const canvasDisplaySize = size;
   const canvasPixelSize = canvasDisplaySize * dpr;
 
@@ -263,6 +322,7 @@ export function SpinningWheel({
 
   // ─── Draw effect ──────────────────────────────────────────────────────────
   useEffect(() => {
+    labelCacheRef.current = null;
     drawRef.current = (rotation: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -274,7 +334,8 @@ export function SpinningWheel({
     const sz = canvasDisplaySize;
     const scale = sz / 480; // all fixed pixel values were designed for 480px canvas
     const center = sz / 2;
-    const radius = sz / 2 - 20;
+    // The rim reaches the edge of the round frame; shaped wheels keep a margin for their glow.
+    const radius = wheelShape === 'circle' ? sz / 2 - Math.max(2, Math.round(2 * scale)) : sz / 2 - 20;
 
     ctx.clearRect(0, 0, sz, sz);
     ctx.globalCompositeOperation = 'source-over';
@@ -301,128 +362,126 @@ export function SpinningWheel({
 
     // (outer glow removed — clip handled by CSS border-radius on wrapper)
 
-    // ── Segments — pass 1: fills + dividers ──
+    // ── Wheel face ──────────────────────────────────────────────────────────
+    const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(6, Math.round(15 * scale));
+    const faceR = radius - rimW;
+    const hasImage = !!bgImgRef.current;
+
+    // Slices: flat enamel colours.
     segments.forEach((segment) => {
       ctx.beginPath();
       ctx.moveTo(center, center);
-      ctx.arc(center, center, radius, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
+      ctx.arc(center, center, faceR, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
       ctx.closePath();
-
-      if (bgImgRef.current) {
-        // White fill so source-atop image draw will cover segments completely
-        ctx.fillStyle = 'rgba(255,255,255,1)';
-      } else {
-        const midAngle = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
-        const gradX = center + Math.cos(midAngle) * radius * 0.5;
-        const gradY = center + Math.sin(midAngle) * radius * 0.5;
-        const segGradient = ctx.createRadialGradient(center, center, 0, gradX, gradY, radius);
-        segGradient.addColorStop(0, 'hsla(0, 0%, 100%, 0.2)');
-        segGradient.addColorStop(0.3, segment.color);
-        segGradient.addColorStop(1, segment.color);
-        ctx.fillStyle = segGradient;
-      }
+      // With a picture, slices are white so the image drawn afterwards covers them.
+      ctx.fillStyle = hasImage ? 'rgba(255,255,255,1)' : segment.color;
       ctx.fill();
-
-      if (!bgImgRef.current) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-        ctx.lineWidth = Math.max(1, Math.round(scale));
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(center, center);
-        ctx.lineTo(
-          center + Math.cos(segment.startAngle - Math.PI / 2) * radius,
-          center + Math.sin(segment.startAngle - Math.PI / 2) * radius
-        );
-        ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-        ctx.lineWidth = Math.max(1, Math.round(scale * 0.5));
-        ctx.stroke();
-      }
     });
 
-    // ── Segments — pass 2: radial text (skipped when background image active) ──
-    if (!bgImgRef.current) {
-      segments.forEach((segment) => {
-        const textMidAngle = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
+    if (!hasImage) {
+      // One soft light for the whole face (brighter near the hub, a little
+      // darker at the rim) instead of one gradient per slice.
+      const light = ctx.createRadialGradient(center, center, faceR * 0.15, center, center, faceR);
+      light.addColorStop(0, 'rgba(255,255,255,0.14)');
+      light.addColorStop(0.55, 'rgba(255,255,255,0)');
+      light.addColorStop(1, 'rgba(0,0,0,0.10)');
+      ctx.beginPath();
+      ctx.arc(center, center, faceR, 0, Math.PI * 2);
+      ctx.fillStyle = light;
+      ctx.fill();
 
-        // Font size: fill available arc space
-        const segAngle = segment.endAngle - segment.startAngle;
-        const textR = radius * 0.6;
-        const arcChord = 2 * textR * Math.sin(segAngle / 2) * 0.82;
-
-        // Truncate at 15 characters
-        const displayName = segment.pseudo.length > 15
-          ? segment.pseudo.substring(0, 14) + '…'
-          : segment.pseudo;
-
-        const fontSize = Math.max(8, Math.round(Math.min(
-          arcChord / (displayName.length * 0.52),
-          radius * 0.22
-        )));
-
-        ctx.save();
+      // Dividers: thin white strips between slices.
+      if (segments.length > 1) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = Math.max(1, (segments.length > 40 ? 1 : 2) * scale);
         ctx.beginPath();
-        ctx.moveTo(center, center);
-        ctx.arc(center, center, radius - 2, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
-        ctx.closePath();
-        ctx.clip();
-
-        ctx.font = `700 ${fontSize}px 'Space Grotesk', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const textRadius = textR;
-        const tx = center + Math.cos(textMidAngle) * textRadius;
-        const ty = center + Math.sin(textMidAngle) * textRadius;
-
-        ctx.save();
-        ctx.translate(tx, ty);
-        // Flip text on left half of wheel (using visual angle including rotation)
-        const visualAngle = ((textMidAngle + rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const textRot = (visualAngle > Math.PI / 2 && visualAngle < Math.PI * 3 / 2)
-          ? textMidAngle + Math.PI
-          : textMidAngle;
-        ctx.rotate(textRot);
-
-        ctx.shadowColor = 'rgba(0,0,0,0.85)';
-        ctx.shadowBlur = Math.round(3 * scale);
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.fillStyle = '#fff';
-        ctx.fillText(displayName, 0, 0);
-        ctx.restore();
-
-        ctx.restore(); // end segment clip
-      });
-    } // end !bgImgRef.current text pass
-
-    // Outer border (circle only; shaped wheels get their border after clip release)
-    if (borderStyle !== 'none' && !useShape) {
-      if (borderStyle === 'rainbow') {
-        const steps = 12;
-        const hueStep = 360 / steps;
-        for (let ri = 0; ri < steps; ri++) {
-          ctx.beginPath();
-          ctx.arc(center, center, radius, (ri / steps) * Math.PI * 2 - Math.PI / 2, ((ri + 1) / steps) * Math.PI * 2 - Math.PI / 2);
-          ctx.strokeStyle = `hsl(${ri * hueStep}, 100%, 55%)`;
-          ctx.lineWidth = Math.round(6 * scale);
-          ctx.stroke();
-        }
-      } else {
-        ctx.beginPath();
-        ctx.arc(center, center, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = borderStyle === 'white' ? 'rgba(255,255,255,0.85)' : borderStyle === 'gold' ? '#FFD700' : 'rgba(0,0,0,0.18)';
-        ctx.lineWidth = Math.round(4 * scale);
+        segments.forEach((segment) => {
+          const a = segment.startAngle - Math.PI / 2;
+          ctx.moveTo(center, center);
+          ctx.lineTo(center + Math.cos(a) * faceR, center + Math.sin(a) * faceR);
+        });
         ctx.stroke();
       }
+
+      // Lettering runs from the hub to the rim, so the name under the flapper
+      // (3 o'clock) reads level, left to right, as on a real prize wheel.
+      const rOut = faceR - Math.round(12 * scale);
+      const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
+      if (!labelCacheRef.current) {
+        const minFs = Math.max(7, 9 * scale);
+        labelCacheRef.current = segments.map((segment) => {
+          const segAngle = segment.endAngle - segment.startAngle;
+          const fit = (t: string) => {
+            ctx.font = `400 100px ${LABEL_FONT}`;
+            const unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
+            let fs = Math.min(faceR * 0.19, (rOut - rMin) / unit);
+            for (let k = 0; k < 10; k++) {
+              const rIn = rOut - unit * fs;
+              const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
+              if (fs * 0.92 <= room) break;
+              fs *= 0.88;
+            }
+            return fs;
+          };
+          const base = segment.pseudo.trim();
+          let text = base;
+          let len = base.length;
+          let fs = fit(text);
+          while (fs < minFs && len > 3) {
+            len = Math.max(3, Math.floor(len * 0.8));
+            text = base.slice(0, len).trimEnd() + '…';
+            fs = fit(text);
+          }
+          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color) };
+        });
+      }
+      labelCacheRef.current.forEach((label, i) => {
+        const segment = segments[i];
+        if (!segment || !label.text) return;
+        const mid = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(mid);
+        ctx.font = `400 ${label.fs}px ${LABEL_FONT}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = label.dark ? INK : '#ffffff';
+        ctx.fillText(label.text, rOut, label.fs * 0.04);
+        ctx.restore();
+      });
     }
 
-    // Inner decorative ring
-    ctx.beginPath();
-    ctx.arc(center, center, radius - Math.round(8 * scale), 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = Math.max(1, Math.round(scale));
-    ctx.stroke();
+    // Rim with one peg per slice boundary: the flapper clicks on the pegs.
+    if (rimW > 0) {
+      ctx.beginPath();
+      ctx.arc(center, center, radius - rimW / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = borderStyle === 'gold' ? '#d9a521' : borderStyle === 'white' ? '#ffffff' : INK;
+      ctx.lineWidth = rimW;
+      ctx.stroke();
+      if (borderStyle === 'rainbow') {
+        const steps = 12;
+        for (let ri = 0; ri < steps; ri++) {
+          ctx.beginPath();
+          ctx.arc(center, center, radius - rimW / 2, (ri / steps) * Math.PI * 2 - Math.PI / 2, ((ri + 1) / steps) * Math.PI * 2 - Math.PI / 2);
+          ctx.strokeStyle = `hsl(${ri * (360 / steps)}, 100%, 55%)`;
+          ctx.lineWidth = rimW * 0.45;
+          ctx.stroke();
+        }
+      }
+      const step = Math.max(1, Math.ceil(segments.length / 60));
+      const pegR = Math.max(1.4, Math.min(rimW * 0.25, 3.6 * scale));
+      ctx.fillStyle = borderStyle === 'white' ? INK : '#ffffff';
+      ctx.beginPath();
+      segments.forEach((segment, i) => {
+        if (i % step) return;
+        const a = segment.startAngle - Math.PI / 2;
+        const px = center + Math.cos(a) * (radius - rimW / 2);
+        const py = center + Math.sin(a) * (radius - rimW / 2);
+        ctx.moveTo(px + pegR, py);
+        ctx.arc(px, py, pegR, 0, Math.PI * 2);
+      });
+      ctx.fill();
+    }
 
     // Center circle (hub) — themed. Skipped when `showCenterSpin` is on so the
     // React `.btn-spin-center` overlay sits on a clean wheel center (no
@@ -575,60 +634,7 @@ export function SpinningWheel({
       ctx.restore();
     }
 
-    // ── Pointer — right side, pointing left into the wheel ──
-    const rotMod = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    // Right pointer at canvas angle 0 (3 o'clock): segment angle = π/2 - rotation
-    const ptrInWheel = ((Math.PI / 2 - rotMod) + Math.PI * 2) % (Math.PI * 2);
-    let ptrSegIdx = segments.length - 1;
-    for (let i = 0; i < segments.length; i++) {
-      if (ptrInWheel >= segments[i].startAngle && ptrInWheel < segments[i].endAngle) {
-        ptrSegIdx = i; break;
-      }
-    }
-    const segColor = segments[ptrSegIdx].color;
-    const hslM = segColor.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
-    const ptrLight  = hslM ? `hsl(${hslM[1]}, ${hslM[2]}%, ${Math.min(85, parseInt(hslM[3]) + 22)}%)` : segColor;
-    const ptrDark   = hslM ? `hsl(${hslM[1]}, ${hslM[2]}%, ${Math.max(15, parseInt(hslM[3]) - 15)}%)` : segColor;
-    const ptrStroke = hslM ? `hsl(${hslM[1]}, ${hslM[2]}%, ${Math.max(10, parseInt(hslM[3]) - 22)}%)` : segColor;
-
-    const pH = Math.round(45 * scale);
-    const pW = Math.round(28 * scale);
-    const pBase = sz - Math.round(5 * scale);
-    const pShadow = Math.round(2 * scale);
-
-    // Shadow
-    ctx.beginPath();
-    ctx.moveTo(pBase + pShadow, center - pW / 2 + pShadow);
-    ctx.lineTo(pBase + pShadow, center + pW / 2 + pShadow);
-    ctx.lineTo(pBase - pH + pShadow, center + pShadow);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.fill();
-
-    // Main pointer — vertical gradient (top dark → center light → bottom dark)
-    const pointerGrad = ctx.createLinearGradient(0, center - pW / 2, 0, center + pW / 2);
-    pointerGrad.addColorStop(0, ptrDark);
-    pointerGrad.addColorStop(0.5, ptrLight);
-    pointerGrad.addColorStop(1, ptrDark);
-    ctx.beginPath();
-    ctx.moveTo(pBase, center - pW / 2);
-    ctx.lineTo(pBase, center + pW / 2);
-    ctx.lineTo(pBase - pH, center);
-    ctx.closePath();
-    ctx.fillStyle = pointerGrad;
-    ctx.fill();
-    ctx.strokeStyle = ptrStroke;
-    ctx.lineWidth = Math.round(2 * scale);
-    ctx.stroke();
-
-    // Highlight
-    ctx.beginPath();
-    ctx.moveTo(pBase - Math.round(5 * scale), center - pW / 4);
-    ctx.lineTo(pBase - Math.round(5 * scale), center + pW / 6);
-    ctx.lineTo(pBase - pH + Math.round(15 * scale), center);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.fill();
+    // The pointer is an element outside the round frame (see the markup below).
 
     // ── "Click to spin" — arc text following the wheel curve (wheelofnames style) ──
     // Skipped on dense wheels (6+ segments) where the labels already crowd the
@@ -702,7 +708,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself
@@ -808,16 +814,11 @@ export function SpinningWheel({
       // This avoids 60fps full component re-renders + 60fps full canvas redraws
       // (the draw effect would re-fire on every rotation state change). We sync
       // the React state once at the end of the spin below.
-      // Throttle to ~30fps: rotation math runs every frame (smooth physics),
-      // but the heavy canvas redraw only fires every other frame. Visually
-      // imperceptible, halves the pixel work.
-      const now = performance.now();
-      if (now - lastDrawTimeRef.current >= 32) {
-        lastDrawTimeRef.current = now;
-        drawRef.current?.(newRotation);
-      }
+      // Every frame is drawn: the face no longer uses per-slice gradients or
+      // text shadows, so a redraw is cheap.
+      drawRef.current?.(newRotation);
 
-      if (onTickRef.current) {
+      {
         const pointerAngle = ((Math.PI / 2 - newRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         let currentSeg = segments.length - 1;
         for (let i = 0; i < segments.length; i++) {
@@ -826,8 +827,10 @@ export function SpinningWheel({
           }
         }
         if (currentSeg !== lastTickSegmentRef.current) {
+          const first = lastTickSegmentRef.current === -1;
           lastTickSegmentRef.current = currentSeg;
-          onTickRef.current();
+          if (!first && segments.length > 1) kickPointer();
+          onTickRef.current?.();
         }
       }
 
@@ -879,7 +882,7 @@ export function SpinningWheel({
     const dx = e.clientX - cx;
     const dy = e.clientY - cy;
     // Display radius in CSS pixels
-    const displayRadius = (rect.width / canvasDisplaySize) * (canvasDisplaySize / 2 - 20);
+    const displayRadius = rect.width / 2;
     if (dx * dx + dy * dy <= displayRadius * displayRadius) {
       onSpin();
     }
@@ -900,8 +903,8 @@ export function SpinningWheel({
           // The height term leaves room for the header, the title and the main
           // button, so wheel and button fit in one screen on a laptop; the
           // 280px floor keeps the wheel usable on a phone held sideways.
-          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
-          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
+          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - 255px)), 560px)'),
+          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - 255px)), 560px)'),
           aspectRatio: '1 / 1',
         }}
       >
@@ -915,10 +918,11 @@ export function SpinningWheel({
         <div
           style={{
             position: 'absolute',
-            inset: 0,
+            // 5% all round: room for the flapper on the right, wheel stays centred.
+            inset: '5%',
             borderRadius: '50%',
             overflow: 'hidden',
-            boxShadow: compact ? undefined : '0 12px 28px -8px rgba(0,0,0,0.18)',
+            boxShadow: compact ? undefined : '0 1px 2px rgba(0,0,0,0.25), 0 14px 30px -12px rgba(0,0,0,0.35)',
           }}
         >
           <canvas
@@ -937,15 +941,15 @@ export function SpinningWheel({
           />
         </div>
 
-        {/* Sparkles (outside clip so they appear beyond the circle) */}
-        {isSpinning && (
-          <>
-            <div className={`absolute top-4 left-4 w-2 h-2 bg-${colorClass} rounded-full animate-ping`} />
-            <div className={`absolute top-8 right-8 w-1.5 h-1.5 bg-${colorClass} rounded-full animate-ping`} style={{ animationDelay: '0.3s' }} />
-            <div className={`absolute bottom-12 left-8 w-1 h-1 bg-${colorClass} rounded-full animate-ping`} style={{ animationDelay: '0.6s' }} />
-            <div className={`absolute bottom-4 right-4 w-2 h-2 bg-${colorClass} rounded-full animate-ping`} style={{ animationDelay: '0.9s' }} />
-          </>
-        )}
+        {/* Flapper: outside the round frame, its tip rests on the pegs of the rim. */}
+        <div className="wheel-flapper" aria-hidden="true">
+          <div ref={pointerRef} className="wheel-flapper-arm">
+            <svg viewBox="0 0 64 40" focusable="false">
+              <path d="M3 20 L44 5 Q61 5 61 20 Q61 35 44 35 Z" fill="#16161d" stroke="#ffffff" strokeWidth="3" strokeLinejoin="round" />
+              <circle cx="46" cy="20" r="5" fill="#ffffff" />
+            </svg>
+          </div>
+        </div>
 
         {/* Editorial center SPIN button — sits inside the wheel hub. Replaces
             the canvas-drawn hub + arc text. Uses .btn-spin-center from

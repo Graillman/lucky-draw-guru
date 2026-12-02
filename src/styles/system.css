@@ -174,9 +174,55 @@ main:focus {
 }
 
 /* ============================================================================
- * Moyeu de la roue (bouton SPIN au centre) : un disque blanc net, sans halo
- * pastel. Il reste blanc en mode sombre, comme le cache d'une vraie roue.
+ * Caractère d'affiche : Anton (auto-hébergé, licence SIL OFL, sous-ensemble
+ * latin de 15 Ko). Réservé à ce qui fait le spectacle : lettrage de la roue,
+ * moyeu, nom du gagnant, bouton de lancement. Le reste de l'interface garde la
+ * police du système.
  * ========================================================================= */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-latin.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --show: "Anton", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  /* Encre fixe des objets de la roue (moyeu, bouton, ticket) : ils restent
+     blancs en mode sombre, leur encre ne doit donc pas s'inverser comme --ink. */
+  --wheel-ink: #16161d;
+  --ink: #16161d;
+}
+
+/* ============================================================================
+ * La roue est un objet : jante sombre à picots (dessinée dans le canvas),
+ * languette qui claque sur les picots, moyeu que l'on presse.
+ * ========================================================================= */
+.wheel-flapper {
+  position: absolute;
+  top: 50%;
+  right: -1.2%;
+  width: 11%;
+  transform: translateY(-50%);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+
+.wheel-flapper-arm {
+  transform-origin: 72% 50%;
+}
+
+.wheel-flapper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Moyeu : un capuchon blanc cerclé d'encre, comme le bouton d'une vraie roue.
+ * Il reste blanc en mode sombre. */
 .btn-spin-center {
   position: absolute;
   top: 50%;
@@ -188,52 +234,67 @@ main:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   padding: 0;
-  font-family: var(--rounded);
+  font-family: var(--show);
   background: #ffffff;
-  color: #1e1e20;
-  border: 0;
+  color: var(--wheel-ink);
+  border: clamp(4px, 0.55vw, 7px) solid var(--wheel-ink);
   border-radius: 50%;
   cursor: pointer;
   z-index: 4;
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s;
+  /* its lettering is sized from the hub itself, not from the window */
+  container-type: inline-size;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s;
   box-shadow:
-    0 0 0 5px rgb(255 255 255 / 0.55),
-    0 1px 2px rgb(0 0 0 / 0.18),
-    0 10px 24px -8px rgb(0 0 0 / 0.35);
+    0 0 0 3px rgb(255 255 255 / 0.9),
+    0 8px 18px -6px rgb(0 0 0 / 0.45);
 }
 
 .btn-spin-center .spin-label {
-  font-size: clamp(15px, 1.5vw, 21px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: clamp(13px, 1.6vw, 23px);
+  font-size: 25cqi;
+  font-weight: 400;
+  letter-spacing: 0.03em;
   line-height: 1;
 }
 
 .btn-spin-center .spin-sub {
-  font-size: clamp(8px, 0.7vw, 9px);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.6;
+  font-family: var(--sans);
+  font-size: clamp(8px, 0.72vw, 10.5px);
+  font-size: max(8px, 10.5cqi);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  opacity: 0.62;
+}
+
+/* On a small wheel the second line would be unreadable: the word alone stays. */
+@container (max-width: 78px) {
+  .btn-spin-center .spin-sub {
+    display: none;
+  }
 }
 
 .btn-spin-center:hover:not(:disabled) {
-  transform: translate(-50%, -50%) scale(1.05);
+  transform: translate(-50%, -50%) scale(1.045);
   box-shadow:
-    0 0 0 5px rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 14px 30px -8px rgb(0 0 0 / 0.45);
+    0 0 0 3px #ffffff,
+    0 12px 24px -6px rgb(0 0 0 / 0.5);
 }
 
 .btn-spin-center:active:not(:disabled) {
-  transform: translate(-50%, -50%) scale(0.96);
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.btn-spin-center:focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 4px;
 }
 
 .btn-spin-center:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .spin-loading {
@@ -301,6 +362,671 @@ main:focus {
 }
 
 /* ============================================================================
+ * La scène : la roue est posée sous une lumière, avec son ombre au sol.
+ * ========================================================================= */
+.wheel-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.wheel-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 100%);
+  pointer-events: none;
+}
+
+.wheel-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 1.5%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0));
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .wheel-stage::before {
+    inset: -6% -14%;
+  }
+}
+
+.dark .wheel-stage::before {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 100%);
+}
+
+.dark .wheel-stage::after {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
+}
+
+/* ============================================================================
+ * Bouton de lancement : un bouton que l'on enfonce.
+ * ========================================================================= */
+.btn-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 280px;
+  padding: 15px 34px 16px;
+  font-family: var(--show);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--wheel-ink);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #000000, 0 16px 26px -12px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-launch:hover:not(:disabled) {
+  background: #262633;
+}
+
+.btn-launch:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #000000, 0 8px 14px -10px rgb(0 0 0 / 0.55);
+}
+
+.btn-launch:focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+
+.btn-launch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dark .btn-launch {
+  color: var(--wheel-ink);
+  background: #ffffff;
+  box-shadow: 0 5px 0 #a9a9b6, 0 16px 26px -12px rgb(0 0 0 / 0.8);
+}
+
+.dark .btn-launch:hover:not(:disabled) {
+  background: #f0f0f4;
+}
+
+.dark .btn-launch:active:not(:disabled) {
+  box-shadow: 0 1px 0 #a9a9b6, 0 8px 14px -10px rgb(0 0 0 / 0.8);
+}
+
+/* ============================================================================
+ * Le ticket du gagnant : le nom en grand, puis, sous la ligne de découpe, les
+ * faits du tirage (date, heure, nombre d'entrées). Il reste en papier blanc en
+ * mode sombre, comme un vrai ticket. Les encoches sont de vraies découpes.
+ * ========================================================================= */
+.ticket {
+  --notch: 11px;
+  width: min(100%, 560px);
+  color: var(--wheel-ink);
+  filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
+  animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+
+.ticket-main,
+.ticket-stub {
+  background-repeat: no-repeat;
+  background-size: 51% 100%;
+}
+
+.ticket-main {
+  padding: 26px 30px 24px;
+  text-align: center;
+  border-radius: 20px 20px 0 0;
+  background-image:
+    radial-gradient(circle at 0 100%, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px));
+  background-position: left top, right top;
+}
+
+.ticket-stub {
+  position: relative;
+  padding: 18px 30px 22px;
+  border-radius: 0 0 20px 20px;
+  background-image:
+    radial-gradient(circle at 0 0, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 100% 0, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px));
+  background-position: left top, right top;
+}
+
+/* ligne de découpe */
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: calc(var(--notch) + 10px);
+  right: calc(var(--notch) + 10px);
+  border-top: 2px dashed #cfcfd8;
+}
+
+.ticket-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5b5b66;
+}
+
+.ticket-name {
+  margin-top: 6px;
+  font-family: var(--show);
+  font-size: clamp(44px, 11vw, 84px);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ticket-names {
+  margin-top: 8px;
+  font-family: var(--show);
+  font-size: clamp(26px, 6vw, 40px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ticket-facts {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin: 0 0 18px;
+}
+
+.ticket-facts dt {
+  font-size: 12px;
+  color: #6a6a75;
+}
+
+.ticket-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ticket-btn {
+  flex: 1 1 0;
+  max-width: 220px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wheel-ink);
+  background: #ffffff;
+  border: 1.5px solid #d3d3dc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ticket-btn:hover {
+  border-color: var(--wheel-ink);
+}
+
+.ticket-btn-solid {
+  color: #ffffff;
+  background: var(--wheel-ink);
+  border-color: var(--wheel-ink);
+}
+
+.ticket-btn-solid:hover {
+  background: #2a2a37;
+}
+
+.ticket-btn:focus-visible {
+  outline: 3px solid #095fd7;
+  outline-offset: 2px;
+}
+
+.ticket-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+.ticket-list li {
+  counter-increment: rank;
+}
+
+.ticket-list li::before {
+  content: counter(rank) ". ";
+  color: #9a9aa6;
+}
+
+.ticket-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 6px;
+  margin-top: 14px;
+}
+
+.ticket-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4c4c57;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ticket-links button:hover {
+  color: var(--wheel-ink);
+  background: #f0f0f4;
+}
+
+.ticket-issuer {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #8a8a96;
+}
+
+@keyframes ticket-in {
+  0% { transform: translateY(26px) rotate(-2.5deg) scale(0.92); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ============================================================================
+ * Contenu sous l'outil : explications, autres roues, questions
+ * Parti pris : la roue est le seul objet spectaculaire de la page. Ici tout est
+ * typographie et alignement, sans boîte autour de chaque paragraphe. Seules
+ * couleurs vives : les petites roues qui montrent chaque outil.
+ * ========================================================================= */
+.page-body {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 4rem 1rem 6rem;
+}
+.band + .band,
+.band.band-ruled {
+  margin-top: 4rem;
+  padding-top: 4rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.band-title {
+  max-width: 24ch;
+  font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.125rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+.band-lede {
+  margin-top: 0.875rem;
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+/* Titre à gauche, contenu à droite : un axe fort au lieu d'une grille de cartes. */
+.band-split {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .band-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* Étapes : une vraie suite, donc de vrais numéros, dans le caractère de la roue. */
+.steps {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+.steps > li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-family: var(--show);
+  font-size: 3.25rem;
+  line-height: 0.95;
+  color: hsl(var(--foreground));
+}
+.steps h3,
+.steps .step-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+.steps p:not(.step-title) {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .steps > li {
+    display: block;
+  }
+  .steps > li::before {
+    display: block;
+    margin-bottom: 0.875rem;
+    font-size: 4rem;
+  }
+}
+
+/* Faits : une ligne par affirmation, séparées par un filet. */
+.facts > * {
+  padding: 1.375rem 0;
+  border-top: 1px solid hsl(var(--border));
+}
+.facts > *:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.facts > *:last-child {
+  padding-bottom: 0;
+}
+.facts h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+.facts p {
+  margin-top: 0.375rem;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.facts code,
+.faq code {
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: hsl(var(--foreground) / 0.06);
+  color: hsl(var(--foreground));
+}
+/* Variante en colonnes, pour quatre affirmations courtes. */
+.facts-cols {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  margin-top: 2.25rem;
+}
+.facts-cols > * {
+  padding: 1rem 0 0;
+  border-top: 2px solid hsl(var(--foreground));
+}
+.facts-cols > *:first-child {
+  padding-top: 1rem;
+  border-top: 2px solid hsl(var(--foreground));
+}
+@media (min-width: 640px) {
+  .facts-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .facts-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Lien dans le texte : encre soulignée, pas de bleu ni de flèche. */
+.link-ink {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.link-ink:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+/* Les outils : chaque lien montre sa roue en petit. */
+.tool-list {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 640px) {
+  .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .tool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  text-decoration: none;
+  border-radius: 12px;
+  outline-offset: 6px;
+}
+.tool-name {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+  text-decoration: underline transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+.tool:hover .tool-name,
+.tool:focus-visible .tool-name {
+  text-decoration-color: currentColor;
+}
+.tool-desc {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.mini-wheel {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-top: 0.125rem;
+  border-radius: 50%;
+  border: 3px solid hsl(var(--foreground));
+  color: hsl(var(--foreground));
+  background: var(--mw, conic-gradient(from -90deg, var(--rose) 0 60deg, var(--amber-2) 0 120deg, var(--amber) 0 180deg, var(--emerald) 0 240deg, var(--sky) 0 300deg, var(--violet) 0));
+  box-shadow: 0 8px 14px -10px rgb(0 0 0 / 0.55);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mini-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: hsl(var(--card));
+  border: 2px solid hsl(var(--foreground));
+}
+.tool:hover .mini-wheel,
+.tool:focus-visible .mini-wheel {
+  transform: rotate(50deg);
+}
+.mini-wheel.is-plain::after {
+  display: none;
+}
+.mini-wheel > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Liste de liens simple (cas d'usage, tous les outils). */
+.link-list {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 640px) {
+  .link-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .link-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.link-list a {
+  display: block;
+  text-decoration: none;
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.link-list a:hover .tool-name,
+.link-list a:focus-visible .tool-name {
+  text-decoration-color: currentColor;
+}
+.link-list .tool-name { font-size: 1rem; }
+.link-list .tool-desc { margin-top: 0.125rem; font-size: 0.9375rem; }
+
+/* Questions fréquentes. */
+.faq > details {
+  border-top: 1px solid hsl(var(--border));
+}
+.faq > details:last-child {
+  border-bottom: 1px solid hsl(var(--border));
+}
+.faq summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.125rem 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+  transition: transform 0.2s ease;
+}
+.faq details[open] > summary::after {
+  transform: rotate(45deg);
+}
+.faq details > p {
+  margin: -0.25rem 0 1.25rem;
+  max-width: 62ch;
+  font-size: 0.9688rem;
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* Liens du pied de page : l'encre au survol, pas le bleu. */
+.footer-link {
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: color 0.12s ease, text-decoration-color 0.12s ease;
+}
+.footer-link:hover {
+  color: hsl(var(--foreground));
+  text-decoration-color: currentColor;
+}
+
+/* Onglets du panneau : encre soulignée pour l'onglet ouvert. */
+.panel-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: -1px;
+  padding: 0.8rem 0.95rem;
+  border-bottom: 2px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.12s ease;
+}
+.panel-tab:hover {
+  color: hsl(var(--foreground));
+}
+.panel-tab.is-active {
+  color: hsl(var(--foreground));
+  border-bottom-color: hsl(var(--foreground));
+}
+.panel-tab-count {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Outils de la liste d'entrées : boutons discrets, assez grands pour un doigt. */
+.entry-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  color: hsl(var(--muted-foreground));
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.entry-tool:hover:not(:disabled) {
+  background: hsl(var(--foreground) / 0.07);
+  color: hsl(var(--foreground));
+}
+.entry-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.entry-tool.is-danger:hover:not(:disabled) {
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+}
+
+/* ============================================================================
  * Accessibilité : mouvement réduit
  * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
  * c'est l'action que la personne demande en cliquant sur SPIN.
@@ -308,10 +1034,18 @@ main:focus {
 @media (prefers-reduced-motion: reduce) {
   .logo-mark-ed,
   .lift-ed,
-  .btn-spin-center {
+  .btn-launch,
+  .btn-spin-center,
+  .mini-wheel,
+  .faq summary::after {
     transition-duration: 0.01ms !important;
   }
+  .tool:hover .mini-wheel,
+  .tool:focus-visible .mini-wheel {
+    transform: none;
+  }
   .winner-pop-ed,
+  .ticket,
   .spin-loading > span,
   .animate-bounce-subtle,
   .animate-spin-slow {
