@@ -81,9 +81,17 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [winnersCount, setWinnersCount] = useState(1);
   const wheelSectionRef = useRef<HTMLDivElement>(null);
 
-  const isAdvanced = mode === "advanced";
   const pageDefaults = propDefaults ?? DEFAULT_NAMES;
-  const displayParticipants = participants.length >= 2 ? participants : pageDefaults;
+  // Until the visitor edits the list, the example names are shown in the box as
+  // well as on the wheel (the box used to say "0 participants" under a wheel
+  // full of names). They are only saved once the visitor changes something.
+  const [touched, setTouched] = useState(false);
+  const editableList = !touched && participants.length === 0 ? pageDefaults : participants;
+  const handleListChange = useCallback((next: ParticipantEntry[]) => {
+    setTouched(true);
+    setParticipants(next);
+  }, [setParticipants]);
+  const displayParticipants = editableList.length >= 2 ? editableList : pageDefaults;
 
   // Social proof counter
   const { globalCount, increment } = useSpinCounter();
@@ -157,17 +165,17 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
   const handleRemoveWinnersAndRespin = useCallback(() => {
     if (winners.length > 0) {
-      const updatedParticipants = participants.filter(p => !winners.includes(p.pseudo));
-      setParticipants(updatedParticipants);
+      const updatedParticipants = editableList.filter(p => !winners.includes(p.pseudo));
+      handleListChange(updatedParticipants);
       setWinners([]);
       if (updatedParticipants.length >= 2) setTimeout(() => setIsSpinning(true), 100);
     }
-  }, [winners, participants, setParticipants]);
+  }, [winners, editableList, handleListChange]);
 
   // The whole page is rendered on the server (it used to send only a grey
   // placeholder until the saved list was read, so none of the text below was in
   // the HTML). Until the saved list is known the wheel shows the example names.
-  const wheelSize = "min(92vw, max(260px, calc(100vh - 430px)), 520px)";
+  const wheelSize = "min(92vw, max(260px, calc(100vh - 400px)), 520px)";
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (
@@ -223,7 +231,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               winners={winners}
               onRelaunch={handleRelaunch}
               onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
-              canRemoveWinners={participants.length > winnersCount + 1}
+              canRemoveWinners={editableList.length > winnersCount + 1}
               drawTitle={drawTitle}
               mode={mode}
             />
@@ -232,11 +240,11 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
         <div className="tool-panel">
           {allowAdvanced && <DrawModes mode={mode} onModeChange={setMode} />}
-          {mode === "advanced" && <AdvancedModeExplainer participants={participants} mode={mode} />}
+          {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
           <ParticipantInput
             mode={mode}
-            participants={participants}
-            onParticipantsChange={setParticipants}
+            participants={editableList}
+            onParticipantsChange={handleListChange}
           />
           {isLoaded && participants.length > 0 && <LocalStorageNotice mode="simple" />}
           <div className="opt-list">

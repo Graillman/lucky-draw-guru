@@ -1038,16 +1038,14 @@ main:focus {
 .page-hero > * + * {
   margin-top: 0.625rem;
 }
+/* No balancing here: most of these titles are "Name — promise", and balancing
+   pushed the dash to the start of the second line. */
 .page-hero h1 {
-  max-width: 26ch;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.125rem);
-  line-height: 1.15;
+  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2rem);
+  line-height: 1.18;
   font-weight: 650;
   letter-spacing: -0.022em;
   color: hsl(var(--foreground));
-  text-wrap: balance;
 }
 .page-hero > p {
   max-width: 62ch;
@@ -1069,6 +1067,12 @@ main:focus {
 .ruled {
   padding-top: 1.25rem;
   border-top: 1px solid hsl(var(--border));
+}
+/* Reading measure: text blocks no longer run the full width of the page. */
+.ruled > p,
+.doc-section > p,
+.callout > p {
+  max-width: 74ch;
 }
 a.ruled-link {
   display: flex;
