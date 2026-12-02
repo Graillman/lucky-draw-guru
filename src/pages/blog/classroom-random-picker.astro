@@ -51,7 +51,7 @@ const jsonLd = {
       </section>
 
       {/* Why Random is Better */}
-      <section class="bg-card border border-border rounded-xl p-6 md:p-8 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl md:text-2xl font-bold text-foreground flex items-center gap-2">
           <BookOpen className="w-6 h-6 text-primary" /> Why Random Selection Beats "Cold Calling"
         </h2>
@@ -67,7 +67,7 @@ const jsonLd = {
             { stat: "3x", label: "more equitable participation across genders and backgrounds" },
             { stat: "60%", label: "of students report lower anxiety when selection is visibly random" },
           ].map((item, i) => (
-            <div key={i} class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center space-y-1">
+            <div key={i} class="cta-band space-y-1">
               <div class="text-2xl font-bold text-primary">{item.stat}</div>
               <p class="text-xs text-muted-foreground">{item.label}</p>
             </div>
@@ -93,7 +93,7 @@ const jsonLd = {
             title: "Random Team Formation",
             desc: "Stop letting students self-select into friend groups. Use the random team generator to split students into balanced groups for projects. It also forces students to work with people they wouldn't normally choose — a critical life skill.",
             tip: "Use the Weighted Picker to ensure mixed ability levels — put stronger and weaker students in each group intentionally.",
-            link: { to: "/team-generator", label: "Try the Team Generator" },
+            link: { to: "/classroom-picker", label: "Try the Classroom Picker" },
           },
           {
             num: "03",
@@ -146,7 +146,7 @@ const jsonLd = {
             link: { to: "/classroom-picker", label: "Try Classroom Picker" },
           },
         ].map((item) => (
-          <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+          <div key={item.num} class="ruled space-y-3">
             <div class="flex items-start gap-4">
               <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
               <div class="space-y-2 flex-1">
@@ -181,7 +181,7 @@ const jsonLd = {
             { step: "5", text: "Remove the student if you want to avoid repeats, or keep them in for all-equal probability" },
             { step: "6", text: "Your list is automatically saved in the browser — no account needed" },
           ].map((item) => (
-            <div key={item.step} class="flex items-start gap-4 bg-card border border-border rounded-xl p-4">
+            <div key={item.step} class="ruled flex items-start gap-4">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{item.step}</span>
               <p class="text-muted-foreground text-sm mt-0.5">{item.text}</p>
             </div>
@@ -211,7 +211,7 @@ const jsonLd = {
               a: "Currently the tool saves one list per browser session. For multiple classes, you can bookmark a pre-filled URL or simply replace the list at the start of each class period.",
             },
           ].map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>
@@ -220,7 +220,7 @@ const jsonLd = {
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Users className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Try the Classroom Picker</h2>
         <p class="text-muted-foreground">Free, no signup, works on any device. Designed for teachers who want fair, engaging classrooms.</p>
@@ -228,7 +228,7 @@ const jsonLd = {
           <a href="/classroom-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
             Open Classroom Picker <ArrowRight className="w-4 h-4" />
           </a>
-          <a href="/team-generator" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+          <a href="/classroom-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
             Random Team Generator
           </a>
         </div>
@@ -238,12 +238,12 @@ const jsonLd = {
       <section class="space-y-4">
         <h2 class="text-xl font-bold text-foreground">Related guides</h2>
         <div class="grid sm:grid-cols-2 gap-4">
-          <a href="/blog/spin-wheel-team-generator" class="bg-card border border-border rounded-xl p-5 hover:border-primary transition-colors space-y-2">
+          <a href="/blog/spin-wheel-team-generator" class="ruled ruled-link space-y-2">
             <p class="font-semibold text-foreground text-sm">How to Split Teams Randomly</p>
             <p class="text-xs text-muted-foreground">Fair group formation for classrooms and events</p>
             <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>
           </a>
-          <a href="/blog/weighted-random-picker" class="bg-card border border-border rounded-xl p-5 hover:border-primary transition-colors space-y-2">
+          <a href="/blog/weighted-random-picker" class="ruled ruled-link space-y-2">
             <p class="font-semibold text-foreground text-sm">Weighted Random Picker Explained</p>
             <p class="text-xs text-muted-foreground">Give some participants a higher chance of winning</p>
             <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>

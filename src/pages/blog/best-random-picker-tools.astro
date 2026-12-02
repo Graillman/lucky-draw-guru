@@ -125,7 +125,7 @@ const tools = [
         </div>
       </section>
 
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground">What Makes a Good Random Picker?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Not all "random" tools are created equal. Here's what actually matters when choosing one:
@@ -152,7 +152,7 @@ const tools = [
         <h2 class="text-2xl font-bold text-foreground">The 4 Best Random Picker Tools (2026)</h2>
 
         {tools.map((tool, i) => (
-          <div key={i} class="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div key={i} class="ruled space-y-4">
             <div class="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <h3 class="text-xl font-bold text-foreground">{i + 1}. {tool.name}</h3>
@@ -195,7 +195,7 @@ const tools = [
 
       <AdPlaceholder position="after-winners" client:visible />
 
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground">Quick Comparison Table</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">

@@ -70,11 +70,6 @@ const defaultParticipants = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="pt" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -85,7 +80,7 @@ const defaultParticipants = [
           <span class="text-foreground">Roleta de Nomes</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Roleta de Nomes Online — Escolha um Nome Aleatório
           </h1>
@@ -94,7 +89,7 @@ const defaultParticipants = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Roleta de nomes:</strong> Insira os nomes dos participantes, clique em Girar e o sistema sorteia um nome ao acaso usando <code>window.crypto.getRandomValues()</code>. Imparcial, instantâneo, gratuito.
           </p>
@@ -111,7 +106,7 @@ const defaultParticipants = [
               ["Jogos em grupo", "Decidir quem começa, quem faz a tarefa ou quem escolhe a atividade."],
               ["Equipes de trabalho", "Sortear responsáveis para reuniões, tarefas ou apresentações."],
             ].map(([title, desc], i) => (
-              <div class="bg-card border border-border rounded-xl p-4">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-1">{title}</p>
                 <p class="text-sm text-muted-foreground">{desc}</p>
               </div>
@@ -129,7 +124,7 @@ const defaultParticipants = [
               ["Posso adicionar muitos nomes?", "Sim, adicione quantos nomes precisar. A roleta se adapta automaticamente."],
               ["É realmente aleatório?", "Sim. Usamos window.crypto.getRandomValues(), o mesmo padrão criptográfico de bancos online."],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>
@@ -146,7 +141,7 @@ const defaultParticipants = [
               { label: "Classroom Picker", href: "/classroom-picker" },
             ].map((link) => (
               <a href={link.href}
-                class="p-4 bg-card border border-border rounded-xl text-center hover:border-primary/50 hover:shadow-md transition-all text-sm font-semibold text-foreground">
+                class="chip-link">
                 {link.label}
               </a>
             ))}

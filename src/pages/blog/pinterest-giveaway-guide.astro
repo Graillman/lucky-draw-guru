@@ -200,7 +200,7 @@ const pinterestGrowthStrategy = [
       </header>
 
       <!-- ToC -->
-      <nav class="bg-card border border-border rounded-xl p-6">
+      <nav class="ruled">
         <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
         <ol class="space-y-1.5 text-sm text-muted-foreground">
           <li><a href="#vs-instagram" class="hover:text-primary transition-colors">1. Pinterest vs. Instagram giveaways — how they differ</a></li>
@@ -242,7 +242,7 @@ const pinterestGrowthStrategy = [
             </tbody>
           </table>
         </div>
-        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Who Pinterest giveaways work best for:</strong> Lifestyle brands, food bloggers, home decor, fashion, crafting, wedding planning, fitness, parenting — niches that are already well-represented on Pinterest. Tech, B2B, gaming, and music don't perform as well.</p>
         </div>
       </section>
@@ -255,7 +255,7 @@ const pinterestGrowthStrategy = [
         </p>
         <div class="space-y-3">
           {officialRules.map((rule) => (
-            <div class="bg-card border border-border rounded-lg p-4">
+            <div class="ruled">
               <h3 class="text-foreground font-semibold text-sm flex items-center gap-2">
                 <CheckCircle size={14} className="text-green-700 dark:text-green-400 flex-shrink-0" /> {rule.rule}
               </h3>
@@ -263,7 +263,7 @@ const pinterestGrowthStrategy = [
             </div>
           ))}
         </div>
-        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+        <div class="callout">
           <h3 class="text-red-700 dark:text-red-400 font-semibold mb-2 flex items-center gap-2">
             <AlertTriangle size={16} className="text-red-700 dark:text-red-400" /> The "Save to Enter" rule is widely violated
           </h3>
@@ -281,7 +281,7 @@ const pinterestGrowthStrategy = [
         </p>
         <div class="space-y-4">
           {pinFormats.map((format) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+            <div class="ruled space-y-3">
               <h3 class="text-foreground font-bold">{format.format}</h3>
               <div class="grid grid-cols-2 gap-3 text-sm">
                 <div>
@@ -313,7 +313,7 @@ const pinterestGrowthStrategy = [
         </p>
         <div class="space-y-4">
           {entryMethods.map((method) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <h3 class="text-foreground font-bold">{method.method}</h3>
               <p class="text-muted-foreground text-sm mt-2">{method.how_to_track}</p>
               <div class="grid grid-cols-2 gap-3 mt-3">
@@ -339,13 +339,13 @@ const pinterestGrowthStrategy = [
         </p>
         <ol class="space-y-2">
           {winnerPickingProcess.map((step, i) => (
-            <li class="flex gap-4 bg-card rounded-xl p-4">
+            <li class="ruled flex gap-4">
               <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
               <p class="text-muted-foreground text-sm">{step}</p>
             </li>
           ))}
         </ol>
-        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Comment export workaround:</strong> Use your browser's "Find in Page" (Ctrl+F) to locate comments. Or use browser extensions like Comment Exporter (available for Chrome) that can scrape visible page content. Always manually verify any automated export before using it as your entry list.</p>
         </div>
       </section>
@@ -358,7 +358,7 @@ const pinterestGrowthStrategy = [
         </p>
         <div class="space-y-3">
           {pinterestGrowthStrategy.map((item) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="ruled flex gap-4">
               <TrendingUp size={18} className="text-primary mt-0.5 flex-shrink-0" />
               <div>
                 <p class="text-foreground font-semibold">{item.strategy}</p>
@@ -367,7 +367,7 @@ const pinterestGrowthStrategy = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+        <div class="callout">
           <h3 class="text-foreground font-semibold mb-2">The Pinterest advantage: longevity</h3>
           <p class="text-muted-foreground text-sm">
             A well-optimized Pinterest giveaway Pin doesn't die after 48 hours like an Instagram post. Pins circulate through search results and home feeds for months. It's common to see entries arrive weeks after the giveaway closed from Pinners who discovered the Pin organically. Close your entry period clearly in the Pin description with a specific date — and check comments after close to confirm no latecomers were included.
@@ -376,7 +376,7 @@ const pinterestGrowthStrategy = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Heart size={40} className="text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Pick Your Pinterest Giveaway Winner</h2>
         <p class="text-muted-foreground max-w-lg mx-auto">

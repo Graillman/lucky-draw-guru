@@ -151,14 +151,14 @@ const jsonLd = {
       </div>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Comment faire une roue avec des pourcentages</h2>
+        <h2 class="doc-title">Comment faire une roue avec des pourcentages</h2>
         <ol class="grid md:grid-cols-3 gap-4">
           {[
             { n: "1", t: "Écris tes parts", d: "Une ligne par part : prénoms, lots, récompenses, tâches. Tu peux aussi coller une liste depuis Excel ou Google Sheets avec « Coller une liste »." },
             { n: "2", t: "Donne un pourcentage à chacune", d: "En mode « Pourcentages », tape la chance de chaque part : 50, 30, 20… Les décimales sont acceptées (0,5 % pour un lot rare). Si le total ne fait pas 100 %, « Ajuster à 100 % » recalcule les valeurs en gardant leurs proportions." },
             { n: "3", t: "Lance la roue", d: "Chaque part occupe sur la roue une surface égale à son pourcentage. Le gagnant est tiré avec le générateur cryptographique de ton navigateur." },
           ].map(({ n, t, d }) => (
-            <li class="p-5 rounded-xl border bg-card border-border flex gap-4 items-start">
+            <li class="ruled flex gap-4 items-start">
               <span class="w-8 h-8 rounded-full border border-border text-sm font-semibold text-foreground flex items-center justify-center shrink-0">{n}</span>
               <div>
                 <h3 class="font-bold text-foreground">{t}</h3>
@@ -170,7 +170,7 @@ const jsonLd = {
       </section>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Exemples de roues avec pourcentages</h2>
+        <h2 class="doc-title">Exemples de roues avec pourcentages</h2>
         <div class="grid sm:grid-cols-2 gap-4">
           {[
             { t: "Roue des lots", d: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retente ta chance » 50 %. Tout le monde voit les chances avant le lancer." },
@@ -178,7 +178,7 @@ const jsonLd = {
             { t: "Concours avec chances bonus", d: "Une participation simple vaut une part, un partage en vaut deux : passe en mode « Poids », saisis le nombre de participations, et la roue calcule le pourcentage de chacun." },
             { t: "Décision à plusieurs", d: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences." },
           ].map(({ t, d, href, cta }) => (
-            <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+            <div class="ruled space-y-2">
               <h3 class="font-bold text-foreground">{t}</h3>
               <p class="text-sm text-muted-foreground leading-relaxed">{d}</p>
               {href && <a href={href} class="inline-block text-sm font-medium text-primary hover:underline">{cta} →</a>}
@@ -187,8 +187,8 @@ const jsonLd = {
         </div>
       </section>
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Comment fonctionne un tirage au sort pondéré ?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Comment fonctionne un tirage au sort pondéré ?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Un tirage pondéré attribue à chaque participant une probabilité proportionnelle à son poids, au lieu d'une probabilité égale pour tous. Si Alice a un poids de 3, Bob 1, Carol 1, la roue est divisée en segments de tailles 3/5, 1/5, 1/5 — les chances d'Alice sont de 60%, celles de Bob et Carol de 20% chacune.
         </p>
@@ -198,37 +198,37 @@ const jsonLd = {
       </section>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">À quoi sert un tirage au sort pondéré ?</h2>
+        <h2 class="doc-title">À quoi sert un tirage au sort pondéré ?</h2>
         <div class="grid sm:grid-cols-2 gap-4">
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Concours avec entrées bonus</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">« Liker = 1 entrée, partager = +1, tagger un ami = +1 ». Le poids de chaque participant correspond aux entrées gagnées. La roue affiche les segments proportionnels et tu peux vérifier la math avec le simulateur avant le live.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Tombolas physiques avec billets multiples</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Quelqu'un a acheté 5 billets ? Poids 5. Un seul billet ? Poids 1. Une ligne par personne — pas de noms en double qui encombrent la roue. Le segment est proportionnel à l'investissement.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Récompenses fidélité &amp; paliers</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Utilise le modèle « Paliers » : bronze ×1, argent ×3, or ×9. Pour Patreon, abonnés, ou tout programme de fidélité qui promet plus de chances aux membres anciens.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Ordre de draft sportif</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Modèle « Priorité inversée » : la dernière équipe au classement reçoit le poids 5, l'avant-dernière 4, jusqu'à 1 pour le champion. Tirage en visio, capture d'écran, publication.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Simulations probabilistes</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Besoin de tirer selon une loi de probabilité donnée ? Saisis directement tes probabilités en pourcentages, lance un tirage, ou simule-en 10 000 pour comparer la répartition obtenue à la théorie.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Répartition de tâches inégale</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Quelqu'un a moitié moins de charge cette semaine ? Poids 2. Vient de finir un gros projet ? Poids 0,5. Tirage pour répartir les tâches sans formules complexes.</p>
           </div>
         </div>
       </section>
 
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Vérifie l'équité du tirage toi-même</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Vérifie l'équité du tirage toi-même</h2>
         <p class="text-muted-foreground leading-relaxed">
           La plupart des tirages en ligne te demandent de les croire sur parole. Ici, tu peux vérifier. Dans l'outil ci-dessus, ouvre l'onglet <strong class="text-foreground">Simulateur</strong> et clique sur <strong class="text-foreground">Lancer 10 000 simulations</strong>.
         </p>
@@ -246,10 +246,10 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Questions fréquentes</h2>
+        <h2 class="doc-title">Questions fréquentes</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
                 <span>{question}</span>
                 <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
@@ -261,7 +261,7 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Outils connexes</h2>
+        <h2 class="doc-title">Outils connexes</h2>
         <ul class="space-y-3">
           {[
             { href: "/tirage-au-sort", label: "Tirage au sort en ligne", desc: "Roue classique, mêmes chances pour tous." },
@@ -272,11 +272,10 @@ const jsonLd = {
             { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Le même outil en anglais." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

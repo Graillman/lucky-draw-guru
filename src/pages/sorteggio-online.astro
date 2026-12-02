@@ -83,11 +83,6 @@ const USI = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="it" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -98,7 +93,7 @@ const USI = [
           <span class="text-foreground">Sorteggio Online</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Sorteggio Online Gratis — Ruota per Scegliere il Vincitore
           </h1>
@@ -107,7 +102,7 @@ const USI = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Sorteggio online:</strong> Aggiungi i nomi dei partecipanti, clicca su Gira la Ruota e il sistema sceglie un vincitore casualmente usando <code>window.crypto.getRandomValues()</code>. Ogni partecipante ha esattamente la stessa probabilità di vincere. Trasparente, verificabile, gratuito.
           </p>
@@ -119,7 +114,7 @@ const USI = [
           <h2 class="text-xl font-bold text-foreground">A cosa serve questo strumento</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {USI.map((uso, i) => (
-              <li class="flex items-start gap-3 bg-card border border-border rounded-xl p-4">
+              <li class="ruled flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <span class="text-sm text-muted-foreground">{uso}</span>
               </li>
@@ -138,7 +133,7 @@ const USI = [
               ["Posso usarlo per sorteggi su Instagram o TikTok?", "Sì. Copia i nomi dai commenti, aggiungili alla ruota e registra lo schermo mentre giri. Trasparente e verificabile per il tuo pubblico."],
               ["È gratuito?", "Completamente gratuito. Senza registrazione, senza download, senza pagamenti."],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>

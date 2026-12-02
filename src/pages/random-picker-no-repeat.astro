@@ -75,7 +75,7 @@ const jsonLd = {
         <span class="text-foreground">Random Picker No Repeat</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Random Picker No Repeat — Pick Every Name Once
         </h1>
@@ -88,8 +88,8 @@ const jsonLd = {
       <!-- Tool above the fold -->
       <SEOPageIsland slug="random-picker-no-repeat" hideHero client:load />
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How the No-Repeat Random Picker Works</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How the No-Repeat Random Picker Works</h2>
         <p class="text-muted-foreground leading-relaxed">
           A standard random picker can select the same name multiple times. A no-repeat picker removes each selected name from the pool so it can't come up again. The result: every person in your list gets picked exactly once, in a random order, before anyone is picked a second time.
         </p>
@@ -102,7 +102,7 @@ const jsonLd = {
             { step: "2", title: "Spin", desc: "The wheel picks a random name" },
             { step: "3", title: "Remove & repeat", desc: "Remove the winner, spin again for the next" },
           ].map(({ step, title, desc }) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center">
+            <div class="ruled text-center">
               <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mx-auto mb-2">{step}</div>
               <p class="font-semibold text-foreground text-sm">{title}</p>
               <p class="text-xs text-muted-foreground mt-1">{desc}</p>
@@ -112,9 +112,9 @@ const jsonLd = {
       </section>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">When to Use a No-Repeat Picker</h2>
+        <h2 class="doc-title">When to Use a No-Repeat Picker</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Classrooms — Call on Every Student Once</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Teachers use no-repeat selection to ensure every student gets called on during a lesson. Add the class roster, spin to select a student for a question or activity, remove them, and continue. By the end of class, every student has participated at least once. No one falls through the cracks, and no one gets called on twice while others wait.
@@ -124,21 +124,21 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Presentations — Decide the Speaking Order</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             When a group needs to present in a random order, use the no-repeat picker to generate a complete sequence. Spin once per person, remove each name as the order is set, and you have a fully randomized presentation schedule in under a minute.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Task Assignment — Distribute Work Fairly</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             When a team has a list of tasks to distribute, spin to assign each task to a different person with no one getting two tasks before everyone has one. Fair distribution without any manual effort or perceived favoritism.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Multi-Round Giveaways — Multiple Prize Tiers</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             If you have a first prize, second prize, and third prize, use the no-repeat picker to draw one winner per tier. Each winner is removed before the next prize is drawn, so no one wins twice and every prize goes to a different person.
@@ -146,8 +146,8 @@ const jsonLd = {
         </div>
       </section>
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Random Without Replacement vs. With Replacement</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Random Without Replacement vs. With Replacement</h2>
         <p class="text-muted-foreground leading-relaxed">
           <strong class="text-foreground">With replacement</strong> means after each pick, the name goes back into the pool. The same person could be chosen multiple times. This is suitable for quick, one-off random decisions where fairness over time doesn't matter.
         </p>
@@ -160,10 +160,10 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -172,20 +172,17 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
-            { href: "/random-name-picker", label: "Random Name Picker", desc: "Standard random name selector from any list." },
             { href: "/classroom-picker", label: "Classroom Picker", desc: "Dedicated random picker for teachers and classrooms." },
             { href: "/wheel-of-names", label: "Wheel of Names", desc: "The classic spinning wheel for random name selection." },
-            { href: "/team-generator", label: "Team Generator", desc: "Split a list into random teams." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

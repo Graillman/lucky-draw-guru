@@ -244,7 +244,7 @@ const jsonLd = {
 
       <!-- Creature lore -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">The Creatures</h2>
+        <h2 class="doc-title">The Creatures</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             { name: "🐉 Dragon", desc: "Fierce, powerful, ancient. You command respect through strength and intelligence. Fire runs through your veins." },
@@ -257,7 +257,7 @@ const jsonLd = {
             { name: "🌿 Centaur", desc: "Wisdom of the ages, strength of nature. A bridge between the animal and the divine." },
             { name: "🐺 Werewolf", desc: "Torn between two worlds. Wild and loyal, primal and human — you contain multitudes." },
           ].map(({ name, desc }) => (
-            <div class="p-4 rounded-xl border bg-card border-border space-y-2 hover:border-primary/40 transition-colors">
+            <div class="ruled space-y-2">
               <p class="font-bold text-foreground text-sm">{name}</p>
               <p class="text-xs text-muted-foreground leading-relaxed">{desc}</p>
             </div>
@@ -266,7 +266,7 @@ const jsonLd = {
       </section>
 
       <!-- Use cases -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/20 space-y-3">
+      <section class="doc-section space-y-3">
         <h2 class="text-lg font-bold text-foreground">Perfect for</h2>
         <ul class="grid sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
           <li class="flex items-center gap-2"><span class="text-primary">→</span> Fantasy game night character assignment</li>
@@ -289,7 +289,7 @@ const jsonLd = {
             { href: "/", label: "🎲 Spin the Wheel", desc: "The full random picker — add any list." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <div>
                   <p class="font-semibold text-foreground text-sm">{label}</p>
                   <p class="text-xs text-muted-foreground mt-0.5">{desc}</p>

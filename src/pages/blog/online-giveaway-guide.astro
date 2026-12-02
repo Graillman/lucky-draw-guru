@@ -53,7 +53,7 @@ const jsonLd = {
       <section class="space-y-5">
         <h2 class="text-2xl font-bold text-foreground">Part 1: Planning Your Giveaway</h2>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div class="ruled space-y-4">
           <h3 class="text-lg font-semibold text-foreground">Define Your Goal First</h3>
           <p class="text-muted-foreground text-sm leading-relaxed">
             Before choosing a prize, define what success looks like. Are you trying to grow followers? Generate email leads? Increase post engagement? Drive traffic to a new product? Your goal determines everything else.
@@ -73,7 +73,7 @@ const jsonLd = {
           </div>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div class="ruled space-y-4">
           <h3 class="text-lg font-semibold text-foreground">Choosing the Right Prize</h3>
           <p class="text-muted-foreground text-sm leading-relaxed">
             The prize is the most important decision. A generic prize (iPhone, gift card) attracts everyone and converts no one — you'll gain followers who unfollow immediately after. A niche-specific prize attracts your exact target audience and builds lasting engagement.
@@ -128,7 +128,7 @@ const jsonLd = {
             forbidden: ["Asking users to create multiple accounts to enter", "Mass duplicate content"],
           },
         ].map((item, i) => (
-          <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div key={i} class="ruled space-y-3">
             <h3 class="font-bold text-foreground flex items-center gap-2">
               <span>{item.icon}</span> {item.platform}
             </h3>
@@ -163,7 +163,7 @@ const jsonLd = {
         <p class="text-muted-foreground leading-relaxed">
           The solution: use a verifiable random picker, record the selection on screen, and post the recording publicly when you announce the winner.
         </p>
-        <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div class="ruled space-y-4">
           <h3 class="font-semibold text-foreground flex items-center gap-2">
             <Trophy className="w-5 h-5 text-primary" /> The transparent selection process
           </h3>
@@ -196,7 +196,7 @@ const jsonLd = {
       {/* Part 4: Legal */}
       <section class="space-y-5">
         <h2 class="text-2xl font-bold text-foreground">Part 4: Legal Requirements</h2>
-        <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div class="ruled space-y-3">
           <div class="flex items-start gap-3">
             <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
             <div class="space-y-2">
@@ -228,7 +228,7 @@ const jsonLd = {
             { action: "Engage with the spike in followers immediately", why: "New followers are most engaged in the first 48 hours. Post valuable content immediately to convert them into long-term fans." },
             { action: "Track your metrics before and after", why: "Follower count, engagement rate, website traffic. Quantify the ROI so you can scale what works." },
           ].map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-4 space-y-1">
+            <div key={i} class="ruled space-y-1">
               <p class="font-semibold text-foreground text-sm">{item.action}</p>
               <p class="text-xs text-muted-foreground"><strong class="text-foreground">Why:</strong> {item.why}</p>
             </div>
@@ -237,7 +237,7 @@ const jsonLd = {
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Globe className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Run your giveaway the right way</h2>
         <p class="text-muted-foreground">Use our free giveaway picker to select a winner transparently. Works for Instagram, TikTok, YouTube, and any platform.</p>

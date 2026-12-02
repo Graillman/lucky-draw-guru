@@ -85,14 +85,14 @@ const afterSteps = [
       </section>
 
       {/* Why TikTok Giveaways Work */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Video className="w-5 h-5 text-primary" /> Why TikTok Giveaways Work
         </h2>
         <p class="text-muted-foreground leading-relaxed">
           TikTok's algorithm rewards engagement signals: comments, shares, saves, and watch time. A giveaway post naturally generates massive comment counts, which tells the algorithm to push it to more people. This creates a flywheel: more reach → more entries → more comments → even more reach.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground text-sm">The result:</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Giveaway videos routinely outperform regular content by 3–10× in views</li>
@@ -109,7 +109,7 @@ const afterSteps = [
         <h2 class="text-2xl font-bold text-foreground">Choosing Your Entry Format</h2>
         <div class="space-y-4">
           {entryFormats.map((format, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={i} class="ruled space-y-3">
               <div class="flex items-center gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{i + 1}</span>
                 <h3 class="text-lg font-semibold text-foreground">{format.title}</h3>
@@ -127,7 +127,7 @@ const afterSteps = [
       </section>
 
       {/* Prize Selection */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Trophy className="w-5 h-5 text-primary" /> Selecting the Right Prize
         </h2>
@@ -156,7 +156,7 @@ const afterSteps = [
       </section>
 
       {/* Collecting Entries */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Users className="w-5 h-5 text-primary" /> Collecting and Cleaning Entries
         </h2>
@@ -181,7 +181,7 @@ const afterSteps = [
       <AdPlaceholder position="after-winners" client:visible />
 
       {/* Drawing the Winner */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-6 md:p-8 space-y-4">
+      <section class="doc-section space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Trophy className="w-5 h-5 text-primary" /> Drawing the Winner
         </h2>
@@ -208,7 +208,7 @@ const afterSteps = [
       </section>
 
       {/* Legal Compliance */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300" /> Legal Compliance Basics
         </h2>
@@ -225,7 +225,7 @@ const afterSteps = [
       </section>
 
       {/* After the Giveaway */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Video className="w-5 h-5 text-primary" /> After the Giveaway
         </h2>

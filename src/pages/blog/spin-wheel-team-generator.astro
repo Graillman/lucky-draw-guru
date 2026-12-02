@@ -50,7 +50,7 @@ const jsonLd = {
       </section>
 
       {/* Why Random */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Scale className="w-5 h-5 text-primary" /> Why Random Team Selection is the Fairest Method
         </h2>
@@ -105,7 +105,7 @@ const jsonLd = {
             icon: Trophy,
           },
         ].map((item, i) => (
-          <div key={i} class="bg-card border border-border rounded-xl p-6 space-y-3">
+          <div key={i} class="ruled space-y-3">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <item.icon className="w-5 h-5 text-primary" />
@@ -142,7 +142,7 @@ const jsonLd = {
             "Re-generate if you want a different distribution",
             "Copy or share the result",
           ].map((step, i) => (
-            <div key={i} class="flex items-center gap-3 bg-card border border-border rounded-xl p-4">
+            <div key={i} class="ruled flex items-center gap-3">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
               <p class="text-sm text-muted-foreground">{step}</p>
             </div>
@@ -172,7 +172,7 @@ const jsonLd = {
               a: "The participant list is saved in your browser's local storage, but generated team results are not automatically saved. We recommend screenshotting or copying the result before closing.",
             },
           ].map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>
@@ -181,11 +181,11 @@ const jsonLd = {
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Shuffle className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Split your teams in seconds</h2>
         <p class="text-muted-foreground">Free, no signup, works on any device. Fair teams generated instantly.</p>
-        <a href="/team-generator" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+        <a href="/classroom-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
           Open Team Generator <ArrowRight className="w-4 h-4" />
         </a>
       </section>

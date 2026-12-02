@@ -183,7 +183,7 @@ const wheelUseCases = [
       </header>
 
       <!-- ToC -->
-      <nav class="bg-card border border-border rounded-xl p-6">
+      <nav class="ruled">
         <h2 class="text-foreground font-semibold mb-3">Tables in this guide</h2>
         <ol class="space-y-1.5 text-sm text-muted-foreground">
           <li><a href="#use-cases" class="hover:text-primary transition-colors">1. How DMs use random wheels at the table</a></li>
@@ -207,7 +207,7 @@ const wheelUseCases = [
         </p>
         <div class="space-y-3">
           {wheelUseCases.map((item) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
+            <div class="ruled flex gap-4">
               <Scroll size={18} className="text-primary mt-0.5 flex-shrink-0" />
               <div>
                 <p class="text-foreground font-semibold">{item.use}</p>
@@ -216,7 +216,7 @@ const wheelUseCases = [
             </div>
           ))}
         </div>
-        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Setup tip:</strong> Before your session, open 5-6 separate browser tabs — one per wheel type (encounters, NPCs, weather, loot, wild magic). Have them ready to spin. You can switch between them in seconds when players inevitably surprise you.</p>
         </div>
       </section>
@@ -227,7 +227,7 @@ const wheelUseCases = [
         <p class="text-muted-foreground">
           These encounters are designed to be starting points, not scripts. Each one has room for expansion, negotiation, or a completely different direction based on what your players do.
         </p>
-        <div class="bg-card border border-border rounded-xl p-5">
+        <div class="ruled">
           <p class="text-muted-foreground text-xs mb-3 font-semibold uppercase">Copy to your wheel — one per line</p>
           <ul class="space-y-2">
             {encounterTypes.map((enc, i) => (
@@ -250,7 +250,7 @@ const wheelUseCases = [
           Two wheels: one for personality, one for speech pattern. Spin both for an instant NPC you can play immediately without any prep.
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-card border border-border rounded-xl p-5">
+          <div class="ruled">
             <h3 class="text-foreground font-semibold mb-3">Personality Wheel</h3>
             <ul class="space-y-1.5">
               {npcPersonalities.map((p, i) => (
@@ -261,7 +261,7 @@ const wheelUseCases = [
               ))}
             </ul>
           </div>
-          <div class="bg-card border border-border rounded-xl p-5">
+          <div class="ruled">
             <h3 class="text-foreground font-semibold mb-3">Voice/Speech Wheel</h3>
             <ul class="space-y-1.5">
               {npcVoices.map((v, i) => (
@@ -273,7 +273,7 @@ const wheelUseCases = [
             </ul>
           </div>
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-lg p-4">
+        <div class="callout">
           <p class="text-primary text-sm"><strong>DM tip:</strong> Spin personality first, then spin voice. A paranoid NPC who speaks only in questions is a completely different roleplay challenge than a paranoid NPC who is gravelly and dramatic. Two spins, infinite combinations.</p>
         </div>
       </section>
@@ -284,7 +284,7 @@ const wheelUseCases = [
         <p class="text-muted-foreground">
           The official Wild Magic Surge table is great — but it's a d100 table in a book. A spin wheel is faster, visible to the whole table, and can be customized for your campaign's tone. These entries lean comedic but have real gameplay consequences.
         </p>
-        <div class="bg-card border border-border rounded-xl p-5">
+        <div class="ruled">
           <ul class="space-y-2">
             {wildMagicSurges.map((surge, i) => (
               <li class="flex items-start gap-3 text-muted-foreground text-sm">
@@ -321,7 +321,7 @@ const wheelUseCases = [
         <p class="text-muted-foreground">
           Loot tables in D&D often produce either boring gold or game-breaking magic items. This table leans toward interesting low-magic finds that create stories, not just stats.
         </p>
-        <div class="bg-card border border-border rounded-xl p-5">
+        <div class="ruled">
           <ul class="space-y-2">
             {lootTableItems.map((item, i) => (
               <li class="flex items-start gap-3 text-muted-foreground text-sm">
@@ -341,7 +341,7 @@ const wheelUseCases = [
         </p>
         <div class="space-y-2">
           {questHooks.map((hook, i) => (
-            <div class="flex items-start gap-3 bg-card rounded-lg p-4 border border-border">
+            <div class="ruled flex items-start gap-3">
               <Star size={14} className="text-primary mt-0.5 flex-shrink-0" />
               <p class="text-muted-foreground text-sm">{hook}</p>
             </div>
@@ -365,7 +365,7 @@ const wheelUseCases = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Dice5 size={40} className="text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Build Your D&D Random Wheel</h2>
         <p class="text-muted-foreground max-w-lg mx-auto">

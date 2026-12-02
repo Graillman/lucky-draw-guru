@@ -164,7 +164,7 @@ const jsonLd = {
 
       <!-- When to use -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">When to use the Yes or No Wheel</h2>
+        <h2 class="doc-title">When to use the Yes or No Wheel</h2>
         <div class="grid md:grid-cols-2 gap-4">
           {[
             { icon: "⚖️", title: "Break a tie vote", desc: "Two people can't agree? Let the wheel cast the deciding vote. No debate, no bias — pure random." },
@@ -174,7 +174,7 @@ const jsonLd = {
             { icon: "🧹", title: "Kids' chores & activities", desc: "Who does the dishes? Does screen time get extended? The wheel settles it without negotiation." },
             { icon: "💼", title: "Business decisions with a nudge", desc: "When two options are genuinely equal, random selection is a valid and defensible method." },
           ].map(({ icon, title, desc }) => (
-            <div class="p-5 rounded-xl border bg-card border-border space-y-2 hover:border-primary/40 transition-colors">
+            <div class="ruled space-y-2">
               <h3 class="font-bold text-foreground flex items-center gap-2"><span class="text-xl">{icon}</span>{title}</h3>
               <p class="text-sm text-muted-foreground leading-relaxed">{desc}</p>
             </div>
@@ -183,8 +183,8 @@ const jsonLd = {
       </section>
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to use it</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">How to use it</h2>
         <div class="grid sm:grid-cols-3 gap-4 pt-2">
           {[
             { step: "1", title: "Spin immediately", desc: "Yes, No, Maybe and Ask Again are already loaded — just hit spin." },
@@ -201,8 +201,8 @@ const jsonLd = {
       </section>
 
       <!-- Beyond yes/no -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Beyond Yes and No</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Beyond Yes and No</h2>
         <p class="text-muted-foreground leading-relaxed">
           A yes/no wheel is the simplest form of a decision wheel. But the same concept scales — instead of "Yes" and "No," try "Option A," "Option B," and "Option C." Or add "Absolutely," "Definitely not," and "Ask me tomorrow" for a Magic 8-Ball experience. Click ✏️ Customize entries to make it yours.
         </p>
@@ -211,10 +211,10 @@ const jsonLd = {
 
       <!-- FAQs -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between gap-2">
                 {question}
                 <span class="text-muted-foreground shrink-0 group-open:rotate-180 transition-transform">▾</span>
@@ -227,7 +227,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/decision-wheel", label: "Decision Wheel", desc: "Spin to choose between any list of options." },
@@ -235,11 +235,10 @@ const jsonLd = {
             { href: "/", label: "Spin the Wheel", desc: "The full featured random picker." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

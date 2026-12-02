@@ -64,11 +64,6 @@ const defaultParticipants = [
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -79,7 +74,7 @@ const defaultParticipants = [
           <span class="text-foreground">在线转盘</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             在线转盘 — 随机抽签，公平公正
           </h1>
@@ -88,7 +83,7 @@ const defaultParticipants = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">在线转盘：</strong>输入参与者姓名，点击转动，系统使用 <code>window.crypto.getRandomValues()</code> 随机选出获奖者。每位参与者获选概率完全相同，结果透明可验证，完全免费。
           </p>
@@ -105,7 +100,7 @@ const defaultParticipants = [
               ["团队决策", "随机分配任务、选择发言人或决定顺序。"],
               ["游戏娱乐", "决定谁先开始，随机选择游戏规则。"],
             ].map(([title, desc], i) => (
-              <div class="bg-card border border-border rounded-xl p-4">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-1">{title}</p>
                 <p class="text-sm text-muted-foreground">{desc}</p>
               </div>
@@ -123,7 +118,7 @@ const defaultParticipants = [
               ["可以添加多少个参与者？", "可以添加任意数量的参与者。转盘会自动适应。"],
               ["免费使用吗？", "完全免费，无需注册，无需下载，直接在浏览器中使用。"],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>

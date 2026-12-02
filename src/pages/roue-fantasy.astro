@@ -108,15 +108,15 @@ const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancie
         <span class="text-foreground">Roue fantasy</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-4">
+      <section class="page-hero">
         <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Roue fantasy : butin, rencontres et coups du sort</h1>
         <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">Une roue de tirage au sort qui a sa place sur la table de jeu. Trois mondes au choix, des poids pour la rareté, et un tirage que chaque joueur peut vérifier lui-même.</p>
       </section>
 
       <WheelV2 universe="fantasy" lang="fr" preset={preset} />
 
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Pensée pour la table de jeu</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Pensée pour la table de jeu</h2>
         <p class="text-muted-foreground leading-relaxed">La plupart des roues en ligne ressemblent à un jeu télévisé. Celle-ci ressemble à un objet qu'un mage garderait sous cloche. La liste s'ouvre sur une petite table de butin pour que tu puisses lancer tout de suite, puis tu la remplaces par la tienne.</p>
         <ul class="rw-list text-muted-foreground leading-relaxed">
           <li>Tables de butin : donne 5 ou 6 parts aux objets courants et une seule à l'épée légendaire. Les quartiers sont proportionnels aux chances, donc toute la table voit la rareté de chaque objet.</li>
@@ -125,28 +125,28 @@ const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancie
           <li>Parties filmées ou en direct : le mode scène remplit l'écran avec la roue, et rien d'autre.</li>
         </ul>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Trois mondes, une seule liste</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Trois mondes, une seule liste</h2>
         <p class="text-muted-foreground leading-relaxed">Arcane luit en violet, Dragon brûle entre braise et or, Sylve est vert forêt cerclé d'argent. Changer de monde ne touche ni à tes entrées ni à leurs poids, et les styles Classique et Pro restent à un clic si tu as besoin de la même liste en réunion lundi.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Le poids, c'est la rareté</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Le poids, c'est la rareté</h2>
         <p class="text-muted-foreground leading-relaxed">Active Pondéré et chaque entrée reçoit un nombre de parts. Une entrée qui a 6 parts sur 21 gagne 28,6 % du temps, et ce pourcentage s'affiche à côté d'elle. Si tu en doutes, lance la simulation intégrée : 10 000 tirages, avec le résultat mesuré à côté du résultat attendu.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Un résultat que personne ne peut orienter</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Un résultat que personne ne peut orienter</h2>
         <p class="text-muted-foreground leading-relaxed">Avant chaque lancer, la page affiche une empreinte : le hachage SHA-256 d'une graine secrète produite par le générateur cryptographique de ton navigateur. Le gagnant est calculé à partir de cette graine et de ta liste, puis la roue est animée pour s'arrêter dessus. Après le lancer, la graine est révélée, et un bouton vérifie qu'elle correspond à l'empreinte et qu'elle désigne bien le gagnant. Une fois l'empreinte à l'écran, le meneur de jeu ne peut plus changer le résultat.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Partager la roue par un lien</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Partager la roue par un lien</h2>
         <p class="text-muted-foreground leading-relaxed">« Copier le lien de la roue » range tes entrées, leurs poids et le monde choisi dans l'adresse, après le signe #. Cette partie d'une adresse n'est jamais envoyée à un serveur : ta liste reste entre toi et les personnes à qui tu donnes le lien. Pas de compte, rien à installer.</p>
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Questions fréquentes</h2>
+        <h2 class="doc-title">Questions fréquentes</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
                 <span>{question}</span>
                 <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
@@ -158,15 +158,14 @@ const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancie
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Outils connexes</h2>
+        <h2 class="doc-title">Outils connexes</h2>
         <ul class="space-y-3">
           {related.map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

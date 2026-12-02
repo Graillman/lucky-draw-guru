@@ -28,7 +28,8 @@ for (const file of parts) {
 }
 
 // Only pages that are their own canonical are listed: no redirect stubs
-// (Astro.redirect in static mode = meta-refresh page), no page canonicalised to another URL.
+// (Astro.redirect in static mode = meta-refresh page), no page canonicalised to
+// another URL, no page marked noindex.
 function shouldList(urlPath) {
   const self = urlPath.replace(/\/$/, '') || '/';
   const rel = self.replace(/^\//, '');
@@ -38,6 +39,10 @@ function shouldList(urlPath) {
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, 'utf8');
     if (/http-equiv=["']?refresh/i.test(html.slice(0, 3000))) return false;
+    // A page that asks not to be indexed has no place in the sitemap (it was
+    // reported by Search Console as "excluded by noindex", e.g. /gallery).
+    const robots = html.match(/<meta name="robots" content="([^"]+)"/i);
+    if (robots && /noindex/i.test(robots[1])) return false;
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
     if (canonical) {
       const target = new URL(canonical[1], siteUrl).pathname.replace(/\/$/, '') || '/';

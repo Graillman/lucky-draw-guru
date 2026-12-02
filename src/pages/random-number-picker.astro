@@ -75,7 +75,7 @@ const jsonLd = {
         <span class="text-foreground">Random Number Picker</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Random Number Picker — Spin the Wheel
         </h1>
@@ -88,6 +88,7 @@ const jsonLd = {
       <!-- Tool above the fold -->
       <SEOPageIsland
         slug="random-number-picker"
+        hideHero
         defaultParticipants={[
           { pseudo: "1", weight: 1 },
           { pseudo: "2", weight: 1 },
@@ -103,8 +104,8 @@ const jsonLd = {
         client:load
       />
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Common Number Ranges to Spin</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Common Number Ranges to Spin</h2>
         <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
           {[
             { range: "1 – 6", use: "Standard die roll" },
@@ -114,7 +115,7 @@ const jsonLd = {
             { range: "1 – 52", use: "Playing card draw" },
             { range: "0 – 36", use: "Roulette numbers" },
           ].map(({ range, use }) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center">
+            <div class="ruled text-center">
               <p class="font-bold text-primary text-lg">{range}</p>
               <p class="text-xs text-muted-foreground mt-1">{use}</p>
             </div>
@@ -123,30 +124,30 @@ const jsonLd = {
       </section>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">When to Use a Random Number Wheel</h2>
+        <h2 class="doc-title">When to Use a Random Number Wheel</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Raffle Ticket Draws</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             If your raffle tickets are numbered 1 through 500, add those numbers to the wheel and spin to draw the winning ticket number. The visual spin makes the draw transparent and shareable — a plain random number generator doesn't have the same impact.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Board Games and Tabletop RPG</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Missing a die? Use the wheel as a virtual dice roller. Add 1–6 for a standard die, 1–12 for a D12, or 1–20 for a D20. The spin animation makes it more engaging than typing a number into a calculator.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Classroom Number Activities</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Teachers use the number wheel for math activities, randomly assigning problems, picking page numbers for reading exercises, or generating numbers for mental math practice. The visual element keeps students engaged.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Custom Lottery Picks</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             For internal office pools or friendly lottery-style games, add your specific number set to the wheel. Remove numbers as they're drawn (using no-repeat mode) to ensure each number only appears once.
@@ -154,8 +155,8 @@ const jsonLd = {
         </div>
       </section>
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Why a Wheel Instead of a Random Number Generator?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Why a Wheel Instead of a Random Number Generator?</h2>
         <p class="text-muted-foreground leading-relaxed">
           A plain random number generator just shows you a number. The wheel shows <em>everyone</em> how the number was selected — in real time, visually, with a result they can see landing. This matters for group settings where trust in the fairness of the draw is important.
         </p>
@@ -168,10 +169,10 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -180,21 +181,20 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
-            { href: "/random-wheel", label: "Random Wheel", desc: "Customizable wheel for any list of options." },
-            { href: "/random-name-picker", label: "Random Name Picker", desc: "Randomly pick a name from your list." },
+            { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
+            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
             { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Different odds for different entries." },
             { href: "/random-picker-no-repeat", label: "Random Picker No Repeat", desc: "Pick every number exactly once, in random order." },
             { href: "/decision-wheel", label: "Decision Wheel", desc: "Use a wheel to make any random choice." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

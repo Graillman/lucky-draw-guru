@@ -108,20 +108,20 @@ const preset = undefined;
         <span class="text-foreground">Tirage au sort professionnel</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-4">
+      <section class="page-hero">
         <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Tirage au sort professionnel : une roue épurée et vérifiable</h1>
         <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">Une roue sobre pour le travail : elle remplit l'écran, le gagnant se lit du fond de la salle, et chacun peut vérifier que le tirage était honnête.</p>
       </section>
 
       <WheelV2 universe="pro" lang="fr" preset={preset} />
 
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Faite pour être projetée</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Faite pour être projetée</h2>
         <p class="text-muted-foreground leading-relaxed">Le mode scène masque tout sauf la roue et l'agrandit sur tout l'écran. Il fonctionne aussi sur iPhone, où Safari n'offre pas de vrai plein écran aux pages web. Le pointeur est à droite : le nom gagnant s'arrête à l'horizontale et se lit comme un texte normal.</p>
         <p class="text-muted-foreground leading-relaxed">Rien à intégrer dans tes diapositives : ouvre la page dans un onglet avant la réunion et bascule dessus au moment du tirage.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Ce qu'on en fait en équipe</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Ce qu'on en fait en équipe</h2>
         <ul class="rw-list text-muted-foreground leading-relaxed">
           <li>Points d'équipe et rétrospectives : qui parle en premier, qui prend les notes, qui présente la prochaine fois.</li>
           <li>Ateliers, formations et salles de classe : interroger au hasard et retirer chaque nom une fois tiré.</li>
@@ -129,24 +129,24 @@ const preset = undefined;
           <li>Répartir équitablement : astreintes, ordre de relecture, choix des dates de congés.</li>
         </ul>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Un tirage que l'on peut vérifier</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Un tirage que l'on peut vérifier</h2>
         <p class="text-muted-foreground leading-relaxed">Avant chaque lancer, la page affiche une empreinte : le hachage SHA-256 d'une graine secrète produite par le générateur cryptographique de ton navigateur. Le gagnant est calculé à partir de cette graine et de ta liste, puis la roue est animée pour s'arrêter dessus. Après le lancer, la graine est révélée, et un bouton vérifie qu'elle correspond à l'empreinte et qu'elle désigne bien le gagnant. Si quelqu'un demande si le tirage était honnête, tu as mieux qu'une promesse à lui montrer.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Ta liste reste chez toi</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Ta liste reste chez toi</h2>
         <p class="text-muted-foreground leading-relaxed">Les participants sont gardés dans ton navigateur : la roue est prête la semaine suivante. « Copier le lien de la roue » range toute la roue dans l'adresse, après le signe #, une partie que les navigateurs n'envoient jamais aux serveurs. Pas de compte, pas d'envoi de fichier.</p>
       </section>
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Des poids quand les chances doivent différer</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Des poids quand les chances doivent différer</h2>
         <p class="text-muted-foreground leading-relaxed">Active Pondéré pour donner un nombre de parts à chaque entrée, par exemple une part par ticket acheté. Chaque entrée affiche son pourcentage exact, et une simulation de 10 000 tirages te permet de confirmer que la roue respecte les chances annoncées.</p>
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Questions fréquentes</h2>
+        <h2 class="doc-title">Questions fréquentes</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
                 <span>{question}</span>
                 <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
@@ -158,15 +158,14 @@ const preset = undefined;
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Outils connexes</h2>
+        <h2 class="doc-title">Outils connexes</h2>
         <ul class="space-y-3">
           {related.map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

@@ -66,7 +66,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Twitch Giveaway Picker — Live Draws Your Chat Will Love
         </h1>
@@ -79,8 +79,8 @@ const jsonLd = {
       <SEOPageIsland slug="twitch-giveaway-picker" hideHero client:load />
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Does the Twitch Giveaway Picker Work?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How Does the Twitch Giveaway Picker Work?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Collect viewer names from your Twitch chat, subscriber list, or channel points redemptions. Paste them into the wheel, share your screen, and spin to draw a winner live while your audience watches.
         </p>
@@ -91,30 +91,30 @@ const jsonLd = {
 
       <!-- Step-by-step guide -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Run a Twitch Giveaway Live</h2>
+        <h2 class="doc-title">How to Run a Twitch Giveaway Live</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Setup Before Going Live</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Plan your giveaway trigger: subscriber-only, follower-only, chat command, or channel points. Open Real Wheel Picker in a browser tab. In OBS/Streamlabs, add a Browser Source pointing to your picker tab, OR simply screen-share the tab when it's time to draw.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Collecting Entries During Stream</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Chat-based: Ask viewers to type a keyword like !enter in chat. Copy unique usernames from chat (most Twitch bots can export chat participants). Subscriber/follower lists: Export from Twitch Creator Dashboard &gt; Analytics &gt; Subscribers. Channel Points redemption: Create a Channel Points reward called 'Enter Giveaway' and export the redemption list.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">The Draw — Making It a Moment</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Build hype: 'We're drawing the winner in 60 seconds!' Show the loaded wheel on stream. Let chat see all the names. Count down: '3... 2... 1... SPIN!' The wheel animation creates natural suspense as it slows. React to the result — your genuine reaction is content.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">OBS/Streamlabs Integration</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Browser Source: Add a new Browser Source with the URL of your picker page. Resize to fit your layout. Window Capture: Alternatively, capture the browser window directly. Scene switching: Create a dedicated 'Giveaway' scene with the wheel prominently displayed.
@@ -124,7 +124,7 @@ const jsonLd = {
 
       <!-- Use Cases -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground text-center">Use Cases</h2>
+        <h2 class="doc-title text-center">Use Cases</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
           {[
             { emoji: "🎥", title: "Live Stream Draws", desc: "Spin on screen for chat to watch" },
@@ -134,7 +134,7 @@ const jsonLd = {
             { emoji: "✨", title: "Viewer Rewards", desc: "Random rewards for active viewers" },
             { emoji: "📺", title: "OBS Overlay", desc: "Use as a visual overlay in your stream" },
           ].map((c) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
+            <div class="ruled text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
               <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
               <p class="text-xs text-muted-foreground">{c.desc}</p>
@@ -145,10 +145,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -157,8 +157,8 @@ const jsonLd = {
       </section>
 
       <!-- SEO bottom -->
-      <section class="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Free Twitch Giveaway Picker — Live Draws Your Chat Will Love</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Free Twitch Giveaway Picker — Live Draws Your Chat Will Love</h2>
         <p class="text-muted-foreground leading-relaxed">
           Our Twitch giveaway picker creates visual, hype-worthy live draws that are better content than any bot command. Load viewer names, spin the wheel on stream, and let chat explode when the winner is revealed. Works with OBS and Streamlabs as a browser source. For off-stream draws, see our Discord (<a href="/discord-giveaway-picker" class="text-primary hover:underline">/discord-giveaway-picker</a>) and YouTube (<a href="/youtube-giveaway-picker" class="text-primary hover:underline">/youtube-giveaway-picker</a>) pickers.
         </p>
@@ -166,7 +166,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/discord-giveaway-picker", label: "Discord Giveaway Picker", desc: "Pick winners from Discord server members or reactions." },
@@ -176,12 +176,11 @@ const jsonLd = {
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

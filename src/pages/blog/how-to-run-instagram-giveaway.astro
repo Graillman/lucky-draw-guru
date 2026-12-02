@@ -80,7 +80,7 @@ const checklist = [
       </section>
 
       {/* Table of Contents */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why-giveaways" class="hover:underline">Why Instagram giveaways work</a></li>
@@ -102,7 +102,7 @@ const checklist = [
         <p class="text-muted-foreground leading-relaxed">
           In our experience analyzing giveaway campaigns, accounts that run well-structured giveaways consistently see their largest follower spikes during the campaign window — often outpacing normal growth by a significant margin. The key metric Instagram's algorithm rewards is <em>saves and shares</em> — both of which naturally spike during giveaways.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">What makes a giveaway go viral?</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> A prize that your specific audience genuinely wants</li>
@@ -124,7 +124,7 @@ const checklist = [
         <p class="text-muted-foreground leading-relaxed">
           Your rules should clearly state: who is eligible (age, country), how to enter, what the prize is, the end date, and how the winner will be chosen and notified.
         </p>
-        <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div class="ruled space-y-3">
           <p class="font-semibold text-foreground">Example caption template:</p>
           <div class="bg-muted/30 rounded-lg p-4 text-sm text-muted-foreground font-mono leading-relaxed">
             🎁 GIVEAWAY — [Prize name]!<br /><br />
@@ -143,7 +143,7 @@ const checklist = [
         <h2 class="text-2xl font-bold text-foreground">Best Entry Methods (Ranked by Effectiveness)</h2>
         <div class="space-y-3">
           {entryMethods.map((item) => (
-            <div key={item.rank} class="bg-card border border-border rounded-xl p-5 flex gap-4">
+            <div key={item.rank} class="ruled flex gap-4">
               <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <span class="text-primary font-bold text-sm">{item.rank}</span>
               </div>
@@ -169,7 +169,7 @@ const checklist = [
           The correct method: collect all eligible usernames, paste them into a random picker tool, and let the algorithm choose. This is provably fair and you can record the screen for proof.
         </p>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div class="ruled space-y-4">
           <h3 class="text-lg font-semibold text-foreground flex items-center gap-2">
             <Trophy className="w-5 h-5 text-primary" /> Step-by-step: fair winner selection
           </h3>
@@ -218,7 +218,7 @@ const checklist = [
         <p class="text-muted-foreground leading-relaxed">
           Give winners 48–72 hours to respond. If they don't, you can legitimately pick a runner-up using the same random selection process. Document this in your announcement.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground flex items-center gap-2"><Share2 className="w-4 h-4 text-primary" /> Winner announcement best practices</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Post the screen recording of the wheel spin as proof</li>
@@ -234,7 +234,7 @@ const checklist = [
         <h2 class="text-2xl font-bold text-foreground">Common Mistakes That Kill Giveaway Credibility</h2>
         <div class="space-y-3">
           {mistakes.map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <div class="flex items-start gap-2">
                 <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
                 <p class="font-semibold text-foreground">{item.mistake}</p>
@@ -248,7 +248,7 @@ const checklist = [
       {/* Section 7 */}
       <section id="checklist" class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Complete Instagram Giveaway Checklist</h2>
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           {checklist.map((item, i) => (
             <label key={i} class="flex items-start gap-3 cursor-pointer group">
               <div class="w-5 h-5 rounded border border-border bg-muted/30 flex-shrink-0 mt-0.5 group-hover:border-primary transition-colors" />
@@ -259,7 +259,7 @@ const checklist = [
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Trophy className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Ready to run your giveaway?</h2>
         <p class="text-muted-foreground">Use our free Instagram Giveaway Picker to select a winner — no signup, no ads during selection, just fair randomness.</p>
@@ -277,12 +277,12 @@ const checklist = [
       <section class="space-y-4">
         <h2 class="text-xl font-bold text-foreground">Related guides</h2>
         <div class="grid sm:grid-cols-2 gap-4">
-          <a href="/blog/online-giveaway-guide" class="bg-card border border-border rounded-xl p-5 hover:border-primary transition-colors space-y-2">
+          <a href="/blog/online-giveaway-guide" class="ruled ruled-link space-y-2">
             <p class="font-semibold text-foreground text-sm">How to Run a Fair Online Giveaway</p>
             <p class="text-xs text-muted-foreground">Best practices for any platform — not just Instagram</p>
             <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>
           </a>
-          <a href="/blog/spin-wheel-ideas" class="bg-card border border-border rounded-xl p-5 hover:border-primary transition-colors space-y-2">
+          <a href="/blog/spin-wheel-ideas" class="ruled ruled-link space-y-2">
             <p class="font-semibold text-foreground text-sm">50 Spin the Wheel Ideas</p>
             <p class="text-xs text-muted-foreground">Creative ways to use a random wheel for prizes and fun</p>
             <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>

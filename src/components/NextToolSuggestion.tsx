@@ -10,7 +10,6 @@ const NextToolSuggestion = ({ currentPath, mode }: NextToolSuggestionProps) => {
 
   const TOOLS = [
     { path: "/yes-no-wheel", label: t.nextToolYesNo },
-    { path: "/team-generator", label: t.nextToolTeam },
     { path: "/random-number-picker", label: t.nextToolNumber },
     { path: "/giveaway-picker", label: t.nextToolGiveaway },
     { path: "/classroom-picker", label: t.nextToolClassroom },

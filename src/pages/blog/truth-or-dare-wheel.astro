@@ -125,7 +125,7 @@ const wheelFormats = [
         </div>
       </section>
 
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why-wheel" class="hover:underline">Why a wheel makes Truth or Dare better</a></li>
@@ -148,7 +148,7 @@ const wheelFormats = [
         <p class="text-muted-foreground leading-relaxed">
           A wheel solves all three. The wheel picks Truth or Dare (no deliberation). The wheel or pre-made list picks the specific question (no targeting). And the social contract is clear: you agreed to play, the wheel picked, now you answer. The randomness removes the personal element.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The key psychological insight</p>
           <p class="text-sm text-muted-foreground">When a human picks a question for you, you wonder if they chose it to embarrass you specifically. When a wheel picks it, you know it's random. The same question lands completely differently depending on whether it feels targeted. The wheel makes everything feel fair — even the uncomfortable questions.</p>
         </div>
@@ -161,7 +161,7 @@ const wheelFormats = [
         </p>
         <div class="space-y-3">
           {wheelFormats.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground">{item.format}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
             </div>
@@ -181,13 +181,13 @@ const wheelFormats = [
         </p>
         <div class="space-y-2">
           {teensТruths.map((q, i) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
               <p class="text-sm text-muted-foreground">{q}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div class="callout">
           <p class="text-sm text-muted-foreground"><strong class="text-foreground">More teen truths to add to your wheel:</strong> What's a YouTube rabbit hole you've been down recently? What TV show do you rewatch when you're sad? Have you ever cried at something embarrassing like a commercial? What's something you've Googled that you immediately regretted? What's your go-to comfort food when you're upset?</p>
         </div>
       </section>
@@ -199,13 +199,13 @@ const wheelFormats = [
         </p>
         <div class="space-y-2">
           {adultsТruths.map((q, i) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
               <p class="text-sm text-muted-foreground">{q}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div class="callout">
           <p class="text-sm text-muted-foreground"><strong class="text-foreground">Additional adult truths:</strong> What's the longest you've gone without checking your phone? Have you ever sent a message to the wrong person? What's the most money you've spent on something you regret? What career did you want as a child, and how do you feel about where you ended up? What's something about your personality you're still figuring out?</p>
         </div>
       </section>
@@ -217,7 +217,7 @@ const wheelFormats = [
         </p>
         <div class="space-y-2">
           {couplesТruths.map((q, i) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
               <p class="text-sm text-muted-foreground">{q}</p>
             </div>
@@ -232,13 +232,13 @@ const wheelFormats = [
         </p>
         <div class="space-y-2">
           {safeDares.map((d, i) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
               <p class="text-sm text-muted-foreground">{d}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div class="callout">
           <p class="text-sm text-muted-foreground"><strong class="text-foreground">More safe dares:</strong> Narrate everything you do for the next 3 minutes like a nature documentary. Let someone else style your hair for 2 minutes. Try to make everyone in the room laugh without speaking. Hold an ice cube in your hand for 60 seconds. Read the last text you received out loud in your best dramatic voice.</p>
         </div>
       </section>
@@ -250,13 +250,13 @@ const wheelFormats = [
         </p>
         <div class="space-y-2">
           {adultsDares.map((d, i) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
               <p class="text-sm text-muted-foreground">{d}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div class="callout">
           <p class="text-sm text-muted-foreground"><strong class="text-foreground">More adult dares:</strong> Speak only in questions for the next 5 minutes. Let someone else read your emails for 30 seconds. Try to sell an ordinary household object to the group as a luxury item. Do a full monologue about your day as if it were a film trailer. Call your mom and pretend you have very important news — the news is that you finally figured out how to fold a fitted sheet.</p>
         </div>
       </section>
@@ -273,7 +273,7 @@ const wheelFormats = [
             { n: "3", t: "Questions list", d: "Copy a list of truths and dares (from this article) into a notes app or printed sheet. After the spin determines Truth or Dare, someone reads the next question from the list in order — no choosing, no targeting." },
             { n: "4", t: "Save your wheels", d: "Click the share icon on each wheel to save the URL. Bookmark them or add to your phone's home screen so you can pull up the full game setup in seconds at your next party." },
           ].map((step) => (
-            <div class="flex gap-4 bg-card border border-border rounded-xl p-5">
+            <div class="ruled flex gap-4">
               <span class="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0">{step.n}</span>
               <div>
                 <p class="font-semibold text-foreground">{step.t}</p>
@@ -297,7 +297,7 @@ const wheelFormats = [
             { title: "The consequence escalation rule", desc: "If someone refuses to answer a truth AND refuses the dare, they do the predetermined consequence AND sit out one round. Consequences should be mild and agreed upon upfront — not improvised in the moment when emotions are running high." },
             { title: "No physical danger, full stop", desc: "Any dare that involves physical risk (drinking unknown substances, doing something dangerous, leaving the building) is automatically overruled regardless of who spun it. Set this as an absolute rule, not a case-by-case judgment call." },
           ].map((rule) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground">{rule.title}</p>
               <p class="text-sm text-muted-foreground">{rule.desc}</p>
             </div>
@@ -305,7 +305,7 @@ const wheelFormats = [
         </div>
       </section>
 
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Set up your Truth or Dare wheel in 2 minutes</h2>
         <p class="text-muted-foreground">Free, works on any device, no account needed. Spin for players, then spin for Truth or Dare.</p>
         <div class="flex flex-wrap gap-3 justify-center">

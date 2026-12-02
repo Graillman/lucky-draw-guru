@@ -112,7 +112,7 @@ const kidsChores = [
       </section>
 
       {/* Table of Contents */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why-chore-wheels-work" class="hover:underline">Why chore wheels actually work (psychology)</a></li>
@@ -146,13 +146,13 @@ const kidsChores = [
             { title: "It creates shared buy-in", desc: "When everyone agrees to a spin-based system upfront, they're consenting to whatever the wheel decides. That consent is what makes the assignment feel legitimate." },
             { title: "Variety prevents burnout", desc: "If you cleaned the bathroom every single week for six months, you'd be miserable too. Randomness distributes the painful chores across everyone over time, which is genuinely more fair." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={item.title}>
+            <div class="ruled" key={item.title}>
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">Real-world example</p>
           <p class="text-sm text-muted-foreground">A household of three roommates in a shared flat — two work from home, one commutes. The commuter was quietly doing fewer chores because they were simply home less. With a static chart, this caused ongoing friction. With a weekly wheel spin, the commuter got assigned tasks they could do on weekends. Nobody could complain about fairness anymore because the wheel didn't know who had more time at home. Was it perfectly optimized? No. Was the conflict gone? Yes.</p>
         </div>
@@ -168,7 +168,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {setupSteps.map((item, i) => (
-            <div class="flex items-start gap-4 bg-card border border-border rounded-xl p-5" key={i}>
+            <div class="ruled flex items-start gap-4" key={i}>
               <span class="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
               <div>
                 <p class="font-semibold text-foreground">{item.step}</p>
@@ -177,9 +177,9 @@ const kidsChores = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">Two-wheel vs. one-wheel approach</p>
-          <p class="text-sm text-muted-foreground">Some households do one master wheel with all chores, one spin per person. Others run two wheels: one that picks the chore, one that picks the person. The two-wheel approach (spin for chore, then spin the <a href="/random-name-picker" class="text-primary hover:underline">Random Name Picker</a> to pick who does it) adds an extra layer of visible randomness that people tend to find even more satisfying. Try both and see what your household prefers.</p>
+          <p class="text-sm text-muted-foreground">Some households do one master wheel with all chores, one spin per person. Others run two wheels: one that picks the chore, one that picks the person. The two-wheel approach (spin for chore, then spin the <a href="/wheel-of-names" class="text-primary hover:underline">Random Name Picker</a> to pick who does it) adds an extra layer of visible randomness that people tend to find even more satisfying. Try both and see what your household prefers.</p>
         </div>
       </section>
 
@@ -191,7 +191,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {dailyChores.map((chore) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={chore.name}>
+            <div class="ruled" key={chore.name}>
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -213,7 +213,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {weeklyChores.map((chore) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={chore.name}>
+            <div class="ruled" key={chore.name}>
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -222,7 +222,7 @@ const kidsChores = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">Tip: Group chores that make sense together</p>
           <p class="text-sm text-muted-foreground">When you put these on a wheel, consider grouping "vacuum all carpets" with "mop hard floors" as a single "Floors" wheel entry. One person owns all floor cleaning for the week — it's more efficient (you move furniture once, not twice) and it feels like one big task rather than two medium ones.</p>
         </div>
@@ -238,7 +238,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {monthlyChores.map((chore) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={chore.name}>
+            <div class="ruled" key={chore.name}>
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -260,7 +260,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {seasonalChores.map((chore) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={chore.name}>
+            <div class="ruled" key={chore.name}>
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -269,7 +269,7 @@ const kidsChores = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The "half-day chore" problem</p>
           <p class="text-sm text-muted-foreground">Some seasonal chores (deep carpet cleaning, full window wash) are genuinely large. For these, either assign them to one person who gets credit for two or three monthly tasks, or do them together as a household and put the result on the wheel anyway — just so there's a record of who did the planning and organizing.</p>
         </div>
@@ -286,7 +286,7 @@ const kidsChores = [
         </p>
         <div class="space-y-4">
           {kidsChores.map((group) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={group.age}>
+            <div class="ruled" key={group.age}>
               <p class="font-semibold text-foreground mb-3">{group.age}</p>
               <ul class="space-y-1">
                 {group.chores.map((chore) => (
@@ -302,7 +302,7 @@ const kidsChores = [
         <p class="text-muted-foreground leading-relaxed">
           A few practical notes on running a kids' chore wheel: First, make the spin itself a ritual. Do it together on Sunday evening, make it feel like an event. Second, younger kids benefit from visual confirmation — a physical wheel (drawn on card and put on the fridge) alongside the digital one you use for the actual spin. Third, link the wheel to an allowance system if you use one, but don't make chores entirely conditional on payment. Some tasks are just part of being in a family.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The "swap rule" for kids</p>
           <p class="text-sm text-muted-foreground">Allow kids to swap chores with each other after the spin, but not with parents. This gives them agency while keeping adult-level tasks appropriately assigned. If your 9-year-old and 12-year-old both want to swap "set the table" for "vacuum the bedroom," that's their negotiation to have — not yours.</p>
         </div>
@@ -315,7 +315,7 @@ const kidsChores = [
           Chore dynamics are genuinely different depending on your household arrangement. What works for roommates often doesn't work for couples, and vice versa.
         </p>
         <div class="space-y-4">
-          <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div class="ruled space-y-3">
             <div class="flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
               <p class="font-semibold text-foreground">Roommate arrangements</p>
@@ -324,7 +324,7 @@ const kidsChores = [
             <p class="text-sm text-muted-foreground">Specific tip: roommates often do better with a monthly spin for deep cleans rather than weekly, because weekly feel like a lot of overhead for people who are largely living parallel lives. Put the deep cleaning tasks on a monthly wheel, and handle daily/weekly chores with a simple rotating schedule that everyone agrees to upfront.</p>
             <p class="text-sm text-muted-foreground">Also worth noting: private spaces (individual bedrooms) should never be on the shared chore wheel. Your room is your own problem. The wheel covers only common areas: kitchen, bathrooms, living room, hallways, shared outdoor spaces.</p>
           </div>
-          <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div class="ruled space-y-3">
             <div class="flex items-center gap-2">
               <Star className="w-5 h-5 text-primary" />
               <p class="font-semibold text-foreground">Couples and partners</p>
@@ -361,27 +361,27 @@ const kidsChores = [
               desc: "Allow each person to permanently exclude one chore that they genuinely cannot stand — not just dislike, but find deeply unpleasant (spiders in the bathroom, severe cleaning chemical sensitivity, etc.). That chore gets removed from their personal wheel. In exchange, they take on an agreed-upon alternative with similar effort. This exception must be used sparingly — max one per person — or the wheel becomes meaningless.",
             },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5" key={item.title}>
+            <div class="ruled" key={item.title}>
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The honest truth about chore systems</p>
           <p class="text-sm text-muted-foreground">No system is perfect. The chore wheel works best when everyone actually wants it to work — when there's a shared desire to resolve the conflict and live together more smoothly. If someone is determined to be resentful regardless of the outcome, a wheel won't fix that. But for households where the dispute is genuinely about fairness rather than about deeper relationship issues, the wheel resolves things remarkably well. Start simple, run it for a month, and adjust based on what actually happens rather than what you predicted would happen.</p>
         </div>
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Ready to end the chore debate?</h2>
         <p class="text-muted-foreground">Build your household chore wheel in 2 minutes. Free, no account needed.</p>
         <div class="flex flex-wrap gap-3 justify-center">
           <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
             Build Your Chore Wheel <ArrowRight className="w-4 h-4" />
           </a>
-          <a href="/random-name-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+          <a href="/wheel-of-names" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
             Pick Who Does What
           </a>
         </div>

@@ -65,7 +65,7 @@ const commonMistakes = [
       </section>
 
       {/* Table of Contents */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why-it-matters" class="hover:underline">Why workplace giveaways actually work (the engagement data)</a></li>
@@ -93,7 +93,7 @@ const commonMistakes = [
         <p class="text-muted-foreground leading-relaxed">
           The Society for Human Resource Management (SHRM) consistently reports that companies with strong recognition programs have 31% lower voluntary turnover. That's not because of the prizes themselves — it's because of the message those prizes send: you matter here, we see your effort, this is a good place to work.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground flex items-center gap-2"><Lightbulb className="w-4 h-4 text-primary" /> The ROI math is striking</p>
           <p class="text-sm text-muted-foreground">Replacing an employee costs between 50% and 200% of their annual salary (recruiting fees, lost productivity, onboarding time). A $500/month recognition program that retains even one employee who earns $60,000/year pays for itself 10x over. Workplace giveaways are the cheapest line item in your retention budget.</p>
         </div>
@@ -109,22 +109,22 @@ const commonMistakes = [
           These terms get used interchangeably in HR conversations, but they describe meaningfully different things with different legal and psychological implications.
         </p>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground">The Pure Raffle</p>
           <p class="text-sm text-muted-foreground">Everyone eligible gets one entry. Names go into the draw equally. Winner is selected at random. No performance component, no ticket purchasing (in a workplace context), just luck. This is the most egalitarian format and creates the least resentment — everyone had the same shot. Best for: holiday parties, employee appreciation events, team milestone celebrations. The psychological benefit is that even low performers feel included, which matters for team cohesion.</p>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground">The Weighted Entry Draw</p>
           <p class="text-sm text-muted-foreground">Employees earn additional entries through specific behaviors — perfect attendance gets 2 entries, completing a training module gets 1 extra entry, hitting a sales target gets 3 entries. The draw is still random, but odds are skewed toward high performers. This format rewards effort without guaranteeing the top performer always wins, which keeps the excitement alive. Caution: you must define the earning criteria in writing before the period starts or you'll face questions about retroactive favoritism.</p>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground">The Performance-Based Prize</p>
           <p class="text-sm text-muted-foreground">Not random at all — the best performer wins. Employee of the month, top sales rep of the quarter, most customer compliments. These are legitimate recognition programs, but they have a flaw: they're demotivating for everyone except the person who wins. If the same sales rep always tops the board, the prize loses meaning for everyone else after two or three cycles. Use sparingly, combine with raffle-format programs for balance.</p>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground">The Instant Reward</p>
           <p class="text-sm text-muted-foreground">Spot recognition — a manager catches an employee doing something exceptional and immediately gives them a gift card, a bonus day off, or a physical prize. No draw, no process, just immediate acknowledgment. These work brilliantly for individual recognition but can cause fairness concerns if managers apply them inconsistently. You need manager training and clear criteria ("you can give an instant reward when an employee goes significantly above their role scope").</p>
         </div>
@@ -143,17 +143,17 @@ const commonMistakes = [
           This is where most workplace giveaway guides go vague, and that's a disservice to HR managers who will face real consequences if they get it wrong. Let's be specific.
         </p>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> United States: IRS Rules on Employee Gifts</p>
           <p class="text-sm text-muted-foreground">The IRS draws a critical distinction between "de minimis fringe benefits" and taxable compensation. A de minimis gift is one so small that accounting for it would be unreasonable — think a holiday turkey, a coffee mug, or an occasional movie ticket. The IRS doesn't specify a dollar amount, but $25 has been the traditional informal threshold most companies use. Cash, gift cards, and near-cash gifts (prepaid Visa cards, specific retailer cards) are always taxable regardless of amount. A $10 Amazon gift card is taxable income; a $75 branded water bottle might not be. This distinction matters enormously for your W-2 reporting obligations.</p>
         </div>
 
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+        <div class="callout">
           <p class="font-semibold text-foreground">The Gift Card Problem in the US</p>
           <p class="text-sm text-muted-foreground mt-1">Gift cards are the most popular workplace prize — and the most legally complicated. The IRS explicitly states that gift cards are taxable employee income, full stop, regardless of dollar amount. If you give an employee a $50 Target gift card, that $50 must be added to their W-2 as wages. This means payroll taxes apply (both employee and employer). Most companies either absorb the tax cost (they "gross up" the prize) or simply inform employees upfront. Failure to report means potential penalties in an audit. Many small businesses skip this step — don't be one of them.</p>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> United Kingdom: HMRC Rules on Employee Benefits</p>
           <p class="text-sm text-muted-foreground">HMRC has a cleaner framework: the "trivial benefits" exemption. Gifts to employees are exempt from Income Tax and National Insurance if they cost £50 or less per employee, are not cash or cash vouchers, are not performance-related, and are not part of salary sacrifice. This means a nice bottle of wine at Christmas? Tax-free. A £50 restaurant voucher? If it's not a reward for work done, also potentially tax-free. A £60 spa day? Taxable. Anything over £50 per employee per occasion must be reported to HMRC via a P11D form. Directors of close companies face stricter rules — trivial benefits are capped at £300 per tax year total.</p>
         </div>
@@ -162,7 +162,7 @@ const commonMistakes = [
           For most small workplace raffles (under $25/$50 in prize value), the practical answer is: keep records, be consistent, and consult your payroll provider if you're unsure. For larger prizes or frequent programs, get a 30-minute consultation with your accountant or payroll specialist — it's worth it. The rules are not designed to punish good employers; they just require awareness.
         </p>
 
-        <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+        <div class="ruled space-y-2">
           <p class="font-semibold text-foreground">Employment Law Considerations</p>
           <p class="text-sm text-muted-foreground">A workplace raffle should never disadvantage protected classes. If your draw structure systematically results in certain groups never winning (for example, if part-time workers — who skew female in many industries — are excluded from eligibility without business justification), you may face discrimination concerns. Define eligibility broadly and neutrally. "All employees on payroll as of [date]" is cleaner than "full-time employees only" unless there's a specific business reason for the distinction. Similarly, if your prize is alcohol-focused (wine hamper, bar experience), ensure you offer an equivalent alternative for non-drinkers.</p>
         </div>
@@ -187,7 +187,7 @@ const commonMistakes = [
             { title: "Impossible to manipulate retroactively", text: "The entry list is fixed and visible before the draw happens, so no one can claim names were added or removed." },
             { title: "Repeatable", text: "If someone questions the result, you can explain exactly how it worked and why the outcome is as legitimate as it gets." },
           ].map((item) => (
-            <div key={item.title} class="bg-card border border-border rounded-xl p-4 flex gap-3">
+            <div key={item.title} class="ruled flex gap-3">
               <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
               <div>
                 <p class="font-semibold text-foreground text-sm">{item.title}</p>
@@ -218,7 +218,7 @@ const commonMistakes = [
             { step: "Step 6: Screenshot and save the result", text: "Take a screenshot of the result immediately. Save it with the date and prize description in the filename. This is your documentation. Email the winner directly with confirmation and prize details within 30 minutes." },
             { step: "Step 7: Record it in your HR log", text: "Add a one-line entry to your giveaway log: date, prize, eligible employees, winner name, method used. Keep this file. If a question ever arises, you have it." },
           ].map((item) => (
-            <div key={item.step} class="bg-card border border-border rounded-xl p-5">
+            <div key={item.step} class="ruled">
               <p class="font-semibold text-foreground">{item.step}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.text}</p>
             </div>
@@ -236,7 +236,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {prizeIdeas.map((item) => (
-            <div key={item.budget} class="bg-card border border-border rounded-xl p-5">
+            <div key={item.budget} class="ruled">
               <div class="flex items-center gap-2 mb-2">
                 <Trophy className="w-4 h-4 text-primary" />
                 <p class="font-semibold text-foreground">{item.title} <span class="text-primary font-normal">({item.budget})</span></p>
@@ -245,7 +245,7 @@ const commonMistakes = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+        <div class="callout">
           <p class="font-semibold text-foreground">The PTO Prize: Powerful but Complex</p>
           <p class="text-sm text-muted-foreground mt-1">Giving extra paid time off as a prize is extremely popular with employees and costs the company relatively little if headcount is large enough. But check your state or country's rules first. Some US states (California, Colorado) treat PTO as earned wages — meaning unused PTO has monetary value that must be paid out upon termination. If you grant "bonus PTO" that isn't tracked in your official system and doesn't have the same payout rules, you may be creating a compliance headache. Many companies solve this by giving a "work-from-home flex day" instead — same practical benefit, cleaner from a payroll perspective.</p>
         </div>
@@ -266,7 +266,7 @@ const commonMistakes = [
             { title: "Use async-friendly formats when needed", text: "Not every team has a regular all-hands. For async teams, you can run the draw live on a recorded video, post the recording within hours, and announce the winner simultaneously. The key is that the process is documented and visible, even if not everyone watches it live." },
             { title: "Match the prize to the remote experience", text: "Remote employees often miss the social texture of office life — spontaneous lunch conversations, the break room, colleague interaction. Prizes that facilitate this are especially appreciated: a 'virtual lunch together' budget (everyone orders delivery, you eat on video), a group experience like an online escape room, or a 'Donut' subscription that automates random 1:1 coffee chats." },
           ].map((item) => (
-            <div key={item.title} class="bg-card border border-border rounded-xl p-5">
+            <div key={item.title} class="ruled">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.text}</p>
             </div>
@@ -280,7 +280,7 @@ const commonMistakes = [
         <p class="text-muted-foreground leading-relaxed">
           HR documentation for workplace giveaways isn't bureaucracy for its own sake — it's the paper trail that protects both the company and the employees. Here's the minimum you should keep for every draw.
         </p>
-        <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div class="ruled space-y-4">
           <h3 class="font-semibold text-foreground">Your Giveaway Record Should Include:</h3>
           <div class="space-y-2 text-sm text-muted-foreground">
             <div class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-green-500 shrink-0 mt-0.5" /><span><strong class="text-foreground">Date and time</strong> of the draw</span></div>
@@ -310,7 +310,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {commonMistakes.map((item) => (
-            <div key={item.title} class="bg-card border border-border rounded-xl p-5 flex gap-3">
+            <div key={item.title} class="ruled flex gap-3">
               <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
                 <p class="font-semibold text-foreground">{item.title}</p>
@@ -327,7 +327,7 @@ const commonMistakes = [
         <p class="text-muted-foreground leading-relaxed">
           Use this before every workplace draw. Print it out or save it as a template in your HR folder.
         </p>
-        <div class="bg-card border border-border rounded-xl p-6 space-y-5">
+        <div class="ruled space-y-5">
           <div>
             <p class="font-semibold text-foreground mb-2">One Week Before</p>
             <div class="space-y-1 text-sm text-muted-foreground">
@@ -371,7 +371,7 @@ const commonMistakes = [
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Ready to Run Your Next Draw?</h2>
         <p class="text-muted-foreground">Real Wheel Picker is free, no signup required, and takes 60 seconds to run a transparent, documented random draw your entire team can see.</p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">

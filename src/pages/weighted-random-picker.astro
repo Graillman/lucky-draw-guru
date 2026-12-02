@@ -176,8 +176,8 @@ const jsonLd = {
       </div>
 
       <!-- E-E-A-T section #1 — How it works (HowTo schema-aligned) -->
-      <section id="how-it-works" class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How weighted random selection actually works</h2>
+      <section id="how-it-works" class="doc-section space-y-4">
+        <h2 class="doc-title">How weighted random selection actually works</h2>
         <p class="text-muted-foreground leading-relaxed">
           A weighted draw assigns each entry a probability proportional to its weight, not equal probability for everyone. If Alice has weight 3, Bob weight 1, Carol weight 1, the wheel is divided into segments of size 3/5, 1/5, 1/5 — Alice's odds are 60%, Bob and Carol 20% each.
         </p>
@@ -188,30 +188,30 @@ const jsonLd = {
 
       <!-- E-E-A-T section #2 — When to use it -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">When weighted odds are the right tool</h2>
+        <h2 class="doc-title">When weighted odds are the right tool</h2>
 
         <div class="grid sm:grid-cols-2 gap-4">
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Giveaway with bonus entries</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">"Like for 1 entry, share for +1, comment for +1." Set everyone's weight to the entries they earned. The wheel shows the proportional segments, and you can verify the math with the simulator before going live.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Physical raffle tickets</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Bought 5 raffle tickets? Weight 5. Bought 1? Weight 1. One line per person — no duplicate names cluttering the wheel. The segment is proportional to investment.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Loyalty & tier rewards</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Use the Tier preset: Bronze ×1, Silver ×3, Gold ×9. Patreon, membership clubs, or any loyalty programme that promises higher odds to long-term members.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Fantasy sports draft order</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Use the Draft preset: last-place team gets weight 5, second-to-last 4, down to 1 for the champion. Run on a group call, screen-record, post the result.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Probability-weighted simulations</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Need to draw from a non-uniform distribution? Set weights as your discrete probabilities (×100 to keep integer math) and spin — or run 10 000 simulations to validate the empirical distribution.</p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <h3 class="font-bold text-foreground">Workload distribution</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">Someone has half the workload this week? Weight 2. Just finished a heavy project? Weight 0.5. Spin to assign extra tasks roughly fairly without complex formulas.</p>
           </div>
@@ -220,7 +220,7 @@ const jsonLd = {
 
       <!-- E-E-A-T section #3 — Comparison vs competitors (the moat) -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Real Wheel Picker compares to other weighted pickers</h2>
+        <h2 class="doc-title">How Real Wheel Picker compares to other weighted pickers</h2>
         <p class="text-muted-foreground leading-relaxed">
           Most popular online wheels do not offer a real weighted mode, and those that do rarely expose the maths. Here is what each tool actually delivers:
         </p>
@@ -248,8 +248,8 @@ const jsonLd = {
       </section>
 
       <!-- E-E-A-T section #4 — Verify the maths yourself -->
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Verify the fairness yourself</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">Verify the fairness yourself</h2>
         <p class="text-muted-foreground leading-relaxed">
           Most online pickers ask you to trust their claim of fairness. We expose the maths so you can verify it. Inside the picker above, switch to the <strong class="text-foreground">Simulator</strong> tab and click <strong class="text-foreground">Run 10 000 simulations</strong>.
         </p>
@@ -267,8 +267,8 @@ const jsonLd = {
       </section>
 
       <!-- E-E-A-T section #5 — Mathematical method -->
-      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">The algorithm — inverse cumulative distribution sampling</h2>
+      <section class="ruled space-y-4">
+        <h2 class="doc-title">The algorithm — inverse cumulative distribution sampling</h2>
         <p class="text-muted-foreground leading-relaxed">
           Weighted random selection has several valid algorithms. We use inverse-CDF sampling because it is provably uniform when the underlying RNG is uniform, and it requires only one random number per draw — minimising the cryptographic overhead.
         </p>
@@ -297,10 +297,10 @@ const jsonLd = {
 
       <!-- E-E-A-T section #6 — FAQ visible (also in JSON-LD) -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently asked questions</h2>
+        <h2 class="doc-title">Frequently asked questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
                 <span>{question}</span>
                 <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
@@ -313,22 +313,20 @@ const jsonLd = {
 
       <!-- Related tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related tools</h2>
+        <h2 class="doc-title">Related tools</h2>
         <ul class="space-y-3">
           {[
-            { href: "/raffle-picker", label: "Raffle Picker", desc: "Physical raffle ticket draws — assign ticket counts as weights, spin to pick." },
             { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Universal giveaway winner picker for any platform." },
             { href: "/random-picker-no-repeat", label: "No-Repeat Picker", desc: "Pick every name exactly once — equal odds, no repeats until all drawn." },
-            { href: "/random-name-picker", label: "Random Name Picker", desc: "Standard equal-odds random name picker." },
+            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
             { href: "/wheel-of-names-alternative", label: "Wheel of Names Alternative", desc: "Why cryptographic randomness matters for fair draws." },
             { href: "/blog/weighted-random-picker", label: "Article — Weighted Random Selection Explained", desc: "Deep dive into the maths of fair weighted lotteries (3 minutes)." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

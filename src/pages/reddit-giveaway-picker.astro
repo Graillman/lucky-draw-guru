@@ -62,7 +62,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Reddit Giveaway Picker — Transparent Draws for Subreddits
         </h1>
@@ -75,8 +75,8 @@ const jsonLd = {
       <SEOPageIsland slug="reddit-giveaway-picker" hideHero client:load />
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Does the Reddit Giveaway Picker Work?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How Does the Reddit Giveaway Picker Work?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Collect usernames from your Reddit post's comment section, load them into the wheel, and spin to pick a random winner. Cryptographic randomness ensures every commenter has an equal shot.
         </p>
@@ -87,23 +87,23 @@ const jsonLd = {
 
       <!-- Step-by-step guide -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Run a Reddit Giveaway</h2>
+        <h2 class="doc-title">How to Run a Reddit Giveaway</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Choosing a Subreddit</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Post in your own subreddit if you have one. Or find relevant subreddits that allow giveaways (check the sidebar rules). Popular giveaway subreddits: r/giveaways, r/RandomActsOfGaming, r/FREE, r/contests. Always contact the mods before posting if it's not your own sub.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Collecting Comment Usernames</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Manual method: Open your giveaway post, sort by 'New' to see all comments, copy unique usernames. Reddit API/PRAW (Python): For larger threads, use Reddit's API or the PRAW Python library to extract all commenter usernames programmatically. Third-party: RedditMetis or old.reddit.com for easier comment browsing.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Reddit-Specific Best Practices</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Set a minimum account age requirement (accounts must be 30+ days old) to prevent alt accounts. Minimum karma requirement helps filter bots. State 'One entry per person' explicitly — Reddit users WILL create alts. Post a follow-up comment with the winner and a link to the wheel spin recording. Cross-reference winners with their post history to make sure it's a real account.
@@ -113,7 +113,7 @@ const jsonLd = {
 
       <!-- Use Cases -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground text-center">Use Cases</h2>
+        <h2 class="doc-title text-center">Use Cases</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
           {[
             { emoji: "🎁", title: "Subreddit Giveaways", desc: "Reward community members" },
@@ -123,7 +123,7 @@ const jsonLd = {
             { emoji: "✨", title: "Milestone Celebrations", desc: "Subscriber count rewards" },
             { emoji: "📊", title: "Community Polls", desc: "Random reward from voters" },
           ].map((c) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
+            <div class="ruled text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
               <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
               <p class="text-xs text-muted-foreground">{c.desc}</p>
@@ -134,10 +134,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -146,8 +146,8 @@ const jsonLd = {
       </section>
 
       <!-- SEO bottom -->
-      <section class="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Free Reddit Giveaway Picker — Transparent Draws for Reddit Communities</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Free Reddit Giveaway Picker — Transparent Draws for Reddit Communities</h2>
         <p class="text-muted-foreground leading-relaxed">
           Our Reddit giveaway picker selects random winners from your thread with cryptographic fairness. Record the wheel spin, post the proof, and keep your subreddit's trust intact. Built for r/giveaways, r/RandomActsOfGaming, and any community that values transparency. For other platforms, see our Discord (<a href="/discord-giveaway-picker" class="text-primary hover:underline">/discord-giveaway-picker</a>) and Twitter/X (<a href="/twitter-giveaway-picker" class="text-primary hover:underline">/twitter-giveaway-picker</a>) pickers.
         </p>
@@ -155,7 +155,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/discord-giveaway-picker", label: "Discord Giveaway Picker", desc: "Pick winners from Discord server members or reactions." },
@@ -165,12 +165,11 @@ const jsonLd = {
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

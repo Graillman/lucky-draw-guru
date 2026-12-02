@@ -196,7 +196,7 @@ const features = [
       </section>
 
       <!-- Quick verdict -->
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-3">
+      <section class="doc-section space-y-3">
         <h2 class="font-bold text-foreground">Quick verdict</h2>
         <ul class="space-y-2 text-sm text-muted-foreground">
           <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0 mt-0.5" /> <span><strong class="text-foreground">Best overall:</strong> Real Wheel Picker — cryptographic randomness, giveaway tools, weighted draws, no ads on wheel</span></li>
@@ -224,7 +224,7 @@ const features = [
       <section class="space-y-8">
         <h2 class="text-2xl font-bold text-foreground">The 5 Best Free Spinning Wheel Tools</h2>
         {tools.map((tool) => (
-          <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div class="ruled space-y-4">
             <div class="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <div class="flex items-center gap-2 mb-1">
@@ -343,7 +343,7 @@ const features = [
         <h2 class="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -352,7 +352,7 @@ const features = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-6 md:p-8 space-y-4 text-center">
+      <section class="cta-band space-y-4">
         <h2 class="text-xl font-bold text-foreground">Try the best free spinning wheel</h2>
         <p class="text-muted-foreground">Real Wheel Picker — cryptographic randomness, weighted draws, no ads on the wheel, no signup.</p>
         <div class="flex flex-wrap justify-center gap-3">

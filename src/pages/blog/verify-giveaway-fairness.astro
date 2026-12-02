@@ -73,7 +73,7 @@ const accusationResponses = [
         </div>
       </section>
 
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why" class="hover:underline">Why giveaway credibility actually matters</a></li>
@@ -95,7 +95,7 @@ const accusationResponses = [
         <p class="text-muted-foreground leading-relaxed">
           Worse, coincidences happen. The winner is sometimes someone who comments frequently and therefore seems to "know" the creator. The winner is sometimes from the same city. The winner sometimes has a profile that looks like a newer account. None of these things mean the draw was rigged — but they create the appearance of bias.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The solution is pre-emptive, not reactive</p>
           <p class="text-sm text-muted-foreground">Building proof into your process before the draw means accusations have nowhere to stick. When someone comments "rigged," you point to the public list, the recorded draw, and the timestamped announcement. The conversation ends there.</p>
         </div>
@@ -108,7 +108,7 @@ const accusationResponses = [
         </p>
         <div class="space-y-3">
           {fiveElements.map((el) => (
-            <div class="flex gap-4 bg-card border border-border rounded-xl p-5">
+            <div class="ruled flex gap-4">
               <span class="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0">{el.n}</span>
               <div>
                 <p class="font-semibold text-foreground">{el.title}</p>
@@ -136,7 +136,7 @@ const accusationResponses = [
             { title: "Announce the eligibility criteria clearly", desc: "Who qualifies? Following required? Commenting required? Age restriction? Country restriction? State all of this in the original post, not after someone complains." },
             { title: "Announce the runner-up policy", desc: "\"If the winner doesn't respond within 48 hours, I'll select a runner-up using the same method and record that draw as well.\" This covers you before the situation arises." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -151,13 +151,13 @@ const accusationResponses = [
         </p>
         <div class="space-y-3">
           {screenRecordInstructions.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-4">
+            <div class="ruled">
               <p class="font-semibold text-foreground text-sm">{item.platform}</p>
               <p class="text-xs text-muted-foreground mt-1">{item.steps}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">What your recording should show</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> The full entry list visible (even if you scroll through it quickly)</li>
@@ -183,7 +183,7 @@ const accusationResponses = [
             { title: "Use a third-party list hosting service", desc: "Paste the list into Pastebin or a Google Doc set to 'view only.' Share the link in your post. Anyone can Ctrl+F their username to verify." },
             { title: "Post entry count + eligibility criteria", desc: "At minimum, state the total number of eligible entries. \"432 eligible entries after removing duplicates and unqualified accounts.\" This is less verifiable but shows you counted carefully." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -203,7 +203,7 @@ const accusationResponses = [
             { title: "Record the runner-up draw separately", desc: "Same process as the original draw: screen record the new spin from the remaining entries. Post this recording alongside the runner-up announcement." },
             { title: "Never pre-pick a runner-up", desc: "Don't choose a 'backup' before the winner fails to respond. If it ever came out that you had a runner-up lined up in advance, it would look like you planned to switch from the beginning." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -218,13 +218,13 @@ const accusationResponses = [
         </p>
         <div class="space-y-3">
           {accusationResponses.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground text-sm">{item.accusation}</p>
               <p class="text-sm text-muted-foreground mt-2">{item.response}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The tone that works</p>
           <p class="text-sm text-muted-foreground">Stay calm and factual. Don't get defensive or emotional — it reads as guilty. A one-sentence response pointing to the evidence is more convincing than a paragraph of explanations. "The draw was recorded and the recording is pinned above. The entry list is in the previous Story highlight." Then stop engaging with that comment thread.</p>
         </div>
@@ -242,7 +242,7 @@ const accusationResponses = [
             { title: "Keep DM records", desc: "Don't delete the DM thread with the winner until the prize is confirmed delivered. Screenshot it before deleting." },
             { title: "Document the prize delivery", desc: "Keep the shipping confirmation, tracking number, and delivery confirmation. If a prize goes missing in shipping, having documentation shows it was sent in good faith." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -250,7 +250,7 @@ const accusationResponses = [
         </div>
       </section>
 
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Run your next giveaway with verifiable fairness</h2>
         <p class="text-muted-foreground">Real Wheel Picker uses cryptographic randomness. The result can't be predicted, replayed, or challenged.</p>
         <div class="flex flex-wrap gap-3 justify-center">

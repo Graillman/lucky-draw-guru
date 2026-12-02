@@ -78,11 +78,6 @@ const USOS = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="es" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -93,7 +88,7 @@ const USOS = [
           <span class="text-foreground">Rueda de la Suerte</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Rueda de la Suerte Online — Gira y Deja que la Suerte Decida
           </h1>
@@ -102,7 +97,7 @@ const USOS = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Rueda de la suerte online:</strong> Escribe tus opciones, haz clic en Girar y la rueda selecciona una al azar con <code>window.crypto.getRandomValues()</code>. Cada opción tiene exactamente la misma probabilidad. Transparente, instantáneo, gratuito.
           </p>
@@ -114,7 +109,7 @@ const USOS = [
           <h2 class="text-xl font-bold text-foreground">Usos de la rueda de la suerte</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {USOS.map((uso, i) => (
-              <li class="flex items-start gap-3 bg-card border border-border rounded-xl p-4">
+              <li class="ruled flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <span class="text-sm text-muted-foreground">{uso}</span>
               </li>
@@ -133,7 +128,7 @@ const USOS = [
               { label: "Decisión Aleatoria", href: "/decision-wheel" },
             ].map((link) => (
               <a href={link.href}
-                class="p-4 bg-card border border-border rounded-xl text-center hover:border-primary/50 hover:shadow-md transition-all text-sm font-semibold text-foreground">
+                class="chip-link">
                 {link.label}
               </a>
             ))}
@@ -148,7 +143,7 @@ const USOS = [
               ["¿Puedo personalizar las opciones?", "Sí. Haz clic en cualquier etiqueta para editarla. Añade las opciones que quieras."],
               ["¿Es gratis?", "Completamente gratis. Sin registro, sin descargas, sin pagos."],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>
