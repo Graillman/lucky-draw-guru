@@ -122,17 +122,22 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
   <body>
     <a
       href="#main"
+      id="skip-link"
       class="absolute left-2 top-2 -translate-y-20 focus:translate-y-0 z-[2000] rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg transition-transform"
     >
       Skip to main content
     </a>
-    <!-- Le lien ci-dessus vise #main : aucune page ne posait cet identifiant.
-         On le pose sur le premier <main> (ou, à défaut, sur le titre). -->
+    <!-- Le lien ci-dessus vise #main, qu'aucune page ne définit. Au clic, on
+         cible le premier <main> (ou le titre) présent à ce moment-là : cela
+         fonctionne aussi quand le contenu est rendu par un composant React. -->
     <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (document.getElementById('main')) return;
-        var m = document.querySelector('main') || document.querySelector('h1');
-        if (m) { m.id = 'main'; m.setAttribute('tabindex', '-1'); }
+      document.getElementById('skip-link').addEventListener('click', function (e) {
+        var m = document.getElementById('main') || document.querySelector('main') || document.querySelector('h1');
+        if (!m) return;
+        e.preventDefault();
+        m.setAttribute('tabindex', '-1');
+        m.focus({ preventScroll: true });
+        m.scrollIntoView();
       });
     </script>
     <slot />

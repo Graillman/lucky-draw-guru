@@ -12,7 +12,7 @@ const MicroTrustIndicators = ({ mode = "simple" }: MicroTrustIndicatorsProps) =>
   const indicators = [
     t.trustIndicator1,
     t.trustIndicator2,
-    t.trustIndicator3,
+    // trustIndicator3 ("Used worldwide…") removed: a claim we cannot back up.
   ];
 
   return (

@@ -123,7 +123,7 @@ const HeaderIsland = () => {
         <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
           <a
             href="/"
-            className={`px-2.5 py-1.5 rounded-md transition-colors ${
+            className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
               isActive("/") ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -134,11 +134,13 @@ const HeaderIsland = () => {
           <div ref={dropdownRef} className="relative">
             <button
               onClick={() => setToolsOpen(!toolsOpen)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors ${
+              aria-expanded={toolsOpen}
+              aria-haspopup="true"
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
                 toolsOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.navExploreTools}
+              <span className="max-w-[40vw] truncate">{t.navExploreTools}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
             </button>
             {toolsOpen && (
