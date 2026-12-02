@@ -1,6 +1,6 @@
 ---
 import '../index.css';
-import '../styles/editorial.css';
+import '../styles/system.css';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
 
 interface HreflangLink {
@@ -61,10 +61,6 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
 
     {isProd && (
       <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
       </>
     )}
@@ -109,7 +105,18 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
 
-    <meta name="theme-color" content="#0a0f1a" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+    <!-- Applique le thème avant le premier affichage (évite le flash clair/sombre). -->
+    <script is:inline>
+      (function () {
+        try {
+          var s = localStorage.getItem('theme');
+          var d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.add(d ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="indexnow-key" content="a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5" />
   </head>
   <body>
@@ -119,6 +126,15 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
     >
       Skip to main content
     </a>
+    <!-- Le lien ci-dessus vise #main : aucune page ne posait cet identifiant.
+         On le pose sur le premier <main> (ou, à défaut, sur le titre). -->
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (document.getElementById('main')) return;
+        var m = document.querySelector('main') || document.querySelector('h1');
+        if (m) { m.id = 'main'; m.setAttribute('tabindex', '-1'); }
+      });
+    </script>
     <slot />
     <CookieConsentBanner client:idle />
 

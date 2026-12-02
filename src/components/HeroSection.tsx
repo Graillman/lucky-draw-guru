@@ -20,7 +20,7 @@ const HeroSection = ({ mode = "simple" }: HeroSectionProps) => {
         {t.heroTitle}
         <span className={`block text-2xl md:text-3xl mt-2 transition-all duration-300 ${
           isAdvanced 
-            ? "bg-gradient-to-r from-accent to-purple-400 bg-clip-text text-transparent"
+            ? "text-foreground"
             : "text-gradient-gold"
         }`}>
           {t.heroCta}

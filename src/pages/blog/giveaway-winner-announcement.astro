@@ -193,29 +193,29 @@ const announcementMistakes = [
 
       <!-- Hero -->
       <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-purple-400 font-medium">
-          <Trophy size={16} className="text-purple-400" />
+        <div class="flex items-center gap-2 text-sm text-primary font-medium">
+          <Trophy size={16} className="text-primary" />
           <span>Giveaways</span>
-          <span class="text-gray-500">·</span>
-          <span class="text-gray-400">11 min read</span>
+          <span class="text-muted-foreground">·</span>
+          <span class="text-muted-foreground">11 min read</span>
         </div>
-        <h1 class="text-3xl font-bold text-white leading-tight">
+        <h1 class="text-3xl font-bold text-foreground leading-tight">
           Giveaway Winner Announcement: Templates, Timing & What to Do When They Don't Respond
         </h1>
-        <p class="text-lg text-gray-300">
+        <p class="text-lg text-muted-foreground">
           You've run the draw. You have a winner. Now comes the part most guides skip: the actual announcement, the timing, the awkward DM conversation, and the backup plan when your winner disappears into the void. Here are 8 ready-to-use templates, a timeline sequence that protects you legally, and scripts for every scenario.
         </p>
       </header>
 
       <!-- ToC -->
-      <nav class="bg-white/5 border border-white/10 rounded-xl p-6">
-        <h2 class="text-white font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-gray-300">
-          <li><a href="#timing" class="hover:text-purple-400 transition-colors">1. The timing sequence — who to tell, and when</a></li>
-          <li><a href="#templates" class="hover:text-purple-400 transition-colors">2. 8 announcement templates (one per platform)</a></li>
-          <li><a href="#no-response" class="hover:text-purple-400 transition-colors">3. When your winner doesn't respond</a></li>
-          <li><a href="#backup" class="hover:text-purple-400 transition-colors">4. How to draw a backup winner</a></li>
-          <li><a href="#mistakes" class="hover:text-purple-400 transition-colors">5. Announcement mistakes that kill trust</a></li>
+      <nav class="bg-card border border-border rounded-xl p-6">
+        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
+        <ol class="space-y-1.5 text-sm text-muted-foreground">
+          <li><a href="#timing" class="hover:text-primary transition-colors">1. The timing sequence — who to tell, and when</a></li>
+          <li><a href="#templates" class="hover:text-primary transition-colors">2. 8 announcement templates (one per platform)</a></li>
+          <li><a href="#no-response" class="hover:text-primary transition-colors">3. When your winner doesn't respond</a></li>
+          <li><a href="#backup" class="hover:text-primary transition-colors">4. How to draw a backup winner</a></li>
+          <li><a href="#mistakes" class="hover:text-primary transition-colors">5. Announcement mistakes that kill trust</a></li>
         </ol>
       </nav>
 
@@ -223,42 +223,42 @@ const announcementMistakes = [
 
       <!-- Section 1: Timing -->
       <section id="timing" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">1. The Timing Sequence — Who to Tell, and When</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">1. The Timing Sequence — Who to Tell, and When</h2>
+        <p class="text-muted-foreground">
           The order matters. Most brands get this backwards: they announce the winner publicly first, then DM them — which means the winner often finds out from the comments, not from you. That's a terrible first impression for your prize delivery.
         </p>
         <div class="space-y-2">
           {timingSequence.map((item) => (
-            <div class="flex gap-4 bg-white/5 rounded-xl p-4 border border-white/10">
+            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
               <div class="w-24 flex-shrink-0">
-                <span class="text-purple-300 font-mono text-sm">{item.time}</span>
+                <span class="text-primary font-mono text-sm">{item.time}</span>
               </div>
               <div>
-                <p class="text-white font-semibold text-sm">{item.action}</p>
-                <p class="text-gray-400 text-sm mt-0.5">{item.note}</p>
+                <p class="text-foreground font-semibold text-sm">{item.action}</p>
+                <p class="text-muted-foreground text-sm mt-0.5">{item.note}</p>
               </div>
             </div>
           ))}
         </div>
-        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
-          <p class="text-blue-300 text-sm"><strong>Why 48 hours?</strong> Winners live in different time zones, have jobs, get sick, go camping. 24 hours is too short — you'll get complaints from legitimate winners who just happened to be offline. 72 hours is too long — your audience loses interest and the announcement loses momentum. 48 hours is the sweet spot.</p>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Why 48 hours?</strong> Winners live in different time zones, have jobs, get sick, go camping. 24 hours is too short — you'll get complaints from legitimate winners who just happened to be offline. 72 hours is too long — your audience loses interest and the announcement loses momentum. 48 hours is the sweet spot.</p>
         </div>
       </section>
 
       <!-- Section 2: Templates -->
       <section id="templates" class="space-y-6">
-        <h2 class="text-2xl font-bold text-white">2. Eight Announcement Templates</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">2. Eight Announcement Templates</h2>
+        <p class="text-muted-foreground">
           Copy, customize the brackets, and post. Each template includes the transparency language that protects you from accusations.
         </p>
         {announcementTemplates.map((template, i) => (
-          <div class="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-3 border-b border-white/10">
-              <h3 class="text-white font-semibold">{template.platform}</h3>
-              <span class="bg-purple-900/40 text-purple-300 text-xs px-2 py-1 rounded">{template.tone}</span>
+          <div class="bg-card border border-border rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-border">
+              <h3 class="text-foreground font-semibold">{template.platform}</h3>
+              <span class="bg-primary/5 text-primary text-xs px-2 py-1 rounded">{template.tone}</span>
             </div>
             <div class="p-5">
-              <pre class="text-gray-300 text-sm whitespace-pre-wrap font-sans leading-relaxed">{template.template}</pre>
+              <pre class="text-muted-foreground text-sm whitespace-pre-wrap font-sans leading-relaxed">{template.template}</pre>
             </div>
           </div>
         ))}
@@ -266,18 +266,18 @@ const announcementMistakes = [
 
       <!-- Section 3: No response -->
       <section id="no-response" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">3. When Your Winner Doesn't Respond</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">3. When Your Winner Doesn't Respond</h2>
+        <p class="text-muted-foreground">
           It happens more often than you'd think — roughly 15-20% of giveaway winners need multiple contact attempts. Here are the exact scripts for each scenario:
         </p>
         <div class="space-y-4">
           {noResponseScripts.map((script) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-              <h3 class="text-white font-semibold">{script.scenario}</h3>
-              <div class="bg-white/5 rounded-lg p-4 mt-3">
-                <p class="text-gray-300 text-sm italic">"{script.what_to_say}"</p>
+            <div class="bg-card border border-border rounded-xl p-5">
+              <h3 class="text-foreground font-semibold">{script.scenario}</h3>
+              <div class="bg-card rounded-lg p-4 mt-3">
+                <p class="text-muted-foreground text-sm italic">"{script.what_to_say}"</p>
               </div>
-              <p class="text-gray-500 text-xs mt-2">Tone: {script.tone}</p>
+              <p class="text-muted-foreground text-xs mt-2">Tone: {script.tone}</p>
             </div>
           ))}
         </div>
@@ -285,63 +285,63 @@ const announcementMistakes = [
 
       <!-- Section 4: Backup winner -->
       <section id="backup" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">4. How to Draw a Backup Winner</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">4. How to Draw a Backup Winner</h2>
+        <p class="text-muted-foreground">
           Your giveaway rules should mention backup winners upfront: "If the winner doesn't respond within 48 hours, a new winner will be selected from the remaining entries." This pre-empts accusations that you hand-picked the backup.
         </p>
         <ol class="space-y-3">
-          <li class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
-            <p class="text-gray-300 text-sm"><strong class="text-white">Remove the original winner from the list</strong> before spinning again. They had their chance; the backup should come from the remaining pool.</p>
+          <li class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Remove the original winner from the list</strong> before spinning again. They had their chance; the backup should come from the remaining pool.</p>
           </li>
-          <li class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-            <p class="text-gray-300 text-sm"><strong class="text-white">Screen-record the backup draw</strong> — same as the original. The backup draw needs the same level of documentation.</p>
+          <li class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Screen-record the backup draw</strong> — same as the original. The backup draw needs the same level of documentation.</p>
           </li>
-          <li class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-            <p class="text-gray-300 text-sm"><strong class="text-white">Post publicly that you're drawing a backup</strong> before doing so. "Original winner @[user] didn't respond within our 48h window — drawing a new winner now." Don't just silently announce a different name.</p>
+          <li class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Post publicly that you're drawing a backup</strong> before doing so. "Original winner @[user] didn't respond within our 48h window — drawing a new winner now." Don't just silently announce a different name.</p>
           </li>
-          <li class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <p class="text-gray-300 text-sm"><strong class="text-white">Repeat the full timing sequence</strong> for the backup winner — DM first, public announcement after 1 hour, 48-hour response window.</p>
+          <li class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Repeat the full timing sequence</strong> for the backup winner — DM first, public announcement after 1 hour, 48-hour response window.</p>
           </li>
         </ol>
-        <div class="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-4">
-          <p class="text-yellow-300 text-sm"><strong>How many backup winners?</strong> Most brands draw one backup and, if that person also doesn't respond, draw a second. Three rounds of non-responding winners is statistically unusual and may indicate a problem with your entry collection (bots, deleted accounts). Investigate before drawing a fourth.</p>
+        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-lg p-4">
+          <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>How many backup winners?</strong> Most brands draw one backup and, if that person also doesn't respond, draw a second. Three rounds of non-responding winners is statistically unusual and may indicate a problem with your entry collection (bots, deleted accounts). Investigate before drawing a fourth.</p>
         </div>
       </section>
 
       <!-- Section 5: Mistakes -->
       <section id="mistakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">5. Announcement Mistakes That Kill Trust</h2>
+        <h2 class="text-2xl font-bold text-foreground">5. Announcement Mistakes That Kill Trust</h2>
         <div class="space-y-2">
           {announcementMistakes.map((mistake, i) => (
-            <div class="flex items-start gap-3 bg-red-900/10 border border-red-500/20 rounded-lg p-3">
-              <AlertTriangle size={16} className="text-red-400 mt-0.5 flex-shrink-0" />
-              <p class="text-gray-300 text-sm">{mistake}</p>
+            <div class="flex items-start gap-3 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+              <AlertTriangle size={16} className="text-red-700 dark:text-red-400 mt-0.5 flex-shrink-0" />
+              <p class="text-muted-foreground text-sm">{mistake}</p>
             </div>
           ))}
         </div>
-        <div class="bg-green-900/20 border border-green-500/30 rounded-xl p-5">
-          <h3 class="text-green-300 font-semibold mb-2 flex items-center gap-2">
-            <CheckCircle size={16} className="text-green-400" /> The announcement that builds the most trust
+        <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+          <h3 class="text-green-700 dark:text-green-400 font-semibold mb-2 flex items-center gap-2">
+            <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> The announcement that builds the most trust
           </h3>
-          <p class="text-gray-300 text-sm">
+          <p class="text-muted-foreground text-sm">
             The most credible announcement includes: (1) the winner's username, (2) a link to the draw recording, (3) a link to the entry list, (4) a clear 48-hour response window, and (5) a statement that you've already DMed them. Every piece of that is verifiable, which makes every piece dispute-proof.
           </p>
         </div>
       </section>
 
       <!-- CTA -->
-      <section class="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 border border-purple-500/30 rounded-2xl p-8 text-center space-y-4">
-        <Trophy size={40} className="text-purple-400 mx-auto" />
-        <h2 class="text-2xl font-bold text-white">Ready to Pick Your Winner?</h2>
-        <p class="text-gray-300 max-w-lg mx-auto">
+      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+        <Trophy size={40} className="text-primary mx-auto" />
+        <h2 class="text-2xl font-bold text-foreground">Ready to Pick Your Winner?</h2>
+        <p class="text-muted-foreground max-w-lg mx-auto">
           Run your draw with Real Wheel Picker — cryptographically random, screen-recordable, dispute-proof.
         </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-colors">
-          Start the Winner Draw <ArrowRight size={18} className="text-white" />
+        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
+          Start the Winner Draw <ArrowRight size={18} className="text-foreground" />
         </a>
       </section>
 

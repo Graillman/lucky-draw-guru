@@ -201,12 +201,12 @@ export function SpinningWheel({
 
   const isAdvanced = mode === "advanced";
 
-  const themeColor = isAdvanced ? 'hsl(262, 83%, 58%)' : 'hsl(45, 93%, 58%)';
-  const themeColorLight = isAdvanced ? 'hsl(262, 83%, 65%)' : 'hsl(45, 93%, 65%)';
-  const themeColorDark = isAdvanced ? 'hsl(262, 83%, 48%)' : 'hsl(45, 93%, 48%)';
-  const themeColorGlow = isAdvanced ? 'hsla(262, 83%, 58%, 0.3)' : 'hsla(45, 93%, 58%, 0.3)';
-  const themeColorHalf = isAdvanced ? 'hsla(262, 83%, 58%, 0.5)' : 'hsla(45, 93%, 58%, 0.5)';
-  const themeStroke = isAdvanced ? 'hsl(280, 90%, 40%)' : 'hsl(35, 90%, 40%)';
+  const themeColor = isAdvanced ? 'hsl(215, 92%, 44%)' : 'hsl(240, 3%, 12%)';
+  const themeColorLight = isAdvanced ? 'hsl(215, 92%, 56%)' : 'hsl(240, 3%, 30%)';
+  const themeColorDark = isAdvanced ? 'hsl(215, 92%, 36%)' : 'hsl(240, 3%, 8%)';
+  const themeColorGlow = isAdvanced ? 'hsla(215, 92%, 44%, 0.3)' : 'hsla(240, 3%, 12%, 0.3)';
+  const themeColorHalf = isAdvanced ? 'hsla(215, 92%, 44%, 0.5)' : 'hsla(240, 3%, 12%, 0.5)';
+  const themeStroke = isAdvanced ? 'hsl(215, 92%, 36%)' : 'hsl(240, 3%, 8%)';
 
   const segments = useMemo(() => {
     const totalWeight = participants.reduce((sum, p) => sum + (mode === "simple" ? 1 : p.weight), 0);

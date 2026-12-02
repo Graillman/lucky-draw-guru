@@ -15,7 +15,7 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
 
   return (
     <div className="flex flex-col items-center gap-4">
-      {/* Rainbow border wrapper — only on simple mode when not spinning */}
+      {/* Wrapper kept for layout (the animated rainbow border is gone) */}
       <div className={mode === "simple" && !disabled ? "rainbow-border-wrap w-full sm:w-auto" : ""}>
         <Button
           variant={mode === "advanced" ? "default" : "gold"}
@@ -24,7 +24,7 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
           disabled={disabled || isSpinning}
           className={`min-w-[280px] w-full sm:w-auto text-base md:text-lg font-bold transition-all duration-300 py-4 px-8 ${
             mode === "advanced"
-              ? "bg-accent hover:bg-accent/90 text-accent-foreground animate-pulse shadow-[0_0_40px_-10px_hsl(262,83%,58%/0.5)]"
+              ? "bg-accent hover:bg-accent/90 text-accent-foreground rounded-[11px]"
               : "rounded-[11px]"
           }`}
         >

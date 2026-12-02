@@ -2,7 +2,10 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  // `.astro` files MUST be scanned: ~150 pages are written in .astro and any
+  // utility used only there (space-y-10, max-w-3xl, text-5xl, text-white/60…)
+  // was silently never generated before.
+  content: ["./src/**/*.{astro,html,md,mdx,ts,tsx}"],
   prefix: "",
   theme: {
     container: {
@@ -14,13 +17,14 @@ export default {
     },
     extend: {
       fontFamily: {
-        // Editorial design system : Geist en sans par défaut (Space Grotesk en
-        // fallback pour les composants pas encore migrés), Instrument Serif pour
-        // les titres `.display`, JetBrains Mono pour les eyebrows/code.
-        sans: ['Geist', 'Space Grotesk', 'sans-serif'],
-        serif: ['Instrument Serif', 'Fraunces', 'Georgia', 'serif'],
-        display: ['Instrument Serif', 'Fraunces', 'Georgia', 'serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        // Design System v3 : une seule famille, la police système de l'appareil
+        // (San Francisco sur Apple, Segoe UI sur Windows, Roboto sur Android).
+        // Zéro fichier de police à télécharger. `serif` et `display` pointent
+        // volontairement sur la même pile : plus de titres en serif.
+        sans: ['var(--sans)'],
+        serif: ['var(--sans)'],
+        display: ['var(--sans)'],
+        mono: ['var(--mono)'],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -16,11 +16,11 @@ interface BlogHeaderIslandProps {
 }
 
 const TAG_COLORS: Record<string, string> = {
-  Giveaways: "bg-purple-500/10 text-purple-400",
-  Education: "bg-blue-500/10 text-blue-400",
-  Teams: "bg-green-500/10 text-green-400",
-  Tools: "bg-yellow-500/10 text-yellow-400",
-  Ideas: "bg-pink-500/10 text-pink-400",
+  Giveaways: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  Education: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  Teams: "bg-green-500/10 text-green-700 dark:text-green-400",
+  Tools: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  Ideas: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
 };
 
 const BlogHeaderContent = ({ featured, rest }: BlogHeaderIslandProps) => {

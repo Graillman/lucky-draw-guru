@@ -185,30 +185,30 @@ const pinterestGrowthStrategy = [
 
       <!-- Hero -->
       <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-purple-400 font-medium">
-          <Pin size={16} className="text-purple-400" />
+        <div class="flex items-center gap-2 text-sm text-primary font-medium">
+          <Pin size={16} className="text-primary" />
           <span>Social Media</span>
-          <span class="text-gray-500">·</span>
-          <span class="text-gray-400">11 min read</span>
+          <span class="text-muted-foreground">·</span>
+          <span class="text-muted-foreground">11 min read</span>
         </div>
-        <h1 class="text-3xl font-bold text-white leading-tight">
+        <h1 class="text-3xl font-bold text-foreground leading-tight">
           Pinterest Giveaway Guide 2026: Rules, Pin Formats & How to Pick Winners
         </h1>
-        <p class="text-lg text-gray-300">
+        <p class="text-lg text-muted-foreground">
           Pinterest giveaways are the most underutilized giveaway format in social media. While Instagram giveaways compete in a saturated market and disappear in days, Pinterest Pins circulate for months — sometimes years — giving your giveaway compounding reach long after you've moved on. Here's everything you need to run one effectively and legally.
         </p>
       </header>
 
       <!-- ToC -->
-      <nav class="bg-white/5 border border-white/10 rounded-xl p-6">
-        <h2 class="text-white font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-gray-300">
-          <li><a href="#vs-instagram" class="hover:text-purple-400 transition-colors">1. Pinterest vs. Instagram giveaways — how they differ</a></li>
-          <li><a href="#rules" class="hover:text-purple-400 transition-colors">2. Pinterest's official giveaway rules</a></li>
-          <li><a href="#pin-formats" class="hover:text-purple-400 transition-colors">3. Pin formats for giveaways</a></li>
-          <li><a href="#entry-methods" class="hover:text-purple-400 transition-colors">4. Entry mechanics — pros and cons</a></li>
-          <li><a href="#winner" class="hover:text-purple-400 transition-colors">5. Picking a winner from Pinterest comments</a></li>
-          <li><a href="#growth" class="hover:text-purple-400 transition-colors">6. Pinterest giveaway growth strategy</a></li>
+      <nav class="bg-card border border-border rounded-xl p-6">
+        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
+        <ol class="space-y-1.5 text-sm text-muted-foreground">
+          <li><a href="#vs-instagram" class="hover:text-primary transition-colors">1. Pinterest vs. Instagram giveaways — how they differ</a></li>
+          <li><a href="#rules" class="hover:text-primary transition-colors">2. Pinterest's official giveaway rules</a></li>
+          <li><a href="#pin-formats" class="hover:text-primary transition-colors">3. Pin formats for giveaways</a></li>
+          <li><a href="#entry-methods" class="hover:text-primary transition-colors">4. Entry mechanics — pros and cons</a></li>
+          <li><a href="#winner" class="hover:text-primary transition-colors">5. Picking a winner from Pinterest comments</a></li>
+          <li><a href="#growth" class="hover:text-primary transition-colors">6. Pinterest giveaway growth strategy</a></li>
         </ol>
       </nav>
 
@@ -216,58 +216,58 @@ const pinterestGrowthStrategy = [
 
       <!-- Section 1: vs Instagram -->
       <section id="vs-instagram" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">1. Pinterest vs. Instagram Giveaways — How They Differ</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">1. Pinterest vs. Instagram Giveaways — How They Differ</h2>
+        <p class="text-muted-foreground">
           Before deciding if Pinterest is the right platform for your giveaway, understand what you're working with:
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-white/10">
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Aspect</th>
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Pinterest</th>
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Instagram</th>
-                <th class="text-left text-gray-400 font-medium py-2">Verdict</th>
+              <tr class="border-b border-border">
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Aspect</th>
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Pinterest</th>
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Instagram</th>
+                <th class="text-left text-muted-foreground font-medium py-2">Verdict</th>
               </tr>
             </thead>
             <tbody>
               {pinterestVsOthers.map((row, i) => (
-                <tr class={`border-b border-white/5 ${i % 2 === 0 ? 'bg-white/2' : ''}`}>
-                  <td class="text-white font-medium py-3 pr-4">{row.aspect}</td>
-                  <td class="text-gray-300 py-3 pr-4 text-xs">{row.pinterest}</td>
-                  <td class="text-gray-300 py-3 pr-4 text-xs">{row.instagram}</td>
-                  <td class="text-purple-300 py-3 text-xs">{row.verdict}</td>
+                <tr class={`border-b border-border ${i % 2 === 0 ? 'bg-muted/50' : ''}`}>
+                  <td class="text-foreground font-medium py-3 pr-4">{row.aspect}</td>
+                  <td class="text-muted-foreground py-3 pr-4 text-xs">{row.pinterest}</td>
+                  <td class="text-muted-foreground py-3 pr-4 text-xs">{row.instagram}</td>
+                  <td class="text-primary py-3 text-xs">{row.verdict}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
-          <p class="text-blue-300 text-sm"><strong>Who Pinterest giveaways work best for:</strong> Lifestyle brands, food bloggers, home decor, fashion, crafting, wedding planning, fitness, parenting — niches that are already well-represented on Pinterest. Tech, B2B, gaming, and music don't perform as well.</p>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Who Pinterest giveaways work best for:</strong> Lifestyle brands, food bloggers, home decor, fashion, crafting, wedding planning, fitness, parenting — niches that are already well-represented on Pinterest. Tech, B2B, gaming, and music don't perform as well.</p>
         </div>
       </section>
 
       <!-- Section 2: Rules -->
       <section id="rules" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">2. Pinterest's Official Giveaway Rules</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">2. Pinterest's Official Giveaway Rules</h2>
+        <p class="text-muted-foreground">
           Pinterest's Community Guidelines and Merchant Guidelines both apply to promotions. Here are the key requirements:
         </p>
         <div class="space-y-3">
           {officialRules.map((rule) => (
-            <div class="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h3 class="text-white font-semibold text-sm flex items-center gap-2">
-                <CheckCircle size={14} className="text-green-400 flex-shrink-0" /> {rule.rule}
+            <div class="bg-card border border-border rounded-lg p-4">
+              <h3 class="text-foreground font-semibold text-sm flex items-center gap-2">
+                <CheckCircle size={14} className="text-green-700 dark:text-green-400 flex-shrink-0" /> {rule.rule}
               </h3>
-              <p class="text-gray-400 text-sm mt-2">{rule.detail}</p>
+              <p class="text-muted-foreground text-sm mt-2">{rule.detail}</p>
             </div>
           ))}
         </div>
-        <div class="bg-red-900/20 border border-red-500/30 rounded-xl p-5">
-          <h3 class="text-red-300 font-semibold mb-2 flex items-center gap-2">
-            <AlertTriangle size={16} className="text-red-400" /> The "Save to Enter" rule is widely violated
+        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+          <h3 class="text-red-700 dark:text-red-400 font-semibold mb-2 flex items-center gap-2">
+            <AlertTriangle size={16} className="text-red-700 dark:text-red-400" /> The "Save to Enter" rule is widely violated
           </h3>
-          <p class="text-gray-300 text-sm">
+          <p class="text-muted-foreground text-sm">
             "Repin this to enter" or "Save this Pin to your board to enter" is explicitly against Pinterest's guidelines. Many brands do it anyway, and many aren't immediately penalized — but Pinterest has suspended accounts for repeated violations. Comment-based entry is the safe alternative that also boosts Pin engagement (which Pinterest rewards).
           </p>
         </div>
@@ -275,30 +275,30 @@ const pinterestGrowthStrategy = [
 
       <!-- Section 3: Pin Formats -->
       <section id="pin-formats" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">3. Pin Formats for Giveaways</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">3. Pin Formats for Giveaways</h2>
+        <p class="text-muted-foreground">
           Pinterest supports several Pin formats — each with different engagement characteristics. Here's how to choose:
         </p>
         <div class="space-y-4">
           {pinFormats.map((format) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-5 space-y-3">
-              <h3 class="text-white font-bold">{format.format}</h3>
+            <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+              <h3 class="text-foreground font-bold">{format.format}</h3>
               <div class="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p class="text-gray-500 text-xs font-semibold uppercase">Dimensions</p>
-                  <p class="text-purple-300">{format.dimensions}</p>
+                  <p class="text-muted-foreground text-xs font-semibold uppercase">Dimensions</p>
+                  <p class="text-primary">{format.dimensions}</p>
                 </div>
                 <div>
-                  <p class="text-gray-500 text-xs font-semibold uppercase">Best for</p>
-                  <p class="text-gray-300">{format.best_for}</p>
+                  <p class="text-muted-foreground text-xs font-semibold uppercase">Best for</p>
+                  <p class="text-muted-foreground">{format.best_for}</p>
                 </div>
               </div>
               <div>
-                <p class="text-gray-500 text-xs font-semibold uppercase mb-1">Design tips</p>
-                <p class="text-gray-300 text-sm">{format.design_tips}</p>
+                <p class="text-muted-foreground text-xs font-semibold uppercase mb-1">Design tips</p>
+                <p class="text-muted-foreground text-sm">{format.design_tips}</p>
               </div>
-              <div class="bg-purple-900/30 rounded-lg px-3 py-2">
-                <p class="text-purple-300 text-sm"><strong>CTA:</strong> {format.cta}</p>
+              <div class="bg-primary/5 rounded-lg px-3 py-2">
+                <p class="text-primary text-sm"><strong>CTA:</strong> {format.cta}</p>
               </div>
             </div>
           ))}
@@ -307,23 +307,23 @@ const pinterestGrowthStrategy = [
 
       <!-- Section 4: Entry Methods -->
       <section id="entry-methods" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">4. Entry Mechanics — Pros and Cons</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">4. Entry Mechanics — Pros and Cons</h2>
+        <p class="text-muted-foreground">
           Your entry method determines how many people enter, how easy it is to collect entries, and what you get out of the giveaway beyond the draw.
         </p>
         <div class="space-y-4">
           {entryMethods.map((method) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-              <h3 class="text-white font-bold">{method.method}</h3>
-              <p class="text-gray-400 text-sm mt-2">{method.how_to_track}</p>
+            <div class="bg-card border border-border rounded-xl p-5">
+              <h3 class="text-foreground font-bold">{method.method}</h3>
+              <p class="text-muted-foreground text-sm mt-2">{method.how_to_track}</p>
               <div class="grid grid-cols-2 gap-3 mt-3">
                 <div>
-                  <p class="text-green-300 text-xs font-semibold uppercase mb-1">Pros</p>
-                  <p class="text-gray-300 text-sm">{method.pros}</p>
+                  <p class="text-green-700 dark:text-green-400 text-xs font-semibold uppercase mb-1">Pros</p>
+                  <p class="text-muted-foreground text-sm">{method.pros}</p>
                 </div>
                 <div>
-                  <p class="text-red-300 text-xs font-semibold uppercase mb-1">Cons</p>
-                  <p class="text-gray-300 text-sm">{method.cons}</p>
+                  <p class="text-red-700 dark:text-red-400 text-xs font-semibold uppercase mb-1">Cons</p>
+                  <p class="text-muted-foreground text-sm">{method.cons}</p>
                 </div>
               </div>
             </div>
@@ -333,57 +333,57 @@ const pinterestGrowthStrategy = [
 
       <!-- Section 5: Winner Picking -->
       <section id="winner" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">5. Picking a Winner From Pinterest Comments</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">5. Picking a Winner From Pinterest Comments</h2>
+        <p class="text-muted-foreground">
           Pinterest has no comment export API for regular users. Entry collection is entirely manual — but the selection process, once you have your list, is identical to any platform:
         </p>
         <ol class="space-y-2">
           {winnerPickingProcess.map((step, i) => (
-            <li class="flex gap-4 bg-white/5 rounded-xl p-4">
-              <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
-              <p class="text-gray-300 text-sm">{step}</p>
+            <li class="flex gap-4 bg-card rounded-xl p-4">
+              <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
+              <p class="text-muted-foreground text-sm">{step}</p>
             </li>
           ))}
         </ol>
-        <div class="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-4">
-          <p class="text-yellow-300 text-sm"><strong>Comment export workaround:</strong> Use your browser's "Find in Page" (Ctrl+F) to locate comments. Or use browser extensions like Comment Exporter (available for Chrome) that can scrape visible page content. Always manually verify any automated export before using it as your entry list.</p>
+        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-lg p-4">
+          <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Comment export workaround:</strong> Use your browser's "Find in Page" (Ctrl+F) to locate comments. Or use browser extensions like Comment Exporter (available for Chrome) that can scrape visible page content. Always manually verify any automated export before using it as your entry list.</p>
         </div>
       </section>
 
       <!-- Section 6: Growth Strategy -->
       <section id="growth" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">6. Pinterest Giveaway Growth Strategy</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">6. Pinterest Giveaway Growth Strategy</h2>
+        <p class="text-muted-foreground">
           Pinterest giveaways that work as growth tools follow specific patterns. Here's what actually moves the needle:
         </p>
         <div class="space-y-3">
           {pinterestGrowthStrategy.map((item) => (
-            <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-              <TrendingUp size={18} className="text-purple-400 mt-0.5 flex-shrink-0" />
+            <div class="flex gap-4 bg-card rounded-xl p-4">
+              <TrendingUp size={18} className="text-primary mt-0.5 flex-shrink-0" />
               <div>
-                <p class="text-white font-semibold">{item.strategy}</p>
-                <p class="text-gray-400 text-sm mt-1">{item.detail}</p>
+                <p class="text-foreground font-semibold">{item.strategy}</p>
+                <p class="text-muted-foreground text-sm mt-1">{item.detail}</p>
               </div>
             </div>
           ))}
         </div>
-        <div class="bg-purple-900/30 border border-purple-500/30 rounded-xl p-5">
-          <h3 class="text-white font-semibold mb-2">The Pinterest advantage: longevity</h3>
-          <p class="text-gray-300 text-sm">
+        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+          <h3 class="text-foreground font-semibold mb-2">The Pinterest advantage: longevity</h3>
+          <p class="text-muted-foreground text-sm">
             A well-optimized Pinterest giveaway Pin doesn't die after 48 hours like an Instagram post. Pins circulate through search results and home feeds for months. It's common to see entries arrive weeks after the giveaway closed from Pinners who discovered the Pin organically. Close your entry period clearly in the Pin description with a specific date — and check comments after close to confirm no latecomers were included.
           </p>
         </div>
       </section>
 
       <!-- CTA -->
-      <section class="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 border border-purple-500/30 rounded-2xl p-8 text-center space-y-4">
-        <Heart size={40} className="text-purple-400 mx-auto" />
-        <h2 class="text-2xl font-bold text-white">Pick Your Pinterest Giveaway Winner</h2>
-        <p class="text-gray-300 max-w-lg mx-auto">
+      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+        <Heart size={40} className="text-primary mx-auto" />
+        <h2 class="text-2xl font-bold text-foreground">Pick Your Pinterest Giveaway Winner</h2>
+        <p class="text-muted-foreground max-w-lg mx-auto">
           Once you have your comment list, paste it in and spin. Free, no signup, cryptographically random.
         </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-colors">
-          Open the Giveaway Picker <ArrowRight size={18} className="text-white" />
+        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
+          Open the Giveaway Picker <ArrowRight size={18} className="text-foreground" />
         </a>
       </section>
 

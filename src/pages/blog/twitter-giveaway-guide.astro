@@ -96,7 +96,7 @@ const mistakes = [
       {/* Hero */}
       <section class="space-y-4">
         <div class="flex items-center gap-2">
-          <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-purple-500/10 text-purple-400">Giveaways</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/5 text-primary">Giveaways</span>
           <span class="text-xs text-muted-foreground">Oct 1, 2025 • 8 min read</span>
         </div>
         <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
@@ -159,8 +159,8 @@ const mistakes = [
           {rules.map((item, i) => (
             <div key={i} class={`flex items-start gap-3 p-3 rounded-lg ${item.ok ? "bg-green-500/5 border border-green-500/20" : "bg-red-500/5 border border-red-500/20"}`}>
               {item.ok
-                ? <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
-                : <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />}
+                ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                : <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" />}
               <span class="text-sm text-muted-foreground">{item.text}</span>
             </div>
           ))}
@@ -194,7 +194,7 @@ const mistakes = [
           {mistakes.map((item, i) => (
             <div key={i} class="bg-card border border-border rounded-xl p-4 space-y-2">
               <div class="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
                 <p class="text-sm font-semibold text-foreground">{item.mistake}</p>
               </div>
               <p class="text-xs text-muted-foreground pl-6">{item.fix}</p>
