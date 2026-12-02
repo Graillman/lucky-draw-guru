@@ -11,6 +11,9 @@ export default defineConfig({
   output: 'static',
   site: 'https://realwheelpicker.com',
   trailingSlash: 'never',
+  // Build /page.html instead of /page/index.html: Cloudflare then serves /page directly
+  // (200) and redirects /page/ to it, so the served URL matches canonical, sitemap and links.
+  build: { format: 'file' },
   redirects: {
     // Legacy slug fixes — many internal links point to slugs that don't
     // resolve to a page. Audit found 50+ broken cross-links. These 301s
@@ -30,9 +33,9 @@ export default defineConfig({
       applyBaseStyles: false,
     }),
     sitemap({
+      // scripts/generate-sitemap.mjs republishes this output as /sitemap.xml
       filter: (page) =>
-        !page.includes('/404') &&
-        !page.includes('/embed'),
+        !/\/(404|embed|probability-picker|social-giveaway|teacher-picker)\/?$/.test(page),
     }),
   ],
   vite: {

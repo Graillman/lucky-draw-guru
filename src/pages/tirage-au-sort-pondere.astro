@@ -31,8 +31,8 @@ const faqItems = [
     answer: "C'est de la cryptographie réelle. Chaque tirage utilise window.crypto.getRandomValues() — l'API Web Crypto, qui puise son entropie dans le générateur matériel de ton appareil. C'est le même standard que le SSL/TLS, les gestionnaires de mots de passe, et les banques en ligne. Math.random() est un générateur pseudo-aléatoire seedé sur l'horloge système et techniquement reproductible. crypto.getRandomValues() ne l'est pas.",
   },
   {
-    question: "Pourquoi wheelofnames ne suffit-il pas pour une vraie tombola ?",
-    answer: "Wheelofnames utilise Math.random() et n'a pas de mode pondéré natif. Pour faire une tombola pondérée, il faut taper N fois le même nom — ce qui surcharge la roue et n'est pas transparent pour le public. Real Wheel Picker affiche les segments pondérés à la taille proportionnelle, calcule la math automatiquement, et expose le test de simulation pour vérification — wheelofnames ne le fait pas.",
+    question: "Quelle différence avec le mode pondéré de Wheel of Names ?",
+    answer: "Wheel of Names gère aussi les poids (mode « Advanced ») et utilise comme nous crypto.getRandomValues(). Real Wheel Picker est conçu autour du tirage pondéré : chaque entrée affiche son pourcentage exact, des préréglages remplissent les poids en un clic, plusieurs gagnants peuvent être tirés sans remise, et la simulation de 10 000 tirages se termine par un verdict du chi-deux que tu peux montrer à ton public. Aucun compte n'est nécessaire et toute la configuration se partage par un lien.",
   },
   {
     question: "Puis-je tirer plusieurs gagnants sans remise ?",
@@ -103,10 +103,6 @@ const jsonLd = {
   hreflangLinks={[
     { hreflang: 'fr',        href: 'https://realwheelpicker.com/tirage-au-sort-pondere' },
     { hreflang: 'en',        href: 'https://realwheelpicker.com/weighted-random-picker' },
-    { hreflang: 'es',        href: 'https://realwheelpicker.com/sorteo-ponderado' },
-    { hreflang: 'it',        href: 'https://realwheelpicker.com/sorteggio-ponderato' },
-    { hreflang: 'de',        href: 'https://realwheelpicker.com/gewichtete-zufallsauswahl' },
-    { hreflang: 'pt',        href: 'https://realwheelpicker.com/sorteio-ponderado' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
@@ -195,7 +191,7 @@ const jsonLd = {
           <div>  Alice — observé 6 042 / attendu 6 000 (delta 0,7 %)</div>
           <div>  Bob   — observé 1 988 / attendu 2 000 (delta -0,6 %)</div>
           <div>  Carol — observé 1 970 / attendu 2 000 (delta -1,5 %)</div>
-          <div>  chi-deux = 0,49, df = 2, p-value = 0,78</div>
+          <div>  chi-deux = 0,82, df = 2, p-value = 0,66</div>
           <div class="text-green-600 font-bold">  Verdict : la distribution correspond aux poids ✓</div>
         </div>
       </section>

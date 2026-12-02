@@ -244,7 +244,7 @@ const jsonLd = {
         <div class="grid md:grid-cols-2 gap-6">
           <div class="bg-card border border-border rounded-xl p-6 space-y-3">
             <h3 class="font-bold text-foreground text-lg">The problem with most online wheels</h3>
-            <p class="text-muted-foreground text-sm leading-relaxed">Most online spinning wheel tools use <code class="bg-muted px-1 rounded font-mono text-xs">Math.random()</code> — a pseudorandom number generator seeded by values like the system clock. The output looks random, but it is technically deterministic and reproducible. In giveaway communities, this matters: results can be challenged, questioned, or accused of manipulation with no way to disprove it.</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">JavaScript's default generator, <code class="bg-muted px-1 rounded font-mono text-xs">Math.random()</code>, is pseudorandom: fast, but not designed for security. In giveaway communities, this matters: results can be challenged, questioned, or accused of manipulation with no way to disprove it.</p>
           </div>
           <div class="bg-card border border-border rounded-xl p-6 space-y-3">
             <h3 class="font-bold text-foreground text-lg">The cryptographic difference</h3>

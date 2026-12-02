@@ -21,5 +21,20 @@
 
 # Legacy short slugs (already in astro.config.mjs but reinforced at edge)
 /random-team-selector            /classroom-picker               301
+/random-team-selector/           /classroom-picker               301
 /yes-or-no-wheel                 /yes-no-wheel                   301
+/yes-or-no-wheel/                /yes-no-wheel                   301
 /random-number-generator         /random-number-picker           301
+/random-number-generator/        /random-number-picker           301
+
+# Pages that only redirect: real 301 at the edge instead of a meta-refresh page
+/probability-picker              /weighted-random-picker         301
+/probability-picker/             /weighted-random-picker         301
+/social-giveaway                 /giveaway-picker                301
+/social-giveaway/                /giveaway-picker                301
+/teacher-picker                  /classroom-picker               301
+/teacher-picker/                 /classroom-picker               301
+/random-decision-maker           /decision-wheel                 301
+/random-decision-maker/          /decision-wheel                 301
+/random-winner-picker            /giveaway-picker                301
+/random-winner-picker/           /giveaway-picker                301
