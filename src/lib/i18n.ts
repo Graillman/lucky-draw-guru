@@ -720,7 +720,7 @@ export const translations: Record<Language, Translations> = {
     aboutCtaButton: 'Start Your Free Draw',
     
     // Navigation
-    navExploreTools: 'Explore More Tools',
+    navExploreTools: 'More tools',
     navHome: 'Home',
     navRandomWheel: 'Random Wheel',
     navWheelOfNames: 'Wheel of Names',
@@ -1194,7 +1194,7 @@ export const translations: Record<Language, Translations> = {
     aboutCtaButton: 'Comenzar Tu Sorteo Gratis',
     
     // Navigation
-    navExploreTools: 'Explorar Más Herramientas',
+    navExploreTools: 'Más herramientas',
     navHome: 'Inicio',
     navRandomWheel: 'Rueda Aleatoria',
     navWheelOfNames: 'Rueda de Nombres',
@@ -2140,7 +2140,7 @@ export const translations: Record<Language, Translations> = {
     aboutCtaButton: 'Starten Sie Ihre Kostenlose Auslosung',
     
     // Navigation
-    navExploreTools: 'Mehr Tools Entdecken',
+    navExploreTools: 'Weitere Tools',
     navHome: 'Startseite',
     navRandomWheel: 'Zufallsrad',
     navWheelOfNames: 'Namensrad',
@@ -2613,7 +2613,7 @@ export const translations: Record<Language, Translations> = {
     aboutCtaButton: 'Começar Seu Sorteio Grátis',
     
     // Navigation
-    navExploreTools: 'Explorar Mais Ferramentas',
+    navExploreTools: 'Mais ferramentas',
     navHome: 'Início',
     navRandomWheel: 'Roda Aleatória',
     navWheelOfNames: 'Roda de Nomes',
@@ -3086,7 +3086,7 @@ export const translations: Record<Language, Translations> = {
     aboutCtaButton: 'Inizia la Tua Estrazione Gratuita',
     
     // Navigation
-    navExploreTools: 'Esplora Altri Strumenti',
+    navExploreTools: 'Altri strumenti',
     navHome: 'Home',
     navRandomWheel: 'Ruota Casuale',
     navWheelOfNames: 'Ruota dei Nomi',
