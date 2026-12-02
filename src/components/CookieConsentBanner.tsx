@@ -50,9 +50,16 @@ function CookieConsentBannerInner() {
         if (done) return;
       }
       if (adTagSeenAt < 0 && document.querySelector('script[data-rwp-adsense]')) adTagSeenAt = ticks;
+      // Google's messaging script leaves traces before its dialog is ready (a
+      // TCF stub, marker iframes). While they are there we wait longer, so a
+      // slow connection does not show our banner and then Google's.
+      const googleLoading = typeof w.__tcfapi === 'function'
+        || !!document.querySelector('iframe[name="__tcfapiLocator"], iframe[name="googlefcPresent"]');
+      const wait = googleLoading ? 18 : 7;
       // Show our own banner once the ad tag has had 3.5 s to announce Google's
-      // message, or after 9 s when the tag never arrives (ad blocker, dev mode).
-      if (!shown && !stored && ((adTagSeenAt > 0 && ticks - adTagSeenAt >= 7) || ticks >= 18)) {
+      // message (9 s when it is loading), or after 9 s when the tag never
+      // arrives (ad blocker, dev mode).
+      if (!shown && !stored && ((adTagSeenAt > 0 && ticks - adTagSeenAt >= wait) || (adTagSeenAt < 0 && ticks >= 18))) {
         shown = true;
         setVisible(true);
       }
