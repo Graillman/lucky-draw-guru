@@ -567,10 +567,10 @@ const HomepageIslandInner = () => {
         <main className="max-w-7xl mx-auto px-4 pb-2">
 
           {/* MAIN AREA: 2-column on desktop — wheel right-aligned to minimize gap with panel */}
-          <div className="flex flex-col lg:flex-row gap-[8px] items-start">
+          <div className="flex flex-col lg:flex-row lg:justify-center gap-4 lg:gap-10 items-center lg:items-start">
 
             {/* LEFT: Wheel zone */}
-            <div className="flex-1 min-w-0 flex flex-col items-center lg:items-end space-y-2">
+            <div className="min-w-0 w-full lg:w-auto flex flex-col items-center gap-3">
 
               {/* Title + wheel wrapped together so title centers over the wheel */}
               <div className="flex flex-col items-center gap-2" style={wheelOffsetY !== 0 ? { marginTop: wheelOffsetY } : undefined}>
@@ -628,11 +628,11 @@ const HomepageIslandInner = () => {
               </div>{/* end title+wheel centering wrapper */}
 
               {/* Toolbar: Save | Share | Add Image | Fullscreen */}
-              <div className="flex items-center justify-center gap-1.5 px-1 flex-wrap">
+              <div className="order-last flex items-center justify-center gap-1 px-1 flex-wrap">
                 <button
                   onClick={() => setConfirmPublish(true)}
                   disabled={isSaving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
                   title={ui.pubTitle}
                 >
                   <BookMarked className="w-3.5 h-3.5" />
@@ -640,7 +640,7 @@ const HomepageIslandInner = () => {
                 </button>
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
                   title="Copy shareable link"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -648,7 +648,7 @@ const HomepageIslandInner = () => {
                 </button>
                 <button
                   onClick={() => imgInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
                   title="Add background image to wheel"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
@@ -708,7 +708,7 @@ const HomepageIslandInner = () => {
                     <div className="relative">
                       <button
                         onClick={() => setShowMultiplierDropdown(v => !v)}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-primary/40 bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-all min-w-[64px]"
+                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm hover:border-foreground/40 transition-colors min-w-[68px]"
                         title={ui.drawsCount}
                       >
                         x{multiplier.toLocaleString()}
@@ -741,7 +741,7 @@ const HomepageIslandInner = () => {
             </div>
 
             {/* RIGHT: Entries / Results panel */}
-            <div className="w-full lg:w-72 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+            <div className="w-full lg:w-80 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
 
               {/* Tabs: wheel tabs + results */}
               <div className="flex border-b border-border overflow-x-auto">
