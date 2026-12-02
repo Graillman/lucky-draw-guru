@@ -139,9 +139,12 @@ const jsonLd = {
 
     <HeaderIsland client:load />
 
-    {/* SEO: invisible h1 anchors the page for search engines without
-        polluting the "no text above the wheel" themed design. */}
-    <h1 class="sr-only">Yes or No Wheel — Free Random Yes/No Decision Spinner</h1>
+    <div class="relative z-10 max-w-4xl mx-auto px-4 pt-4 text-center">
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+        Yes or No Wheel
+        <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Free random yes/no decision spinner</span>
+      </h1>
+    </div>
 
     <div class="relative z-10 max-w-4xl mx-auto px-4 pt-2 pb-10">
       <!-- THE WHEEL — front and center, no text above -->

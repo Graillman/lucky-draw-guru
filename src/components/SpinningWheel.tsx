@@ -884,8 +884,11 @@ export function SpinningWheel({
           // flex column has no explicit width so 100% resolved to 0).
           // `min(90vw, calc(90vh - 80px))` is the original responsive logic.
           // Capped at 540px so the wheel never inflates beyond canvas res.
-          width: compact ? `${canvasDisplaySize}px` : 'min(90vw, calc(90vh - 80px), 540px)',
-          height: compact ? `${canvasDisplaySize}px` : 'min(90vw, calc(90vh - 80px), 540px)',
+          // The height term leaves room for the header, the title and the main
+          // button, so wheel and button fit in one screen on a laptop; the
+          // 280px floor keeps the wheel usable on a phone held sideways.
+          width: compact ? `${canvasDisplaySize}px` : 'min(90vw, max(280px, calc(100vh - 300px)), 540px)',
+          height: compact ? `${canvasDisplaySize}px` : 'min(90vw, max(280px, calc(100vh - 300px)), 540px)',
           aspectRatio: '1 / 1',
         }}
       >

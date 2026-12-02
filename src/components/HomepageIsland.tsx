@@ -6,7 +6,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import ParticipantInput, { ParticipantEntry } from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import { SpinningWheel } from "@/components/SpinningWheel";
-import MicroTrustIndicators from "@/components/MicroTrustIndicators";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
@@ -15,8 +14,60 @@ import { CustomizePanel, useCustomizeConfig } from "@/components/CustomizePanel"
 import { Share2, Settings2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil } from "lucide-react";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
+import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
+
+// Interface strings that used to be hard-coded (some in French on every
+// language). `n` is an already formatted number.
+type HomeUI = {
+  addTitle: string; titlePh: string; results: (n: string) => string; running: (n: string) => string;
+  computing: string; drawsCount: string; pubTitle: string; pubText: string; pubOk: string; cancel: string;
+};
+const HOME_UI: Record<string, HomeUI> = {
+  en: {
+    addTitle: "Add a title", titlePh: "Title of your draw",
+    results: n => `Results of ${n} draws`, running: n => `${n} draws…`, computing: "Calculating", drawsCount: "Number of draws",
+    pubTitle: "Publish this wheel to the public gallery?",
+    pubText: "Its title and every entry will be visible to anyone. Do not publish the names of real people. To keep a wheel private, use Share: the link contains the wheel and nothing is stored online.",
+    pubOk: "Publish", cancel: "Cancel",
+  },
+  fr: {
+    addTitle: "Ajouter un titre", titlePh: "Titre du tirage",
+    results: n => `Résultats de ${n} tirages`, running: n => `${n} tirages…`, computing: "Calcul en cours", drawsCount: "Nombre de tirages",
+    pubTitle: "Publier cette roue dans la galerie publique ?",
+    pubText: "Son titre et toutes ses entrées seront visibles par tout le monde. Ne publiez pas de noms de personnes réelles. Pour garder une roue privée, utilisez Partager : le lien contient la roue et rien n'est enregistré en ligne.",
+    pubOk: "Publier", cancel: "Annuler",
+  },
+  es: {
+    addTitle: "Añadir un título", titlePh: "Título del sorteo",
+    results: n => `Resultados de ${n} sorteos`, running: n => `${n} sorteos…`, computing: "Calculando", drawsCount: "Número de sorteos",
+    pubTitle: "¿Publicar esta rueda en la galería pública?",
+    pubText: "Su título y todas sus entradas serán visibles para cualquiera. No publiques nombres de personas reales. Para mantener una rueda privada, usa Compartir: el enlace contiene la rueda y no se guarda nada en línea.",
+    pubOk: "Publicar", cancel: "Cancelar",
+  },
+  de: {
+    addTitle: "Titel hinzufügen", titlePh: "Titel der Ziehung",
+    results: n => `Ergebnisse von ${n} Ziehungen`, running: n => `${n} Ziehungen…`, computing: "Berechnung läuft", drawsCount: "Anzahl der Ziehungen",
+    pubTitle: "Dieses Rad in der öffentlichen Galerie veröffentlichen?",
+    pubText: "Titel und alle Einträge sind dann für jeden sichtbar. Veröffentliche keine Namen echter Personen. Um ein Rad privat zu halten, nutze „Teilen“: Der Link enthält das Rad, online wird nichts gespeichert.",
+    pubOk: "Veröffentlichen", cancel: "Abbrechen",
+  },
+  pt: {
+    addTitle: "Adicionar um título", titlePh: "Título do sorteio",
+    results: n => `Resultados de ${n} sorteios`, running: n => `${n} sorteios…`, computing: "Calculando", drawsCount: "Número de sorteios",
+    pubTitle: "Publicar esta roda na galeria pública?",
+    pubText: "O título e todas as entradas ficarão visíveis para qualquer pessoa. Não publique nomes de pessoas reais. Para manter uma roda privada, use Compartilhar: o link contém a roda e nada é guardado online.",
+    pubOk: "Publicar", cancel: "Cancelar",
+  },
+  it: {
+    addTitle: "Aggiungi un titolo", titlePh: "Titolo dell'estrazione",
+    results: n => `Risultati di ${n} estrazioni`, running: n => `${n} estrazioni…`, computing: "Calcolo in corso", drawsCount: "Numero di estrazioni",
+    pubTitle: "Pubblicare questa ruota nella galleria pubblica?",
+    pubText: "Il titolo e tutte le voci saranno visibili a chiunque. Non pubblicare nomi di persone reali. Per mantenere privata una ruota, usa Condividi: il link contiene la ruota e non viene salvato nulla online.",
+    pubOk: "Pubblica", cancel: "Annulla",
+  },
+};
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
@@ -103,7 +154,10 @@ interface ExtraWheel {
 const HomepageIslandInner = () => {
   const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
   const { t, language } = useLanguage();
-  const { increment, yearlyCount, globalCount } = useSpinCounter();
+  const ui = HOME_UI[language] ?? HOME_UI.en;
+  // Publishing a wheel makes its entries public: always ask first.
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const { increment } = useSpinCounter();
 
   const { playTick, playFanfare } = useWheelSound();
   const [customizeConfig, setCustomizeConfig] = useCustomizeConfig();
@@ -377,13 +431,27 @@ const HomepageIslandInner = () => {
       <Toaster position="top-center" richColors />
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
 
+      {/* Publish confirmation: the gallery is public */}
+      {confirmPublish && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setConfirmPublish(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="publish-title" className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+            <h2 id="publish-title" className="text-lg font-semibold text-foreground">{ui.pubTitle}</h2>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{ui.pubText}</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button onClick={() => setConfirmPublish(false)} className="px-4 py-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors">{ui.cancel}</button>
+              <button onClick={() => { setConfirmPublish(false); handleSaveWheel(); }} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">{ui.pubOk}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Multi-spin results modal */}
       {multiResults && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setMultiResults(null)}>
           <div className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="bg-primary px-6 py-3 flex items-center justify-between shrink-0">
               <p className="text-primary-foreground font-bold text-base">
-                Résultats — {multiplier.toLocaleString()} tirages
+                {ui.results(multiplier.toLocaleString())}
               </p>
               <button onClick={() => setMultiResults(null)} className="text-primary-foreground/70 hover:text-primary-foreground text-xl font-bold">✕</button>
             </div>
@@ -458,10 +526,10 @@ const HomepageIslandInner = () => {
       {isCalculating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="bg-card rounded-2xl shadow-2xl p-8 text-center space-y-5 max-w-sm w-full mx-4">
-            <div className="text-6xl animate-bounce">🎰</div>
+            <div className="mx-auto w-10 h-10 rounded-full border-4 border-muted border-t-primary animate-spin" aria-hidden="true" />
             <div>
-              <p className="text-xl font-bold text-foreground">{multiplier.toLocaleString()} tirages...</p>
-              <p className="text-sm text-muted-foreground mt-1">Calcul en cours</p>
+              <p className="text-xl font-bold text-foreground">{ui.running(multiplier.toLocaleString())}</p>
+              <p className="text-sm text-muted-foreground mt-1">{ui.computing}</p>
             </div>
             <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
               <div
@@ -506,16 +574,16 @@ const HomepageIslandInner = () => {
                     onChange={e => setDrawTitle(e.target.value)}
                     onBlur={() => setEditingTitle(false)}
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
-                    placeholder="Real Wheel Picker"
+                    placeholder={ui.titlePh}
                     className="text-center text-xl md:text-2xl font-bold bg-transparent border-b-2 outline-none w-72 text-primary border-primary"
                   />
                 ) : (
                   <button
                     onClick={() => setEditingTitle(true)}
-                    className="group flex items-center gap-2 text-xl md:text-2xl font-bold transition-colors text-foreground hover:text-primary"
+                    className={`group flex items-center gap-2 transition-colors hover:text-primary ${drawTitle ? "text-xl md:text-2xl font-bold text-foreground" : "text-sm font-medium text-muted-foreground"}`}
                   >
-                    <span>{drawTitle || "Real Wheel Picker"}</span>
-                    <Pencil className="w-4 h-4 opacity-0 group-hover:opacity-50 transition-opacity shrink-0" />
+                    <span>{drawTitle || ui.addTitle}</span>
+                    <Pencil className={`shrink-0 transition-opacity ${drawTitle ? "w-4 h-4 opacity-0 group-hover:opacity-50" : "w-3.5 h-3.5 opacity-60"}`} />
                   </button>
                 )}
 
@@ -552,10 +620,10 @@ const HomepageIslandInner = () => {
               {/* Toolbar: Save | Share | Add Image | Fullscreen */}
               <div className="flex items-center justify-center gap-1.5 px-1 flex-wrap">
                 <button
-                  onClick={handleSaveWheel}
+                  onClick={() => setConfirmPublish(true)}
                   disabled={isSaving}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
-                  title="Save to gallery"
+                  title={ui.pubTitle}
                 >
                   <BookMarked className="w-3.5 h-3.5" />
                   <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
@@ -587,16 +655,6 @@ const HomepageIslandInner = () => {
                 <FullscreenButton />
               </div>
 
-
-              {/* Trust signals */}
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground pb-1">
-                <span><strong className="text-foreground">{t.indexTrustFree}</strong></span>
-                <span className="hidden sm:inline text-border">|</span>
-                <span><strong className="text-foreground">{t.indexTrustNoSignup}</strong></span>
-                <span className="hidden sm:inline text-border">|</span>
-                <span><strong className="text-foreground">{t.indexTrustCrypto}</strong></span>
-              </div>
-
               {/* Spin button + multiplier dropdown (single wheel only) */}
               {totalWheels === 1 && !wheelIsSpinning[0] && (
                 <div className="space-y-3">
@@ -620,10 +678,8 @@ const HomepageIslandInner = () => {
                       // Calculate results
                       const counts: Record<string, number> = {};
                       parts.forEach(p => { counts[p.pseudo] = 0; });
-                      for (let i = 0; i < multiplier; i++) {
-                        const ri = Math.floor(Math.random() * parts.length);
-                        counts[parts[ri].pseudo]++;
-                      }
+                      const picks = cryptoRandomInts(multiplier, parts.length);
+                      for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
                       const results = Object.entries(counts)
                         .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
                         .sort((a, b) => b.count - a.count);
@@ -633,7 +689,7 @@ const HomepageIslandInner = () => {
                           setIsCalculating(false);
                           setMultiResults(results);
                           setSpinCount(prev => prev + multiplier);
-                          for (let i = 0; i < multiplier; i++) increment();
+                          increment();
                           if (customizeConfig.launchConfetti) setShowConfetti(true);
                         }, 200);
                       }, duration);
@@ -643,7 +699,7 @@ const HomepageIslandInner = () => {
                       <button
                         onClick={() => setShowMultiplierDropdown(v => !v)}
                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-primary/40 bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-all min-w-[64px]"
-                        title="Nombre de tirages"
+                        title={ui.drawsCount}
                       >
                         x{multiplier.toLocaleString()}
                         <ChevronDown className="w-3.5 h-3.5 opacity-70" />
@@ -663,25 +719,13 @@ const HomepageIslandInner = () => {
                       )}
                     </div>
                   </div>
-                  <MicroTrustIndicators mode="simple" />
-                </div>
-              )}
-
-              {/* Spin counter — yearly count + spinning hours — BELOW the spin button */}
-              {yearlyCount > 0 && (
-                <div className="flex flex-col items-center gap-1 py-1">
-                  <div className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg border-2 border-black dark:border-white bg-black/5 dark:bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse shrink-0" />
-                      <OdometerNumber value={yearlyCount} size="2.2rem" />
-                    </div>
-                    <span className="text-xs text-muted-foreground tracking-wide uppercase">{t.indexSpinsText}</span>
-                  </div>
-                  {globalCount > 0 && (
-                    <p className="text-xs text-muted-foreground/60">
-                      ≈ {Math.max(1, Math.floor(globalCount * (customizeConfig.spinDuration || 8) / 3600)).toLocaleString()} h de rotation au total
-                    </p>
-                  )}
+                  <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span>{t.indexTrustFree}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{t.indexTrustNoSignup}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{t.indexTrustCrypto}</span>
+                  </p>
                 </div>
               )}
             </div>
