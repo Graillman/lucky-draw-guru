@@ -65,6 +65,10 @@ const DEFAULTS: Item[] = [
   { id: 'd', name: 'David',   weight: 10 },
 ];
 
+const sumsTo100 = (list: Item[]) => Math.abs(list.reduce((sum, i) => sum + i.weight, 0) - 100) < 0.05;
+const isUntouchedExample = (list: Item[]) =>
+  list.length === DEFAULTS.length && list.every((it, i) => it.name === DEFAULTS[i].name && it.weight === DEFAULTS[i].weight);
+
 // Entries used when the tool opens in percent mode: they add up to 100.
 const DEFAULTS_PCT: Item[] = [
   { id: 'a', name: 'Alice',   weight: 40 },
@@ -368,6 +372,8 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
       if (decoded && decoded.items.length > 0) {
         setItems(decoded.items);
         setWinnersCount(decoded.winnersCount);
+        // A shared list whose values add up to 100 was written as percentages.
+        setPctMode(sumsTo100(decoded.items));
         return;
       }
     }
@@ -376,9 +382,18 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
       if (saved) {
         const data = JSON.parse(saved) as { items: Item[]; winnersCount: number; pctMode?: boolean };
         if (Array.isArray(data.items) && data.items.length > 0) {
-          setItems(data.items);
-          setWinnersCount(data.winnersCount || 1);
-          if (typeof data.pctMode === 'boolean') setPctMode(data.pctMode);
+          if (typeof data.pctMode === 'boolean') {
+            setItems(data.items);
+            setWinnersCount(data.winnersCount || 1);
+            setPctMode(data.pctMode);
+          } else if (percentDefault && isUntouchedExample(data.items)) {
+            // Saved before percent mode existed and never edited: keep the new example.
+          } else {
+            // Saved before percent mode existed: the visitor's own values decide the mode.
+            setItems(data.items);
+            setWinnersCount(data.winnersCount || 1);
+            setPctMode(sumsTo100(data.items));
+          }
         }
       }
     } catch { /* ignore */ }
@@ -387,10 +402,14 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   // ── Persist to localStorage on change ──────────────────────────
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // The untouched example is not the visitor's work: saving it would carry one
+    // page's example over to the other language's page (they share this key).
+    const untouched = (items === DEFAULTS || items === DEFAULTS_PCT) && winnersCount === 1 && pctMode === percentDefault;
+    if (untouched) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, winnersCount, pctMode }));
     } catch { /* quota exceeded — ignore */ }
-  }, [items, winnersCount, pctMode]);
+  }, [items, winnersCount, pctMode, percentDefault]);
 
   const totalWeight = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const participants = useMemo(() => items.map(i => ({ pseudo: i.name, weight: i.weight })), [items]);
