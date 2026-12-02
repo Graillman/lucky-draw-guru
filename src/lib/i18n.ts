@@ -782,7 +782,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Instagram Giveaway Picker',
     igSubtitle: 'Pick giveaway winners from Instagram comments fairly. Show your followers the transparent spin.',
-    igMicroText: 'Free • No signup • Trusted by influencers',
+    igMicroText: 'Free • No signup • Runs in your browser',
     igStepCopy: 'Copy comments',
     igStepPaste: 'Paste usernames',
     igStepPick: 'Pick winner!',
@@ -1256,7 +1256,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Selector de Sorteos de Instagram',
     igSubtitle: 'Elige ganadores de sorteos de los comentarios de Instagram de forma justa. Muestra a tus seguidores el giro transparente.',
-    igMicroText: 'Gratis • Sin registro • Confiable por influencers',
+    igMicroText: 'Gratis • Sin registro • Funciona en tu navegador',
     igStepCopy: 'Copiar comentarios',
     igStepPaste: 'Pegar usuarios',
     igStepPick: '¡Elegir ganador!',
@@ -1729,7 +1729,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Sélecteur de Giveaway Instagram',
     igSubtitle: 'Choisissez les gagnants de vos giveaways Instagram équitablement. Montrez le tirage transparent à vos abonnés.',
-    igMicroText: 'Gratuit • Sans inscription • Utilisé par les influenceurs',
+    igMicroText: 'Gratuit • Sans inscription • Tout se passe dans ton navigateur',
     igStepCopy: 'Copier les commentaires',
     igStepPaste: 'Coller les pseudos',
     igStepPick: 'Choisir le gagnant !',
@@ -2202,7 +2202,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Instagram Gewinnspiel-Picker',
     igSubtitle: 'Wähle Gewinner aus Instagram-Kommentaren fair aus. Zeige deinen Followern die transparente Ziehung.',
-    igMicroText: 'Kostenlos • Ohne Anmeldung • Von Influencern vertraut',
+    igMicroText: 'Kostenlos • Ohne Anmeldung • Läuft in deinem Browser',
     igStepCopy: 'Kommentare kopieren',
     igStepPaste: 'Benutzernamen einfügen',
     igStepPick: 'Gewinner wählen!',
@@ -2675,7 +2675,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Seletor de Sorteios do Instagram',
     igSubtitle: 'Escolha vencedores de sorteios dos comentários do Instagram de forma justa. Mostre aos seus seguidores o sorteio transparente.',
-    igMicroText: 'Grátis • Sem cadastro • Confiável por influenciadores',
+    igMicroText: 'Grátis • Sem cadastro • Funciona no seu navegador',
     igStepCopy: 'Copiar comentários',
     igStepPaste: 'Colar usuários',
     igStepPick: 'Escolher vencedor!',
@@ -3148,7 +3148,7 @@ export const translations: Record<Language, Translations> = {
     // Instagram Giveaway Page
     igTitle: 'Selettore di Giveaway Instagram',
     igSubtitle: 'Scegli i vincitori dei giveaway dai commenti Instagram in modo equo. Mostra ai tuoi follower l\'estrazione trasparente.',
-    igMicroText: 'Gratuito • Senza registrazione • Affidato dagli influencer',
+    igMicroText: 'Gratuito • Senza registrazione • Funziona nel tuo browser',
     igStepCopy: 'Copia i commenti',
     igStepPaste: 'Incolla gli username',
     igStepPick: 'Scegli il vincitore!',
