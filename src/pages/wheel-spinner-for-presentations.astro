@@ -1,0 +1,180 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import SchemaFAQ from '@/components/SchemaFAQ.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import WheelV2 from '@/components/WheelV2.astro';
+
+const title = "Wheel Spinner for Presentations and Meetings — Clean and Verifiable";
+const description = "A clean wheel spinner made for a shared screen: stage mode, a winner you can read from the back of the room, weighted entries and a verifiable draw. Free, no signup.";
+const faqItems = [
+  {
+    "question": "Can I put the wheel inside PowerPoint or Google Slides?",
+    "answer": "Slide tools do not run web apps inside a slide, so the simple way is a browser tab: open the wheel, turn on stage mode, and switch to that tab when you need it. Your entries are remembered between sessions."
+  },
+  {
+    "question": "Is it suitable for a draw with real prizes?",
+    "answer": "The draw uses the browser's cryptographic generator and publishes a fingerprint before each spin, so the result can be verified afterwards. Rules for prize draws depend on your country and on the kind of promotion, so check which ones apply to you."
+  },
+  {
+    "question": "Do participants need an account?",
+    "answer": "No. Nobody signs up, and the list of names is not uploaded. To give colleagues the same wheel, send them the link."
+  },
+  {
+    "question": "Can I remove a name after it has been drawn?",
+    "answer": "Yes. After each spin, Remove and spin again takes the winner off the list and starts the next draw."
+  }
+];
+const related = [
+  {
+    "href": "/classroom-picker",
+    "label": "Classroom Picker",
+    "desc": "Random student picker for teachers."
+  },
+  {
+    "href": "/weighted-random-picker",
+    "label": "Weighted Random Picker",
+    "desc": "The full weighted tool, with presets and a chi-squared test."
+  },
+  {
+    "href": "/fantasy-wheel-spinner",
+    "label": "Fantasy Wheel Spinner",
+    "desc": "The same engine with runes and gold."
+  },
+  {
+    "href": "/tirage-au-sort-professionnel",
+    "label": "Tirage au sort professionnel (Français)",
+    "desc": "La même roue, en français."
+  }
+];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://realwheelpicker.com/wheel-spinner-for-presentations#app",
+  "name": "Wheel Spinner for Presentations — Real Wheel Picker",
+  "url": "https://realwheelpicker.com/wheel-spinner-for-presentations",
+  "description": "A clean wheel spinner made for a shared screen: stage mode, a winner you can read from the back of the room, weighted entries and a verifiable draw. Free, no signup.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "publisher": {
+    "@id": "https://realwheelpicker.com/#organization"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Stage mode that fills the screen, iPhone included",
+    "Winner displayed horizontally at the pointer",
+    "Verifiable draw: fingerprint before the spin, seed after",
+    "Weighted entries with live percentages",
+    "Entries remembered in the browser",
+    "Wheel shared as a link, no account"
+  ]
+};
+const preset = undefined;
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="/wheel-spinner-for-presentations"
+  jsonLd={jsonLd}
+  hreflangLinks={[
+    { hreflang: 'en',        href: 'https://realwheelpicker.com/wheel-spinner-for-presentations' },
+    { hreflang: 'fr',        href: 'https://realwheelpicker.com/tirage-au-sort-professionnel' },
+    { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-spinner-for-presentations' },
+  ]}
+>
+  <SchemaFAQ items={faqItems} />
+  <SchemaBreadcrumb items={[
+    { name: "Home", url: "https://realwheelpicker.com" },
+    { name: "Wheel Spinner for Presentations", url: "https://realwheelpicker.com/wheel-spinner-for-presentations" },
+  ]} />
+
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
+
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/" class="hover:text-primary transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-foreground">Wheel Spinner for Presentations</span>
+      </nav>
+
+      <section class="text-center space-y-4 py-2 md:py-4">
+        <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Wheel Spinner for Presentations and Meetings</h1>
+        <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">A quiet, clean wheel for work: it fills the screen, the winner is readable from the back of the room, and anyone can check that the draw was fair.</p>
+      </section>
+
+      <WheelV2 universe="pro" lang="en" preset={preset} />
+
+      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">Made to be shown on a big screen</h2>
+        <p class="text-muted-foreground leading-relaxed">Stage mode hides everything except the wheel and expands it to the whole screen. It also works on iPhone, where Safari offers web pages no true full-screen mode. The pointer sits on the right, so the winning name stops horizontally and reads like normal text.</p>
+        <p class="text-muted-foreground leading-relaxed">There is nothing to embed in your slides: open the page in a browser tab before the meeting and switch to it when it is time to draw.</p>
+      </section>
+      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">What teams use it for</h2>
+        <ul class="rw-list text-muted-foreground leading-relaxed">
+          <li>Stand-ups and retrospectives: who speaks first, who takes notes, who presents next.</li>
+          <li>Workshops and classrooms: call on people at random and remove each name once it has been drawn.</li>
+          <li>Prize draws at events and webinars: weighted entries when some tickets count more than others.</li>
+          <li>Splitting work fairly: on-call swaps, review order, who picks holiday dates first.</li>
+        </ul>
+      </section>
+      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">A draw people can check</h2>
+        <p class="text-muted-foreground leading-relaxed">Before each spin the page shows a fingerprint: the SHA-256 hash of a secret seed generated by your browser's cryptographic generator. The winner is computed from that seed and your list, then the wheel is animated to land on it. After the spin the seed is revealed, and one button checks that it matches the fingerprint and really selects the winner. If someone asks whether the draw was fair, you have something better than a promise to show them.</p>
+      </section>
+      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">Your list stays with you</h2>
+        <p class="text-muted-foreground leading-relaxed">Entries are kept in your browser, so the wheel is ready again next week. Copy wheel link stores the whole wheel in the address after the # sign, a part that browsers never send to servers. There is no account and no upload.</p>
+      </section>
+      <section class="p-6 rounded-xl border bg-card border-border space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">Weights when chances should differ</h2>
+        <p class="text-muted-foreground leading-relaxed">Switch on Weighted to give each entry a number of shares, for example one share per ticket bought. Every entry shows its exact percentage, and a 10,000-draw simulation lets you confirm that the wheel respects the odds you set.</p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently asked questions</h2>
+        <div class="space-y-3">
+          {faqItems.map(({ question, answer }) => (
+            <details class="bg-card border border-border rounded-xl p-5 group">
+              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
+                <span>{question}</span>
+                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
+              </summary>
+              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related tools</h2>
+        <ul class="space-y-3">
+          {related.map(({ href, label, desc }) => (
+            <li>
+              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
+                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+                <span>
+                  <span class="font-semibold text-foreground">{label}</span>
+                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+    </main>
+
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>
