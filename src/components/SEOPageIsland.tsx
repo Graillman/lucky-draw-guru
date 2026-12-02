@@ -314,7 +314,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             <span className="text-xl">🌍</span>
             <div>
               <p className="text-sm font-bold text-foreground">{new Intl.NumberFormat('en-US').format(globalCount)} spins worldwide</p>
-              <p className="text-xs text-muted-foreground">Trusted by thousands of users</p>
+              <p className="text-xs text-muted-foreground">Free, no signup, runs in your browser</p>
             </div>
           </div>
         )}
