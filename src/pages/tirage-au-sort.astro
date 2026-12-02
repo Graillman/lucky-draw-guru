@@ -198,6 +198,26 @@ const USES = [
           </div>
         </section>
 
+        {/* Autres outils en français */}
+        <section class="space-y-4">
+          <h2 class="text-xl font-bold text-foreground">Autres outils de tirage en français</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[
+              { href: "/tirage-au-sort-pondere", t: "Roue de la chance avec pourcentage", d: "Donnez à chaque part sa propre chance, en pourcentage ou en poids." },
+              { href: "/roue-des-noms", t: "Roue des noms", d: "Collez une liste de prénoms et tirez un nom au hasard." },
+              { href: "/tirage-au-sort-professionnel", t: "Tirage au sort professionnel", d: "Plein écran et tirage vérifiable, pour une réunion ou un événement." },
+              { href: "/roue-fantasy", t: "Roue fantasy", d: "Des roues à thème pour les soirées jeux et les jeux de rôle." },
+              { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux." },
+              { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un." },
+            ].map(({ href, t, d }) => (
+              <a href={href} class="block p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">
+                <span class="block font-semibold text-foreground">{t}</span>
+                <span class="block mt-1 text-sm text-muted-foreground">{d}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
         <section class="text-center py-6 space-y-4">
           <p class="text-muted-foreground">Besoin de fonctionnalités avancées ? Mode concours, tirages pondérés, multi-gagnants…</p>

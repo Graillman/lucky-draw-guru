@@ -91,7 +91,7 @@ const WP_TEXT = {
     nameAria: (i: number) => `Name for entry ${i}`, weightAria: (n: string) => `Weight for ${n}`, pctAria: (n: string) => `Percentage for ${n}`,
     removeAria: (n: string) => `Remove ${n}`, entry: (i: number) => `Entry ${i}`,
     modeAria: 'How chances are entered', modeWeights: 'Weights', modePercent: 'Percent',
-    pctOk: 'Total: 100%', pctOff: (t: string) => `Total: ${t}%. Each share is rescaled in proportion (right-hand column).`, pctFix: 'Adjust to 100%',
+    pctOk: 'Total: 100%', pctOff: (t: string) => `Total: ${t}%. The wheel uses each share in proportion (shown on the right).`, pctFix: 'Adjust to 100%',
     winnersLabel: 'Winners to draw:', of: (n: number) => `of ${n}`, noReplace: 'Without replacement',
     tabWheel: 'Wheel', tabPie: 'Pie chart', tabSim: 'Simulator',
     pieAria: 'Probability distribution pie chart', pieNote: 'Live probability distribution. Slice size = entry weight ÷ total weight.',
@@ -102,7 +102,7 @@ const WP_TEXT = {
     simOk: '✓ Distribution matches declared weights at standard statistical confidence.',
     simWarn: '⚠ Marginal — distribution may deviate slightly. Re-run for confirmation.',
     statEntries: 'Entries', statTotal: 'Total weight', statWinners: 'Winners',
-    copied: 'Link copied to clipboard',
+    copied: 'Link copied to clipboard', spinFromList: 'Spin the wheel',
     csvHead: ['Timestamp', 'Entry', 'Weight', 'Probability (%)', 'Was Winner'], yes: 'Yes', no: 'No', csvFile: 'weighted-draw',
   },
   fr: {
@@ -120,7 +120,7 @@ const WP_TEXT = {
     nameAria: (i: number) => `Nom de l'entrée ${i}`, weightAria: (n: string) => `Poids de ${n}`, pctAria: (n: string) => `Pourcentage de ${n}`,
     removeAria: (n: string) => `Supprimer ${n}`, entry: (i: number) => `Entrée ${i}`,
     modeAria: 'Mode de saisie des chances', modeWeights: 'Poids', modePercent: 'Pourcentages',
-    pctOk: 'Total : 100 %', pctOff: (t: string) => `Total : ${t} %. Chaque part est recalculée en proportion (colonne de droite).`, pctFix: 'Ajuster à 100 %',
+    pctOk: 'Total : 100 %', pctOff: (t: string) => `Total : ${t} %. La roue applique chaque part en proportion (valeur affichée à droite).`, pctFix: 'Ajuster à 100 %',
     winnersLabel: 'Gagnants à tirer :', of: (n: number) => `sur ${n}`, noReplace: 'Sans remise',
     tabWheel: 'Roue', tabPie: 'Camembert', tabSim: 'Simulateur',
     pieAria: 'Camembert de la répartition des probabilités', pieNote: "Répartition des probabilités en direct. Taille de la part = poids de l'entrée ÷ poids total.",
@@ -131,7 +131,7 @@ const WP_TEXT = {
     simOk: '✓ La répartition correspond aux chances déclarées, au seuil statistique habituel.',
     simWarn: "⚠ Résultat limite : la répartition s'écarte légèrement. Relance pour confirmer.",
     statEntries: 'Entrées', statTotal: 'Total', statWinners: 'Gagnants',
-    copied: 'Lien copié dans le presse-papiers',
+    copied: 'Lien copié dans le presse-papiers', spinFromList: 'Lancer la roue',
     csvHead: ['Horodatage', 'Entrée', 'Poids', 'Probabilité (%)', 'Gagnant'], yes: 'Oui', no: 'Non', csvFile: 'tirage-pondere',
   },
 } as const;
@@ -534,7 +534,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
 
       {/* Toolbar */}
       <div className="flex flex-wrap gap-2 items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
           <h2 className="text-base md:text-lg font-bold text-foreground">{L.title}</h2>
           <span className="text-xs text-muted-foreground hidden md:inline">{L.entriesCount(items.length, MAX_ENTRIES)} · Σ {fmt(totalWeight)}</span>
@@ -581,31 +581,10 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
         </div>
       )}
 
-      {/* Presets */}
-      <div className="flex flex-wrap gap-1.5 items-center">
-        <span className="text-xs font-semibold text-muted-foreground mr-1">{L.presets}</span>
-        {([
-          { id: 'equal' as const, label: L.pEqual[0], desc: L.pEqual[1] },
-          { id: 'geometric' as const, label: L.pGeo[0], desc: L.pGeo[1] },
-          { id: 'tier' as const, label: L.pTier[0], desc: L.pTier[1] },
-          { id: 'draft' as const, label: L.pDraft[0], desc: L.pDraft[1] },
-          { id: 'clear' as const, label: L.pReset[0], desc: L.pReset[1] },
-        ]).map(p => (
-          <button
-            key={p.id}
-            onClick={() => { applyPreset(p.id); if (pctMode) normalizeTo100(); }}
-            title={p.desc}
-            className="px-2.5 py-1 rounded-md text-xs font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border transition-colors"
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] gap-6 items-start">
 
-        {/* LEFT — Items list */}
-        <div className="space-y-2 min-w-0">
+        {/* LEFT — Items list (below the wheel on phones and tablets) */}
+        <div className="space-y-2 min-w-0 order-2 lg:order-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <h3 className="text-sm font-bold text-foreground truncate">{L.listTitle}</h3>
@@ -674,6 +653,27 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             </div>
           ))}
 
+          {/* Presets — they rewrite the chances, so they live with the list */}
+          <div className="flex flex-wrap gap-1.5 items-center">
+            <span className="text-xs font-semibold text-muted-foreground mr-1">{L.presets}</span>
+            {([
+              { id: 'equal' as const, label: L.pEqual[0], desc: L.pEqual[1] },
+              { id: 'geometric' as const, label: L.pGeo[0], desc: L.pGeo[1] },
+              { id: 'tier' as const, label: L.pTier[0], desc: L.pTier[1] },
+              { id: 'draft' as const, label: L.pDraft[0], desc: L.pDraft[1] },
+              { id: 'clear' as const, label: L.pReset[0], desc: L.pReset[1] },
+            ]).map(p => (
+              <button
+                key={p.id}
+                onClick={() => { applyPreset(p.id); if (pctMode) normalizeTo100(); }}
+                title={p.desc}
+                className="px-2.5 py-1 rounded-md text-xs font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border transition-colors"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
           {/* Multi-winner control */}
           <div className="flex items-center gap-3 p-3 rounded-md border border-border bg-muted/10">
             <Hash className="w-4 h-4 text-primary" aria-hidden="true" />
@@ -690,10 +690,20 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             <span className="text-xs text-muted-foreground">{L.of(items.length)}</span>
             {winnersCount > 1 && <span className="text-xs text-muted-foreground italic ml-auto">{L.noReplace}</span>}
           </div>
+
+          {/* Phones and tablets: the wheel sits above the list, this brings you back to it and spins */}
+          <button
+            type="button"
+            onClick={handleDraw}
+            disabled={isSpinning || items.length < 2}
+            className="lg:hidden w-full flex items-center justify-center gap-2 rounded-[11px] bg-accent text-accent-foreground font-bold text-sm py-3 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Play className="w-4 h-4" aria-hidden="true" /> {L.spinFromList}
+          </button>
         </div>
 
-        {/* RIGHT — Tabbed visualisation */}
-        <div className="space-y-3 min-w-0">
+        {/* RIGHT — Tabbed visualisation (first on phones and tablets) */}
+        <div className="space-y-3 min-w-0 order-1 lg:order-2">
 
           {/* Tabs */}
           <div role="tablist" className="inline-flex rounded-lg border border-border bg-muted/30 p-1 text-xs font-medium">
@@ -715,7 +725,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           </div>
 
           {/* Tab content */}
-          <div ref={wheelRef} className="rounded-xl border border-border bg-card p-4 min-h-[400px] flex flex-col items-center justify-center">
+          <div ref={wheelRef} className="rounded-xl border border-border bg-card p-3 md:p-4 min-h-[320px] lg:min-h-[400px] flex flex-col items-center justify-center">
 
             {activeTab === 'wheel' && (
               <div className="flex flex-col items-center gap-4 w-full">
@@ -727,6 +737,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   winnersCount={winnersCount}
                   onSpin={handleDraw}
                   size={420}
+                  displaySize="min(90vw, max(260px, calc(100vh - 420px)), 480px)"
                   idleAnimation={false}
                 />
                 {!isSpinning && winners.length === 0 && (
@@ -811,7 +822,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           </div>
 
           {/* Quick stats */}
-          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="hidden lg:grid grid-cols-3 gap-2 text-center text-xs">
             <div className="rounded-md bg-muted/20 border border-border p-2">
               <div className="text-muted-foreground">{L.statEntries}</div>
               <div className="text-base font-bold text-foreground tabular-nums">{items.length}</div>

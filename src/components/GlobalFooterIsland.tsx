@@ -16,14 +16,22 @@ const COOKIE_LINK: Record<string, string> = {
   pt: 'Privacidade e cookies',
   it: 'Privacy e cookie',
 };
+// Reopens the consent choice. Where Google's certified message is in charge
+// (it answers the IAB "ping" with a loaded CMP and gdprApplies), its own
+// revocation call is used; everywhere else our banner comes back.
 function reopenConsent() {
-  const fc = (window as unknown as { googlefc?: { callbackQueue?: unknown[]; showRevocationMessage?: () => void } }).googlefc;
-  if (fc && fc.callbackQueue && fc.showRevocationMessage) {
-    fc.callbackQueue.push(fc.showRevocationMessage);
+  const w = window as unknown as {
+    googlefc?: { callbackQueue?: unknown[]; showRevocationMessage?: () => void };
+    __tcfapi?: (cmd: string, v: number, cb: (p: { cmpLoaded?: boolean; gdprApplies?: boolean }) => void) => void;
+  };
+  let google = false;
+  try { w.__tcfapi?.('ping', 2, p => { google = !!(p && p.cmpLoaded && p.gdprApplies); }); } catch { /* ignore */ }
+  const fc = w.googlefc;
+  if (google && fc && typeof fc.showRevocationMessage === 'function') {
+    (fc.callbackQueue = fc.callbackQueue || []).push(fc.showRevocationMessage);
     return;
   }
-  try { localStorage.removeItem('cookie_consent'); } catch { /* ignore */ }
-  window.location.reload();
+  window.dispatchEvent(new Event('rwp:open-consent'));
 }
 
 const WheelLogoSmall = () => <span className="logo-mark-ed" aria-hidden="true" />;
@@ -34,7 +42,7 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   en: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
-    { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
+    { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
@@ -42,7 +50,7 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   fr: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
-    { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
+    { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },

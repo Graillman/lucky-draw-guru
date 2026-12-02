@@ -19,34 +19,51 @@ function CookieConsentBannerInner() {
   const [collapsed, setCollapsed] = useState(false);
 
   // This banner is the fallback. Google's certified consent message (AdSense ›
-  // Privacy & messaging) is delivered by the AdSense tag itself: when it is in
-  // charge for this visitor, it exposes the IAB `__tcfapi` with a loaded CMP and
-  // `gdprApplies`, or draws its own dialog. In that case we show nothing.
+  // Privacy & messaging) is delivered by the AdSense tag itself. When it is in
+  // charge for this visitor it exposes the IAB `__tcfapi` with a loaded CMP and
+  // `gdprApplies`, or draws its own dialog (`.fc-consent-root`): we then show
+  // nothing and forget any answer given to this banner, so Google's message is
+  // the only one that decides.
   useEffect(() => {
-    let consent: string | null = null;
-    try { consent = localStorage.getItem('cookie_consent'); } catch { /* localStorage unavailable */ }
-    if (consent) return;
+    let stored: string | null = null;
+    try { stored = localStorage.getItem('cookie_consent'); } catch { /* localStorage unavailable */ }
     type Ping = { cmpLoaded?: boolean; gdprApplies?: boolean };
-    let googleInCharge = false;
-    let tries = 0;
+    const w = window as unknown as { __tcfapi?: (cmd: string, v: number, cb: (p: Ping) => void) => void };
+    let done = false;
+    let ticks = 0;
+    let adTagSeenAt = -1;
+    let shown = false;
+
+    const stop = () => { done = true; clearInterval(timer); };
+    const googleTakesOver = () => {
+      if (done) return;
+      stop();
+      try { localStorage.removeItem('cookie_consent'); } catch { /* ignore */ }
+      setVisible(false);
+    };
+
     const timer = setInterval(() => {
-      tries += 1;
-      const tcf = (window as unknown as { __tcfapi?: (cmd: string, v: number, cb: (p: Ping) => void) => void }).__tcfapi;
-      if (typeof tcf === 'function') {
-        try { tcf('ping', 2, p => { if (p && p.cmpLoaded && p.gdprApplies) googleInCharge = true; }); } catch { /* ignore */ }
+      ticks += 1;
+      if (document.querySelector('.fc-consent-root')) { googleTakesOver(); return; }
+      if (typeof w.__tcfapi === 'function') {
+        try { w.__tcfapi('ping', 2, p => { if (p && p.cmpLoaded && p.gdprApplies) googleTakesOver(); }); } catch { /* ignore */ }
+        if (done) return;
       }
-      if (googleInCharge || document.querySelector('.fc-consent-root')) {
-        clearInterval(timer);
-        return;
-      }
-      // The ad tag loads when the browser is idle (up to 4 s after load); give
-      // the consent message time to announce itself before falling back.
-      if (tries >= 18) {
-        clearInterval(timer);
+      if (adTagSeenAt < 0 && document.querySelector('script[data-rwp-adsense]')) adTagSeenAt = ticks;
+      // Show our own banner once the ad tag has had 3.5 s to announce Google's
+      // message, or after 9 s when the tag never arrives (ad blocker, dev mode).
+      if (!shown && !stored && ((adTagSeenAt > 0 && ticks - adTagSeenAt >= 7) || ticks >= 18)) {
+        shown = true;
         setVisible(true);
       }
+      // Keep watching for a late Google message for 40 s, then stop.
+      if (ticks >= 80) stop();
     }, 500);
-    return () => clearInterval(timer);
+
+    // The footer link "Privacy and cookie settings" reopens the banner at once.
+    const reopen = () => { setCollapsed(false); setVisible(true); };
+    window.addEventListener('rwp:open-consent', reopen);
+    return () => { stop(); window.removeEventListener('rwp:open-consent', reopen); };
   }, []);
 
   // Auto-collapse the full card after 20s; user can still re-open via the chip
@@ -67,6 +84,12 @@ function CookieConsentBannerInner() {
     try {
       localStorage.setItem('cookie_consent', 'declined');
     } catch { /* */ }
+    // Applies to the ads still to be requested on this page; the next pages
+    // read the stored answer before the ad tag loads (see Layout.astro).
+    try {
+      const w = window as unknown as { adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number } };
+      (w.adsbygoogle = w.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    } catch { /* ignore */ }
     setVisible(false);
   }
 

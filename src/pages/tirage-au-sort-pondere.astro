@@ -15,24 +15,24 @@ const faqItems = [
     answer: "Écris une part par ligne, reste en mode « Pourcentages » et tape la chance de chaque part, par exemple 50, 30 et 20. La roue se redessine aussitôt : chaque part occupe une surface égale à son pourcentage. Clique ensuite au centre de la roue ou sur « Lancer la Roue ».",
   },
   {
-    question: "Que se passe-t-il si mes pourcentages ne font pas 100 % ?",
-    answer: "Le tirage reste juste : chaque part est ramenée à sa proportion du total. Avec 30, 20 et 10, les chances réelles sont 50 %, 33,3 % et 16,7 %, affichées à droite de chaque ligne. Le bouton « Ajuster à 100 % » réécrit les valeurs pour que le total fasse exactement 100.",
+    question: "Que se passe-t-il si mes pourcentages ne font pas 100 % ?",
+    answer: "Le tirage reste juste : chaque part est ramenée à sa proportion du total. Avec 30, 20 et 10, les chances réelles sont 50 %, 33,3 % et 16,7 %, affichées à droite de chaque ligne. Le bouton « Ajuster à 100 % » réécrit les valeurs pour que le total fasse exactement 100.",
   },
   {
-    question: "Peut-on mettre un pourcentage à virgule, comme 0,5 % ?",
-    answer: "Oui. Les décimales sont acceptées, avec une virgule ou un point : 0,5 % pour un lot rare, 12,5 % pour un partage en huit. Chaque valeur peut avoir jusqu'à deux décimales.",
+    question: "Peut-on mettre un pourcentage à virgule, comme 0,5 % ?",
+    answer: "Oui. Les décimales sont acceptées, avec une virgule ou un point : 0,5 % pour un lot rare, 12,5 % pour un partage en huit. Chaque valeur peut avoir jusqu'à deux décimales.",
   },
   {
     question: "Qu'est-ce qu'un tirage au sort pondéré ?",
-    answer: "C'est un tirage où les participants n'ont pas tous la même chance. Chacun reçoit un poids ou un pourcentage, et sa probabilité de gagner lui est proportionnelle. Si Alice a un poids de 3 et Bob un poids de 1, Alice gagne 75 % du temps et Bob 25 %. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
+    answer: "C'est un tirage où les participants n'ont pas tous la même chance. Chacun reçoit un poids ou un pourcentage, et sa probabilité de gagner lui est proportionnelle. Si Alice a un poids de 3 et Bob un poids de 1, Alice gagne 75 % du temps et Bob 25 %. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
   },
   {
     question: "La roue peut-elle être truquée ?",
-    answer: "Non. Les pourcentages sont écrits à côté de chaque part et dessinés sur la roue : rien n'est caché. Le résultat n'existe pas avant le lancer, et l'outil n'a aucun réglage pour désigner un gagnant à l'avance. Pour le montrer à ton public, lance le simulateur de 10 000 tirages devant lui.",
+    answer: "Non. Les pourcentages sont écrits à côté de chaque part et dessinés sur la roue : rien n'est caché. Le résultat n'existe pas avant le lancer, et l'outil n'a aucun réglage pour désigner un gagnant à l'avance. Pour le montrer à ton public, lance le simulateur de 10 000 tirages devant lui.",
   },
   {
     question: "Comment prouver que mon tirage pondéré est équitable ?",
-    answer: "Ouvre l'onglet « Simulateur » et lance 10 000 tirages avec tes réglages actuels. L'outil affiche, pour chaque part, le nombre de tirages obtenus et le nombre attendu, puis un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel.",
+    answer: "Ouvre l'onglet « Simulateur » et lance 10 000 tirages avec tes réglages actuels. L'outil affiche, pour chaque part, le nombre de tirages obtenus et le nombre attendu, puis un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel.",
   },
   {
     question: "Combien de parts, et quelles valeurs maximales ?",
@@ -52,7 +52,7 @@ const faqItems = [
   },
   {
     question: "Quelle différence avec le mode pondéré de Wheel of Names ?",
-    answer: "Wheel of Names gère aussi les poids et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chance réelle affichée sur chaque ligne, modèles en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire.",
+    answer: "Wheel of Names gère aussi les poids et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chance réelle affichée sur chaque ligne, modèles en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire.",
   },
   {
     question: "Mes données sont-elles envoyées à un serveur ?",
@@ -86,13 +86,13 @@ const jsonLd = {
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "featureList": [
         "Saisie des chances en pourcentages ou en poids",
-        "Décimales acceptées (0,5 %)",
-        "Ajustement automatique du total à 100 %",
+        "Décimales acceptées (0,5 %)",
+        "Ajustement automatique du total à 100 %",
         "Jusqu'à 100 parts par roue",
         "Tirage avec crypto.getRandomValues()",
         "Import depuis Excel, Google Sheets, CSV",
         "Camembert des probabilités en direct",
-        "Simulateur de 10 000 tirages avec test du khi-deux",
+        "Simulateur de 10 000 tirages avec test du khi-deux",
         "Plusieurs gagnants sans remise",
         "Partage de la roue par lien",
         "Export CSV horodaté",
@@ -124,34 +124,38 @@ const jsonLd = {
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
+    <main class="max-w-5xl mx-auto px-4 pt-3 md:pt-4 pb-6 space-y-10 md:space-y-14">
 
-      <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Accueil</a>
-        <span>/</span>
-        <span class="text-foreground">Roue avec pourcentage</span>
-      </nav>
+      <!-- First screen: a short heading, then the wheel. The explanations come after. -->
+      <div class="space-y-3 md:space-y-4">
+        <nav aria-label="fil d'Ariane" class="hidden md:flex text-xs text-muted-foreground gap-1">
+          <a href="/" class="hover:text-primary transition-colors">Accueil</a>
+          <span>/</span>
+          <span class="text-foreground">Roue avec pourcentage</span>
+        </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-4">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-          Gratuit · Sans inscription · Jusqu'à 100 parts
-        </span>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Roue de la chance avec pourcentage
-        </h1>
-        <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Donne à chaque part son pourcentage de chance, lance la roue et obtiens un tirage au sort pondéré. La taille des parts suit tes pourcentages, et un simulateur de 10 000 tirages te permet de vérifier que le hasard les respecte.
+        <section class="text-center space-y-1.5">
+          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">
+            Roue de la chance avec pourcentage
+          </h1>
+          <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
+            Donne un pourcentage à chaque part et lance la roue : chaque part a exactement la chance que tu lui as donnée. Gratuit, sans inscription.
+          </p>
+        </section>
+
+        <WeightedPickerProIsland client:load lang="fr" percent />
+
+        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
+          La taille de chaque part suit son pourcentage. L'onglet Simulateur rejoue 10 000 tirages pour vérifier que le hasard respecte tes chances.
         </p>
-      </section>
-
-      <WeightedPickerProIsland client:load lang="fr" percent />
+      </div>
 
       <section class="space-y-6">
         <h2 class="text-xl md:text-2xl font-bold text-foreground">Comment faire une roue avec des pourcentages</h2>
         <ol class="grid md:grid-cols-3 gap-4">
           {[
             { n: "1", t: "Écris tes parts", d: "Une ligne par part : prénoms, lots, récompenses, tâches. Tu peux aussi coller une liste depuis Excel ou Google Sheets avec « Coller une liste »." },
-            { n: "2", t: "Donne un pourcentage à chacune", d: "En mode « Pourcentages », tape la chance de chaque part : 50, 30, 20… Les décimales sont acceptées (0,5 % pour un lot rare). Si le total ne fait pas 100 %, « Ajuster à 100 % » recalcule les valeurs en gardant leurs proportions." },
+            { n: "2", t: "Donne un pourcentage à chacune", d: "En mode « Pourcentages », tape la chance de chaque part : 50, 30, 20… Les décimales sont acceptées (0,5 % pour un lot rare). Si le total ne fait pas 100 %, « Ajuster à 100 % » recalcule les valeurs en gardant leurs proportions." },
             { n: "3", t: "Lance la roue", d: "Chaque part occupe sur la roue une surface égale à son pourcentage. Le gagnant est tiré avec le générateur cryptographique de ton navigateur." },
           ].map(({ n, t, d }) => (
             <li class="p-5 rounded-xl border bg-card border-border flex gap-4 items-start">
@@ -169,10 +173,10 @@ const jsonLd = {
         <h2 class="text-xl md:text-2xl font-bold text-foreground">Exemples de roues avec pourcentages</h2>
         <div class="grid sm:grid-cols-2 gap-4">
           {[
-            { t: "Roue des lots", d: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retente ta chance » 50 %. Tout le monde voit les chances avant le lancer." },
-            { t: "Table de butin de jeu de rôle", d: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %. La roue fantasy propose ces réglages avec un décor arcane, dragon ou forêt.", href: "/roue-fantasy", cta: "Ouvrir la roue fantasy" },
+            { t: "Roue des lots", d: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retente ta chance » 50 %. Tout le monde voit les chances avant le lancer." },
+            { t: "Table de butin de jeu de rôle", d: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %. La roue fantasy propose ces réglages avec un décor arcane, dragon ou forêt.", href: "/roue-fantasy", cta: "Ouvrir la roue fantasy" },
             { t: "Concours avec chances bonus", d: "Une participation simple vaut une part, un partage en vaut deux : passe en mode « Poids », saisis le nombre de participations, et la roue calcule le pourcentage de chacun." },
-            { t: "Décision à plusieurs", d: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences." },
+            { t: "Décision à plusieurs", d: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences." },
           ].map(({ t, d, href, cta }) => (
             <div class="p-5 rounded-xl border bg-card border-border space-y-2">
               <h3 class="font-bold text-foreground">{t}</h3>
@@ -214,7 +218,7 @@ const jsonLd = {
           </div>
           <div class="p-5 rounded-xl border bg-card border-border space-y-2">
             <h3 class="font-bold text-foreground">Simulations probabilistes</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Besoin de tirer selon une loi de probabilité donnée ? Saisis directement tes probabilités en pourcentages, lance un tirage, ou simule-en 10 000 pour comparer la répartition obtenue à la théorie.</p>
+            <p class="text-sm text-muted-foreground leading-relaxed">Besoin de tirer selon une loi de probabilité donnée ? Saisis directement tes probabilités en pourcentages, lance un tirage, ou simule-en 10 000 pour comparer la répartition obtenue à la théorie.</p>
           </div>
           <div class="p-5 rounded-xl border bg-card border-border space-y-2">
             <h3 class="font-bold text-foreground">Répartition de tâches inégale</h3>
@@ -226,16 +230,16 @@ const jsonLd = {
       <section class="p-6 rounded-xl border bg-card border-border space-y-4">
         <h2 class="text-xl md:text-2xl font-bold text-foreground">Vérifie l'équité du tirage toi-même</h2>
         <p class="text-muted-foreground leading-relaxed">
-          La plupart des tirages en ligne te demandent de les croire sur parole. Ici, tu peux vérifier. Dans l'outil ci-dessus, ouvre l'onglet <strong class="text-foreground">Simulateur</strong> et clique sur <strong class="text-foreground">Lancer 10 000 simulations</strong>.
+          La plupart des tirages en ligne te demandent de les croire sur parole. Ici, tu peux vérifier. Dans l'outil ci-dessus, ouvre l'onglet <strong class="text-foreground">Simulateur</strong> et clique sur <strong class="text-foreground">Lancer 10 000 simulations</strong>.
         </p>
         <p class="text-muted-foreground leading-relaxed">
-          L'outil effectue 10 000 tirages avec tes réglages, compte combien de fois chaque part est sortie, compare ce nombre à celui qu'on attend et calcule un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel. Ton public peut refaire le test lui-même.
+          L'outil effectue 10 000 tirages avec tes réglages, compte combien de fois chaque part est sortie, compare ce nombre à celui qu'on attend et calcule un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel. Ton public peut refaire le test lui-même.
         </p>
         <div class="bg-muted/40 border border-border rounded-lg p-4 space-y-2 font-mono text-xs text-muted-foreground">
           <div>Exemple pour les poids [Alice : 3, Bob : 1, Carol : 1] :</div>
-          <div>  Alice — observé 6 042 / attendu 6 000 (delta 0,7 %)</div>
-          <div>  Bob   — observé 1 988 / attendu 2 000 (delta -0,6 %)</div>
-          <div>  Carol — observé 1 970 / attendu 2 000 (delta -1,5 %)</div>
+          <div>  Alice — observé 6 042 / attendu 6 000 (delta 0,7 %)</div>
+          <div>  Bob   — observé 1 988 / attendu 2 000 (delta -0,6 %)</div>
+          <div>  Carol — observé 1 970 / attendu 2 000 (delta -1,5 %)</div>
           <div>  khi-deux = 0,82, ddl = 2, valeur p = 0,66</div>
           <div class="text-green-700 dark:text-green-400 font-bold">  Verdict : la répartition correspond aux chances déclarées ✓</div>
         </div>
