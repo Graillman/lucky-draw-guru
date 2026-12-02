@@ -576,7 +576,10 @@ function iosHaptic() {                          // Safari 17.4 to 26.4 only: tog
   if (!hapticLabel) { hapticLabel = document.createElement('label'); hapticLabel.setAttribute('aria-hidden', 'true'); hapticLabel.style.display = 'none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; hapticLabel.appendChild(i); root.appendChild(hapticLabel); }
   hapticLabel.click();
 }
-function buzz(pattern) { if (!soundOn) return; try { if (navigator.vibrate) navigator.vibrate(pattern); else if (isIOS) iosHaptic(); } catch (e) {} }
+function buzz(pattern) {                        // browsers refuse vibration before the first real tap: do not even ask
+  if (!soundOn || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); else if (isIOS) iosHaptic(); } catch (e) {}
+}
 function tick(speed) {
   const now = performance.now(); if (now - lastTickAt < 26) return; lastTickAt = now;
   if (speed < 9) buzz(6);
