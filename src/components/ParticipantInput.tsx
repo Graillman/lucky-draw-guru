@@ -51,11 +51,16 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
     onParticipantsChange(parsed);
   }, [parseParticipants, onParticipantsChange]);
 
-  // Sync textarea when participants loaded externally (e.g. from localStorage)
+  // Keep the box in step with the wheel. The list can change from outside this
+  // component (shared link, file import, a winner removed after a spin, another
+  // wheel tab): when it no longer matches what the box contains, rewrite the
+  // box. While the user is typing, both sides come from the same text, so
+  // nothing is overwritten under the cursor.
   useEffect(() => {
-    if (textareaValue === '' && participants.length > 0) {
-      setTextareaValue(participants.map(p => p.pseudo).join('\n'));
-    }
+    const fromText = [...new Set(textareaValue.split(/[\n,]+/).map(l => l.trim()).filter(l => l.length > 0))];
+    const names = participants.map(p => p.pseudo);
+    const same = fromText.length === names.length && fromText.every((n, i) => n === names[i]);
+    if (!same) setTextareaValue(names.join('\n'));
   }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sort A-Z - works on participants prop (works even if textarea was never typed in)
