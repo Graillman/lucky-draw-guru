@@ -75,17 +75,17 @@ const InstagramNextActions = ({ winners, onDrawBackup, canDrawBackup, mode = "si
     <div className={`p-4 rounded-xl border ${
       isAdvanced 
         ? "bg-accent/10 border-accent/30" 
-        : "bg-gradient-to-r from-pink-500/10 to-purple-500/10 border-pink-500/30"
+        : "bg-primary/5 border-primary/20"
     }`}>
       <p className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-pink-500" />
+        <Sparkles className="w-4 h-4 text-primary" />
         {title}
       </p>
       <div className="flex flex-wrap gap-2">
         {canDrawBackup && (
           <button
             onClick={onDrawBackup}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-500 text-white text-sm font-medium transition-all duration-200 hover:opacity-90"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium transition-all duration-200 hover:opacity-90"
           >
             <UserPlus className="w-4 h-4" />
             {drawBackupLabel}
@@ -94,14 +94,14 @@ const InstagramNextActions = ({ winners, onDrawBackup, canDrawBackup, mode = "si
         )}
         <button
           onClick={copyAnnouncement}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-medium transition-all duration-200 hover:bg-purple-500/30"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary text-sm font-medium transition-all duration-200 hover:bg-primary/15"
         >
           <Copy className="w-4 h-4" />
           {copyLabel}
         </button>
         <button
           onClick={shareProof}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-500/20 text-pink-600 dark:text-pink-400 text-sm font-medium transition-all duration-200 hover:bg-pink-500/30"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary text-sm font-medium transition-all duration-200 hover:bg-primary/15"
         >
           <Share2 className="w-4 h-4" />
           {shareLabel}

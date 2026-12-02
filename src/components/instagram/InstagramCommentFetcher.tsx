@@ -117,10 +117,10 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
 
   return (
     <section className={`p-5 rounded-xl border space-y-4 ${
-      isAdvanced ? "bg-accent/5 border-accent/30" : "bg-gradient-to-br from-purple-500/5 to-pink-500/5 border-purple-500/20"
+      isAdvanced ? "bg-accent/5 border-accent/30" : "bg-primary/5 border-primary/20"
     }`}>
       <div className="flex items-center gap-2">
-        <Users className="w-5 h-5 text-purple-500" />
+        <Users className="w-5 h-5 text-primary" />
         <h2 className="text-lg font-bold text-foreground">{labels.title}</h2>
       </div>
 
@@ -134,13 +134,13 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
               value={postUrl}
               onChange={(e) => setPostUrl(e.target.value)}
               placeholder={labels.urlPlaceholder}
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
           <button
             onClick={handleFetchUrl}
             disabled={!postUrl.includes('instagram.com')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             {labels.fetchBtn}
@@ -160,7 +160,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
       <div className="space-y-2">
         <button
           onClick={() => setShowManualInput(!showManualInput)}
-          className="text-sm text-purple-500 hover:text-purple-400 underline underline-offset-2"
+          className="text-sm text-primary hover:text-primary underline underline-offset-2"
         >
           {labels.manualBtn}
         </button>
@@ -171,7 +171,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
             onChange={(e) => setRawComments(e.target.value)}
             placeholder={labels.manualPlaceholder}
             rows={6}
-            className="w-full p-3 text-sm bg-card border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 font-mono"
+            className="w-full p-3 text-sm bg-card border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 font-mono"
           />
         )}
       </div>
@@ -189,7 +189,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
             value={keywordFilter}
             onChange={(e) => setKeywordFilter(e.target.value)}
             placeholder={labels.keywordPlaceholder}
-            className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+            className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
         </div>
 
@@ -205,7 +205,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
             max={10}
             value={minTags}
             onChange={(e) => setMinTags(Number(e.target.value))}
-            className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+            className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
         </div>
 
@@ -236,7 +236,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
         <button
           onClick={handleParse}
           disabled={!rawComments.trim()}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <Filter className="w-4 h-4" />
           {labels.parseBtn}
@@ -245,7 +245,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
         {parsedComments.length > 0 && (
           <button
             onClick={handleLoad}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-medium hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Users className="w-4 h-4" />
             {labels.loadBtn}
@@ -261,7 +261,7 @@ const InstagramCommentFetcher = ({ mode = "simple", onParticipantsLoaded }: Inst
           </p>
           <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
             {parsedComments.map((c, i) => (
-              <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 text-xs font-medium">
+              <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
                 @{c.username}
               </span>
             ))}

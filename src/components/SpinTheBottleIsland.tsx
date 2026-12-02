@@ -72,7 +72,7 @@ function SpinTheBottleInner() {
                   key={`${player}-${i}`}
                   className={`absolute transform -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-500 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white scale-125 shadow-lg z-10'
+                      ? 'bg-primary text-primary-foreground scale-125 shadow-lg z-10'
                       : 'bg-card text-foreground shadow border border-border'
                   }`}
                   style={{ left: `${x}%`, top: `${y}%` }}
@@ -119,7 +119,7 @@ function SpinTheBottleInner() {
           {selectedPlayer && !isSpinning && (
             <div className="mt-4 text-center">
               <p className="text-sm text-muted-foreground">{t.bottleResult}</p>
-              <p className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent mt-1">
+              <p className="text-2xl font-bold text-primary mt-1">
                 {selectedPlayer}
               </p>
             </div>

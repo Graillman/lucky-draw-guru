@@ -83,7 +83,7 @@ const InstagramFAQ = ({ mode = "simple" }: InstagramFAQProps) => {
   return (
     <section className="py-6 space-y-4">
       <div className="flex items-center justify-center gap-2">
-        <Instagram className="w-5 h-5 text-pink-500" />
+        <Instagram className="w-5 h-5 text-primary" />
         <h2 className="text-lg md:text-xl font-bold text-foreground">{title}</h2>
       </div>
       
@@ -94,7 +94,7 @@ const InstagramFAQ = ({ mode = "simple" }: InstagramFAQProps) => {
             className={`rounded-lg border overflow-hidden transition-all duration-200 ${
               isAdvanced 
                 ? "border-accent/30 bg-accent/5 hover:border-accent/50" 
-                : "border-pink-500/20 bg-pink-500/5 hover:border-pink-500/40"
+                : "border-primary/20 bg-primary/5 hover:border-primary/40"
             }`}
           >
             <button
