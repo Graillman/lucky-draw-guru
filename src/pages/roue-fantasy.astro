@@ -93,17 +93,17 @@ const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancie
 >
   <SchemaFAQ items={faqItems} />
   <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com" },
+    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
     { name: "Roue fantasy", url: "https://realwheelpicker.com/roue-fantasy" },
   ]} />
 
   <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
+    <HeaderIsland client:load lang="fr" />
 
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
 
       <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Accueil</a>
+        <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
         <span>/</span>
         <span class="text-foreground">Roue fantasy</span>
       </nav>
@@ -176,6 +176,6 @@ const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancie
 
     </main>
 
-    <GlobalFooterIsland client:idle />
+    <GlobalFooterIsland client:idle lang="fr" />
   </div>
 </Layout>

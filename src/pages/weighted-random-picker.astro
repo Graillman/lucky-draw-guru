@@ -148,29 +148,32 @@ const jsonLd = {
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
+    <main class="max-w-5xl mx-auto px-4 pt-3 md:pt-4 pb-6 space-y-10 md:space-y-14">
 
-      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Home</a>
-        <span>/</span>
-        <span class="text-foreground">Weighted Random Picker</span>
-      </nav>
+      <!-- First screen: a short heading, then the wheel. The explanations come after. -->
+      <div class="space-y-3 md:space-y-4">
+        <nav aria-label="breadcrumb" class="hidden md:flex text-xs text-muted-foreground gap-1">
+          <a href="/" class="hover:text-primary transition-colors">Home</a>
+          <span>/</span>
+          <span class="text-foreground">Weighted Random Picker</span>
+        </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-4">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary border border-primary/30">
-          Pro tool · χ² verified · 100 entries · 9 999 max weight
-        </span>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Weighted Random Picker — Cryptographically Fair Probability Wheel
-        </h1>
-        <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Assign custom odds, simulate 10 000 spins to verify fairness, draw multiple winners. Free, no signup, all in your browser.
+        <section class="text-center space-y-1.5">
+          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">
+            Weighted Random Picker
+          </h1>
+          <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
+            A probability wheel with custom odds for every entry, drawn with your browser's cryptographic generator. Free, no signup.
+          </p>
+        </section>
+
+        <!-- THE TOOL — pro mode -->
+        <WeightedPickerProIsland client:load />
+
+        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
+          Each slice is as large as its odds. The Simulator tab replays 10,000 draws so you can check that chance follows your weights.
         </p>
-        <p class="text-sm text-muted-foreground">Free · No signup · No data leaves your browser</p>
-      </section>
-
-      <!-- THE TOOL — pro mode -->
-      <WeightedPickerProIsland client:load />
+      </div>
 
       <!-- E-E-A-T section #1 — How it works (HowTo schema-aligned) -->
       <section id="how-it-works" class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">

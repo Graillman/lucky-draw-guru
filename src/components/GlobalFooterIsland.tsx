@@ -5,6 +5,35 @@ import FeedbackBox from "@/components/FeedbackBox";
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
 // of the early-2010s primaries the small logo previously used.
+// Lets a visitor change their cookie choice at any time (required by Google's
+// consent programme). With Google's message it reopens that message; with our
+// own banner it clears the stored choice and shows the banner again.
+const COOKIE_LINK: Record<string, string> = {
+  en: 'Privacy and cookie settings',
+  fr: 'Confidentialité et cookies',
+  es: 'Privacidad y cookies',
+  de: 'Datenschutz und Cookies',
+  pt: 'Privacidade e cookies',
+  it: 'Privacy e cookie',
+};
+// Reopens the consent choice. Where Google's certified message is in charge
+// (it answers the IAB "ping" with a loaded CMP and gdprApplies), its own
+// revocation call is used; everywhere else our banner comes back.
+function reopenConsent() {
+  const w = window as unknown as {
+    googlefc?: { callbackQueue?: unknown[]; showRevocationMessage?: () => void };
+    __tcfapi?: (cmd: string, v: number, cb: (p: { cmpLoaded?: boolean; gdprApplies?: boolean }) => void) => void;
+  };
+  let google = false;
+  try { w.__tcfapi?.('ping', 2, p => { google = !!(p && p.cmpLoaded && p.gdprApplies); }); } catch { /* ignore */ }
+  const fc = w.googlefc;
+  if (google && fc && typeof fc.showRevocationMessage === 'function') {
+    (fc.callbackQueue = fc.callbackQueue || []).push(fc.showRevocationMessage);
+    return;
+  }
+  window.dispatchEvent(new Event('rwp:open-consent'));
+}
+
 const WheelLogoSmall = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
 // Localized pages column per language. NL/PL/TR/ZH had no entries — falls back
@@ -13,7 +42,7 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   en: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
-    { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
+    { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
@@ -21,7 +50,7 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   fr: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
-    { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
+    { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
@@ -92,8 +121,6 @@ const GlobalFooterInner = () => {
               <a href="/wheel-spinner-for-presentations" className="hover:text-primary transition-colors">Wheel for Presentations</a>
               <a href="/random-number-picker" className="hover:text-primary transition-colors">Number Picker</a>
               <a href="/classroom-picker" className="hover:text-primary transition-colors">Classroom Picker</a>
-              <a href="/secret-santa-picker" className="hover:text-primary transition-colors">Secret Santa</a>
-              <a href="/raffle-picker" className="hover:text-primary transition-colors">Raffle Picker</a>
               <a href="/party-wheel" className="hover:text-primary transition-colors">Party Wheel</a>
             </nav>
           </div>
@@ -127,6 +154,7 @@ const GlobalFooterInner = () => {
               <a href="/contact" className="hover:text-primary transition-colors">{t.contact}</a>
               <a href="/faq" className="hover:text-primary transition-colors">FAQ</a>
               <a href="/privacy-policy" className="hover:text-primary transition-colors">{t.privacy}</a>
+              <button type="button" onClick={reopenConsent} className="text-left hover:text-primary transition-colors">{COOKIE_LINK[language] ?? COOKIE_LINK.en}</button>
               <a href="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</a>
             </nav>
           </div>
@@ -149,8 +177,8 @@ const GlobalFooterInner = () => {
   );
 };
 
-const GlobalFooterIsland = () => (
-  <LanguageProvider>
+const GlobalFooterIsland = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <GlobalFooterInner />
   </LanguageProvider>
 );

@@ -47,7 +47,7 @@ const jsonLd = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/" },
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/tirage-au-sort" },
         { "@type": "ListItem", "position": 2, "name": "Roue des noms" },
       ],
     },
@@ -100,12 +100,12 @@ const USES = [
       <div class="aurora-orb aurora-orb-blue"></div>
     </div>
     <div class="relative z-10">
-      <HeaderIsland client:load />
+      <HeaderIsland client:load lang="fr" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         {/* Breadcrumb */}
         <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Accueil</a>
+          <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
           <span>/</span>
           <span class="text-foreground">Roue des noms</span>
         </nav>
@@ -121,7 +121,7 @@ const USES = [
           </p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="fr" />
 
         {/* Cas d'usage */}
         <section class="space-y-4">
@@ -201,7 +201,7 @@ const USES = [
 
         <AdPlaceholder position="bottom" client:visible />
       </main>
-      <GlobalFooterIsland client:idle />
+      <GlobalFooterIsland client:idle lang="fr" />
     </div>
   </div>
 </Layout>

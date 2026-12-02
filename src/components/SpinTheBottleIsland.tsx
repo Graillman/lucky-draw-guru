@@ -192,9 +192,9 @@ function SpinTheBottleInner() {
   );
 }
 
-export default function SpinTheBottleIsland() {
+export default function SpinTheBottleIsland({ lang }: { lang?: string }) {
   return (
-    <LanguageProvider>
+    <LanguageProvider initial={lang}>
       <SpinTheBottleInner />
     </LanguageProvider>
   );

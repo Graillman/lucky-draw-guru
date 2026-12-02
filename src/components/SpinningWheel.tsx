@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
+import { useOptionalLanguage } from "@/contexts/LanguageContext";
+
+// Label of the hub button, per interface language (kept short: the hub is small).
+const HUB_TEXT: Record<string, [string, string, string]> = {
+  en: ["SPIN", "tap to play", "Spin the wheel"],
+  fr: ["LANCER", "appuie ici", "Lancer la roue"],
+  es: ["GIRAR", "toca aquí", "Girar la ruleta"],
+  de: ["DREHEN", "hier tippen", "Rad drehen"],
+  pt: ["GIRAR", "toque aqui", "Girar a roleta"],
+  it: ["GIRA", "tocca qui", "Gira la ruota"],
+};
 
 interface Participant {
   pseudo: string;
@@ -18,6 +29,7 @@ interface SpinningWheelProps {
   borderStyle?: string; // 'default' | 'white' | 'gold' | 'rainbow' | 'none'
   backgroundImage?: string;
   size?: number; // display size in px, default 480
+  displaySize?: string; // CSS length for the on-screen size (overrides the default viewport-based formula)
   spinDuration?: number; // seconds, default 8
   clickToSpinLabel?: string;
   clickToSpinSub?: string;
@@ -169,8 +181,9 @@ export function SpinningWheel({
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage,
   size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = false,
-  centerSpinButton = true,
+  centerSpinButton = true, displaySize,
 }: SpinningWheelProps) {
+  const hubText = HUB_TEXT[useOptionalLanguage()?.language ?? "en"] ?? HUB_TEXT.en;
   // Editorial overlay: when a spin handler is provided, swap the canvas-drawn
   // hub + "Click to spin" arc text for a React `.btn-spin-center` button (with
   // animated conic-gradient halo, defined in editorial.css). Pass
@@ -887,8 +900,8 @@ export function SpinningWheel({
           // The height term leaves room for the header, the title and the main
           // button, so wheel and button fit in one screen on a laptop; the
           // 280px floor keeps the wheel usable on a phone held sideways.
-          width: compact ? `${canvasDisplaySize}px` : 'min(90vw, max(280px, calc(100vh - 300px)), 540px)',
-          height: compact ? `${canvasDisplaySize}px` : 'min(90vw, max(280px, calc(100vh - 300px)), 540px)',
+          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
+          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
           aspectRatio: '1 / 1',
         }}
       >
@@ -943,14 +956,14 @@ export function SpinningWheel({
             onClick={onSpin}
             disabled={isSpinning}
             className="btn-spin-center"
-            aria-label="Spin the wheel"
+            aria-label={hubText[2]}
           >
             {isSpinning ? (
               <span className="spin-loading"><span /><span /><span /></span>
             ) : (
               <>
-                <span className="spin-label">SPIN</span>
-                <span className="spin-sub">tap to play</span>
+                <span className="spin-label">{hubText[0]}</span>
+                <span className="spin-sub">{hubText[1]}</span>
               </>
             )}
           </button>

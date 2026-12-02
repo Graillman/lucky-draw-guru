@@ -8,6 +8,16 @@ import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 const WheelLogo = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
 // Tool menu — ordered by GSC traffic priority (highest-volume keywords first).
+// Names of the icon-only buttons, for screen readers and tooltips.
+const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: string; share: string }> = {
+  en: { fsOn: 'Enter fullscreen mode', fsOff: 'Exit fullscreen mode', dark: 'Switch to dark mode', light: 'Switch to light mode', share: 'Share this page' },
+  fr: { fsOn: 'Passer en plein écran', fsOff: 'Quitter le plein écran', dark: 'Passer au thème sombre', light: 'Passer au thème clair', share: 'Partager cette page' },
+  es: { fsOn: 'Pantalla completa', fsOff: 'Salir de pantalla completa', dark: 'Cambiar a modo oscuro', light: 'Cambiar a modo claro', share: 'Compartir esta página' },
+  de: { fsOn: 'Vollbildmodus', fsOff: 'Vollbildmodus beenden', dark: 'Zum dunklen Design wechseln', light: 'Zum hellen Design wechseln', share: 'Diese Seite teilen' },
+  pt: { fsOn: 'Entrar em tela cheia', fsOff: 'Sair da tela cheia', dark: 'Mudar para o modo escuro', light: 'Mudar para o modo claro', share: 'Compartilhar esta página' },
+  it: { fsOn: 'Schermo intero', fsOff: 'Esci da schermo intero', dark: 'Passa al tema scuro', light: 'Passa al tema chiaro', share: 'Condividi questa pagina' },
+};
+
 // Labels resolved at render-time from the active language so French visitors on
 // /tirage-au-sort don't see English entries in the dropdown. Each entry gets a
 // dot in one of the six wheel colours (no emoji in the interface chrome).
@@ -22,6 +32,15 @@ const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: strin
     { path: "/tirage-au-sort-professionnel", label: "Roue pro", subtitle: "Plein écran, tirage vérifiable" },
     { path: "/roue-fantasy", label: "Roue fantasy", subtitle: "Roues à thème pour vos parties" },
   ],
+};
+// Same tool, page written in the visitor's language (the pairs declared in each
+// page's hreflang). Without this the French menu sent people to English pages.
+const LOCAL_PATHS: Record<string, Record<string, string>> = {
+  fr: { "/": "/tirage-au-sort", "/wheel-of-names": "/roue-des-noms", "/weighted-random-picker": "/tirage-au-sort-pondere", "/coin-flip": "/pile-ou-face", "/spin-the-bottle": "/jeu-de-la-bouteille" },
+  es: { "/": "/sorteo-online", "/wheel-of-names": "/rueda-de-la-suerte" },
+  pt: { "/": "/sorteio-online", "/wheel-of-names": "/roleta-de-nomes" },
+  it: { "/": "/sorteggio-online", "/wheel-of-names": "/ruota-dei-nomi" },
+  de: { "/": "/zufallsgenerator", "/wheel-of-names": "/namenrad" },
 };
 const DOTS = ["var(--rose)", "var(--amber-2)", "var(--amber)", "var(--emerald)", "var(--sky)", "var(--violet)"];
 const buildToolLinks = (t: Translations) => [
@@ -50,7 +69,10 @@ function parseParticipantsFromText(text: string): { pseudo: string; weight: numb
 
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
-  const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t);
+  const a11y = A11Y[language] ?? A11Y.en;
+  const localPaths = LOCAL_PATHS[language] ?? {};
+  const homeHref = localPaths["/"] ?? "/";
+  const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));
   const toolLinks = [...baseLinks.slice(0, 3), ...(EXTRA_TOOLS[language] ?? []), ...baseLinks.slice(3)];
   const [toolsOpen, setToolsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -127,16 +149,16 @@ const HeaderIsland = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/70">
       <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-        <a href="/" className="logo-ed shrink-0" aria-label="Real Wheel Picker — home">
+        <a href={homeHref} className="logo-ed shrink-0" aria-label={`Real Wheel Picker — ${t.navHome}`}>
           <WheelLogo />
           <span className="hidden sm:inline">Real Wheel Picker</span>
         </a>
 
         <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
           <a
-            href="/"
+            href={homeHref}
             className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
-              isActive("/") ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
+              isActive(homeHref) ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.navHome}
@@ -219,7 +241,7 @@ const HeaderIsland = () => {
             onClick={toggleFullscreen}
             className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors text-muted-foreground hover:text-foreground"
             title={t.navFullscreen}
-            aria-label={isFs ? "Exit fullscreen mode" : "Enter fullscreen mode"}
+            aria-label={isFs ? a11y.fsOff : a11y.fsOn}
             aria-pressed={isFs}
           >
             {isFs ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
@@ -231,8 +253,8 @@ const HeaderIsland = () => {
           <button
             onClick={toggleTheme}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? a11y.light : a11y.dark}
+            aria-label={isDark ? a11y.light : a11y.dark}
             aria-pressed={isDark}
           >
             {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
@@ -240,8 +262,8 @@ const HeaderIsland = () => {
           <button
             onClick={handleShare}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title="Share this page"
-            aria-label="Share this page"
+            title={a11y.share}
+            aria-label={a11y.share}
           >
             <Share2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -251,8 +273,8 @@ const HeaderIsland = () => {
   );
 };
 
-const HeaderIslandWithProvider = () => (
-  <LanguageProvider>
+const HeaderIslandWithProvider = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <HeaderIsland />
   </LanguageProvider>
 );

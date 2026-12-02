@@ -18,17 +18,59 @@ function CookieConsentBannerInner() {
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  // Show after a small delay so it doesn't flash on load
+  // This banner is the fallback. Google's certified consent message (AdSense ›
+  // Privacy & messaging) is delivered by the AdSense tag itself. When it is in
+  // charge for this visitor it exposes the IAB `__tcfapi` with a loaded CMP and
+  // `gdprApplies`, or draws its own dialog (`.fc-consent-root`): we then show
+  // nothing and forget any answer given to this banner, so Google's message is
+  // the only one that decides.
   useEffect(() => {
-    try {
-      const consent = localStorage.getItem('cookie_consent');
-      if (!consent) {
-        const timer = setTimeout(() => setVisible(true), 1500);
-        return () => clearTimeout(timer);
+    let stored: string | null = null;
+    try { stored = localStorage.getItem('cookie_consent'); } catch { /* localStorage unavailable */ }
+    type Ping = { cmpLoaded?: boolean; gdprApplies?: boolean };
+    const w = window as unknown as { __tcfapi?: (cmd: string, v: number, cb: (p: Ping) => void) => void };
+    let done = false;
+    let ticks = 0;
+    let adTagSeenAt = -1;
+    let shown = false;
+
+    const stop = () => { done = true; clearInterval(timer); };
+    const googleTakesOver = () => {
+      if (done) return;
+      stop();
+      try { localStorage.removeItem('cookie_consent'); } catch { /* ignore */ }
+      setVisible(false);
+    };
+
+    const timer = setInterval(() => {
+      ticks += 1;
+      if (document.querySelector('.fc-consent-root')) { googleTakesOver(); return; }
+      if (typeof w.__tcfapi === 'function') {
+        try { w.__tcfapi('ping', 2, p => { if (p && p.cmpLoaded && p.gdprApplies) googleTakesOver(); }); } catch { /* ignore */ }
+        if (done) return;
       }
-    } catch {
-      /* localStorage unavailable */
-    }
+      if (adTagSeenAt < 0 && document.querySelector('script[src*="adsbygoogle.js"]')) adTagSeenAt = ticks;
+      // Google's messaging script leaves traces before its dialog is ready (a
+      // TCF stub, marker iframes). While they are there we wait longer, so a
+      // slow connection does not show our banner and then Google's.
+      const googleLoading = typeof w.__tcfapi === 'function'
+        || !!document.querySelector('iframe[name="__tcfapiLocator"], iframe[name="googlefcPresent"]');
+      const wait = googleLoading ? 18 : 7;
+      // Show our own banner once the ad tag has had 3.5 s to announce Google's
+      // message (9 s when it is loading), or after 9 s when the tag never
+      // arrives (ad blocker, dev mode).
+      if (!shown && !stored && ((adTagSeenAt > 0 && ticks - adTagSeenAt >= wait) || (adTagSeenAt < 0 && ticks >= 18))) {
+        shown = true;
+        setVisible(true);
+      }
+      // Keep watching for a late Google message for 40 s, then stop.
+      if (ticks >= 80) stop();
+    }, 500);
+
+    // The footer link "Privacy and cookie settings" reopens the banner at once.
+    const reopen = () => { setCollapsed(false); setVisible(true); };
+    window.addEventListener('rwp:open-consent', reopen);
+    return () => { stop(); window.removeEventListener('rwp:open-consent', reopen); };
   }, []);
 
   // Auto-collapse the full card after 20s; user can still re-open via the chip
@@ -49,6 +91,12 @@ function CookieConsentBannerInner() {
     try {
       localStorage.setItem('cookie_consent', 'declined');
     } catch { /* */ }
+    // Applies to the ads still to be requested on this page; the next pages
+    // read the stored answer before the ad tag loads (see Layout.astro).
+    try {
+      const w = window as unknown as { adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number } };
+      (w.adsbygoogle = w.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    } catch { /* ignore */ }
     setVisible(false);
   }
 
@@ -115,9 +163,9 @@ function CookieConsentBannerInner() {
   );
 }
 
-export default function CookieConsentBanner() {
+export default function CookieConsentBanner({ lang }: { lang?: string }) {
   return (
-    <LanguageProvider>
+    <LanguageProvider initial={lang}>
       <CookieConsentBannerInner />
     </LanguageProvider>
   );

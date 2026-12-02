@@ -76,7 +76,7 @@ const defaultParticipants = [
       <div class="aurora-orb aurora-orb-blue"></div>
     </div>
     <div class="relative z-10">
-      <HeaderIsland client:load />
+      <HeaderIsland client:load lang="pt" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
@@ -100,7 +100,7 @@ const defaultParticipants = [
           </p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="pt" />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">Para que usar a roleta de nomes</h2>
@@ -161,7 +161,7 @@ const defaultParticipants = [
 
         <AdPlaceholder position="bottom" client:visible />
       </main>
-      <GlobalFooterIsland client:idle />
+      <GlobalFooterIsland client:idle lang="pt" />
     </div>
   </div>
 </Layout>

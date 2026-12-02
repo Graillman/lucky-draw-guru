@@ -12,6 +12,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 interface LanguageProviderProps {
   children: ReactNode;
+  /** Language of the page, passed by the .astro page (`lang="fr"`). */
+  initial?: string;
 }
 
 const LANG_EVENT = 'rwp:langChange';
@@ -30,11 +32,19 @@ const detectBrowserLanguage = (): Language => {
   return 'en';
 };
 
-export function LanguageProvider({ children }: LanguageProviderProps) {
-  // CRITICAL: initial state MUST match the SSR output (always 'en'). Detecting
-  // the browser language during the initial client render produces a hydration
-  // mismatch -> React abandons the SSR HTML and rebuilds client-side.
-  const [language, setLanguageState] = useState<Language>('en');
+export function LanguageProvider({ children, initial }: LanguageProviderProps) {
+  // CRITICAL: the first client render MUST match the HTML built on the server,
+  // otherwise React drops that HTML and rebuilds the island. The language
+  // therefore comes from a prop the page passes to the island (same value on
+  // both sides), never from the browser. Without the prop it is 'en'.
+  //
+  // Why the prop matters: without it, French pages were delivered with an
+  // English menu, English footer and English wheel labels, switched to French
+  // only once JavaScript had run. Crawlers that do not run JavaScript, and
+  // Google's first pass, read that English HTML.
+  const [language, setLanguageState] = useState<Language>(
+    initial && translations[initial as Language] ? (initial as Language) : 'en',
+  );
 
   // After hydration, sync language with the page's actual locale. We read
   // `document.documentElement.lang` which Astro's Layout sets from the page's
@@ -93,6 +103,12 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       {children}
     </LanguageContext.Provider>
   );
+}
+
+/** Like useLanguage, but returns undefined outside a provider. For leaf
+ *  components (the wheel) that are sometimes rendered on their own. */
+export function useOptionalLanguage(): LanguageContextType | undefined {
+  return useContext(LanguageContext);
 }
 
 export function useLanguage(): LanguageContextType {
