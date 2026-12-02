@@ -189,6 +189,9 @@ main:focus {
 
 :root {
   --show: "Anton", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  /* Encre fixe des objets de la roue (moyeu, bouton, ticket) : ils restent
+     blancs en mode sombre, leur encre ne doit donc pas s'inverser comme --ink. */
+  --wheel-ink: #16161d;
   --ink: #16161d;
 }
 
@@ -235,8 +238,8 @@ main:focus {
   padding: 0;
   font-family: var(--show);
   background: #ffffff;
-  color: var(--ink);
-  border: clamp(4px, 0.55vw, 7px) solid var(--ink);
+  color: var(--wheel-ink);
+  border: clamp(4px, 0.55vw, 7px) solid var(--wheel-ink);
   border-radius: 50%;
   cursor: pointer;
   z-index: 4;
@@ -420,7 +423,7 @@ main:focus {
   line-height: 1;
   text-transform: uppercase;
   color: #ffffff;
-  background: var(--ink);
+  background: var(--wheel-ink);
   border: 0;
   border-radius: 14px;
   box-shadow: 0 5px 0 #000000, 0 16px 26px -12px rgb(0 0 0 / 0.55);
@@ -449,7 +452,7 @@ main:focus {
 }
 
 .dark .btn-launch {
-  color: var(--ink);
+  color: var(--wheel-ink);
   background: #ffffff;
   box-shadow: 0 5px 0 #a9a9b6, 0 16px 26px -12px rgb(0 0 0 / 0.8);
 }
@@ -470,7 +473,7 @@ main:focus {
 .ticket {
   --notch: 11px;
   width: min(100%, 560px);
-  color: var(--ink);
+  color: var(--wheel-ink);
   filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
   animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12);
 }
@@ -565,7 +568,7 @@ main:focus {
   padding: 12px 18px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--wheel-ink);
   background: #ffffff;
   border: 1.5px solid #d3d3dc;
   border-radius: 12px;
@@ -574,13 +577,13 @@ main:focus {
 }
 
 .ticket-btn:hover {
-  border-color: var(--ink);
+  border-color: var(--wheel-ink);
 }
 
 .ticket-btn-solid {
   color: #ffffff;
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--wheel-ink);
+  border-color: var(--wheel-ink);
 }
 
 .ticket-btn-solid:hover {
@@ -631,7 +634,7 @@ main:focus {
 }
 
 .ticket-links button:hover {
-  color: var(--ink);
+  color: var(--wheel-ink);
   background: #f0f0f4;
 }
 
