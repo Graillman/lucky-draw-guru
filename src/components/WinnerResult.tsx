@@ -1,9 +1,17 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Copy, RotateCcw, Share2, Check, Trophy, UserMinus, Twitter } from "lucide-react";
+import { Copy, Share2, Check, Twitter } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
-import AdUnit from "@/components/AdUnit";
+
+// Words and date format printed on the result ticket.
+const TICKET_TEXT: Record<string, { date: string; time: string; locale: string }> = {
+  en: { date: "Date", time: "Time", locale: "en-US" },
+  fr: { date: "Date", time: "Heure", locale: "fr-FR" },
+  es: { date: "Fecha", time: "Hora", locale: "es-ES" },
+  de: { date: "Datum", time: "Uhrzeit", locale: "de-DE" },
+  pt: { date: "Data", time: "Hora", locale: "pt-BR" },
+  it: { date: "Data", time: "Ora", locale: "it-IT" },
+};
 
 interface WinnerResultProps {
   winners: string[];
@@ -22,8 +30,10 @@ const WinnerResult = ({
   drawTitle, 
   mode = "simple" 
 }: WinnerResultProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
+  // Moment the result appeared: printed on the ticket.
+  const [stamp] = useState(() => new Date());
 
   const isMultipleWinners = winners.length > 1;
 
@@ -83,152 +93,53 @@ const WinnerResult = ({
     }
   };
 
-  const isAdvanced = mode === "advanced";
+  const facts = TICKET_TEXT[language] ?? TICKET_TEXT.en;
 
   return (
-    <div className="space-y-6">
-      {/* AdSense — After Result (replace slot ID with real one from AdSense dashboard) */}
-      <AdUnit slot="1234567890" format="horizontal" className="min-h-[90px] rounded-lg" />
-
-      <div className={`text-center p-6 md:p-8 border-2 rounded-2xl animate-scale-in transition-all duration-300 ${
-        isAdvanced 
-          ? "bg-gradient-to-br from-accent/20 to-accent/5 border-accent shadow-[0_0_40px_-10px_hsl(262,83%,58%/0.5)]"
-          : "bg-gradient-to-br from-primary/20 to-primary/5 border-primary shadow-gold"
-      }`}>
-        <div className={`inline-flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full mb-4 ${
-          isAdvanced ? "bg-accent/20" : "bg-primary/20"
-        }`}>
-          <Trophy className={`w-7 h-7 md:w-8 md:h-8 ${isAdvanced ? "text-accent" : "text-primary"}`} />
-        </div>
-
-        {drawTitle && (
-          <p className={`text-base md:text-lg font-semibold mb-2 ${isAdvanced ? "text-accent" : "text-primary"}`}>
-            {drawTitle}
-          </p>
-        )}
-        
-        <p className="text-xs md:text-sm text-muted-foreground mb-4 uppercase tracking-wide">
-          {isMultipleWinners ? t.drawWinners : t.drawWinner}
-        </p>
-        
-        {/* Winners List */}
-        <div className="space-y-3 mb-6">
-          {winners.map((winner, index) => (
-            <div 
-              key={`${winner}-${index}`}
-              className={`flex items-center justify-center gap-3 p-3 rounded-xl transition-all ${
-                isAdvanced 
-                  ? "bg-accent/10 border border-accent/30"
-                  : "bg-primary/10 border border-primary/30"
-              }`}
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <span className={`flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm ${
-                isAdvanced 
-                  ? "bg-accent/20 text-accent"
-                  : "bg-primary/20 text-primary"
-              }`}>
-                {index + 1}
-              </span>
-              <span className={`text-xl md:text-2xl font-bold break-all ${
-                isAdvanced 
-                  ? "text-foreground"
-                  : "text-gradient-gold"
-              }`}>
-                {winner}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Viral watermark — visible in screen recordings */}
-        <div className="flex items-center justify-center gap-1.5 mb-4 opacity-60 hover:opacity-100 transition-opacity">
-          <span className="text-xs text-muted-foreground">🎲</span>
-          <a
-            href="https://realwheelpicker.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-muted-foreground hover:text-primary transition-colors font-mono"
-          >
-            realwheelpicker.com
-          </a>
-          <span className="text-xs text-muted-foreground">· crypto fair</span>
-        </div>
-
-        {/* Primary Actions */}
-        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 mb-4">
-          <Button
-            variant={isAdvanced ? "default" : "gold"}
-            size="lg"
-            onClick={onRelaunch}
-            className={`w-full sm:w-auto min-w-[140px] ${isAdvanced ? "bg-accent hover:bg-accent/90" : ""}`}
-          >
-            <RotateCcw className="w-4 h-4" />
-            {t.spinAgain}
-          </Button>
-          
-          {canRemoveWinners && onRemoveWinnersAndRespin && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={onRemoveWinnersAndRespin}
-              className={`w-full sm:w-auto min-w-[180px] ${isAdvanced 
-                ? "border-accent/50 hover:bg-accent/10 text-accent" 
-                : "border-primary/50 hover:bg-primary/10 text-primary"
-              }`}
-            >
-              <UserMinus className="w-4 h-4" />
-              {isMultipleWinners ? t.removeWinnersAndRespin : t.removeWinnerAndRespin}
-            </Button>
+    <div className="w-full flex justify-center">
+      <div className="ticket" role="status" aria-live="polite">
+        <div className="ticket-main">
+          <p className="ticket-kicker">{drawTitle || (isMultipleWinners ? t.drawWinners : t.drawWinner)}</p>
+          {isMultipleWinners ? (
+            <ol className="ticket-names ticket-list">
+              {winners.map((winner, index) => (
+                <li key={`${winner}-${index}`}>{winner}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className="ticket-name">{winners[0]}</p>
           )}
         </div>
-
-        {/* Secondary Actions */}
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button
-            variant="outline"
-            size="default"
-            onClick={handleCopy}
-            className={`${isAdvanced 
-              ? "border-accent/50 hover:bg-accent/10" 
-              : "border-primary/50 hover:bg-primary/10"
-            }`}
-          >
-            {copied ? (
-              <>
-                <Check className="w-4 h-4" />
-                {t.copied}
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4" />
-                {t.copy}
-              </>
+        <div className="ticket-stub">
+          <dl className="ticket-facts">
+            <div><dt>{facts.date}</dt><dd>{stamp.toLocaleDateString(facts.locale, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
+            <div><dt>{facts.time}</dt><dd>{stamp.toLocaleTimeString(facts.locale, { hour: '2-digit', minute: '2-digit' })}</dd></div>
+          </dl>
+          <div className="ticket-actions">
+            {canRemoveWinners && onRemoveWinnersAndRespin && (
+              <button type="button" onClick={onRemoveWinnersAndRespin} className="ticket-btn">
+                {isMultipleWinners ? t.removeWinnersAndRespin : t.removeWinnerAndRespin}
+              </button>
             )}
-          </Button>
-          
-          <Button
-            variant="outline"
-            size="default"
-            onClick={handleShare}
-            className={isAdvanced
-              ? "border-accent/50 hover:bg-accent/10"
-              : "border-primary/50 hover:bg-primary/10"
-            }
-          >
-            <Share2 className="w-4 h-4" />
-            {t.share}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="default"
-            onClick={handleTweet}
-            className="border-sky-500/50 hover:bg-sky-500/10 text-sky-400"
-          >
-            <Twitter className="w-4 h-4" />
-            Tweet
-          </Button>
+            <button type="button" onClick={onRelaunch} className="ticket-btn ticket-btn-solid">
+              {t.spinAgain}
+            </button>
+          </div>
+          <div className="ticket-links">
+            <button type="button" onClick={handleCopy}>
+              {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+              {copied ? t.copied : t.copy}
+            </button>
+            <button type="button" onClick={handleShare}>
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              {t.share}
+            </button>
+            <button type="button" onClick={handleTweet}>
+              <Twitter className="w-3.5 h-3.5" aria-hidden="true" />
+              X
+            </button>
+          </div>
+          <p className="ticket-issuer">realwheelpicker.com</p>
         </div>
       </div>
     </div>

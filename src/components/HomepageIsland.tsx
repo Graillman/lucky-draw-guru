@@ -519,6 +519,7 @@ const HomepageIslandInner = () => {
                   {t.winnerModalClose}
                 </button>
               </div>
+              <p className="ticket-issuer">realwheelpicker.com</p>
             </div>
           </div>
         </div>

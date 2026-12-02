@@ -581,6 +581,57 @@ main:focus {
   outline-offset: 2px;
 }
 
+.ticket-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+.ticket-list li {
+  counter-increment: rank;
+}
+
+.ticket-list li::before {
+  content: counter(rank) ". ";
+  color: #9a9aa6;
+}
+
+.ticket-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 6px;
+  margin-top: 14px;
+}
+
+.ticket-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4c4c57;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ticket-links button:hover {
+  color: var(--ink);
+  background: #f0f0f4;
+}
+
+.ticket-issuer {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #8a8a96;
+}
+
 @keyframes ticket-in {
   0% { transform: translateY(26px) rotate(-2.5deg) scale(0.92); opacity: 0; }
   100% { transform: none; opacity: 1; }
