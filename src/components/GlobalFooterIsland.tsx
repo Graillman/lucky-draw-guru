@@ -121,8 +121,6 @@ const GlobalFooterInner = () => {
               <a href="/wheel-spinner-for-presentations" className="hover:text-primary transition-colors">Wheel for Presentations</a>
               <a href="/random-number-picker" className="hover:text-primary transition-colors">Number Picker</a>
               <a href="/classroom-picker" className="hover:text-primary transition-colors">Classroom Picker</a>
-              <a href="/secret-santa-picker" className="hover:text-primary transition-colors">Secret Santa</a>
-              <a href="/raffle-picker" className="hover:text-primary transition-colors">Raffle Picker</a>
               <a href="/party-wheel" className="hover:text-primary transition-colors">Party Wheel</a>
             </nav>
           </div>
@@ -179,8 +177,8 @@ const GlobalFooterInner = () => {
   );
 };
 
-const GlobalFooterIsland = () => (
-  <LanguageProvider>
+const GlobalFooterIsland = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <GlobalFooterInner />
   </LanguageProvider>
 );

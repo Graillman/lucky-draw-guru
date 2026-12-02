@@ -353,8 +353,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   );
 };
 
-const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked }: SimpleWheelIslandProps) => (
-  <LanguageProvider>
+const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, lang }: SimpleWheelIslandProps & { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} />
   </LanguageProvider>
 );

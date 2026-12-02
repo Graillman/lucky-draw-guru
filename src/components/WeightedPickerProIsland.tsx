@@ -863,7 +863,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
 
 /** `lang` forces the interface language; `percent` opens the tool in percent mode. */
 const WeightedPickerProIsland = ({ lang, percent = false }: { lang?: WLang; percent?: boolean }) => (
-  <LanguageProvider>
+  <LanguageProvider initial={lang}>
     <WeightedPickerProInner lang={lang} percentDefault={percent} />
   </LanguageProvider>
 );

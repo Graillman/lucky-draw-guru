@@ -20,17 +20,17 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
   ]}
 >
   <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com" },
+    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
     { name: "Mentions légales", url: "https://realwheelpicker.com/mentions-legales" },
   ]} />
 
   <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
+    <HeaderIsland client:load lang="fr" />
 
     <main class="max-w-3xl mx-auto px-4 py-8 md:py-12 space-y-8">
 
       <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Accueil</a>
+        <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
         <span>/</span>
         <span class="text-foreground">Mentions légales</span>
       </nav>
@@ -141,6 +141,6 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
 
     </main>
 
-    <GlobalFooterIsland client:idle />
+    <GlobalFooterIsland client:idle lang="fr" />
   </div>
 </Layout>

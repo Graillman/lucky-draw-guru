@@ -71,6 +71,7 @@ const HeaderIsland = () => {
   const { t, language } = useLanguage();
   const a11y = A11Y[language] ?? A11Y.en;
   const localPaths = LOCAL_PATHS[language] ?? {};
+  const homeHref = localPaths["/"] ?? "/";
   const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));
   const toolLinks = [...baseLinks.slice(0, 3), ...(EXTRA_TOOLS[language] ?? []), ...baseLinks.slice(3)];
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -148,16 +149,16 @@ const HeaderIsland = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/70">
       <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-        <a href="/" className="logo-ed shrink-0" aria-label="Real Wheel Picker — home">
+        <a href={homeHref} className="logo-ed shrink-0" aria-label={`Real Wheel Picker — ${t.navHome}`}>
           <WheelLogo />
           <span className="hidden sm:inline">Real Wheel Picker</span>
         </a>
 
         <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
           <a
-            href="/"
+            href={homeHref}
             className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
-              isActive("/") ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
+              isActive(homeHref) ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.navHome}
@@ -272,8 +273,8 @@ const HeaderIsland = () => {
   );
 };
 
-const HeaderIslandWithProvider = () => (
-  <LanguageProvider>
+const HeaderIslandWithProvider = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <HeaderIsland />
   </LanguageProvider>
 );

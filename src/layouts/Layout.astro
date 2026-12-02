@@ -142,7 +142,7 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
       });
     </script>
     <slot />
-    <CookieConsentBanner client:idle />
+    <CookieConsentBanner client:idle lang={langCode} />
 
     {isProd && (
       <!-- AdSense — deferred until after first paint to protect LCP / INP. Production only. -->

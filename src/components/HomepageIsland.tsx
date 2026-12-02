@@ -829,8 +829,8 @@ const HomepageIslandInner = () => {
   );
 };
 
-const HomepageIsland = () => (
-  <LanguageProvider>
+const HomepageIsland = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <HomepageIslandInner />
   </LanguageProvider>
 );

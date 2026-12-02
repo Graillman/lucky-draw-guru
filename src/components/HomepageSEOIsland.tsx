@@ -177,8 +177,8 @@ const HomepageSEOIslandInner = () => {
   );
 };
 
-const HomepageSEOIsland = () => (
-  <LanguageProvider>
+const HomepageSEOIsland = ({ lang }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <HomepageSEOIslandInner />
   </LanguageProvider>
 );
