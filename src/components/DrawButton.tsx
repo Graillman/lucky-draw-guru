@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { Dices, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DrawButtonProps {
@@ -15,32 +14,21 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
 
   return (
     <div className="flex flex-col items-center gap-4">
-      {/* Wrapper kept for layout (the animated rainbow border is gone) */}
-      <div className={mode === "simple" && !disabled ? "rainbow-border-wrap w-full sm:w-auto" : ""}>
-        <Button
-          variant={mode === "advanced" ? "default" : "gold"}
-          size="xl"
-          onClick={onDraw}
-          disabled={disabled || isSpinning}
-          className={`min-w-[280px] w-full sm:w-auto text-base md:text-lg font-bold transition-all duration-300 py-4 px-8 ${
-            mode === "advanced"
-              ? "bg-accent hover:bg-accent/90 text-accent-foreground rounded-[11px]"
-              : "rounded-[11px]"
-          }`}
-        >
-          {isSpinning ? (
-            <>
-              <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin" />
-              {t.drawing}
-            </>
-          ) : (
-            <>
-              <Dices className="w-5 h-5 md:w-6 md:h-6" />
-              {t.launchDraw}
-            </>
-          )}
-        </Button>
-      </div>
+      <button
+        type="button"
+        onClick={onDraw}
+        disabled={disabled || isSpinning}
+        className="btn-launch w-full sm:w-auto"
+      >
+        {isSpinning ? (
+          <>
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            {t.drawing}
+          </>
+        ) : (
+          t.launchDraw
+        )}
+      </button>
 
       {participantCount === 0 && (
         <p className="text-sm text-muted-foreground text-center px-4">

@@ -305,7 +305,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
           <div className="mt-2 p-4 rounded-lg border border-border bg-card space-y-3">
             <p className="text-xs text-muted-foreground">{t.onePerLineHint}</p>
             <textarea
-              className="w-full min-h-[120px] font-mono text-sm bg-background border border-border rounded-lg p-2 resize-none focus:outline-none focus:border-primary transition-colors"
+              className="w-full min-h-[120px] text-[15px] leading-6 bg-background border border-border rounded-lg p-2 resize-none focus:outline-none focus:border-primary transition-colors"
               placeholder={t.onePerLinePlaceholder}
               value={textValue}
               onChange={handleTextChange}

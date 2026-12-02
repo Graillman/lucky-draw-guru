@@ -199,8 +199,8 @@ main:focus {
 .wheel-flapper {
   position: absolute;
   top: 50%;
-  right: 0;
-  width: 9.5%;
+  right: -1.2%;
+  width: 11%;
   transform: translateY(-50%);
   z-index: 5;
   pointer-events: none;
@@ -348,6 +348,245 @@ main:focus {
 }
 
 /* ============================================================================
+ * La scène : la roue est posée sous une lumière, avec son ombre au sol.
+ * ========================================================================= */
+.wheel-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.wheel-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 100%);
+  pointer-events: none;
+}
+
+.wheel-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 1.5%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0));
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .wheel-stage::before {
+    inset: -6% -14%;
+  }
+}
+
+.dark .wheel-stage::before {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 100%);
+}
+
+.dark .wheel-stage::after {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
+}
+
+/* ============================================================================
+ * Bouton de lancement : un bouton que l'on enfonce.
+ * ========================================================================= */
+.btn-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 280px;
+  padding: 15px 34px 16px;
+  font-family: var(--show);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #000000, 0 16px 26px -12px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-launch:hover:not(:disabled) {
+  background: #262633;
+}
+
+.btn-launch:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #000000, 0 8px 14px -10px rgb(0 0 0 / 0.55);
+}
+
+.btn-launch:focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+
+.btn-launch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dark .btn-launch {
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 5px 0 #a9a9b6, 0 16px 26px -12px rgb(0 0 0 / 0.8);
+}
+
+.dark .btn-launch:hover:not(:disabled) {
+  background: #f0f0f4;
+}
+
+.dark .btn-launch:active:not(:disabled) {
+  box-shadow: 0 1px 0 #a9a9b6, 0 8px 14px -10px rgb(0 0 0 / 0.8);
+}
+
+/* ============================================================================
+ * Le ticket du gagnant : le nom en grand, puis, sous la ligne de découpe, les
+ * faits du tirage (date, heure, nombre d'entrées). Il reste en papier blanc en
+ * mode sombre, comme un vrai ticket. Les encoches sont de vraies découpes.
+ * ========================================================================= */
+.ticket {
+  --notch: 11px;
+  width: min(100%, 560px);
+  color: var(--ink);
+  filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
+  animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+
+.ticket-main,
+.ticket-stub {
+  background-repeat: no-repeat;
+  background-size: 51% 100%;
+}
+
+.ticket-main {
+  padding: 26px 30px 24px;
+  text-align: center;
+  border-radius: 20px 20px 0 0;
+  background-image:
+    radial-gradient(circle at 0 100%, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px));
+  background-position: left top, right top;
+}
+
+.ticket-stub {
+  position: relative;
+  padding: 18px 30px 22px;
+  border-radius: 0 0 20px 20px;
+  background-image:
+    radial-gradient(circle at 0 0, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 100% 0, transparent var(--notch), #ffffff calc(var(--notch) + 0.5px));
+  background-position: left top, right top;
+}
+
+/* ligne de découpe */
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: calc(var(--notch) + 10px);
+  right: calc(var(--notch) + 10px);
+  border-top: 2px dashed #cfcfd8;
+}
+
+.ticket-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5b5b66;
+}
+
+.ticket-name {
+  margin-top: 6px;
+  font-family: var(--show);
+  font-size: clamp(44px, 11vw, 84px);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ticket-names {
+  margin-top: 8px;
+  font-family: var(--show);
+  font-size: clamp(26px, 6vw, 40px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ticket-facts {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin: 0 0 18px;
+}
+
+.ticket-facts dt {
+  font-size: 12px;
+  color: #6a6a75;
+}
+
+.ticket-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ticket-btn {
+  flex: 1 1 0;
+  max-width: 220px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1.5px solid #d3d3dc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ticket-btn:hover {
+  border-color: var(--ink);
+}
+
+.ticket-btn-solid {
+  color: #ffffff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.ticket-btn-solid:hover {
+  background: #2a2a37;
+}
+
+.ticket-btn:focus-visible {
+  outline: 3px solid #095fd7;
+  outline-offset: 2px;
+}
+
+@keyframes ticket-in {
+  0% { transform: translateY(26px) rotate(-2.5deg) scale(0.92); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ============================================================================
  * Accessibilité : mouvement réduit
  * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
  * c'est l'action que la personne demande en cliquant sur SPIN.
@@ -355,10 +594,12 @@ main:focus {
 @media (prefers-reduced-motion: reduce) {
   .logo-mark-ed,
   .lift-ed,
+  .btn-launch,
   .btn-spin-center {
     transition-duration: 0.01ms !important;
   }
   .winner-pop-ed,
+  .ticket,
   .spin-loading > span,
   .animate-bounce-subtle,
   .animate-spin-slow {

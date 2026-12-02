@@ -226,7 +226,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
           placeholder={"Alice\nBruno\nClara\n..."}
           value={textareaValue}
           onChange={handleTextareaChange}
-          className="min-h-[240px] font-mono text-sm bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
+          className="min-h-[240px] text-[15px] leading-6 bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
         />
 
         {/* Action row */}
@@ -265,7 +265,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
             placeholder={t.bulkAddPlaceholder}
             value={textareaValue}
             onChange={handleTextareaChange}
-            className="min-h-[250px] font-mono text-sm bg-card border-border resize-none focus:border-accent placeholder:text-muted-foreground/50"
+            className="min-h-[250px] text-[15px] leading-6 bg-card border-border resize-none focus:border-accent placeholder:text-muted-foreground/50"
           />
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleSortAZ} disabled={participants.length < 2}><ArrowUpAZ className="w-3.5 h-3.5 mr-1.5" />{t.sortAZ}</Button>
