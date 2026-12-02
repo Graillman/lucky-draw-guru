@@ -149,3 +149,11 @@ function CookieConsentBannerInner() {
     </div>
   );
 }
+
+export default function CookieConsentBanner({ lang }: { lang?: string }) {
+  return (
+    <LanguageProvider initial={lang}>
+      <CookieConsentBannerInner />
+    </LanguageProvider>
+  );
+}
