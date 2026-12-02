@@ -13,7 +13,7 @@ const canonical = "/best-free-wheel-spinner";
 const faqItems = [
   {
     question: "What is the most random spinning wheel tool?",
-    answer: "Real Wheel Picker uses crypto.getRandomValues() — cryptographic randomness sourced from hardware entropy. All other major tools (Wheel of Names, Picker Wheel, Wheel Decide) use Math.random(), which is deterministic and theoretically predictable. For giveaways where fairness is scrutinized, cryptographic randomness is the only defensible standard.",
+    answer: "Real Wheel Picker uses crypto.getRandomValues(), the cryptographic generator provided by your operating system. Wheel of Names documents the same API in its FAQ. Other tools do not always say which generator they use; Math.random(), the JavaScript default, is pseudorandom and not designed for security. When a giveaway may be scrutinized, pick a tool that states its generator and lets you test the distribution yourself.",
   },
   {
     question: "Which wheel spinner is best for classroom use?",
@@ -191,7 +191,7 @@ const features = [
           Best Free Spinning Wheel Tools 2026 — Top 5 Compared
         </h1>
         <p class="text-lg text-muted-foreground leading-relaxed">
-          Spinning wheel tools are not all equal. Most use Math.random() — a pseudorandom algorithm that's technically predictable. One uses cryptographic randomness. If you're picking winners for a giveaway, classroom, or raffle, the difference matters. Here's an honest comparison.
+          Spinning wheel tools are not all equal. Some state exactly how they generate randomness and let you test it; others just say “fair” and ask you to trust them. If you're picking winners for a giveaway, classroom, or raffle, the difference matters. Here's an honest comparison.
         </p>
       </section>
 
@@ -210,7 +210,7 @@ const features = [
       <section class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Why the Randomness Method Matters</h2>
         <p class="text-muted-foreground leading-relaxed">
-          Most spinning wheel tools use <code>Math.random()</code> — a browser API that generates numbers using a deterministic algorithm seeded by the system clock. The output looks random, but it's technically predictable given the seed value.
+          JavaScript's default generator, <code>Math.random()</code>, is pseudorandom: fast and fine for games, but not designed for security, and browsers make no promise about its unpredictability. Tools built for scrutiny use the Web Crypto API instead, and say so.
         </p>
         <p class="text-muted-foreground leading-relaxed">
           <strong class="text-foreground">Real Wheel Picker uses <code>crypto.getRandomValues()</code></strong> — the Web Crypto API, which pulls entropy directly from hardware random number generators built into modern CPUs. The output is not predictable, not reproducible, and meets the same standard used in SSL encryption, password generation, and online banking.

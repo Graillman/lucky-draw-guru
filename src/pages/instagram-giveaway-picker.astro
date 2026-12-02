@@ -36,7 +36,7 @@ const faqItems = [
   },
   {
     question: "Is the random selection actually fair, or could you rig it?",
-    answer: "It is cryptographically fair. Real Wheel Picker uses window.crypto.getRandomValues() — the Web Crypto API, the same standard as SSL certificates and password managers. Math.random() (used by most free pickers) is technically reproducible from the system clock. crypto.getRandomValues() is sourced from your device's hardware entropy and is not predictable, reproducible, or manipulable — even by us. The picker also runs entirely in your browser, so no external party can influence the result.",
+    answer: "It is cryptographically fair. Real Wheel Picker uses window.crypto.getRandomValues() — the Web Crypto API, the same standard as SSL certificates and password managers. Math.random(), the JavaScript default, is pseudorandom and not designed for security. crypto.getRandomValues() is sourced from your device's hardware entropy and is not predictable, reproducible, or manipulable — even by us. The picker also runs entirely in your browser, so no external party can influence the result.",
   },
   {
     question: "Does Instagram require any specific giveaway disclosure or rules?",

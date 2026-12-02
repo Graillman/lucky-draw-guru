@@ -16,7 +16,7 @@ const faqItems = [
   },
   {
     question: "How do I prove the weighted draw is fair?",
-    answer: "Use the built-in 10 000-simulation tool inside the picker. It runs ten thousand draws against your current weights, displays the observed frequencies side by side with the expected frequencies, and computes a chi-squared goodness-of-fit statistic. If chi-squared p-value > 0.05, the distribution matches your declared weights — mathematical proof your audience can verify. Real Wheel Picker is the only free weighted picker that exposes this test.",
+    answer: "Use the built-in 10 000-simulation tool inside the picker. It runs ten thousand draws against your current weights, displays the observed frequencies side by side with the expected frequencies, and computes a chi-squared goodness-of-fit statistic. If chi-squared p-value > 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce. Real Wheel Picker is the only free weighted picker that exposes this test.",
   },
   {
     question: "What is the maximum number of entries and the maximum weight?",
@@ -31,12 +31,12 @@ const faqItems = [
     answer: "It is genuinely cryptographic. Each spin calls window.crypto.getRandomValues() — the Web Crypto API — which sources entropy from your device's hardware random number generator. This is the same standard used by SSL/TLS, password managers, and online banking. Math.random() is a pseudorandom generator seeded from the system clock and is technically reproducible. crypto.getRandomValues() is not reproducible and not predictable.",
   },
   {
-    question: "Why is wheelofnames.com not enough for serious raffles?",
-    answer: "Wheel of Names uses Math.random() and offers no native weighted mode. To run a weighted raffle there, you would have to enter a name N times manually, which clutters the wheel and is not transparent to your audience. Real Wheel Picker shows weighted segments at their proportional size, computes the math automatically, and exposes the simulation test for verification — features wheelofnames does not provide.",
+    question: "How is this different from the weighted mode in Wheel of Names?",
+    answer: "Wheel of Names also supports weights through its Advanced mode and, like this tool, draws with crypto.getRandomValues(). Real Wheel Picker is built around weighted draws: every entry shows its exact percentage, presets fill common weight patterns in one click, several winners can be drawn without replacement, and the 10 000-draw simulation ends with a chi-squared verdict you can show your audience. Nothing needs an account, and the whole configuration can be shared as a link.",
   },
   {
     question: "Can I pick multiple winners without replacement?",
-    answer: "Yes. Set 'Winners count' to any number from 1 to N. Each winner is removed from the pool and the remaining weights are re-normalised before the next draw, so no entry can win twice in the same draw. This is the standard 'reservoir without replacement' algorithm.",
+    answer: "Yes. Set 'Winners to draw' to any number from 1 to N. Each winner is removed from the pool and the remaining weights are re-normalised before the next draw, so no entry can win twice in the same draw. This is the standard 'reservoir without replacement' algorithm.",
   },
   {
     question: "Can I use decimal weights, or only whole numbers?",
@@ -236,24 +236,19 @@ const jsonLd = {
                 <th class="text-left p-3 font-bold text-foreground">Feature</th>
                 <th class="text-center p-3 font-bold text-primary">Real Wheel Picker</th>
                 <th class="text-center p-3 font-bold text-muted-foreground">Wheel of Names</th>
-                <th class="text-center p-3 font-bold text-muted-foreground">Picker Wheel</th>
-                <th class="text-center p-3 font-bold text-muted-foreground">Random.org</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border">
-              <tr class="bg-card"><td class="p-3 text-foreground">Native weighted mode</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-yellow-500">Limited</td><td class="p-3 text-center text-yellow-500">API only</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Cryptographic randomness</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-red-500">No (Math.random)</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-green-600">Yes (atmospheric)</td></tr>
-              <tr class="bg-card"><td class="p-3 text-foreground">10 000-spin fairness simulator</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-red-500">No</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Multi-winner without replacement</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-yellow-500">Manual</td><td class="p-3 text-center text-yellow-500">Limited</td><td class="p-3 text-center text-green-600">Yes</td></tr>
-              <tr class="bg-card"><td class="p-3 text-foreground">Bulk paste (Excel/CSV)</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-yellow-500">CSV import</td><td class="p-3 text-center text-green-600">Yes</td><td class="p-3 text-center text-red-500">No</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Weight presets</td><td class="p-3 text-center text-green-600 font-semibold">4 presets</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-red-500">No</td><td class="p-3 text-center text-red-500">No</td></tr>
-              <tr class="bg-card"><td class="p-3 text-foreground">Privacy (no server)</td><td class="p-3 text-center text-green-600 font-semibold">100% browser</td><td class="p-3 text-center text-yellow-500">Account optional</td><td class="p-3 text-center text-yellow-500">Cookies tracked</td><td class="p-3 text-center text-yellow-500">API logged</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Free, no signup, no limit</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-green-600">Yes</td><td class="p-3 text-center text-yellow-500">Premium tiers</td><td class="p-3 text-center text-red-500">API tier paid</td></tr>
+              <tr class="bg-card"><td class="p-3 text-foreground">Weighted entries</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-green-600">Yes (Advanced mode)</td></tr>
+              <tr class="bg-card/50"><td class="p-3 text-foreground">Randomness source</td><td class="p-3 text-center text-green-600 font-semibold">crypto.getRandomValues()</td><td class="p-3 text-center text-green-600">crypto.getRandomValues()</td></tr>
+              <tr class="bg-card"><td class="p-3 text-foreground">10 000-draw distribution test</td><td class="p-3 text-center text-green-600 font-semibold">Yes, with chi-squared verdict</td><td class="p-3 text-center text-green-600">Yes (audit tool)</td></tr>
+              <tr class="bg-card/50"><td class="p-3 text-foreground">Saving your setup</td><td class="p-3 text-center text-green-600 font-semibold">Shareable link, no account</td><td class="p-3 text-center text-yellow-500">Cloud save needs a login</td></tr>
+              <tr class="bg-card"><td class="p-3 text-foreground">Price</td><td class="p-3 text-center text-green-600 font-semibold">Free</td><td class="p-3 text-center text-green-600">Free (ads you can close)</td></tr>
             </tbody>
           </table>
         </div>
         <p class="text-muted-foreground text-sm leading-relaxed">
-          The combination cryptographic RNG + native weighted mode + simulation test is, to our knowledge, unique to Real Wheel Picker among free browser-based pickers. If a competitor offers it too, we'd love to know.
+          Both tools draw with the browser's cryptographic generator and both let you test the distribution; Picker Wheel supports weights as well. What this page adds is a workflow built for weighted draws: exact percentages next to every entry, weight presets, multi-winner draws without replacement and a chi-squared verdict. Comparison based on each tool's public documentation, December 2026.
         </p>
       </section>
 
@@ -261,17 +256,17 @@ const jsonLd = {
       <section class="p-6 rounded-xl border bg-card border-border space-y-4">
         <h2 class="text-xl md:text-2xl font-bold text-foreground">Verify the fairness yourself</h2>
         <p class="text-muted-foreground leading-relaxed">
-          Most online pickers ask you to trust their claim of fairness. We expose the maths so you can verify it. Inside the picker above, switch to the <strong class="text-foreground">Distribution simulator</strong> tab and click <strong class="text-foreground">Run 10 000 simulations</strong>.
+          Most online pickers ask you to trust their claim of fairness. We expose the maths so you can verify it. Inside the picker above, switch to the <strong class="text-foreground">Simulator</strong> tab and click <strong class="text-foreground">Run 10 000 simulations</strong>.
         </p>
         <p class="text-muted-foreground leading-relaxed">
-          The picker spins ten thousand times against your current weights, counts the observed frequency of each entry, compares it against the expected frequency, and computes a chi-squared goodness-of-fit statistic. If the chi-squared p-value is greater than 0.05, the empirical distribution matches your declared weights at standard statistical confidence — proof your audience can verify, not a marketing claim.
+          The picker spins ten thousand times against your current weights, counts the observed frequency of each entry, compares it against the expected frequency, and computes a chi-squared goodness-of-fit statistic. If the chi-squared p-value is greater than 0.05, no significant deviation from your declared weights was detected — evidence your audience can reproduce, not a marketing claim.
         </p>
         <div class="bg-muted/40 border border-border rounded-lg p-4 space-y-2 font-mono text-xs text-muted-foreground">
           <div>Example output for weights [Alice: 3, Bob: 1, Carol: 1]:</div>
           <div>  Alice — observed 6 042 / expected 6 000 (delta 0.7%)</div>
           <div>  Bob   — observed 1 988 / expected 2 000 (delta -0.6%)</div>
           <div>  Carol — observed 1 970 / expected 2 000 (delta -1.5%)</div>
-          <div>  chi-squared = 0.49, df = 2, p-value = 0.78</div>
+          <div>  chi-squared = 0.82, df = 2, p-value = 0.66</div>
           <div class="text-green-600 font-bold">  Verdict: distribution matches weights ✓</div>
         </div>
       </section>
