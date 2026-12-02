@@ -1,0 +1,40 @@
+name: IndexNow
+
+# After each deployment, tell Bing and the other IndexNow search engines which
+# pages changed. No secret is needed: the IndexNow key is public by design.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore the page list sent last time
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - name: Wait for the deployment, then send the changed pages
+        run: node scripts/indexnow.mjs
+        env:
+          COMMIT: ${{ github.sha }}
+
+      - name: Remember what was sent
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}

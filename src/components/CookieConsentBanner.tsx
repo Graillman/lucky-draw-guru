@@ -49,7 +49,7 @@ function CookieConsentBannerInner() {
         try { w.__tcfapi('ping', 2, p => { if (p && p.cmpLoaded && p.gdprApplies) googleTakesOver(); }); } catch { /* ignore */ }
         if (done) return;
       }
-      if (adTagSeenAt < 0 && document.querySelector('script[data-rwp-adsense]')) adTagSeenAt = ticks;
+      if (adTagSeenAt < 0 && document.querySelector('script[src*="adsbygoogle.js"]')) adTagSeenAt = ticks;
       // Google's messaging script leaves traces before its dialog is ready (a
       // TCF stub, marker iframes). While they are there we wait longer, so a
       // slow connection does not show our banner and then Google's.
