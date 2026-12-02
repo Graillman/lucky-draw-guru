@@ -2,10 +2,9 @@
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import EmbedBuilderIsland from '@/components/EmbedBuilderIsland';
 
-const title = "Embed Real Wheel Picker on Your Website — Free Widget";
-const description = "Add a free spin-the-wheel widget to your website or blog. One line of code. Works on any site — WordPress, Squarespace, Notion, and more.";
+const title = "Embed Real Wheel Picker — Widget Being Rebuilt";
+const description = "The embeddable wheel is being rebuilt. In the meantime, share any wheel with a link.";
 const canonical = "/embed";
 
 const jsonLd = {
@@ -35,63 +34,16 @@ const platforms = [
 ];
 ---
 
-<Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd} robots="noindex, nofollow">
+<Layout title={title} description={description} canonical={canonical} robots="noindex, nofollow">
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-4xl mx-auto px-4 py-8 space-y-10">
-
-      <!-- Hero -->
-      <section class="text-center space-y-4 py-6">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        </div>
-        <h1 class="text-3xl md:text-4xl font-bold text-foreground">
-          Embed the Wheel on Your Website
-        </h1>
-        <p class="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Add a free spin-the-wheel widget to any website, blog, or LMS in under a minute.
-          Works on WordPress, Squarespace, Notion, Google Sites, and more.
-        </p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2 text-sm text-muted-foreground">
-          <span class="px-3 py-1 bg-primary/10 text-primary rounded-full font-medium">100% Free</span>
-          <span class="px-3 py-1 bg-primary/10 text-primary rounded-full font-medium">No account needed</span>
-          <span class="px-3 py-1 bg-primary/10 text-primary rounded-full font-medium">1 line of code</span>
-          <span class="px-3 py-1 bg-primary/10 text-primary rounded-full font-medium">Mobile responsive</span>
-        </div>
-      </section>
-
-      <!-- Interactive embed builder (React island) -->
-      <EmbedBuilderIsland client:load />
-
-      <!-- Instructions -->
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">How to Embed</h2>
-        <div class="grid md:grid-cols-3 gap-4">
-          {steps.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-2">
-              <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <span class="text-primary font-bold text-sm">{item.step}</span>
-              </div>
-              <h3 class="font-semibold text-foreground">{item.title}</h3>
-              <p class="text-sm text-muted-foreground">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Platform guides -->
-      <section class="bg-card border border-border rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Platform-Specific Instructions</h2>
-        <div class="grid md:grid-cols-2 gap-4 text-sm">
-          {platforms.map((item) => (
-            <div class="flex gap-3 p-3 rounded-lg bg-secondary/50">
-              <span class="font-semibold text-primary shrink-0 w-24">{item.platform}</span>
-              <span class="text-muted-foreground">{item.instruction}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
+    <main class="max-w-2xl mx-auto px-4 py-16 space-y-6">
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">The embeddable wheel is being rebuilt</h1>
+      <p class="text-lg text-muted-foreground">The previous embed code no longer displays on other websites, so we stopped handing it out. A new widget is on the way.</p>
+      <div class="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <h2 class="text-base font-semibold text-foreground">In the meantime: share a wheel by link</h2>
+        <p class="text-sm text-muted-foreground leading-relaxed">Build your wheel on the <a class="text-primary font-medium hover:underline" href="/">home page</a>, press Share, and paste the link on your site. The link contains the wheel itself: visitors open it and spin, with nothing to install.</p>
+      </div>
     </main>
     <GlobalFooterIsland client:idle />
   </div>
