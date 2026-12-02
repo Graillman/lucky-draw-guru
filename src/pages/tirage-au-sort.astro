@@ -23,13 +23,17 @@ const principles = [
   { t: "Un résultat que l'on peut vérifier", d: "Un doute ? La roue avec pourcentage rejoue 10 000 tirages et compare les résultats aux chances annoncées.", href: "/tirage-au-sort-pondere", cta: "Ouvrir le simulateur" },
 ];
 
+// Chaque outil est montré par sa roue en petit : parts inégales pour le tirage
+// pondéré, noir et blanc pour la version sobre, une pièce, une bouteille.
+const INK = "hsl(var(--foreground))";
+const PAPER = "hsl(var(--card))";
 const tools = [
-  { href: "/tirage-au-sort-pondere", t: "Roue de la chance avec pourcentage", d: "Donnez à chaque part sa propre chance, en pourcentage ou en poids, et tirez plusieurs gagnants sans doublon." },
-  { href: "/roue-des-noms", t: "Roue des noms", d: "Collez une liste de prénoms et tirez un nom au hasard : interrogation en classe, ordre de passage, volontaire à désigner." },
-  { href: "/tirage-au-sort-professionnel", t: "Tirage au sort professionnel", d: "Plein écran et tirage vérifiable, pour une réunion, un salon ou un événement." },
-  { href: "/roue-fantasy", t: "Roue fantasy", d: "Des roues à thème pour les soirées jeux et les jeux de rôle : butin, rencontres, coups du sort." },
-  { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux." },
-  { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un." },
+  { href: "/tirage-au-sort-pondere", t: "Roue de la chance avec pourcentage", d: "Donnez à chaque part sa propre chance, en pourcentage ou en poids, et tirez plusieurs gagnants sans doublon.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
+  { href: "/roue-des-noms", t: "Roue des noms", d: "Collez une liste de prénoms et tirez un nom au hasard : interrogation en classe, ordre de passage, volontaire à désigner." },
+  { href: "/tirage-au-sort-professionnel", t: "Tirage au sort professionnel", d: "Plein écran et tirage vérifiable, pour une réunion, un salon ou un événement.", mw: `conic-gradient(from -90deg, ${INK} 0 45deg, ${PAPER} 0 90deg, ${INK} 0 135deg, ${PAPER} 0 180deg, ${INK} 0 225deg, ${PAPER} 0 270deg, ${INK} 0 315deg, ${PAPER} 0)` },
+  { href: "/roue-fantasy", t: "Roue fantasy", d: "Des roues à thème pour les soirées jeux et les jeux de rôle : butin, rencontres, coups du sort.", mw: "conic-gradient(from -90deg, #3b2a6b 0 60deg, #b98a2f 0 120deg, #6b3fa0 0 180deg, #1f2a52 0 240deg, #8f6a1f 0 300deg, #4a2f7a 0)" },
+  { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux.", mw: "var(--amber)", glyph: "coin" },
+  { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un.", mw: PAPER, glyph: "bottle" },
 ];
 
 const faq = [
@@ -90,67 +94,76 @@ const jsonLd = {
 
   <HomepageIsland client:load lang="fr" />
 
-  <!-- Explications, usages, questions : HTML simple, lisible sans JavaScript -->
+  <!-- Explications, usages, questions : HTML simple, lisible sans JavaScript.
+       Pas de cartes : des titres, des listes et des filets (voir system.css). -->
   <div style="background: var(--gradient-bg)">
-    <div class="max-w-6xl mx-auto px-4 pt-16 pb-24 space-y-20">
+    <div class="page-body">
 
-      <section>
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Comment faire un tirage au sort en ligne</h2>
-        <ol class="mt-8 grid md:grid-cols-3 gap-4">
-          {steps.map(({ t, d }, i) => (
-            <li class="rounded-2xl border border-border bg-card p-6">
-              <span class="flex h-8 w-8 items-center justify-center rounded-full border border-border text-sm font-semibold text-foreground">{i + 1}</span>
-              <h3 class="mt-4 text-base font-semibold text-foreground">{t}</h3>
-              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{d}</p>
+      <section class="band">
+        <h2 class="band-title">Comment faire un tirage au sort en ligne</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section>
-        <div class="max-w-2xl">
-          <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Un tirage que vous pouvez expliquer</h2>
-          <p class="mt-3 text-lg text-muted-foreground">Quand un lot, une note ou une décision dépend du résultat, « faites-moi confiance » ne suffit pas. Voici ce qui se passe quand la roue tourne.</p>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Un tirage que vous pouvez expliquer</h2>
+          <p class="band-lede">Quand un lot, une note ou une décision dépend du résultat, « faites-moi confiance » ne suffit pas. Voici ce qui se passe quand la roue tourne.</p>
         </div>
-        <div class="mt-10 grid md:grid-cols-3 gap-4">
+        <div class="facts">
           {principles.map(({ t, d, href, cta }) => (
-            <div class="rounded-2xl border border-border bg-card p-6">
-              <h3 class="text-base font-semibold text-foreground">{t}</h3>
-              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{d}</p>
-              {href && <a href={href} class="mt-4 inline-block text-sm font-medium text-primary hover:underline">{cta} <span aria-hidden="true">→</span></a>}
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+              {href && <p><a href={href} class="link-ink">{cta}</a></p>}
             </div>
           ))}
         </div>
       </section>
 
-      <section>
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Une roue du hasard pour chaque situation</h2>
-        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tools.map(({ href, t, d }) => (
-            <a href={href} class="lift-ed group flex flex-col rounded-2xl border border-border bg-card p-6 no-underline">
-              <h3 class="text-base font-semibold text-foreground transition-colors group-hover:text-primary">{t}</h3>
-              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{d}</p>
+      <section class="band">
+        <h2 class="band-title">Une roue du hasard pour chaque situation</h2>
+        <div class="tool-list">
+          {tools.map(({ href, t, d, mw, glyph }) => (
+            <a href={href} class="tool">
+              <span class:list={["mini-wheel", glyph && "is-plain"]} style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true">
+                {glyph === "coin" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <polygon fill="currentColor" points="20,13 21.76,17.57 26.66,17.84 22.85,20.93 24.11,25.66 20,23 15.89,25.66 17.15,20.93 13.34,17.84 18.24,17.57" />
+                  </svg>
+                )}
+                {glyph === "bottle" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <path transform="rotate(40 20 20)" d="M18 5h4v6c0 2 3 3 3 6v15a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V17c0-3 3-4 3-6z" fill="var(--emerald)" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                  </svg>
+                )}
+              </span>
+              <div>
+                <h3 class="tool-name">{t}</h3>
+                <p class="tool-desc">{d}</p>
+              </div>
             </a>
           ))}
         </div>
       </section>
 
-      <section id="faq">
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Questions fréquentes sur le tirage au sort</h2>
-        <div class="mt-8 divide-y divide-border border-y border-border">
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions fréquentes sur le tirage au sort</h2>
+        <div class="faq">
           {faq.map(({ q, a }) => (
-            <details class="group py-5">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-foreground">
-                {q}
-                <span class="shrink-0 text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-              </summary>
-              <p class="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{a}</p>
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
             </details>
           ))}
         </div>
-        <p class="mt-10 text-sm text-muted-foreground">
-          <a class="text-primary font-medium hover:underline" href="/mentions-legales">Mentions légales</a> · <a class="text-primary font-medium hover:underline" href="/privacy-policy">Politique de confidentialité</a> · <a class="text-primary font-medium hover:underline" href="/contact">Contact</a>
-        </p>
       </section>
 
     </div>
@@ -158,8 +171,3 @@ const jsonLd = {
 
   <GlobalFooterIsland client:idle lang="fr" />
 </Layout>
-
-<style>
-  /* Masque le triangle natif des <details> (Safari) ; le « + » sert d'indicateur. */
-  details > summary::-webkit-details-marker { display: none; }
-</style>

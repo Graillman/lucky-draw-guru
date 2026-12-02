@@ -26,7 +26,7 @@ const faq = [
     a: "Yes. Paste your list of entrants, spin, and record your screen so participants can see the draw. Contest rules depend on your country and on the platform you use, so check them before you announce a prize." },
 ];
 
-const code = (t: string) => `<code class="font-mono text-[0.85em] bg-muted px-1 py-0.5 rounded">${t}</code>`;
+const code = (t: string) => `<code>${t}</code>`;
 const principles = [
   { title: "The number comes from your browser",
     text: `The winner is drawn with ${code("crypto.getRandomValues()")}, the cryptographically secure generator built into every modern browser and seeded by your operating system. It is not ${code("Math.random()")}, which is fast but was never designed to be unpredictable.` },
@@ -154,69 +154,66 @@ const jsonLd = {
 
   </div>
 
-  <!-- Explanations, audiences, questions and tools: plain HTML, readable without JavaScript -->
+  <!-- Explanations, audiences, questions and tools: plain HTML, readable without JavaScript.
+       No cards: headings, lists and rules (see system.css). -->
   <div style="background: var(--gradient-bg)">
-    <div class="max-w-6xl mx-auto px-4 pb-24 space-y-24">
+    <div class="page-body" style="padding-top: 0">
 
-      <section id="how-the-draw-works">
-        <div class="max-w-2xl">
-          <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">A draw you can explain and defend.</h2>
-          <p class="mt-3 text-lg text-muted-foreground">When a prize, a grade or a decision depends on the result, “trust me” is not enough. This is exactly what happens when you spin.</p>
+      <section id="how-the-draw-works" class="band band-ruled band-split">
+        <div>
+          <h2 class="band-title">A draw you can explain and defend.</h2>
+          <p class="band-lede">When a prize, a grade or a decision depends on the result, “trust me” is not enough. This is exactly what happens when you spin.</p>
         </div>
-        <div class="mt-10 grid md:grid-cols-3 gap-4">
+        <div class="facts">
           {principles.map(({ title, text }) => (
-            <div class="rounded-2xl border border-border bg-card p-6">
-              <h3 class="text-base font-semibold text-foreground">{title}</h3>
-              <p class="mt-2 text-sm text-muted-foreground leading-relaxed" set:html={text} />
+            <div>
+              <h3>{title}</h3>
+              <p set:html={text} />
+            </div>
+          ))}
+          <div>
+            <p>
+              Prefer to check rather than believe? <a class="link-ink" href="/weighted-random-picker">Run 10,000 simulated spins</a> and compare the results with the expected odds, or use the <a class="link-ink" href="/wheel-spinner-for-presentations">presentation wheel</a>: it shows a fingerprint of each draw before the spin, so anyone can verify the result afterwards.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-split">
+        <h2 class="band-title">Made for the moments that have to be fair.</h2>
+        <div class="facts">
+          {audiences.map(({ title, text, href, cta }) => (
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <p><a href={href} class="link-ink">{cta}</a></p>
             </div>
           ))}
         </div>
-        <p class="mt-6 text-sm text-muted-foreground leading-relaxed max-w-3xl">
-          Prefer to check rather than believe? <a class="text-primary font-medium hover:underline" href="/weighted-random-picker">Run 10,000 simulated spins</a> and compare the results with the expected odds, or use the <a class="text-primary font-medium hover:underline" href="/wheel-spinner-for-presentations">presentation wheel</a>: it shows a fingerprint of each draw before the spin, so anyone can verify the result afterwards.
-        </p>
       </section>
 
-      <section>
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Made for the moments that have to be fair.</h2>
-        <div class="mt-8 grid md:grid-cols-3 gap-4">
-          {audiences.map(({ title, text, href, cta }) => (
-            <a href={href} class="lift-ed group flex flex-col rounded-2xl border border-border bg-card p-6 no-underline">
-              <h3 class="text-base font-semibold text-foreground">{title}</h3>
-              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{text}</p>
-              <span class="mt-4 text-sm font-medium text-primary">{cta} <span aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq">
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Questions people ask before trusting a wheel</h2>
-        <div class="mt-8 divide-y divide-border border-y border-border">
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions people ask before trusting a wheel</h2>
+        <div class="faq">
           {faq.map(({ q, a }) => (
-            <details class="group py-5">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-foreground">
-                {q}
-                <span class="shrink-0 text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-              </summary>
-              <p class="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{a}</p>
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <section>
-        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">Every tool, free and without an account</h2>
-        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
+      <section class="band">
+        <h2 class="band-title">Every tool, free and without an account</h2>
+        <div class="link-list">
           {tools.map(({ href, title, desc }) => (
-            <a href={href} class="group block no-underline">
-              <span class="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{title}</span>
-              <span class="block text-sm text-muted-foreground">{desc}</span>
+            <a href={href}>
+              <span class="tool-name">{title}</span>
+              <span class="tool-desc">{desc}</span>
             </a>
           ))}
         </div>
-        <p class="mt-10 text-sm text-muted-foreground">
-          <a class="text-primary font-medium hover:underline" href="/about">About Real Wheel Picker</a> · <a class="text-primary font-medium hover:underline" href="/contact">Contact</a> · <a class="text-primary font-medium hover:underline" href="/privacy-policy">Privacy policy</a>
-        </p>
       </section>
 
     </div>
@@ -224,8 +221,3 @@ const jsonLd = {
 
   <GlobalFooterIsland client:idle />
 </Layout>
-
-<style>
-  /* Hide the native disclosure triangle (Safari); the "+" is the indicator. */
-  details > summary::-webkit-details-marker { display: none; }
-</style>

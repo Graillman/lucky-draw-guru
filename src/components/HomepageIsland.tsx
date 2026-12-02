@@ -731,13 +731,6 @@ const HomepageIslandInner = () => {
                       )}
                     </div>
                   </div>
-                  <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span>{t.indexTrustFree}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{t.indexTrustNoSignup}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{t.indexTrustCrypto}</span>
-                  </p>
                 </div>
               )}
             </div>
@@ -745,30 +738,28 @@ const HomepageIslandInner = () => {
             {/* RIGHT: Entries / Results panel */}
             <div className="w-full lg:w-80 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
 
-              {/* Tabs: wheel tabs + results */}
-              <div className="flex border-b border-border overflow-x-auto">
+              {/* Tabs: one per wheel, then the results. With a single wheel the
+                  first tab is simply called "Entries". */}
+              <div className="flex border-b border-border overflow-x-auto" role="tablist">
                 {Array.from({ length: totalWheels }, (_, idx) => (
                   <button
                     key={idx}
+                    role="tab"
+                    aria-selected={activeTab === idx}
                     onClick={() => setActiveTab(idx)}
-                    className={`flex-shrink-0 px-3 py-3 text-sm font-medium transition-colors ${
-                      activeTab === idx
-                        ? 'text-primary border-b-2 border-primary -mb-px bg-primary/5'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    className={`panel-tab ${activeTab === idx ? 'is-active' : ''}`}
                   >
-                    {t.wheelPrefix} {idx + 1}
+                    {totalWheels === 1 ? ui.tEntries : `${t.wheelPrefix} ${idx + 1}`}
                   </button>
                 ))}
                 <button
+                  role="tab"
+                  aria-selected={activeTab === 'results'}
                   onClick={() => setActiveTab('results')}
-                  className={`flex-shrink-0 px-3 py-3 text-sm font-medium transition-colors ${
-                    activeTab === 'results'
-                      ? 'text-primary border-b-2 border-primary -mb-px bg-primary/5'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`panel-tab ${activeTab === 'results' ? 'is-active' : ''}`}
                 >
-                  {t.indexResultsTab}{winnerHistory.length > 0 ? ` (${winnerHistory.length})` : ''}
+                  {t.indexResultsTab}
+                  {winnerHistory.length > 0 && <span className="panel-tab-count">{winnerHistory.length}</span>}
                 </button>
               </div>
 
@@ -797,11 +788,10 @@ const HomepageIslandInner = () => {
                   {totalWheels < 5 && (
                     <button
                       onClick={addWheel}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border hover:border-primary/40 hover:bg-primary/5 transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-border hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground hover:text-foreground"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {t.addWheel}
-                      <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary uppercase tracking-wide">New</span>
                     </button>
                   )}
                 </div>

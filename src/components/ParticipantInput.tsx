@@ -15,6 +15,17 @@ export interface ParticipantEntry {
   weight: number;
 }
 
+// Shown for a few seconds after "clear all", so a slip of the finger does not
+// cost a 200-name list.
+const UNDO_TEXT: Record<string, { cleared: string; undo: string; importFile: string }> = {
+  en: { cleared: "List cleared.", undo: "Undo", importFile: "Import a file (CSV, TXT)" },
+  fr: { cleared: "Liste effacée.", undo: "Annuler", importFile: "Importer un fichier (CSV, TXT)" },
+  es: { cleared: "Lista borrada.", undo: "Deshacer", importFile: "Importar un archivo (CSV, TXT)" },
+  pt: { cleared: "Lista apagada.", undo: "Desfazer", importFile: "Importar um ficheiro (CSV, TXT)" },
+  it: { cleared: "Elenco cancellato.", undo: "Annulla", importFile: "Importa un file (CSV, TXT)" },
+  de: { cleared: "Liste geleert.", undo: "Rückgängig", importFile: "Datei importieren (CSV, TXT)" },
+};
+
 interface ParticipantInputProps {
   mode: "simple" | "advanced";
   participants: ParticipantEntry[];
@@ -22,8 +33,11 @@ interface ParticipantInputProps {
 }
 
 const ParticipantInput = ({ mode, participants, onParticipantsChange }: ParticipantInputProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ux = UNDO_TEXT[language] ?? UNDO_TEXT.en;
   const [textareaValue, setTextareaValue] = useState("");
+  const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");
   const singleInputRef = useRef<HTMLInputElement>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -47,6 +61,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
   const handleTextareaChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     setTextareaValue(text);
+    setUndoList(null); // typing again means the cleared list is no longer wanted
     const parsed = parseParticipants(text);
     onParticipantsChange(parsed);
   }, [parseParticipants, onParticipantsChange]);
@@ -160,9 +175,26 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
   }, [participants, onParticipantsChange]);
 
   const handleClearAll = useCallback(() => {
+    if (participants.length > 0) {
+      setUndoList(participants);
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => setUndoList(null), 8000);
+    }
     onParticipantsChange([]);
     setTextareaValue("");
-  }, [onParticipantsChange]);
+  }, [participants, onParticipantsChange]);
+
+  const handleUndoClear = useCallback(() => {
+    if (!undoList) return;
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    onParticipantsChange(undoList);
+    setTextareaValue(undoList.map(p => p.pseudo).join('\n'));
+    setUndoList(null);
+  }, [undoList, onParticipantsChange]);
+
+  useEffect(() => () => {
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+  }, []);
 
   const handleFileImport = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -229,21 +261,28 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
           className="min-h-[240px] text-[15px] leading-6 bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
         />
 
-        {/* Action row */}
-        <div className="flex items-center justify-between gap-1 flex-wrap">
-          <div className="flex items-center gap-1">
-            <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-border hover:bg-primary/10" onClick={handleShuffle} disabled={participants.length < 2} title={t.shuffle}><Shuffle className="w-3 h-3" /></Button>
-            <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-border hover:bg-primary/10" onClick={handleSortAZ} disabled={participants.length < 2} title={t.sortAZ}><ArrowUpAZ className="w-3 h-3" /></Button>
-            <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-border hover:bg-primary/10" onClick={handleSortZA} disabled={participants.length < 2} title={t.sortZA}><ArrowDownAZ className="w-3 h-3" /></Button>
+        {/* Tools on the left, count and "clear all" on the right: one row. */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-0.5">
+            <button type="button" className="entry-tool" onClick={handleShuffle} disabled={participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
+            <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
+            <button type="button" className="entry-tool" onClick={handleSortZA} disabled={participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
             <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} />
-            <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-border hover:bg-primary/10" onClick={() => fileInputRef.current?.click()} title="Import CSV/TXT"><Upload className="w-3 h-3" /></Button>
+            <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
           </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>{participants.length} {participants.length !== 1 ? t.participants : t.participant}</span>
-            {participants.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={handleClearAll} className="h-5 text-xs text-destructive hover:text-destructive px-1">
-                <Trash2 className="w-3 h-3 mr-1" />{t.clearAll}
-              </Button>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">
+            {undoList ? (
+              <>
+                <span className="truncate">{ux.cleared}</span>
+                <button type="button" onClick={handleUndoClear} className="shrink-0 px-1.5 py-1 rounded-md font-semibold text-foreground underline underline-offset-2 hover:bg-foreground/[0.07]">{ux.undo}</button>
+              </>
+            ) : (
+              <>
+                <span className="tabular-nums truncate">{participants.length} {participants.length !== 1 ? t.participants : t.participant}</span>
+                {participants.length > 0 && (
+                  <button type="button" className="entry-tool is-danger" onClick={handleClearAll} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
+                )}
+              </>
             )}
           </div>
         </div>

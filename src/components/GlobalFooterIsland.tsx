@@ -10,7 +10,7 @@ import FeedbackBox from "@/components/FeedbackBox";
 // own banner it clears the stored choice and shows the banner again.
 const COOKIE_LINK: Record<string, string> = {
   en: 'Privacy and cookie settings',
-  fr: 'Confidentialité et cookies',
+  fr: 'Gérer les cookies',
   es: 'Privacidad y cookies',
   de: 'Datenschutz und Cookies',
   pt: 'Privacidade e cookies',
@@ -91,6 +91,15 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   ]},
 };
 
+const TERMS_LINK: Record<string, string> = {
+  en: 'Terms of service',
+  fr: "Conditions d'utilisation",
+  es: 'Términos del servicio',
+  de: 'Nutzungsbedingungen',
+  pt: 'Termos de serviço',
+  it: 'Termini di servizio',
+};
+
 const GlobalFooterInner = () => {
   const { t, language } = useLanguage();
   // Defensive fallback: if a future Language member has no LOCAL_LINKS entry,
@@ -100,10 +109,10 @@ const GlobalFooterInner = () => {
   return (
     <footer className="border-t border-border bg-card/50 mt-12">
       <div className="max-w-6xl mx-auto px-4 py-10">
-        <div className="flex items-center gap-2 mb-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-8">
           <WheelLogoSmall />
           <span className="font-bold text-foreground">Real Wheel Picker</span>
-          <span className="text-muted-foreground text-sm">{t.footerTagline}</span>
+          <span className="text-muted-foreground text-sm">{t.footerTagline.replace(/^[—–-]\s*/, '')}</span>
         </div>
 
         <FeedbackBox lang={language} />
@@ -111,59 +120,59 @@ const GlobalFooterInner = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3">
             <h4 className="font-semibold text-sm text-foreground">{t.footerTools}</h4>
-            <nav className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-              <a href="/" className="hover:text-primary transition-colors">Spin the Wheel</a>
-              <a href="/wheel-of-names" className="hover:text-primary transition-colors">Wheel of Names</a>
-              <a href="/weighted-random-picker" className="hover:text-primary transition-colors">Weighted Picker</a>
-              <a href="/yes-no-wheel" className="hover:text-primary transition-colors">Yes or No Wheel</a>
-              <a href="/coin-flip" className="hover:text-primary transition-colors">Coin Flip</a>
-              <a href="/fantasy-wheel-spinner" className="hover:text-primary transition-colors">Fantasy Wheel</a>
-              <a href="/wheel-spinner-for-presentations" className="hover:text-primary transition-colors">Wheel for Presentations</a>
-              <a href="/random-number-picker" className="hover:text-primary transition-colors">Number Picker</a>
-              <a href="/classroom-picker" className="hover:text-primary transition-colors">Classroom Picker</a>
-              <a href="/party-wheel" className="hover:text-primary transition-colors">Party Wheel</a>
+            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
+              <a href="/" className="footer-link">Spin the Wheel</a>
+              <a href="/wheel-of-names" className="footer-link">Wheel of Names</a>
+              <a href="/weighted-random-picker" className="footer-link">Weighted Picker</a>
+              <a href="/yes-no-wheel" className="footer-link">Yes or No Wheel</a>
+              <a href="/coin-flip" className="footer-link">Coin Flip</a>
+              <a href="/fantasy-wheel-spinner" className="footer-link">Fantasy Wheel</a>
+              <a href="/wheel-spinner-for-presentations" className="footer-link">Wheel for Presentations</a>
+              <a href="/random-number-picker" className="footer-link">Number Picker</a>
+              <a href="/classroom-picker" className="footer-link">Classroom Picker</a>
+              <a href="/party-wheel" className="footer-link">Party Wheel</a>
             </nav>
           </div>
 
           <div className="space-y-3">
             <h4 className="font-semibold text-sm text-foreground">{t.footerGiveaways}</h4>
-            <nav className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               {/* BUG FIX: this link previously pointed at /giveaway-picker
                   (the generic tool) instead of the dedicated Instagram page.
                   Multiplied by every page on the site = massive SEO leak. */}
-              <a href="/instagram-giveaway-picker" className="hover:text-primary transition-colors">Instagram</a>
-              <a href="/tiktok-giveaway-picker" className="hover:text-primary transition-colors">TikTok</a>
-              <a href="/youtube-giveaway-picker" className="hover:text-primary transition-colors">YouTube</a>
-              <a href="/discord-giveaway-picker" className="hover:text-primary transition-colors">Discord</a>
-              <a href="/twitter-giveaway-picker" className="hover:text-primary transition-colors">Twitter / X</a>
-              <a href="/facebook-giveaway-picker" className="hover:text-primary transition-colors">Facebook</a>
-              <a href="/twitch-giveaway-picker" className="hover:text-primary transition-colors">Twitch</a>
-              <a href="/reddit-giveaway-picker" className="hover:text-primary transition-colors">Reddit</a>
-              <a href="/linkedin-giveaway-picker" className="hover:text-primary transition-colors">LinkedIn</a>
-              <a href="/snapchat-giveaway-picker" className="hover:text-primary transition-colors">Snapchat</a>
-              <a href="/giveaway-picker" className="hover:text-primary transition-colors">Universal picker</a>
-              <a href="/sweepstakes-picker" className="hover:text-primary transition-colors">Sweepstakes</a>
+              <a href="/instagram-giveaway-picker" className="footer-link">Instagram</a>
+              <a href="/tiktok-giveaway-picker" className="footer-link">TikTok</a>
+              <a href="/youtube-giveaway-picker" className="footer-link">YouTube</a>
+              <a href="/discord-giveaway-picker" className="footer-link">Discord</a>
+              <a href="/twitter-giveaway-picker" className="footer-link">Twitter / X</a>
+              <a href="/facebook-giveaway-picker" className="footer-link">Facebook</a>
+              <a href="/twitch-giveaway-picker" className="footer-link">Twitch</a>
+              <a href="/reddit-giveaway-picker" className="footer-link">Reddit</a>
+              <a href="/linkedin-giveaway-picker" className="footer-link">LinkedIn</a>
+              <a href="/snapchat-giveaway-picker" className="footer-link">Snapchat</a>
+              <a href="/giveaway-picker" className="footer-link">Universal picker</a>
+              <a href="/sweepstakes-picker" className="footer-link">Sweepstakes</a>
             </nav>
           </div>
 
           <div className="space-y-3">
             <h4 className="font-semibold text-sm text-foreground">{t.footerResources}</h4>
-            <nav className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-              <a href="/blog" className="hover:text-primary transition-colors">{t.navBlog}</a>
-              <a href="/about" className="hover:text-primary transition-colors">{t.navAbout}</a>
-              <a href="/contact" className="hover:text-primary transition-colors">{t.contact}</a>
-              <a href="/faq" className="hover:text-primary transition-colors">FAQ</a>
-              <a href="/privacy-policy" className="hover:text-primary transition-colors">{t.privacy}</a>
-              <button type="button" onClick={reopenConsent} className="text-left hover:text-primary transition-colors">{COOKIE_LINK[language] ?? COOKIE_LINK.en}</button>
-              <a href="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</a>
+            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
+              <a href="/blog" className="footer-link">{t.navBlog}</a>
+              <a href="/about" className="footer-link">{t.navAbout}</a>
+              <a href="/contact" className="footer-link">{t.contact}</a>
+              <a href="/faq" className="footer-link">FAQ</a>
+              <a href="/privacy-policy" className="footer-link">{t.privacy}</a>
+              <button type="button" onClick={reopenConsent} className="footer-link text-left">{COOKIE_LINK[language] ?? COOKIE_LINK.en}</button>
+              <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? TERMS_LINK.en}</a>
             </nav>
           </div>
 
           <div className="space-y-3">
             <h4 className="font-semibold text-sm text-foreground">{localCol.title}</h4>
-            <nav className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               {localCol.links.map(({ href, label }) => (
-                <a key={href} href={href} className="hover:text-primary transition-colors">{label}</a>
+                <a key={href} href={href} className="footer-link">{label}</a>
               ))}
             </nav>
           </div>
