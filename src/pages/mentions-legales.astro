@@ -79,7 +79,7 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
       <section class="space-y-3">
         <h2 class="text-xl font-bold text-foreground">4. Données personnelles &amp; RGPD</h2>
         <div class="rounded-xl border border-green-500/30 bg-green-500/5 p-5 space-y-2">
-          <p class="font-bold text-foreground">Principe : aucune donnée personnelle n'est transmise à un serveur Real Wheel Picker.</p>
+          <p class="font-bold text-foreground">Principe : rien de ce que tu saisis dans les outils de tirage n'est transmis à un serveur Real Wheel Picker.</p>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Le site Real Wheel Picker fonctionne intégralement côté navigateur. Les noms, listes de participants, poids, et résultats de tirage que tu saisis ne sont <strong class="text-foreground">jamais</strong> envoyés à nos serveurs. Ils sont stockés uniquement dans le <code class="bg-muted px-1 rounded">localStorage</code> de ton navigateur (côté client) afin de te permettre de recharger la page sans perdre ton tirage en cours.
           </p>
@@ -88,6 +88,7 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
         <h3 class="text-base font-bold text-foreground pt-2">Données collectées par l'éditeur</h3>
         <ul class="space-y-1.5 text-sm text-muted-foreground">
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Compteur global de tirages</strong> (Supabase) : un compteur anonyme incrémenté à chaque spin, sans aucune donnée d'identification (aucun nom, aucun pseudonyme, aucune IP attachée). Finalité : afficher publiquement le nombre total de tirages effectués sur le site.</span></li>
+          <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Formulaire de commentaire</strong> (Supabase) : si tu nous envoies un message par le formulaire en bas du site, nous conservons ce message, le prénom et la note que tu as choisi d'indiquer, la page d'où il a été envoyé et la date. Il sert uniquement à améliorer le site, et un commentaire n'est affiché publiquement que si tu as coché la case qui l'autorise. Pour le faire supprimer, écris-nous via la page Contact.</span></li>
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Logs serveur Cloudflare</strong> : adresse IP anonymisée, user-agent, URL demandée, code de statut HTTP. Finalité : sécurité (anti-DDoS), performance, dépannage. Durée de conservation : 7 jours, puis suppression automatique.</span></li>
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Cookies tiers (Google AdSense)</strong> : cookies publicitaires gérés par Google, soumis à ton consentement préalable via la bannière de consentement. En cas de refus, aucun cookie publicitaire n'est déposé.</span></li>
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Cookie de préférence (theme)</strong> : un cookie technique stockant le mode clair/sombre choisi. Pas de finalité publicitaire, exempté de consentement.</span></li>
