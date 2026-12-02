@@ -1,5 +1,6 @@
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/lib/i18n";
+import FeedbackBox from "@/components/FeedbackBox";
 
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
@@ -90,6 +91,8 @@ const GlobalFooterInner = () => {
           <span className="font-bold text-foreground">Real Wheel Picker</span>
           <span className="text-muted-foreground text-sm">{t.footerTagline}</span>
         </div>
+
+        <FeedbackBox lang={language} />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3">
