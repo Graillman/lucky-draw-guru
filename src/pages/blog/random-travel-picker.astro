@@ -110,16 +110,16 @@ const destinationFacts = [
 
       <!-- Hero -->
       <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-purple-400 font-medium">
-          <Globe size={16} className="text-purple-400" />
+        <div class="flex items-center gap-2 text-sm text-primary font-medium">
+          <Globe size={16} className="text-primary" />
           <span>Travel</span>
-          <span class="text-gray-500">·</span>
-          <span class="text-gray-400">12 min read</span>
+          <span class="text-muted-foreground">·</span>
+          <span class="text-muted-foreground">12 min read</span>
         </div>
-        <h1 class="text-3xl font-bold text-white leading-tight">
+        <h1 class="text-3xl font-bold text-foreground leading-tight">
           Random Travel Destination Picker: Spin Your Way to Your Next Adventure
         </h1>
-        <p class="text-lg text-gray-300">
+        <p class="text-lg text-muted-foreground">
           You have three weeks of vacation, a flexible budget, and 47 tabs open. Barcelona? Vietnam? Iceland? New Zealand? You've been "deciding" for three months and booked nothing. The random destination wheel cuts the research loop short — and research shows the trips you end up on are usually better than the ones you planned to death.
         </p>
       </header>
@@ -127,23 +127,23 @@ const destinationFacts = [
       <!-- Decision fatigue stats -->
       <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
         {destinationFacts.map((f) => (
-          <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-            <div class="text-2xl font-bold text-purple-400">{f.value}</div>
-            <p class="text-gray-400 text-xs mt-1">{f.fact}</p>
+          <div class="bg-card border border-border rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-primary">{f.value}</div>
+            <p class="text-muted-foreground text-xs mt-1">{f.fact}</p>
           </div>
         ))}
       </section>
 
       <!-- ToC -->
-      <nav class="bg-white/5 border border-white/10 rounded-xl p-6">
-        <h2 class="text-white font-semibold mb-3">What's in this guide</h2>
-        <ol class="space-y-1.5 text-sm text-gray-300">
-          <li><a href="#styles" class="hover:text-purple-400 transition-colors">1. Match your wheel to your travel style</a></li>
-          <li><a href="#budget" class="hover:text-purple-400 transition-colors">2. Budget destinations — under $50/day</a></li>
-          <li><a href="#midrange" class="hover:text-purple-400 transition-colors">3. Mid-range destinations — $80-200/day</a></li>
-          <li><a href="#adventure" class="hover:text-purple-400 transition-colors">4. Adventure destinations</a></li>
-          <li><a href="#build" class="hover:text-purple-400 transition-colors">5. How to build your personalized destination wheel</a></li>
-          <li><a href="#commit" class="hover:text-purple-400 transition-colors">6. The commitment rule — why it works</a></li>
+      <nav class="bg-card border border-border rounded-xl p-6">
+        <h2 class="text-foreground font-semibold mb-3">What's in this guide</h2>
+        <ol class="space-y-1.5 text-sm text-muted-foreground">
+          <li><a href="#styles" class="hover:text-primary transition-colors">1. Match your wheel to your travel style</a></li>
+          <li><a href="#budget" class="hover:text-primary transition-colors">2. Budget destinations — under $50/day</a></li>
+          <li><a href="#midrange" class="hover:text-primary transition-colors">3. Mid-range destinations — $80-200/day</a></li>
+          <li><a href="#adventure" class="hover:text-primary transition-colors">4. Adventure destinations</a></li>
+          <li><a href="#build" class="hover:text-primary transition-colors">5. How to build your personalized destination wheel</a></li>
+          <li><a href="#commit" class="hover:text-primary transition-colors">6. The commitment rule — why it works</a></li>
         </ol>
       </nav>
 
@@ -151,16 +151,16 @@ const destinationFacts = [
 
       <!-- Section 1: Styles -->
       <section id="styles" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">1. Match Your Wheel to Your Travel Style</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">1. Match Your Wheel to Your Travel Style</h2>
+        <p class="text-muted-foreground">
           A destination wheel works best when you build it around a specific trip type. A 4-day city break wheel is very different from a 6-week backpacking wheel. Start by picking the format that fits your available time and travel preference:
         </p>
         <div class="space-y-3">
           {travelStyles.map((ts) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-              <h3 class="text-white font-bold">{ts.style}</h3>
-              <p class="text-purple-300 text-sm mt-1">Wheel options: {ts.wheel_format}</p>
-              <p class="text-gray-400 text-sm mt-1">Consider: {ts.considerations}</p>
+            <div class="bg-card border border-border rounded-xl p-5">
+              <h3 class="text-foreground font-bold">{ts.style}</h3>
+              <p class="text-primary text-sm mt-1">Wheel options: {ts.wheel_format}</p>
+              <p class="text-muted-foreground text-sm mt-1">Consider: {ts.considerations}</p>
             </div>
           ))}
         </div>
@@ -168,49 +168,49 @@ const destinationFacts = [
 
       <!-- Section 2: Budget -->
       <section id="budget" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">2. Budget Destinations (Under $50/Day)</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">2. Budget Destinations (Under $50/Day)</h2>
+        <p class="text-muted-foreground">
           These destinations are genuinely affordable for long stays — not "cheap for Western Europe" but actually budget-friendly with excellent quality of life and travel infrastructure.
         </p>
         <div class="space-y-3">
           {budgetDestinations.map((d) => (
-            <div class="bg-white/5 border border-white/10 rounded-lg p-4">
+            <div class="bg-card border border-border rounded-lg p-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-white font-semibold flex items-center gap-2">
-                  <MapPin size={14} className="text-purple-400" /> {d.city}
+                <h3 class="text-foreground font-semibold flex items-center gap-2">
+                  <MapPin size={14} className="text-primary" /> {d.city}
                 </h3>
-                <span class="text-green-300 font-bold text-sm">{d.cost}</span>
+                <span class="text-green-700 dark:text-green-400 font-bold text-sm">{d.cost}</span>
               </div>
-              <p class="text-gray-400 text-sm mt-1">{d.best}</p>
-              <p class="text-gray-500 text-xs mt-1">
-                <Plane size={12} className="inline mr-1 text-gray-500" /> {d.flight_from}
+              <p class="text-muted-foreground text-sm mt-1">{d.best}</p>
+              <p class="text-muted-foreground text-xs mt-1">
+                <Plane size={12} className="inline mr-1 text-muted-foreground" /> {d.flight_from}
               </p>
             </div>
           ))}
         </div>
-        <p class="text-gray-400 text-sm">
+        <p class="text-muted-foreground text-sm">
           * Daily costs include mid-range accommodation, 3 meals, local transport, and typical entry fees. Excludes international flights.
         </p>
       </section>
 
       <!-- Section 3: Mid-range -->
       <section id="midrange" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">3. Mid-Range Destinations ($80–200/Day)</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">3. Mid-Range Destinations ($80–200/Day)</h2>
+        <p class="text-muted-foreground">
           More comfortable, often with better infrastructure, and still excellent value relative to the experience they provide. These destinations represent the "golden zone" for most travelers — high quality without the full Western Europe or US prices.
         </p>
         <div class="space-y-3">
           {midRangeDestinations.map((d) => (
-            <div class="bg-white/5 border border-white/10 rounded-lg p-4">
+            <div class="bg-card border border-border rounded-lg p-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-white font-semibold flex items-center gap-2">
-                  <MapPin size={14} className="text-purple-400" /> {d.city}
+                <h3 class="text-foreground font-semibold flex items-center gap-2">
+                  <MapPin size={14} className="text-primary" /> {d.city}
                 </h3>
-                <span class="text-yellow-300 font-bold text-sm">{d.cost}</span>
+                <span class="text-amber-700 dark:text-amber-300 font-bold text-sm">{d.cost}</span>
               </div>
-              <p class="text-gray-400 text-sm mt-1">{d.best}</p>
-              <p class="text-gray-500 text-xs mt-1">
-                <Plane size={12} className="inline mr-1 text-gray-500" /> {d.flight_from}
+              <p class="text-muted-foreground text-sm mt-1">{d.best}</p>
+              <p class="text-muted-foreground text-xs mt-1">
+                <Plane size={12} className="inline mr-1 text-muted-foreground" /> {d.flight_from}
               </p>
             </div>
           ))}
@@ -219,40 +219,40 @@ const destinationFacts = [
 
       <!-- Section 4: Adventure -->
       <section id="adventure" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">4. Adventure Destinations</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">4. Adventure Destinations</h2>
+        <p class="text-muted-foreground">
           These destinations are about what you do there, not just where you are. They require more planning around seasonality and physical preparation, but deliver experiences you talk about for decades.
         </p>
         <div class="space-y-3">
           {adventureDestinations.map((d) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-4">
-              <h3 class="text-white font-semibold text-sm">{d.destination}</h3>
+            <div class="bg-card border border-border rounded-xl p-4">
+              <h3 class="text-foreground font-semibold text-sm">{d.destination}</h3>
               <div class="flex flex-wrap gap-3 mt-2">
-                <span class="bg-purple-900/40 text-purple-300 px-2 py-0.5 rounded text-xs">{d.type}</span>
-                <span class="bg-yellow-900/40 text-yellow-300 px-2 py-0.5 rounded text-xs">Difficulty: {d.difficulty}</span>
-                <span class="bg-green-900/40 text-green-300 px-2 py-0.5 rounded text-xs">Best: {d.season}</span>
+                <span class="bg-primary/5 text-primary px-2 py-0.5 rounded text-xs">{d.type}</span>
+                <span class="bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded text-xs">Difficulty: {d.difficulty}</span>
+                <span class="bg-green-500/10 text-green-700 dark:text-green-400 px-2 py-0.5 rounded text-xs">Best: {d.season}</span>
               </div>
             </div>
           ))}
         </div>
-        <p class="text-gray-300 text-sm">
+        <p class="text-muted-foreground text-sm">
           <strong>Note on adventure travel:</strong> These destinations often have narrow seasonal windows. If you spin and get Patagonia but it's April, you're looking at next November at the earliest. Factor seasonality into your wheel — or build a seasonal version for each time of year you might travel.
         </p>
       </section>
 
       <!-- Section 5: Build -->
       <section id="build" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">5. How to Build Your Personalized Destination Wheel</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">5. How to Build Your Personalized Destination Wheel</h2>
+        <p class="text-muted-foreground">
           The key to a useful travel wheel is constraints-first thinking. A wheel with 80 global destinations that includes places you can't afford or can't reach is just noise. Here's how to build a wheel that actually helps:
         </p>
         <div class="space-y-3">
           {wheelBuildingSteps.map((item, i) => (
-            <div class="flex gap-4 bg-white/5 rounded-xl p-5">
-              <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
+            <div class="flex gap-4 bg-card rounded-xl p-5">
+              <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
               <div>
-                <p class="text-white font-semibold">{item.step}</p>
-                <p class="text-gray-400 text-sm mt-1">{item.detail}</p>
+                <p class="text-foreground font-semibold">{item.step}</p>
+                <p class="text-muted-foreground text-sm mt-1">{item.detail}</p>
               </div>
             </div>
           ))}
@@ -261,30 +261,30 @@ const destinationFacts = [
 
       <!-- Section 6: Commitment -->
       <section id="commit" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">6. The Commitment Rule — Why the Wheel Actually Works</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">6. The Commitment Rule — Why the Wheel Actually Works</h2>
+        <p class="text-muted-foreground">
           The wheel only works if you agree to honor the result before spinning. Spinning, seeing "Peru," then going "hmm, let me spin again" defeats the purpose and just adds another tool to your already too-long decision loop.
         </p>
-        <div class="bg-purple-900/30 border border-purple-500/30 rounded-xl p-6 space-y-4">
-          <h3 class="text-white font-semibold">The pre-commitment contract</h3>
-          <p class="text-gray-300 text-sm">Before anyone spins, everyone agrees: "We will book the winning destination within 48 hours of the spin, or we pick the runner-up." This creates a forcing function that breaks the endless research loop.</p>
-          <p class="text-gray-300 text-sm">The spin result also reveals hidden preferences. If the wheel lands on Thailand and your immediate gut reaction is disappointment — that tells you something. You actually wanted Japan. Now you know.</p>
-          <p class="text-gray-300 text-sm">If the spin result genuinely excites you, you have your answer. In either case, the wheel has done its job: it turned an abstract decision into a concrete emotional response you can act on.</p>
+        <div class="bg-primary/5 border border-primary/20 rounded-xl p-6 space-y-4">
+          <h3 class="text-foreground font-semibold">The pre-commitment contract</h3>
+          <p class="text-muted-foreground text-sm">Before anyone spins, everyone agrees: "We will book the winning destination within 48 hours of the spin, or we pick the runner-up." This creates a forcing function that breaks the endless research loop.</p>
+          <p class="text-muted-foreground text-sm">The spin result also reveals hidden preferences. If the wheel lands on Thailand and your immediate gut reaction is disappointment — that tells you something. You actually wanted Japan. Now you know.</p>
+          <p class="text-muted-foreground text-sm">If the spin result genuinely excites you, you have your answer. In either case, the wheel has done its job: it turned an abstract decision into a concrete emotional response you can act on.</p>
         </div>
-        <div class="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
-          <p class="text-green-300 text-sm"><strong>Research backs this up:</strong> A study from Cornell University found that people report significantly higher satisfaction with choices made under time pressure or external constraints compared to fully unrestricted choices — even when the outcomes are objectively similar. Constraints (like a wheel result) reduce post-choice anxiety and increase engagement with the decision made.</p>
+        <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+          <p class="text-green-700 dark:text-green-400 text-sm"><strong>Research backs this up:</strong> A study from Cornell University found that people report significantly higher satisfaction with choices made under time pressure or external constraints compared to fully unrestricted choices — even when the outcomes are objectively similar. Constraints (like a wheel result) reduce post-choice anxiety and increase engagement with the decision made.</p>
         </div>
       </section>
 
       <!-- CTA -->
-      <section class="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 border border-purple-500/30 rounded-2xl p-8 text-center space-y-4">
-        <Compass size={40} className="text-purple-400 mx-auto" />
-        <h2 class="text-2xl font-bold text-white">Spin Your Next Destination</h2>
-        <p class="text-gray-300 max-w-lg mx-auto">
+      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+        <Compass size={40} className="text-primary mx-auto" />
+        <h2 class="text-2xl font-bold text-foreground">Spin Your Next Destination</h2>
+        <p class="text-muted-foreground max-w-lg mx-auto">
           Add your shortlisted destinations, agree on the rules, and spin. You'll book a trip today instead of researching for another three months.
         </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-colors">
-          Open the Travel Wheel <ArrowRight size={18} className="text-white" />
+        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
+          Open the Travel Wheel <ArrowRight size={18} className="text-foreground" />
         </a>
       </section>
 

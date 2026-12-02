@@ -1,253 +1,176 @@
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
+import {
+  ArrowRight, Check, Gift, GraduationCap, Lock, PartyPopper,
+  ShieldCheck, Shuffle, Trophy, UserX, Users,
+} from "lucide-react";
+
+// The six wheel colours (defined once in system.css). They are the only vivid
+// colours on the page: the interface around them stays neutral.
+const seg = (...c: string[]) =>
+  `conic-gradient(from -90deg, ${c.map((v, i) => `${v} ${(360 / c.length) * i}deg ${(360 / c.length) * (i + 1)}deg`).join(", ")})`;
+
+const ROSE = "var(--rose)", ORANGE = "var(--amber-2)", AMBER = "var(--amber)";
+const GREEN = "var(--emerald)", SKY = "var(--sky)", VIOLET = "var(--violet)";
+
+// Small static wheel used as the "product shot" of each card.
+const MiniWheel = ({ conic }: { conic: string }) => (
+  <div
+    className="relative w-20 h-20 rounded-full shrink-0"
+    style={{ background: conic, boxShadow: "0 8px 20px -10px rgb(0 0 0 / 0.4)" }}
+    aria-hidden="true"
+  >
+    <div className="absolute rounded-full bg-card" style={{ inset: "36%", boxShadow: "0 1px 2px rgb(0 0 0 / 0.25)" }} />
+    <div
+      className="absolute bg-foreground"
+      style={{ right: "-5px", top: "50%", transform: "translateY(-50%)", width: "9px", height: "12px", clipPath: "polygon(0 50%, 100% 0, 100% 100%)" }}
+    />
+  </div>
+);
 
 const HomepageSEOIslandInner = () => {
   const { t } = useLanguage();
 
-  // 6 use cases in a 3x2 editorial grid (matches the redesign's "Used wherever
-  // people need to decide fairly" section). Each cell has a big emoji, a serif
-  // title, and a one-line description (no more single-line label).
-  const useCases = [
-    { emoji: "🎁", title: "Giveaways",   desc: "Draw from IG/TikTok comments." },
-    { emoji: "🎓", title: "Classrooms",  desc: "Pick students, no tears." },
-    { emoji: "☕", title: "Stand-ups",   desc: "Who demos first today?" },
-    { emoji: "🍕", title: "Decisions",   desc: "Outsource the indecision." },
-    { emoji: "🏆", title: "Tournaments", desc: "Brackets, byes, seeded draws." },
-    { emoji: "🎲", title: "Party games", desc: "Truth, dare, charades." },
-  ];
-
-  const whyCards = [
-    { emoji: "🎯", title: t.indexWhyFair,     text: t.indexWhyFairText,    gradient: "from-blue-500/10 to-blue-600/5",    border: "border-blue-500/20" },
-    { emoji: "💰", title: t.indexWhyFree,     text: t.indexWhyFreeText,    gradient: "from-green-500/10 to-green-600/5",  border: "border-green-500/20" },
-    { emoji: "👤", title: t.indexWhyNoSignup, text: t.indexWhyNoSignupText,gradient: "from-purple-500/10 to-purple-600/5",border: "border-purple-500/20" },
-    { emoji: "🔒", title: t.indexWhyPrivate,  text: t.indexWhyPrivateText, gradient: "from-orange-500/10 to-orange-600/5",border: "border-orange-500/20" },
-  ];
-
-  // 3 flagship cards (Classic peach / Influencer mint / Weighted lavender) —
-  // ported from the editorial Claude Design redesign. Each card uses one of
-  // the editorial palette tones (--peach / --mint / --lavender), shows a
-  // mini-wheel built from a conic-gradient (no SVG needed), and links to
-  // the corresponding tool page.
-  const flagships = [
+  const wheels = [
     {
-      tone: "peach", num: "01", tag: "MOST POPULAR",
-      title: "Classic Wheel",
-      desc: "Names, lists, decisions. The everyday picker that just works.",
+      title: "Wheel of Names",
+      desc: "Paste a list, spin, and pick one name or several.",
       href: "/wheel-of-names",
-      conic: "conic-gradient(from -90deg, #ff2e7e 0deg 60deg, #ffb800 60deg 120deg, #8b3dff 120deg 180deg, #00e5b4 180deg 240deg, #ff6b35 240deg 300deg, #4361ff 300deg 360deg)",
+      conic: seg(ROSE, ORANGE, AMBER, GREEN, SKY, VIOLET),
     },
     {
-      tone: "mint", num: "02", tag: "FOR CREATORS",
-      title: "Influencer Wheel",
-      desc: "Pull comments from IG/TikTok. Filter, dedupe, draw multiple winners.",
-      href: "/giveaway-picker",
-      conic: "conic-gradient(from -90deg, #00c896 0deg 60deg, #c77dff 60deg 120deg, #ffb800 120deg 180deg, #ff2e7e 180deg 240deg, #4361ff 240deg 300deg, #ffd60a 300deg 360deg)",
-    },
-    {
-      tone: "lavender", num: "03", tag: "PRO MODE",
-      title: "Weighted Wheel",
-      desc: "Custom probabilities. Tier draws, raffles — with a 10k spin simulator.",
+      title: "Weighted wheel",
+      desc: "Give each entry its own odds, then check them with a 10,000-spin simulation.",
       href: "/weighted-random-picker",
-      conic: "conic-gradient(from -90deg, #ffd60a 0deg 90deg, #c0c0c0 90deg 180deg, #cd7f32 180deg 270deg, #71717a 270deg 360deg)",
+      conic: "conic-gradient(from -90deg, var(--sky) 0deg 180deg, var(--emerald) 180deg 270deg, var(--amber) 270deg 330deg, var(--rose) 330deg 360deg)",
     },
+    {
+      title: "Giveaway picker",
+      desc: "Paste your entrants or comments and draw one or several winners.",
+      href: "/giveaway-picker",
+      conic: seg(VIOLET, ROSE, ORANGE, AMBER, VIOLET, ROSE, ORANGE, AMBER),
+    },
+    {
+      title: "Presentation wheel",
+      desc: "A clean wheel with a full-screen stage mode for meetings, classes and live events.",
+      href: "/wheel-spinner-for-presentations",
+      conic: seg("#0a66e8", "#5aa5ff", "#0a3f9c", "#9cc8ff", "#0a66e8", "#5aa5ff", "#0a3f9c", "#9cc8ff"),
+    },
+    {
+      title: "Fantasy wheel",
+      desc: "Arcane, dragon and forest themes for game nights and loot tables.",
+      href: "/fantasy-wheel-spinner",
+      conic: seg("#3b2a6b", "#b98a2f", "#6b3fa0", "#1f2a52", "#8f6a1f", "#4a2f7a"),
+    },
+    {
+      title: "Yes or No wheel",
+      desc: "One spin for a quick decision.",
+      href: "/yes-no-wheel",
+      conic: seg(GREEN, ROSE, GREEN, ROSE, GREEN, ROSE),
+    },
+  ];
+
+  const why = [
+    { Icon: ShieldCheck, title: t.indexWhyFair, text: t.indexWhyFairText },
+    { Icon: Check, title: t.indexWhyFree, text: t.indexWhyFreeText },
+    { Icon: UserX, title: t.indexWhyNoSignup, text: t.indexWhyNoSignupText },
+    { Icon: Lock, title: t.indexWhyPrivate, text: t.indexWhyPrivateText },
+  ];
+
+  const useCases = [
+    { Icon: Gift, title: "Giveaways", desc: "Draw winners from your list of entrants.", href: "/giveaway-picker" },
+    { Icon: GraduationCap, title: "Classrooms", desc: "Call on students at random.", href: "/classroom-picker" },
+    { Icon: Users, title: "Stand-ups", desc: "Decide who goes first today.", href: "/templates/standup-order-wheel" },
+    { Icon: Shuffle, title: "Decisions", desc: "Settle it in one spin.", href: "/decision-wheel" },
+    { Icon: Trophy, title: "Raffles", desc: "More tickets, more chances: weight each entry.", href: "/weighted-random-picker" },
+    { Icon: PartyPopper, title: "Party games", desc: "Truth or dare, forfeits, challenges.", href: "/party-wheel" },
+  ];
+
+  const steps = [
+    { n: "1", title: t.indexHowToStep1Title, text: t.indexHowToStep1Text },
+    { n: "2", title: t.indexHowToStep2Title, text: t.indexHowToStep2Text },
+    { n: "3", title: t.indexHowToStep3Title, text: t.indexHowToStep3Text },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 pb-16 space-y-20">
+    <div className="max-w-6xl mx-auto px-4 pb-20 space-y-24">
 
-      {/* ── Pick your flavor — 3 flagship cards (peach/mint/lavender) ── */}
-      <section className="space-y-8 pt-12">
-        <div className="text-center max-w-xl mx-auto space-y-3">
-          <span className="eyebrow">Three wheels · one platform</span>
-          <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-foreground" style={{ letterSpacing: "-0.025em" }}>
-            Pick your flavor.
-          </h2>
-          <p className="text-muted-foreground">
-            Three purpose-built tools — share one fair, beautiful engine.
+      {/* ── The wheels ── */}
+      <section className="pt-16">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">One engine, six wheels.</h2>
+          <p className="mt-3 text-lg text-muted-foreground">
+            Pick the wheel that fits the moment. All of them are free and work without an account.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {flagships.map((card) => (
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {wheels.map((w) => (
             <a
-              key={card.title}
-              href={card.href}
-              className="lift-ed group flex flex-col gap-5 p-7 rounded-2xl border border-border no-underline"
-              style={{
-                background: card.tone === "peach" ? "var(--peach)"
-                  : card.tone === "mint" ? "var(--mint)"
-                  : card.tone === "lavender" ? "var(--lavender)"
-                  : "var(--bg-2)",
-                color: "var(--ink)",
-              }}
+              key={w.href}
+              href={w.href}
+              className="lift-ed group flex items-center gap-5 p-5 rounded-2xl border border-border bg-card no-underline"
             >
-              <div className="flex justify-between items-center">
-                <span className="eyebrow">{card.num} · {card.tag}</span>
-                <span className="w-7 h-7 rounded-full bg-foreground text-background flex items-center justify-center transition-transform group-hover:rotate-45">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 9l6-6M5 3h4v4"/></svg>
+              <MiniWheel conic={w.conic} />
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-foreground">{w.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{w.desc}</p>
+                <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                  Open
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
-              </div>
-              <div
-                className="aspect-[1.5] rounded-xl flex items-center justify-center"
-                style={{ background: "oklch(from var(--bg) l c h / 0.5)" }}
-              >
-                {/* Mini wheel = conic-gradient disc + classic hub (white inner
-                    circle with a black dot, matching the prototype's flagship
-                    cards). Pointer-arrow notch on the right side completes the
-                    "wheel of fortune" silhouette. */}
-                <div
-                  className="w-32 h-32 rounded-full relative"
-                  style={{
-                    background: card.conic,
-                    boxShadow: "0 10px 24px -8px oklch(0 0 0 / 0.25), inset 0 0 0 4px var(--bg)",
-                  }}
-                  aria-hidden="true"
-                >
-                  {/* Hub: white inner circle */}
-                  <div
-                    className="absolute rounded-full flex items-center justify-center"
-                    style={{
-                      inset: "38%",
-                      background: "var(--bg)",
-                      boxShadow: "0 1px 2px oklch(0 0 0 / 0.15), inset 0 0 0 1px var(--line)",
-                    }}
-                  >
-                    {/* Center dot */}
-                    <div
-                      className="rounded-full"
-                      style={{
-                        width: "30%",
-                        height: "30%",
-                        background: "var(--ink)",
-                      }}
-                    />
-                  </div>
-                  {/* Pointer notch on the right edge */}
-                  <div
-                    className="absolute"
-                    style={{
-                      right: "-6px",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      width: "12px",
-                      height: "12px",
-                      background: "var(--ink)",
-                      clipPath: "polygon(100% 50%, 0 0, 0 100%)",
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif text-2xl mb-1.5" style={{ letterSpacing: "-0.02em" }}>{card.title}</h3>
-                <p className="text-sm text-muted-foreground">{card.desc}</p>
               </div>
             </a>
           ))}
         </div>
       </section>
 
-      {/* ── Value proposition ── */}
-      <section className="space-y-8 pt-8">
-        <div className="text-center space-y-2">
-          <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-widest mb-2">
-            Why choose us
-          </span>
-          <h2 className="text-3xl font-bold text-foreground">{t.indexValueTitle}</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            { emoji: "🎯", title: t.indexValue1Title, text: t.indexValue1Text, color: "from-yellow-400/20 to-orange-400/10", accent: "text-yellow-500" },
-            { emoji: "🔒", title: t.indexValue2Title, text: t.indexValue2Text, color: "from-blue-400/20 to-indigo-400/10",  accent: "text-blue-500" },
-            { emoji: "⚡", title: t.indexValue3Title, text: t.indexValue3Text, color: "from-green-400/20 to-teal-400/10",   accent: "text-green-500" },
-          ].map((card) => (
-            <div
-              key={card.title}
-              className={`relative overflow-hidden p-6 rounded-2xl border border-border bg-gradient-to-br ${card.color} hover:scale-[1.02] transition-transform`}
-            >
-              <div className={`text-4xl mb-4`}>{card.emoji}</div>
-              <h3 className={`font-bold text-base mb-2 ${card.accent}`}>{card.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{card.text}</p>
+      {/* ── Why this wheel ── */}
+      <section>
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">{t.indexWhyTitle}</h2>
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+          {why.map(({ Icon, title, text }) => (
+            <div key={title}>
+              <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Icon className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-base font-semibold text-foreground">{title}</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Use Cases — editorial 3x2 grid (Claude Design redesign) ── */}
-      <section className="space-y-8">
-        <div className="space-y-3 max-w-2xl">
-          <span className="eyebrow">Use cases</span>
-          <h2 className="font-serif text-3xl md:text-4xl text-foreground" style={{ letterSpacing: "-0.02em" }}>
-            Used wherever people<br/>need to <em className="not-italic" style={{ fontStyle: "italic", color: "var(--bronze)" }}>decide fairly</em>.
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-0 border border-border rounded-2xl overflow-hidden bg-card">
-          {useCases.map((uc, i) => (
-            <div
-              key={uc.title}
-              className="p-7 transition-colors hover:bg-secondary/30"
-              style={{
-                borderRight: (i + 1) % 3 !== 0 ? "1px solid hsl(var(--border))" : undefined,
-                borderBottom: i < 3 ? "1px solid hsl(var(--border))" : undefined,
-              }}
-            >
-              <div className="text-3xl mb-3">{uc.emoji}</div>
-              <div className="font-serif text-xl mb-1 text-foreground" style={{ letterSpacing: "-0.01em" }}>{uc.title}</div>
-              <div className="text-sm text-muted-foreground">{uc.desc}</div>
-            </div>
+      {/* ── Use cases ── */}
+      <section>
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground max-w-2xl">
+          Used wherever people need to decide fairly.
+        </h2>
+        <div className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-px bg-border border border-border rounded-2xl overflow-hidden">
+          {useCases.map(({ Icon, title, desc, href }) => (
+            <a key={title} href={href} className="group bg-card p-6 no-underline transition-colors hover:bg-muted">
+              <Icon className="w-5 h-5 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+              <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+            </a>
           ))}
         </div>
       </section>
 
-      {/* ── How to use — numbered steps on the cream/yellow section
-            (matches "Three steps to a fair pick" panel from the editorial
-            redesign — `--cream` is the saturated warm yellow tone). ── */}
-      <section
-        className="space-y-8 px-6 py-12 md:px-12 md:py-16 rounded-3xl border border-border"
-        style={{ background: "var(--cream)" }}
-      >
-        <div className="text-center">
-          <span className="eyebrow">How it works</span>
-          <h2 className="font-serif text-3xl md:text-4xl text-foreground mt-2" style={{ letterSpacing: "-0.025em" }}>{t.indexHowToTitle}</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { n: "1", title: t.indexHowToStep1Title, text: t.indexHowToStep1Text, color: "bg-primary text-primary-foreground" },
-            { n: "2", title: t.indexHowToStep2Title, text: t.indexHowToStep2Text, color: "bg-primary text-primary-foreground" },
-            { n: "3", title: t.indexHowToStep3Title, text: t.indexHowToStep3Text, color: "bg-primary text-primary-foreground" },
-          ].map((step) => (
-            <div key={step.n} className="flex gap-4 p-5 rounded-2xl border border-border bg-card/60 items-start">
-              <span className={`${step.color} font-black text-lg w-10 h-10 rounded-xl flex items-center justify-center shrink-0`}>
+      {/* ── How it works ── */}
+      <section className="rounded-3xl border border-border bg-card px-6 py-10 md:px-12 md:py-14">
+        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">{t.indexHowToTitle}</h2>
+        <ol className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+          {steps.map((step) => (
+            <li key={step.n} className="flex gap-4 items-start">
+              <span className="w-8 h-8 rounded-full border border-border text-sm font-semibold text-foreground flex items-center justify-center shrink-0 tabular-nums">
                 {step.n}
               </span>
               <div>
-                <p className="font-semibold text-foreground text-sm mb-1">{step.title}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{step.text}</p>
+                <p className="text-base font-semibold text-foreground">{step.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{step.text}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
-      </section>
-
-      {/* ── Why us — colored cards ── */}
-      <section className="space-y-8">
-        <div className="text-center">
-          <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-widest mb-3">
-            Our commitment
-          </span>
-          <h2 className="text-3xl font-bold text-foreground">{t.indexWhyTitle}</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {whyCards.map((card) => (
-            <div
-              key={card.title}
-              className={`flex items-start gap-4 p-5 rounded-2xl border ${card.border} bg-gradient-to-br ${card.gradient}`}
-            >
-              <span className="text-3xl shrink-0">{card.emoji}</span>
-              <div>
-                <p className="font-bold text-foreground text-sm mb-1">{card.title}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{card.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        </ol>
       </section>
 
     </div>

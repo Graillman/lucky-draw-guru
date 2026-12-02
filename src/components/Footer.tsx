@@ -18,7 +18,7 @@ const Footer = ({ mode = "simple" }: FooterProps) => {
       <div className="max-w-4xl mx-auto text-center space-y-4 pb-16 md:pb-0">
         <div className={`font-serif text-3xl tracking-tight transition-all duration-300 ${
           isAdvanced
-            ? "bg-gradient-to-r from-accent to-purple-400 bg-clip-text text-transparent"
+            ? "text-foreground"
             : "text-gradient-gold"
         }`}>
           Real Wheel Picker

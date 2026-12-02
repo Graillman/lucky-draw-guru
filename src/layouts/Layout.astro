@@ -1,6 +1,6 @@
 ---
 import '../index.css';
-import '../styles/editorial.css';
+import '../styles/system.css';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
 
 interface HreflangLink {
@@ -61,10 +61,6 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
 
     {isProd && (
       <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
       </>
     )}
@@ -109,16 +105,41 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
 
-    <meta name="theme-color" content="#0a0f1a" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+    <!-- Applique le thème avant le premier affichage (évite le flash clair/sombre). -->
+    <script is:inline>
+      (function () {
+        try {
+          var s = localStorage.getItem('theme');
+          var d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.add(d ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="indexnow-key" content="a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5" />
   </head>
   <body>
     <a
       href="#main"
+      id="skip-link"
       class="absolute left-2 top-2 -translate-y-20 focus:translate-y-0 z-[2000] rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg transition-transform"
     >
       Skip to main content
     </a>
+    <!-- Le lien ci-dessus vise #main, qu'aucune page ne définit. Au clic, on
+         cible le premier <main> (ou le titre) présent à ce moment-là : cela
+         fonctionne aussi quand le contenu est rendu par un composant React. -->
+    <script is:inline>
+      document.getElementById('skip-link').addEventListener('click', function (e) {
+        var m = document.getElementById('main') || document.querySelector('main') || document.querySelector('h1');
+        if (!m) return;
+        e.preventDefault();
+        m.setAttribute('tabindex', '-1');
+        m.focus({ preventScroll: true });
+        m.scrollIntoView();
+      });
+    </script>
     <slot />
     <CookieConsentBanner client:idle />
 

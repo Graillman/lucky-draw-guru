@@ -121,31 +121,31 @@ const scienceOfVariety = [
 
       <!-- Hero -->
       <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-purple-400 font-medium">
-          <Dumbbell size={16} className="text-purple-400" />
+        <div class="flex items-center gap-2 text-sm text-primary font-medium">
+          <Dumbbell size={16} className="text-primary" />
           <span>Fitness & Wellness</span>
-          <span class="text-gray-500">·</span>
-          <span class="text-gray-400">11 min read</span>
+          <span class="text-muted-foreground">·</span>
+          <span class="text-muted-foreground">11 min read</span>
         </div>
-        <h1 class="text-3xl font-bold text-white leading-tight">
+        <h1 class="text-3xl font-bold text-foreground leading-tight">
           The Random Workout Wheel: How to End Gym Boredom and Actually Progress
         </h1>
-        <p class="text-lg text-gray-300">
+        <p class="text-lg text-muted-foreground">
           You've been doing the same workout for six months. You know every set, every rep, every rest period. Your body has adapted completely — and your brain checked out three months ago. The workout wheel fixes both problems by removing choice entirely. Here's how to build one that actually builds fitness.
         </p>
       </header>
 
       <!-- Table of Contents -->
-      <nav class="bg-white/5 border border-white/10 rounded-xl p-6">
-        <h2 class="text-white font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-gray-300">
-          <li><a href="#science" class="hover:text-purple-400 transition-colors">1. The science of variety in training</a></li>
-          <li><a href="#formats" class="hover:text-purple-400 transition-colors">2. Five workout wheel formats (pick what fits you)</a></li>
-          <li><a href="#strength" class="hover:text-purple-400 transition-colors">3. Strength exercise library for your wheel (10 moves)</a></li>
-          <li><a href="#cardio" class="hover:text-purple-400 transition-colors">4. Cardio options wheel</a></li>
-          <li><a href="#mobility" class="hover:text-purple-400 transition-colors">5. Mobility wheel — the most neglected wheel</a></li>
-          <li><a href="#progression" class="hover:text-purple-400 transition-colors">6. How to still make progress with random training</a></li>
-          <li><a href="#setup" class="hover:text-purple-400 transition-colors">7. Setting up your wheel in 5 minutes</a></li>
+      <nav class="bg-card border border-border rounded-xl p-6">
+        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
+        <ol class="space-y-1.5 text-sm text-muted-foreground">
+          <li><a href="#science" class="hover:text-primary transition-colors">1. The science of variety in training</a></li>
+          <li><a href="#formats" class="hover:text-primary transition-colors">2. Five workout wheel formats (pick what fits you)</a></li>
+          <li><a href="#strength" class="hover:text-primary transition-colors">3. Strength exercise library for your wheel (10 moves)</a></li>
+          <li><a href="#cardio" class="hover:text-primary transition-colors">4. Cardio options wheel</a></li>
+          <li><a href="#mobility" class="hover:text-primary transition-colors">5. Mobility wheel — the most neglected wheel</a></li>
+          <li><a href="#progression" class="hover:text-primary transition-colors">6. How to still make progress with random training</a></li>
+          <li><a href="#setup" class="hover:text-primary transition-colors">7. Setting up your wheel in 5 minutes</a></li>
         </ol>
       </nav>
 
@@ -153,45 +153,45 @@ const scienceOfVariety = [
 
       <!-- Section 1: Science -->
       <section id="science" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">1. The Science of Variety in Training</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">1. The Science of Variety in Training</h2>
+        <p class="text-muted-foreground">
           Before we get into wheel formats, let's be clear about what variety actually does — and what it doesn't.
         </p>
         <div class="space-y-4">
           {scienceOfVariety.map((item) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-              <h3 class="text-white font-semibold mb-2">{item.concept}</h3>
-              <p class="text-gray-300 text-sm">{item.detail}</p>
+            <div class="bg-card border border-border rounded-xl p-5">
+              <h3 class="text-foreground font-semibold mb-2">{item.concept}</h3>
+              <p class="text-muted-foreground text-sm">{item.detail}</p>
             </div>
           ))}
         </div>
-        <p class="text-gray-300">
+        <p class="text-muted-foreground">
           Variety is not a replacement for progressive overload — you still need to lift more weight, do more reps, or reduce rest periods over time. But variety is a powerful tool for maintaining adherence, which is the single biggest predictor of fitness results. You can't outprogram dropping out.
         </p>
       </section>
 
       <!-- Section 2: Formats -->
       <section id="formats" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">2. Five Workout Wheel Formats</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">2. Five Workout Wheel Formats</h2>
+        <p class="text-muted-foreground">
           The right format depends on your goal and personality. A competitive athlete needs a different approach than someone trying to get off the couch. Here are five formats that actually work:
         </p>
         <div class="space-y-4">
           {wheelFormats.map((format, i) => (
-            <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+            <div class="bg-card border border-border rounded-xl p-6">
               <div class="flex items-start gap-3 mb-3">
-                <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
-                <h3 class="text-white font-bold text-lg">{format.name}</h3>
+                <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
+                <h3 class="text-foreground font-bold text-lg">{format.name}</h3>
               </div>
-              <p class="text-gray-300 text-sm mb-3">{format.description}</p>
+              <p class="text-muted-foreground text-sm mb-3">{format.description}</p>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-green-900/20 rounded-lg p-3">
-                  <p class="text-green-300 text-xs font-semibold uppercase mb-1">Best for</p>
-                  <p class="text-gray-300 text-sm">{format.best_for}</p>
+                <div class="bg-green-500/10 rounded-lg p-3">
+                  <p class="text-green-700 dark:text-green-400 text-xs font-semibold uppercase mb-1">Best for</p>
+                  <p class="text-muted-foreground text-sm">{format.best_for}</p>
                 </div>
-                <div class="bg-purple-900/20 rounded-lg p-3">
-                  <p class="text-purple-300 text-xs font-semibold uppercase mb-1">Example wheel</p>
-                  <p class="text-gray-400 text-sm">{format.example}</p>
+                <div class="bg-primary/5 rounded-lg p-3">
+                  <p class="text-primary text-xs font-semibold uppercase mb-1">Example wheel</p>
+                  <p class="text-muted-foreground text-sm">{format.example}</p>
                 </div>
               </div>
             </div>
@@ -201,103 +201,103 @@ const scienceOfVariety = [
 
       <!-- Section 3: Strength -->
       <section id="strength" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">3. Strength Exercise Library for Your Wheel</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">3. Strength Exercise Library for Your Wheel</h2>
+        <p class="text-muted-foreground">
           Copy these directly into your wheel. This selection covers all major muscle groups with a balance of compound and isolation work. You can split them into separate wheels by muscle group, or use a single "full strength library" wheel.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-white/10">
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Exercise</th>
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Primary Muscle</th>
-                <th class="text-left text-gray-400 font-medium py-2 pr-4">Sets × Reps</th>
-                <th class="text-left text-gray-400 font-medium py-2">Notes</th>
+              <tr class="border-b border-border">
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Exercise</th>
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Primary Muscle</th>
+                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Sets × Reps</th>
+                <th class="text-left text-muted-foreground font-medium py-2">Notes</th>
               </tr>
             </thead>
             <tbody>
               {strengthExercises.map((ex, i) => (
-                <tr class={`border-b border-white/5 ${i % 2 === 0 ? 'bg-white/2' : ''}`}>
-                  <td class="text-white font-medium py-3 pr-4">{ex.name}</td>
-                  <td class="text-purple-300 py-3 pr-4 text-xs">{ex.muscle}</td>
-                  <td class="text-yellow-300 py-3 pr-4 font-mono text-xs">{ex.sets}</td>
-                  <td class="text-gray-400 py-3 text-xs">{ex.notes}</td>
+                <tr class={`border-b border-border ${i % 2 === 0 ? 'bg-muted/50' : ''}`}>
+                  <td class="text-foreground font-medium py-3 pr-4">{ex.name}</td>
+                  <td class="text-primary py-3 pr-4 text-xs">{ex.muscle}</td>
+                  <td class="text-amber-700 dark:text-amber-300 py-3 pr-4 font-mono text-xs">{ex.sets}</td>
+                  <td class="text-muted-foreground py-3 text-xs">{ex.notes}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p class="text-gray-300 text-sm">
+        <p class="text-muted-foreground text-sm">
           <strong>How to use this as a wheel:</strong> Add all 10 to a single wheel and spin once for your main lift of the day, then spin again for your secondary lift. Or split into push/pull/legs wheels and spin the appropriate one based on your split schedule.
         </p>
       </section>
 
       <!-- Section 4: Cardio -->
       <section id="cardio" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">4. Cardio Options Wheel</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">4. Cardio Options Wheel</h2>
+        <p class="text-muted-foreground">
           Cardio boredom is the #1 reason people skip it. A cardio wheel keeps every session different — different equipment, different energy systems, different movement patterns.
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           {cardioOptions.map((option) => (
-            <div class="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h3 class="text-white font-semibold text-sm">{option.name}</h3>
+            <div class="bg-card border border-border rounded-lg p-4">
+              <h3 class="text-foreground font-semibold text-sm">{option.name}</h3>
               <div class="flex items-center gap-2 mt-1">
-                <Clock size={12} className="text-purple-400" />
-                <span class="text-purple-300 text-xs">{option.duration}</span>
+                <Clock size={12} className="text-primary" />
+                <span class="text-primary text-xs">{option.duration}</span>
               </div>
-              <p class="text-gray-400 text-xs mt-1">{option.format}</p>
-              <p class="text-gray-500 text-xs mt-1">Needs: {option.equipment}</p>
+              <p class="text-muted-foreground text-xs mt-1">{option.format}</p>
+              <p class="text-muted-foreground text-xs mt-1">Needs: {option.equipment}</p>
             </div>
           ))}
         </div>
-        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
-          <p class="text-blue-300 text-sm"><strong>Tip:</strong> Make a "home" version and a "gym" version of your cardio wheel. That way if you're traveling or a machine is taken, you spin the appropriate wheel rather than skipping entirely.</p>
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Tip:</strong> Make a "home" version and a "gym" version of your cardio wheel. That way if you're traveling or a machine is taken, you spin the appropriate wheel rather than skipping entirely.</p>
         </div>
       </section>
 
       <!-- Section 5: Mobility -->
       <section id="mobility" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">5. The Mobility Wheel — The Most Neglected Wheel</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">5. The Mobility Wheel — The Most Neglected Wheel</h2>
+        <p class="text-muted-foreground">
           Most people have a strength wheel and a cardio wheel but no mobility wheel. That's why they have tight hips and shoulder impingement by age 40. The mobility wheel forces you to do work you'd otherwise skip because it's "boring."
         </p>
-        <div class="bg-white/5 border border-white/10 rounded-xl p-6">
-          <h3 class="text-white font-semibold mb-3">Mobility wheel options (pick 6-8 for your wheel)</h3>
+        <div class="bg-card border border-border rounded-xl p-6">
+          <h3 class="text-foreground font-semibold mb-3">Mobility wheel options (pick 6-8 for your wheel)</h3>
           <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
             {mobilityWork.map((item) => (
-              <li class="flex items-center gap-2 text-gray-300 text-sm">
-                <RefreshCw size={14} className="text-purple-400 flex-shrink-0" />
+              <li class="flex items-center gap-2 text-muted-foreground text-sm">
+                <RefreshCw size={14} className="text-primary flex-shrink-0" />
                 {item}
               </li>
             ))}
           </ul>
         </div>
-        <p class="text-gray-300">
+        <p class="text-muted-foreground">
           The most effective approach: spend the last 10 minutes of every workout on mobility. Put your 8 mobility exercises in a wheel and spin once. Do that one thing well instead of halfheartedly doing 5 things. After one year, you'll have rotated through every critical joint multiple times.
         </p>
       </section>
 
       <!-- Section 6: Progression -->
       <section id="progression" class="space-y-5">
-        <h2 class="text-2xl font-bold text-white">6. How to Still Make Progress With Random Training</h2>
-        <p class="text-gray-300">
+        <h2 class="text-2xl font-bold text-foreground">6. How to Still Make Progress With Random Training</h2>
+        <p class="text-muted-foreground">
           The biggest objection to random workouts is legitimate: if you can't do the same exercise regularly, how do you add progressive overload? The answer is to apply overload principles at the workout level, not the exercise level.
         </p>
         <div class="space-y-3">
           {progressionTips.map((item) => (
-            <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-              <CheckCircle size={18} className="text-green-400 mt-0.5 flex-shrink-0" />
+            <div class="flex gap-4 bg-card rounded-xl p-4">
+              <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
               <div>
-                <p class="text-white font-semibold text-sm">{item.tip}</p>
-                <p class="text-gray-400 text-sm mt-1">{item.why}</p>
+                <p class="text-foreground font-semibold text-sm">{item.tip}</p>
+                <p class="text-muted-foreground text-sm mt-1">{item.why}</p>
               </div>
             </div>
           ))}
         </div>
-        <div class="bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-5">
-          <h3 class="text-yellow-300 font-semibold mb-2">When NOT to use a workout wheel</h3>
-          <p class="text-gray-300 text-sm">
+        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-xl p-5">
+          <h3 class="text-amber-700 dark:text-amber-300 font-semibold mb-2">When NOT to use a workout wheel</h3>
+          <p class="text-muted-foreground text-sm">
             If you're training for a specific goal with a hard deadline — a powerlifting meet, a marathon, a physique competition — a random wheel is the wrong tool. Periodized programming with specific progressions is what you need. The wheel works best for general fitness maintenance, breaking plateaus, and keeping exercise enjoyable long-term. Use it 3-6 months a year, then return to structured programming when you have a specific goal.
           </p>
         </div>
@@ -305,48 +305,48 @@ const scienceOfVariety = [
 
       <!-- Section 7: Setup -->
       <section id="setup" class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">7. Setting Up Your Wheel in 5 Minutes</h2>
+        <h2 class="text-2xl font-bold text-foreground">7. Setting Up Your Wheel in 5 Minutes</h2>
         <div class="space-y-3">
-          <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+          <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
             <div>
-              <p class="text-white font-semibold">Go to Real Wheel Picker and clear the default names</p>
-              <p class="text-gray-400 text-sm">The text area on the left — delete the example names and type your exercises, one per line.</p>
+              <p class="text-foreground font-semibold">Go to Real Wheel Picker and clear the default names</p>
+              <p class="text-muted-foreground text-sm">The text area on the left — delete the example names and type your exercises, one per line.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+          <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
             <div>
-              <p class="text-white font-semibold">Add sets/reps in the name itself</p>
-              <p class="text-gray-400 text-sm">Example: "Back Squat 4×5" — so when it lands, you know exactly what to do.</p>
+              <p class="text-foreground font-semibold">Add sets/reps in the name itself</p>
+              <p class="text-muted-foreground text-sm">Example: "Back Squat 4×5" — so when it lands, you know exactly what to do.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+          <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
             <div>
-              <p class="text-white font-semibold">Bookmark the page with your exercises pre-loaded</p>
-              <p class="text-gray-400 text-sm">Your entries are saved in the URL — share it with yourself via a bookmark or note so you don't have to re-enter everything next session.</p>
+              <p class="text-foreground font-semibold">Bookmark the page with your exercises pre-loaded</p>
+              <p class="text-muted-foreground text-sm">Your entries are saved in the URL — share it with yourself via a bookmark or note so you don't have to re-enter everything next session.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-white/5 rounded-xl p-4">
-            <div class="bg-purple-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+          <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
             <div>
-              <p class="text-white font-semibold">Enable "remove after spin" if you want no repeats</p>
-              <p class="text-gray-400 text-sm">For session planning where you want to hit each exercise exactly once before any repeat.</p>
+              <p class="text-foreground font-semibold">Enable "remove after spin" if you want no repeats</p>
+              <p class="text-muted-foreground text-sm">For session planning where you want to hit each exercise exactly once before any repeat.</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- CTA -->
-      <section class="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 border border-purple-500/30 rounded-2xl p-8 text-center space-y-4">
-        <Zap size={40} className="text-purple-400 mx-auto" />
-        <h2 class="text-2xl font-bold text-white">Build Your Workout Wheel Now</h2>
-        <p class="text-gray-300 max-w-lg mx-auto">
+      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+        <Zap size={40} className="text-primary mx-auto" />
+        <h2 class="text-2xl font-bold text-foreground">Build Your Workout Wheel Now</h2>
+        <p class="text-muted-foreground max-w-lg mx-auto">
           Add your exercises, spin, and get moving. No app download, no account — just spin and train.
         </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-colors">
-          Spin the Workout Wheel <ArrowRight size={18} className="text-white" />
+        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
+          Spin the Workout Wheel <ArrowRight size={18} className="text-foreground" />
         </a>
       </section>
 

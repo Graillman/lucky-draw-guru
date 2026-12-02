@@ -132,7 +132,7 @@ const WinnerResult = ({
               </span>
               <span className={`text-xl md:text-2xl font-bold break-all ${
                 isAdvanced 
-                  ? "bg-gradient-to-r from-accent to-purple-400 bg-clip-text text-transparent"
+                  ? "text-foreground"
                   : "text-gradient-gold"
               }`}>
                 {winner}

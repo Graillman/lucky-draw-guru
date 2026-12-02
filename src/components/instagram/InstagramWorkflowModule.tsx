@@ -103,29 +103,29 @@ Good luck! 🍀`;
 
   return (
     <section className={`p-5 rounded-xl border space-y-5 ${
-      isAdvanced ? "bg-accent/5 border-accent/30" : "bg-gradient-to-br from-pink-500/5 to-orange-500/5 border-pink-500/20"
+      isAdvanced ? "bg-accent/5 border-accent/30" : "bg-primary/5 border-primary/20"
     }`}>
       <div className="flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-pink-500" />
+        <Sparkles className="w-5 h-5 text-primary" />
         <h2 className="text-lg font-bold text-foreground">{sectionTitle}</h2>
       </div>
 
       {/* Step 1: Giveaway Rules */}
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-500 text-xs font-bold">1</div>
+          <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">1</div>
           <h3 className="font-semibold text-foreground text-sm">{step1Label}</h3>
         </div>
         <div className="relative">
           <textarea
             value={giveawayRules}
             onChange={(e) => setGiveawayRules(e.target.value)}
-            className="w-full h-48 p-4 pr-12 text-sm bg-card border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/50"
+            className="w-full h-48 p-4 pr-12 text-sm bg-card border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/40"
             placeholder="Enter your giveaway rules..."
           />
           <button
             onClick={() => copyToClipboard(giveawayRules, "Rules")}
-            className="absolute top-3 right-3 p-2 rounded-lg bg-pink-500/10 hover:bg-pink-500/20 text-pink-500 transition-colors"
+            className="absolute top-3 right-3 p-2 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary transition-colors"
             title={copyRules}
           >
             <Copy className="w-4 h-4" />
@@ -133,7 +133,7 @@ Good luck! 🍀`;
         </div>
         <button
           onClick={() => copyToClipboard(giveawayRules, "Rules")}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-500/10 hover:bg-pink-500/20 text-pink-500 text-sm font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary text-sm font-medium transition-colors"
         >
           <FileText className="w-4 h-4" />
           {copyRules}
@@ -143,7 +143,7 @@ Good luck! 🍀`;
       {/* Step 2: Collect Participants */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-500 text-xs font-bold">2</div>
+          <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">2</div>
           <h3 className="font-semibold text-foreground text-sm">{step2Label}</h3>
         </div>
         <div className="grid md:grid-cols-3 gap-2">
@@ -159,7 +159,7 @@ Good luck! 🍀`;
       {/* Step 3: Draw Winners */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-500 text-xs font-bold">3</div>
+          <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">3</div>
           <h3 className="font-semibold text-foreground text-sm">{step3Label}</h3>
         </div>
         <div className="grid md:grid-cols-3 gap-2">

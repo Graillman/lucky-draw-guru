@@ -3,29 +3,29 @@ import { ChevronDown, Sun, Moon, Maximize2, Minimize2, Share2, Upload, FileText,
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 
-// Editorial logo: a CSS conic-gradient disc with an ink dot in the center.
-// Matches `.logo-mark-ed` from editorial.css. The serif wordmark sits next to
-// it via the `.logo-ed` parent class (which also applies a 360° rotate hover).
+// Logo: a small six-segment wheel drawn in CSS (`.logo-mark-ed`, system.css),
+// next to the wordmark set in the system font (`.logo-ed`).
 const WheelLogo = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
 // Tool menu — ordered by GSC traffic priority (highest-volume keywords first).
 // Labels resolved at render-time from the active language so French visitors on
-// /tirage-au-sort don't see English entries in the dropdown. Emojis are kept
-// outside the i18n bundle since they're language-independent visual anchors.
+// /tirage-au-sort don't see English entries in the dropdown. Each entry gets a
+// dot in one of the six wheel colours (no emoji in the interface chrome).
 import type { Translations } from '@/lib/i18n';
+const DOTS = ["var(--rose)", "var(--amber-2)", "var(--amber)", "var(--emerald)", "var(--sky)", "var(--violet)"];
 const buildToolLinks = (t: Translations) => [
-  { path: "/", emoji: "🎡", label: t.navSpinWheel },
-  { path: "/wheel-of-names", emoji: "🎯", label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle },
-  { path: "/weighted-random-picker", emoji: "⚖️", label: t.navWeighted, subtitle: t.navWeightedSubtitle },
-  { path: "/yes-no-wheel", emoji: "✅", label: t.navYesNo },
-  { path: "/coin-flip", emoji: "🪙", label: t.navCoinFlip },
-  { path: "/decision-wheel", emoji: "🤔", label: t.navDecisionWheel },
-  { path: "/random-number-picker", emoji: "🔢", label: t.navNumberPicker },
-  { path: "/giveaway-picker", emoji: "🎁", label: t.navGiveaway, subtitle: t.navGiveawaySubtitle },
-  { path: "/classroom-picker", emoji: "🎓", label: t.navClassroom },
-  { path: "/truth-or-dare-wheel", emoji: "🎭", label: t.navTruthDare },
-  { path: "/party-wheel", emoji: "🎉", label: t.navPartyWheel },
-  { path: "/spin-the-bottle", emoji: "🍾", label: t.navSpinBottle },
+  { path: "/", label: t.navSpinWheel },
+  { path: "/wheel-of-names", label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle },
+  { path: "/weighted-random-picker", label: t.navWeighted, subtitle: t.navWeightedSubtitle },
+  { path: "/yes-no-wheel", label: t.navYesNo },
+  { path: "/coin-flip", label: t.navCoinFlip },
+  { path: "/decision-wheel", label: t.navDecisionWheel },
+  { path: "/random-number-picker", label: t.navNumberPicker },
+  { path: "/giveaway-picker", label: t.navGiveaway, subtitle: t.navGiveawaySubtitle },
+  { path: "/classroom-picker", label: t.navClassroom },
+  { path: "/truth-or-dare-wheel", label: t.navTruthDare },
+  { path: "/party-wheel", label: t.navPartyWheel },
+  { path: "/spin-the-bottle", label: t.navSpinBottle },
 ];
 
 function parseParticipantsFromText(text: string): { pseudo: string; weight: number }[] {
@@ -113,7 +113,7 @@ const HeaderIsland = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-card/90 backdrop-blur-md border-b border-border shadow-[0_2px_20px_-4px_rgba(0,0,0,0.15)]">
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/70">
       <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
         <a href="/" className="logo-ed shrink-0" aria-label="Real Wheel Picker — home">
           <WheelLogo />
@@ -123,8 +123,8 @@ const HeaderIsland = () => {
         <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
           <a
             href="/"
-            className={`px-2.5 py-1.5 rounded-md transition-colors ${
-              isActive("/") ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+            className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
+              isActive("/") ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.navHome}
@@ -134,29 +134,34 @@ const HeaderIsland = () => {
           <div ref={dropdownRef} className="relative">
             <button
               onClick={() => setToolsOpen(!toolsOpen)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors ${
-                toolsOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+              aria-expanded={toolsOpen}
+              aria-haspopup="true"
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+                toolsOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.navExploreTools}
+              <span className="max-w-[40vw] truncate">{t.navExploreTools}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
             </button>
             {toolsOpen && (
-              <div className="absolute top-full left-0 mt-1 w-64 max-h-[min(70vh,540px)] overflow-y-auto bg-card border border-border rounded-xl shadow-xl py-2 z-50">
-                {toolLinks.map((tool) => (
+              <div className="absolute top-full left-0 mt-2 w-64 max-h-[min(70vh,540px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
+                {toolLinks.map((tool, i) => (
                   <a
                     key={tool.path}
                     href={tool.path}
                     onClick={() => setToolsOpen(false)}
                     className={`block px-4 py-2 text-sm transition-colors ${
                       isActive(tool.path)
-                        ? "text-primary bg-primary/10 font-semibold"
+                        ? "text-foreground bg-muted font-semibold"
                         : "text-foreground hover:bg-muted"
                     }`}
                   >
-                    <span>{tool.emoji} {tool.label}</span>
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: DOTS[i % DOTS.length] }} aria-hidden="true" />
+                      {tool.label}
+                    </span>
                     {'subtitle' in tool && tool.subtitle && (
-                      <span className="block text-xs text-muted-foreground mt-0.5">{tool.subtitle}</span>
+                      <span className="block text-xs text-muted-foreground mt-0.5 pl-[18px]">{tool.subtitle}</span>
                     )}
                   </a>
                 ))}
@@ -169,7 +174,7 @@ const HeaderIsland = () => {
             <button
               onClick={() => setImportOpen(!importOpen)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors ${
-                importOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                importOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -177,7 +182,7 @@ const HeaderIsland = () => {
               <ChevronDown className={`w-3 h-3 transition-transform ${importOpen ? "rotate-180" : ""}`} />
             </button>
             {importOpen && (
-              <div className="absolute top-full right-0 mt-1 w-44 bg-card border border-border rounded-xl shadow-xl py-2 z-50">
+              <div className="absolute top-full right-0 mt-2 w-44 bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
                 <button
                   onClick={() => { setImportOpen(false); csvInputRef.current?.click(); }}
                   className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"

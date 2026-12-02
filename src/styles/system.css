@@ -1,0 +1,320 @@
+/* ============================================================================
+ * Real Wheel Picker — Design System v3 « Pro » : polices, alias et composants
+ *
+ * Chargé APRÈS index.css (qui porte les couleurs de l'interface). Ce fichier
+ * remplace l'ancien editorial.css : sur ses 700 lignes, une quarantaine de
+ * classes n'étaient utilisées nulle part (hero-ed, btn-ed, card-ed, ticker…)
+ * et deux d'entre elles (.h-1, .h-2) entraient en collision avec les classes
+ * de hauteur de Tailwind. Ne reste ici que ce qui sert vraiment.
+ * ========================================================================= */
+
+:root {
+  /* Polices : celles de l'appareil. Aucun fichier à télécharger. */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --serif: var(--sans);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --rounded: ui-rounded, "SF Pro Rounded", var(--sans);
+
+  /* Alias neutres (utilisés en style inline par quelques composants) */
+  --bg: #ffffff;
+  --bg-2: #f5f5f7;
+  --bg-3: #ececef;
+  --ink: #1e1e20;
+  --ink-2: #47474c;
+  --ink-3: #636369;
+  --line: #d9d9dd;
+  --line-2: #ececef;
+
+  /* Palette de la roue : la seule source de couleur vive de l'interface. */
+  --rose: #f2386b;
+  --amber-2: #ff7a1a;
+  --amber: #ffb400;
+  --emerald: #12b886;
+  --sky: #1e9bff;
+  --violet: #7c4dff;
+
+  /* Anciens tons pastel : ramenés à des surfaces neutres. */
+  --bronze: hsl(var(--primary));
+  --cream: var(--bg-2);
+  --mint: var(--bg-2);
+  --peach: var(--bg-2);
+  --lavender: var(--bg-2);
+  --sunshine: var(--amber);
+  --hot-pink: var(--rose);
+  --neon-lime: var(--emerald);
+  --electric-blue: var(--sky);
+
+  --radius-ed: 14px;
+  --radius-ed-sm: 8px;
+  --shadow-ed-sm: 0 1px 2px rgb(17 17 19 / 0.06);
+  --shadow-ed: 0 1px 2px rgb(17 17 19 / 0.04), 0 8px 24px -12px rgb(17 17 19 / 0.14);
+  --shadow-ed-lg: 0 2px 4px rgb(17 17 19 / 0.05), 0 18px 40px -18px rgb(17 17 19 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg: #1b1b1d;
+    --bg-2: #111113;
+    --bg-3: #2a2a2d;
+    --ink: #f4f4f5;
+    --ink-2: #d4d4d8;
+    --ink-3: #a5a5ac;
+    --line: #36363a;
+    --line-2: #2a2a2d;
+    --shadow-ed-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-ed: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-ed-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  }
+}
+
+.dark,
+[data-theme="dark"] {
+  --bg: #1b1b1d;
+  --bg-2: #111113;
+  --bg-3: #2a2a2d;
+  --ink: #f4f4f5;
+  --ink-2: #d4d4d8;
+  --ink-3: #a5a5ac;
+  --line: #36363a;
+  --line-2: #2a2a2d;
+  --shadow-ed-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-ed: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-ed-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+}
+
+::selection {
+  background: hsl(var(--primary) / 0.22);
+}
+
+/* Cible du lien « Aller au contenu » : pas de cadre autour de toute la page. */
+main:focus {
+  outline: none;
+}
+
+/* ============================================================================
+ * Typographie
+ * ========================================================================= */
+.display {
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.kbd-ed {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--ink-2);
+}
+
+/* ============================================================================
+ * Logo : une petite roue à six quartiers nets + le nom en caractères système
+ * ========================================================================= */
+.logo-ed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.logo-mark-ed {
+  position: relative;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -90deg,
+    var(--rose) 0deg 60deg,
+    var(--amber-2) 60deg 120deg,
+    var(--amber) 120deg 180deg,
+    var(--emerald) 180deg 240deg,
+    var(--sky) 240deg 300deg,
+    var(--violet) 300deg 360deg
+  );
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.logo-mark-ed::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: hsl(var(--background));
+}
+
+.logo-ed:hover .logo-mark-ed {
+  transform: rotate(120deg);
+}
+
+/* ============================================================================
+ * Moyeu de la roue (bouton SPIN au centre) : un disque blanc net, sans halo
+ * pastel. Il reste blanc en mode sombre, comme le cache d'une vraie roue.
+ * ========================================================================= */
+.btn-spin-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  font-family: var(--rounded);
+  background: #ffffff;
+  color: #1e1e20;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s;
+  box-shadow:
+    0 0 0 5px rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 10px 24px -8px rgb(0 0 0 / 0.35);
+}
+
+.btn-spin-center .spin-label {
+  font-size: clamp(15px, 1.5vw, 21px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.btn-spin-center .spin-sub {
+  font-size: clamp(8px, 0.7vw, 9px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.btn-spin-center:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.05);
+  box-shadow:
+    0 0 0 5px rgb(255 255 255 / 0.8),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 14px 30px -8px rgb(0 0 0 / 0.45);
+}
+
+.btn-spin-center:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.btn-spin-center:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.spin-loading {
+  display: flex;
+  gap: 4px;
+}
+
+.spin-loading > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: spin-loading-bounce 0.9s infinite ease-in-out;
+}
+
+.spin-loading > span:nth-child(2) { animation-delay: 0.15s; }
+.spin-loading > span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes spin-loading-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+
+/* ============================================================================
+ * Pastille du résultat (pile ou face) : fond encre, sans liseré arc-en-ciel
+ * ========================================================================= */
+.winner-pop-ed {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-ed-lg);
+  animation: winner-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+
+.winner-pop-ed strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@keyframes winner-pop {
+  0% { transform: translateY(8px) scale(0.8); opacity: 0; }
+  60% { transform: translateY(0) scale(1.04); opacity: 1; }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ============================================================================
+ * Cartes cliquables : léger soulèvement au survol
+ * ========================================================================= */
+.lift-ed {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.lift-ed:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-ed);
+}
+
+/* ============================================================================
+ * Accessibilité : mouvement réduit
+ * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
+ * c'est l'action que la personne demande en cliquant sur SPIN.
+ * ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark-ed,
+  .lift-ed,
+  .btn-spin-center {
+    transition-duration: 0.01ms !important;
+  }
+  .winner-pop-ed,
+  .spin-loading > span,
+  .animate-bounce-subtle,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}

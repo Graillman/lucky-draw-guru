@@ -4,198 +4,186 @@
 
 @layer base {
   /* ============================================================================
-   * Real Wheel Picker — Design System v2
+   * Real Wheel Picker — Design System v3 « Pro »
    *
-   * Brand DNA:
-   *   Primary  Gold    -> CTAs, brand surfaces, default focus
-   *   Accent   Violet  -> "Pro / Advanced" features (weighted, simulator)
-   *   Neutrals Cream   -> warm, premium, distinctive vs white-grey competitors
+   * Principe : l'interface est neutre et calme, la roue est le seul élément
+   * très coloré de la page.
    *
-   * Changes vs v1 (audit-driven):
-   *   - Background hue moved 40 -> 38 and saturation 30 -> 22
-   *     (was too yellow / fade-y, now neutral warm cream)
-   *   - Borders darkened from 85% -> 78% lightness so cards read crisp
-   *     against the cream background instead of "floating"
-   *   - Card surface lifted to 99% lightness for clearer card vs background
-   *   - Gradient-bg: removed the violet wash on top (felt off-brand pastel),
-   *     replaced with a clean cream gradient that feels editorial
+   *   Surfaces   gris très clair + cartes blanches (repère : apple.com)
+   *   Texte      encre #1E1E20, texte secondaire #636369
+   *   Action     UN seul bleu (#095FD7) : boutons, liens, focus
+   *   « Pro »    graphite (--accent) : fonctions avancées, pondération
+   *   Couleur    palette des quartiers de la roue (voir editorial.css),
+   *              utilisée par petites touches : logo, pastilles, mini-roues
+   *
+   * Tous les couples texte / fond ci-dessous respectent WCAG AA (≥ 4,5:1).
+   * L'ancien doré donnait 1,98:1 (texte blanc sur doré) et 1,83:1 (texte
+   * doré sur crème).
    * ========================================================================= */
   :root {
-    /* Neutrals — warm cream */
-    --background: 38 22% 96%;
-    --foreground: 222 47% 11%;
+    color-scheme: light;
 
-    --card: 38 30% 99%;
-    --card-foreground: 222 47% 11%;
+    --background: 240 11% 96.5%;
+    --foreground: 240 3% 12%;
 
-    --popover: 38 30% 99%;
-    --popover-foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 3% 12%;
 
-    /* Primary — brand gold (unchanged: this IS the brand) */
-    --primary: 45 93% 47%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 3% 12%;
+
+    --primary: 215 92% 44%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 38 18% 92%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 240 8% 93%;
+    --secondary-foreground: 240 3% 12%;
 
-    --muted: 38 14% 88%;
-    --muted-foreground: 222 18% 38%;
+    --muted: 240 8% 93%;
+    --muted-foreground: 240 3% 40%;
 
-    /* Accent — brand violet (unchanged) */
-    --accent: 262 83% 55%;
+    --accent: 240 3% 12%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 355 78% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders bumped from 85% -> 78% lightness for clearer card edges */
-    --border: 38 18% 78%;
-    --input: 38 18% 78%;
-    --ring: 45 93% 47%;
+    --border: 240 6% 86%;
+    --input: 240 5% 78%;
+    --ring: 215 92% 44%;
 
     --radius: 0.75rem;
 
-    --gold: 45 93% 47%;
-    --gold-glow: 45 100% 60%;
-    --navy-deep: 38 22% 96%;
-    --navy-light: 38 18% 88%;
+    /* Anciens noms conservés (utilisés par des classes existantes) : ils
+       pointent maintenant sur le bleu d'action et le graphite. */
+    --gold: 215 92% 44%;
+    --gold-glow: 215 92% 56%;
+    --navy-deep: 240 11% 96.5%;
+    --navy-light: 240 8% 93%;
+    --purple: 240 3% 12%;
+    --purple-glow: 240 3% 30%;
 
-    --purple: 262 83% 55%;
-    --purple-glow: 262 90% 65%;
+    --gradient-gold: linear-gradient(hsl(215, 92%, 44%), hsl(215, 92%, 44%));
+    --gradient-purple: linear-gradient(hsl(240, 3%, 12%), hsl(240, 3%, 12%));
+    --gradient-card: linear-gradient(hsl(0, 0%, 100%), hsl(0, 0%, 100%));
+    /* Fond de page : couleur unie. 107 pages l'appliquent en style inline. */
+    --gradient-bg: hsl(240, 11%, 96.5%);
+    --gradient-bg-purple: hsl(240, 11%, 96.5%);
 
-    --gradient-gold: linear-gradient(135deg, hsl(45, 93%, 47%), hsl(35, 100%, 45%));
-    --gradient-purple: linear-gradient(135deg, hsl(262, 83%, 55%), hsl(280, 90%, 50%));
-    --gradient-card: linear-gradient(180deg, hsl(38, 30%, 99%), hsl(38, 22%, 96%));
-    /* Editorial background — matches the zip prototype's hero (hero-toned,
-       saturated variant) applied SITE-WIDE on every page, light AND dark mode.
-       2 ellipses only (per the zip): hot pink top-left, warm yellow-orange
-       bottom-right, cream base. NO violet. The same value is set on .dark
-       below so the bg never goes black even if the user toggles dark mode —
-       per Noé 2026-05-04: "le même fond partout, pas du noir". */
-    --gradient-bg:
-      radial-gradient(ellipse 70% 60% at 8% 10%, hsla(335, 92%, 72%, 0.62), transparent 60%),
-      radial-gradient(ellipse 65% 65% at 92% 90%, hsla(40, 95%, 68%, 0.62), transparent 60%),
-      hsl(38, 26%, 96%);
-    --gradient-bg-purple: radial-gradient(ellipse at 50% 0%, hsl(280, 35%, 95%) 0%, hsl(262, 25%, 95%) 40%, hsl(262, 18%, 92%) 100%);
+    --shadow-gold: 0 8px 24px -12px hsl(215 92% 44% / 0.45);
+    --shadow-purple: 0 8px 24px -12px hsl(240 3% 12% / 0.35);
+    --shadow-card: 0 1px 2px hsl(240 6% 10% / 0.04), 0 8px 24px -12px hsl(240 6% 10% / 0.12);
 
-    --shadow-gold: 0 0 40px -10px hsl(45, 93%, 47% / 0.4);
-    --shadow-purple: 0 0 40px -10px hsl(262, 83%, 55% / 0.4);
-    --shadow-card: 0 6px 24px -8px hsl(38, 30%, 30% / 0.12), 0 2px 6px -2px hsl(38, 30%, 30% / 0.08);
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 3% 12%;
+    --sidebar-primary: 215 92% 44%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 8% 93%;
+    --sidebar-accent-foreground: 240 3% 12%;
+    --sidebar-border: 240 6% 86%;
+    --sidebar-ring: 215 92% 44%;
   }
 
-  /* Dark mode (for users with dark system preference or explicit .dark class) */
+  /* Sombre : même valeurs dans les deux blocs. Le premier sert sans
+     JavaScript (préférence système), le second quand la classe .dark est
+     posée sur <html> (script du <head> + bouton du menu). */
   @media (prefers-color-scheme: dark) {
     :root:not(.light) {
-      --background: 222 47% 6%;
-      --foreground: 210 40% 98%;
-      --card: 222 47% 8%;
-      --card-foreground: 210 40% 98%;
-      --popover: 222 47% 8%;
-      --popover-foreground: 210 40% 98%;
-      --primary: 45 93% 58%;
-      --primary-foreground: 222 47% 6%;
-      --secondary: 222 30% 14%;
-      --secondary-foreground: 210 40% 98%;
-      --muted: 222 30% 18%;
-      --muted-foreground: 215 20% 55%;
-      --accent: 262 83% 58%;
-      --accent-foreground: 210 40% 98%;
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 210 40% 98%;
-      --border: 222 30% 18%;
-      --input: 222 30% 18%;
-      --ring: 45 93% 58%;
-      
-      --gold: 45 93% 58%;
-      --gold-glow: 45 100% 70%;
-      --navy-deep: 222 47% 4%;
-      --navy-light: 222 30% 20%;
-      
-      --purple: 262 83% 58%;
-      --purple-glow: 262 90% 70%;
-      
-      --gradient-gold: linear-gradient(135deg, hsl(45, 93%, 58%), hsl(35, 100%, 50%));
-      --gradient-purple: linear-gradient(135deg, hsl(262, 83%, 58%), hsl(280, 90%, 50%));
-      --gradient-card: linear-gradient(180deg, hsl(222, 47%, 10%), hsl(222, 47%, 6%));
-      /* Same as :root — bg stays cream + zip ellipses even in dark mode (Noé
-         2026-05-04: "pas du noir"). Only the foreground tokens go dark. */
-      --gradient-bg:
-        radial-gradient(ellipse 70% 60% at 8% 10%, hsla(335, 92%, 72%, 0.62), transparent 60%),
-        radial-gradient(ellipse 65% 65% at 92% 90%, hsla(40, 95%, 68%, 0.62), transparent 60%),
-        hsl(38, 26%, 96%);
-      --gradient-bg-purple: radial-gradient(ellipse at top, hsl(262, 47%, 12%), hsl(262, 47%, 4%));
-      
-      --shadow-gold: 0 0 40px -10px hsl(45, 93%, 58% / 0.5);
-      --shadow-purple: 0 0 40px -10px hsl(262, 83%, 58% / 0.5);
-      --shadow-card: 0 4px 30px -5px hsl(0, 0%, 0% / 0.3);
+      color-scheme: dark;
+      --background: 240 6% 7%;
+      --foreground: 240 6% 96%;
+      --card: 240 5% 11%;
+      --card-foreground: 240 6% 96%;
+      --popover: 240 5% 13%;
+      --popover-foreground: 240 6% 96%;
+      --primary: 212 100% 64%;
+      --primary-foreground: 240 6% 7%;
+      --secondary: 240 4% 17%;
+      --secondary-foreground: 240 6% 96%;
+      --muted: 240 4% 17%;
+      --muted-foreground: 240 4% 66%;
+      --accent: 240 6% 96%;
+      --accent-foreground: 240 6% 7%;
+      --destructive: 358 90% 66%;
+      --destructive-foreground: 240 6% 7%;
+      --border: 240 4% 22%;
+      --input: 240 4% 28%;
+      --ring: 212 100% 64%;
 
-      --sidebar-background: 240 5.9% 10%;
-      --sidebar-foreground: 240 4.8% 95.9%;
-      --sidebar-primary: 224.3 76.3% 48%;
-      --sidebar-primary-foreground: 0 0% 100%;
-      --sidebar-accent: 240 3.7% 15.9%;
-      --sidebar-accent-foreground: 240 4.8% 95.9%;
-      --sidebar-border: 240 3.7% 15.9%;
-      --sidebar-ring: 217.2 91.2% 59.8%;
+      --gold: 212 100% 64%;
+      --gold-glow: 212 100% 74%;
+      --navy-deep: 240 6% 7%;
+      --navy-light: 240 4% 17%;
+      --purple: 240 6% 96%;
+      --purple-glow: 240 6% 80%;
+
+      --gradient-gold: linear-gradient(hsl(212, 100%, 64%), hsl(212, 100%, 64%));
+      --gradient-purple: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
+      --gradient-card: linear-gradient(hsl(240, 5%, 11%), hsl(240, 5%, 11%));
+      --gradient-bg: hsl(240, 6%, 7%);
+      --gradient-bg-purple: hsl(240, 6%, 7%);
+
+      --shadow-gold: 0 8px 24px -12px hsl(212 100% 64% / 0.5);
+      --shadow-purple: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
+      --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.6);
+
+      --sidebar-background: 240 5% 11%;
+      --sidebar-foreground: 240 6% 96%;
+      --sidebar-primary: 212 100% 64%;
+      --sidebar-primary-foreground: 240 6% 7%;
+      --sidebar-accent: 240 4% 17%;
+      --sidebar-accent-foreground: 240 6% 96%;
+      --sidebar-border: 240 4% 22%;
+      --sidebar-ring: 212 100% 64%;
     }
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 45 93% 58%;
-    --primary-foreground: 222 47% 6%;
-    --secondary: 222 30% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 222 30% 18%;
-    --muted-foreground: 215 20% 55%;
-    --accent: 262 83% 58%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 30% 18%;
-    --input: 222 30% 18%;
-    --ring: 45 93% 58%;
-    
-    --gold: 45 93% 58%;
-    --gold-glow: 45 100% 70%;
-    --navy-deep: 222 47% 4%;
-    --navy-light: 222 30% 20%;
-    
-    --purple: 262 83% 58%;
-    --purple-glow: 262 90% 70%;
-    
-    --gradient-gold: linear-gradient(135deg, hsl(45, 93%, 58%), hsl(35, 100%, 50%));
-    --gradient-purple: linear-gradient(135deg, hsl(262, 83%, 58%), hsl(280, 90%, 50%));
-    --gradient-card: linear-gradient(180deg, hsl(222, 47%, 10%), hsl(222, 47%, 6%));
-    --gradient-bg: radial-gradient(ellipse at top, hsl(222, 47%, 12%), hsl(222, 47%, 4%));
-    --gradient-bg-purple: radial-gradient(ellipse at top, hsl(262, 47%, 12%), hsl(262, 47%, 4%));
-    
-    --shadow-gold: 0 0 40px -10px hsl(45, 93%, 58% / 0.5);
-    --shadow-purple: 0 0 40px -10px hsl(262, 83%, 58% / 0.5);
-    --shadow-card: 0 4px 30px -5px hsl(0, 0%, 0% / 0.3);
+    color-scheme: dark;
+    --background: 240 6% 7%;
+    --foreground: 240 6% 96%;
+    --card: 240 5% 11%;
+    --card-foreground: 240 6% 96%;
+    --popover: 240 5% 13%;
+    --popover-foreground: 240 6% 96%;
+    --primary: 212 100% 64%;
+    --primary-foreground: 240 6% 7%;
+    --secondary: 240 4% 17%;
+    --secondary-foreground: 240 6% 96%;
+    --muted: 240 4% 17%;
+    --muted-foreground: 240 4% 66%;
+    --accent: 240 6% 96%;
+    --accent-foreground: 240 6% 7%;
+    --destructive: 358 90% 66%;
+    --destructive-foreground: 240 6% 7%;
+    --border: 240 4% 22%;
+    --input: 240 4% 28%;
+    --ring: 212 100% 64%;
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --gold: 212 100% 64%;
+    --gold-glow: 212 100% 74%;
+    --navy-deep: 240 6% 7%;
+    --navy-light: 240 4% 17%;
+    --purple: 240 6% 96%;
+    --purple-glow: 240 6% 80%;
+
+    --gradient-gold: linear-gradient(hsl(212, 100%, 64%), hsl(212, 100%, 64%));
+    --gradient-purple: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
+    --gradient-card: linear-gradient(hsl(240, 5%, 11%), hsl(240, 5%, 11%));
+    --gradient-bg: hsl(240, 6%, 7%);
+    --gradient-bg-purple: hsl(240, 6%, 7%);
+
+    --shadow-gold: 0 8px 24px -12px hsl(212 100% 64% / 0.5);
+    --shadow-purple: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
+    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.6);
+
+    --sidebar-background: 240 5% 11%;
+    --sidebar-foreground: 240 6% 96%;
+    --sidebar-primary: 212 100% 64%;
+    --sidebar-primary-foreground: 240 6% 7%;
+    --sidebar-accent: 240 4% 17%;
+    --sidebar-accent-foreground: 240 6% 96%;
+    --sidebar-border: 240 4% 22%;
+    --sidebar-ring: 212 100% 64%;
   }
 }
 
@@ -204,44 +192,71 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Space Grotesk', sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
     background: var(--gradient-bg);
     min-height: 100vh;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Titres : graisse et interlettrage par défaut. Les tailles restent pilotées
+     par les classes utilitaires de chaque page (une classe gagne toujours sur
+     ces sélecteurs d'élément). */
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 { letter-spacing: -0.025em; }
+
+  /* Focus clavier visible et identique partout. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
   }
 }
 
 @layer utilities {
+  /* --------------------------------------------------------------------------
+   * Anciennes classes décoratives. Les noms sont conservés (ils sont utilisés
+   * dans une vingtaine de composants) mais elles n'affichent plus de dégradé,
+   * de halo ni d'arc-en-ciel.
+   * ----------------------------------------------------------------------- */
   .text-gradient-gold {
-    background: var(--gradient-gold);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: hsl(var(--foreground));
   }
 
   .bg-gradient-gold {
-    background: var(--gradient-gold);
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 
   .shadow-gold {
-    box-shadow: var(--shadow-gold);
+    box-shadow: var(--shadow-card);
   }
 
   .glow-gold {
-    filter: drop-shadow(0 0 20px hsl(45, 93%, 58% / 0.4));
+    filter: none;
   }
 
   .animate-shimmer {
     background: linear-gradient(
       90deg,
-      hsl(222, 30%, 18%) 0%,
-      hsl(222, 30%, 25%) 50%,
-      hsl(222, 30%, 18%) 100%
+      hsl(var(--muted)) 0%,
+      hsl(var(--border)) 50%,
+      hsl(var(--muted)) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
@@ -252,13 +267,9 @@
     100% { background-position: -200% 0; }
   }
 
-  @keyframes pulse-gold {
-    0%, 100% { box-shadow: 0 0 20px hsl(45, 93%, 58% / 0.3); }
-    50% { box-shadow: 0 0 40px hsl(45, 93%, 58% / 0.6); }
-  }
-
+  /* Mise en avant d'un gagnant : un anneau bleu fixe, sans pulsation. */
   .animate-pulse-gold {
-    animation: pulse-gold 2s ease-in-out infinite;
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.25);
   }
 
   @keyframes spin-slow {
@@ -270,58 +281,19 @@
     animation: spin-slow 3s linear infinite;
   }
 
-  /* Aurora orb background effects */
+  /* Halos flous d'arrière-plan : supprimés. */
   .aurora-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.12;
-    animation: aurora-float 12s ease-in-out infinite;
-    pointer-events: none;
-  }
-  .dark .aurora-orb { opacity: 0.18; }
-
-  .aurora-orb-gold {
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, hsl(45, 93%, 58%), transparent 70%);
-    top: -100px; left: -100px;
-    animation-delay: 0s;
-  }
-  .aurora-orb-purple {
-    width: 600px; height: 600px;
-    background: radial-gradient(circle, hsl(262, 83%, 58%), transparent 70%);
-    top: -50px; right: -150px;
-    animation-delay: -4s;
-  }
-  .aurora-orb-blue {
-    width: 400px; height: 400px;
-    background: radial-gradient(circle, hsl(210, 80%, 60%), transparent 70%);
-    bottom: 0; left: 30%;
-    animation-delay: -8s;
+    display: none;
   }
 
-  @keyframes aurora-float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(30px, -20px) scale(1.05); }
-    66% { transform: translate(-20px, 15px) scale(0.95); }
-  }
-
-  /* Rainbow rotating border for spin button */
-  @keyframes rainbow-spin {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
+  /* Bouton principal : plus de bordure arc-en-ciel animée. */
   .rainbow-border-wrap {
-    padding: 3px;
+    padding: 0;
     border-radius: 14px;
-    background: linear-gradient(270deg, #ff0000, #ff7700, #ffff00, #00dd00, #0077ff, #8800ff, #ff0000);
-    background-size: 400% 400%;
-    animation: rainbow-spin 3s linear infinite;
+    background: none;
   }
 
-  /* Odometer digit roller */
+  /* Compteur à chiffres défilants */
   .odometer-digit {
     display: inline-block;
     overflow: hidden;
