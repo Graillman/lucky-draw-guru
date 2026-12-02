@@ -13,7 +13,7 @@
  */
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Plus, Trash2, Sparkles, FileText, Download, Share2, Play, PieChart, Hash, Activity } from 'lucide-react';
-import { LanguageProvider } from '@/contexts/LanguageContext';
+import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
@@ -64,6 +64,77 @@ const DEFAULTS: Item[] = [
   { id: 'c', name: 'Carol',   weight: 20 },
   { id: 'd', name: 'David',   weight: 10 },
 ];
+
+// Entries used when the tool opens in percent mode: they add up to 100.
+const DEFAULTS_PCT: Item[] = [
+  { id: 'a', name: 'Alice',   weight: 40 },
+  { id: 'b', name: 'Bastien', weight: 30 },
+  { id: 'c', name: 'Chloé',   weight: 20 },
+  { id: 'd', name: 'David',   weight: 10 },
+];
+
+// ───── Interface text (English and French) ─────────────────────────────
+type WLang = 'en' | 'fr';
+const WP_TEXT = {
+  en: {
+    locale: 'en-US', pctSign: '%',
+    title: 'Weighted Picker — Pro mode',
+    entriesCount: (n: number, max: number) => `${n}/${max} entries`,
+    share: 'Share', shareAria: 'Share configuration via URL', csv: 'CSV', csvAria: 'Export current configuration to CSV',
+    bulk: 'Bulk paste', bulkAria: 'Open bulk paste editor',
+    bulkHelp: 'Paste from Excel / Google Sheets / CSV / one per line. Supported:', bulkOr: 'or just', bulkDefault: '(defaults weight 1).',
+    bulkArea: 'Bulk paste participant list', cancel: 'Cancel', replace: (n: number) => `Replace list (${n} entries)`,
+    presets: 'Presets:',
+    pEqual: ['Equal', 'All weights = 1'], pGeo: ['Geometric ×2', '1, 2, 4, 8, 16…'], pTier: ['Tier (Gold/Silver/Bronze)', '9 / 3 / 1 cycling'],
+    pDraft: ['Draft priority', 'Last-place highest'], pReset: ['Reset', '2 entries, weight 1'],
+    listTitle: 'Entries & weights', add: 'Add', addAria: 'Add a new entry', namePh: 'Entry name',
+    nameAria: (i: number) => `Name for entry ${i}`, weightAria: (n: string) => `Weight for ${n}`, pctAria: (n: string) => `Percentage for ${n}`,
+    removeAria: (n: string) => `Remove ${n}`, entry: (i: number) => `Entry ${i}`,
+    modeAria: 'How chances are entered', modeWeights: 'Weights', modePercent: 'Percent',
+    pctOk: 'Total: 100%', pctOff: (t: string) => `Total: ${t}%. Each share is rescaled in proportion (right-hand column).`, pctFix: 'Adjust to 100%',
+    winnersLabel: 'Winners to draw:', of: (n: number) => `of ${n}`, noReplace: 'Without replacement',
+    tabWheel: 'Wheel', tabPie: 'Pie chart', tabSim: 'Simulator',
+    pieAria: 'Probability distribution pie chart', pieNote: 'Live probability distribution. Slice size = entry weight ÷ total weight.',
+    simTitle: 'Distribution simulator',
+    simText: (n: string) => `Run ${n} weighted draws and verify the empirical distribution matches your declared weights with a chi-squared goodness-of-fit test.`,
+    simRun: (n: string) => `Run ${n} simulations`, simRunning: 'Running…', observed: 'Observed', expected: 'Expected',
+    chi: 'chi-squared', df: 'degrees of freedom (df)', pval: 'p-value',
+    simOk: '✓ Distribution matches declared weights at standard statistical confidence.',
+    simWarn: '⚠ Marginal — distribution may deviate slightly. Re-run for confirmation.',
+    statEntries: 'Entries', statTotal: 'Total weight', statWinners: 'Winners',
+    copied: 'Link copied to clipboard',
+    csvHead: ['Timestamp', 'Entry', 'Weight', 'Probability (%)', 'Was Winner'], yes: 'Yes', no: 'No', csvFile: 'weighted-draw',
+  },
+  fr: {
+    locale: 'fr-FR', pctSign: ' %',
+    title: 'Roue avec pourcentages',
+    entriesCount: (n: number, max: number) => `${n}/${max} entrées`,
+    share: 'Partager', shareAria: 'Partager la configuration par lien', csv: 'CSV', csvAria: 'Exporter la configuration en CSV',
+    bulk: 'Coller une liste', bulkAria: "Ouvrir l'éditeur de liste",
+    bulkHelp: 'Colle depuis Excel, Google Sheets, un CSV ou une ligne par entrée. Formats acceptés :', bulkOr: 'ou simplement', bulkDefault: '(poids 1 par défaut).',
+    bulkArea: 'Liste de participants à coller', cancel: 'Annuler', replace: (n: number) => `Remplacer la liste (${n} entrées)`,
+    presets: 'Modèles :',
+    pEqual: ['Égal', 'Mêmes chances pour tous'], pGeo: ['Géométrique ×2', '1, 2, 4, 8, 16…'], pTier: ['Paliers (or, argent, bronze)', '9 / 3 / 1 en boucle'],
+    pDraft: ['Priorité inversée', 'Le dernier a le plus de chances'], pReset: ['Réinitialiser', '2 entrées à égalité'],
+    listTitle: 'Entrées et chances', add: 'Ajouter', addAria: 'Ajouter une entrée', namePh: "Nom de l'entrée",
+    nameAria: (i: number) => `Nom de l'entrée ${i}`, weightAria: (n: string) => `Poids de ${n}`, pctAria: (n: string) => `Pourcentage de ${n}`,
+    removeAria: (n: string) => `Supprimer ${n}`, entry: (i: number) => `Entrée ${i}`,
+    modeAria: 'Mode de saisie des chances', modeWeights: 'Poids', modePercent: 'Pourcentages',
+    pctOk: 'Total : 100 %', pctOff: (t: string) => `Total : ${t} %. Chaque part est recalculée en proportion (colonne de droite).`, pctFix: 'Ajuster à 100 %',
+    winnersLabel: 'Gagnants à tirer :', of: (n: number) => `sur ${n}`, noReplace: 'Sans remise',
+    tabWheel: 'Roue', tabPie: 'Camembert', tabSim: 'Simulateur',
+    pieAria: 'Camembert de la répartition des probabilités', pieNote: "Répartition des probabilités en direct. Taille de la part = poids de l'entrée ÷ poids total.",
+    simTitle: 'Simulateur de répartition',
+    simText: (n: string) => `Lance ${n} tirages pondérés et vérifie, par un test du khi-deux, que la répartition obtenue correspond aux chances déclarées.`,
+    simRun: (n: string) => `Lancer ${n} simulations`, simRunning: 'Calcul…', observed: 'Observé', expected: 'Attendu',
+    chi: 'khi-deux', df: 'degrés de liberté (ddl)', pval: 'valeur p',
+    simOk: '✓ La répartition correspond aux chances déclarées, au seuil statistique habituel.',
+    simWarn: "⚠ Résultat limite : la répartition s'écarte légèrement. Relance pour confirmer.",
+    statEntries: 'Entrées', statTotal: 'Total', statWinners: 'Gagnants',
+    copied: 'Lien copié dans le presse-papiers',
+    csvHead: ['Horodatage', 'Entrée', 'Poids', 'Probabilité (%)', 'Gagnant'], yes: 'Oui', no: 'Non', csvFile: 'tirage-pondere',
+  },
+} as const;
 
 // ───── Helpers ──────────────────────────────────────────────────────────────
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -168,7 +239,7 @@ function decodeShare(b64: string): { items: Item[]; winnersCount: number } | nul
 }
 
 // ───── Pie chart canvas ─────────────────────────────────────────────────────
-function PieChartCanvas({ items, total }: { items: Item[]; total: number }) {
+function PieChartCanvas({ items, total, label }: { items: Item[]; total: number; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -235,12 +306,45 @@ function PieChartCanvas({ items, total }: { items: Item[]; total: number }) {
     ctx.fillText(`Σ = ${total.toFixed(total % 1 === 0 ? 0 : 1)}`, cx, cy);
   }, [items, total]);
 
-  return <canvas ref={canvasRef} className="block mx-auto" aria-label="Probability distribution pie chart" />;
+  return <canvas ref={canvasRef} className="block mx-auto" aria-label={label} />;
+}
+
+/** Number box that keeps what the user is typing (including "0," or "12.") and
+ *  only reports valid positive numbers. Accepts a decimal comma. */
+function NumField({ value, onCommit, ariaLabel, locale }: { value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string }) {
+  const show = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false });
+  const [text, setText] = useState(show(value));
+  const focused = useRef(false);
+  useEffect(() => { if (!focused.current) setText(show(value)); }, [value, locale]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={text}
+      onFocus={e => { focused.current = true; e.target.select(); }}
+      onBlur={() => { focused.current = false; setText(show(value)); }}
+      onChange={e => {
+        const raw = e.target.value.replace(',', '.').trim();
+        if (!/^\d{0,4}\.?\d{0,2}$/.test(raw)) return;
+        setText(e.target.value);
+        const n = parseFloat(raw);
+        if (Number.isFinite(n) && n > 0) onCommit(n);
+      }}
+      className="w-16 text-center text-xs border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums"
+      aria-label={ariaLabel}
+    />
+  );
 }
 
 // ───── Main component ──────────────────────────────────────────────────────
-const WeightedPickerProInner = () => {
-  const [items, setItems] = useState<Item[]>(DEFAULTS);
+const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percentDefault: boolean }) => {
+  const ctx = useLanguage();
+  const L = WP_TEXT[lang ?? (ctx.language === 'fr' ? 'fr' : 'en')];
+  const locale = L.locale;
+  const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
+  const [items, setItems] = useState<Item[]>(percentDefault ? DEFAULTS_PCT : DEFAULTS);
+  // Percent mode: the number typed next to each entry is read as a percentage.
+  const [pctMode, setPctMode] = useState(percentDefault);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState('');
   const [activeTab, setActiveTab] = useState<'wheel' | 'pie' | 'sim'>('wheel');
@@ -255,8 +359,10 @@ const WeightedPickerProInner = () => {
   // ── Load from URL share param or localStorage on mount ─────────
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const shareParam = urlParams.get('s');
+    // New links carry the list in the fragment, which is never sent to a
+    // server; links created before that (?s=) keep working.
+    const shareParam = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('s')
+      || new URLSearchParams(window.location.search).get('s');
     if (shareParam) {
       const decoded = decodeShare(shareParam);
       if (decoded && decoded.items.length > 0) {
@@ -268,10 +374,11 @@ const WeightedPickerProInner = () => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const data = JSON.parse(saved) as { items: Item[]; winnersCount: number };
+        const data = JSON.parse(saved) as { items: Item[]; winnersCount: number; pctMode?: boolean };
         if (Array.isArray(data.items) && data.items.length > 0) {
           setItems(data.items);
           setWinnersCount(data.winnersCount || 1);
+          if (typeof data.pctMode === 'boolean') setPctMode(data.pctMode);
         }
       }
     } catch { /* ignore */ }
@@ -281,20 +388,22 @@ const WeightedPickerProInner = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, winnersCount }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, winnersCount, pctMode }));
     } catch { /* quota exceeded — ignore */ }
-  }, [items, winnersCount]);
+  }, [items, winnersCount, pctMode]);
 
   const totalWeight = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const participants = useMemo(() => items.map(i => ({ pseudo: i.name, weight: i.weight })), [items]);
+
+  const totalIs100 = Math.abs(totalWeight - 100) < 0.05;
 
   const getPct = useCallback((weight: number) => totalWeight > 0 ? ((weight / totalWeight) * 100).toFixed(1) : '0.0', [totalWeight]);
 
   // ── Item ops ───────────────────────────────────────────────────
   const addItem = useCallback(() => {
     if (items.length >= MAX_ENTRIES) return;
-    setItems(prev => [...prev, { id: uid(), name: `Entry ${prev.length + 1}`, weight: 10 }]);
-  }, [items.length]);
+    setItems(prev => [...prev, { id: uid(), name: L.entry(prev.length + 1), weight: 10 }]);
+  }, [items.length, L]);
 
   const removeItem = useCallback((id: string) => {
     setItems(prev => prev.filter(i => i.id !== id));
@@ -308,10 +417,27 @@ const WeightedPickerProInner = () => {
     setItems(prev => prev.map(i => i.id === id ? { ...i, weight: clampWeight(weightInput) } : i));
   }, []);
 
+  // Rescale every entry so the total is exactly 100 (one decimal). The rounding
+  // remainder goes to the largest share.
+  const normalizeTo100 = useCallback(() => {
+    setItems(prev => {
+      const total = prev.reduce((sum, i) => sum + i.weight, 0);
+      if (total <= 0) return prev;
+      const scaled = prev.map(i => ({ ...i, weight: Math.max(0.1, Math.round((i.weight / total) * 1000) / 10) }));
+      const diff = Math.round((100 - scaled.reduce((sum, i) => sum + i.weight, 0)) * 10) / 10;
+      if (diff !== 0) {
+        let k = 0;
+        scaled.forEach((it, idx) => { if (it.weight > scaled[k].weight) k = idx; });
+        scaled[k] = { ...scaled[k], weight: Math.max(0.1, Math.round((scaled[k].weight + diff) * 10) / 10) };
+      }
+      return scaled;
+    });
+  }, []);
+
   // ── Presets ────────────────────────────────────────────────────
   const applyPreset = useCallback((preset: 'equal' | 'geometric' | 'tier' | 'draft' | 'clear') => {
     if (preset === 'clear') {
-      setItems([{ id: uid(), name: 'Entry 1', weight: 1 }, { id: uid(), name: 'Entry 2', weight: 1 }]);
+      setItems([{ id: uid(), name: L.entry(1), weight: 1 }, { id: uid(), name: L.entry(2), weight: 1 }]);
       return;
     }
     setItems(prev => prev.map((item, i) => {
@@ -325,7 +451,7 @@ const WeightedPickerProInner = () => {
       if (preset === 'draft') weight = Math.max(1, prev.length - i); // last-place gets highest
       return { ...item, weight };
     }));
-  }, []);
+  }, [L]);
 
   // ── Bulk paste ─────────────────────────────────────────────────
   const handleBulkPaste = useCallback(() => {
@@ -372,35 +498,35 @@ const WeightedPickerProInner = () => {
   const handleExportCSV = useCallback(() => {
     const ts = new Date().toISOString();
     const rows = [
-      ['Timestamp', 'Entry', 'Weight', 'Probability (%)', 'Was Winner'].join(','),
+      L.csvHead.join(','),
       ...items.map(i => [
         ts,
         `"${i.name.replace(/"/g, '""')}"`,
         i.weight.toString(),
         getPct(i.weight),
-        winners.includes(i.name) ? 'Yes' : 'No',
+        winners.includes(i.name) ? L.yes : L.no,
       ].join(',')),
     ].join('\n');
     const blob = new Blob([rows], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `weighted-draw-${ts.replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+    a.download = `${L.csvFile}-${ts.replace(/[:.]/g, '-').slice(0, 19)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [items, winners, getPct]);
+  }, [items, winners, getPct, L]);
 
   const handleShareConfig = useCallback(async () => {
     const param = encodeShare(items, winnersCount);
-    const shareUrl = `${window.location.origin}${window.location.pathname}?s=${param}`;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#s=${param}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setShareToast('Link copied to clipboard');
+      setShareToast(L.copied);
     } catch {
       setShareToast(shareUrl);
     }
     setTimeout(() => setShareToast(null), 3500);
-  }, [items, winnersCount]);
+  }, [items, winnersCount, L]);
 
   // ── Render ─────────────────────────────────────────────────────
   return (
@@ -410,18 +536,18 @@ const WeightedPickerProInner = () => {
       <div className="flex flex-wrap gap-2 items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
-          <h2 className="text-base md:text-lg font-bold text-foreground">Weighted Picker — Pro mode</h2>
-          <span className="text-xs text-muted-foreground hidden md:inline">{items.length}/{MAX_ENTRIES} entries · Σ {totalWeight.toFixed(totalWeight % 1 === 0 ? 0 : 1)}</span>
+          <h2 className="text-base md:text-lg font-bold text-foreground">{L.title}</h2>
+          <span className="text-xs text-muted-foreground hidden md:inline">{L.entriesCount(items.length, MAX_ENTRIES)} · Σ {fmt(totalWeight)}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <button onClick={handleShareConfig} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label="Share configuration via URL">
-            <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Share
+          <button onClick={handleShareConfig} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.shareAria}>
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> {L.share}
           </button>
-          <button onClick={handleExportCSV} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label="Export current configuration to CSV">
-            <Download className="w-3.5 h-3.5" aria-hidden="true" /> CSV
+          <button onClick={handleExportCSV} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.csvAria}>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /> {L.csv}
           </button>
-          <button onClick={() => setBulkOpen(b => !b)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label="Open bulk paste editor">
-            <FileText className="w-3.5 h-3.5" aria-hidden="true" /> Bulk paste
+          <button onClick={() => setBulkOpen(b => !b)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.bulkAria}>
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" /> {L.bulk}
           </button>
         </div>
       </div>
@@ -436,7 +562,7 @@ const WeightedPickerProInner = () => {
       {bulkOpen && (
         <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
           <p className="text-xs text-muted-foreground">
-            Paste from Excel / Google Sheets / CSV / one per line. Supported: <code className="bg-muted px-1 rounded">Alice, 3</code>, <code className="bg-muted px-1 rounded">Alice: 3</code>, <code className="bg-muted px-1 rounded">Alice (3)</code>, <code className="bg-muted px-1 rounded">{'Alice'}[TAB]{'3'}</code>, or just <code className="bg-muted px-1 rounded">Alice</code> (defaults weight 1).
+            {L.bulkHelp} <code className="bg-muted px-1 rounded">Alice, 3</code>, <code className="bg-muted px-1 rounded">Alice: 3</code>, <code className="bg-muted px-1 rounded">Alice (3)</code>, <code className="bg-muted px-1 rounded">{'Alice'}[TAB]{'3'}</code>, {L.bulkOr} <code className="bg-muted px-1 rounded">Alice</code> {L.bulkDefault}
           </p>
           <textarea
             value={bulkText}
@@ -444,12 +570,12 @@ const WeightedPickerProInner = () => {
             placeholder={`Alice: 3\nBob: 1\nCarol: 1\nDavid: 1\nEva (5)`}
             rows={8}
             className="w-full text-sm bg-card border border-border rounded-md p-2 font-mono text-foreground outline-none focus:ring-2 focus:ring-primary"
-            aria-label="Bulk paste participant list"
+            aria-label={L.bulkArea}
           />
           <div className="flex gap-2 justify-end">
-            <button onClick={() => { setBulkOpen(false); setBulkText(''); }} className="px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/70 text-muted-foreground">Cancel</button>
+            <button onClick={() => { setBulkOpen(false); setBulkText(''); }} className="px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/70 text-muted-foreground">{L.cancel}</button>
             <button onClick={handleBulkPaste} disabled={!bulkText.trim()} className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold">
-              Replace list ({parseBulk(bulkText).length} entries)
+              {L.replace(parseBulk(bulkText).length)}
             </button>
           </div>
         </div>
@@ -457,17 +583,17 @@ const WeightedPickerProInner = () => {
 
       {/* Presets */}
       <div className="flex flex-wrap gap-1.5 items-center">
-        <span className="text-xs font-semibold text-muted-foreground mr-1">Presets:</span>
+        <span className="text-xs font-semibold text-muted-foreground mr-1">{L.presets}</span>
         {([
-          { id: 'equal', label: 'Equal', desc: 'All weights = 1' },
-          { id: 'geometric', label: 'Geometric ×2', desc: '1, 2, 4, 8, 16…' },
-          { id: 'tier', label: 'Tier (Gold/Silver/Bronze)', desc: '9 / 3 / 1 cycling' },
-          { id: 'draft', label: 'Draft priority', desc: 'Last-place highest' },
-          { id: 'clear', label: 'Reset', desc: '2 entries, weight 1' },
-        ] as const).map(p => (
+          { id: 'equal' as const, label: L.pEqual[0], desc: L.pEqual[1] },
+          { id: 'geometric' as const, label: L.pGeo[0], desc: L.pGeo[1] },
+          { id: 'tier' as const, label: L.pTier[0], desc: L.pTier[1] },
+          { id: 'draft' as const, label: L.pDraft[0], desc: L.pDraft[1] },
+          { id: 'clear' as const, label: L.pReset[0], desc: L.pReset[1] },
+        ]).map(p => (
           <button
             key={p.id}
-            onClick={() => applyPreset(p.id)}
+            onClick={() => { applyPreset(p.id); if (pctMode) normalizeTo100(); }}
             title={p.desc}
             className="px-2.5 py-1 rounded-md text-xs font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border transition-colors"
           >
@@ -481,14 +607,20 @@ const WeightedPickerProInner = () => {
         {/* LEFT — Items list */}
         <div className="space-y-2 min-w-0">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-foreground">Entries &amp; weights</h3>
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="text-sm font-bold text-foreground truncate">{L.listTitle}</h3>
+              <div role="group" aria-label={L.modeAria} className="inline-flex rounded-md border border-border bg-muted/30 p-0.5 text-[11px] font-medium">
+                <button type="button" aria-pressed={!pctMode} onClick={() => setPctMode(false)} className={`px-2 py-0.5 rounded ${!pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{L.modeWeights}</button>
+                <button type="button" aria-pressed={pctMode} onClick={() => setPctMode(true)} className={`px-2 py-0.5 rounded ${pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{L.modePercent}</button>
+              </div>
+            </div>
             <button
               onClick={addItem}
               disabled={items.length >= MAX_ENTRIES}
               className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Add a new entry"
+              aria-label={L.addAria}
             >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" /> {L.add}
             </button>
           </div>
 
@@ -504,26 +636,25 @@ const WeightedPickerProInner = () => {
                     value={item.name}
                     onChange={e => updateName(item.id, e.target.value)}
                     className="flex-1 min-w-0 text-sm bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground"
-                    placeholder="Entry name"
+                    placeholder={L.namePh}
                     maxLength={60}
-                    aria-label={`Name for entry ${idx + 1}`}
+                    aria-label={L.nameAria(idx + 1)}
                   />
-                  <input
-                    type="number"
-                    min={1}
-                    max={MAX_WEIGHT}
-                    step={1}
+                  <NumField
                     value={item.weight}
-                    onChange={e => updateWeight(item.id, Number(e.target.value))}
-                    className="w-16 text-center text-xs border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums"
-                    aria-label={`Weight for ${item.name}`}
+                    onCommit={n => updateWeight(item.id, pctMode ? Math.min(100, n) : n)}
+                    ariaLabel={pctMode ? L.pctAria(item.name) : L.weightAria(item.name)}
+                    locale={locale}
                   />
-                  <span className="text-xs font-bold text-primary min-w-[44px] text-right tabular-nums">{pct}%</span>
+                  {pctMode && <span className="text-xs text-muted-foreground -ml-1" aria-hidden="true">%</span>}
+                  {(!pctMode || !totalIs100) && (
+                    <span className="text-xs font-bold text-primary min-w-[44px] text-right tabular-nums">{fmt(pct)}{L.pctSign}</span>
+                  )}
                   {items.length > 2 && (
                     <button
                       onClick={() => removeItem(item.id)}
                       className="text-muted-foreground/40 hover:text-destructive transition-colors p-1"
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={L.removeAria(item.name)}
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -533,10 +664,20 @@ const WeightedPickerProInner = () => {
             })}
           </div>
 
+          {/* Percent mode: say whether the shares add up to 100 */}
+          {pctMode && (totalIs100 ? (
+            <p className="px-1 text-xs font-medium text-green-700 dark:text-green-400">{L.pctOk} ✓</p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+              <p className="text-xs text-amber-700 dark:text-amber-300">{L.pctOff(fmt(totalWeight))}</p>
+              <button type="button" onClick={normalizeTo100} className="px-2.5 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90">{L.pctFix}</button>
+            </div>
+          ))}
+
           {/* Multi-winner control */}
           <div className="flex items-center gap-3 p-3 rounded-md border border-border bg-muted/10">
             <Hash className="w-4 h-4 text-primary" aria-hidden="true" />
-            <label htmlFor="winnersCount" className="text-xs font-medium text-foreground">Winners to draw:</label>
+            <label htmlFor="winnersCount" className="text-xs font-medium text-foreground">{L.winnersLabel}</label>
             <input
               id="winnersCount"
               type="number"
@@ -546,8 +687,8 @@ const WeightedPickerProInner = () => {
               onChange={e => setWinnersCount(Math.max(1, Math.min(items.length, Number(e.target.value) || 1)))}
               className="w-16 text-center text-sm border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums"
             />
-            <span className="text-xs text-muted-foreground">of {items.length}</span>
-            {winnersCount > 1 && <span className="text-xs text-muted-foreground italic ml-auto">Without replacement</span>}
+            <span className="text-xs text-muted-foreground">{L.of(items.length)}</span>
+            {winnersCount > 1 && <span className="text-xs text-muted-foreground italic ml-auto">{L.noReplace}</span>}
           </div>
         </div>
 
@@ -557,10 +698,10 @@ const WeightedPickerProInner = () => {
           {/* Tabs */}
           <div role="tablist" className="inline-flex rounded-lg border border-border bg-muted/30 p-1 text-xs font-medium">
             {([
-              { id: 'wheel', label: 'Wheel', Icon: Play },
-              { id: 'pie',   label: 'Pie chart', Icon: PieChart },
-              { id: 'sim',   label: 'Simulator', Icon: Activity },
-            ] as const).map(({ id, label, Icon }) => (
+              { id: 'wheel' as const, label: L.tabWheel, Icon: Play },
+              { id: 'pie' as const,   label: L.tabPie, Icon: PieChart },
+              { id: 'sim' as const,   label: L.tabSim, Icon: Activity },
+            ]).map(({ id, label, Icon }) => (
               <button
                 key={id}
                 role="tab"
@@ -599,8 +740,8 @@ const WeightedPickerProInner = () => {
 
             {activeTab === 'pie' && (
               <div className="space-y-3 w-full">
-                <PieChartCanvas items={items} total={totalWeight} />
-                <p className="text-xs text-muted-foreground text-center">Live probability distribution. Slice size = entry weight ÷ total weight.</p>
+                <PieChartCanvas items={items} total={totalWeight} label={L.pieAria} />
+                <p className="text-xs text-muted-foreground text-center">{L.pieNote}</p>
               </div>
             )}
 
@@ -608,16 +749,16 @@ const WeightedPickerProInner = () => {
               <div className="space-y-4 w-full">
                 <div className="text-center space-y-2">
                   <Activity className="w-8 h-8 text-primary mx-auto" aria-hidden="true" />
-                  <h4 className="text-base font-bold text-foreground">Distribution simulator</h4>
+                  <h4 className="text-base font-bold text-foreground">{L.simTitle}</h4>
                   <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                    Run {SIM_RUNS.toLocaleString('en-US')} weighted draws and verify the empirical distribution matches your declared weights with a chi-squared goodness-of-fit test.
+                    {L.simText(SIM_RUNS.toLocaleString(locale))}
                   </p>
                   <button
                     onClick={handleRunSimulation}
                     disabled={isSimulating || items.length < 2}
                     className="px-4 py-2 rounded-md text-sm font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
                   >
-                    {isSimulating ? 'Running…' : `Run ${SIM_RUNS.toLocaleString('en-US')} simulations`}
+                    {isSimulating ? L.simRunning : L.simRun(SIM_RUNS.toLocaleString(locale))}
                   </button>
                 </div>
 
@@ -639,28 +780,28 @@ const WeightedPickerProInner = () => {
                               <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: `${(obsPct / maxPct) * 100}%`, opacity: 0.85 }} />
                             </div>
                             <span className="text-muted-foreground tabular-nums w-32 text-right">
-                              {obs.toLocaleString('en-US')} / {Math.round(exp).toLocaleString('en-US')}
+                              {obs.toLocaleString(locale)} / {Math.round(exp).toLocaleString(locale)}
                             </span>
                           </div>
                         );
                       })}
                     </div>
                     <div className="text-xs text-muted-foreground flex gap-3 justify-center">
-                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary" /> Observed</span>
-                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary/30" /> Expected</span>
+                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary" /> {L.observed}</span>
+                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary/30" /> {L.expected}</span>
                     </div>
 
                     {/* Stat verdict */}
                     <div className={`rounded-lg p-3 border ${simResult.pValue > 0.05 ? 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-400'}`}>
                       <div className="font-mono text-xs space-y-0.5">
-                        <div>chi-squared = {simResult.chi2.toFixed(3)}</div>
-                        <div>degrees of freedom (df) = {simResult.df}</div>
-                        <div>p-value ≈ {simResult.pValue.toFixed(4)}</div>
+                        <div>{L.chi} = {simResult.chi2.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</div>
+                        <div>{L.df} = {simResult.df}</div>
+                        <div>{L.pval} ≈ {simResult.pValue.toLocaleString(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div>
                       </div>
                       <div className="text-sm font-bold mt-2">
                         {simResult.pValue > 0.05
-                          ? '✓ Distribution matches declared weights at standard statistical confidence.'
-                          : '⚠ Marginal — distribution may deviate slightly. Re-run for confirmation.'}
+                          ? L.simOk
+                          : L.simWarn}
                       </div>
                     </div>
                   </div>
@@ -672,15 +813,15 @@ const WeightedPickerProInner = () => {
           {/* Quick stats */}
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">Entries</div>
+              <div className="text-muted-foreground">{L.statEntries}</div>
               <div className="text-base font-bold text-foreground tabular-nums">{items.length}</div>
             </div>
             <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">Total weight</div>
-              <div className="text-base font-bold text-foreground tabular-nums">{totalWeight.toFixed(totalWeight % 1 === 0 ? 0 : 1)}</div>
+              <div className="text-muted-foreground">{L.statTotal}</div>
+              <div className="text-base font-bold text-foreground tabular-nums">{fmt(totalWeight)}{pctMode ? L.pctSign : ''}</div>
             </div>
             <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">Winners</div>
+              <div className="text-muted-foreground">{L.statWinners}</div>
               <div className="text-base font-bold text-foreground tabular-nums">{winnersCount}</div>
             </div>
           </div>
@@ -690,9 +831,10 @@ const WeightedPickerProInner = () => {
   );
 };
 
-const WeightedPickerProIsland = () => (
+/** `lang` forces the interface language; `percent` opens the tool in percent mode. */
+const WeightedPickerProIsland = ({ lang, percent = false }: { lang?: WLang; percent?: boolean }) => (
   <LanguageProvider>
-    <WeightedPickerProInner />
+    <WeightedPickerProInner lang={lang} percentDefault={percent} />
   </LanguageProvider>
 );
 

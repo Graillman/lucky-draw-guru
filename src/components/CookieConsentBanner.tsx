@@ -18,17 +18,35 @@ function CookieConsentBannerInner() {
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  // Show after a small delay so it doesn't flash on load
+  // This banner is the fallback. Google's certified consent message (AdSense ›
+  // Privacy & messaging) is delivered by the AdSense tag itself: when it is in
+  // charge for this visitor, it exposes the IAB `__tcfapi` with a loaded CMP and
+  // `gdprApplies`, or draws its own dialog. In that case we show nothing.
   useEffect(() => {
-    try {
-      const consent = localStorage.getItem('cookie_consent');
-      if (!consent) {
-        const timer = setTimeout(() => setVisible(true), 1500);
-        return () => clearTimeout(timer);
+    let consent: string | null = null;
+    try { consent = localStorage.getItem('cookie_consent'); } catch { /* localStorage unavailable */ }
+    if (consent) return;
+    type Ping = { cmpLoaded?: boolean; gdprApplies?: boolean };
+    let googleInCharge = false;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      const tcf = (window as unknown as { __tcfapi?: (cmd: string, v: number, cb: (p: Ping) => void) => void }).__tcfapi;
+      if (typeof tcf === 'function') {
+        try { tcf('ping', 2, p => { if (p && p.cmpLoaded && p.gdprApplies) googleInCharge = true; }); } catch { /* ignore */ }
       }
-    } catch {
-      /* localStorage unavailable */
-    }
+      if (googleInCharge || document.querySelector('.fc-consent-root')) {
+        clearInterval(timer);
+        return;
+      }
+      // The ad tag loads when the browser is idle (up to 4 s after load); give
+      // the consent message time to announce itself before falling back.
+      if (tries >= 18) {
+        clearInterval(timer);
+        setVisible(true);
+      }
+    }, 500);
+    return () => clearInterval(timer);
   }, []);
 
   // Auto-collapse the full card after 20s; user can still re-open via the chip

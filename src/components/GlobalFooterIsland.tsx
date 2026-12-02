@@ -5,6 +5,27 @@ import FeedbackBox from "@/components/FeedbackBox";
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
 // of the early-2010s primaries the small logo previously used.
+// Lets a visitor change their cookie choice at any time (required by Google's
+// consent programme). With Google's message it reopens that message; with our
+// own banner it clears the stored choice and shows the banner again.
+const COOKIE_LINK: Record<string, string> = {
+  en: 'Privacy and cookie settings',
+  fr: 'Confidentialité et cookies',
+  es: 'Privacidad y cookies',
+  de: 'Datenschutz und Cookies',
+  pt: 'Privacidade e cookies',
+  it: 'Privacy e cookie',
+};
+function reopenConsent() {
+  const fc = (window as unknown as { googlefc?: { callbackQueue?: unknown[]; showRevocationMessage?: () => void } }).googlefc;
+  if (fc && fc.callbackQueue && fc.showRevocationMessage) {
+    fc.callbackQueue.push(fc.showRevocationMessage);
+    return;
+  }
+  try { localStorage.removeItem('cookie_consent'); } catch { /* ignore */ }
+  window.location.reload();
+}
+
 const WheelLogoSmall = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
 // Localized pages column per language. NL/PL/TR/ZH had no entries — falls back
@@ -127,6 +148,7 @@ const GlobalFooterInner = () => {
               <a href="/contact" className="hover:text-primary transition-colors">{t.contact}</a>
               <a href="/faq" className="hover:text-primary transition-colors">FAQ</a>
               <a href="/privacy-policy" className="hover:text-primary transition-colors">{t.privacy}</a>
+              <button type="button" onClick={reopenConsent} className="text-left hover:text-primary transition-colors">{COOKIE_LINK[language] ?? COOKIE_LINK.en}</button>
               <a href="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</a>
             </nav>
           </div>

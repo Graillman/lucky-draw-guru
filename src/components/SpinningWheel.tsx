@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
+import { useOptionalLanguage } from "@/contexts/LanguageContext";
+
+// Label of the hub button, per interface language (kept short: the hub is small).
+const HUB_TEXT: Record<string, [string, string]> = {
+  en: ["SPIN", "tap to play"],
+  fr: ["LANCER", "appuie ici"],
+  es: ["GIRAR", "toca aquí"],
+  de: ["DREHEN", "hier tippen"],
+  pt: ["GIRAR", "toque aqui"],
+  it: ["GIRA", "tocca qui"],
+};
 
 interface Participant {
   pseudo: string;
@@ -171,6 +182,7 @@ export function SpinningWheel({
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = false,
   centerSpinButton = true,
 }: SpinningWheelProps) {
+  const hubText = HUB_TEXT[useOptionalLanguage()?.language ?? "en"] ?? HUB_TEXT.en;
   // Editorial overlay: when a spin handler is provided, swap the canvas-drawn
   // hub + "Click to spin" arc text for a React `.btn-spin-center` button (with
   // animated conic-gradient halo, defined in editorial.css). Pass
@@ -949,8 +961,8 @@ export function SpinningWheel({
               <span className="spin-loading"><span /><span /><span /></span>
             ) : (
               <>
-                <span className="spin-label">SPIN</span>
-                <span className="spin-sub">tap to play</span>
+                <span className="spin-label">{hubText[0]}</span>
+                <span className="spin-sub">{hubText[1]}</span>
               </>
             )}
           </button>

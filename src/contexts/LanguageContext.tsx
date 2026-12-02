@@ -95,6 +95,12 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
   );
 }
 
+/** Like useLanguage, but returns undefined outside a provider. For leaf
+ *  components (the wheel) that are sometimes rendered on their own. */
+export function useOptionalLanguage(): LanguageContextType | undefined {
+  return useContext(LanguageContext);
+}
+
 export function useLanguage(): LanguageContextType {
   const context = useContext(LanguageContext);
   if (context === undefined) {
