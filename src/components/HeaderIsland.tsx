@@ -12,6 +12,17 @@ const WheelLogo = () => <span className="logo-mark-ed" aria-hidden="true" />;
 // /tirage-au-sort don't see English entries in the dropdown. Each entry gets a
 // dot in one of the six wheel colours (no emoji in the interface chrome).
 import type { Translations } from '@/lib/i18n';
+// The two newest wheels exist in English and in French only.
+const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: string }[]> = {
+  en: [
+    { path: "/wheel-spinner-for-presentations", label: "Presentation Wheel", subtitle: "Full screen, verifiable draw" },
+    { path: "/fantasy-wheel-spinner", label: "Fantasy Wheel", subtitle: "Themed wheels for game nights" },
+  ],
+  fr: [
+    { path: "/tirage-au-sort-professionnel", label: "Roue pro", subtitle: "Plein écran, tirage vérifiable" },
+    { path: "/roue-fantasy", label: "Roue fantasy", subtitle: "Roues à thème pour vos parties" },
+  ],
+};
 const DOTS = ["var(--rose)", "var(--amber-2)", "var(--amber)", "var(--emerald)", "var(--sky)", "var(--violet)"];
 const buildToolLinks = (t: Translations) => [
   { path: "/", label: t.navSpinWheel },
@@ -38,8 +49,9 @@ function parseParticipantsFromText(text: string): { pseudo: string; weight: numb
 }
 
 const HeaderIsland = () => {
-  const { t } = useLanguage();
-  const toolLinks = buildToolLinks(t);
+  const { t, language } = useLanguage();
+  const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t);
+  const toolLinks = [...baseLinks.slice(0, 3), ...(EXTRA_TOOLS[language] ?? []), ...baseLinks.slice(3)];
   const [toolsOpen, setToolsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [pathname, setPathname] = useState("");
@@ -160,7 +172,7 @@ const HeaderIsland = () => {
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: DOTS[i % DOTS.length] }} aria-hidden="true" />
                       {tool.label}
                     </span>
-                    {'subtitle' in tool && tool.subtitle && (
+                    {tool.subtitle && (
                       <span className="block text-xs text-muted-foreground mt-0.5 pl-[18px]">{tool.subtitle}</span>
                     )}
                   </a>

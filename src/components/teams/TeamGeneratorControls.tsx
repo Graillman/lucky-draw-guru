@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cryptoShuffle } from "@/lib/cryptoRandom";
 import { Users, Shuffle, Hash } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -22,7 +23,7 @@ const TeamGeneratorControls = ({ participantCount, onGenerateTeams, participants
   const generateTeams = () => {
     if (participantCount < 2) return;
 
-    const shuffled = [...participants].sort(() => Math.random() - 0.5);
+    const shuffled = cryptoShuffle([...participants]);
     const teams: string[][] = [];
 
     if (generationMode === "count") {

@@ -85,7 +85,6 @@ const GlobalFooterInner = () => {
             <nav className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               <a href="/" className="hover:text-primary transition-colors">Spin the Wheel</a>
               <a href="/wheel-of-names" className="hover:text-primary transition-colors">Wheel of Names</a>
-              <a href="/random-name-picker" className="hover:text-primary transition-colors">Random Name Picker</a>
               <a href="/weighted-random-picker" className="hover:text-primary transition-colors">Weighted Picker</a>
               <a href="/yes-no-wheel" className="hover:text-primary transition-colors">Yes or No Wheel</a>
               <a href="/coin-flip" className="hover:text-primary transition-colors">Coin Flip</a>
