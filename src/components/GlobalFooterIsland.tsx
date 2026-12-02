@@ -29,12 +29,16 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
+    { href: '/roue-fantasy', label: 'Roue fantasy' },
+    { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
   ]},
   fr: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Tirage au sort pondéré' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
+    { href: '/roue-fantasy', label: 'Roue fantasy' },
+    { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
     { href: '/mentions-legales', label: 'Mentions légales' },
   ]},
   de: { title: 'Auf Deutsch', links: [
@@ -97,6 +101,8 @@ const GlobalFooterInner = () => {
               <a href="/weighted-random-picker" className="hover:text-primary transition-colors">Weighted Picker</a>
               <a href="/yes-no-wheel" className="hover:text-primary transition-colors">Yes or No Wheel</a>
               <a href="/coin-flip" className="hover:text-primary transition-colors">Coin Flip</a>
+              <a href="/fantasy-wheel-spinner" className="hover:text-primary transition-colors">Fantasy Wheel</a>
+              <a href="/wheel-spinner-for-presentations" className="hover:text-primary transition-colors">Wheel for Presentations</a>
               <a href="/team-generator" className="hover:text-primary transition-colors">Team Generator</a>
               <a href="/random-number-picker" className="hover:text-primary transition-colors">Number Picker</a>
               <a href="/classroom-picker" className="hover:text-primary transition-colors">Classroom Picker</a>
