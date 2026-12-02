@@ -26,22 +26,30 @@ for (const file of parts) {
   for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) locs.add(m[1].trim());
 }
 
-// A page that only redirects (Astro.redirect in static mode = meta-refresh stub) is never listed.
-function isRedirectStub(urlPath) {
-  const rel = urlPath.replace(/^\/|\/$/g, '');
+// Only pages that are their own canonical are listed: no redirect stubs
+// (Astro.redirect in static mode = meta-refresh page), no page canonicalised to another URL.
+function shouldList(urlPath) {
+  const self = urlPath.replace(/\/$/, '') || '/';
+  const rel = self.replace(/^\//, '');
   const candidates = rel === '' ? ['index.html'] : [`${rel}.html`, path.join(rel, 'index.html')];
   for (const candidate of candidates) {
     const file = path.join(distDir, candidate);
-    if (fs.existsSync(file)) {
-      return /http-equiv=["']?refresh/i.test(fs.readFileSync(file, 'utf8').slice(0, 3000));
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, 'utf8');
+    if (/http-equiv=["']?refresh/i.test(html.slice(0, 3000))) return false;
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
+    if (canonical) {
+      const target = new URL(canonical[1], siteUrl).pathname.replace(/\/$/, '') || '/';
+      if (target !== self) return false;
     }
+    return true;
   }
-  return false;
+  return true;
 }
 
 const urls = [...locs]
   .map((u) => new URL(u).pathname)
-  .filter((p) => !isRedirectStub(p))
+  .filter((p) => shouldList(p))
   .map((p) => (p === '/' ? `${siteUrl}/` : `${siteUrl}${p.replace(/\/$/, '')}`))
   .sort();
 
