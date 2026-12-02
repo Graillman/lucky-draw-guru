@@ -89,13 +89,13 @@ const USOS = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Rad van fortuin online:</strong> Typ je opties, klik op Draaien en het resultaat wordt bepaald met <code>window.crypto.getRandomValues()</code> — elke optie heeft precies gelijke kans. Nul bias, nul manipulatie.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">Wanneer gebruik je het rad van fortuin?</h2>

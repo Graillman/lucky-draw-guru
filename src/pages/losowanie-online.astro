@@ -89,13 +89,13 @@ const USOS = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Losowanie online:</strong> Wpisz uczestników, kliknij Zakręć i wynik jest losowany za pomocą <code>window.crypto.getRandomValues()</code> — każdy uczestnik ma dokładnie takie samo prawdopodobieństwo. Zero stronniczości, zero manipulacji.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">Kiedy używać losowania online?</h2>

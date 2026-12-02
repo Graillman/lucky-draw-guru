@@ -89,13 +89,13 @@ const defaultParticipants = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Namenrad:</strong> Trage alle Namen ein, drehe das Rad und erhalte sofort einen zufälligen Namen. Kryptografisch fair — mit <code>window.crypto.getRandomValues()</code>. Jeder Name hat exakt die gleiche Wahrscheinlichkeit.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">Einsatzmöglichkeiten</h2>

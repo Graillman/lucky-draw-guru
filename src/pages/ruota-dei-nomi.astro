@@ -74,13 +74,13 @@ const defaultParticipants = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="it" />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Ruota dei nomi:</strong> Inserisci i nomi dei partecipanti, clicca su Gira e il sistema estrae un nome a caso con <code>window.crypto.getRandomValues()</code>. Imparziale, istantaneo, gratuito.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="it" />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">Altri strumenti</h2>

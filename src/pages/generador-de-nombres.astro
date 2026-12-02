@@ -64,13 +64,13 @@ const defaultParticipants = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Generador de nombres:</strong> Introduce los nombres en la rueda, haz clic en Girar y el sistema elige uno aleatoriamente con <code>window.crypto.getRandomValues()</code>. Cada nombre tiene exactamente la misma probabilidad de ser seleccionado.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">Para qué usar el generador de nombres</h2>

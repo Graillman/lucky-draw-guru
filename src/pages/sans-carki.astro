@@ -89,13 +89,13 @@ const USOS = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Şans çarkı online:</strong> Seçeneklerini yaz, Çevir düğmesine tıkla ve sonuç <code>window.crypto.getRandomValues()</code> ile belirlenir — her seçenek tam olarak eşit olasılığa sahiptir. Sıfır önyargı, sıfır manipülasyon.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">Şans çarkı kullanım alanları</h2>

@@ -102,13 +102,13 @@ const USI = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="it" />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Sorteggio online:</strong> Aggiungi i nomi dei partecipanti, clicca su Gira la Ruota e il sistema sceglie un vincitore casualmente usando <code>window.crypto.getRandomValues()</code>. Ogni partecipante ha esattamente la stessa probabilità di vincere. Trasparente, verificabile, gratuito.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="it" />
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">A cosa serve questo strumento</h2>

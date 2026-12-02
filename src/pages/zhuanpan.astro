@@ -83,13 +83,13 @@ const defaultParticipants = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">在线转盘：</strong>输入参与者姓名，点击转动，系统使用 <code>window.crypto.getRandomValues()</code> 随机选出获奖者。每位参与者获选概率完全相同，结果透明可验证，完全免费。
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">使用场景</h2>

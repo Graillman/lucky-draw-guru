@@ -107,13 +107,13 @@ const USOS = [
           </p>
         </section>
 
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
+
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Sorteo online:</strong> Añade los nombres de los participantes, haz clic en Girar la Ruleta y el sistema elige un ganador al azar usando <code>window.crypto.getRandomValues()</code> — el estándar criptográfico de los navegadores modernos. Cada participante tiene exactamente la misma probabilidad de ganar. Transparente, verificable, gratuito.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">Para qué sirve esta herramienta</h2>
