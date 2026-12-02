@@ -13,10 +13,10 @@ const AdvancedModeExplainer = ({ participants, mode = "simple" }: AdvancedModeEx
 
   const totalWeight = participants.reduce((sum, p) => sum + p.weight, 0);
 
-  // A plain note with the share of each entry drawn as one bar.
+  // The share of each entry drawn as one bar (the mode switch above already
+  // says what the weighted mode does).
   return (
     <div className="space-y-2">
-      <p className="text-xs leading-relaxed text-muted-foreground">{t.advancedModeExplainer}</p>
       {participants.length > 0 && (
         <>
           <div className="h-2 rounded-full overflow-hidden flex" aria-hidden="true">

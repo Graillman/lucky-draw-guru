@@ -6,7 +6,6 @@ import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
-import { CasinoRoulette } from "@/components/CasinoRoulette";
 import { DrawTitleInput } from "@/components/DrawTitleInput";
 import { WinnersCountInput } from "@/components/WinnersCountInput";
 import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
@@ -195,28 +194,21 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
           )}
           {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
-          {winnersCount === 1 ? (
-            <div className="wheel-stage">
-              <SpinningWheel
-                participants={displayParticipants}
-                isSpinning={isSpinning}
-                onComplete={handleWheelComplete}
-                onSpin={handleDraw}
-                mode={mode}
-                winnersCount={winnersCount}
-                clickToSpinLabel="Click to spin"
-                displaySize={wheelSize}
-              />
-            </div>
-          ) : (
-            <CasinoRoulette
+          {/* One wheel for every draw. With several winners it lands on the first
+              and draws the others without repeats; the ticket lists them all.
+              (A separate roulette with tiny labels used to replace it.) */}
+          <div className="wheel-stage">
+            <SpinningWheel
               participants={displayParticipants}
               isSpinning={isSpinning}
               onComplete={handleWheelComplete}
+              onSpin={handleDraw}
               mode={mode}
               winnersCount={winnersCount}
+              clickToSpinLabel="Click to spin"
+              displaySize={wheelSize}
             />
-          )}
+          </div>
           {!isSpinning && winners.length === 0 && (
             <DrawButton
               onDraw={handleDraw}
