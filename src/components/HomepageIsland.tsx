@@ -663,7 +663,8 @@ const HomepageIslandInner = () => {
                     title="Remove image"
                   >✕</button>
                 )}
-                <FullscreenButton />
+                {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
+                <span className="hidden sm:inline-flex"><FullscreenButton /></span>
               </div>
 
               {/* Spin button + multiplier dropdown (single wheel only) */}

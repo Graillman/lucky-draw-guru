@@ -903,8 +903,8 @@ export function SpinningWheel({
           // The height term leaves room for the header, the title and the main
           // button, so wheel and button fit in one screen on a laptop; the
           // 280px floor keeps the wheel usable on a phone held sideways.
-          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
-          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(90vw, max(280px, calc(100vh - 300px)), 540px)'),
+          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - 255px)), 560px)'),
+          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - 255px)), 560px)'),
           aspectRatio: '1 / 1',
         }}
       >
