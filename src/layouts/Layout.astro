@@ -59,6 +59,8 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Wheel lettering (15 KB): fetched early so the wheel is not redrawn after the first paint -->
+    <link rel="preload" href="/fonts/anton-latin.woff" as="font" type="font/woff" crossorigin />
 
     {isProd && (
       <>
