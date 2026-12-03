@@ -371,12 +371,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 {igStats.repeats > 0 && (eachComment
                   ? <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment counts" : "comments count"} as extra chances</>
                   : <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment" : "comments"} from the same accounts counted once</>)}.
-                {ig.paste.postAuthor && !keepPostAuthor && <> @{ig.paste.postAuthor} left out: it published the post.</>}
+                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && <> @{ig.paste.postAuthor} left out: it published the post.</>}
                 {requiredWord.trim() && igStats.withoutWord > 0 && <> {igStats.withoutWord} {igStats.withoutWord === 1 ? "comment does" : "comments do"} not contain “{requiredWord.trim()}”.</>}
                 {minTags > 0 && igStats.tooFewTags > 0 && <> {igStats.tooFewTags} {igStats.tooFewTags === 1 ? "comment tags" : "comments tag"} fewer than {minTags} {minTags === 1 ? "account" : "accounts"}.</>}
               </p>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                {ig.paste.postAuthor && !keepPostAuthor && (
+                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && (
                   <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setKeepPostAuthor(true)}>Put it back</button>
                 )}
                 {ig.asPasted && (

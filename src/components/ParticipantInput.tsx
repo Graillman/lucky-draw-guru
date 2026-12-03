@@ -102,17 +102,19 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     const box = e.currentTarget;
     const before = box.value;
     const asPasted = exampleList ? raw.trim() : before.slice(0, box.selectionStart) + raw + before.slice(box.selectionEnd);
+    // What stays in the box: the names outside the selection the paste replaces.
+    const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
+    const base = exampleList ? [] : kept.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
     const analysis = smartPaste ? analyzePaste(raw) : null;
     if (analysis?.instagram && onInstagramPaste) {
       e.preventDefault();
-      const base = exampleList ? [] : before.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
       setPasteReport(null);
-      onInstagramPaste(analysis.instagram, base, asPasted);
+      // The bookmark's data is not text anyone would keep: no way back to it.
+      onInstagramPaste(analysis.instagram, base, /^\s*\{/.test(raw) ? "" : asPasted);
       return;
     }
     if (analysis) {
       e.preventDefault();
-      const base = exampleList ? [] : before.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
       const seen = new Set(base.map(l => l.toLowerCase()));
       const added = analysis.handles.filter(h => !seen.has(h.toLowerCase()));
       applyText([...base, ...added].join("\n"));

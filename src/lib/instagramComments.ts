@@ -187,6 +187,8 @@ export interface IgEntries {
   withoutWord: number;
   /** Accounts that commented more than once (counted once unless each comment is an entry). */
   repeats: number;
+  /** Comments written by the account that published the post (its replies, mostly). */
+  hostComments: number;
 }
 
 /** Entries from parsed comments, with the giveaway's rules applied. */
@@ -200,8 +202,10 @@ export function instagramEntries(
   const perAccount = new Map<string, number>();
   let tooFewTags = 0;
   let withoutWord = 0;
+  let hostComments = 0;
   for (const c of paste.comments) {
     const key = c.author.toLowerCase();
+    if (key === host) hostComments++;
     if (!opts.includePostAuthor && key === host) continue;
     if (word && !fold(c.text).includes(word)) {
       withoutWord++;
@@ -216,5 +220,5 @@ export function instagramEntries(
   }
   let repeats = 0;
   for (const n of perAccount.values()) repeats += n - 1;
-  return { names, commentsPerAccount: perAccount, tooFewTags, withoutWord, repeats };
+  return { names, commentsPerAccount: perAccount, tooFewTags, withoutWord, repeats, hostComments };
 }
