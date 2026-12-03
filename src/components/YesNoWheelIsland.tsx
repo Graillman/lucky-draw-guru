@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -32,6 +32,7 @@ const YesNoWheelInner = () => {
   const [tally, setTally] = useState<Record<Answer, number>>({ yes: 0, no: 0, maybe: 0 });
   const [past, setPast] = useState<Past[]>([]);
   const [confetti, setConfetti] = useState(false);
+  const answerRef = useRef<HTMLDivElement>(null);
 
   const slices = PATTERN[mode];
   const participants = useMemo(() => slices.map((a) => ({ pseudo: WORD[a], weight: 1 })), [slices]);
@@ -87,6 +88,17 @@ const YesNoWheelInner = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [spin]);
 
+  // On a short screen the answer can land below the fold: bring it into view.
+  useEffect(() => {
+    const el = answerRef.current;
+    if (!answer || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > window.innerHeight || r.top < 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [answer]);
+
   const total = tally.yes + tally.no + tally.maybe;
   const shown: Answer[] = mode === "ynm" || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
 
@@ -133,7 +145,7 @@ const YesNoWheelInner = () => {
       </div>
 
       {answer && (
-        <div className="yn-answer" data-answer={answer}>
+        <div className="yn-answer" data-answer={answer} ref={answerRef}>
           {asked && <p className="yn-answer-q">{asked}</p>}
           <p className="yn-answer-word">{WORD[answer]}</p>
         </div>
