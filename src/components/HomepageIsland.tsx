@@ -174,6 +174,8 @@ const HomepageIslandInner = () => {
   const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
   const { t, language } = useLanguage();
   const ui = HOME_UI[language] ?? (EXTRA_UI[language]?.home as HomeUI | undefined) ?? HOME_UI.en;
+  // A new wheel shows example names in the language of the page.
+  const defaultNames = useMemo<ParticipantEntry[]>(() => EXTRA_UI[language]?.names?.map((pseudo) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES, [language]);
   // Publishing a wheel makes its entries public: always ask first.
   const [confirmPublish, setConfirmPublish] = useState(false);
   const { increment } = useSpinCounter();
@@ -257,7 +259,7 @@ const HomepageIslandInner = () => {
             setCustomizeConfig({ ...customizeConfig, theme: w.theme });
           }
         } else if (participants.length === 0) {
-          setParticipants(DEFAULT_NAMES);
+          setParticipants(defaultNames);
         }
       });
       return;
@@ -269,12 +271,12 @@ const HomepageIslandInner = () => {
       setParticipants(shared.items);
       if (shared.title) setDrawTitle(shared.title);
     } else if (participants.length === 0) {
-      setParticipants(DEFAULT_NAMES);
+      setParticipants(defaultNames);
     }
   }, [isLoaded, hasInitialized]);
 
   const handleShare = () => {
-    const url = buildShareURL(participants.length > 0 ? participants : DEFAULT_NAMES, drawTitle || undefined);
+    const url = buildShareURL(participants.length > 0 ? participants : defaultNames, drawTitle || undefined);
     navigator.clipboard.writeText(url).then(() => {
       toast.success(t.toastLinkCopied, { description: t.toastLinkCopiedDesc });
     }).catch(() => {
@@ -284,7 +286,7 @@ const HomepageIslandInner = () => {
 
   const [isSaving, setIsSaving] = useState(false);
   const handleSaveWheel = async () => {
-    const names = (participants.length > 0 ? participants : DEFAULT_NAMES).map(p => p.pseudo);
+    const names = (participants.length > 0 ? participants : defaultNames).map(p => p.pseudo);
     if (names.length < 2) return;
     setIsSaving(true);
     const title = drawTitle || 'My Wheel';
@@ -305,7 +307,7 @@ const HomepageIslandInner = () => {
     }
   };
 
-  const displayParticipants = participants.length >= 2 ? participants : DEFAULT_NAMES;
+  const displayParticipants = participants.length >= 2 ? participants : defaultNames;
   const displayParticipantsRef = useRef(displayParticipants.length);
   displayParticipantsRef.current = displayParticipants.length;
 
@@ -316,7 +318,7 @@ const HomepageIslandInner = () => {
   const getWheelParticipants = useCallback((idx: number): ParticipantEntry[] => {
     if (idx === 0) return displayParticipants;
     const extra = extraWheels[idx - 1];
-    return extra && extra.participants.length >= 2 ? extra.participants : DEFAULT_NAMES;
+    return extra && extra.participants.length >= 2 ? extra.participants : defaultNames;
   }, [displayParticipants, extraWheels]);
 
   // BUG FIX: was 7495 — almost certainly a typo. With devicePixelRatio=2 it
@@ -404,7 +406,7 @@ const HomepageIslandInner = () => {
   // Add wheel (max 5 total)
   const addWheel = useCallback(() => {
     if (totalWheels >= 5) return;
-    setExtraWheels(prev => [...prev, { participants: [...DEFAULT_NAMES] }]);
+    setExtraWheels(prev => [...prev, { participants: [...defaultNames] }]);
     setWheelIsSpinning(prev => [...prev, false]);
     setActiveTab(totalWheels); // select the new wheel's tab
   }, [totalWheels]);
@@ -420,7 +422,7 @@ const HomepageIslandInner = () => {
   // Get/set participants for current panel tab
   const activePanelParticipants: ParticipantEntry[] = activeTab === 'results' ? [] :
     activeTab === 0 ? participants :
-    extraWheels[activeTab - 1]?.participants ?? DEFAULT_NAMES;
+    extraWheels[activeTab - 1]?.participants ?? defaultNames;
 
   const setActivePanelParticipants = useCallback((ps: ParticipantEntry[]) => {
     if (activeTab === 'results') return;

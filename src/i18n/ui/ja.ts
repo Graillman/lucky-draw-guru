@@ -44,5 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'リストを消去しました。', undo: '元に戻す', importFile: 'ファイルを読み込む（CSV、TXT）' },
   backups: '補欠（順番どおり）',
   badge: ['こんにちは', 'わたしの名前は'],
+  hub: ['回す', 'タップ', 'ルーレットを回す'],
+  names: ['さくら', 'はると', 'ゆい', 'そうた', 'ひな', 'れん', 'あおい', 'みなと'],
 };
 export default ui;
