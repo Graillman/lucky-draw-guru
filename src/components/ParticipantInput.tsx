@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { analyzePaste } from "@/lib/extractHandles";
+import type { IgPaste } from "@/lib/instagramComments";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -15,13 +16,13 @@ export interface ParticipantEntry {
 }
 
 // Report shown after a page copy was cleaned up into a list of @usernames.
-const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: number) => string; host: (h: string) => string; putBack: string; keepRaw: string; dismiss: string }> = {
-  en: { found: n => `${n} accounts found`, repeats: n => `${n} ${n === 1 ? "repeat" : "repeats"} removed`, host: h => `${h} left out: it appears on every reply, it is probably the host.`, putBack: "Put it back", keepRaw: "Keep the text as pasted", dismiss: "Close" },
-  fr: { found: n => `${n} comptes trouvés`, repeats: n => `${n} ${n === 1 ? "doublon retiré" : "doublons retirés"}`, host: h => `${h} mis de côté : il apparaît sur chaque réponse, c'est sans doute l'organisateur.`, putBack: "Le remettre", keepRaw: "Garder le texte collé tel quel", dismiss: "Fermer" },
-  es: { found: n => `${n} cuentas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida eliminada" : "repetidas eliminadas"}`, host: h => `${h} se ha dejado fuera: aparece en cada respuesta, seguramente es el organizador.`, putBack: "Volver a añadirla", keepRaw: "Mantener el texto tal cual", dismiss: "Cerrar" },
-  pt: { found: n => `${n} contas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida removida" : "repetidas removidas"}`, host: h => `${h} ficou de fora: aparece em todas as respostas, provavelmente é o organizador.`, putBack: "Voltar a incluir", keepRaw: "Manter o texto como foi colado", dismiss: "Fechar" },
-  it: { found: n => `${n} account trovati`, repeats: n => `${n} ${n === 1 ? "doppione rimosso" : "doppioni rimossi"}`, host: h => `${h} escluso: compare in ogni risposta, probabilmente è l'organizzatore.`, putBack: "Rimettilo", keepRaw: "Tieni il testo così com'è", dismiss: "Chiudi" },
-  de: { found: n => `${n} Konten gefunden`, repeats: n => `${n} ${n === 1 ? "Doppelung entfernt" : "Doppelungen entfernt"}`, host: h => `${h} weggelassen: erscheint bei jeder Antwort, vermutlich der Veranstalter.`, putBack: "Wieder aufnehmen", keepRaw: "Text so lassen wie eingefügt", dismiss: "Schließen" },
+const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: number) => string; host: (h: string) => string; postAuthor: (h: string) => string; putBack: string; keepRaw: string; dismiss: string }> = {
+  en: { found: n => `${n} accounts found`, repeats: n => `${n} ${n === 1 ? "repeat" : "repeats"} removed`, host: h => `${h} left out: it appears on every reply, it is probably the host.`, postAuthor: h => `${h} left out: it published the post.`, putBack: "Put it back", keepRaw: "Keep the text as pasted", dismiss: "Close" },
+  fr: { found: n => `${n} comptes trouvés`, repeats: n => `${n} ${n === 1 ? "doublon retiré" : "doublons retirés"}`, host: h => `${h} mis de côté : il apparaît sur chaque réponse, c'est sans doute l'organisateur.`, postAuthor: h => `${h} mis de côté : c'est l'auteur de la publication.`, putBack: "Le remettre", keepRaw: "Garder le texte collé tel quel", dismiss: "Fermer" },
+  es: { found: n => `${n} cuentas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida eliminada" : "repetidas eliminadas"}`, host: h => `${h} se ha dejado fuera: aparece en cada respuesta, seguramente es el organizador.`, postAuthor: h => `${h} se ha dejado fuera: es el autor de la publicación.`, putBack: "Volver a añadirla", keepRaw: "Mantener el texto tal cual", dismiss: "Cerrar" },
+  pt: { found: n => `${n} contas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida removida" : "repetidas removidas"}`, host: h => `${h} ficou de fora: aparece em todas as respostas, provavelmente é o organizador.`, postAuthor: h => `${h} ficou de fora: é o autor da publicação.`, putBack: "Voltar a incluir", keepRaw: "Manter o texto como foi colado", dismiss: "Fechar" },
+  it: { found: n => `${n} account trovati`, repeats: n => `${n} ${n === 1 ? "doppione rimosso" : "doppioni rimossi"}`, host: h => `${h} escluso: compare in ogni risposta, probabilmente è l'organizzatore.`, postAuthor: h => `${h} escluso: è l'autore del post.`, putBack: "Rimettilo", keepRaw: "Tieni il testo così com'è", dismiss: "Chiudi" },
+  de: { found: n => `${n} Konten gefunden`, repeats: n => `${n} ${n === 1 ? "Doppelung entfernt" : "Doppelungen entfernt"}`, host: h => `${h} weggelassen: erscheint bei jeder Antwort, vermutlich der Veranstalter.`, postAuthor: h => `${h} weggelassen: hat den Beitrag veröffentlicht.`, putBack: "Wieder aufnehmen", keepRaw: "Text so lassen wie eingefügt", dismiss: "Schließen" },
 };
 
 // Shown for a few seconds after "clear all", so a slip of the finger does not
@@ -43,16 +44,18 @@ interface ParticipantInputProps {
   smartPaste?: boolean;
   /** The box shows example names: a pasted list replaces them instead of joining them. */
   exampleList?: boolean;
+  /** An Instagram post page was pasted: the page applies its giveaway rules (tags, one entry per comment). */
+  onInstagramPaste?: (paste: IgPaste, base: string[], asPasted: string) => void;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = UNDO_TEXT[language] ?? UNDO_TEXT.en;
   const [textareaValue, setTextareaValue] = useState("");
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
   const px = PASTE_TEXT[language] ?? PASTE_TEXT.en;
   const [pasteReport, setPasteReport] = useState<{
-    found: number; duplicates: number; host: string | null; restore: string;
+    found: number; duplicates: number; host: string | null; restore: string; postAuthor?: boolean;
   } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");
@@ -99,28 +102,37 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     const box = e.currentTarget;
     const before = box.value;
     const asPasted = exampleList ? raw.trim() : before.slice(0, box.selectionStart) + raw + before.slice(box.selectionEnd);
+    // What stays in the box: the names outside the selection the paste replaces.
+    const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
+    const base = exampleList ? [] : kept.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
     const analysis = smartPaste ? analyzePaste(raw) : null;
+    if (analysis?.instagram && onInstagramPaste) {
+      e.preventDefault();
+      setPasteReport(null);
+      // The bookmark's data is not text anyone would keep: no way back to it.
+      onInstagramPaste(analysis.instagram, base, /^\s*\{/.test(raw) ? "" : asPasted);
+      return;
+    }
     if (analysis) {
       e.preventDefault();
-      const base = exampleList ? [] : before.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
       const seen = new Set(base.map(l => l.toLowerCase()));
       const added = analysis.handles.filter(h => !seen.has(h.toLowerCase()));
       applyText([...base, ...added].join("\n"));
-      setPasteReport({ found: analysis.handles.length, duplicates: analysis.duplicates, host: analysis.likelyHost, restore: asPasted });
+      setPasteReport({ found: analysis.handles.length, duplicates: analysis.duplicates, host: analysis.likelyHost, restore: asPasted, postAuthor: !!analysis.instagram });
       return;
     }
     if (exampleList && /\S\s*[\n,]\s*\S/.test(raw)) {
       e.preventDefault();
       applyText(asPasted);
     }
-  }, [smartPaste, exampleList, applyText]);
+  }, [smartPaste, exampleList, applyText, onInstagramPaste]);
 
   const pasteReportLine = pasteReport && (
     <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
       <p>
         <span className="font-semibold">{px.found(pasteReport.found)}</span>
         {pasteReport.duplicates > 0 && <>, {px.repeats(pasteReport.duplicates)}</>}.
-        {pasteReport.host && <> {px.host(pasteReport.host)}</>}
+        {pasteReport.host && <> {pasteReport.postAuthor ? px.postAuthor(pasteReport.host) : px.host(pasteReport.host)}</>}
       </p>
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
         {pasteReport.host && (
