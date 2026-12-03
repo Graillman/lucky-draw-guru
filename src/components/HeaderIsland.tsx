@@ -22,6 +22,7 @@ const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: s
 // /tirage-au-sort don't see English entries in the dropdown. Each entry gets a
 // dot in one of the six wheel colours (no emoji in the interface chrome).
 import type { Translations } from '@/lib/i18n';
+import { EXTRA_UI } from "@/i18n/extra";
 // The two newest wheels exist in English and in French only.
 const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: string }[]> = {
   en: [
@@ -69,7 +70,7 @@ function parseParticipantsFromText(text: string): { pseudo: string; weight: numb
 
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
-  const a11y = A11Y[language] ?? A11Y.en;
+  const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
   const localPaths = LOCAL_PATHS[language] ?? {};
   const homeHref = localPaths["/"] ?? "/";
   const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));

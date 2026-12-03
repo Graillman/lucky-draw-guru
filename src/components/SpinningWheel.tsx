@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
+import { EXTRA_UI } from "@/i18n/extra";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -221,7 +222,8 @@ export function SpinningWheel({
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = false,
   centerSpinButton = true, displaySize,
 }: SpinningWheelProps) {
-  const hubText = HUB_TEXT[useOptionalLanguage()?.language ?? "en"] ?? HUB_TEXT.en;
+  const uiLang = useOptionalLanguage()?.language ?? "en";
+  const hubText = HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
   // Editorial overlay: when a spin handler is provided, swap the canvas-drawn
   // hub + "Click to spin" arc text for a React `.btn-spin-center` button (with
   // animated conic-gradient halo, defined in editorial.css). Pass

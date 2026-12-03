@@ -1,3 +1,4 @@
+import { BASE_LANGS, EXTRA_LANGS, LANG_META } from "@/i18n/langs";
 import { ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
@@ -8,30 +9,14 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language, languageNames } from "@/lib/i18n";
 
-const languages: Language[] = ['en', 'es', 'fr', 'de', 'pt', 'it'];
+// Every language of the site, from i18n/langs.ts. Flags come from flagcdn (real
+// images: emoji flags do not render on Windows).
+const languages = [...BASE_LANGS, ...EXTRA_LANGS] as Language[];
+const flagSrc = (lang: Language) => `https://flagcdn.com/w20/${LANG_META[lang]?.flag ?? 'un'}.png`;
 
-// Real flag images — work on all platforms including Windows (no emoji rendering issues)
-const flagImages: Record<Language, string> = {
-  en: 'https://flagcdn.com/w20/us.png',
-  fr: 'https://flagcdn.com/w20/fr.png',
-  es: 'https://flagcdn.com/w20/es.png',
-  de: 'https://flagcdn.com/w20/de.png',
-  pt: 'https://flagcdn.com/w20/pt.png',
-  it: 'https://flagcdn.com/w20/it.png',
-};
-
-// Mapping from language to its "home" page URL
-const HOME_ROUTES: Record<Language, string> = {
-  en: '/',
-  fr: '/tirage-au-sort',
-  es: '/sorteo-online',
-  pt: '/sorteio-online',
-  de: '/zufallsgenerator',
-  it: '/sorteggio-online',
-};
-
-// Set of all known home paths for redirect detection
-const HOME_PATHS = new Set(Object.values(HOME_ROUTES));
+// The home page of each language: picking a language on a home page opens that
+// language's home; elsewhere the interface is translated where it stands.
+const HOME_PATHS = new Set<string>(Object.values(LANG_META).map((m) => m.home));
 
 interface LanguageSelectorProps {
   mode?: "simple" | "advanced";
@@ -41,20 +26,24 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
   const { language, setLanguage } = useLanguage();
 
   const handleSelect = (lang: Language) => {
+    const here = window.location.pathname.replace(/\/$/, '') || '/';
+    if (HOME_PATHS.has(here) && LANG_META[lang] && LANG_META[lang].home !== here) {
+      window.location.href = LANG_META[lang].home;
+      return;
+    }
     setLanguage(lang);
-    // No redirect — language changes translate in-place via LanguageContext
   };
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-1.5 px-2 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-          <img src={flagImages[language]} alt={language.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
+          <img src={flagSrc(language)} alt={language.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
           <span className="text-xs font-semibold">{language.toUpperCase()}</span>
           <ChevronDown className="w-3 h-3" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[160px] bg-card shadow-xl border-border">
+      <DropdownMenuContent align="end" className="min-w-[180px] max-h-[70vh] overflow-y-auto bg-card shadow-xl border-border">
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang}
@@ -65,7 +54,7 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
                 : 'hover:bg-muted'
             }`}
           >
-            <img src={flagImages[lang]} alt={lang.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
+            <img src={flagSrc(lang)} alt={lang.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
             <span className="text-sm">{languageNames[lang]}</span>
           </DropdownMenuItem>
         ))}

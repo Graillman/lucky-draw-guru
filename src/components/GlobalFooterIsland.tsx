@@ -1,6 +1,7 @@
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/lib/i18n";
 import FeedbackBox from "@/components/FeedbackBox";
+import { EXTRA_UI } from "@/i18n/extra";
 
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
@@ -145,7 +146,7 @@ const GlobalFooterInner = () => {
               <a href="/random-number-picker" className="footer-link">Number Picker</a>
               <a href="/classroom-picker" className="footer-link">Classroom Picker</a>
               <a href="/party-wheel" className="footer-link">Party Wheel</a>
-              <a href="/spin-wheel-widget" className="footer-link">{WIDGET_LINK[language] ?? WIDGET_LINK.en}</a>
+              <a href="/spin-wheel-widget" className="footer-link">{WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en}</a>
             </nav>
           </div>
 
@@ -178,8 +179,8 @@ const GlobalFooterInner = () => {
               <a href="/contact" className="footer-link">{t.contact}</a>
               <a href="/faq" className="footer-link">FAQ</a>
               <a href="/privacy-policy" className="footer-link">{t.privacy}</a>
-              <button type="button" onClick={reopenConsent} className="footer-link text-left">{COOKIE_LINK[language] ?? COOKIE_LINK.en}</button>
-              <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? TERMS_LINK.en}</a>
+              <button type="button" onClick={reopenConsent} className="footer-link text-left">{COOKIE_LINK[language] ?? EXTRA_UI[language]?.footer.cookies ?? COOKIE_LINK.en}</button>
+              <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? EXTRA_UI[language]?.footer.terms ?? TERMS_LINK.en}</a>
             </nav>
           </div>
 
