@@ -121,12 +121,14 @@ function FullscreenButton() {
   return (
     <button
       onClick={toggle}
+      type="button"
       title={isFs ? "Exit fullscreen" : "Fullscreen"}
-      className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+      aria-label={isFs ? "Exit fullscreen" : "Fullscreen"}
+      className="ws-tool"
     >
       {isFs
-        ? <Minimize2 className="w-4 h-4" />
-        : <Maximize2 className="w-4 h-4" />
+        ? <Minimize2 aria-hidden="true" />
+        : <Maximize2 aria-hidden="true" />
       }
     </button>
   );
@@ -332,13 +334,9 @@ const HomepageIslandInner = () => {
   // produced a 14990x14990 canvas (~900MB GPU memory) and froze the browser.
   // 480 matches SpinningWheel's default and the rest of the codebase.
   const singleWheelSize = 480;
-  const wheelOffsetY = 25;
 
   const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 300 : totalWheels === 3 ? 220 : totalWheels === 4 ? 180 : 155;
 
-  // The stage takes the colour of the slice passing the pointer (see .stage-band).
-  const stageRef = useRef<HTMLDivElement>(null);
-  const setGlow = useCallback((color: string) => { stageRef.current?.style.setProperty('--glow', color); }, []);
 
   // Spin a specific wheel
   const handleWheelSpin = useCallback((idx: number) => {
@@ -463,8 +461,73 @@ const HomepageIslandInner = () => {
 
   const anySpinning = wheelIsSpinning.some(Boolean);
 
+  // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
+  const launchRow = (
+                  <div className="flex items-stretch gap-2 justify-center w-full">
+                    <DrawButton onDraw={() => {
+                      if (multiplier === 1) { handleDraw(); return; }
+                      // Multi-spin: show calculating animation then results
+                      const parts = displayParticipants;
+                      if (parts.length < 2) return;
+                      setIsCalculating(true);
+                      setCalcProgress(0);
+                      // Animate progress bar
+                      const startTime = Date.now();
+                      const duration = Math.min(1200 + multiplier * 0.02, 3000);
+                      const tick = () => {
+                        const p = Math.min((Date.now() - startTime) / duration * 100, 99);
+                        setCalcProgress(p);
+                        if (p < 99) requestAnimationFrame(tick);
+                      };
+                      requestAnimationFrame(tick);
+                      // Calculate results
+                      const counts: Record<string, number> = {};
+                      parts.forEach(p => { counts[p.pseudo] = 0; });
+                      const picks = cryptoRandomInts(multiplier, parts.length);
+                      for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
+                      const results = Object.entries(counts)
+                        .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
+                        .sort((a, b) => b.count - a.count);
+                      setTimeout(() => {
+                        setCalcProgress(100);
+                        setTimeout(() => {
+                          setIsCalculating(false);
+                          setMultiResults(results);
+                          setSpinCount(prev => prev + multiplier);
+                          increment();
+                          if (customizeConfig.launchConfetti) setShowConfetti(true);
+                        }, 200);
+                      }, duration);
+                    }} isSpinning={false} disabled={displayParticipants.length < 2} participantCount={displayParticipants.length} mode="simple" />
+                    {/* Multiplier dropdown */}
+                    <div className="relative">
+                      <button
+                        onClick={() => setShowMultiplierDropdown(v => !v)}
+                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm hover:border-foreground/40 transition-colors min-w-[68px]"
+                        title={ui.drawsCount}
+                      >
+                        x{multiplier.toLocaleString()}
+                        <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                      </button>
+                      {showMultiplierDropdown && (
+                        <div className="absolute bottom-full mb-1 left-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
+                          {MULTIPLIERS.map((m, i) => (
+                            <button
+                              key={m}
+                              onClick={() => { setMultiplierIdx(i); setShowMultiplierDropdown(false); }}
+                              className={`w-full px-4 py-2 text-sm font-bold text-left transition-colors ${multiplierIdx === i ? 'bg-primary/15 text-primary' : 'hover:bg-muted/60 text-muted-foreground'}`}
+                            >
+                              x{m.toLocaleString()}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+  );
+
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ background: "var(--gradient-bg)" }}>
+    <div className="relative">
       <Toaster position="top-center" richColors />
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
 
@@ -582,204 +645,70 @@ const HomepageIslandInner = () => {
       )}
 
 
-      <div className="relative z-10">
-        <main className="max-w-7xl mx-auto px-4 pb-2">
+      <div className="ws-bleed">
+        <div className="ws home-ws">
 
-          {/* MAIN AREA: 2-column on desktop — wheel right-aligned to minimize gap with panel */}
-          <div className="flex flex-col lg:flex-row lg:justify-center gap-4 lg:gap-10 items-center lg:items-start">
+          {/* The wheel (or the wheels, side by side) */}
+          <section className="ws-stage on-stage">
+            {/* Title of the draw, above the wheel */}
+            {editingTitle ? (
+              <input
+                ref={titleInputRef}
+                autoFocus
+                value={drawTitle}
+                onChange={e => setDrawTitle(e.target.value)}
+                onBlur={() => setEditingTitle(false)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
+                placeholder={ui.titlePh}
+                aria-label={ui.addTitle}
+                className="home-title-input"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditingTitle(true)}
+                className={`home-title group ${drawTitle ? "has-title" : ""}`}
+              >
+                <span>{drawTitle || ui.addTitle}</span>
+                <Pencil className="home-title-pen" aria-hidden="true" />
+              </button>
+            )}
 
-            {/* LEFT: Wheel zone */}
-            <div className="on-stage min-w-0 w-full lg:w-auto flex flex-col items-center gap-3">
-
-              {/* Title + wheel wrapped together so title centers over the wheel */}
-              <div className="flex flex-col items-center gap-2" style={wheelOffsetY !== 0 ? { marginTop: wheelOffsetY } : undefined}>
-
-                {/* Draw title — centered above wheel */}
-                {editingTitle ? (
-                  <input
-                    ref={titleInputRef}
-                    autoFocus
-                    value={drawTitle}
-                    onChange={e => setDrawTitle(e.target.value)}
-                    onBlur={() => setEditingTitle(false)}
-                    onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
-                    placeholder={ui.titlePh}
-                    className="text-center text-xl md:text-2xl font-bold bg-transparent border-b-2 outline-none w-72 text-primary border-primary"
-                  />
-                ) : (
-                  <button
-                    onClick={() => setEditingTitle(true)}
-                    className={`group flex items-center gap-2 transition-colors hover:text-primary ${drawTitle ? "text-xl md:text-2xl font-bold text-foreground" : "text-sm font-medium text-muted-foreground"}`}
-                  >
-                    <span>{drawTitle || ui.addTitle}</span>
-                    <Pencil className={`shrink-0 transition-opacity ${drawTitle ? "w-4 h-4 opacity-0 group-hover:opacity-50" : "w-3.5 h-3.5 opacity-60"}`} />
-                  </button>
-                )}
-
-                {/* Wheels row */}
-                <div ref={stageRef} className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : "wheel-stage"}`}>
-                  {Array.from({ length: totalWheels }, (_, idx) => (
-                    <SpinningWheel
-                      key={idx}
-                      participants={getWheelParticipants(idx)}
-                      isSpinning={wheelIsSpinning[idx] ?? false}
-                      onComplete={handleWheelComplete(idx)}
-                      mode="simple"
-                      winnersCount={1}
-                      onSpin={() => handleWheelSpin(idx)}
-                      onTick={customizeConfig.spinSoundEnabled
-                        ? () => playTick(customizeConfig.tickSound)
-                        : undefined}
-                      colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
-                      borderStyle={customizeConfig.borderStyle}
-                      backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
-                      size={wheelSize}
-                      spinDuration={customizeConfig.spinDuration}
-                      clickToSpinLabel={t.clickToSpin}
-                      clickToSpinSub={t.clickToSpinSub}
-                      compact={totalWheels > 1}
-                      wheelShape={customizeConfig.wheelShape}
-                      hubTheme={customizeConfig.hubTheme}
-                      marquee={totalWheels === 1}
-                      onPointerColor={totalWheels === 1 ? setGlow : undefined}
-                    />
-                  ))}
-                </div>
-
-              </div>{/* end title+wheel centering wrapper */}
-
-              {/* Toolbar: Save | Share | Add Image | Fullscreen */}
-              <div className="order-last flex items-center justify-center gap-1 px-1 flex-wrap">
-                {/* Publishing needs the database; the build has no Supabase settings yet,
-                    so the button would always end on "could not save". */}
-                {supabaseEnabled && (
-                <button
-                    onClick={() => setConfirmPublish(true)}
-                    disabled={isSaving}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
-                    title={ui.pubTitle}
-                  >
-                    <BookMarked className="w-3.5 h-3.5" />
-                    <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
-                  </button>
-                )}
-                <button
-                  onClick={handleShare}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
-                  title="Copy shareable link"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>{t.share}</span>
-                </button>
-                <a
-                  href={`/spin-wheel-widget?${embedQuery(
-                    displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
-                    (drawTitle || "").trim().slice(0, 60),
-                    isEmbedLang(language) ? language : "en",
-                    false,
-                  )}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
-                  title={ui.embedTitle}
-                >
-                  <Code className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{ui.embed}</span>
-                </a>
-                <button
-                  onClick={() => imgInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
-                  title="Add background image to wheel"
-                >
-                  <ImagePlus className="w-3.5 h-3.5" />
-                  <span>{wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}</span>
-                </button>
-                <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                {wheelBgImage && (
-                  <button
-                    onClick={() => setWheelBgImage(null)}
-                    className="px-2 py-1.5 rounded-xl border border-border bg-card/60 hover:border-destructive/40 transition-all text-xs text-muted-foreground hover:text-destructive"
-                    title="Remove image"
-                  >✕</button>
-                )}
-                {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
-                <span className="hidden sm:inline-flex"><FullscreenButton /></span>
-              </div>
-
-              {/* Spin button + multiplier dropdown (single wheel only) */}
-              {totalWheels === 1 && !wheelIsSpinning[0] && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 justify-center">
-                    <DrawButton onDraw={() => {
-                      if (multiplier === 1) { handleDraw(); return; }
-                      // Multi-spin: show calculating animation then results
-                      const parts = displayParticipants;
-                      if (parts.length < 2) return;
-                      setIsCalculating(true);
-                      setCalcProgress(0);
-                      // Animate progress bar
-                      const startTime = Date.now();
-                      const duration = Math.min(1200 + multiplier * 0.02, 3000);
-                      const tick = () => {
-                        const p = Math.min((Date.now() - startTime) / duration * 100, 99);
-                        setCalcProgress(p);
-                        if (p < 99) requestAnimationFrame(tick);
-                      };
-                      requestAnimationFrame(tick);
-                      // Calculate results
-                      const counts: Record<string, number> = {};
-                      parts.forEach(p => { counts[p.pseudo] = 0; });
-                      const picks = cryptoRandomInts(multiplier, parts.length);
-                      for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
-                      const results = Object.entries(counts)
-                        .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
-                        .sort((a, b) => b.count - a.count);
-                      setTimeout(() => {
-                        setCalcProgress(100);
-                        setTimeout(() => {
-                          setIsCalculating(false);
-                          setMultiResults(results);
-                          setSpinCount(prev => prev + multiplier);
-                          increment();
-                          if (customizeConfig.launchConfetti) setShowConfetti(true);
-                        }, 200);
-                      }, duration);
-                    }} isSpinning={false} disabled={displayParticipants.length < 2} participantCount={displayParticipants.length} mode="simple" />
-                    {/* Multiplier dropdown */}
-                    <div className="relative">
-                      <button
-                        onClick={() => setShowMultiplierDropdown(v => !v)}
-                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm hover:border-foreground/40 transition-colors min-w-[68px]"
-                        title={ui.drawsCount}
-                      >
-                        x{multiplier.toLocaleString()}
-                        <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-                      </button>
-                      {showMultiplierDropdown && (
-                        <div className="absolute bottom-full mb-1 left-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
-                          {MULTIPLIERS.map((m, i) => (
-                            <button
-                              key={m}
-                              onClick={() => { setMultiplierIdx(i); setShowMultiplierDropdown(false); }}
-                              className={`w-full px-4 py-2 text-sm font-bold text-left transition-colors ${multiplierIdx === i ? 'bg-primary/15 text-primary' : 'hover:bg-muted/60 text-muted-foreground'}`}
-                            >
-                              x{m.toLocaleString()}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : ""}`}>
+              {Array.from({ length: totalWheels }, (_, idx) => (
+                <SpinningWheel
+                  key={idx}
+                  participants={getWheelParticipants(idx)}
+                  isSpinning={wheelIsSpinning[idx] ?? false}
+                  onComplete={handleWheelComplete(idx)}
+                  mode="simple"
+                  winnersCount={1}
+                  onSpin={() => handleWheelSpin(idx)}
+                  onTick={customizeConfig.spinSoundEnabled
+                    ? () => playTick(customizeConfig.tickSound)
+                    : undefined}
+                  colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
+                  borderStyle={customizeConfig.borderStyle}
+                  backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
+                  size={wheelSize}
+                  spinDuration={customizeConfig.spinDuration}
+                  clickToSpinLabel={t.clickToSpin}
+                  clickToSpinSub={t.clickToSpinSub}
+                  compact={totalWheels > 1}
+                  wheelShape={customizeConfig.wheelShape}
+                  hubTheme={customizeConfig.hubTheme}
+                />
+              ))}
             </div>
 
-            {/* RIGHT: Entries / Results panel */}
-            <div className="w-full lg:w-80 shrink-0 bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+            {totalWheels === 1 && !wheelIsSpinning[0] && <div className="ws-launch-mobile">{launchRow}</div>}
+          </section>
 
+          {/* The list: as tall as the wheel, always in view */}
+          <aside className="ws-panel">
               {/* Tabs: one per wheel, then the results. With a single wheel the
                   first tab is simply called "Entries". */}
-              <div className="flex border-b border-border overflow-x-auto" role="tablist">
+              <div className="ws-panel-head" role="tablist">
                 {Array.from({ length: totalWheels }, (_, idx) => (
                   <button
                     key={idx}
@@ -802,10 +731,12 @@ const HomepageIslandInner = () => {
                 </button>
               </div>
 
+
               {/* Wheel entries tab */}
               {activeTab !== 'results' && (
-                <div className="p-4 space-y-3">
+                <div className="ws-panel-body">
                   <ParticipantInput
+                    fill
                     mode="simple"
                     participants={activePanelParticipants}
                     onParticipantsChange={setActivePanelParticipants}
@@ -827,7 +758,7 @@ const HomepageIslandInner = () => {
                   {totalWheels < 5 && (
                     <button
                       onClick={addWheel}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-border hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground hover:text-foreground"
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground hover:text-foreground"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {t.addWheel}
@@ -838,7 +769,8 @@ const HomepageIslandInner = () => {
 
               {/* Results tab */}
               {activeTab === 'results' && (
-                <div className="p-4">
+                <div className="ws-panel-body">
+                <div className="flex-1 min-h-[12rem] overflow-y-auto">
                   {winnerHistory.length === 0 ? (
                     <div className="py-12 text-center">
                       <p className="text-sm text-muted-foreground">{t.indexNoResults}</p>
@@ -860,11 +792,70 @@ const HomepageIslandInner = () => {
                     </div>
                   )}
                 </div>
+                </div>
               )}
-            </div>
-          </div>
 
-        </main>
+              <div className="ws-panel-foot">
+                {totalWheels === 1 && !wheelIsSpinning[0] && <div className="ws-launch-desk">{launchRow}</div>}
+                <div className="ws-tools">
+                {/* Publishing needs the database; the build has no Supabase settings yet,
+                    so the button would always end on "could not save". */}
+                {supabaseEnabled && (
+                <button
+                    onClick={() => setConfirmPublish(true)}
+                    disabled={isSaving}
+                    className="ws-tool"
+                    title={ui.pubTitle}
+                  >
+                    <BookMarked />
+                    <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
+                  </button>
+                )}
+                <button
+                  onClick={handleShare}
+                  className="ws-tool"
+                  title="Copy shareable link"
+                >
+                  <Share2 />
+                  <span>{t.share}</span>
+                </button>
+                <a
+                  href={`/spin-wheel-widget?${embedQuery(
+                    displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+                    (drawTitle || "").trim().slice(0, 60),
+                    isEmbedLang(language) ? language : "en",
+                    false,
+                  )}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="ws-tool"
+                  title={ui.embedTitle}
+                >
+                  <Code aria-hidden="true" />
+                  <span>{ui.embed}</span>
+                </a>
+                <button
+                  onClick={() => imgInputRef.current?.click()}
+                  className="ws-tool"
+                  title="Add background image to wheel"
+                >
+                  <ImagePlus />
+                  <span>{wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}</span>
+                </button>
+                <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                {wheelBgImage && (
+                  <button
+                    onClick={() => setWheelBgImage(null)}
+                    className="ws-tool"
+                    title="Remove image"
+                  >✕</button>
+                )}
+                  {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
+                  <span className="hidden sm:inline-flex"><FullscreenButton /></span>
+                </div>
+              </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

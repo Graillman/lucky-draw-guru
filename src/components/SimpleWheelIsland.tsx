@@ -1,9 +1,10 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { Share2, Check, Volume2, VolumeX, Trash2, History } from "lucide-react";
+import { Share2, Check, Volume2, VolumeX, Trash2, RotateCcw } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
+import ParticipantInput from "@/components/ParticipantInput";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
@@ -52,9 +53,10 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const [winners, setWinners] = useState<string[]>([]);
   const [isSpinning, setIsSpinning] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [showEdit, setShowEdit] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const [textValue, setTextValue] = useState(defaultParticipants.map(p => p.pseudo).join('\n'));
+  // Right-hand panel: the list, or the last winners.
+  const [tab, setTab] = useState<"list" | "history">("list");
+  // The result lies on the wheel until it is closed or the wheel spins again.
+  const [showResult, setShowResult] = useState(false);
   const [history, setHistory] = useState<WinnerEntry[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
@@ -70,7 +72,6 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     if (fromHash.length >= 2) {
       const mapped = fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 }));
       setParticipants(mapped);
-      setTextValue(mapped.map(p => p.pseudo).join('\n'));
       setHashLoaded(true);
     }
     setHistory(getWinnerHistory());
@@ -82,18 +83,19 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     } catch { /* ignore */ }
   }, []);
 
-  const scrollToWheel = useCallback(() => {
-    wheelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, []);
-
+  // A wheel partly off screen is brought into view before it spins.
   const handleDraw = useCallback(() => {
     if (isSpinning) return;
-    scrollToWheel();
-    setTimeout(() => { setIsSpinning(true); setWinners([]); }, 300);
-  }, [isSpinning, scrollToWheel]);
+    setShowResult(false);
+    const box = wheelRef.current?.getBoundingClientRect();
+    const offScreen = !!box && (box.top < 0 || box.bottom > window.innerHeight + 40);
+    if (offScreen) wheelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => { setIsSpinning(true); setWinners([]); }, offScreen ? 300 : 0);
+  }, [isSpinning]);
 
   const handleComplete = useCallback((w: string[]) => {
     setWinners(w);
+    setShowResult(true);
     setIsSpinning(false);
     setShowConfetti(true);
     if (soundOn) playFanfare();
@@ -115,23 +117,15 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     const updated = participants.filter(p => !winners.includes(p.pseudo));
     if (updated.length < 2) return;
     setParticipants(updated);
-    setTextValue(updated.map(p => p.pseudo).join('\n'));
     setWinners([]);
+    setShowResult(false);
     setTimeout(() => setIsSpinning(true), 100);
   }, [winners, participants]);
 
-  const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const text = e.target.value;
-    setTextValue(text);
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    const unique = [...new Set(lines)].map(pseudo => ({ pseudo, weight: 1 as number }));
-    setParticipants(unique);
-  }, []);
-
   const handleReset = useCallback(() => {
     setParticipants([...defaultParticipants]);
-    setTextValue(defaultParticipants.map(p => p.pseudo).join('\n'));
     setWinners([]);
+    setShowResult(false);
     setHashLoaded(false);
     // Strip the share hash so refresh doesn't re-load the shared wheel
     if (typeof window !== "undefined" && window.location.hash) {
@@ -184,173 +178,143 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   // User pick > page-level prop > built-in default in SpinningWheel
   const activeColors = themeOverride ? WHEEL_THEMES[themeOverride].colors : colors;
 
+  const isDefaultList = participants.length === defaultParticipants.length && participants.every((p, i) => p.pseudo === defaultParticipants[i]?.pseudo);
+  const launch = (
+    <DrawButton
+      onDraw={handleDraw}
+      isSpinning={isSpinning}
+      disabled={activeParticipants.length < 2}
+      participantCount={activeParticipants.length}
+      mode="simple"
+    />
+  );
+
   return (
-    <div className="w-full space-y-4">
+    <div className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
-
-      {hashLoaded && winners.length === 0 && !isSpinning && (
-        <div className="max-w-md mx-auto text-xs text-center px-3 py-2 rounded-lg bg-primary/10 text-primary border border-primary/20">
-          {t.loadedFromLink}
-        </div>
-      )}
-
-      <div ref={wheelRef} className="flex flex-col items-center space-y-4">
-        <SpinningWheel
-          participants={activeParticipants}
-          isSpinning={isSpinning}
-          onComplete={handleComplete}
-          onSpin={handleDraw}
-          onTick={soundOn ? () => playTick("click") : undefined}
-          mode="simple"
-          winnersCount={1}
-          clickToSpinLabel={t.clickToSpin}
-          clickToSpinSub={t.clickToSpinSub}
-          colors={activeColors}
-          wheelShape={wheelShape}
-          hubTheme={hubTheme}
-        />
-        {!isSpinning && winners.length === 0 && (
-          <DrawButton
-            onDraw={handleDraw}
+      <div className="ws">
+        {/* The wheel */}
+        <section ref={wheelRef} className="ws-stage">
+          {hashLoaded && winners.length === 0 && !isSpinning && (
+            <div className="max-w-md text-xs text-center px-3 py-2 rounded-lg bg-primary/10 text-foreground border border-primary/20">
+              {t.loadedFromLink}
+            </div>
+          )}
+          <SpinningWheel
+            participants={activeParticipants}
             isSpinning={isSpinning}
-            disabled={false}
-            participantCount={activeParticipants.length}
+            onComplete={handleComplete}
+            onSpin={handleDraw}
+            onTick={soundOn ? () => playTick("click") : undefined}
             mode="simple"
+            winnersCount={1}
+            clickToSpinLabel={t.clickToSpin}
+            clickToSpinSub={t.clickToSpinSub}
+            colors={activeColors}
+            wheelShape={wheelShape}
+            hubTheme={hubTheme}
           />
-        )}
-        {winners.length > 0 && !isSpinning && (
-          <WinnerResult
-            winners={winners}
-            onRelaunch={handleRelaunch}
-            onRemoveWinnersAndRespin={handleRemoveAndRespin}
-            canRemoveWinners={participants.length > 2}
-            mode="simple"
-            badge={badge}
-          />
-        )}
+          <div className="ws-launch-mobile">{!isSpinning && launch}</div>
+          {showResult && winners.length > 0 && !isSpinning && (
+            <WinnerResult
+              overlay
+              onClose={() => setShowResult(false)}
+              winners={winners}
+              onRelaunch={handleRelaunch}
+              onRemoveWinnersAndRespin={handleRemoveAndRespin}
+              canRemoveWinners={participants.length > 2}
+              mode="simple"
+              badge={badge}
+            />
+          )}
+        </section>
 
-        {/* Toolbar: Share | Sound | History */}
-        <div className="flex items-center justify-center gap-2 flex-wrap">
-          <button
-            onClick={handleShare}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
-            title={t.shareWheelHint}
-            aria-label={t.shareWheel}
-          >
-            {shareNotice ? <Check className="w-3.5 h-3.5 text-primary" aria-hidden /> : <Share2 className="w-3.5 h-3.5" aria-hidden />}
-            <span>{shareNotice ?? t.shareWheel}</span>
-          </button>
-          <button
-            onClick={handleToggleSound}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
-            title={soundOn ? t.soundOn : t.soundOff}
-            aria-label={soundOn ? t.soundOn : t.soundOff}
-            aria-pressed={soundOn}
-          >
-            {soundOn ? <Volume2 className="w-3.5 h-3.5" aria-hidden /> : <VolumeX className="w-3.5 h-3.5" aria-hidden />}
-            <span>{soundOn ? t.soundOn : t.soundOff}</span>
-          </button>
-          <button
-            onClick={() => setShowHistory(v => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card/60 hover:border-primary/40 hover:shadow-sm transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
-            aria-expanded={showHistory}
-          >
-            <History className="w-3.5 h-3.5" aria-hidden />
-            <span>{t.recentWinners} {history.length > 0 && <span className="text-primary">({history.length})</span>}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Recent winners panel */}
-      {showHistory && (
-        <div className="w-full max-w-md mx-auto p-4 rounded-lg border border-border bg-card space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-foreground">{t.recentWinners}</span>
-            {history.length > 0 && (
-              <button
-                onClick={handleClearHistory}
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors"
-              >
-                <Trash2 className="w-3 h-3" aria-hidden />
-                {t.clearHistory}
+        {/* The list, always in view, as tall as the wheel */}
+        <aside className="ws-panel">
+          <div className="ws-panel-head" role="tablist">
+            {!locked && (
+              <button type="button" role="tab" aria-selected={tab === "list"} onClick={() => setTab("list")} className={`panel-tab ${tab === "list" ? "is-active" : ""}`}>
+                {t.customizeEntries}
+                <span className="panel-tab-count">{activeParticipants.length}</span>
               </button>
             )}
+            <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}`}>
+              {t.recentWinners}
+              {history.length > 0 && <span className="panel-tab-count">{history.length}</span>}
+            </button>
           </div>
-          {history.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-2 text-center">{t.noRecentWinners}</p>
-          ) : (
-            <ol className="space-y-1.5">
-              {history.map((entry) => (
-                <li
-                  key={entry.at}
-                  className="flex items-center justify-between text-sm border-l-2 border-primary/40 pl-2 py-0.5"
-                >
-                  <span className="text-foreground truncate">{entry.pseudos.join(', ')}</span>
-                  <span className="text-xs text-muted-foreground shrink-0 ml-2">{formatRelativeTime(entry.at, language)}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
 
-      {/* Editable entries toggle */}
-      {!locked && <div className="w-full max-w-md mx-auto">
-        <button
-          onClick={() => setShowEdit(!showEdit)}
-          className="w-full flex items-center justify-between px-4 py-2 rounded-lg border border-border bg-card/50 hover:bg-card transition-colors text-sm text-muted-foreground hover:text-foreground"
-        >
-          <span>✏️ {t.customizeEntries} ({activeParticipants.length})</span>
-          <span className="text-xs">{showEdit ? `▲ ${t.hideEditor}` : `▼ ${t.showEditor}`}</span>
-        </button>
-        {showEdit && (
-          <div className="mt-2 p-4 rounded-lg border border-border bg-card space-y-3">
-            <p className="text-xs text-muted-foreground">{t.onePerLineHint}</p>
-            <textarea
-              className="w-full min-h-[120px] text-[15px] leading-6 bg-background border border-border rounded-lg p-2 resize-none focus:outline-none focus:border-primary transition-colors"
-              placeholder={t.onePerLinePlaceholder}
-              value={textValue}
-              onChange={handleTextChange}
-            />
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">{activeParticipants.length} {t.entriesCount}</span>
-              <button
-                onClick={handleReset}
-                className="text-xs text-muted-foreground hover:text-primary transition-colors underline"
-              >
-                ↺ {t.resetToDefaults}
+          <div className="ws-panel-body">
+            {!locked && tab === "list" ? (
+              <>
+                <ParticipantInput fill mode="simple" participants={participants} onParticipantsChange={setParticipants} />
+                <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                  <span>{t.onePerLineHint}</span>
+                  {!isDefaultList && (
+                    <button type="button" onClick={handleReset} className="shrink-0 inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground">
+                      <RotateCcw className="w-3 h-3" aria-hidden />
+                      {t.resetToDefaults}
+                    </button>
+                  )}
+                </div>
+                {/* Colours of the wheel */}
+                <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Theme">
+                  {Object.entries(WHEEL_THEMES).map(([key, theme]) => {
+                    const isActive = themeOverride === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handlePickTheme(key)}
+                        title={theme.label}
+                        aria-label={theme.label}
+                        aria-pressed={isActive}
+                        className={`shrink-0 w-6 h-6 rounded-full border-2 transition-all ${isActive ? "border-foreground scale-110" : "border-border hover:border-foreground/40"}`}
+                        style={{ backgroundColor: theme.preview }}
+                      />
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex-1 min-h-[12rem] overflow-y-auto">
+                {history.length === 0 ? (
+                  <p className="text-sm text-muted-foreground py-10 text-center">{t.noRecentWinners}</p>
+                ) : (
+                  <>
+                    <ol className="space-y-1.5">
+                      {history.map((entry) => (
+                        <li key={entry.at} className="flex items-center justify-between gap-2 text-sm border-l-2 border-foreground/20 pl-2 py-0.5">
+                          <span className="text-foreground truncate">{entry.pseudos.join(', ')}</span>
+                          <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(entry.at, language)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <button type="button" onClick={handleClearHistory} className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors">
+                      <Trash2 className="w-3 h-3" aria-hidden />
+                      {t.clearHistory}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="ws-panel-foot">
+            <div className="ws-launch-desk">{launch}</div>
+            <div className="ws-tools">
+              <button type="button" onClick={handleShare} className="ws-tool" title={t.shareWheelHint}>
+                {shareNotice ? <Check aria-hidden /> : <Share2 aria-hidden />}
+                <span>{shareNotice ?? t.shareWheel}</span>
+              </button>
+              <button type="button" onClick={handleToggleSound} className="ws-tool" aria-pressed={soundOn}>
+                {soundOn ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+                <span>{soundOn ? t.soundOn : t.soundOff}</span>
               </button>
             </div>
-
-            {/* Theme strip — single-line palette swatches. Localized label
-                isn't critical here (visual is self-explanatory); palette names
-                stay in English to match WheelThemePicker.tsx. */}
-            <div className="pt-2 border-t border-border/60">
-              <span className="text-xs text-muted-foreground font-medium block mb-1.5">🎨 Theme</span>
-              <div className="flex gap-1.5 overflow-x-auto pb-1">
-                {Object.entries(WHEEL_THEMES).map(([key, theme]) => {
-                  const isActive = themeOverride === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => handlePickTheme(key)}
-                      title={theme.label}
-                      aria-label={theme.label}
-                      aria-pressed={isActive}
-                      className={`shrink-0 w-7 h-7 rounded-full border-2 transition-all ${
-                        isActive
-                          ? "border-primary scale-110 shadow-sm"
-                          : "border-border hover:border-primary/50 hover:scale-105"
-                      }`}
-                      style={{ backgroundColor: theme.preview }}
-                    />
-                  );
-                })}
-              </div>
-            </div>
           </div>
-        )}
-      </div>}
+        </aside>
+      </div>
     </div>
   );
 };

@@ -12,8 +12,8 @@ type Answer = "yes" | "no" | "maybe";
 type Mode = "yn" | "ynm";
 
 const WORD: Record<Answer, string> = { yes: "YES", no: "NO", maybe: "MAYBE" };
-// Slice colours (white text stays readable on each).
-const SLICE: Record<Answer, string> = { yes: "#15803d", no: "#dc2626", maybe: "#c2410c" };
+// Slice colours: the paints of the main wheel (jade, vermilion, marigold).
+const SLICE: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
 // More slices than answers so the wheel reads as a wheel; the pattern keeps
 // every answer on the same number of slices.
 const PATTERN: Record<Mode, Answer[]> = {
@@ -102,83 +102,97 @@ const YesNoWheelInner = () => {
   const total = tally.yes + tally.no + tally.maybe;
   const shown: Answer[] = mode === "ynm" || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
 
+  const launch = (
+    <button type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
+      {answer ? "Spin again" : "Spin the wheel"}
+    </button>
+  );
+
   return (
-    <div className="yn-tool">
-      <div className="yn-ask">
-        <label htmlFor="yn-question" className="sr-only">Your question</label>
-        <input
-          id="yn-question"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          maxLength={120}
-          placeholder="Type your question (optional)"
-          autoComplete="off"
-        />
+    <div className="ws-bleed">
+      <div className="ws">
+        <section className="ws-stage">
+          <SpinningWheel
+            participants={participants}
+            colors={colors}
+            isSpinning={isSpinning}
+            onComplete={handleComplete}
+            onSpin={spin}
+            mode="simple"
+            winnersCount={1}
+          />
+          <div className="ws-launch-mobile">{launch}</div>
+          {answer && !isSpinning && (
+            <div className="ws-result" onClick={() => setAnswer(null)}>
+              <div className="yn-answer" data-answer={answer} ref={answerRef}>
+                {asked && <p className="yn-answer-q">{asked}</p>}
+                <p className="yn-answer-word">{WORD[answer]}</p>
+              </div>
+            </div>
+          )}
+          <p className="sr-only" aria-live="polite">{answer ? `${asked ? `${asked} ` : ""}${WORD[answer]}` : ""}</p>
+        </section>
+
+        <aside className="ws-panel">
+          <div className="ws-panel-body">
+            <div className="yn-ask">
+              <label htmlFor="yn-question" className="text-sm font-semibold text-foreground">Your question</label>
+              <input
+                id="yn-question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                maxLength={120}
+                placeholder="Type your question (optional)"
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="seg yn-mode" role="radiogroup" aria-label="Answers on the wheel">
+              {([["yn", "Yes or no"], ["ynm", "Yes, no or maybe"]] as [Mode, string][]).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m}
+                  onClick={() => changeMode(m)}
+                  disabled={isSpinning}
+                  className={`seg-item ${mode === m ? "is-active" : ""}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {total > 0 ? (
+              <div className="yn-tally">
+                {shown.map((a) => (
+                  <span key={a} className="yn-chip">
+                    <span className="yn-dot" style={{ background: SLICE[a] }} aria-hidden="true" />
+                    {WORD[a].charAt(0) + WORD[a].slice(1).toLowerCase()} {tally[a]}
+                  </span>
+                ))}
+                <button type="button" className="yn-reset" onClick={reset}>Reset</button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Press Space or Enter to spin. Your question stays on this page: nothing is stored or sent.</p>
+            )}
+
+            {past.some((p) => p.question) && (
+              <ol className="yn-past" aria-label="Your last questions">
+                {past.filter((p) => p.question).map((p, i) => (
+                  <li key={`${p.question}-${i}`}>
+                    <span className="yn-past-q">{p.question}</span>
+                    <span className="yn-past-a" style={{ color: SLICE[p.answer] }}>{WORD[p.answer]}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+          <div className="ws-panel-foot">
+            <div className="ws-launch-desk">{launch}</div>
+          </div>
+        </aside>
       </div>
-
-      <div className="seg yn-mode" role="radiogroup" aria-label="Answers on the wheel">
-        {([["yn", "Yes or no"], ["ynm", "Yes, no or maybe"]] as [Mode, string][]).map(([m, label]) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
-            onClick={() => changeMode(m)}
-            disabled={isSpinning}
-            className={`seg-item ${mode === m ? "is-active" : ""}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="wheel-stage">
-        <SpinningWheel
-          participants={participants}
-          colors={colors}
-          isSpinning={isSpinning}
-          onComplete={handleComplete}
-          onSpin={spin}
-          mode="simple"
-          winnersCount={1}
-        />
-      </div>
-
-      {answer && (
-        <div className="yn-answer" data-answer={answer} ref={answerRef}>
-          {asked && <p className="yn-answer-q">{asked}</p>}
-          <p className="yn-answer-word">{WORD[answer]}</p>
-        </div>
-      )}
-      <p className="sr-only" aria-live="polite">{answer ? `${asked ? `${asked} ` : ""}${WORD[answer]}` : ""}</p>
-
-      <button type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
-        {answer ? "Spin again" : "Spin the wheel"}
-      </button>
-
-      {total > 0 && (
-        <div className="yn-tally">
-          {shown.map((a) => (
-            <span key={a} className="yn-chip">
-              <span className="yn-dot" style={{ background: SLICE[a] }} aria-hidden="true" />
-              {WORD[a].charAt(0) + WORD[a].slice(1).toLowerCase()} {tally[a]}
-            </span>
-          ))}
-          <button type="button" className="yn-reset" onClick={reset}>Reset</button>
-        </div>
-      )}
-
-      {past.some((p) => p.question) && (
-        <ol className="yn-past" aria-label="Your last questions">
-          {past.filter((p) => p.question).map((p, i) => (
-            <li key={`${p.question}-${i}`}>
-              <span className="yn-past-q">{p.question}</span>
-              <span className="yn-past-a" style={{ color: SLICE[p.answer] }}>{WORD[p.answer]}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
     </div>
   );

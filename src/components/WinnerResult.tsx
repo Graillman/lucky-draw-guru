@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Copy, Share2, Check, Twitter } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Copy, Share2, Check, Twitter, X } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
@@ -34,6 +34,9 @@ interface WinnerResultProps {
   entries?: number;
   /** A single winner is shown on a name-tag sticker (name wheels). */
   badge?: boolean;
+  /** Shown on top of the wheel, on a veil: a click on the veil, Escape or the cross closes it. */
+  overlay?: boolean;
+  onClose?: () => void;
 }
 
 const WinnerResult = ({ 
@@ -46,6 +49,8 @@ const WinnerResult = ({
   backups = 0,
   entries,
   badge = false,
+  overlay = false,
+  onClose,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
@@ -121,9 +126,21 @@ const WinnerResult = ({
     }
   };
 
+  useEffect(() => {
+    if (!overlay || !onClose) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [overlay, onClose]);
+
   return (
-    <div className="w-full flex justify-center">
-      <div className="ticket" role="status" aria-live="polite">
+    <div className={overlay ? "ws-result" : "w-full flex justify-center"} onClick={overlay ? onClose : undefined}>
+      <div className="ticket" role="status" aria-live="polite" onClick={overlay ? (e) => e.stopPropagation() : undefined}>
+        {overlay && onClose && (
+          <button type="button" className="ws-result-close" onClick={onClose} aria-label={t.winnerModalClose}>
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
         <div className="ticket-main">
           <p className="ticket-kicker">{drawTitle || (isMultipleWinners ? t.drawWinners : t.drawWinner)}</p>
           {isMultipleWinners ? (
