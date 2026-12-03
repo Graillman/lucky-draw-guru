@@ -1,0 +1,37 @@
+import type { LocalePage } from '../types';
+
+const page: LocalePage = {
+  title: 'Rad van fortuin online – gratis loting met namen',
+  description: 'Typ de namen en draai aan het rad: een willekeurige winnaar in een paar seconden. Gratis rad van fortuin zonder account, met cryptografisch toeval.',
+  h1: 'Rad van fortuin online',
+  sub: 'Typ de namen en draai. Gratis, zonder account',
+  stepsTitle: 'Zo hou je een loting met het rad',
+  steps: [
+    { t: 'Typ de namen', d: 'Eén naam of optie per regel. Je kunt ook een lijst plakken die je uit Excel of Google Spreadsheets hebt gekopieerd.' },
+    { t: 'Draai aan het rad', d: 'Klik op het midden van het rad of op de knop. Het rad draait, remt af en stopt op één naam.' },
+    { t: 'Maak de winnaar bekend', d: 'De winnaar verschijnt groot in beeld. “Winnaar verwijderen en draaien” haalt hem eruit voor de volgende loting, zodat niemand twee keer wint.' },
+  ],
+  fairTitle: 'Een eerlijke loting die je kunt uitleggen',
+  fairLede: 'Als er een prijs of een beurt van afhangt, is “vertrouw me maar” niet genoeg. Dit gebeurt er als je aan het rad draait.',
+  fair: [
+    { t: 'Cryptografisch toeval', d: 'De winnaar wordt gekozen door de cryptografische generator van je browser (crypto.getRandomValues). Vóór het draaien bestaat de uitslag niet, en elke naam heeft dezelfde kans.' },
+    { t: 'Je lijst blijft bij jou', d: 'De lijst staat in je browser, niet op onze servers. De link van “Delen” zet de namen achter het #-teken, en dat deel van een adres gaat nooit naar een server.' },
+    { t: 'Een controleerbare uitslag', d: 'Voor winacties is er de pagina “Officiële loting”: die toont vóór het draaien een vingerafdruk en geeft een certificaat dat iedereen kan controleren.' },
+  ],
+  toolsTitle: 'Meer raderen',
+  tools: [
+    { href: '/rad-van-fortuin', t: 'Namenrad', d: 'Plak een lijst met namen en kies er willekeurig één.' },
+    { href: '/wheel-spinner-for-presentations', t: 'Officiële loting met certificaat', d: 'Winnaars en reserves één voor één, een controleerbaar certificaat en een afbeelding voor je story (Engels).' },
+    { href: '/weighted-random-picker', t: 'Rad met percentages', d: 'Geef elke optie een eigen kans in procenten (Engels).' },
+    { href: '/instagram-giveaway-picker', t: 'Instagram-winactie', d: 'Alle reacties op een bericht in één klik, zonder dubbele (Engels).' },
+  ],
+  faqTitle: 'Veelgestelde vragen',
+  faq: [
+    { q: 'Hoe hou ik een loting online?', a: 'Typ één naam per regel in de lijst en klik op het midden van het rad. Het stopt op een willekeurig gekozen naam. Gratis en zonder account.' },
+    { q: 'Is de loting echt willekeurig?', a: 'Ja. De winnaar wordt gekozen door de cryptografische generator van je browser, niet door een voorspelbare formule. Elke naam heeft dezelfde kans.' },
+    { q: 'Kan ik meerdere winnaars trekken?', a: 'Ja. Na elke draai haalt “Winnaar verwijderen en draaien” de naam uit de lijst en draait opnieuw: niemand wint twee keer.' },
+    { q: 'Worden mijn namen ergens naartoe gestuurd?', a: 'Nee. De lijst blijft in je browser. De link van “Delen” zet de namen achter het #-teken, en dat deel wordt niet naar een server gestuurd.' },
+    { q: 'Kan ik het rad gebruiken voor een winactie op Instagram?', a: 'Ja. Maak vooraf de voorwaarden en de manier van loten bekend en neem je scherm op tijdens het draaien. Heb je een certificaat nodig, gebruik dan de pagina “Officiële loting”.' },
+  ],
+};
+export default page;
