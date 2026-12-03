@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { type ClipboardEvent, useState, useCallback, useEffect, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -7,11 +7,22 @@ import {
   ArrowUpAZ, ArrowDownAZ, Shuffle, Upload
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { analyzePaste } from "@/lib/extractHandles";
 
 export interface ParticipantEntry {
   pseudo: string;
   weight: number;
 }
+
+// Report shown after a page copy was cleaned up into a list of @usernames.
+const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: number) => string; host: (h: string) => string; putBack: string; keepRaw: string; dismiss: string }> = {
+  en: { found: n => `${n} accounts found`, repeats: n => `${n} ${n === 1 ? "repeat" : "repeats"} removed`, host: h => `${h} left out: it appears on every reply, it is probably the host.`, putBack: "Put it back", keepRaw: "Keep the text as pasted", dismiss: "Close" },
+  fr: { found: n => `${n} comptes trouvés`, repeats: n => `${n} ${n === 1 ? "doublon retiré" : "doublons retirés"}`, host: h => `${h} mis de côté : il apparaît sur chaque réponse, c'est sans doute l'organisateur.`, putBack: "Le remettre", keepRaw: "Garder le texte collé tel quel", dismiss: "Fermer" },
+  es: { found: n => `${n} cuentas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida eliminada" : "repetidas eliminadas"}`, host: h => `${h} se ha dejado fuera: aparece en cada respuesta, seguramente es el organizador.`, putBack: "Volver a añadirla", keepRaw: "Mantener el texto tal cual", dismiss: "Cerrar" },
+  pt: { found: n => `${n} contas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida removida" : "repetidas removidas"}`, host: h => `${h} ficou de fora: aparece em todas as respostas, provavelmente é o organizador.`, putBack: "Voltar a incluir", keepRaw: "Manter o texto como foi colado", dismiss: "Fechar" },
+  it: { found: n => `${n} account trovati`, repeats: n => `${n} ${n === 1 ? "doppione rimosso" : "doppioni rimossi"}`, host: h => `${h} escluso: compare in ogni risposta, probabilmente è l'organizzatore.`, putBack: "Rimettilo", keepRaw: "Tieni il testo così com'è", dismiss: "Chiudi" },
+  de: { found: n => `${n} Konten gefunden`, repeats: n => `${n} ${n === 1 ? "Doppelung entfernt" : "Doppelungen entfernt"}`, host: h => `${h} weggelassen: erscheint bei jeder Antwort, vermutlich der Veranstalter.`, putBack: "Wieder aufnehmen", keepRaw: "Text so lassen wie eingefügt", dismiss: "Schließen" },
+};
 
 // Shown for a few seconds after "clear all", so a slip of the finger does not
 // cost a 200-name list.
@@ -28,13 +39,21 @@ interface ParticipantInputProps {
   mode: "simple" | "advanced";
   participants: ParticipantEntry[];
   onParticipantsChange: (participants: ParticipantEntry[]) => void;
+  /** Giveaway pages: a page copied as is (X reposts, YouTube comments…) becomes a list of @usernames. */
+  smartPaste?: boolean;
+  /** The box shows example names: a pasted list replaces them instead of joining them. */
+  exampleList?: boolean;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = UNDO_TEXT[language] ?? UNDO_TEXT.en;
   const [textareaValue, setTextareaValue] = useState("");
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
+  const px = PASTE_TEXT[language] ?? PASTE_TEXT.en;
+  const [pasteReport, setPasteReport] = useState<{
+    found: number; duplicates: number; host: string | null; restore: string;
+  } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");
   const singleInputRef = useRef<HTMLInputElement>(null);
@@ -60,9 +79,61 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
     const text = e.target.value;
     setTextareaValue(text);
     setUndoList(null); // typing again means the cleared list is no longer wanted
+    setPasteReport(null); // and so is the choice offered after a paste
     const parsed = parseParticipants(text);
     onParticipantsChange(parsed);
   }, [parseParticipants, onParticipantsChange]);
+
+  const applyText = useCallback((text: string) => {
+    setTextareaValue(text);
+    setUndoList(null);
+    onParticipantsChange(parseParticipants(text));
+  }, [parseParticipants, onParticipantsChange]);
+
+  // A pasted page copy becomes a clean list of @usernames (see extractHandles),
+  // with a way back to the text as pasted. A list pasted over the example
+  // names replaces them.
+  const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const raw = e.clipboardData.getData("text/plain");
+    if (!raw) return;
+    const box = e.currentTarget;
+    const before = box.value;
+    const asPasted = exampleList ? raw.trim() : before.slice(0, box.selectionStart) + raw + before.slice(box.selectionEnd);
+    const analysis = smartPaste ? analyzePaste(raw) : null;
+    if (analysis) {
+      e.preventDefault();
+      const base = exampleList ? [] : before.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
+      const seen = new Set(base.map(l => l.toLowerCase()));
+      const added = analysis.handles.filter(h => !seen.has(h.toLowerCase()));
+      applyText([...base, ...added].join("\n"));
+      setPasteReport({ found: analysis.handles.length, duplicates: analysis.duplicates, host: analysis.likelyHost, restore: asPasted });
+      return;
+    }
+    if (exampleList && /\S\s*[\n,]\s*\S/.test(raw)) {
+      e.preventDefault();
+      applyText(asPasted);
+    }
+  }, [smartPaste, exampleList, applyText]);
+
+  const pasteReportLine = pasteReport && (
+    <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
+      <p>
+        <span className="font-semibold">{px.found(pasteReport.found)}</span>
+        {pasteReport.duplicates > 0 && <>, {px.repeats(pasteReport.duplicates)}</>}.
+        {pasteReport.host && <> {px.host(pasteReport.host)}</>}
+      </p>
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+        {pasteReport.host && (
+          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => {
+            applyText(textareaValue ? `${textareaValue}\n${pasteReport.host}` : pasteReport.host!);
+            setPasteReport({ ...pasteReport, host: null });
+          }}>{px.putBack}</button>
+        )}
+        <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => { applyText(pasteReport.restore); setPasteReport(null); }}>{px.keepRaw}</button>
+        <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setPasteReport(null)}>{px.dismiss}</button>
+      </div>
+    </div>
+  );
 
   // Keep the box in step with the wheel. The list can change from outside this
   // component (shared link, file import, a winner removed after a spin, another
@@ -285,10 +356,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
           placeholder={"Alice\nBruno\nClara\n..."}
           value={textareaValue}
           onChange={handleTextareaChange}
+          onPaste={handlePaste}
           className="min-h-[240px] text-[15px] leading-6 bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
         />
 
         {toolsRow}
+        {pasteReportLine}
       </section>
     );
   }
@@ -302,9 +375,11 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
         placeholder={t.bulkAddPlaceholder}
         value={textareaValue}
         onChange={handleTextareaChange}
+        onPaste={handlePaste}
         className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
       />
       {toolsRow}
+      {pasteReportLine}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <button type="button" onClick={handleOnePerLine} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
         <button type="button" onClick={handleCommaSeparated} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>

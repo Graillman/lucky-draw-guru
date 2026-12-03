@@ -10,6 +10,8 @@ interface Props {
   flipCta?: string;
   /** Label shown after the flip, e.g. "It's {result}!" — use {result} placeholder */
   resultTemplate?: string;
+  /** Language of the page: the hint, the button while flipping and the stats line. */
+  lang?: string;
 }
 
 /**
@@ -21,114 +23,10 @@ interface Props {
  * single CSS transition (cubic-bezier 0.5/0/0.5/1, 2.6s). No requestAnimationFrame
  * — relies on the browser's compositor. Snappy and GPU-accelerated.
  */
-const CoinFlipperIsland = ({
-  labelHeads = "HEADS",
-  labelTails = "TAILS",
-  prompt = "Heads or Tails?",
-  flipCta = "Flip the coin",
-  resultTemplate = "It's {result}!",
-}: Props) => {
-  const [flipping, setFlipping] = useState(false);
-  const [rotation, setRotation] = useState(0);
-  const [result, setResult] = useState<"heads" | "tails" | null>(null);
-  const [history, setHistory] = useState<("heads" | "tails")[]>([]);
-  const flipTimerRef = useRef<number | null>(null);
-
-  const flip = () => {
-    if (flipping) return;
-    setResult(null);
-    const willHeads = cryptoRandom() < 0.5;
-    const turns = 6 + Math.floor(cryptoRandom() * 4); // 6..9 full flips
-    const finalAngle = turns * 360 + (willHeads ? 0 : 180);
-    setRotation(r => r + finalAngle);
-    setFlipping(true);
-    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-    flipTimerRef.current = window.setTimeout(() => {
-      setFlipping(false);
-      const outcome = willHeads ? "heads" : "tails";
-      setResult(outcome);
-      setHistory(h => [outcome, ...h].slice(0, 10));
-    }, 2600);
-  };
-
-  useEffect(() => () => {
-    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-  }, []);
-
-  // Spacebar to flip — same shortcut pattern as SpinningWheel
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
-      const tag = (document.activeElement?.tagName || "").toUpperCase();
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      e.preventDefault();
-      flip();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [flipping]);
-
-  const headsCount = history.filter(h => h === "heads").length;
-  const tailsCount = history.length - headsCount;
-  const resultLabel = result === "heads" ? labelHeads : result === "tails" ? labelTails : "";
-
-  return (
-    <div className="coin-flipper">
-      <p className="coin-prompt">{prompt}</p>
-
-      <div className="coin-stage" onClick={flip} role="button" aria-label={flipCta} tabIndex={0}
-           onKeyDown={(e) => { if (e.key === "Enter") flip(); }}>
-        <div
-          className={"coin-3d" + (flipping ? " is-flipping" : "")}
-          style={{ transform: `rotateX(${rotation}deg)` }}
-        >
-          <div className="coin-face coin-face-heads">
-            <span className="coin-icon" aria-hidden="true">★</span>
-            <span className="coin-label">{labelHeads}</span>
-          </div>
-          <div className="coin-face coin-face-tails">
-            <span className="coin-icon" aria-hidden="true">♛</span>
-            <span className="coin-label">{labelTails}</span>
-          </div>
-          <div className="coin-edge" aria-hidden="true" />
-        </div>
-        <div className="coin-shadow" aria-hidden="true" />
-      </div>
-
-      <div className="coin-result-zone">
-        {result && !flipping ? (
-          <div className="winner-pop-ed">
-            <span style={{ fontSize: 22 }}>🪙</span>
-            <span>{resultTemplate.split("{result}")[0]}<strong>{resultLabel}</strong>{resultTemplate.split("{result}")[1] || ""}</span>
-          </div>
-        ) : (
-          <span className="coin-hint">
-            Press <span className="kbd-ed">Space</span> or tap the coin
-          </span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={flip}
-        disabled={flipping}
-        className="coin-cta"
-      >
-        {flipping ? "Flipping…" : flipCta}
-      </button>
-
-      {history.length > 0 && (
-        <div className="coin-stats">
-          <span><strong>{history.length}</strong> {history.length === 1 ? "flip" : "flips"}</span>
-          <span className="coin-stats-dot">·</span>
-          <span>{labelHeads}: <strong>{headsCount}</strong></span>
-          <span className="coin-stats-dot">·</span>
-          <span>{labelTails}: <strong>{tailsCount}</strong></span>
-          <button onClick={() => setHistory([])} className="coin-stats-clear" aria-label="Reset stats">✕</button>
-        </div>
-      )}
-
-      <style>{`
+// Injected raw (dangerouslySetInnerHTML): as a React text child, the server
+// escaped its quotes while the browser keeps <style> content as is, so the
+// first render never matched the HTML (React #425) and the coin was rebuilt.
+const COIN_CSS = `
         .coin-flipper {
           display: flex;
           flex-direction: column;
@@ -294,7 +192,124 @@ const CoinFlipperIsland = ({
         @media (prefers-reduced-motion: reduce) {
           .coin-3d { transition-duration: 0.4s !important; }
         }
-      `}</style>
+      `;
+
+// Small texts around the coin, so the French page is French throughout.
+const COIN_UI: Record<string, { hintBefore: string; hintAfter: string; flipping: string; flip: string; flips: string; reset: string }> = {
+  en: { hintBefore: "Press", hintAfter: "or tap the coin", flipping: "Flipping…", flip: "flip", flips: "flips", reset: "Reset stats" },
+  fr: { hintBefore: "Appuyez sur", hintAfter: "ou touchez la pièce", flipping: "La pièce tourne…", flip: "lancer", flips: "lancers", reset: "Remettre à zéro" },
+};
+
+const CoinFlipperIsland = ({
+  labelHeads = "HEADS",
+  labelTails = "TAILS",
+  prompt = "Heads or Tails?",
+  flipCta = "Flip the coin",
+  resultTemplate = "It's {result}!",
+  lang = "en",
+}: Props) => {
+  const ui = COIN_UI[lang] ?? COIN_UI.en;
+  const [flipping, setFlipping] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const [result, setResult] = useState<"heads" | "tails" | null>(null);
+  const [history, setHistory] = useState<("heads" | "tails")[]>([]);
+  const flipTimerRef = useRef<number | null>(null);
+
+  const flip = () => {
+    if (flipping) return;
+    setResult(null);
+    const willHeads = cryptoRandom() < 0.5;
+    const turns = 6 + Math.floor(cryptoRandom() * 4); // 6..9 full flips
+    const finalAngle = turns * 360 + (willHeads ? 0 : 180);
+    setRotation(r => r + finalAngle);
+    setFlipping(true);
+    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
+    flipTimerRef.current = window.setTimeout(() => {
+      setFlipping(false);
+      const outcome = willHeads ? "heads" : "tails";
+      setResult(outcome);
+      setHistory(h => [outcome, ...h].slice(0, 10));
+    }, 2600);
+  };
+
+  useEffect(() => () => {
+    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
+  }, []);
+
+  // Spacebar to flip — same shortcut pattern as SpinningWheel
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      const tag = (document.activeElement?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+      flip();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [flipping]);
+
+  const headsCount = history.filter(h => h === "heads").length;
+  const tailsCount = history.length - headsCount;
+  const resultLabel = result === "heads" ? labelHeads : result === "tails" ? labelTails : "";
+
+  return (
+    <div className="coin-flipper">
+      <p className="coin-prompt">{prompt}</p>
+
+      <div className="coin-stage" onClick={flip} role="button" aria-label={flipCta} tabIndex={0}
+           onKeyDown={(e) => { if (e.key === "Enter") flip(); }}>
+        <div
+          className={"coin-3d" + (flipping ? " is-flipping" : "")}
+          style={{ transform: `rotateX(${rotation}deg)` }}
+        >
+          <div className="coin-face coin-face-heads">
+            <span className="coin-icon" aria-hidden="true">★</span>
+            <span className="coin-label">{labelHeads}</span>
+          </div>
+          <div className="coin-face coin-face-tails">
+            <span className="coin-icon" aria-hidden="true">♛</span>
+            <span className="coin-label">{labelTails}</span>
+          </div>
+          <div className="coin-edge" aria-hidden="true" />
+        </div>
+        <div className="coin-shadow" aria-hidden="true" />
+      </div>
+
+      <div className="coin-result-zone">
+        {result && !flipping ? (
+          <div className="winner-pop-ed">
+            <span style={{ fontSize: 22 }}>🪙</span>
+            <span>{resultTemplate.split("{result}")[0]}<strong>{resultLabel}</strong>{resultTemplate.split("{result}")[1] || ""}</span>
+          </div>
+        ) : (
+          <span className="coin-hint">
+            {ui.hintBefore} <span className="kbd-ed">{lang === "fr" ? "Espace" : "Space"}</span> {ui.hintAfter}
+          </span>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={flip}
+        disabled={flipping}
+        className="coin-cta"
+      >
+        {flipping ? ui.flipping : flipCta}
+      </button>
+
+      {history.length > 0 && (
+        <div className="coin-stats">
+          <span><strong>{history.length}</strong> {history.length === 1 ? ui.flip : ui.flips}</span>
+          <span className="coin-stats-dot">·</span>
+          <span>{labelHeads}: <strong>{headsCount}</strong></span>
+          <span className="coin-stats-dot">·</span>
+          <span>{labelTails}: <strong>{tailsCount}</strong></span>
+          <button onClick={() => setHistory([])} className="coin-stats-clear" aria-label={ui.reset}>✕</button>
+        </div>
+      )}
+
+      <style dangerouslySetInnerHTML={{ __html: COIN_CSS }} />
     </div>
   );
 };

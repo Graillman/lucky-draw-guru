@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
+import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
@@ -829,7 +830,10 @@ export function SpinningWheel({
         if (currentSeg !== lastTickSegmentRef.current) {
           const first = lastTickSegmentRef.current === -1;
           lastTickSegmentRef.current = currentSeg;
-          if (!first && segments.length > 1) kickPointer();
+          if (!first && segments.length > 1) {
+            kickPointer();
+            hapticTick(); // a light tap on phones, as each peg hits the flapper
+          }
           onTickRef.current?.();
         }
       }
@@ -844,6 +848,7 @@ export function SpinningWheel({
         drawRef.current?.(newRotation);
         setRotation(newRotation);
         setIsAnimating(false);
+        hapticWin();
         onCompleteRef.current(selectedWinnersRef.current);
       }
     };

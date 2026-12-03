@@ -6,32 +6,85 @@ import SEOPageIsland from '@/components/SEOPageIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
-const title = "Twitter / X Giveaway Picker — Free RT to Win Selector | Real Wheel Picker";
-const description = "Pick winners from Twitter/X retweets, replies, and quote tweets. Screen-record the wheel spin as proof. Cryptographically fair, no signup.";
+// Search Console: "x picker", "x giveaway picker", "twitter giveaway picker",
+// "twitter picker", "rt picker", "retweet picker" bring most impressions here.
+const title = "X (Twitter) Giveaway Picker: Free Retweet & Reply Picker";
+const description = "Copy the reposts or replies of your X post and paste them as they are: every @username is found, repeats removed. Draw winners and backups, free.";
+
+const steps = [
+  {
+    t: "Copy the reposts or replies",
+    d: "Open your post on x.com in a computer browser, then the list of people who reposted it, or its replies. Select everything (Ctrl+A, or Cmd+A on a Mac) and copy.",
+  },
+  {
+    t: "Paste them as they are",
+    d: "The box keeps the @usernames and ignores names, dates and bios. X shows a long list a part at a time: scroll, copy and paste again, repeats are dropped.",
+  },
+  {
+    t: "Set the rules and spin",
+    d: "Put your own accounts under Exclude, choose how many winners and backups, then spin. Record your screen if you want to post the draw.",
+  },
+];
+
+const rules = [
+  {
+    t: "One account, one entry",
+    d: "Someone who replied five times is in the draw once. With several winners, nobody can be drawn twice.",
+  },
+  {
+    t: "Only the authors count",
+    d: "Friends tagged in a reply, accounts mentioned in a bio and the \"Replying to\" line are not entries. When your own account appears on every reply, it is left out and you are told.",
+  },
+  {
+    t: "You decide who is out",
+    d: "Your account, your team, accounts that broke your rules: list them under Exclude. They stay visible in the list, so anyone can check who could win.",
+  },
+  {
+    t: "A winner still has to qualify",
+    d: "The picker cannot see who follows you. Check the winner against your rules before announcing, and go to the first backup if they do not qualify or do not answer.",
+  },
+];
 
 const faqItems = [
   {
-    question: "How do I export people who retweeted my tweet?",
-    answer: "Twitter/X doesn't provide a native export. Use third-party tools like Phantombuster, or manually copy handles from the retweet list. For very large giveaways, the Twitter API v2 retweet lookup endpoint is the most reliable method.",
+    question: "How do I get the list of people who reposted my post?",
+    answer: "Open the post on x.com in a computer browser and open the list of people who reposted it (on your own post it is under the post's engagements, Reposts tab). Select everything, copy it and paste it into the box. The picker keeps the @usernames only.",
   },
   {
-    question: "Should I require follow + RT or just RT?",
-    answer: "Follow + RT is standard. Requiring both ensures the winner is actually part of your audience. RT-only giveaways tend to attract giveaway account farms.",
+    question: "My giveaway has hundreds of entries. Does one copy get them all?",
+    answer: "Usually not: X loads the list as you scroll, so one copy holds what has loaded. Scroll down, copy and paste again as many times as needed. New usernames are added, repeats are dropped, and the counter shows how many accounts are in the draw.",
   },
   {
-    question: "How do I avoid bot entries?",
-    answer: "Look for accounts with no profile picture, no bio, very few tweets, or handles with long random number strings. Remove these before drawing. A quick scroll through the RT list usually reveals the obvious bots.",
+    question: "Can I pick a winner from replies?",
+    answer: "Yes. Copy the replies the same way. Only the author of each reply becomes an entry: friends tagged in the reply text are not counted, and your own account is left out when it appears on every reply.",
   },
   {
-    question: "Can I use this for Twitter/X Spaces giveaways?",
-    answer: "Yes. During a Space, note or export listener names. After the Space, paste them into the picker and draw. You can also spin live by screen-sharing during the Space.",
+    question: "Do I need to log in with X or give access to my account?",
+    answer: "No. Nothing is sent to X and you do not sign in anywhere. The list stays in your browser.",
   },
+  {
+    question: "What if a winner does not answer?",
+    answer: "Draw backups at the same time as the winners. They are listed in order on the result, so you can move to the next one without drawing again.",
+  },
+  {
+    question: "How do I show the draw was fair?",
+    answer: "Record your screen while the wheel spins and post the video as a reply to your giveaway. The result shows the date, the time and the number of entries.",
+  },
+];
+
+const related = [
+  { href: "/instagram-giveaway-picker", t: "Instagram giveaway picker", d: "Pick winners from the comments of a post." },
+  { href: "/youtube-giveaway-picker", t: "YouTube giveaway picker", d: "Paste the comments of a video, usernames are picked out." },
+  { href: "/tiktok-giveaway-picker", t: "TikTok giveaway picker", d: "Draw a winner among the comments of a video." },
+  { href: "/giveaway-picker", t: "Giveaway picker", d: "Any list of entrants, from any platform." },
+  { href: "/weighted-random-picker", t: "Weighted picker", d: "When some entries should count double." },
+  { href: "/how-to-pick-a-random-winner", t: "How to pick a random winner", d: "Rules, proof and announcement, step by step." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Twitter / X Giveaway Picker — Real Wheel Picker",
+  "name": "X (Twitter) Giveaway Picker",
   "url": "https://realwheelpicker.com/twitter-giveaway-picker",
   "description": description,
   "applicationCategory": "UtilitiesApplication",
@@ -50,149 +103,84 @@ const jsonLd = {
   <SchemaFAQ items={faqItems} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Twitter/X Giveaway Picker", url: "https://realwheelpicker.com/twitter-giveaway-picker" },
+    { name: "X (Twitter) Giveaway Picker", url: "https://realwheelpicker.com/twitter-giveaway-picker" },
   ]} />
 
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
+    <main class="max-w-6xl mx-auto px-4 py-6">
 
-      <!-- Breadcrumb -->
-      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Home</a>
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+        <a href="/" class="hover:text-foreground transition-colors">Home</a>
         <span>/</span>
-        <span class="text-foreground">Twitter/X Giveaway Picker</span>
+        <span class="text-foreground">X (Twitter) Giveaway Picker</span>
       </nav>
 
-      <!-- Hero -->
-      <section class="page-hero">
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Twitter / X Giveaway Picker — Fair RT to Win Draws
-        </h1>
-        <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Collect entries from retweets, replies, or quote tweets. Screen-record the wheel spin as verifiable proof of fairness.
-        </p>
-        <p class="text-sm text-muted-foreground">Free • No signup • Cryptographic fairness</p>
+      <section class="page-hero" style="margin-bottom: 1.5rem">
+        <h1>X (Twitter) Giveaway Picker</h1>
+        <p>Paste the reposts or replies of your post exactly as you copied them. Every @username is found, repeats and your own account are removed, then the wheel draws winners and backups.</p>
       </section>
 
-      <!-- Tool above the fold -->
       <SEOPageIsland slug="twitter-giveaway-picker" hideHero client:load />
 
-      <!-- How it works -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How Does the Twitter/X Giveaway Picker Work?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Collect your giveaway entries from Twitter/X — retweets, replies, or quote tweets — paste the handles into the wheel, and spin to select a random winner. Cryptographic randomness ensures the draw is fair and impossible to manipulate.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Twitter/X giveaways ('RT to win' style) have been a staple of social media marketing for over a decade. The challenge has always been trust: nobody can see how the winner was selected. Our visual wheel fixes that — record the spin, post the clip, and let your followers see the draw happen.
-        </p>
-      </section>
-
-      <!-- Step-by-step guide -->
-      <section class="space-y-6">
-        <h2 class="doc-title">How to Run a Twitter/X Giveaway</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Setting Up the Giveaway</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Post your giveaway tweet with: clear prize description, entry method (Follow + RT or Reply with something), deadline (date, time, timezone), winner announcement date.
-          </p>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Effective formats: 'RT + Follow to win [prize]. Winner drawn [date].' — simple, high participation.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Collecting Entries</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            For retweets: Twitter/X doesn't let you easily export who retweeted. Use Phantombuster or manually click the RT count and scroll through. For replies: scroll through the reply thread and copy handles.
-          </p>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Clean the list: remove duplicates and obvious bot accounts.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Drawing and Announcing</h3>
-          <ol class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Paste handles into Real Wheel Picker</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">2.</span><span>Screen-record the wheel spin</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">3.</span><span>Post the recording as a reply to your original giveaway tweet</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">4.</span><span>Tag the winner: 'Congrats @winner! DM me to claim your prize.'</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">5.</span><span>DM them directly as backup</span></li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- Use Cases -->
-      <section class="space-y-6">
-        <h2 class="doc-title text-center">Twitter/X Giveaway Use Cases</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { emoji: "🎁", title: "Retweet Giveaways", desc: "Pick winners from RT participants" },
-            { emoji: "👥", title: "Reply Contests", desc: "Select from reply-to-enter participants" },
-            { emoji: "🎥", title: "Quote Tweet Draws", desc: "Draw from quote tweet entrants" },
-            { emoji: "🏆", title: "Follower Rewards", desc: "Reward your follower community" },
-            { emoji: "✨", title: "Brand Campaigns", desc: "Transparent promotional draws" },
-            { emoji: "📡", title: "Twitter Spaces", desc: "Live draws during Spaces sessions" },
-          ].map((c) => (
-            <div class="ruled text-center">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
-              <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
-              <p class="text-xs text-muted-foreground">{c.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- SEO bottom -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Free Twitter/X Giveaway Picker — Fair RT to Win Draws</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Our Twitter giveaway picker selects random winners from your retweets, replies, or quote tweets. Screen-record the visual wheel spin and share it as proof of a fair draw.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Works for RT to win campaigns, reply-to-enter contests, and Twitter Spaces giveaways. For other platforms, see our <a href="/instagram-giveaway-picker" class="text-primary hover:underline">Instagram</a> and <a href="/facebook-giveaway-picker" class="text-primary hover:underline">Facebook</a> pickers.
-        </p>
-      </section>
-
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram post comments and story mentions." },
-            { href: "/facebook-giveaway-picker", label: "Facebook Giveaway Picker", desc: "Draw random winners from Facebook post comments and group members." },
-            { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Universal giveaway picker for any platform or contest." },
-          ].map(({ href, label, desc }) => (
+      <section class="band band-ruled">
+        <h2 class="band-title">Collect the entries from X in two minutes</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
             <li>
-              <a
-                href={href}
-                class="ruled ruled-link items-start gap-3"
-              >
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </li>
           ))}
-        </ul>
+        </ol>
+      </section>
+
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">What counts as an entry</h2>
+          <p class="band-lede">The rules the picker applies, so you can state them in your giveaway post.</p>
+        </div>
+        <div class="facts">
+          {rules.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="band band-split">
+        <h2 class="band-title">Announce the winner</h2>
+        <div>
+          <p class="doc-p">Reply to your giveaway post with the screen recording of the spin and a screenshot of the result: it shows the date, the time and how many accounts were in the draw. Tag the winner and send them a message with a deadline to answer. If the deadline passes, announce the first backup the same way.</p>
+          <p class="doc-p" style="margin-top: 1rem">State the rules in the giveaway post itself: who can enter, what to do (repost, reply, follow), the end date and when the winner will be drawn. Avoid rules that reward duplicate accounts or posting the same reply over and over.</p>
+        </div>
+      </section>
+
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions about X giveaways</h2>
+        <div class="faq">
+          {faqItems.map(({ question, answer }) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Other giveaway tools</h2>
+        <div class="link-list">
+          {related.map(({ href, t, d }) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
     </main>

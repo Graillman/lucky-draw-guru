@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabaseEnabled, selectRows, selectOne, insertRow, rpc } from './supabase';
 
 export interface SavedWheel {
   id: string;
@@ -12,14 +12,13 @@ export interface SavedWheel {
 }
 
 export async function getPublicWheels(limit = 30): Promise<SavedWheel[]> {
-  if (!supabase) return [];
-  const { data } = await supabase
-    .from('saved_wheels')
-    .select('*')
-    .eq('is_public', true)
-    .order('spin_count', { ascending: false })
-    .limit(limit);
-  return (data as SavedWheel[]) || [];
+  if (!supabaseEnabled) return [];
+  return selectRows<SavedWheel>('saved_wheels', {
+    select: '*',
+    is_public: 'eq.true',
+    order: 'spin_count.desc',
+    limit,
+  });
 }
 
 export async function saveWheel(wheel: {
@@ -29,27 +28,18 @@ export async function saveWheel(wheel: {
   border_style?: string;
   author_name?: string;
 }): Promise<string | null> {
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('saved_wheels')
-    .insert([{ ...wheel, is_public: true }])
-    .select('id')
-    .single();
-  if (error) { console.error(error); return null; }
-  return (data as { id: string })?.id || null;
+  if (!supabaseEnabled) return null;
+  const { data, error } = await insertRow<{ id: string }>('saved_wheels', { ...wheel, is_public: true }, 'id');
+  if (error) { console.error('Could not publish the wheel'); return null; }
+  return data?.id || null;
 }
 
 export async function getWheelById(id: string): Promise<SavedWheel | null> {
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from('saved_wheels')
-    .select('*')
-    .eq('id', id)
-    .single();
-  return data as SavedWheel | null;
+  if (!supabaseEnabled) return null;
+  return selectOne<SavedWheel>('saved_wheels', { select: '*', id: `eq.${id}` });
 }
 
 export async function incrementWheelSpins(id: string): Promise<void> {
-  if (!supabase) return;
-  await supabase.rpc('increment_wheel_spins', { wheel_id: id });
+  if (!supabaseEnabled) return;
+  await rpc('increment_wheel_spins', { wheel_id: id });
 }

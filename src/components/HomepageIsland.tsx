@@ -11,10 +11,12 @@ import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { CustomizePanel, useCustomizeConfig } from "@/components/CustomizePanel";
-import { Share2, Settings2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil } from "lucide-react";
+import { Share2, Settings2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code } from "lucide-react";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
+import { supabaseEnabled } from "@/lib/supabase";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
+import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
 
@@ -25,6 +27,8 @@ type HomeUI = {
   computing: string; drawsCount: string; pubTitle: string; pubText: string; pubOk: string; cancel: string;
   /** Fields printed on the winner's ticket, and the locale used for its date. */
   tDate: string; tTime: string; tEntries: string; locale: string;
+  /** Toolbar link to the page that writes the code to put this wheel on another site. */
+  embed: string; embedTitle: string;
 };
 const HOME_UI: Record<string, HomeUI> = {
   en: {
@@ -34,6 +38,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "Its title and every entry will be visible to anyone. Do not publish the names of real people. To keep a wheel private, use Share: the link contains the wheel and nothing is stored online.",
     pubOk: "Publish", cancel: "Cancel",
     tDate: "Date", tTime: "Time", tEntries: "Entries", locale: "en-US",
+    embed: "Embed", embedTitle: "Put this wheel on your website",
   },
   fr: {
     addTitle: "Ajouter un titre", titlePh: "Titre du tirage",
@@ -42,6 +47,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "Son titre et toutes ses entrées seront visibles par tout le monde. Ne publiez pas de noms de personnes réelles. Pour garder une roue privée, utilisez Partager : le lien contient la roue et rien n'est enregistré en ligne.",
     pubOk: "Publier", cancel: "Annuler",
     tDate: "Date", tTime: "Heure", tEntries: "Entrées", locale: "fr-FR",
+    embed: "Intégrer", embedTitle: "Mettre cette roue sur votre site",
   },
   es: {
     addTitle: "Añadir un título", titlePh: "Título del sorteo",
@@ -50,6 +56,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "Su título y todas sus entradas serán visibles para cualquiera. No publiques nombres de personas reales. Para mantener una rueda privada, usa Compartir: el enlace contiene la rueda y no se guarda nada en línea.",
     pubOk: "Publicar", cancel: "Cancelar",
     tDate: "Fecha", tTime: "Hora", tEntries: "Entradas", locale: "es-ES",
+    embed: "Insertar", embedTitle: "Poner esta rueda en tu web",
   },
   de: {
     addTitle: "Titel hinzufügen", titlePh: "Titel der Ziehung",
@@ -58,6 +65,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "Titel und alle Einträge sind dann für jeden sichtbar. Veröffentliche keine Namen echter Personen. Um ein Rad privat zu halten, nutze „Teilen“: Der Link enthält das Rad, online wird nichts gespeichert.",
     pubOk: "Veröffentlichen", cancel: "Abbrechen",
     tDate: "Datum", tTime: "Uhrzeit", tEntries: "Einträge", locale: "de-DE",
+    embed: "Einbetten", embedTitle: "Dieses Rad auf deiner Website zeigen",
   },
   pt: {
     addTitle: "Adicionar um título", titlePh: "Título do sorteio",
@@ -66,6 +74,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "O título e todas as entradas ficarão visíveis para qualquer pessoa. Não publique nomes de pessoas reais. Para manter uma roda privada, use Compartilhar: o link contém a roda e nada é guardado online.",
     pubOk: "Publicar", cancel: "Cancelar",
     tDate: "Data", tTime: "Hora", tEntries: "Entradas", locale: "pt-BR",
+    embed: "Incorporar", embedTitle: "Colocar esta roda no seu site",
   },
   it: {
     addTitle: "Aggiungi un titolo", titlePh: "Titolo dell'estrazione",
@@ -74,6 +83,7 @@ const HOME_UI: Record<string, HomeUI> = {
     pubText: "Il titolo e tutte le voci saranno visibili a chiunque. Non pubblicare nomi di persone reali. Per mantenere privata una ruota, usa Condividi: il link contiene la ruota e non viene salvato nulla online.",
     pubOk: "Pubblica", cancel: "Annulla",
     tDate: "Data", tTime: "Ora", tEntries: "Voci", locale: "it-IT",
+    embed: "Incorpora", embedTitle: "Metti questa ruota sul tuo sito",
   },
 };
 
@@ -624,15 +634,19 @@ const HomepageIslandInner = () => {
 
               {/* Toolbar: Save | Share | Add Image | Fullscreen */}
               <div className="order-last flex items-center justify-center gap-1 px-1 flex-wrap">
+                {/* Publishing needs the database; the build has no Supabase settings yet,
+                    so the button would always end on "could not save". */}
+                {supabaseEnabled && (
                 <button
-                  onClick={() => setConfirmPublish(true)}
-                  disabled={isSaving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
-                  title={ui.pubTitle}
-                >
-                  <BookMarked className="w-3.5 h-3.5" />
-                  <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
-                </button>
+                    onClick={() => setConfirmPublish(true)}
+                    disabled={isSaving}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    title={ui.pubTitle}
+                  >
+                    <BookMarked className="w-3.5 h-3.5" />
+                    <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
+                  </button>
+                )}
                 <button
                   onClick={handleShare}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -641,6 +655,21 @@ const HomepageIslandInner = () => {
                   <Share2 className="w-3.5 h-3.5" />
                   <span>{t.share}</span>
                 </button>
+                <a
+                  href={`/spin-wheel-widget?${embedQuery(
+                    displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+                    (drawTitle || "").trim().slice(0, 60),
+                    isEmbedLang(language) ? language : "en",
+                    false,
+                  )}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
+                  title={ui.embedTitle}
+                >
+                  <Code className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{ui.embed}</span>
+                </a>
                 <button
                   onClick={() => imgInputRef.current?.click()}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabaseEnabled, insertRow } from "@/lib/supabase";
 
 // Visitor comments, shown in the footer of every page.
 // Insert-only: rows go to public.wheel_feedback (see supabase/migrations), which the
@@ -49,7 +49,7 @@ const FeedbackBox = ({ lang }: { lang: string }) => {
   const [trap, setTrap] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
-  if (!supabase) return null;
+  if (!supabaseEnabled) return null;
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -58,7 +58,7 @@ const FeedbackBox = ({ lang }: { lang: string }) => {
     const text = message.trim();
     if (text.length < 3) { setStatus("short"); return; }
     setStatus("sending");
-    const { error } = await supabase!.from("wheel_feedback").insert({
+    const { error } = await insertRow("wheel_feedback", {
       message: text.slice(0, 2000),
       name: name.trim().slice(0, 60) || null,
       rating: rating || null,

@@ -1,0 +1,17 @@
+# The site is deployed by Cloudflare Pages on realwheelpicker.com.
+#
+# A Netlify site was also connected to this repository and published a full
+# copy of the site at papaya-sable-f962a9.netlify.app, rebuilt on every merge.
+# A second copy of every page competes with the real one in search engines.
+#
+# This file is read by Netlify only (Cloudflare Pages ignores it). It sends
+# every request on the Netlify copy to the same path on the real domain with a
+# permanent redirect, so search engines and visitors end up on one site.
+# public/_redirects has no catch-all rule, so this rule is reached for every
+# path (Netlify applies _redirects first, then this file).
+
+[[redirects]]
+  from = "/*"
+  to = "https://realwheelpicker.com/:splat"
+  status = 301
+  force = true

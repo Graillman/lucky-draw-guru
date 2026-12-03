@@ -53,6 +53,16 @@ interface SEOPageIslandProps {
 }
 
 // Pages where the "Tirage Personnalisé" (advanced/weighted) mode is relevant
+// Giveaway pages: entries are accounts. The box cleans up a pasted page copy
+// into @usernames, and the draw has excluded accounts and backup winners.
+const SOCIAL_SLUGS = new Set([
+  'twitter-giveaway-picker', 'instagram-giveaway-picker', 'tiktok-giveaway-picker',
+  'youtube-giveaway-picker', 'discord-giveaway-picker', 'facebook-giveaway-picker',
+  'twitch-giveaway-picker', 'reddit-giveaway-picker', 'linkedin-giveaway-picker',
+]);
+
+const normAccount = (name: string) => name.trim().replace(/^@+/, '').toLowerCase();
+
 const ADVANCED_ALLOWED_SLUGS = new Set([
   'weighted-random-picker',
   'classroom-picker',
@@ -90,10 +100,20 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     setTouched(true);
     setParticipants(next);
   }, [setParticipants]);
-  const displayParticipants = editableList.length >= 2 ? editableList : pageDefaults;
+  const isSocial = SOCIAL_SLUGS.has(slug);
+  // Accounts that may not win (the host, the team): kept in the list, left out of the draw.
+  const [excludeText, setExcludeText] = useState("");
+  const excluded = new Set(excludeText.split(/[\s,;]+/).map(normAccount).filter(Boolean));
+  const eligible = excluded.size ? editableList.filter(p => !excluded.has(normAccount(p.pseudo))) : editableList;
+  const excludedCount = editableList.length - eligible.length;
+  const displayParticipants = eligible.length >= 2 ? eligible : pageDefaults;
+  // Backup winners, drawn after the winners, in case a winner does not answer.
+  const [backups, setBackups] = useState(0);
+  const maxBackups = Math.max(0, Math.min(5, displayParticipants.length - 1 - winnersCount));
+  const backupsUsed = isSocial ? Math.min(backups, maxBackups) : 0;
 
   // Social proof counter
-  const { globalCount, increment } = useSpinCounter();
+  const { globalCount, increment } = useSpinCounter({ withCount: true });
   // Draw history: last 5 results with timestamps
   const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number }>>([]);
   // Countdown timer (null = off)
@@ -152,13 +172,13 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     setWinners(selectedWinners);
     setIsSpinning(false);
     increment();
-    const entry = { winners: selectedWinners, time: Date.now() };
+    const entry = { winners: selectedWinners.slice(0, winnersCount), time: Date.now() };
     setDrawHistory(prev => {
       const updated = [entry, ...prev].slice(0, 5);
       try { localStorage.setItem(`rw_hist_${slug}`, JSON.stringify(updated)); } catch {}
       return updated;
     });
-  }, [slug, increment]);
+  }, [slug, increment, winnersCount]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
 
@@ -204,7 +224,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               onComplete={handleWheelComplete}
               onSpin={handleDraw}
               mode={mode}
-              winnersCount={winnersCount}
+              winnersCount={winnersCount + backupsUsed}
               clickToSpinLabel="Click to spin"
               displaySize={wheelSize}
             />
@@ -223,7 +243,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               winners={winners}
               onRelaunch={handleRelaunch}
               onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
-              canRemoveWinners={editableList.length > winnersCount + 1}
+              canRemoveWinners={editableList.length > winners.length + 1}
+              backups={backupsUsed}
+              entries={displayParticipants.length}
               drawTitle={drawTitle}
               mode={mode}
             />
@@ -237,6 +259,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             mode={mode}
             participants={editableList}
             onParticipantsChange={handleListChange}
+            smartPaste={isSocial}
+            exampleList={!touched && participants.length === 0}
           />
           {isLoaded && participants.length > 0 && <LocalStorageNotice mode="simple" />}
           <div className="opt-list">
@@ -246,6 +270,34 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               onCountChange={setWinnersCount}
               maxWinners={Math.max(1, displayParticipants.length - 1)}
             />
+            {isSocial && (
+              <>
+                <div className="opt-row">
+                  <span className="opt-label" id="backups-label" title="Drawn after the winners, used in order if a winner does not answer.">Backup winners</span>
+                  <div className="stepper" role="group" aria-labelledby="backups-label">
+                    <button type="button" onClick={() => setBackups(Math.max(0, backupsUsed - 1))} disabled={backupsUsed <= 0} aria-label="−1">−</button>
+                    <output className="stepper-value" aria-live="polite">{backupsUsed}</output>
+                    <button type="button" onClick={() => setBackups(Math.min(maxBackups, backupsUsed + 1))} disabled={backupsUsed >= maxBackups} aria-label="+1">+</button>
+                  </div>
+                </div>
+                <div className="opt-row">
+                  <label htmlFor="exclude-accounts" className="opt-label">Exclude</label>
+                  <input
+                    id="exclude-accounts"
+                    value={excludeText}
+                    onChange={(e) => setExcludeText(e.target.value)}
+                    placeholder="@yourbrand, @teammate"
+                    className="opt-input"
+                    aria-describedby={excludedCount > 0 ? "exclude-hint" : undefined}
+                  />
+                </div>
+                {excludedCount > 0 && (
+                  <p id="exclude-hint" className="text-xs text-muted-foreground" style={{ marginTop: "0.375rem" }}>
+                    {excludedCount} {excludedCount === 1 ? "account is" : "accounts are"} in the list but cannot win.
+                  </p>
+                )}
+              </>
+            )}
             <label className="opt-row" style={{ cursor: "pointer" }} title="Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.">
               <span className="opt-label">3-2-1 countdown</span>
               <input
