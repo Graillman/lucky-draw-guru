@@ -58,20 +58,24 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   ]},
   de: { title: 'Auf Deutsch', links: [
     { href: '/zufallsgenerator', label: 'Zufallsgenerator' },
-    { href: '/namenrad', label: 'Namenrad' },
+    { href: '/namenrad', label: 'Glücksrad mit Namen' },
+    { href: '/gluecksrad-mit-prozent', label: 'Glücksrad mit Prozent' },
   ]},
   es: { title: 'En Español', links: [
     { href: '/sorteo-online', label: 'Sorteo online' },
-    { href: '/rueda-de-la-suerte', label: 'Rueda de la suerte' },
+    { href: '/rueda-de-la-suerte', label: 'Ruleta de nombres' },
+    { href: '/ruleta-con-porcentajes', label: 'Ruleta con porcentajes' },
     { href: '/generador-de-nombres', label: 'Generador de nombres' },
   ]},
   pt: { title: 'Em Português', links: [
     { href: '/sorteio-online', label: 'Sorteio online' },
     { href: '/roleta-de-nomes', label: 'Roleta de nomes' },
+    { href: '/roleta-com-porcentagem', label: 'Roleta com porcentagem' },
   ]},
   it: { title: 'In Italiano', links: [
     { href: '/sorteggio-online', label: 'Sorteggio online' },
     { href: '/ruota-dei-nomi', label: 'Ruota dei nomi' },
+    { href: '/ruota-con-percentuali', label: 'Ruota con percentuali' },
   ]},
   // Fallbacks — Language type includes nl/pl/tr/zh per i18n.ts but the
   // footer originally had no entries for them, causing a runtime crash
