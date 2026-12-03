@@ -108,6 +108,16 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const eligible = excluded.size ? editableList.filter(p => !excluded.has(normAccount(p.pseudo))) : editableList;
   const excludedCount = editableList.length - eligible.length;
   const displayParticipants = eligible.length >= 2 ? eligible : pageDefaults;
+  // The official draw page (ProDraw) takes the list in its address, after the #:
+  // one line per entry, so "each comment is an entry" keeps its extra chances.
+  const openOfficialDraw = () => {
+    const lines: string[] = [];
+    for (const p of eligible) for (let i = 0; i < Math.max(1, Math.round(p.weight || 1)); i++) lines.push(p.pseudo);
+    const bytes = new TextEncoder().encode(JSON.stringify({ n: lines.slice(0, 20000), ti: drawTitle || '' }));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    window.location.href = '/wheel-spinner-for-presentations#w=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
 
   // Instagram: comments read from a pasted post page, and the giveaway's rules.
   // Changing a rule rebuilds the list from the pasted comments.
@@ -287,7 +297,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // The whole page is rendered on the server (it used to send only a grey
   // placeholder until the saved list was read, so none of the text below was in
   // the HTML). Until the saved list is known the wheel shows the example names.
-  const wheelSize = "min(92vw, max(260px, calc(100vh - 400px)), 520px)";
+  const wheelSize = "min(92vw, max(260px, calc(100vh - 350px)), 680px)";
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (
@@ -464,6 +474,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               />
             </label>
           </div>
+          {isSocial && (
+            <p className="text-sm" style={{ marginTop: "0.875rem" }}>
+              <button type="button" className="link-ink font-semibold" onClick={openOfficialDraw}>Run it as an official draw, with a certificate</button>
+              <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>Same list, equal chances, a result sealed before the spin and a link anyone can check.</span>
+            </p>
+          )}
         </div>
       </div>
 

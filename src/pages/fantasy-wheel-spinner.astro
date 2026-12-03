@@ -1,179 +1,102 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import WheelV2 from '@/components/WheelV2.astro';
+import FantasyPage from '@/components/FantasyPage.astro';
 
-const title = "Fantasy Wheel Spinner — Loot Tables, Encounters and Fate Rolls";
-const description = "A wheel spinner dressed for the game table: gold rim, runes, gem-cut slices. Weight your loot table, spin, and get a result anyone can verify. Free, no signup.";
-const faqItems = [
+const title = "Fantasy Wheel Spinner: Creatures, Classes, Loot and 5 Worlds";
+const description = "An RPG wheel with 24 creatures, classes, weighted loot and encounters. Five worlds, each with its own wheel, animations and sounds. Free, no signup.";
+const faq = [
   {
-    "question": "Can I use this wheel for D&D, Pathfinder or other tabletop RPGs?",
-    "answer": "Yes. It is a general random table tool: any list works, from loot and encounters to names and plot twists. Real Wheel Picker is an independent tool and is not affiliated with any game publisher."
+    question: "Does it work for Dungeons & Dragons, Pathfinder or another tabletop RPG?",
+    answer: "Yes. It is a general random table tool: any list works, from races and encounters to loot, names and plot twists. Real Wheel Picker is an independent tool, not affiliated with any game publisher.",
   },
   {
-    "question": "How do I make rare items rarer?",
-    "answer": "Switch on Weighted and lower the rare item's shares, or raise everyone else's. The percentage next to each entry updates as you go. Shares go from 1 to 99."
+    question: "Can I add my own creatures or items?",
+    answer: "Yes: type in the Entries box, one line per entry, up to 200. The tables are only a starting point. Your list and your world are kept in your browser for the next session.",
   },
   {
-    "question": "Is the spin really random?",
-    "answer": "The winner comes from your browser's cryptographic random generator, not from the animation. The animation only shows a result that is already fixed, and the fingerprint published before the spin lets anyone verify it afterwards."
+    question: "How do I make an item rarer?",
+    answer: "Turn on Weighted, then lower the rare item's shares or raise the others'. The percentage next to each entry updates live, and the Loot table comes already weighted, from the common potion to the legendary sword.",
   },
   {
-    "question": "Does it work on a phone at the table?",
-    "answer": "Yes. Tap the centre or flick the wheel with a finger. Android phones vibrate as the pegs pass; recent iPhones do not let web pages vibrate, so there you get the sound only."
-  }
+    question: "Is the result really random?",
+    answer: "It comes from your browser's cryptographic generator, not from the animation, which only shows a result that is already fixed. The fingerprint shown before the spin lets every player check it afterwards.",
+  },
+  {
+    question: "How do I turn the sound off?",
+    answer: "Untick Sound and vibration. Each world has its own sounds, all synthesised by the browser: no audio file is downloaded.",
+  },
+  {
+    question: "Does it work on a phone, around the table?",
+    answer: "Yes. Tap the centre or flick the wheel with your finger. Android phones vibrate as the pegs pass; on iPhone you get the sound. The full-screen button keeps the wheel alone, to show it to the whole table.",
+  },
 ];
 const related = [
-  {
-    "href": "/weighted-random-picker",
-    "label": "Weighted Random Picker",
-    "desc": "The full weighted tool, with presets and a chi-squared test."
-  },
-  {
-    "href": "/wheel-spinner-for-presentations",
-    "label": "Wheel Spinner for Presentations",
-    "desc": "The same engine in a clean look for meetings."
-  },
-  {
-    "href": "/wheel-of-names",
-    "label": "Wheel of Names",
-    "desc": "The classic colourful name wheel."
-  },
-  {
-    "href": "/roue-fantasy",
-    "label": "Roue fantasy (Français)",
-    "desc": "La même roue, en français."
-  }
+  { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "The full weighted tool, with presets and a chi-squared test." },
+  { href: "/magical-creature-wheel", label: "Magical Creature Wheel", desc: "A wheel of magical creatures." },
+  { href: "/wheel-spinner-for-presentations", label: "Official draw", desc: "Giveaways and live draws, with a verifiable certificate." },
+  { href: "/roue-fantasy", label: "Roue fantasy (Français)", desc: "La même roue, en français." },
 ];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "@id": "https://realwheelpicker.com/fantasy-wheel-spinner#app",
-  "name": "Fantasy Wheel Spinner — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/fantasy-wheel-spinner",
-  "description": "A wheel spinner dressed for the game table: gold rim, runes, gem-cut slices. Weight your loot table, spin, and get a result anyone can verify. Free, no signup.",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "en",
-  "publisher": {
-    "@id": "https://realwheelpicker.com/#organization"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "featureList": [
-    "Three fantasy worlds: Arcane, Dragon, Sylve",
+  name: "Fantasy Wheel Spinner — Real Wheel Picker",
+  url: "https://realwheelpicker.com/fantasy-wheel-spinner",
+  description,
+  applicationCategory: "GameApplication",
+  operatingSystem: "All",
+  isAccessibleForFree: true,
+  inLanguage: "en",
+  publisher: { "@id": "https://realwheelpicker.com/#organization" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "24 creatures, 12 classes, weighted loot, encounters and twists of fate",
+    "Five worlds: Arcane, Dragon, Sylvan, Abyss and Celestial",
+    "Animations and sounds of their own in each world",
     "Weighted entries with live percentages",
-    "10,000-draw simulation",
-    "Verifiable draw: fingerprint before the spin, seed after",
-    "Stage mode for streams and big screens",
-    "Wheel shared as a link, no account"
-  ]
+    "Verifiable draw with a fingerprint",
+    "Full screen for the game table",
+  ],
 };
-const preset = {"n": ["Healing potion", "Pouch of 50 gold", "Ancient scroll", "Elven dagger", "Runed ring", "Legendary sword"], "w": {"Healing potion": 6, "Pouch of 50 gold": 5, "Ancient scroll": 4, "Elven dagger": 3, "Runed ring": 2}, "p": 1};
 ---
-
-<Layout
+<FantasyPage
+  lang="en"
   title={title}
   description={description}
   canonical="/fantasy-wheel-spinner"
+  locale="en_US"
   jsonLd={jsonLd}
   hreflangLinks={[
-    { hreflang: 'en',        href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
-    { hreflang: 'fr',        href: 'https://realwheelpicker.com/roue-fantasy' },
+    { hreflang: 'en', href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/roue-fantasy' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
   ]}
->
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Fantasy Wheel Spinner", url: "https://realwheelpicker.com/fantasy-wheel-spinner" },
-  ]} />
-
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
-
-      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Home</a>
-        <span>/</span>
-        <span class="text-foreground">Fantasy Wheel Spinner</span>
-      </nav>
-
-      <section class="page-hero">
-        <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Fantasy Wheel Spinner for Loot, Encounters and Fate</h1>
-        <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">A random wheel that looks like it belongs on the game table. Three worlds to choose from, weights for rarity, and a draw every player can check for themselves.</p>
-      </section>
-
-      <WheelV2 universe="fantasy" lang="en" preset={preset} />
-
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Built for the game table</h2>
-        <p class="text-muted-foreground leading-relaxed">Most wheel spinners look like a game show. This one looks like something a wizard would keep under glass. The list opens with a small loot table so you can spin straight away, then replace it with your own.</p>
-        <ul class="rw-list text-muted-foreground leading-relaxed">
-          <li>Loot tables: give common items 5 or 6 shares and the legendary sword a single one. Slices are sized by their odds, so the whole table sees how rare each item is.</li>
-          <li>Random encounters, weather, rumours and tavern names: paste a list, one line per entry.</li>
-          <li>Who goes first, who takes the cursed item, who keeps watch: add the party and flick the wheel.</li>
-          <li>Streams and actual-play sessions: stage mode fills the screen with the wheel and nothing else.</li>
-        </ul>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Three worlds, one list</h2>
-        <p class="text-muted-foreground leading-relaxed">Arcane glows violet, Dragon burns in ember and gold, Sylve is forest green with a silver rim. Changing world never touches your entries or their weights, and the Classic and Pro looks are one tap away when you need the same list in a meeting on Monday.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Weights are rarity</h2>
-        <p class="text-muted-foreground leading-relaxed">Turn on Weighted and every entry gets a number of shares. An entry with 6 shares out of 21 wins 28.6% of the time, and that percentage is shown next to it. If you doubt it, run the built-in simulation: 10,000 draws, with the measured result beside the expected one.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">A result nobody can nudge</h2>
-        <p class="text-muted-foreground leading-relaxed">Before each spin the page shows a fingerprint: the SHA-256 hash of a secret seed generated by your browser's cryptographic generator. The winner is computed from that seed and your list, then the wheel is animated to land on it. After the spin the seed is revealed, and one button checks that it matches the fingerprint and really selects the winner. Once the fingerprint is on screen, the game master cannot quietly re-aim the wheel.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Share the wheel as a link</h2>
-        <p class="text-muted-foreground leading-relaxed">Copy wheel link packs your entries, weights and chosen world into the address, after the # sign. That part of an address is never sent to a server, so your list stays between you and the people you give the link to. No account, nothing to install.</p>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently asked questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
-                <span>{question}</span>
-                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related tools</h2>
-        <ul class="space-y-3">
-          {related.map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-    </main>
-
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  home={{ name: "Home", url: "https://realwheelpicker.com/" }}
+  crumb="Fantasy wheel spinner"
+  h1="Fantasy wheel spinner: roll your creature, class or loot"
+  lede="Twenty-four creatures ready to spin, tables for the whole session, and five worlds that change the wheel, its light and its sounds. Pick your world, spin, and let fate decide."
+  worldsTitle="Five worlds, five wheels"
+  worlds={[
+    { id: 'arcane', t: 'Arcane', d: "A gold circle engraved with runes that light up as the wheel turns, star dust and crystal chimes. The result bursts into sparks." },
+    { id: 'dragon', t: 'Dragon', d: "An iron crown ringed with flames that grow with the speed, and a dragon's eye whose pupil narrows during the spin. The pegs clang like an anvil, and the wheel roars when it lands." },
+    { id: 'sylve', t: 'Sylvan', d: "A ring of grained wood, a vine whose leaves sway, fireflies and falling leaves. The pegs knock like wood, and the win sounds like a harp and birdsong." },
+    { id: 'abysses', t: 'Abyss', d: "A ring of shifting mother-of-pearl with waves running round it, a whirlpool at the centre and rising bubbles. Water drops on every peg, whale song at the end." },
+    { id: 'celeste', t: 'Celestial', d: "Rays of light turning behind the wheel, a sun at the centre and gold dust. A little bell on every peg, a choir for the result, and falling feathers." },
+  ]}
+  tablesTitle="Tables ready to roll"
+  tables={[
+    { t: 'Creatures', d: "Twenty-four races and figures: divine beings, orcs, humans, dwarves, dragons, sorcerers, knights, princesses, fairies, elves, vampires, phoenixes…" },
+    { t: 'Classes', d: "Twelve character classes, from fighter to warlock, to build a hero in one spin." },
+    { t: 'Loot', d: "Nine items already weighted: the healing potion drops often, the legendary sword almost never." },
+    { t: 'Encounters', d: "Twelve encounters on the road, from a goblin ambush to the ghost of a king." },
+    { t: 'Twists of fate', d: "Critical hit, betrayal, prophecy: twelve twists to push the story along." },
+  ]}
+  sections={[
+    { title: "Rarity is weight", text: ["Turn on Weighted and every entry gets a number of shares. An entry with 8 shares out of 35 comes up 22.9% of the time, and that percentage is shown next to it. Slices are proportional, so the whole table can see how rare each item is. If in doubt, run the built-in simulation of 10,000 draws."] },
+    { title: "A result nobody can steer", text: ["Before each spin the page shows a fingerprint: the SHA-256 hash of a secret seed from your browser's cryptographic generator. The result is computed from that seed and your list, then the wheel is animated to stop on it. After the spin the seed is revealed and one button checks it against the fingerprint: once the fingerprint is on screen, the game master can no longer change fate."] },
+    { title: "Share the wheel", text: ["Copy wheel link stores your entries, their weights and your world in the address, after the # sign. That part of an address is never sent to a server: your list stays between you and the players you give the link to."] },
+  ]}
+  faqTitle="Frequently asked questions"
+  faq={faq}
+  relatedTitle="Related tools"
+  related={related}
+/>

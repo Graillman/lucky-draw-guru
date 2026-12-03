@@ -1,180 +1,102 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import WheelV2 from '@/components/WheelV2.astro';
+import FantasyPage from '@/components/FantasyPage.astro';
 
-const title = "Roue fantasy — tables de butin, rencontres et coups du sort";
-const description = "Une roue de tirage au sort taillée pour la table de jeu : cercle d'or, runes, quartiers en pierres précieuses. Pondère ton butin, lance, et montre un résultat vérifiable. Gratuit, sans inscription.";
-const faqItems = [
+const title = "Roue fantasy : créatures, classes, butin et 5 mondes à faire tourner";
+const description = "Roue de jeu de rôle : 24 créatures, des classes, du butin pondéré et des rencontres. Cinq mondes, chacun avec sa roue, ses animations et ses sons. Gratuit.";
+const faq = [
   {
-    "question": "Est-ce que ça marche pour Donjons & Dragons, Pathfinder ou un autre jeu de rôle ?",
-    "answer": "Oui. C'est un outil de table aléatoire généraliste : n'importe quelle liste fonctionne, du butin aux rencontres en passant par les noms et les rebondissements. Real Wheel Picker est un outil indépendant, sans lien avec un éditeur de jeux."
+    question: "Est-ce que ça marche pour Donjons & Dragons, Pathfinder ou un autre jeu de rôle ?",
+    answer: "Oui. C'est un outil de table aléatoire généraliste : n'importe quelle liste fonctionne, des races aux rencontres en passant par le butin, les noms et les rebondissements. Real Wheel Picker est un outil indépendant, sans lien avec un éditeur de jeux.",
   },
   {
-    "question": "Comment rendre un objet plus rare ?",
-    "answer": "Active Pondéré puis baisse les parts de l'objet rare, ou augmente celles des autres. Le pourcentage affiché à côté de chaque entrée se met à jour en direct. Les parts vont de 1 à 99."
+    question: "Puis-je mettre mes propres créatures ou objets ?",
+    answer: "Oui : écris dans la case Entrées, une ligne par entrée, jusqu'à 200. Les tables ne sont qu'un point de départ. Ta liste et ton monde sont gardés dans ton navigateur pour la prochaine partie.",
   },
   {
-    "question": "Le tirage est-il vraiment aléatoire ?",
-    "answer": "Le gagnant vient du générateur cryptographique de ton navigateur, pas de l'animation. L'animation ne fait que montrer un résultat déjà fixé, et l'empreinte publiée avant le lancer permet à chacun de le vérifier ensuite."
+    question: "Comment rendre un objet plus rare ?",
+    answer: "Active Pondéré puis baisse les parts de l'objet rare, ou augmente celles des autres. Le pourcentage affiché à côté de chaque entrée se met à jour en direct, et la table Butin arrive déjà pondérée, de la potion commune à l'épée légendaire.",
   },
   {
-    "question": "Ça marche sur téléphone, autour de la table ?",
-    "answer": "Oui. Appuie au centre ou lance la roue du doigt. Les téléphones Android vibrent au passage des clous ; les iPhone récents n'autorisent pas les pages web à vibrer, il reste donc le son."
-  }
+    question: "Le tirage est-il vraiment aléatoire ?",
+    answer: "Le résultat vient du générateur cryptographique de ton navigateur, pas de l'animation, qui ne fait que montrer un résultat déjà fixé. L'empreinte publiée avant le lancer permet à chaque joueur de le vérifier ensuite.",
+  },
+  {
+    question: "Comment couper le son ?",
+    answer: "Décoche « Son et vibration ». Chaque monde a ses propres sons, tous générés par le navigateur : aucun fichier n'est téléchargé.",
+  },
+  {
+    question: "Ça marche sur téléphone, autour de la table ?",
+    answer: "Oui. Appuie au centre ou lance la roue du doigt. Les téléphones Android vibrent au passage des clous ; sur iPhone, il reste le son. Le bouton plein écran garde la roue seule, pour la montrer à toute la table.",
+  },
 ];
 const related = [
-  {
-    "href": "/tirage-au-sort-pondere",
-    "label": "Tirage au sort pondéré",
-    "desc": "L'outil pondéré complet, avec préréglages et test du chi-deux."
-  },
-  {
-    "href": "/tirage-au-sort-professionnel",
-    "label": "Tirage au sort professionnel",
-    "desc": "Le même moteur dans un style épuré pour les réunions."
-  },
-  {
-    "href": "/roue-des-noms",
-    "label": "Roue des noms",
-    "desc": "La roue colorée classique."
-  },
-  {
-    "href": "/fantasy-wheel-spinner",
-    "label": "Fantasy Wheel Spinner (English)",
-    "desc": "The same wheel, in English."
-  }
+  { href: "/tirage-au-sort-pondere", label: "Tirage au sort pondéré", desc: "L'outil pondéré complet, avec préréglages et test du chi-deux." },
+  { href: "/magical-creature-wheel", label: "Magical Creature Wheel", desc: "Une roue de créatures magiques, en anglais." },
+  { href: "/tirage-au-sort-professionnel", label: "Tirage au sort professionnel", desc: "Concours et giveaways, avec certificat vérifiable." },
+  { href: "/fantasy-wheel-spinner", label: "Fantasy Wheel Spinner (English)", desc: "The same wheel, in English." },
 ];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "@id": "https://realwheelpicker.com/roue-fantasy#app",
-  "name": "Roue fantasy — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/roue-fantasy",
-  "description": "Une roue de tirage au sort taillée pour la table de jeu : cercle d'or, runes, quartiers en pierres précieuses. Pondère ton butin, lance, et montre un résultat vérifiable. Gratuit, sans inscription.",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "fr",
-  "publisher": {
-    "@id": "https://realwheelpicker.com/#organization"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "EUR"
-  },
-  "featureList": [
-    "Trois mondes fantasy : Arcane, Dragon, Sylve",
+  name: "Roue fantasy — Real Wheel Picker",
+  url: "https://realwheelpicker.com/roue-fantasy",
+  description,
+  applicationCategory: "GameApplication",
+  operatingSystem: "All",
+  isAccessibleForFree: true,
+  inLanguage: "fr",
+  publisher: { "@id": "https://realwheelpicker.com/#organization" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  featureList: [
+    "24 créatures, 12 classes, butin pondéré, rencontres et coups du sort",
+    "Cinq mondes : Arcane, Dragon, Sylve, Abysses et Céleste",
+    "Animations et sons propres à chaque monde",
     "Entrées pondérées avec pourcentages en direct",
-    "Simulation de 10 000 tirages",
-    "Tirage vérifiable : empreinte avant le lancer, graine après",
-    "Mode scène pour les parties filmées et les grands écrans",
-    "Roue partagée par un lien, sans compte"
-  ]
+    "Tirage vérifiable par empreinte",
+    "Plein écran pour la table de jeu",
+  ],
 };
-const preset = {"n": ["Potion de soin", "Bourse de 50 pièces", "Parchemin ancien", "Dague elfique", "Anneau runique", "Épée légendaire"], "w": {"Potion de soin": 6, "Bourse de 50 pièces": 5, "Parchemin ancien": 4, "Dague elfique": 3, "Anneau runique": 2}, "p": 1};
 ---
-
-<Layout
+<FantasyPage
+  lang="fr"
   title={title}
   description={description}
   canonical="/roue-fantasy"
   locale="fr_FR"
   jsonLd={jsonLd}
   hreflangLinks={[
-    { hreflang: 'en',        href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
-    { hreflang: 'fr',        href: 'https://realwheelpicker.com/roue-fantasy' },
+    { hreflang: 'en', href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/roue-fantasy' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/fantasy-wheel-spinner' },
   ]}
->
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
-    { name: "Roue fantasy", url: "https://realwheelpicker.com/roue-fantasy" },
-  ]} />
-
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load lang="fr" />
-
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
-
-      <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
-        <span>/</span>
-        <span class="text-foreground">Roue fantasy</span>
-      </nav>
-
-      <section class="page-hero">
-        <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Roue fantasy : butin, rencontres et coups du sort</h1>
-        <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">Une roue de tirage au sort qui a sa place sur la table de jeu. Trois mondes au choix, des poids pour la rareté, et un tirage que chaque joueur peut vérifier lui-même.</p>
-      </section>
-
-      <WheelV2 universe="fantasy" lang="fr" preset={preset} />
-
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Pensée pour la table de jeu</h2>
-        <p class="text-muted-foreground leading-relaxed">La plupart des roues en ligne ressemblent à un jeu télévisé. Celle-ci ressemble à un objet qu'un mage garderait sous cloche. La liste s'ouvre sur une petite table de butin pour que tu puisses lancer tout de suite, puis tu la remplaces par la tienne.</p>
-        <ul class="rw-list text-muted-foreground leading-relaxed">
-          <li>Tables de butin : donne 5 ou 6 parts aux objets courants et une seule à l'épée légendaire. Les quartiers sont proportionnels aux chances, donc toute la table voit la rareté de chaque objet.</li>
-          <li>Rencontres aléatoires, météo, rumeurs, noms de tavernes : colle ta liste, une ligne par entrée.</li>
-          <li>Qui commence, qui garde l'objet maudit, qui monte la garde : ajoute le groupe et lance la roue d'un geste.</li>
-          <li>Parties filmées ou en direct : le mode scène remplit l'écran avec la roue, et rien d'autre.</li>
-        </ul>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Trois mondes, une seule liste</h2>
-        <p class="text-muted-foreground leading-relaxed">Arcane luit en violet, Dragon brûle entre braise et or, Sylve est vert forêt cerclé d'argent. Changer de monde ne touche ni à tes entrées ni à leurs poids, et les styles Classique et Pro restent à un clic si tu as besoin de la même liste en réunion lundi.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Le poids, c'est la rareté</h2>
-        <p class="text-muted-foreground leading-relaxed">Active Pondéré et chaque entrée reçoit un nombre de parts. Une entrée qui a 6 parts sur 21 gagne 28,6 % du temps, et ce pourcentage s'affiche à côté d'elle. Si tu en doutes, lance la simulation intégrée : 10 000 tirages, avec le résultat mesuré à côté du résultat attendu.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Un résultat que personne ne peut orienter</h2>
-        <p class="text-muted-foreground leading-relaxed">Avant chaque lancer, la page affiche une empreinte : le hachage SHA-256 d'une graine secrète produite par le générateur cryptographique de ton navigateur. Le gagnant est calculé à partir de cette graine et de ta liste, puis la roue est animée pour s'arrêter dessus. Après le lancer, la graine est révélée, et un bouton vérifie qu'elle correspond à l'empreinte et qu'elle désigne bien le gagnant. Une fois l'empreinte à l'écran, le meneur de jeu ne peut plus changer le résultat.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Partager la roue par un lien</h2>
-        <p class="text-muted-foreground leading-relaxed">« Copier le lien de la roue » range tes entrées, leurs poids et le monde choisi dans l'adresse, après le signe #. Cette partie d'une adresse n'est jamais envoyée à un serveur : ta liste reste entre toi et les personnes à qui tu donnes le lien. Pas de compte, rien à installer.</p>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Questions fréquentes</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
-                <span>{question}</span>
-                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Outils connexes</h2>
-        <ul class="space-y-3">
-          {related.map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-    </main>
-
-    <GlobalFooterIsland client:idle lang="fr" />
-  </div>
-</Layout>
+  home={{ name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" }}
+  crumb="Roue fantasy"
+  h1="Roue fantasy : tire ta créature, ta classe ou ton butin"
+  lede="Vingt-quatre créatures prêtes à tourner, des tables pour toute la partie, et cinq mondes qui changent la roue, sa lumière et ses sons. Choisis ton monde, lance, et laisse le destin trancher."
+  worldsTitle="Cinq mondes, cinq roues"
+  worlds={[
+    { id: 'arcane', t: 'Arcane', d: "Un cercle d'or gravé de runes qui s'allument quand la roue tourne, de la poussière d'étoiles et des carillons de cristal. Le résultat éclate en étincelles." },
+    { id: 'dragon', t: 'Dragon', d: "Une couronne de fer cerclée de flammes qui grandissent avec la vitesse, et un œil de dragon dont la pupille se rétracte pendant le lancer. Les clous claquent comme sur une enclume, la roue rugit à l'arrivée." },
+    { id: 'sylve', t: 'Sylve', d: "Un anneau de bois veiné, une liane dont les feuilles se balancent, des lucioles et des feuilles qui tombent. Les clous sonnent comme du bois, la victoire comme une harpe et des chants d'oiseaux." },
+    { id: 'abysses', t: 'Abysses', d: "Un anneau de nacre aux reflets changeants où courent des vagues, un tourbillon au centre et des bulles qui montent. Des gouttes à chaque clou, un chant de baleine à la fin." },
+    { id: 'celeste', t: 'Céleste', d: "Des rayons de lumière qui tournent derrière la roue, un soleil au centre et de la poussière d'or. Une clochette à chaque clou, un chœur pour le résultat, et des plumes qui tombent." },
+  ]}
+  tablesTitle="Des tables prêtes à lancer"
+  tables={[
+    { t: 'Créatures', d: "Vingt-quatre races et figures : divins, orcs, humains, nains, dragons, sorciers, chevaliers, princesses, fées, elfes, vampires, phénix…" },
+    { t: 'Classes', d: "Douze classes de personnage, du guerrier à l'occultiste, pour créer un héros en un geste." },
+    { t: 'Butin', d: "Neuf objets déjà pondérés : la potion de soin tombe souvent, l'épée légendaire presque jamais." },
+    { t: 'Rencontres', d: "Douze rencontres sur la route, de l'embuscade de gobelins au spectre d'un roi." },
+    { t: 'Coups du sort', d: "Coup critique, trahison, prophétie : douze rebondissements pour relancer l'histoire." },
+  ]}
+  sections={[
+    { title: "La rareté, c'est le poids", text: ["Active Pondéré et chaque entrée reçoit un nombre de parts. Une entrée qui a 8 parts sur 35 sort 22,9 % du temps, et ce pourcentage s'affiche à côté d'elle. Les quartiers de la roue sont proportionnels : toute la table voit la rareté de chaque objet. Si tu en doutes, lance la simulation intégrée de 10 000 tirages."] },
+    { title: "Un résultat que personne ne peut orienter", text: ["Avant chaque lancer, la page affiche une empreinte : le hachage SHA-256 d'une graine secrète produite par le générateur cryptographique de ton navigateur. Le résultat est calculé à partir de cette graine et de ta liste, puis la roue est animée pour s'arrêter dessus. Après le lancer, la graine est révélée et un bouton vérifie qu'elle correspond à l'empreinte : une fois l'empreinte à l'écran, le meneur de jeu ne peut plus changer le destin."] },
+    { title: "Partager la roue", text: ["« Copier le lien de la roue » range tes entrées, leurs poids et ton monde dans l'adresse, après le signe #. Cette partie d'une adresse n'est jamais envoyée à un serveur : ta liste reste entre toi et les joueurs à qui tu donnes le lien."] },
+  ]}
+  faqTitle="Questions fréquentes"
+  faq={faq}
+  relatedTitle="Outils connexes"
+  related={related}
+/>

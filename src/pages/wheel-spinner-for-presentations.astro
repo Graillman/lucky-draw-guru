@@ -1,179 +1,117 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import WheelV2 from '@/components/WheelV2.astro';
+import ProPage from '@/components/ProPage.astro';
 
-const title = "Wheel Spinner for Presentations and Meetings — Clean and Verifiable";
-const description = "A clean wheel spinner made for a shared screen: stage mode, a winner you can read from the back of the room, weighted entries and a verifiable draw. Free, no signup.";
-const faqItems = [
+const title = "Wheel Spinner for Presentations and Official Prize Draws";
+const description = "A full-screen wheel for meetings, live streams and giveaways: equal chances, a result sealed before the spin, alternates, and a certificate anyone can check.";
+const faq = [
   {
-    "question": "Can I put the wheel inside PowerPoint or Google Slides?",
-    "answer": "Slide tools do not run web apps inside a slide, so the simple way is a browser tab: open the wheel, turn on stage mode, and switch to that tab when you need it. Your entries are remembered between sessions."
+    question: "Can I put the wheel inside PowerPoint or Google Slides?",
+    answer: "Slide tools do not run web apps inside a slide, so the simple way is a browser tab: open the wheel before the meeting, press the full-screen button (or F) and switch to that tab when it is time to draw. A presentation clicker works too: its forward button starts the next draw.",
   },
   {
-    "question": "Is it suitable for a draw with real prizes?",
-    "answer": "The draw uses the browser's cryptographic generator and publishes a fingerprint before each spin, so the result can be verified afterwards. Rules for prize draws depend on your country and on the kind of promotion, so check which ones apply to you."
+    question: "Is the draw really fair?",
+    answer: "Yes. Every line of the list has exactly the same probability: 1 in the number of entrants. The winner is computed by your browser's cryptographic generator, not by the animation, which only shows a result that is already fixed. The fairness test simulates 100,000 draws so you can see it for yourself.",
   },
   {
-    "question": "Do participants need an account?",
-    "answer": "No. Nobody signs up, and the list of names is not uploaded. To give colleagues the same wheel, send them the link."
+    question: "How do I show people the draw was not rigged?",
+    answer: "Show the fingerprint before you spin, on screen or on the stream: it seals the result. Afterwards, share the result image and the certificate link. With that link anyone can redo the computation in their own browser, check that the seed matches the fingerprint shown before, and watch the wheel land on the same winner again.",
   },
   {
-    "question": "Can I remove a name after it has been drawn?",
-    "answer": "Yes. After each spin, Remove and spin again takes the winner off the list and starts the next draw."
-  }
+    question: "Does the certificate have legal value?",
+    answer: "It is a technical proof that anyone can check, not a notarised record. Rules for prize draws and sweepstakes depend on your country and on the kind of promotion, so check which ones apply to yours.",
+  },
+  {
+    question: "Can I draw several winners and alternates?",
+    answer: "Yes, up to 50 winners and 20 alternates. They are drawn one at a time, and each name drawn leaves the wheel before the next draw, so nobody can win twice. Alternates are there in case a winner does not reply or does not meet the rules.",
+  },
+  {
+    question: "How many entrants can it handle?",
+    answer: "Up to 20,000. Past a few hundred, the slices are too thin to print names on, but the draw, the certificate and the result image work exactly the same.",
+  },
+  {
+    question: "Is my list uploaded anywhere?",
+    answer: "No. The draw runs entirely in your browser. Your list is kept on your device for next time, and the certificate link carries it after the # sign, a part of an address that browsers never send to servers.",
+  },
 ];
 const related = [
-  {
-    "href": "/classroom-picker",
-    "label": "Classroom Picker",
-    "desc": "Random student picker for teachers."
-  },
-  {
-    "href": "/weighted-random-picker",
-    "label": "Weighted Random Picker",
-    "desc": "The full weighted tool, with presets and a chi-squared test."
-  },
-  {
-    "href": "/fantasy-wheel-spinner",
-    "label": "Fantasy Wheel Spinner",
-    "desc": "The same engine with runes and gold."
-  },
-  {
-    "href": "/tirage-au-sort-professionnel",
-    "label": "Tirage au sort professionnel (Français)",
-    "desc": "La même roue, en français."
-  }
+  { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Every comment of a post, in one click." },
+  { href: "/classroom-picker", label: "Classroom Picker", desc: "Random student picker for teachers." },
+  { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "When some entries should have better odds." },
+  { href: "/tirage-au-sort-professionnel", label: "Tirage au sort professionnel (Français)", desc: "Le même tirage, en français." },
 ];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "@id": "https://realwheelpicker.com/wheel-spinner-for-presentations#app",
-  "name": "Wheel Spinner for Presentations — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/wheel-spinner-for-presentations",
-  "description": "A clean wheel spinner made for a shared screen: stage mode, a winner you can read from the back of the room, weighted entries and a verifiable draw. Free, no signup.",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "en",
-  "publisher": {
-    "@id": "https://realwheelpicker.com/#organization"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "featureList": [
-    "Stage mode that fills the screen, iPhone included",
-    "Winner displayed horizontally at the pointer",
-    "Verifiable draw: fingerprint before the spin, seed after",
-    "Weighted entries with live percentages",
-    "Entries remembered in the browser",
-    "Wheel shared as a link, no account"
-  ]
+  name: "Wheel Spinner for Presentations — Real Wheel Picker",
+  url: "https://realwheelpicker.com/wheel-spinner-for-presentations",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "All",
+  isAccessibleForFree: true,
+  inLanguage: "en",
+  publisher: { "@id": "https://realwheelpicker.com/#organization" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "Full-screen stage with a clicker-friendly next draw",
+    "Equal chances for every entrant",
+    "SHA-256 fingerprint shown before each spin",
+    "Winners and alternates drawn one at a time",
+    "Certificate link anyone can verify, with a replay",
+    "Result image sized for stories",
+  ],
 };
-const preset = undefined;
 ---
-
-<Layout
+<ProPage
+  lang="en"
   title={title}
   description={description}
   canonical="/wheel-spinner-for-presentations"
+  locale="en_US"
   jsonLd={jsonLd}
   hreflangLinks={[
-    { hreflang: 'en',        href: 'https://realwheelpicker.com/wheel-spinner-for-presentations' },
-    { hreflang: 'fr',        href: 'https://realwheelpicker.com/tirage-au-sort-professionnel' },
+    { hreflang: 'en', href: 'https://realwheelpicker.com/wheel-spinner-for-presentations' },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/tirage-au-sort-professionnel' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-spinner-for-presentations' },
   ]}
->
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Wheel Spinner for Presentations", url: "https://realwheelpicker.com/wheel-spinner-for-presentations" },
-  ]} />
-
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-
-    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
-
-      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Home</a>
-        <span>/</span>
-        <span class="text-foreground">Wheel Spinner for Presentations</span>
-      </nav>
-
-      <section class="page-hero">
-        <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">Wheel Spinner for Presentations and Meetings</h1>
-        <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">A quiet, clean wheel for work: it fills the screen, the winner is readable from the back of the room, and anyone can check that the draw was fair.</p>
-      </section>
-
-      <WheelV2 universe="pro" lang="en" preset={preset} />
-
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Made to be shown on a big screen</h2>
-        <p class="text-muted-foreground leading-relaxed">Stage mode hides everything except the wheel and expands it to the whole screen. It also works on iPhone, where Safari offers web pages no true full-screen mode. The pointer sits on the right, so the winning name stops horizontally and reads like normal text.</p>
-        <p class="text-muted-foreground leading-relaxed">There is nothing to embed in your slides: open the page in a browser tab before the meeting and switch to it when it is time to draw.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">What teams use it for</h2>
-        <ul class="rw-list text-muted-foreground leading-relaxed">
-          <li>Stand-ups and retrospectives: who speaks first, who takes notes, who presents next.</li>
-          <li>Workshops and classrooms: call on people at random and remove each name once it has been drawn.</li>
-          <li>Prize draws at events and webinars: weighted entries when some tickets count more than others.</li>
-          <li>Splitting work fairly: on-call swaps, review order, who picks holiday dates first.</li>
-        </ul>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">A draw people can check</h2>
-        <p class="text-muted-foreground leading-relaxed">Before each spin the page shows a fingerprint: the SHA-256 hash of a secret seed generated by your browser's cryptographic generator. The winner is computed from that seed and your list, then the wheel is animated to land on it. After the spin the seed is revealed, and one button checks that it matches the fingerprint and really selects the winner. If someone asks whether the draw was fair, you have something better than a promise to show them.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Your list stays with you</h2>
-        <p class="text-muted-foreground leading-relaxed">Entries are kept in your browser, so the wheel is ready again next week. Copy wheel link stores the whole wheel in the address after the # sign, a part that browsers never send to servers. There is no account and no upload.</p>
-      </section>
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Weights when chances should differ</h2>
-        <p class="text-muted-foreground leading-relaxed">Switch on Weighted to give each entry a number of shares, for example one share per ticket bought. Every entry shows its exact percentage, and a 10,000-draw simulation lets you confirm that the wheel respects the odds you set.</p>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently asked questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
-                <span>{question}</span>
-                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related tools</h2>
-        <ul class="space-y-3">
-          {related.map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-    </main>
-
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  home={{ name: "Home", url: "https://realwheelpicker.com/" }}
+  crumb="Wheel spinner for presentations"
+  h1="The wheel for the big screen, and for draws that must be fair"
+  lede="Meetings, live streams, events and giveaways: every entrant has exactly the same chance, the result is sealed before the wheel moves, and anyone can check it afterwards."
+  trust={["Exactly equal chances", "Result sealed before the spin", "Winners and alternates", "A certificate anyone can check"]}
+  stepsTitle="How a draw nobody can dispute goes"
+  steps={[
+    { t: "Paste the list", d: "One entrant per line: @username, first name or ticket number. Duplicates are flagged, and the list is locked from the first draw." },
+    { t: "Show the fingerprint", d: "On screen, on the stream or in a story, before you spin. From then on the result is fixed: neither you nor anyone else can change it." },
+    { t: "Draw the winners", d: "Then the alternates, one at a time, full screen if you like. Each name drawn leaves the wheel before the next draw." },
+    { t: "Share the proof", d: "The result image for your story, and the certificate link for anyone who wants to check the draw or watch it again." },
+  ]}
+  proofTitle="What the certificate proves"
+  proofText={[
+    "Before each spin your browser picks a secret seed and shows its fingerprint (its SHA-256 hash). The winner is computed from that seed and the list, then the wheel is animated to stop on it. After the spin, the seed is revealed.",
+    "The certificate link holds the list, the fingerprints and the seeds. Whoever opens it redoes every draw in their own browser: each seed must match the fingerprint shown, and select the same winner from the same list. The smallest change, one name added or one winner swapped, makes the check fail.",
+  ]}
+  proofLimitTitle="And what it cannot prove"
+  proofLimit="It cannot tell whether the list really held every entrant: that is why the list travels with the certificate. Nor can it prove you did not run other draws in private: that is the job of the fingerprint shown before the spin."
+  specimen={{
+    kicker: "Draw certificate",
+    title: "Holiday giveaway · @myshop",
+    date: "December 3, 2026, 3:42 PM",
+    rows: [["Winner", "@emma.travels"], ["Alternate #1", "@liam_cooks"]],
+    foot: "248 entrants, equal chances",
+    code: "Code 6B5E EF1D 5261",
+    stamp: "✓ Verified",
+    caption: "What the person who opens the link sees: the draw redone, proof by proof, and the full list.",
+  }}
+  usesTitle="What people use it for"
+  uses={[
+    { t: "Meetings and classrooms", d: "Who speaks first, who presents next, who answers: full screen, and a clicker to draw the next name." },
+    { t: "Live streams and events", d: "The stage keeps the wheel, the title of the draw and the fingerprint in view, so the audience sees the result was fixed in advance." },
+    { t: "Creators and brands", d: "Giveaways on Instagram, TikTok or YouTube, with a result to post in a story and a link for the sceptics." },
+    { t: "Raffles and prize draws", d: "Ticket numbers on a projected wheel, winners and alternates drawn one by one in front of everyone." },
+  ]}
+  faqTitle="Frequently asked questions"
+  faq={faq}
+  relatedTitle="Related tools"
+  related={related}
+/>
