@@ -67,7 +67,7 @@ const jsonLd = {
             { stat: "3x", label: "more equitable participation across genders and backgrounds" },
             { stat: "60%", label: "of students report lower anxiety when selection is visibly random" },
           ].map((item, i) => (
-            <div key={i} class="cta-band space-y-1">
+            <div class="cta-band space-y-1">
               <div class="text-2xl font-bold text-primary">{item.stat}</div>
               <p class="text-xs text-muted-foreground">{item.label}</p>
             </div>
@@ -146,7 +146,7 @@ const jsonLd = {
             link: { to: "/classroom-picker", label: "Try Classroom Picker" },
           },
         ].map((item) => (
-          <div key={item.num} class="ruled space-y-3">
+          <div class="ruled space-y-3">
             <div class="flex items-start gap-4">
               <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
               <div class="space-y-2 flex-1">
@@ -181,7 +181,7 @@ const jsonLd = {
             { step: "5", text: "Remove the student if you want to avoid repeats, or keep them in for all-equal probability" },
             { step: "6", text: "Your list is automatically saved in the browser — no account needed" },
           ].map((item) => (
-            <div key={item.step} class="ruled flex items-start gap-4">
+            <div class="ruled flex items-start gap-4">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{item.step}</span>
               <p class="text-muted-foreground text-sm mt-0.5">{item.text}</p>
             </div>
@@ -211,7 +211,7 @@ const jsonLd = {
               a: "Currently the tool saves one list per browser session. For multiple classes, you can bookmark a pre-filled URL or simply replace the list at the start of each class period.",
             },
           ].map((item, i) => (
-            <div key={i} class="ruled space-y-2">
+            <div class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>

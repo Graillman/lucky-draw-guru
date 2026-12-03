@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Copy, Share2, Check, Twitter, X } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Copy, Share2, Check, Twitter, X, RotateCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
@@ -13,6 +13,26 @@ const TICKET_TEXT: Record<string, { date: string; time: string; entries: string;
   pt: { date: "Data", time: "Hora", entries: "Entradas", backups: "Suplentes, por ordem", locale: "pt-BR" },
   it: { date: "Data", time: "Ora", entries: "Partecipanti", backups: "Riserve, in ordine", locale: "it-IT" },
 };
+
+// The banner of the winning ticket, and the draw number on its stub.
+const WIN_TEXT: Record<string, { one: string; many: string; draw: string; key: string }> = {
+  en: { one: "Winner!", many: "Winners!", draw: "Draw", key: "Space" },
+  fr: { one: "Gagnant\u202f!", many: "Gagnants\u202f!", draw: "Tirage", key: "Espace" },
+  es: { one: "¡Ganador!", many: "¡Ganadores!", draw: "Sorteo", key: "Espacio" },
+  de: { one: "Gewinner!", many: "Gewinner!", draw: "Ziehung", key: "Leertaste" },
+  pt: { one: "Vencedor!", many: "Vencedores!", draw: "Sorteio", key: "Espaço" },
+  it: { one: "Vincitore!", many: "Vincitori!", draw: "Estrazione", key: "Spazio" },
+};
+
+// Text on the winner's colour: ink on light paints, cream on dark ones.
+function inkFor(color: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
+  if (!m) return "#fffdf8";
+  const n = parseInt(m[1], 16);
+  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return 1.05 / (L + 0.05) < 3 ? "#1d1b22" : "#fffdf8";
+}
 
 // The name-tag sticker shown by the name wheels (see .name-badge).
 const BADGE_TEXT: Record<string, [string, string]> = {
@@ -37,6 +57,12 @@ interface WinnerResultProps {
   /** Shown on top of the wheel, on a veil: a click on the veil, Escape or the cross closes it. */
   overlay?: boolean;
   onClose?: () => void;
+  /** Colour of the winning slice: the ticket's banner and the rays take it. */
+  accent?: string;
+  /** Number of this draw in the session, printed on the stub. */
+  drawNumber?: number;
+  /** Text of the big button, when "spin again" does not fit (the roulette). */
+  againLabel?: string;
 }
 
 const WinnerResult = ({ 
@@ -51,6 +77,9 @@ const WinnerResult = ({
   badge = false,
   overlay = false,
   onClose,
+  accent,
+  drawNumber,
+  againLabel,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
@@ -62,6 +91,9 @@ const WinnerResult = ({
     ?? (extra ? { date: extra.home.tDate, time: extra.home.tTime, entries: extra.home.tEntries, backups: extra.backups, locale: extra.home.locale } : undefined)
     ?? TICKET_TEXT.en;
   const badgeText = BADGE_TEXT[language] ?? extra?.badge ?? BADGE_TEXT.en;
+  const win = WIN_TEXT[language] ?? WIN_TEXT.en;
+  const paint = accent && /^#?[0-9a-f]{6}$/i.test(accent.trim()) ? accent.trim() : "#e0452f";
+  const winStyle = { "--win": paint, "--win-ink": inkFor(paint) } as CSSProperties;
   const backupCount = Math.max(0, Math.min(backups, winners.length - 1));
   const main = backupCount > 0 ? winners.slice(0, winners.length - backupCount) : winners;
   const alts = backupCount > 0 ? winners.slice(winners.length - backupCount) : [];
@@ -134,15 +166,17 @@ const WinnerResult = ({
   }, [overlay, onClose]);
 
   return (
-    <div className={overlay ? "ws-result" : "w-full flex justify-center"} onClick={overlay ? onClose : undefined}>
-      <div className="ticket" role="status" aria-live="polite" onClick={overlay ? (e) => e.stopPropagation() : undefined}>
+    <div className={overlay ? "ws-result" : "w-full flex justify-center"} style={winStyle} onClick={overlay ? onClose : undefined}>
+      {overlay && <div className="win-rays" aria-hidden="true" />}
+      <div className="ticket win-ticket" role="status" aria-live="polite" onClick={overlay ? (e) => e.stopPropagation() : undefined}>
         {overlay && onClose && (
           <button type="button" className="ws-result-close" onClick={onClose} aria-label={t.winnerModalClose}>
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
         <div className="ticket-main">
-          <p className="ticket-kicker">{drawTitle || (isMultipleWinners ? t.drawWinners : t.drawWinner)}</p>
+          <p className="win-banner"><span aria-hidden="true">★</span>{isMultipleWinners ? win.many : win.one}<span aria-hidden="true">★</span></p>
+          {drawTitle && <p className="ticket-kicker">{drawTitle}</p>}
           {isMultipleWinners ? (
             <ol className="ticket-names ticket-list">
               {main.map((winner, index) => (
@@ -172,16 +206,20 @@ const WinnerResult = ({
             <div><dt>{facts.date}</dt><dd>{stamp.toLocaleDateString(facts.locale, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
             <div><dt>{facts.time}</dt><dd>{stamp.toLocaleTimeString(facts.locale, { hour: '2-digit', minute: '2-digit' })}</dd></div>
             {entries !== undefined && <div><dt>{facts.entries}</dt><dd>{entries}</dd></div>}
+            {drawNumber !== undefined && drawNumber > 0 && <div><dt>{win.draw}</dt><dd>n°{drawNumber}</dd></div>}
           </dl>
-          <div className="ticket-actions">
+          <div className="win-actions">
+            {/* The way on is to spin again: the biggest button, focused, Space or Enter presses it. */}
+            <button type="button" onClick={onRelaunch} className="win-again" autoFocus>
+              <RotateCw className="win-again-icon" aria-hidden="true" />
+              <span>{againLabel ?? t.spinAgain}</span>
+              <kbd className="win-key">{win.key}</kbd>
+            </button>
             {canRemoveWinners && onRemoveWinnersAndRespin && (
-              <button type="button" onClick={onRemoveWinnersAndRespin} className="ticket-btn">
+              <button type="button" onClick={onRemoveWinnersAndRespin} className="win-remove">
                 {isMultipleWinners ? t.removeWinnersAndRespin : t.removeWinnerAndRespin}
               </button>
             )}
-            <button type="button" onClick={onRelaunch} className="ticket-btn ticket-btn-solid">
-              {t.spinAgain}
-            </button>
           </div>
           <div className="ticket-links">
             <button type="button" onClick={handleCopy}>

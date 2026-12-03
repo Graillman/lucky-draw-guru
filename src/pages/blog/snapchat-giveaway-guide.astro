@@ -63,7 +63,7 @@ const jsonLd = {
             { method: "Screenshot proof", detail: "Followers screenshot your story and send you proof as a DM entry." },
             { method: "Snap send", detail: "Followers send you a specific snap (a photo with a filter, a selfie, etc.) as an entry requirement." },
           ].map((item, i) => (
-            <div key={i} class="border border-border rounded-lg p-4 space-y-1">
+            <div class="border border-border rounded-lg p-4 space-y-1">
               <p class="font-semibold text-foreground text-sm">{item.method}</p>
               <p class="text-xs text-muted-foreground">{item.detail}</p>
             </div>
@@ -105,7 +105,7 @@ const jsonLd = {
               content: "Post the winner's username in a Story snap and send them a direct DM. Give them 48 hours to respond before picking an alternate. In your DM to the winner, ask for their delivery address if shipping a physical prize, or send a digital gift code directly.",
             },
           ].map((s, i) => (
-            <div key={i} class="ruled space-y-3">
+            <div class="ruled space-y-3">
               <div class="flex items-center gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{i + 1}</span>
                 <h3 class="text-lg font-semibold text-foreground">{s.title}</h3>
@@ -134,7 +134,7 @@ const jsonLd = {
             { rule: "No misleading claims about prizes", detail: "State exactly what the prize is, its approximate value, and any conditions (e.g., shipping to certain countries only)." },
             { rule: "Age restrictions for Snapchat itself", detail: "Snapchat requires users to be 13+. If your prize is age-restricted (alcohol, certain games), add an age requirement to the entry rules." },
           ].map((r, i) => (
-            <li key={i} class="border border-border rounded-lg p-4 space-y-1">
+            <li class="border border-border rounded-lg p-4 space-y-1">
               <p class="font-semibold text-foreground text-sm">{r.rule}</p>
               <p class="text-xs text-muted-foreground">{r.detail}</p>
             </li>
@@ -152,7 +152,7 @@ const jsonLd = {
             { mistake: "Missing the 24-hour window", fix: "Snapchat Stories expire — if you want to collect entries over multiple days, post a new Story each day or use Spotlight." },
             { mistake: "Not following up publicly", fix: "Always post a winner announcement Story. If followers never see the result, they'll assume the giveaway wasn't real." },
           ].map((m, i) => (
-            <div key={i} class="ruled space-y-2">
+            <div class="ruled space-y-2">
               <div class="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
                 <p class="font-semibold text-foreground text-sm">{m.mistake}</p>
@@ -180,7 +180,7 @@ const jsonLd = {
             "No watermark, no logo, no delay — just the wheel",
             "Cryptographically random — results can't be manipulated",
           ].map((point, i) => (
-            <li key={i} class="flex items-start gap-2">
+            <li class="flex items-start gap-2">
               <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
               <span class="text-sm text-muted-foreground">{point}</span>
             </li>

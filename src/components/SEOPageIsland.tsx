@@ -6,6 +6,8 @@ import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
+import { Roulette } from "@/components/Roulette";
+import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { DrawTitleInput } from "@/components/DrawTitleInput";
 import { WinnersCountInput } from "@/components/WinnersCountInput";
 import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
@@ -78,9 +80,20 @@ const ADVANCED_ALLOWED_SLUGS = new Set([
   'discord-giveaway-picker',
 ]);
 
+// Several winners can be drawn with the roulette (one ball per winner) or with
+// the wheel. Labels of the switch, by language.
+const ANIM_UI: Record<string, { label: string; wheel: string; roulette: string; launch: string; again: string }> = {
+  en: { label: "Animation", wheel: "Wheel", roulette: "Roulette", launch: "Spin the Roulette", again: "Spin again" },
+  fr: { label: "Animation", wheel: "Roue", roulette: "Roulette", launch: "Lancer la roulette", again: "Relancer la roulette" },
+  es: { label: "Animación", wheel: "Rueda", roulette: "Ruleta", launch: "Girar la ruleta", again: "Girar de nuevo" },
+  de: { label: "Animation", wheel: "Rad", roulette: "Roulette", launch: "Roulette drehen", again: "Erneut drehen" },
+  pt: { label: "Animação", wheel: "Roda", roulette: "Roleta", launch: "Girar a roleta", again: "Girar novamente" },
+  it: { label: "Animazione", wheel: "Ruota", roulette: "Roulette", launch: "Gira la roulette", again: "Gira di nuovo" },
+};
+
 const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero }: SEOPageIslandProps) => {
   const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const allowAdvanced = ADVANCED_ALLOWED_SLUGS.has(slug);
   const [mode, setMode] = useState<"simple" | "advanced">(
     slug === "weighted-random-picker" ? "advanced" : "simple"
@@ -214,6 +227,24 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [backups, setBackups] = useState(0);
   const maxBackups = Math.max(0, Math.min(5, displayParticipants.length - 1 - winnersCount));
   const backupsUsed = isSocial ? Math.min(backups, maxBackups) : 0;
+  const totalWinners = winnersCount + backupsUsed;
+
+  // The roulette or the wheel: the visitor's choice is kept on this device;
+  // until there is one, the roulette takes the draws with several winners.
+  const [animChoice, setAnimChoice] = useState<"wheel" | "roulette" | null>(null);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("rwp:anim");
+      if (v === "wheel" || v === "roulette") setAnimChoice(v);
+    } catch {}
+  }, []);
+  const anim = animChoice ?? (totalWinners > 1 ? "roulette" : "wheel");
+  const chooseAnim = (v: "wheel" | "roulette") => {
+    setAnimChoice(v);
+    try { localStorage.setItem("rwp:anim", v); } catch {}
+  };
+  const animUi = ANIM_UI[language] ?? ANIM_UI.en;
+  const [showConfetti, setShowConfetti] = useState(false);
 
   // Social proof counter
   const { globalCount, increment } = useSpinCounter({ withCount: true });
@@ -277,7 +308,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     }
   }, [isSpinning, countdown, countdownEnabled, displayParticipants.length, scrollToWheel]);
 
-  const handleWheelComplete = useCallback((selectedWinners: string[]) => {
+  const [winColor, setWinColor] = useState<string | undefined>();
+  const [drawCount, setDrawCount] = useState(0);
+  const handleWheelComplete = useCallback((selectedWinners: string[], color?: string) => {
+    if (selectedWinners.length > 0) setShowConfetti(true);
+    setWinColor(color);
+    setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
     setIsSpinning(false);
     increment();
@@ -310,12 +346,14 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       disabled={displayParticipants.length < 2}
       participantCount={displayParticipants.length}
       mode={mode}
+      label={anim === "roulette" ? animUi.launch : undefined}
     />
   );
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (
     <div>
+      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
       {/* Hero: only when the page has not written its own */}
       {!hideHero && (displayH1 || displaySubtitle) && (
         <section className="page-hero is-compact">
@@ -332,17 +370,28 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
             )}
             {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
-            {/* One wheel for every draw. With several winners it lands on the first
-                and draws the others without repeats; the ticket lists them all. */}
-            <SpinningWheel
-              participants={displayParticipants}
-              isSpinning={isSpinning}
-              onComplete={handleWheelComplete}
-              onSpin={handleDraw}
-              mode={wheelMode}
-              winnersCount={winnersCount + backupsUsed}
-              clickToSpinLabel="Click to spin"
-            />
+            {/* The roulette throws one ball per winner. The wheel lands on the first
+                winner and draws the others without repeats; the ticket lists them all. */}
+            {anim === "roulette" ? (
+              <Roulette
+                participants={displayParticipants}
+                isSpinning={isSpinning}
+                onComplete={handleWheelComplete}
+                onSpin={handleDraw}
+                mode={wheelMode}
+                winnersCount={totalWinners}
+              />
+            ) : (
+              <SpinningWheel
+                participants={displayParticipants}
+                isSpinning={isSpinning}
+                onComplete={handleWheelComplete}
+                onSpin={handleDraw}
+                mode={wheelMode}
+                winnersCount={totalWinners}
+                clickToSpinLabel="Click to spin"
+              />
+            )}
             <div className="ws-launch-mobile">{!isSpinning && launch}</div>
             {winners.length > 0 && !isSpinning && (
               <WinnerResult
@@ -356,6 +405,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 entries={displayParticipants.length}
                 drawTitle={drawTitle}
                 mode={mode}
+                accent={winColor}
+                drawNumber={drawCount}
+                againLabel={anim === "roulette" ? animUi.again : undefined}
               />
             )}
           </section>
@@ -411,6 +463,24 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               onCountChange={setWinnersCount}
               maxWinners={Math.max(1, displayParticipants.length - 1)}
             />
+            <div className="opt-row">
+              <span className="opt-label" id="anim-label">{animUi.label}</span>
+              <div className="seg is-inline" role="radiogroup" aria-labelledby="anim-label">
+                {(["wheel", "roulette"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={anim === v}
+                    disabled={isSpinning}
+                    className={`seg-item${anim === v ? " is-active" : ""}`}
+                    onClick={() => chooseAnim(v)}
+                  >
+                    {animUi[v]}
+                  </button>
+                ))}
+              </div>
+            </div>
             {isSocial && (
               <>
                 <div className="opt-row">

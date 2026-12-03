@@ -35,15 +35,21 @@ const jsonLd = {
     },
   ],
 };
+// The word "free" on the price tag next to the title (the subtitle says it too).
+const FREE_TAG: Record<string, string> = {
+  ja: '無料', ko: '무료', zh: '免费', ru: 'Бесплатно', pl: 'Za darmo', tr: 'Ücretsiz', nl: 'Gratis', id: 'Gratis',
+  vi: 'Miễn phí', ar: 'مجاني', th: 'ฟรี', hi: 'मुफ़्त', uk: 'Безкоштовно', sv: 'Gratis', cs: 'Zdarma', ro: 'Gratuit',
+};
 ---
 <Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir}>
   <HeaderIsland client:load lang={lang} />
 
   <div class="stage-band">
     <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
-        {p.h1}
-        <span class="block md:inline md:ms-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">{p.sub}</span>
+      <h1 class="home-h1">
+        <span class="home-h1-main">{p.h1}</span>
+        <span class="home-free" aria-hidden="true">{FREE_TAG[lang] ?? 'Free'}</span>
+        <span class="home-h1-sub">{p.sub}</span>
       </h1>
     </div>
     <HomepageIsland client:load lang={lang} />

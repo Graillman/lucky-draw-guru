@@ -98,7 +98,7 @@ const fairnessPoints = [
         <h2 class="text-2xl font-bold text-foreground">What Makes a Wheel "Fair"?</h2>
         <div class="space-y-4">
           {fairnessPoints.map((point, i) => (
-            <div key={i} class="ruled space-y-3">
+            <div class="ruled space-y-3">
               <div class="flex items-center gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{point.number}</span>
                 <h3 class="text-lg font-semibold text-foreground">{point.title}</h3>
@@ -146,7 +146,7 @@ const fairnessPoints = [
             "Each segment should land on approximately 250 times.",
             "Run a chi-squared test: if the p-value is above 0.05, the distribution is consistent with true randomness.",
           ].map((step, i) => (
-            <li key={i} class="flex items-start gap-3">
+            <li class="flex items-start gap-3">
               <span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex-shrink-0 mt-0.5">{i + 1}</span>
               <span class="text-muted-foreground text-sm">{step}</span>
             </li>

@@ -65,14 +65,11 @@ const jsonLd = {
         <span class="text-foreground">Spin the Bottle</span>
       </nav>
 
-      <!-- Compact title: visible but doesn't push the bottle below the fold -->
-      <h1 class="text-lg md:text-xl font-bold text-center text-foreground py-1">
-        Spin the Bottle — Free Online Game
-      </h1>
-
-      <section class="flex flex-col items-center">
-        <SpinTheBottleIsland client:load />
+      <section class="page-hero">
+        <h1>Spin the Bottle — Free Online Game</h1>
+        <p>Add your players, tap the bottle and watch it spin. Then truth or dare?</p>
       </section>
+      <SpinTheBottleIsland client:load />
 
       <!-- Full description below the interactive tool -->
       <section class="text-center space-y-2 py-2">
@@ -89,7 +86,7 @@ const jsonLd = {
           <ol class="space-y-3 text-muted-foreground">
             <li class="flex gap-3">
               <span class="text-primary font-bold shrink-0">1.</span>
-              <span><strong class="text-foreground">Add players:</strong> Replace the default names with the names of everyone in your group. You can have 2 to 20 players. Tap "+" or press Enter to add each name.</span>
+              <span><strong class="text-foreground">Add players:</strong> Replace the default names with the names of everyone in your group, one per line. You can have 2 to 20 players; they take their seats around the table.</span>
             </li>
             <li class="flex gap-3">
               <span class="text-primary font-bold shrink-0">2.</span>
@@ -97,7 +94,7 @@ const jsonLd = {
             </li>
             <li class="flex gap-3">
               <span class="text-primary font-bold shrink-0">3.</span>
-              <span><strong class="text-foreground">See who's chosen:</strong> The selected player's name lights up in the circle and appears below the bottle. Spin again for the next round.</span>
+              <span><strong class="text-foreground">Truth or dare:</strong> The chosen player lights up around the table. Pick Truth or Dare to draw a card, then spin again for the next round (the Space bar works too).</span>
             </li>
           </ol>
         </div>

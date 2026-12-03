@@ -292,6 +292,9 @@ const T = STR[lang] ?? STR.en;
 .pd-icon:hover { border-color: var(--ink); }
 .pd-ico-close { display: none; }
 .pd-stage { position: relative; width: 100%; max-width: 680px; margin: 0 auto; aspect-ratio: 1 / 1; }
+@media (min-width: 1000px) {
+  .pd-stage { max-width: min(740px, calc(100vh - 300px)); max-width: min(740px, calc(100svh - 300px)); }
+}
 .pd-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #pd-wheel { touch-action: none; cursor: grab; }
 #pd-fx { pointer-events: none; }
@@ -570,6 +573,7 @@ function init(root: HTMLElement): void {
 
   /* ---------- wheel ---------- */
   const wheel = createWheel({
+    resumeDrift: 9000,
     stage: $('stage'), canvas: $<HTMLCanvasElement>('wheel'), fx: $<HTMLCanvasElement>('fx'),
     painter, sounds, haptics: buzz,
     canSpin: () => (replay ? !isComplete() : !isComplete() && canStart()),

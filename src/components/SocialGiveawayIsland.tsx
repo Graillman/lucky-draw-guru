@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SpinningWheel } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
+import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { ChevronDown, ChevronRight, Copy, Check, X, RotateCcw, ShieldCheck } from 'lucide-react';
 
 interface FilterConfig {
@@ -250,10 +251,12 @@ const SocialGiveawayInner = () => {
     setDrawAuditCounts({ raw: parsedEntries.length || wheelParticipants.length, filtered: wheelParticipants.length });
   }, [isSpinning, wheelParticipants.length, parsedEntries.length]);
 
+  const [confetti, setConfetti] = useState(false);
   const handleComplete = useCallback((w: string[]) => {
     setWinners(w);
     setLastDrawAt(new Date());
     setIsSpinning(false);
+    if (w.length > 0) setConfetti(true);
   }, []);
 
   const handleRelaunch = useCallback(() => {
@@ -312,6 +315,7 @@ const SocialGiveawayInner = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
 
       {/* STEP 1 — Paste participants */}
       <section className="space-y-4">

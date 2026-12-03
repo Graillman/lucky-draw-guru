@@ -1,204 +1,110 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
+import { createAudio } from "@/lib/wheel/core";
+import { hapticWin } from "@/lib/haptics";
+import { ConfettiEffect } from "@/components/ConfettiEffect";
+
+// Heads or tails, with a real coin: a brass coin tossed over a felt mat, that
+// spins in the air, lands, bounces and rings. The visitor can call it first;
+// the panel keeps the score, the streak and the last flips. The side is drawn
+// with crypto.getRandomValues (cryptoRandom), exactly 50/50.
 
 interface Props {
   labelHeads?: string;
   labelTails?: string;
-  /** Label shown above the coin, e.g. "Heads or Tails?" / "Pile ou Face ?" */
+  /** Question above the coin, e.g. "Heads or Tails?" / "Pile ou face ?" */
   prompt?: string;
-  /** Label of the flip CTA, e.g. "Flip the coin" / "Lancer la pièce" */
+  /** Label of the flip button, e.g. "Flip the coin" / "Lancer la pièce" */
   flipCta?: string;
-  /** Label shown after the flip, e.g. "It's {result}!" — use {result} placeholder */
+  /** Result line, with a {result} placeholder, e.g. "It's {result}!" */
   resultTemplate?: string;
-  /** Language of the page: the hint, the button while flipping and the stats line. */
+  /** Language of the page. */
   lang?: string;
 }
 
-/**
- * 3D HD coin with metallic gradient + crypto-grade random flip.
- * Replaces the SpinningWheel on /coin-flip and /pile-ou-face — a coin makes
- * more sense than a wheel for a binary heads/tails decision (per Noé 2026-05-04).
- *
- * Animation: rotateX with 6-9 full flips + final 0deg or 180deg, driven by a
- * single CSS transition (cubic-bezier 0.5/0/0.5/1, 2.6s). No requestAnimationFrame
- * — relies on the browser's compositor. Snappy and GPU-accelerated.
- */
-// Injected raw (dangerouslySetInnerHTML): as a React text child, the server
-// escaped its quotes while the browser keeps <style> content as is, so the
-// first render never matched the HTML (React #425) and the coin was rebuilt.
-const COIN_CSS = `
-        .coin-flipper {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 22px;
-          padding: 16px 0 32px;
-          font-family: var(--sans);
-        }
-        .coin-prompt {
-          margin: 0;
-          font-family: var(--serif);
-          font-size: clamp(22px, 3vw, 34px);
-          letter-spacing: -0.02em;
-          color: var(--ink);
-          text-align: center;
-        }
-        .coin-stage {
-          position: relative;
-          width: clamp(220px, 38vw, 320px);
-          aspect-ratio: 1;
-          perspective: 1200px;
-          cursor: pointer;
-          outline: none;
-        }
-        .coin-stage:focus-visible .coin-3d {
-          box-shadow: 0 0 0 4px oklch(from var(--amber) l c h / 0.5);
-          border-radius: 50%;
-        }
-        .coin-3d {
-          width: 100%; height: 100%;
-          position: relative;
-          transform-style: preserve-3d;
-          transition: transform 2.6s cubic-bezier(0.5, 0, 0.5, 1);
-          will-change: transform;
-        }
-        .coin-3d:not(.is-flipping) {
-          transition: transform 0.15s ease-out;
-        }
-        .coin-face {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-          display: flex; flex-direction: column;
-          align-items: center; justify-content: center;
-          gap: 8px;
-          box-shadow:
-            inset 0 8px 16px oklch(1 0 0 / 0.35),
-            inset 0 -10px 22px oklch(0 0 0 / 0.25),
-            inset 0 0 0 6px oklch(0 0 0 / 0.08),
-            0 14px 40px -10px oklch(0 0 0 / 0.4);
-        }
-        .coin-face-heads {
-          background:
-            radial-gradient(circle at 35% 30%, #ffe680 0%, #ffb800 45%, #c2410c 100%);
-          color: oklch(0.20 0.05 60);
-        }
-        .coin-face-tails {
-          background:
-            radial-gradient(circle at 35% 30%, #fff5d6 0%, #f0b500 45%, #8b3a0c 100%);
-          color: oklch(0.20 0.05 60);
-          transform: rotateX(180deg);
-        }
-        /* Decorative ring on each face */
-        .coin-face::before {
-          content: "";
-          position: absolute; inset: 12%;
-          border-radius: 50%;
-          border: 2px dashed oklch(0 0 0 / 0.18);
-          pointer-events: none;
-        }
-        .coin-icon {
-          font-family: var(--serif);
-          font-size: clamp(48px, 6vw, 76px);
-          line-height: 1;
-          text-shadow: 0 2px 4px oklch(0 0 0 / 0.25);
-        }
-        .coin-label {
-          font-family: var(--mono);
-          font-size: clamp(11px, 1.1vw, 14px);
-          letter-spacing: 0.18em;
-          font-weight: 600;
-          text-transform: uppercase;
-          opacity: 0.85;
-        }
-        /* Coin edge — gives the 3D thickness illusion */
-        .coin-edge {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          background: linear-gradient(90deg,
-            #c2410c 0%, #ff8c00 12%, #ffb800 25%, #ffe680 50%,
-            #ffb800 75%, #ff8c00 88%, #c2410c 100%);
-          transform: translateZ(-6px) scale(0.985);
-          opacity: 0.9;
-        }
-        .coin-shadow {
-          position: absolute;
-          left: 8%; right: 8%;
-          bottom: -18px;
-          height: 18px;
-          background: radial-gradient(ellipse at center, oklch(0 0 0 / 0.35), transparent 70%);
-          filter: blur(6px);
-          transition: opacity 0.4s, transform 0.4s;
-        }
-        .coin-3d.is-flipping ~ .coin-shadow {
-          opacity: 0.6;
-          transform: scaleX(0.7);
-        }
-        .coin-result-zone {
-          min-height: 50px;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .coin-hint {
-          font-family: var(--mono);
-          font-size: 12px;
-          color: var(--ink-3);
-          letter-spacing: 0.04em;
-        }
-        .coin-cta {
-          padding: 14px 32px;
-          background: var(--ink);
-          color: var(--bg);
-          border: none;
-          border-radius: 999px;
-          font-family: var(--sans);
-          font-size: 16px;
-          font-weight: 500;
-          cursor: pointer;
-          box-shadow: 0 1px 0 oklch(1 0 0 / 0.15) inset, 0 8px 24px -8px oklch(0 0 0 / 0.25);
-          transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
-        }
-        .coin-cta:not(:disabled):hover {
-          transform: translateY(-2px) scale(1.03);
-          box-shadow: 0 1px 0 oklch(1 0 0 / 0.15) inset, 0 14px 36px -10px oklch(0 0 0 / 0.35);
-        }
-        .coin-cta:not(:disabled):active { transform: scale(0.97); }
-        .coin-cta:disabled { opacity: 0.5; cursor: not-allowed; }
-        .coin-stats {
-          display: flex; align-items: center; gap: 10px;
-          font-family: var(--mono);
-          font-size: 12px;
-          color: var(--ink-2);
-          padding: 8px 16px;
-          border: 1px solid var(--line);
-          border-radius: 999px;
-          background: oklch(from var(--bg) l c h / 0.7);
-          backdrop-filter: blur(8px);
-        }
-        .coin-stats strong {
-          color: var(--ink);
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-        }
-        .coin-stats-dot { color: var(--ink-3); }
-        .coin-stats-clear {
-          background: transparent; border: none;
-          color: var(--ink-3); cursor: pointer;
-          padding: 0 0 0 4px; font-size: 14px;
-          transition: color 0.15s;
-        }
-        .coin-stats-clear:hover { color: var(--ink); }
+type Side = "heads" | "tails";
 
-        @media (prefers-reduced-motion: reduce) {
-          .coin-3d { transition-duration: 0.4s !important; }
-        }
-      `;
-
-// Small texts around the coin, so the French page is French throughout.
-const COIN_UI: Record<string, { hintBefore: string; hintAfter: string; flipping: string; flip: string; flips: string; reset: string }> = {
-  en: { hintBefore: "Press", hintAfter: "or tap the coin", flipping: "Flipping…", flip: "flip", flips: "flips", reset: "Reset stats" },
-  fr: { hintBefore: "Appuyez sur", hintAfter: "ou touchez la pièce", flipping: "La pièce tourne…", flip: "lancer", flips: "lancers", reset: "Remettre à zéro" },
+const UI: Record<string, {
+  call: string; noCall: string; won: string; lost: string; flips: (n: number) => string; streak: (n: number, side: string) => string;
+  score: string; history: string; reset: string; sound: string; soundOff: string; key: string; empty: string; flipping: string;
+}> = {
+  en: {
+    call: "Your call", noCall: "No call", won: "You called it!", lost: "Not this time", flips: (n) => `${n} ${n === 1 ? "flip" : "flips"}`,
+    streak: (n, side) => `${n} ${side} in a row`, score: "Calls won", history: "Last flips", reset: "Start over", sound: "Sound on", soundOff: "Sound off",
+    key: "Space", empty: "Your flips will show here.", flipping: "In the air…",
+  },
+  fr: {
+    call: "Ton pari", noCall: "Sans pari", won: "Bien vu !", lost: "Raté cette fois", flips: (n) => `${n} ${n === 1 ? "lancer" : "lancers"}`,
+    streak: (n, side) => `${n} × ${side} d'affilée`, score: "Paris gagnés", history: "Derniers lancers", reset: "Recommencer", sound: "Son activé", soundOff: "Son coupé",
+    key: "Espace", empty: "Tes lancers s'afficheront ici.", flipping: "En l'air…",
+  },
 };
+
+const SOUND_PREF_KEY = "rwp:sound-on";
+
+function Face({ side, label }: { side: Side; label: string }) {
+  // Embossed brass: the same gradient on both faces, a reeded rim, a ring of
+  // lettering, and the emblem — the wheel on one side, a big 1 on the other.
+  const id = `cf-${side}`;
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+  return (
+    <svg viewBox="0 0 200 200" className={`cf-face cf-${side}`} aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}-g`} cx="38%" cy="32%" r="80%">
+          <stop offset="0" stopColor="#fff4c8" />
+          <stop offset="0.35" stopColor="#f0cd6a" />
+          <stop offset="0.75" stopColor="#c9962f" />
+          <stop offset="1" stopColor="#8f6519" />
+        </radialGradient>
+        <linearGradient id={`${id}-r`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fbe7a6" />
+          <stop offset="0.5" stopColor="#b9862a" />
+          <stop offset="1" stopColor="#7a5513" />
+        </linearGradient>
+        <path id={`${id}-top`} d="M 36 100 A 64 64 0 0 1 164 100" />
+        <path id={`${id}-bottom`} d="M 29 100 A 71 71 0 0 0 171 100" />
+      </defs>
+      <circle cx="100" cy="100" r="98" fill={`url(#${id}-r)`} />
+      <g stroke="#7a5513" strokeWidth="1.4" opacity="0.55">
+        {ticks.map((a) => {
+          const r = (a * Math.PI) / 180;
+          return <line key={a} x1={100 + Math.cos(r) * 92} y1={100 + Math.sin(r) * 92} x2={100 + Math.cos(r) * 98} y2={100 + Math.sin(r) * 98} />;
+        })}
+      </g>
+      <circle cx="100" cy="100" r="88" fill={`url(#${id}-g)`} />
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#a9782a" strokeWidth="1.5" opacity="0.7" />
+      <circle cx="100" cy="100" r="79" fill="none" stroke="#fff3c4" strokeWidth="1" opacity="0.6" transform="translate(0.8 0.8)" />
+      <text fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="14" letterSpacing="3" fill="#8a5f16">
+        <textPath href={`#${id}-top`} startOffset="50%" textAnchor="middle">{label}</textPath>
+      </text>
+      <text fontFamily="'RWP Bitter', Georgia, serif" fontWeight="700" fontSize="8.5" letterSpacing="2.2" fill="#8a5f16" opacity="0.8">
+        <textPath href={`#${id}-bottom`} startOffset="50%" textAnchor="middle">★ REALWHEELPICKER ★</textPath>
+      </text>
+      {side === "heads" ? (
+        <g transform="translate(100 100)">
+          {/* the wheel, in relief */}
+          <circle r="34" fill="none" stroke="#8a5f16" strokeWidth="5" />
+          <circle r="34" fill="none" stroke="#fff0b8" strokeWidth="1.4" opacity="0.7" transform="translate(-1 -1)" />
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4;
+            return <line key={i} x1={Math.cos(a) * 9} y1={Math.sin(a) * 9} x2={Math.cos(a) * 31} y2={Math.sin(a) * 31} stroke="#8a5f16" strokeWidth="3.2" strokeLinecap="round" />;
+          })}
+          <circle r="9" fill="#d4a443" stroke="#8a5f16" strokeWidth="3" />
+          <path d="M 40 -6 L 52 0 L 40 6 Z" fill="#8a5f16" />
+        </g>
+      ) : (
+        <g transform="translate(100 100)">
+          <text y="21" textAnchor="middle" fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="66" fill="#8a5f16">1</text>
+          <text y="19" x="-1.2" textAnchor="middle" fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="66" fill="#fff0b8" opacity="0.45">1</text>
+          <path d="M -46 22 C -40 4 -42 -14 -30 -28 M -50 6 l 7 -2 M -48 -6 l 7 -1 M -42 -17 l 6 0" stroke="#8a5f16" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M 46 22 C 40 4 42 -14 30 -28 M 50 6 l -7 -2 M 48 -6 l -7 -1 M 42 -17 l -6 0" stroke="#8a5f16" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {/* a soft sheen across the metal */}
+      <ellipse cx="74" cy="62" rx="46" ry="26" fill="#fff9df" opacity="0.28" transform="rotate(-28 74 62)" />
+    </svg>
+  );
+}
 
 const CoinFlipperIsland = ({
   labelHeads = "HEADS",
@@ -208,108 +114,197 @@ const CoinFlipperIsland = ({
   resultTemplate = "It's {result}!",
   lang = "en",
 }: Props) => {
-  const ui = COIN_UI[lang] ?? COIN_UI.en;
+  const ui = UI[lang] ?? UI.en;
+  const nice = (s: Side) => (s === "heads" ? labelHeads : labelTails);
+  const title = (s: Side) => { const w = nice(s).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
+
+  const [side, setSide] = useState<Side>("heads");
   const [flipping, setFlipping] = useState(false);
-  const [rotation, setRotation] = useState(0);
-  const [result, setResult] = useState<"heads" | "tails" | null>(null);
-  const [history, setHistory] = useState<("heads" | "tails")[]>([]);
-  const flipTimerRef = useRef<number | null>(null);
+  const [result, setResult] = useState<Side | null>(null);
+  const [call, setCall] = useState<Side | null>(null);
+  const [lastCall, setLastCall] = useState<Side | null>(null);
+  const [history, setHistory] = useState<Side[]>([]);
+  const [callsWon, setCallsWon] = useState(0);
+  const [callsMade, setCallsMade] = useState(0);
+  const [soundOn, setSoundOn] = useState(true);
+  const [confetti, setConfetti] = useState(false);
+  const coinRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
+  const angleRef = useRef(0);
+  const soundRef = useRef(true);
+  soundRef.current = soundOn;
+  const audio = useMemo(() => (typeof window === "undefined" ? null : createAudio(() => soundRef.current)), []);
 
-  const flip = () => {
-    if (flipping) return;
-    setResult(null);
-    const willHeads = cryptoRandom() < 0.5;
-    const turns = 6 + Math.floor(cryptoRandom() * 4); // 6..9 full flips
-    const finalAngle = turns * 360 + (willHeads ? 0 : 180);
-    setRotation(r => r + finalAngle);
-    setFlipping(true);
-    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-    flipTimerRef.current = window.setTimeout(() => {
-      setFlipping(false);
-      const outcome = willHeads ? "heads" : "tails";
-      setResult(outcome);
-      setHistory(h => [outcome, ...h].slice(0, 10));
-    }, 2600);
-  };
-
-  useEffect(() => () => {
-    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
+  useEffect(() => {
+    try { const v = localStorage.getItem(SOUND_PREF_KEY); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
   }, []);
 
-  // Spacebar to flip — same shortcut pattern as SpinningWheel
+  const flip = useCallback(() => {
+    if (flipping) return;
+    const outcome: Side = cryptoRandom() < 0.5 ? "heads" : "tails";
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setResult(null);
+    setFlipping(true);
+    setLastCall(call);
+    audio?.ensure();
+    if (audio?.audible()) audio.noise({ f: 1800, f1: 600, q: 0.8, type: "bandpass", peak: 0.12, dur: 0.35 });
+
+    // whole turns, then the side that came out facing up
+    const from = angleRef.current;
+    const turns = 5 + Math.floor(cryptoRandom() * 3);
+    const base = Math.ceil(from / 360) * 360 + turns * 360;
+    const to = base + (outcome === "heads" ? 0 : 180);
+    angleRef.current = to;
+    const coin = coinRef.current, shadow = shadowRef.current;
+    const dur = reduce ? 200 : 1750;
+    if (coin && typeof coin.animate === "function" && !reduce) {
+      // Seen from above: the coin rises toward you, spins on itself, falls
+      // back on the felt and bounces once; its shadow drifts and fades.
+      const a = coin.animate([
+        { transform: `rotateX(${from}deg) scale(1)` },
+        { transform: `rotateX(${(from + to) / 2}deg) scale(1.38)`, offset: 0.46, easing: "cubic-bezier(.2,.7,.4,1)" },
+        { transform: `rotateX(${to}deg) scale(1)`, offset: 0.86, easing: "cubic-bezier(.5,0,.75,.4)" },
+        { transform: `rotateX(${to - 10}deg) scale(1.05)`, offset: 0.93 },
+        { transform: `rotateX(${to}deg) scale(1)` },
+      ], { duration: dur, fill: "forwards" });
+      const b = shadow?.animate([
+        { transform: "translate(4%, 6%) scale(1)", opacity: 0.55 },
+        { transform: "translate(16%, 20%) scale(0.72)", opacity: 0.18, offset: 0.46 },
+        { transform: "translate(4%, 6%) scale(1)", opacity: 0.55, offset: 0.86 },
+        { transform: "translate(6%, 8%) scale(0.94)", opacity: 0.45, offset: 0.93 },
+        { transform: "translate(4%, 6%) scale(1)", opacity: 0.55 },
+      ], { duration: dur, fill: "forwards" });
+      // keep the final pose, drop the finished animations
+      a.onfinish = () => { try { a.commitStyles(); } catch { /* */ } a.cancel(); };
+      if (b) b.onfinish = () => { try { b.commitStyles(); } catch { /* */ } b.cancel(); };
+    } else if (coin) {
+      coin.style.transform = `rotateX(${to}deg)`;
+    }
+    window.setTimeout(() => {
+      if (audio?.audible()) {
+        audio.tone({ type: "triangle", f: 2350, f1: 2200, peak: 0.16, dur: 0.5 });
+        audio.tone({ type: "sine", f: 3520, f1: 3400, peak: 0.07, dur: 0.35, when: 0.02 });
+        audio.tone({ type: "triangle", f: 2350, f1: 2250, peak: 0.07, dur: 0.25, when: 0.1 });
+      }
+    }, dur * 0.86);
+    window.setTimeout(() => {
+      setFlipping(false);
+      setSide(outcome);
+      setResult(outcome);
+      setHistory((h) => [outcome, ...h].slice(0, 24));
+      if (call) {
+        setCallsMade((n) => n + 1);
+        if (call === outcome) { setCallsWon((n) => n + 1); setConfetti(true); hapticWin(); }
+      }
+    }, dur);
+  }, [flipping, call, audio]);
+
+  // Space or Enter flips, except in a field or on a button.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
-      const tag = (document.activeElement?.tagName || "").toUpperCase();
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key !== " " && e.key !== "Enter") return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest?.("button, a, input, textarea, select, [contenteditable]")) return;
       e.preventDefault();
       flip();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [flipping]);
+  }, [flip]);
 
-  const headsCount = history.filter(h => h === "heads").length;
-  const tailsCount = history.length - headsCount;
-  const resultLabel = result === "heads" ? labelHeads : result === "tails" ? labelTails : "";
+  const heads = history.filter((h) => h === "heads").length;
+  const tails = history.length - heads;
+  let streak = 0;
+  for (const h of history) { if (h === history[0]) streak++; else break; }
+  const pct = (n: number) => (history.length ? Math.round((n / history.length) * 100) : 50);
+
+  const toggleSound = () => setSoundOn((v) => {
+    try { localStorage.setItem(SOUND_PREF_KEY, v ? "0" : "1"); } catch { /* */ }
+    return !v;
+  });
+  const reset = () => { setHistory([]); setCallsWon(0); setCallsMade(0); setResult(null); };
+
+  const launch = (
+    <button type="button" className="btn-launch" onClick={flip} disabled={flipping}>
+      {flipping ? ui.flipping : flipCta}
+    </button>
+  );
 
   return (
-    <div className="coin-flipper">
-      <p className="coin-prompt">{prompt}</p>
+    <div className="ws-bleed">
+      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+      <div className="ws">
+        <section className="ws-stage cf-stage">
+          <p className="cf-prompt">{prompt}</p>
+          <div className="cf-mat">
+            <div className="cf-shadow" ref={shadowRef} aria-hidden="true" />
+            <button type="button" className="cf-coin-btn" onClick={flip} disabled={flipping} aria-label={flipCta}>
+              <div className="cf-coin" ref={coinRef} style={{ transform: `rotateX(${angleRef.current}deg)` }}>
+                <Face side="heads" label={labelHeads} />
+                <Face side="tails" label={labelTails} />
+              </div>
+            </button>
+          </div>
+          <div className="cf-result" aria-live="polite">
+            {result && !flipping && (
+              <>
+                <p className="cf-result-word">{resultTemplate.replace("{result}", nice(result))}</p>
+                {lastCall && (
+                  <p className={`cf-verdict ${lastCall === result ? "is-won" : "is-lost"}`}>{lastCall === result ? ui.won : ui.lost}</p>
+                )}
+              </>
+            )}
+          </div>
+          <div className="ws-launch-mobile">{launch}</div>
+        </section>
 
-      <div className="coin-stage" onClick={flip} role="button" aria-label={flipCta} tabIndex={0}
-           onKeyDown={(e) => { if (e.key === "Enter") flip(); }}>
-        <div
-          className={"coin-3d" + (flipping ? " is-flipping" : "")}
-          style={{ transform: `rotateX(${rotation}deg)` }}
-        >
-          <div className="coin-face coin-face-heads">
-            <span className="coin-icon" aria-hidden="true">★</span>
-            <span className="coin-label">{labelHeads}</span>
+        <aside className="ws-panel">
+          <div className="ws-panel-body">
+            <div>
+              <p className="cf-label" id="cf-call">{ui.call}</p>
+              <div className="seg cf-seg" role="radiogroup" aria-labelledby="cf-call">
+                {([["heads", title("heads")], ["tails", title("tails")], [null, ui.noCall]] as [Side | null, string][]).map(([v, label]) => (
+                  <button key={label} type="button" role="radio" aria-checked={call === v} disabled={flipping} onClick={() => setCall(v)} className={`seg-item ${call === v ? "is-active" : ""}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="cf-stats">
+              <div className="cf-count"><span className="cf-dot is-heads" aria-hidden="true" />{title("heads")}<strong>{heads}</strong><em>{pct(heads)} %</em></div>
+              <div className="cf-count"><span className="cf-dot is-tails" aria-hidden="true" />{title("tails")}<strong>{tails}</strong><em>{pct(tails)} %</em></div>
+              <div className="cf-bar" aria-hidden="true"><i style={{ width: `${pct(heads)}%` }} /></div>
+              <p className="cf-meta">
+                {ui.flips(history.length)}
+                {streak > 1 && <> · <strong>{ui.streak(streak, title(history[0]))}</strong></>}
+                {callsMade > 0 && <> · {ui.score} : {callsWon}/{callsMade}</>}
+              </p>
+            </div>
+
+            <div className="cf-history">
+              <p className="cf-label">{ui.history}</p>
+              {history.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{ui.empty}</p>
+              ) : (
+                <ol className="cf-chips">
+                  {history.map((h, i) => (
+                    <li key={history.length - i} className={`cf-chip is-${h}`} title={nice(h)}>{nice(h).charAt(0)}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </div>
-          <div className="coin-face coin-face-tails">
-            <span className="coin-icon" aria-hidden="true">♛</span>
-            <span className="coin-label">{labelTails}</span>
+          <div className="ws-panel-foot">
+            <div className="ws-launch-desk">{launch}</div>
+            <div className="ws-tools">
+              <button type="button" className="ws-tool" onClick={toggleSound} aria-pressed={soundOn}>{soundOn ? ui.sound : ui.soundOff}</button>
+              {history.length > 0 && <button type="button" className="ws-tool" onClick={reset}>{ui.reset}</button>}
+              <span className="ws-tool" aria-hidden="true"><kbd className="kbd-ed">{ui.key}</kbd></span>
+            </div>
           </div>
-          <div className="coin-edge" aria-hidden="true" />
-        </div>
-        <div className="coin-shadow" aria-hidden="true" />
+        </aside>
       </div>
-
-      <div className="coin-result-zone">
-        {result && !flipping ? (
-          <div className="winner-pop-ed">
-            <span style={{ fontSize: 22 }}>🪙</span>
-            <span>{resultTemplate.split("{result}")[0]}<strong>{resultLabel}</strong>{resultTemplate.split("{result}")[1] || ""}</span>
-          </div>
-        ) : (
-          <span className="coin-hint">
-            {ui.hintBefore} <span className="kbd-ed">{lang === "fr" ? "Espace" : "Space"}</span> {ui.hintAfter}
-          </span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={flip}
-        disabled={flipping}
-        className="coin-cta"
-      >
-        {flipping ? ui.flipping : flipCta}
-      </button>
-
-      {history.length > 0 && (
-        <div className="coin-stats">
-          <span><strong>{history.length}</strong> {history.length === 1 ? ui.flip : ui.flips}</span>
-          <span className="coin-stats-dot">·</span>
-          <span>{labelHeads}: <strong>{headsCount}</strong></span>
-          <span className="coin-stats-dot">·</span>
-          <span>{labelTails}: <strong>{tailsCount}</strong></span>
-          <button onClick={() => setHistory([])} className="coin-stats-clear" aria-label={ui.reset}>✕</button>
-        </div>
-      )}
-
-      <style dangerouslySetInnerHTML={{ __html: COIN_CSS }} />
     </div>
   );
 };

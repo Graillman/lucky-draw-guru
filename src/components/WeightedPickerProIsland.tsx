@@ -608,7 +608,11 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     }
   }, [isSpinning, items.length]);
 
-  const handleComplete = useCallback((w: string[]) => {
+  const [winColor, setWinColor] = useState<string | undefined>();
+  const [drawCount, setDrawCount] = useState(0);
+  const handleComplete = useCallback((w: string[], color?: string) => {
+    setWinColor(color);
+    setDrawCount((n) => n + 1);
     setWinners(w);
     setIsSpinning(false);
   }, []);
@@ -695,7 +699,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                 />
                 <div className="ws-launch-mobile">{!isSpinning && launch}</div>
                 {winners.length > 0 && !isSpinning && (
-                  <WinnerResult overlay onClose={() => setWinners([])} winners={winners} onRelaunch={handleRelaunch} mode="advanced" />
+                  <WinnerResult overlay onClose={() => setWinners([])} winners={winners} onRelaunch={handleRelaunch} mode="advanced" accent={winColor} drawNumber={drawCount} />
                 )}
               </>
             )}

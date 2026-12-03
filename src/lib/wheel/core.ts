@@ -75,6 +75,8 @@ export interface WheelOptions {
   /** Spin allowed right now? (e.g. list being edited elsewhere) */
   canSpin?(): boolean;
   driftSpeed?: number;
+  /** After a result, the wheel starts drifting again once left alone this long (ms). */
+  resumeDrift?: number;
 }
 
 export const RW = 0.86;    // wheel radius, as a fraction of S
@@ -106,6 +108,7 @@ export function createWheel(o: WheelOptions): Wheel {
 
   let entries: Entry[] = [], slices: Slice[] = [], pegs: number[] = [], contactW = 0.05;
   let rot = 0, omega = 0, state: WheelState = 'drift', winner = -1, settleAt = 0, progress = 1;
+  let restFrom = 0, lastState: WheelState = 'drift';
   let spin: { dir: number; R0: number; delta: number; w0: number; b: number; c: number; T: number; t0: number; index: number } | null = null;
   let drag: { a: number; samples: [number, number][] } | null = null;
   let flap = 0, flapV = 0, lastDir = 1, prevU = 0, hubDown = false, lastTickAt = 0;
@@ -191,6 +194,9 @@ export function createWheel(o: WheelOptions): Wheel {
   }
 
   function update(now: number, dt: number): void {
+    // left alone after a result, the wheel goes back to drifting
+    if (state !== lastState) { if (state === 'won' || state === 'idle') restFrom = now; lastState = state; }
+    if (o.resumeDrift && (state === 'won' || state === 'idle') && now - restFrom > o.resumeDrift) { state = 'drift'; lastState = state; }
     if (state === 'drift') { omega = reduceMotion ? 0 : (o.driftSpeed ?? 0.09); rot += omega * dt; }
     else if (state === 'spinning' && spin) {
       const s = (now - spin.t0) / 1000;
@@ -280,7 +286,8 @@ export function createWheel(o: WheelOptions): Wheel {
   /* size and loop */
   function resize(): void {
     const css = o.stage.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), n = Math.round(css * dpr);
-    if (!n || n === px) return;
+    // a stage caught mid-resize (entering full screen) can measure a few pixels
+    if (!n || n < 60 || n === px) return;
     px = n; CX = px / 2; S = CX * 0.94;
     o.canvas.width = o.canvas.height = o.fx.width = o.fx.height = px;
     renderFace();
@@ -288,10 +295,13 @@ export function createWheel(o: WheelOptions): Wheel {
   new ResizeObserver(resize).observe(o.stage);
   resize();
   let last = performance.now();
+  // The next frame is booked first: one frame that throws (a canvas resized
+  // to an odd size while the page enters full screen) used to end the loop,
+  // and the wheel froze for good.
   const frame = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(now, dt); draw(now, dt);
     requestAnimationFrame(frame);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    try { update(now, dt); draw(now, dt); } catch (e) { /* skip this frame */ }
   };
   requestAnimationFrame(frame);
 

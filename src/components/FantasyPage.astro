@@ -118,6 +118,14 @@ const url = 'https://realwheelpicker.com' + p.canonical;
 .fp-hero h1 { margin: 0; font: 700 clamp(26px, 4.2vw, 52px)/1.1 var(--display); letter-spacing: .02em; max-width: 30ch; text-shadow: 0 0 30px rgba(169, 139, 255, .35); }
 @media (max-width: 560px) { .fp-hero p { font-size: 16px; } }
 .fp-hero p { margin: 0; max-width: 64ch; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; color: var(--soft); }
+/* On a computer the wheel must be whole on arrival: one line of title, the
+   description waits below the tool. */
+@media (min-width: 901px) {
+  .fp-main { padding-top: 10px; }
+  .fp-hero { padding-top: 0; margin-bottom: calc(14px - clamp(28px, 4vw, 48px)); }
+  .fp-hero h1 { font-size: clamp(24px, 2.1vw, 32px); max-width: none; }
+  .fp-hero p { display: none; }
+}
 .fp-section { display: grid; gap: 16px; padding-top: 22px; border-top: 1px solid var(--rule); }
 .fp-section h2 { margin: 0; font: 700 clamp(22px, 2.4vw, 30px)/1.2 var(--display); letter-spacing: .03em; }
 .fp-section p { margin: 0; max-width: 70ch; line-height: 1.65; color: var(--soft); font-size: 17px; }

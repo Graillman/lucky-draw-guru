@@ -136,7 +136,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">How to Run a LinkedIn Giveaway: Step by Step</h2>
 
         {steps.map(({ step, title, content }) => (
-          <div key={step} class="ruled space-y-2">
+          <div class="ruled space-y-2">
             <div class="flex items-center gap-3">
               <span class="bg-primary/20 text-primary text-xs font-bold px-2 py-1 rounded">{step}</span>
               <h3 class="font-bold text-foreground">{title}</h3>
@@ -165,7 +165,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">5 LinkedIn Giveaway Mistakes to Avoid</h2>
         <div class="space-y-3">
           {mistakes.map(({ title, desc }) => (
-            <div key={title} class="ruled flex gap-3">
+            <div class="ruled flex gap-3">
               <span class="text-red-700 dark:text-red-400 font-bold text-lg leading-none mt-0.5">&#x2715;</span>
               <div>
                 <p class="font-semibold text-foreground text-sm">{title}</p>
@@ -180,7 +180,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">Best Prize Ideas for LinkedIn</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           {prizes.map(({ category, ideas }) => (
-            <div key={category} class="ruled">
+            <div class="ruled">
               <p class="font-bold text-foreground text-sm mb-1">{category}</p>
               <p class="text-muted-foreground text-xs">{ideas}</p>
             </div>
