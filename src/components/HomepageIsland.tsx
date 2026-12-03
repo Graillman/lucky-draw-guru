@@ -691,6 +691,7 @@ const HomepageIslandInner = () => {
                   borderStyle={customizeConfig.borderStyle}
                   backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
                   size={wheelSize}
+                  displaySize={totalWheels > 1 ? `min(calc((88cqw - ${(totalWheels - 1) * 0.5}rem) / ${totalWheels}), calc(100svh - 260px))` : undefined}
                   spinDuration={customizeConfig.spinDuration}
                   clickToSpinLabel={t.clickToSpin}
                   clickToSpinSub={t.clickToSpinSub}

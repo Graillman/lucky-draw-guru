@@ -333,15 +333,15 @@ export function SpinningWheel({
   const [shownSize, setShownSize] = useState<number | null>(null);
   useEffect(() => {
     const el = wrapRef.current;
-    if (compact || !el || typeof ResizeObserver === 'undefined') return;
+    if ((compact && !displaySize) || !el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver((items) => {
       const w = items[0]?.contentRect.width ?? 0;
       if (w > 0) setShownSize(Math.max(240, Math.min(960, Math.ceil(w / 40) * 40)));
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [compact]);
-  const canvasDisplaySize = compact ? size : (shownSize ?? size);
+  }, [compact, displaySize]);
+  const canvasDisplaySize = compact && !displaySize ? size : (shownSize ?? size);
   const canvasPixelSize = canvasDisplaySize * dpr;
 
   // ─── Draw function — extracted from the useEffect so we can call it directly
@@ -971,9 +971,9 @@ export function SpinningWheel({
       <div
         ref={wrapRef}
         className={compact || displaySize ? 'wheel-box' : 'wheel-box is-fluid'}
-        style={compact
-          ? { width: `${canvasDisplaySize}px`, height: `${canvasDisplaySize}px` }
-          : displaySize ? { width: displaySize, height: displaySize } : undefined}
+        style={displaySize
+          ? { width: displaySize, height: displaySize }
+          : compact ? { width: `${canvasDisplaySize}px`, height: `${canvasDisplaySize}px` } : undefined}
       >
         <div className={compact ? 'wheel-disc' : 'wheel-disc has-shadow'}>
           <canvas
