@@ -47,9 +47,11 @@ interface ParticipantInputProps {
   exampleList?: boolean;
   /** An Instagram post page was pasted: the page applies its giveaway rules (tags, one entry per comment). */
   onInstagramPaste?: (paste: IgPaste, base: string[], asPasted: string) => void;
+  /** In a workspace panel: the tools sit above the list and the list fills the panel's height. */
+  fill?: boolean;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = UNDO_TEXT[language] ?? EXTRA_UI[language]?.undo ?? UNDO_TEXT.en;
   const [textareaValue, setTextareaValue] = useState("");
@@ -363,17 +365,20 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   if (!isAdvanced) {
     // Simple mode — single textarea block (write directly, one name per line)
     return (
-      <section className="space-y-2">
+      <section className={fill ? "ws-fill gap-2" : "space-y-2"}>
+        {fill && toolsRow}
         {/* Main editable textarea — one name per line */}
         <Textarea
+          aria-label={t.participantList}
           placeholder={"Alice\nBruno\nClara\n..."}
           value={textareaValue}
           onChange={handleTextareaChange}
           onPaste={handlePaste}
-          className="min-h-[240px] text-[15px] leading-6 bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
+          spellCheck={false}
+          className={`${fill ? "" : "min-h-[240px] "}text-[15px] leading-6 text-foreground bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/40`}
         />
 
-        {toolsRow}
+        {!fill && toolsRow}
         {pasteReportLine}
       </section>
     );

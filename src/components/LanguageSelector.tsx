@@ -16,7 +16,6 @@ const flagSrc = (lang: Language) => `https://flagcdn.com/w20/${LANG_META[lang]?.
 
 // The home page of each language: picking a language on a home page opens that
 // language's home; elsewhere the interface is translated where it stands.
-const HOME_PATHS = new Set<string>(Object.values(LANG_META).map((m) => m.home));
 
 interface LanguageSelectorProps {
   mode?: "simple" | "advanced";
@@ -25,10 +24,31 @@ interface LanguageSelectorProps {
 export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
   const { language, setLanguage } = useLanguage();
 
+  // A language is a page, not a coat of paint: switching the interface alone
+  // left the page's own text in its first language (half-translated pages).
+  //  1. The page lists its versions (<link rel="alternate" hreflang>): go to
+  //     the one in that language, keeping a shared wheel in the address.
+  //  2. Otherwise, that language's home page, which is entirely in it.
+  //  3. Only when there is neither does the interface switch in place.
   const handleSelect = (lang: Language) => {
-    const here = window.location.pathname.replace(/\/$/, '') || '/';
-    if (HOME_PATHS.has(here) && LANG_META[lang] && LANG_META[lang].home !== here) {
-      window.location.href = LANG_META[lang].home;
+    const norm = (p: string) => p.replace(/\/$/, '') || '/';
+    const here = norm(window.location.pathname);
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))
+      .filter((l) => l.hreflang.toLowerCase() !== 'x-default');
+    const match = links.find((l) => l.hreflang.toLowerCase() === lang)
+      ?? links.find((l) => l.hreflang.toLowerCase().split('-')[0] === lang);
+    if (match) {
+      const target = norm(new URL(match.href, window.location.href).pathname);
+      if (target !== here) {
+        window.location.href = target + window.location.search + window.location.hash;
+        return;
+      }
+      setLanguage(lang);
+      return;
+    }
+    const home = LANG_META[lang]?.home;
+    if (home && norm(home) !== here) {
+      window.location.href = home;
       return;
     }
     setLanguage(lang);

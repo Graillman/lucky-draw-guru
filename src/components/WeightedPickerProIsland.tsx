@@ -14,7 +14,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Plus, Trash2, Sparkles, FileText, Download, Share2, Play, PieChart, Hash, Activity } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
-import { SpinningWheel } from '@/components/SpinningWheel';
+import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
 
@@ -40,23 +40,8 @@ const MAX_WEIGHT = 9999;
 const SIM_RUNS = 10000;
 const STORAGE_KEY = 'rwp:weighted-pro:v1';
 
-// Design System v2 — harmonized palette aligned with SpinningWheel DEFAULT_COLORS.
-// Hex equivalents of the HSL values used in SpinningWheel so the small swatches
-// in the entries list visually match the wheel segments.
-const COLORS = [
-  '#d63b58', // crimson
-  '#eb7849', // coral
-  '#e89916', // amber
-  '#e8be0d', // saffron (brand primary)
-  '#85c032', // pistachio
-  '#26a69a', // teal
-  '#3a8fd1', // sky
-  '#4a5fc2', // indigo
-  '#7c4ddc', // violet (brand accent)
-  '#c44ec1', // magenta
-  '#dc6a8e', // rose
-  '#9d4dad', // plum
-];
+// The list's dots and the pie use the wheel's own colours, slice by slice.
+const COLORS = DEFAULT_COLORS;
 
 const DEFAULTS: Item[] = [
   { id: 'a', name: 'Alice',   weight: 30 },
@@ -386,7 +371,7 @@ function PieChartCanvas({ items, total, label }: { items: Item[]; total: number;
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, angle, angle + slice);
       ctx.closePath();
-      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fillStyle = sliceColor(COLORS, i, items.length);
       ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.15)';
       ctx.lineWidth = 1;
@@ -616,7 +601,11 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     setActiveTab('wheel');
     setIsSpinning(true);
     setWinners([]);
-    setTimeout(() => wheelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    // only when the wheel is partly off screen (a spin from the list, on a phone)
+    const box = wheelRef.current?.getBoundingClientRect();
+    if (box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
+      setTimeout(() => wheelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }
   }, [isSpinning, items.length]);
 
   const handleComplete = useCallback((w: string[]) => {
@@ -664,29 +653,131 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   }, [items, winnersCount, L]);
 
   // ── Render ─────────────────────────────────────────────────────
+  const launch = (
+    <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={items.length < 2} participantCount={items.length} mode="advanced" />
+  );
   return (
-    <div className="max-w-5xl mx-auto bg-card border border-border rounded-2xl shadow-lg p-3 sm:p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className="ws-bleed">
+      <div className="ws">
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap gap-2 items-center justify-between">
-        <div className="hidden md:flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
-          <h2 className="text-base md:text-lg font-bold text-foreground">{L.title}</h2>
-          <span className="text-xs text-muted-foreground hidden md:inline">{L.entriesCount(items.length, MAX_ENTRIES)} · Σ {fmt(totalWeight)}</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          <button onClick={handleShareConfig} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.shareAria}>
-            <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> {L.share}
-          </button>
-          <button onClick={handleExportCSV} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.csvAria}>
-            <Download className="w-3.5 h-3.5" aria-hidden="true" /> {L.csv}
-          </button>
-          <button onClick={() => setBulkOpen(b => !b)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-muted/60 hover:bg-muted text-foreground transition-colors" aria-label={L.bulkAria}>
-            <FileText className="w-3.5 h-3.5" aria-hidden="true" /> {L.bulk}
-          </button>
-        </div>
-      </div>
+        {/* The wheel, the pie or the simulation, as large as the screen allows */}
+        <section ref={wheelRef} className="ws-stage">
+          {/* Tabs */}
+          <div role="tablist" className="inline-flex rounded-lg border border-border bg-muted/30 p-1 text-xs font-medium">
+            {([
+              { id: 'wheel' as const, label: L.tabWheel, Icon: Play },
+              { id: 'pie' as const,   label: L.tabPie, Icon: PieChart },
+              { id: 'sim' as const,   label: L.tabSim, Icon: Activity },
+            ]).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={activeTab === id}
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-md transition-all ${activeTab === id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {label}
+              </button>
+            ))}
+          </div>
 
+
+            {activeTab === 'wheel' && (
+              <>
+                <SpinningWheel
+                  participants={participants}
+                  isSpinning={isSpinning}
+                  onComplete={handleComplete}
+                  mode="advanced"
+                  winnersCount={winnersCount}
+                  onSpin={handleDraw}
+                  showPercent
+                />
+                <div className="ws-launch-mobile">{!isSpinning && launch}</div>
+                {winners.length > 0 && !isSpinning && (
+                  <WinnerResult overlay onClose={() => setWinners([])} winners={winners} onRelaunch={handleRelaunch} mode="advanced" />
+                )}
+              </>
+            )}
+
+            <div className="w-full max-w-2xl">
+            {activeTab === 'pie' && (
+              <div className="space-y-3 w-full">
+                <PieChartCanvas items={items} total={totalWeight} label={L.pieAria} />
+                <p className="text-xs text-muted-foreground text-center">{L.pieNote}</p>
+              </div>
+            )}
+
+            {activeTab === 'sim' && (
+              <div className="space-y-4 w-full">
+                <div className="text-center space-y-2">
+                  <Activity className="w-8 h-8 text-primary mx-auto" aria-hidden="true" />
+                  <h4 className="text-base font-bold text-foreground">{L.simTitle}</h4>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                    {L.simText(SIM_RUNS.toLocaleString(locale))}
+                  </p>
+                  <button
+                    onClick={handleRunSimulation}
+                    disabled={isSimulating || items.length < 2}
+                    className="px-4 py-2 rounded-md text-sm font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                  >
+                    {isSimulating ? L.simRunning : L.simRun(SIM_RUNS.toLocaleString(locale))}
+                  </button>
+                </div>
+
+                {simResult && (
+                  <div className="space-y-3 pt-2">
+                    {/* Histogram */}
+                    <div className="space-y-1.5">
+                      {items.map((item, i) => {
+                        const obs = simResult.observed[i];
+                        const exp = simResult.expected[i];
+                        const obsPct = (obs / SIM_RUNS) * 100;
+                        const expPct = (exp / SIM_RUNS) * 100;
+                        const maxPct = Math.max(...simResult.expected.map(e => e / SIM_RUNS * 100));
+                        return (
+                          <div key={item.id} className="flex items-center gap-2 text-xs">
+                            <span className="w-20 truncate text-foreground" title={item.name}>{item.name}</span>
+                            <div className="flex-1 h-5 rounded bg-muted/30 overflow-hidden relative">
+                              <div className="absolute inset-y-0 left-0 bg-primary/30" style={{ width: `${(expPct / maxPct) * 100}%` }} />
+                              <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: `${(obsPct / maxPct) * 100}%`, opacity: 0.85 }} />
+                            </div>
+                            <span className="text-muted-foreground tabular-nums w-32 text-right">
+                              {obs.toLocaleString(locale)} / {Math.round(exp).toLocaleString(locale)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="text-xs text-muted-foreground flex gap-3 justify-center">
+                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary" /> {L.observed}</span>
+                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary/30" /> {L.expected}</span>
+                    </div>
+
+                    {/* Stat verdict */}
+                    <div className={`rounded-lg p-3 border ${simResult.pValue > 0.05 ? 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-400'}`}>
+                      <div className="font-mono text-xs space-y-0.5">
+                        <div>{L.chi} = {simResult.chi2.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</div>
+                        <div>{L.df} = {simResult.df}</div>
+                        <div>{L.pval} ≈ {simResult.pValue.toLocaleString(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div>
+                      </div>
+                      <div className="text-sm font-bold mt-2">
+                        {simResult.pValue > 0.05
+                          ? L.simOk
+                          : L.simWarn}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            </div>
+        </section>
+
+        {/* The list of chances */}
+        <aside className="ws-panel">
+          <div className="ws-panel-body">
+            <p className="text-xs text-muted-foreground tabular-nums">{L.entriesCount(items.length, MAX_ENTRIES)} · Σ {fmt(totalWeight)}</p>
       {shareToast && (
         <div className="text-xs text-center py-2 px-3 bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/30 rounded-md break-all">
           {shareToast}
@@ -716,10 +807,6 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] gap-6 items-start">
-
-        {/* LEFT — Items list (below the wheel on phones and tablets) */}
-        <div className="space-y-2 min-w-0 order-2 lg:order-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
               <h3 className="text-sm font-bold text-foreground">{L.listTitle}</h3>
@@ -738,10 +825,10 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             </button>
           </div>
 
-          <div className="max-h-[420px] overflow-y-auto pr-1 space-y-1.5 rounded-md border border-border bg-muted/10 p-2">
+          <div className="ws-scroll-list flex-1 min-h-[12rem] overflow-y-auto pr-1 space-y-1.5 rounded-md border border-border bg-muted/10 p-2">
             {items.map((item, idx) => {
               const pct = parseFloat(getPct(item.weight));
-              const color = COLORS[idx % COLORS.length];
+              const color = sliceColor(COLORS, idx, items.length);
               return (
                 <div key={item.id} className="flex items-center gap-2 p-2 rounded-md bg-card border border-border">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />
@@ -835,144 +922,22 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           >
             <Play className="w-4 h-4" aria-hidden="true" /> {L.spinFromList}
           </button>
-        </div>
-
-        {/* RIGHT — Tabbed visualisation (first on phones and tablets) */}
-        <div className="space-y-3 min-w-0 order-1 lg:order-2">
-
-          {/* Tabs */}
-          <div role="tablist" className="inline-flex rounded-lg border border-border bg-muted/30 p-1 text-xs font-medium">
-            {([
-              { id: 'wheel' as const, label: L.tabWheel, Icon: Play },
-              { id: 'pie' as const,   label: L.tabPie, Icon: PieChart },
-              { id: 'sim' as const,   label: L.tabSim, Icon: Activity },
-            ]).map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={activeTab === id}
-                onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-md transition-all ${activeTab === id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {label}
-              </button>
-            ))}
           </div>
-
-          {/* Tab content */}
-          <div ref={wheelRef} className="sm:rounded-xl sm:border sm:border-border bg-card sm:p-4 min-h-[300px] lg:min-h-[400px] flex flex-col items-center justify-center">
-
-            {activeTab === 'wheel' && (
-              <div className="flex flex-col items-center gap-4 w-full">
-                <SpinningWheel
-                  participants={participants}
-                  isSpinning={isSpinning}
-                  onComplete={handleComplete}
-                  mode="advanced"
-                  winnersCount={winnersCount}
-                  onSpin={handleDraw}
-                  size={420}
-                  showPercent
-                  displaySize="min(calc(100vw - 64px), max(260px, calc(100vh - 380px)), 620px)"
-                  idleAnimation={false}
-                />
-                {!isSpinning && winners.length === 0 && (
-                  <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={items.length < 2} participantCount={items.length} mode="advanced" />
-                )}
-                {winners.length > 0 && !isSpinning && (
-                  <WinnerResult winners={winners} onRelaunch={handleRelaunch} mode="advanced" />
-                )}
-              </div>
-            )}
-
-            {activeTab === 'pie' && (
-              <div className="space-y-3 w-full">
-                <PieChartCanvas items={items} total={totalWeight} label={L.pieAria} />
-                <p className="text-xs text-muted-foreground text-center">{L.pieNote}</p>
-              </div>
-            )}
-
-            {activeTab === 'sim' && (
-              <div className="space-y-4 w-full">
-                <div className="text-center space-y-2">
-                  <Activity className="w-8 h-8 text-primary mx-auto" aria-hidden="true" />
-                  <h4 className="text-base font-bold text-foreground">{L.simTitle}</h4>
-                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                    {L.simText(SIM_RUNS.toLocaleString(locale))}
-                  </p>
-                  <button
-                    onClick={handleRunSimulation}
-                    disabled={isSimulating || items.length < 2}
-                    className="px-4 py-2 rounded-md text-sm font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
-                  >
-                    {isSimulating ? L.simRunning : L.simRun(SIM_RUNS.toLocaleString(locale))}
-                  </button>
-                </div>
-
-                {simResult && (
-                  <div className="space-y-3 pt-2">
-                    {/* Histogram */}
-                    <div className="space-y-1.5">
-                      {items.map((item, i) => {
-                        const obs = simResult.observed[i];
-                        const exp = simResult.expected[i];
-                        const obsPct = (obs / SIM_RUNS) * 100;
-                        const expPct = (exp / SIM_RUNS) * 100;
-                        const maxPct = Math.max(...simResult.expected.map(e => e / SIM_RUNS * 100));
-                        return (
-                          <div key={item.id} className="flex items-center gap-2 text-xs">
-                            <span className="w-20 truncate text-foreground" title={item.name}>{item.name}</span>
-                            <div className="flex-1 h-5 rounded bg-muted/30 overflow-hidden relative">
-                              <div className="absolute inset-y-0 left-0 bg-primary/30" style={{ width: `${(expPct / maxPct) * 100}%` }} />
-                              <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: `${(obsPct / maxPct) * 100}%`, opacity: 0.85 }} />
-                            </div>
-                            <span className="text-muted-foreground tabular-nums w-32 text-right">
-                              {obs.toLocaleString(locale)} / {Math.round(exp).toLocaleString(locale)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="text-xs text-muted-foreground flex gap-3 justify-center">
-                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary" /> {L.observed}</span>
-                      <span className="flex items-center gap-1"><span className="w-3 h-3 inline-block bg-primary/30" /> {L.expected}</span>
-                    </div>
-
-                    {/* Stat verdict */}
-                    <div className={`rounded-lg p-3 border ${simResult.pValue > 0.05 ? 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-400'}`}>
-                      <div className="font-mono text-xs space-y-0.5">
-                        <div>{L.chi} = {simResult.chi2.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</div>
-                        <div>{L.df} = {simResult.df}</div>
-                        <div>{L.pval} ≈ {simResult.pValue.toLocaleString(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div>
-                      </div>
-                      <div className="text-sm font-bold mt-2">
-                        {simResult.pValue > 0.05
-                          ? L.simOk
-                          : L.simWarn}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Quick stats */}
-          <div className="hidden lg:grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">{L.statEntries}</div>
-              <div className="text-base font-bold text-foreground tabular-nums">{items.length}</div>
-            </div>
-            <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">{L.statTotal}</div>
-              <div className="text-base font-bold text-foreground tabular-nums">{fmt(totalWeight)}{pctMode ? L.pctSign : ''}</div>
-            </div>
-            <div className="rounded-md bg-muted/20 border border-border p-2">
-              <div className="text-muted-foreground">{L.statWinners}</div>
-              <div className="text-base font-bold text-foreground tabular-nums">{winnersCount}</div>
+          <div className="ws-panel-foot">
+            <div className="ws-launch-desk">{!isSpinning && launch}</div>
+            <div className="ws-tools">
+          <button onClick={handleShareConfig} className="ws-tool" aria-label={L.shareAria}>
+            <Share2 aria-hidden="true" /> {L.share}
+          </button>
+          <button onClick={handleExportCSV} className="ws-tool" aria-label={L.csvAria}>
+            <Download aria-hidden="true" /> {L.csv}
+          </button>
+          <button onClick={() => setBulkOpen(b => !b)} className="ws-tool" aria-label={L.bulkAria}>
+            <FileText aria-hidden="true" /> {L.bulk}
+          </button>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

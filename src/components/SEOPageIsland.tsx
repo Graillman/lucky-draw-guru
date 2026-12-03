@@ -257,17 +257,23 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     return () => clearTimeout(timer);
   }, [countdown]);
 
+  // A wheel partly off screen is brought into view before it spins; returns
+  // the time to wait for the scroll.
   const scrollToWheel = useCallback(() => {
+    const box = wheelSectionRef.current?.getBoundingClientRect();
+    if (!box || (box.top >= 0 && box.bottom <= window.innerHeight + 40)) return 0;
     wheelSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return 300;
   }, []);
 
   const handleDraw = useCallback(() => {
     if (isSpinning || countdown !== null || displayParticipants.length < 2) return;
-    scrollToWheel();
+    setWinners([]);
+    const wait = scrollToWheel();
     if (countdownEnabled) {
-      setTimeout(() => setCountdown(3), 300);
+      setTimeout(() => setCountdown(3), wait);
     } else {
-      setTimeout(() => { setIsSpinning(true); setWinners([]); }, 300);
+      setTimeout(() => setIsSpinning(true), wait);
     }
   }, [isSpinning, countdown, countdownEnabled, displayParticipants.length, scrollToWheel]);
 
@@ -297,30 +303,37 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // The whole page is rendered on the server (it used to send only a grey
   // placeholder until the saved list was read, so none of the text below was in
   // the HTML). Until the saved list is known the wheel shows the example names.
-  const wheelSize = "min(92vw, max(260px, calc(100vh - 350px)), 680px)";
+  const launch = (
+    <DrawButton
+      onDraw={handleDraw}
+      isSpinning={isSpinning}
+      disabled={displayParticipants.length < 2}
+      participantCount={displayParticipants.length}
+      mode={mode}
+    />
+  );
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (
     <div>
       {/* Hero: only when the page has not written its own */}
       {!hideHero && (displayH1 || displaySubtitle) && (
-        <section className="page-hero" style={{ marginBottom: "1.5rem" }}>
+        <section className="page-hero is-compact">
           {displayH1 && <h1>{displayH1}</h1>}
           {displaySubtitle && <p>{displaySubtitle}</p>}
         </section>
       )}
 
-      {/* The tool: wheel and launch button on the left, entries and options on the right */}
-      <div className="tool-grid">
-        <div ref={wheelSectionRef} className="tool-wheel">
-          {countdown !== null && (
-            <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
-          )}
-          {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
-          {/* One wheel for every draw. With several winners it lands on the first
-              and draws the others without repeats; the ticket lists them all.
-              (A separate roulette with tiny labels used to replace it.) */}
-          <div className="wheel-stage">
+      {/* The tool: the wheel as large as the screen allows, the list and the options beside it */}
+      <div className="ws-bleed">
+        <div className="ws">
+          <section ref={wheelSectionRef} className="ws-stage">
+            {countdown !== null && (
+              <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
+            )}
+            {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
+            {/* One wheel for every draw. With several winners it lands on the first
+                and draws the others without repeats; the ticket lists them all. */}
             <SpinningWheel
               participants={displayParticipants}
               isSpinning={isSpinning}
@@ -329,36 +342,30 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               mode={wheelMode}
               winnersCount={winnersCount + backupsUsed}
               clickToSpinLabel="Click to spin"
-              displaySize={wheelSize}
             />
-          </div>
-          {!isSpinning && winners.length === 0 && (
-            <DrawButton
-              onDraw={handleDraw}
-              isSpinning={isSpinning}
-              disabled={displayParticipants.length < 2}
-              participantCount={displayParticipants.length}
-              mode={mode}
-            />
-          )}
-          {winners.length > 0 && !isSpinning && (
-            <WinnerResult
-              winners={winners}
-              onRelaunch={handleRelaunch}
-              onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
-              canRemoveWinners={editableList.length > winners.length + 1}
-              backups={backupsUsed}
-              entries={displayParticipants.length}
-              drawTitle={drawTitle}
-              mode={mode}
-            />
-          )}
-        </div>
+            <div className="ws-launch-mobile">{!isSpinning && launch}</div>
+            {winners.length > 0 && !isSpinning && (
+              <WinnerResult
+                overlay
+                onClose={() => setWinners([])}
+                winners={winners}
+                onRelaunch={handleRelaunch}
+                onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
+                canRemoveWinners={editableList.length > winners.length + 1}
+                backups={backupsUsed}
+                entries={displayParticipants.length}
+                drawTitle={drawTitle}
+                mode={mode}
+              />
+            )}
+          </section>
 
-        <div className="tool-panel">
+          <aside className="ws-panel">
+            <div className="ws-panel-body">
           {allowAdvanced && <DrawModes mode={mode} onModeChange={setMode} />}
           {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
           <ParticipantInput
+            fill={mode !== "advanced"}
             mode={mode}
             participants={editableList}
             onParticipantsChange={handleListChange}
@@ -480,6 +487,11 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>Same list, equal chances, a result sealed before the spin and a link anyone can check.</span>
             </p>
           )}
+            </div>
+            <div className="ws-panel-foot">
+              <div className="ws-launch-desk">{!isSpinning && launch}</div>
+            </div>
+          </aside>
         </div>
       </div>
 
