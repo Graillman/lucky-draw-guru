@@ -14,6 +14,7 @@ import { CustomizePanel, useCustomizeConfig } from "@/components/CustomizePanel"
 import { Share2, Settings2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil } from "lucide-react";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
+import { supabaseEnabled } from "@/lib/supabase";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
@@ -624,15 +625,19 @@ const HomepageIslandInner = () => {
 
               {/* Toolbar: Save | Share | Add Image | Fullscreen */}
               <div className="order-last flex items-center justify-center gap-1 px-1 flex-wrap">
+                {/* Publishing needs the database; the build has no Supabase settings yet,
+                    so the button would always end on "could not save". */}
+                {supabaseEnabled && (
                 <button
-                  onClick={() => setConfirmPublish(true)}
-                  disabled={isSaving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
-                  title={ui.pubTitle}
-                >
-                  <BookMarked className="w-3.5 h-3.5" />
-                  <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
-                </button>
+                    onClick={() => setConfirmPublish(true)}
+                    disabled={isSaving}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    title={ui.pubTitle}
+                  >
+                    <BookMarked className="w-3.5 h-3.5" />
+                    <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
+                  </button>
+                )}
                 <button
                   onClick={handleShare}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-foreground/[0.06] transition-colors text-xs font-medium text-muted-foreground hover:text-foreground"
