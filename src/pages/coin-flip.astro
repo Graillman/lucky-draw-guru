@@ -3,57 +3,76 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import CoinFlipperIsland from '@/components/CoinFlipperIsland';
-import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight } from 'lucide-react';
+import SchemaFAQ from '@/components/SchemaFAQ.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
+// Search Console: "coin flip online", "online coin flip", "flip a coin online",
+// "coin flip simulator", "coin toss simulator", "yes no coin flip".
 const title = "Coin Flip Online: Flip a Coin for Heads or Tails";
-const description = "Flip a coin online: heads or tails in one tap, 50/50 from your browser's cryptographic generator. Free, no app, no sign-up, with a running tally.";
+const description = "Flip a coin online: heads or tails in one tap, exactly 50/50 from your browser's cryptographic generator. Free, no app, no sign-up, with a running tally.";
 const canonical = "/coin-flip";
+
+const steps = [
+  { t: "Tap the coin", d: "Or press Space. The coin spins in the air and lands on heads or tails." },
+  { t: "Read the result", d: "The side facing up is the result, and the tally under the coin counts heads and tails." },
+  { t: "Flip again", d: "Each flip starts from zero: the coin does not remember the last one. Reset the tally whenever you like." },
+];
+
+const facts = [
+  { t: "Exactly 50/50", d: "Each flip is drawn with crypto.getRandomValues(), the cryptographic generator built into your browser. Heads and tails have the same chance, every time." },
+  { t: "No memory", d: "Five tails in a row do not make heads due. In 50 flips, a run of five or six identical results is normal." },
+  { t: "Nothing installed, nothing sent", d: "The coin runs in your browser. No app, no account, and the results stay on your screen." },
+];
+
+const uses = [
+  { t: "Kick-off and serve", d: "Who starts, who serves, which side to defend: the classic tie-breaker of sports." },
+  { t: "Two good options", d: "Pizza or burger, this film or that one: when both are fine, the coin saves the debate." },
+  { t: "Games", d: "Who plays first, whose rule applies, who picks the next game." },
+  { t: "Probability lessons", d: "Project the coin, flip it 100 times with the class and watch the tally drift toward 50/50: the law of large numbers, live." },
+];
+
+const faqItems = [
+  {
+    question: "Is this online coin flip random?",
+    answer: "Yes. Each flip is drawn with crypto.getRandomValues(), the cryptographic random generator of your browser, so heads and tails each have exactly a 50% chance and nobody can predict the next result.",
+  },
+  {
+    question: "Is a real coin 50/50?",
+    answer: "Almost. A flipped coin wobbles, and the wobble makes it land on the side it started on slightly more often: 50.8% of the time in a study of 350,757 flips published in 2025. Heads and tails themselves came up equally often. A real coin is fair as long as nobody knows which side was up before the flip.",
+  },
+  {
+    question: "What are the odds of getting heads three times in a row?",
+    answer: "One in eight, or 12.5%: each flip is one chance in two, and 1/2 × 1/2 × 1/2 = 1/8. Five heads in a row is one chance in 32, ten in a row one in 1,024.",
+  },
+  {
+    question: "Should I flip a coin for a big decision?",
+    answer: "It can help. In a study by economist Steven Levitt, people unsure about a big change who were told by a coin to make it were more likely to do so and happier six months later. Use the coin to break a tie between options you could both live with.",
+  },
+  {
+    question: "Is anything stored?",
+    answer: "No. The coin runs in your browser, and the results are not saved or sent anywhere.",
+  },
+];
+
+const related = [
+  { href: "/yes-no-wheel", t: "Yes or no wheel", d: "Ask a question, add Maybe, keep a tally." },
+  { href: "/decision-wheel", t: "Decision wheel", d: "More than two options: write them and spin." },
+  { href: "/random-number-picker", t: "Random number picker", d: "A number between two limits, or a die." },
+  { href: "/", t: "Spin the wheel", d: "Any list, several wheels, colors and settings." },
+];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "name": "Coin Flip Online — Real Wheel Picker",
-      "url": "https://realwheelpicker.com/coin-flip",
-      "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "All",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Online coin flip — instant random Heads or Tails using window.crypto.getRandomValues().",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Is this online coin flip truly random?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Real Wheel Picker uses window.crypto.getRandomValues() — the cryptographic standard built into modern browsers. The probability is exactly 50/50 every flip, with no possible bias. This is the same level of randomness used in SSL encryption and password generation." }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I replace Heads and Tails with my own options?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Click on the labels to edit them. You can put any two options you want and the wheel picks one with exactly 50% probability each." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is a virtual coin flip more fair than a real coin?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Surprisingly, yes. Real coins are not perfectly balanced — Heads and Tails sides have slightly different masses, creating a tiny but measurable bias. Throwing technique also affects the outcome. A digital wheel using crypto.getRandomValues() guarantees exactly 50/50 every time, with no exception." }
-        }
-      ]
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Coin Flip" }
-      ]
-    }
-  ]
+  "@type": "WebApplication",
+  "name": "Coin Flip Online",
+  "url": "https://realwheelpicker.com/coin-flip",
+  "description": description,
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
 };
-
 ---
 
 <Layout
@@ -67,105 +86,100 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/coin-flip' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div class="relative z-10">
-      <HeaderIsland client:load />
-      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+  <SchemaFAQ items={faqItems} />
+  <SchemaBreadcrumb items={[
+    { name: "Home", url: "https://realwheelpicker.com" },
+    { name: "Coin Flip", url: "https://realwheelpicker.com/coin-flip" },
+  ]} />
 
-        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Home</a>
-          <span>/</span>
-          <span class="text-foreground">Coin Flip</span>
-        </nav>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
 
-        <section class="page-hero">
-          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight tracking-tight">
-            Coin Flip Online — Heads or Tails Instantly
-          </h1>
-          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            No coin in your pocket? Spin the virtual wheel for an instant cryptographically random Heads or Tails. Exactly 50/50 every time.
-          </p>
-        </section>
+    <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
+      <div class="text-center pb-3">
+        <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+          Coin Flip Online
+          <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Heads or tails, exactly 50/50</span>
+        </h1>
+      </div>
 
-        <!-- 3D HD coin replaces the wheel — a coin makes more sense than a wheel for a binary heads/tails toss. -->
-        <CoinFlipperIsland client:load />
+      <CoinFlipperIsland client:load />
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Online coin flip:</strong> Click Spin and the result is determined by <code class="bg-muted px-1 rounded font-mono text-xs">window.crypto.getRandomValues()</code> — exactly 50% probability for Heads, 50% for Tails. Zero bias, zero possible manipulation.
-          </p>
-        </section>
+      <section class="band band-ruled">
+        <h2 class="band-title">How to flip a coin online</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section class="ruled space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Why a virtual wheel beats a real coin</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            A physical coin is not perfectly balanced — the Heads and Tails sides have slightly different masses (the embossing on each side adds tiny weight differences), which creates a measurable bias of about 51/49 in some studies. Throwing technique also influences the result: in 2007, mathematicians at Stanford showed that coin flips are slightly more likely to land on the same side they started on. A digital wheel powered by <code class="bg-muted px-1 rounded font-mono text-xs">window.crypto.getRandomValues()</code> guarantees exactly 50/50 every spin — no exceptions.
-          </p>
-        </section>
+      <section class="band band-split">
+        <h2 class="band-title">Is a real coin 50/50?</h2>
+        <div>
+          <p class="doc-p">Almost. In 2007, mathematicians Persi Diaconis, Susan Holmes and Richard Montgomery showed that a flipped coin wobbles in the air, and that the wobble should make it land on the side it started on about 51% of the time. A team led by František Bartoš put it to the test with 350,757 flips, using coins from 46 currencies: the coins landed on their starting side 50.8% of the time. Heads and tails themselves came up equally often. The study was published in the <a href="https://doi.org/10.1080/01621459.2025.2516210" rel="noopener" class="link-ink">Journal of the American Statistical Association</a> in 2025.</p>
+          <p class="doc-p" style="margin-top: 1rem">So a real coin is fair as long as nobody knows which side was up before the flip. The coin on this page has no starting side and no wobble: each result is drawn by your browser's cryptographic generator, exactly 50/50.</p>
+        </div>
+      </section>
 
-        <section class="space-y-6">
-          <h2 class="text-xl font-bold text-foreground">When to use a coin flip</h2>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { icon: "⚽", title: "Sports referee decisions", desc: "Who kicks off, who serves, which side to defend — the universal way to start a game." },
-              { icon: "🍕", title: "Quick everyday decisions", desc: "Pizza or burger? Movie A or B? Stop overthinking and let the coin decide." },
-              { icon: "🎲", title: "Tabletop & board games", desc: "First player, contested rules, who goes next — a coin flip is the cleanest tiebreaker." },
-              { icon: "🎓", title: "Classroom activities", desc: "Random grouping, team A vs team B, who answers next — fair and transparent." },
-              { icon: "💼", title: "Workplace tiebreakers", desc: "Who gets the last cookie? Who picks the meeting time? Use a coin flip when nothing else matters." },
-              { icon: "🏠", title: "Family disputes", desc: "Settle small arguments without bargaining. The coin is the impartial referee." },
-            ].map((item) => (
-              <div class="ruled space-y-2">
-                <div class="text-2xl">{item.icon}</div>
-                <p class="font-semibold text-foreground text-sm">{item.title}</p>
-                <p class="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">How this coin works</h2>
+          <p class="band-lede">What decides heads or tails when you tap.</p>
+        </div>
+        <div class="facts">
+          {facts.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Frequently asked questions</h2>
-          <div class="space-y-3">
-            {[
-              ["Is this online coin flip truly random?", "Yes. We use window.crypto.getRandomValues() — the cryptographic standard built into modern browsers. Probability is exactly 50/50 every flip, with no possible bias."],
-              ["Can I replace Heads and Tails with my own options?", "Yes. Click the labels to edit. You can use any two options you want — Yes/No, This/That, Pizza/Burger — and the wheel picks one with 50% probability each."],
-              ["Is a virtual coin more fair than a real one?", "Surprisingly, yes. Real coins have tiny mass differences between Heads and Tails sides, plus throwing technique creates measurable bias. A digital wheel guarantees exactly 50/50 every time."],
-              ["Do you store any data?", "Never. Everything runs in your browser. Nothing is sent to any server."],
-              ["Is it free?", "100% free. No signup, no download, no usage limit. Just open the page and flip."],
-            ].map(([q, a]) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground text-sm leading-relaxed">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section class="band">
+        <h2 class="band-title">When to flip a coin</h2>
+        <div class="facts facts-cols">
+          {uses.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Other quick decision tools</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Yes or No Wheel", href: "/yes-no-wheel" },
-              { label: "Decision Wheel", href: "/decision-wheel" },
-              { label: "Pile ou Face (Français)", href: "/pile-ou-face" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions about flipping a coin</h2>
+        <div class="faq">
+          {faqItems.map(({ question, answer }) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Full Wheel Tool <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Other quick ways to decide</h2>
+        <div class="link-list">
+          {related.map(({ href, t, d }) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
+          ))}
+        </div>
+        <p class="doc-p" style="margin-top: 2rem">
+          In French: <a href="/pile-ou-face" hreflang="fr" lang="fr">Pile ou face</a>
+        </p>
+      </section>
+    </main>
 
-        <AdPlaceholder position="bottom" client:visible />
-      </main>
-      <GlobalFooterIsland client:idle />
-    </div>
+    <GlobalFooterIsland client:idle />
   </div>
 </Layout>

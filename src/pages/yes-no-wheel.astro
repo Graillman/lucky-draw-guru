@@ -2,125 +2,87 @@
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+import YesNoWheelIsland from '@/components/YesNoWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
+// Search Console: "yes or no", "yes or no wheel", "spin the wheel yes or no",
+// "yes or no generator", "yes no coin flip", "yes or no dice" bring this page
+// its impressions (positions 20 to 45 in late 2026).
 const title = "Yes or No Wheel: Spin the Wheel for a Yes or No Answer";
-const description = "Can't decide? Spin the yes or no wheel. Add your own options, adjust the odds, or just flip between yes and no. Free, instant, no signup.";
+const description = "Ask your question and spin: the yes or no wheel answers at random, with an even chance for each answer. Add Maybe, keep a tally. Free, no signup.";
 
-const defaultParticipants = [
-  { pseudo: "✅ Yes", weight: 1 },
-  { pseudo: "❌ No", weight: 1 },
+const steps = [
+  { t: "Ask your question", d: "Type it above the wheel, or just keep it in mind. It stays on screen next to the answer." },
+  { t: "Spin", d: "Press the button, click the center of the wheel, or press Enter in the question box." },
+  { t: "Read the answer", d: "YES, NO or MAYBE in large type, added to the tally under the wheel with your question." },
+];
+
+const facts = [
+  { t: "Exactly even", d: "In Yes or no mode, half of the slices say YES and half say NO. With Maybe, each answer has a third of the wheel." },
+  { t: "Cryptographic randomness", d: "Each spin is drawn with crypto.getRandomValues(), the browser's cryptographic generator. Nobody, us included, can predict or steer the answer." },
+  { t: "Each spin starts from zero", d: "Three NOs in a row do not make YES more likely on the next spin. Over many spins, the tally evens out." },
+  { t: "Your question stays with you", d: "It is not saved and never sent anywhere: close the page and it is gone." },
+];
+
+const uses = [
+  { t: "Small daily choices", d: "Dessert or not, a run now or tonight, reply today or tomorrow: the kind of choice where either answer is fine." },
+  { t: "Settle a stalemate", d: "Two people, two opinions, no tie-breaker. The wheel gives one, and nobody can say it took sides." },
+  { t: "Games and parties", d: "Does the player get a bonus turn? Truth or dare? Let the wheel rule on the spot." },
+  { t: "Check what you really want", d: "Spin before a choice you keep putting off. If the answer disappoints you, you know which one you were hoping for." },
 ];
 
 const faqItems = [
   {
-    question: "How does the yes or no wheel work?",
-    answer: "The wheel has Yes, No, Maybe and Ask Again pre-loaded with equal odds. Spin and it randomly lands on one. You can customize — remove options, change the odds, or add your own.",
+    question: "Is the yes or no wheel really 50/50?",
+    answer: "Yes. In Yes or no mode the wheel has as many YES slices as NO slices, and the winning slice is drawn with crypto.getRandomValues(). Over many spins the tally comes close to half and half; over a few spins, streaks are normal.",
   },
   {
-    question: "Can I change the odds — like 70% yes and 30% no?",
-    answer: "Click '✏️ Customize entries', remove the extras and keep only Yes and No. Then in the main spinner, use the weighted mode to set Yes to 7 and No to 3 for 70/30 odds.",
+    question: "Can I add Maybe?",
+    answer: "Yes: choose Yes, no or maybe above the wheel. Each answer then has a one in three chance.",
   },
   {
-    question: "Can I add more than just yes and no?",
-    answer: "Yes. Click 'Customize entries' and type anything — Absolutely, Definitely not, Try tomorrow, Ask your gut — whatever fits your situation.",
+    question: "Can I change the odds, like 70% yes?",
+    answer: "Not on this wheel, which is meant to be even. For your own odds, use the weighted wheel: enter Yes and No and give each one a percentage.",
   },
   {
-    question: "Is the result truly random?",
-    answer: "Yes. Real Wheel Picker uses crypto.getRandomValues() — cryptographic randomness sourced from your device's hardware entropy. It's not predictable or repeatable.",
+    question: "Is it the same as flipping a coin?",
+    answer: "The odds are the same: one chance in two. The wheel adds Maybe, a tally and your question on screen. For heads or tails with a coin, use the coin flip.",
   },
   {
-    question: "Can I use this as a coin flip?",
-    answer: "Absolutely. Remove Maybe and Ask Again, keep only Yes and No — that's a perfect 50/50 coin flip. Cryptographically fair, no physical coin needed.",
+    question: "Is my question saved?",
+    answer: "No. It stays on the page until you close it, and it is never sent to a server.",
   },
+  {
+    question: "Should a wheel make an important decision?",
+    answer: "Use it to break a tie between options you could both live with. Research suggests that a nudge toward change often turns out well, but you know your situation and the wheel does not.",
+  },
+];
+
+const related = [
+  { href: "/coin-flip", t: "Coin flip", d: "Heads or tails with a real-looking coin." },
+  { href: "/decision-wheel", t: "Decision wheel", d: "More than two options: write them and spin." },
+  { href: "/weighted-random-picker", t: "Weighted wheel", d: "Your own odds, like 70% yes and 30% no." },
+  { href: "/truth-or-dare-wheel", t: "Truth or dare wheel", d: "Questions and dares for a party." },
+  { href: "/random-number-picker", t: "Random number picker", d: "A number between two limits." },
+  { href: "/", t: "Spin the wheel", d: "Any list, several wheels, colors and settings." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "@id": "https://realwheelpicker.com/yes-no-wheel#app",
-  "name": "Yes or No Wheel — Real Wheel Picker",
+  "name": "Yes or No Wheel",
   "url": "https://realwheelpicker.com/yes-no-wheel",
   "description": description,
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "All",
   "isAccessibleForFree": true,
+  "inLanguage": "en",
   "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
 };
 ---
-
-<style>
-  /* Hero used to be a hardcoded #030b14 dark scene with green/red glows. Per
-     Noé 2026-05-04 ("le même fond partout, pas du noir") it now inherits the
-     site-wide cream + zip ellipses via var(--gradient-bg). The thematic
-     yes/no green & red glows are kept but at lower opacity so they read as
-     a subtle accent on cream instead of dominating the canvas. */
-  .yesno-hero {
-    position: relative;
-    overflow: hidden;
-    background: var(--gradient-bg);
-  }
-  .yesno-glow-yes {
-    position: absolute;
-    top: -100px;
-    left: -150px;
-    width: 600px;
-    height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(34,197,94,0.10) 0%, transparent 70%);
-    pointer-events: none;
-    animation: pulseGreen 4s ease-in-out infinite alternate;
-  }
-  .yesno-glow-no {
-    position: absolute;
-    top: -100px;
-    right: -150px;
-    width: 600px;
-    height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(239,68,68,0.10) 0%, transparent 70%);
-    pointer-events: none;
-    animation: pulseRed 4s ease-in-out infinite alternate;
-  }
-  .yesno-glow-center {
-    position: absolute;
-    bottom: -80px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 400px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,215,0,0.06) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  @keyframes pulseGreen {
-    from { opacity: 0.6; transform: scale(1); }
-    to   { opacity: 1;   transform: scale(1.1); }
-  }
-  @keyframes pulseRed {
-    from { opacity: 1;   transform: scale(1.1); }
-    to   { opacity: 0.6; transform: scale(1); }
-  }
-
-  .badge-yes {
-    background: rgba(34,197,94,0.15);
-    border: 1px solid rgba(34,197,94,0.4);
-    color: #4ade80;
-  }
-  .badge-no {
-    background: rgba(239,68,68,0.15);
-    border: 1px solid rgba(239,68,68,0.4);
-    color: #f87171;
-  }
-  .vs-divider {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: rgba(255,255,255,0.15);
-  }
-</style>
 
 <Layout title={title} description={description} canonical="/yes-no-wheel" jsonLd={jsonLd}>
   <SchemaFAQ items={faqItems} />
@@ -129,124 +91,91 @@ const jsonLd = {
     { name: "Yes or No Wheel", url: "https://realwheelpicker.com/yes-no-wheel" },
   ]} />
 
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <!-- THEMED HERO — yes/no green & red atmosphere                -->
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <div class="yesno-hero">
-    <div class="yesno-glow-yes"></div>
-    <div class="yesno-glow-no"></div>
-    <div class="yesno-glow-center"></div>
-
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
-    <div class="relative z-10 max-w-4xl mx-auto px-4 pt-4 text-center">
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
-        Yes or No Wheel
-        <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Free random yes/no decision spinner</span>
-      </h1>
-    </div>
+    <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
+      <div class="text-center pb-3">
+        <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+          Yes or No Wheel
+          <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Ask, spin, and let chance answer</span>
+        </h1>
+      </div>
 
-    <div class="relative z-10 max-w-4xl mx-auto px-4 pt-2 pb-10">
-      <!-- THE WHEEL — front and center, no text above -->
-      <SimpleWheelIsland
-        defaultParticipants={defaultParticipants}
-        locked={true}
-        client:load
-      />
-    </div>
-  </div>
+      <YesNoWheelIsland client:load />
 
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <!-- CONTENT BELOW THE FOLD                                     -->
-  <!-- ═══════════════════════════════════════════════════════════ -->
-  <div style="background: var(--gradient-bg)">
-    <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
+      <section class="band band-ruled">
+        <h2 class="band-title">How to use the yes or no wheel</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <!-- When to use -->
-      <section class="space-y-6">
-        <h2 class="doc-title">When to use the Yes or No Wheel</h2>
-        <div class="grid md:grid-cols-2 gap-4">
-          {[
-            { icon: "⚖️", title: "Break a tie vote", desc: "Two people can't agree? Let the wheel cast the deciding vote. No debate, no bias — pure random." },
-            { icon: "🧠", title: "Overcome decision paralysis", desc: "Sometimes you know what you want — you just need permission. Spin and see how you feel about the result." },
-            { icon: "🪙", title: "Coin flip without a coin", desc: "Keep only Yes and No for a perfect 50/50. Cryptographically fair, verifiable, no coin needed." },
-            { icon: "🎮", title: "Add randomness to games", desc: "Should the player get a bonus turn? Does the dice roll count? Let the wheel decide mid-game." },
-            { icon: "🧹", title: "Kids' chores & activities", desc: "Who does the dishes? Does screen time get extended? The wheel settles it without negotiation." },
-            { icon: "💼", title: "Business decisions with a nudge", desc: "When two options are genuinely equal, random selection is a valid and defensible method." },
-          ].map(({ icon, title, desc }) => (
-            <div class="ruled space-y-2">
-              <h3 class="font-bold text-foreground flex items-center gap-2"><span class="text-xl">{icon}</span>{title}</h3>
-              <p class="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Why the answer is fair</h2>
+          <p class="band-lede">What happens between your click and the answer.</p>
+        </div>
+        <div class="facts">
+          {facts.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <!-- How it works -->
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">How to use it</h2>
-        <div class="grid sm:grid-cols-3 gap-4 pt-2">
-          {[
-            { step: "1", title: "Spin immediately", desc: "Yes, No, Maybe and Ask Again are already loaded — just hit spin." },
-            { step: "2", title: "Customize if you want", desc: "Click ✏️ Customize entries to remove options or add your own." },
-            { step: "3", title: "Adjust odds (optional)", desc: "Use the main spinner for weighted mode — set Yes to 7 and No to 3 for 70/30 odds." },
-          ].map(({ step, title, desc }) => (
-            <div class="p-4 rounded-xl bg-secondary/40 border border-border text-center">
-              <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mx-auto mb-2">{step}</div>
-              <p class="font-semibold text-foreground text-sm">{title}</p>
-              <p class="text-xs text-muted-foreground mt-1">{desc}</p>
+      <section class="band band-split">
+        <h2 class="band-title">What research says about letting chance decide</h2>
+        <div>
+          <p class="doc-p">Economist Steven Levitt asked thousands of people stuck on a decision to let a coin toss settle it. For big choices, such as quitting a job or ending a relationship, those told by the coin to make a change were more likely to make it, more satisfied with their decision, and happier six months later than those told to keep things as they were. His conclusion: people tend to be too cautious with life-changing choices. The study appeared in <a href="https://www.nber.org/papers/w22487" rel="noopener" class="link-ink">The Review of Economic Studies</a> in 2021.</p>
+          <p class="doc-p" style="margin-top: 1rem">An older trick works with any wheel: spin, then notice how you feel about the answer. Relief or disappointment tells you which answer you wanted before the wheel stopped.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2 class="band-title">When a yes or no wheel helps</h2>
+        <div class="facts facts-cols">
+          {uses.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <!-- Beyond yes/no -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Beyond Yes and No</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A yes/no wheel is the simplest form of a decision wheel. But the same concept scales — instead of "Yes" and "No," try "Option A," "Option B," and "Option C." Or add "Absolutely," "Definitely not," and "Ask me tomorrow" for a Magic 8-Ball experience. Click ✏️ Customize entries to make it yours.
-        </p>
-        <a href="/decision-wheel" class="inline-block mt-2 text-primary font-semibold hover:underline">See the full Decision Wheel →</a>
-      </section>
-
-      <!-- FAQs -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions about the yes or no wheel</h2>
+        <div class="faq">
           {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between gap-2">
-                {question}
-                <span class="text-muted-foreground shrink-0 group-open:rotate-180 transition-transform">▾</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/decision-wheel", label: "Decision Wheel", desc: "Spin to choose between any list of options." },
-            { href: "/party-wheel", label: "Party Wheel", desc: "Fun party games and dares." },
-            { href: "/", label: "Spin the Wheel", desc: "The full featured random picker." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Other ways to decide</h2>
+        <div class="link-list">
+          {related.map(({ href, t, d }) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
           ))}
-        </ul>
+        </div>
       </section>
-
     </main>
+
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>

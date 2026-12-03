@@ -1580,6 +1580,132 @@ main li a.text-primary {
 }
 
 /* ============================================================================
+ * Roue oui / non (/yes-no-wheel) : une question, une roue égale, une réponse
+ * en grand, le décompte des réponses.
+ * ========================================================================= */
+.yn-tool {
+  --wheel-headroom: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.yn-ask {
+  width: min(100%, 560px);
+}
+.yn-ask input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 1rem;
+  border: 1.5px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  font-size: 1.0625rem;
+  text-align: center;
+  color: hsl(var(--foreground));
+}
+.yn-ask input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.yn-ask input:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 1px;
+}
+.yn-mode {
+  width: min(100%, 360px);
+}
+.yn-answer {
+  min-width: min(100%, 320px);
+  max-width: min(100%, 560px);
+  padding: 14px 28px 16px;
+  border-radius: 18px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 18px 34px -16px rgb(0 0 0 / 0.55);
+  animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+.yn-answer[data-answer="yes"] {
+  background: #15803d;
+}
+.yn-answer[data-answer="no"] {
+  background: #dc2626;
+}
+.yn-answer[data-answer="maybe"] {
+  background: #c2410c;
+}
+.yn-answer-q {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.92;
+  overflow-wrap: anywhere;
+}
+.yn-answer-word {
+  font-family: var(--show);
+  font-size: clamp(56px, 14vw, 96px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.yn-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.yn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.06);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+.yn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.yn-reset {
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.yn-reset:hover {
+  color: hsl(var(--foreground));
+}
+.yn-past {
+  width: min(100%, 560px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid hsl(var(--border));
+}
+.yn-past li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 14px;
+}
+.yn-past-q {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--foreground));
+}
+.yn-past-a {
+  flex: none;
+  font-family: var(--show);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================================
  * Accessibilité : mouvement réduit
  * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
  * c'est l'action que la personne demande en cliquant sur SPIN.
@@ -1602,6 +1728,7 @@ main li a.text-primary {
   .winner-pop-ed,
   .ticket,
   .embed-ticket,
+  .yn-answer,
   .spin-loading > span,
   .animate-bounce-subtle,
   .animate-spin-slow {
