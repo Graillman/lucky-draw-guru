@@ -1074,7 +1074,7 @@ export const translations: Record<Language, Translations> = {
     numberOfWinners: 'Número de ganadores',
     maxWinners: 'Máx',
     
-    launchDraw: 'Girar la Rueda',
+    launchDraw: 'Girar la ruleta',
     drawing: 'Girando...',
     addAtLeast2: 'Añade al menos 2 participantes para girar la rueda',
     
@@ -1547,7 +1547,7 @@ export const translations: Record<Language, Translations> = {
     numberOfWinners: 'Nombre de gagnants',
     maxWinners: 'Max',
     
-    launchDraw: 'Lancer la Roue',
+    launchDraw: 'Lancer la roue',
     drawing: 'Tirage en cours...',
     addAtLeast2: 'Ajoutez au moins 2 participants pour lancer la roue',
     
@@ -2020,7 +2020,7 @@ export const translations: Record<Language, Translations> = {
     numberOfWinners: 'Anzahl der Gewinner',
     maxWinners: 'Max',
     
-    launchDraw: 'Rad Drehen',
+    launchDraw: 'Rad drehen',
     drawing: 'Dreht sich...',
     addAtLeast2: 'Fügen Sie mindestens 2 Teilnehmer hinzu, um das Rad zu drehen',
     
@@ -2493,7 +2493,7 @@ export const translations: Record<Language, Translations> = {
     numberOfWinners: 'Número de vencedores',
     maxWinners: 'Máx',
     
-    launchDraw: 'Girar a Roda',
+    launchDraw: 'Girar a roleta',
     drawing: 'Girando...',
     addAtLeast2: 'Adicione pelo menos 2 participantes para girar a roda',
     
@@ -2966,7 +2966,7 @@ export const translations: Record<Language, Translations> = {
     numberOfWinners: 'Numero di vincitori',
     maxWinners: 'Max',
     
-    launchDraw: 'Gira la Ruota',
+    launchDraw: 'Gira la ruota',
     drawing: 'Estrazione in corso...',
     addAtLeast2: 'Aggiungi almeno 2 partecipanti per girare la ruota',
     
