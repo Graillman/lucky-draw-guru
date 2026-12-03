@@ -37,10 +37,10 @@ const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: strin
 // page's hreflang). Without this the French menu sent people to English pages.
 const LOCAL_PATHS: Record<string, Record<string, string>> = {
   fr: { "/": "/tirage-au-sort", "/wheel-of-names": "/roue-des-noms", "/weighted-random-picker": "/tirage-au-sort-pondere", "/coin-flip": "/pile-ou-face", "/spin-the-bottle": "/jeu-de-la-bouteille" },
-  es: { "/": "/sorteo-online", "/wheel-of-names": "/rueda-de-la-suerte" },
-  pt: { "/": "/sorteio-online", "/wheel-of-names": "/roleta-de-nomes" },
-  it: { "/": "/sorteggio-online", "/wheel-of-names": "/ruota-dei-nomi" },
-  de: { "/": "/zufallsgenerator", "/wheel-of-names": "/namenrad" },
+  es: { "/": "/sorteo-online", "/wheel-of-names": "/rueda-de-la-suerte", "/weighted-random-picker": "/ruleta-con-porcentajes" },
+  pt: { "/": "/sorteio-online", "/wheel-of-names": "/roleta-de-nomes", "/weighted-random-picker": "/roleta-com-porcentagem" },
+  it: { "/": "/sorteggio-online", "/wheel-of-names": "/ruota-dei-nomi", "/weighted-random-picker": "/ruota-con-percentuali" },
+  de: { "/": "/zufallsgenerator", "/wheel-of-names": "/namenrad", "/weighted-random-picker": "/gluecksrad-mit-prozent" },
 };
 const DOTS = ["var(--rose)", "var(--amber-2)", "var(--amber)", "var(--emerald)", "var(--sky)", "var(--violet)"];
 const buildToolLinks = (t: Translations) => [
