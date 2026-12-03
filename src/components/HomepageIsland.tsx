@@ -88,6 +88,11 @@ const HOME_UI: Record<string, HomeUI> = {
   },
 };
 
+// A saved list that is still one language's example names was never edited:
+// it is replaced by the examples of the page's language.
+const EXAMPLE_KEYS = new Set<string>();
+const isUntouchedExample = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((p) => p.pseudo).join('|'));
+
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
   { pseudo: "Bruno", weight: 1 },
@@ -98,6 +103,8 @@ const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Gabriel", weight: 1 },
   { pseudo: "Hannah", weight: 1 },
 ];
+EXAMPLE_KEYS.add(DEFAULT_NAMES.map((p) => p.pseudo).join('|'));
+for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
 // Fullscreen toggle button
 function FullscreenButton() {
@@ -270,7 +277,7 @@ const HomepageIslandInner = () => {
     if (shared && shared.items && shared.items.length > 0) {
       setParticipants(shared.items);
       if (shared.title) setDrawTitle(shared.title);
-    } else if (participants.length === 0) {
+    } else if (participants.length === 0 || isUntouchedExample(participants)) {
       setParticipants(defaultNames);
     }
   }, [isLoaded, hasInitialized]);
