@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 
-// The six wheel colours (defined once in system.css). They are the only vivid
-// colours on the page: the interface around them stays neutral.
+// The wheel's paints (defined once in system.css): the vivid colours of the
+// page all come from the wheel.
 const seg = (...c: string[]) =>
   `conic-gradient(from -90deg, ${c.map((v, i) => `${v} ${(360 / c.length) * i}deg ${(360 / c.length) * (i + 1)}deg`).join(", ")})`;
 
@@ -92,7 +92,7 @@ const HomepageSEOIslandInner = () => {
       </section>
 
       {/* ── The wheels ── */}
-      <section className="band">
+      <section className="band is-tinted">
         <h2 className="band-title">One engine, six wheels.</h2>
         <p className="band-lede">
           Pick the wheel that fits the moment. All of them are free and work without an account.
@@ -124,7 +124,7 @@ const HomepageSEOIslandInner = () => {
       </section>
 
       {/* ── Use cases ── */}
-      <section className="band">
+      <section className="band is-tinted tint-gold">
         <h2 className="band-title">Used wherever people need to decide fairly.</h2>
         <div className="link-list">
           {useCases.map(({ title, desc, href }) => (
