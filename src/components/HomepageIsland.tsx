@@ -326,6 +326,10 @@ const HomepageIslandInner = () => {
 
   const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 300 : totalWheels === 3 ? 220 : totalWheels === 4 ? 180 : 155;
 
+  // The stage takes the colour of the slice passing the pointer (see .stage-band).
+  const stageRef = useRef<HTMLDivElement>(null);
+  const setGlow = useCallback((color: string) => { stageRef.current?.style.setProperty('--glow', color); }, []);
+
   // Spin a specific wheel
   const handleWheelSpin = useCallback((idx: number) => {
     if (wheelIsSpinning[idx]) return;
@@ -575,7 +579,7 @@ const HomepageIslandInner = () => {
           <div className="flex flex-col lg:flex-row lg:justify-center gap-4 lg:gap-10 items-center lg:items-start">
 
             {/* LEFT: Wheel zone */}
-            <div className="min-w-0 w-full lg:w-auto flex flex-col items-center gap-3">
+            <div className="on-stage min-w-0 w-full lg:w-auto flex flex-col items-center gap-3">
 
               {/* Title + wheel wrapped together so title centers over the wheel */}
               <div className="flex flex-col items-center gap-2" style={wheelOffsetY !== 0 ? { marginTop: wheelOffsetY } : undefined}>
@@ -603,7 +607,7 @@ const HomepageIslandInner = () => {
                 )}
 
                 {/* Wheels row */}
-                <div className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : "wheel-stage"}`}>
+                <div ref={stageRef} className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : "wheel-stage"}`}>
                   {Array.from({ length: totalWheels }, (_, idx) => (
                     <SpinningWheel
                       key={idx}
@@ -626,6 +630,8 @@ const HomepageIslandInner = () => {
                       compact={totalWheels > 1}
                       wheelShape={customizeConfig.wheelShape}
                       hubTheme={customizeConfig.hubTheme}
+                      marquee={totalWheels === 1}
+                      onPointerColor={totalWheels === 1 ? setGlow : undefined}
                     />
                   ))}
                 </div>

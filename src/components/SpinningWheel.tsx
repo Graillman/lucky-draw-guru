@@ -70,6 +70,12 @@ interface SpinningWheelProps {
   hubTheme?: string;   // 'default' | 'gold' | 'fire' | 'ice' | 'cosmic' | 'rose' | 'orange' | 'forest' | 'neon' | 'purple' | 'crimson' | 'teal' | 'amber'
   idleAnimation?: boolean; // continuous slow rotation when not spinning. Off by default — was causing serious lag in production (60fps React re-render + full canvas redraw). Re-enable per-page if needed.
   centerSpinButton?: boolean; // editorial design: replaces the canvas hub + arc text with a React overlay button (.btn-spin-center). Default true when onSpin is provided.
+  /** Each slice also shows its chance, e.g. "25 %" (weighted wheels). */
+  showPercent?: boolean;
+  /** Marquee bulbs round the rim: they chase while the wheel spins and flash on the result (home stage). */
+  marquee?: boolean;
+  /** Called with the colour of the slice under the pointer each time it changes (ambient light). */
+  onPointerColor?: (color: string) => void;
 }
 
 // Editorial palette — 12 dopamine-saturated colors aligned with the brand
@@ -210,7 +216,7 @@ const ED_SPIN_EASING = bezierEasing(0.17, 0.67, 0.16, 0.99);
 
 export function SpinningWheel({
   participants, isSpinning, onComplete, mode, winnersCount,
-  onSpin, onTick, colors, borderStyle = 'default', backgroundImage,
+  onSpin, onTick, colors, borderStyle = 'default', backgroundImage, marquee = false, onPointerColor, showPercent = false,
   size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = false,
   centerSpinButton = true, displaySize,
@@ -240,6 +246,15 @@ export function SpinningWheel({
   const onTickRef = useRef(onTick);
   useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
   useEffect(() => { onTickRef.current = onTick; }, [onTick]);
+  const onPointerColorRef = useRef(onPointerColor);
+  useEffect(() => { onPointerColorRef.current = onPointerColor; }, [onPointerColor]);
+  // The bulbs flash for a few seconds once the wheel has stopped.
+  const [justWon, setJustWon] = useState(false);
+  useEffect(() => {
+    if (!justWon) return;
+    const id = window.setTimeout(() => setJustWon(false), 3200);
+    return () => window.clearTimeout(id);
+  }, [justWon]);
 
   // Swipe-to-spin touch state
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -298,7 +313,7 @@ export function SpinningWheel({
     return () => { alive = false; };
   }, []);
   // Size and wording of each label, computed once per list (not per frame).
-  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean }[] | null>(null);
+  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }[] | null>(null);
   // The flapper: knocked by each peg, it springs back.
   const pointerRef = useRef<HTMLDivElement>(null);
   const lastKickRef = useRef(0);
@@ -427,12 +442,24 @@ export function SpinningWheel({
         const minFs = Math.max(7, 9 * scale);
         labelCacheRef.current = segments.map((segment) => {
           const segAngle = segment.endAngle - segment.startAngle;
+          // Weighted wheels: the chance sits at the rim, the name just inside it.
+          let pct: string | undefined;
+          let pfs = 0;
+          let reserve = 0;
+          if (showPercent) {
+            const share = segAngle / (Math.PI * 2);
+            try { pct = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent', maximumFractionDigits: share < 0.1 ? 1 : 0 }).format(share); }
+            catch { pct = `${Math.round(share * 1000) / 10}%`; }
+            pfs = Math.floor(Math.min(faceR * 0.085, 2 * rOut * Math.tan(Math.min(segAngle, 1.2) / 2) * 0.62));
+            if (pfs >= minFs) { ctx.font = `400 ${pfs}px ${LABEL_FONT}`; reserve = ctx.measureText(pct).width + pfs * 0.55; }
+            else pct = undefined;
+          }
           const fit = (t: string) => {
             ctx.font = `400 100px ${LABEL_FONT}`;
             const unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
-            let fs = Math.min(faceR * 0.19, (rOut - rMin) / unit);
+            let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
             for (let k = 0; k < 10; k++) {
-              const rIn = rOut - unit * fs;
+              const rIn = rOut - reserve - unit * fs;
               const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
               if (fs * 0.92 <= room) break;
               fs *= 0.88;
@@ -448,7 +475,7 @@ export function SpinningWheel({
             text = base.slice(0, len).trimEnd() + '…';
             fs = fit(text);
           }
-          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color) };
+          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color), pct, pfs, reserve };
         });
       }
       labelCacheRef.current.forEach((label, i) => {
@@ -462,7 +489,13 @@ export function SpinningWheel({
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = label.dark ? INK : '#ffffff';
-        ctx.fillText(label.text, rOut, label.fs * 0.04);
+        ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.04);
+        if (label.pct && label.pfs) {
+          ctx.font = `400 ${label.pfs}px ${LABEL_FONT}`;
+          ctx.globalAlpha = 0.85;
+          ctx.fillText(label.pct, rOut, label.pfs * 0.04);
+          ctx.globalAlpha = 1;
+        }
         ctx.restore();
       });
     }
@@ -724,7 +757,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin, showPercent]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself
@@ -850,6 +883,7 @@ export function SpinningWheel({
             hapticTick(); // a light tap on phones, as each peg hits the flapper
           }
           onTickRef.current?.();
+          onPointerColorRef.current?.(segments[currentSeg]?.color ?? '#ffffff');
         }
       }
 
@@ -863,6 +897,7 @@ export function SpinningWheel({
         drawRef.current?.(newRotation);
         setRotation(newRotation);
         setIsAnimating(false);
+        if (marquee) setJustWon(true);
         hapticWin();
         onCompleteRef.current(selectedWinnersRef.current);
       }
@@ -961,6 +996,12 @@ export function SpinningWheel({
             onTouchEnd={handleTouchEnd}
           />
         </div>
+
+        {marquee && !compact && (
+          <div className={`wheel-marquee${isAnimating ? ' is-running' : ''}${justWon && !isAnimating ? ' is-won' : ''}`} aria-hidden="true">
+            {Array.from({ length: 32 }, (_, i) => <i key={i} style={{ ['--i' as string]: i } as React.CSSProperties} />)}
+          </div>
+        )}
 
         {/* Flapper: outside the round frame, its tip rests on the pegs of the rim. */}
         <div className="wheel-flapper" aria-hidden="true">

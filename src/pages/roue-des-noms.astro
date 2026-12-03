@@ -93,7 +93,7 @@ const USES = [
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-of-names' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
+  <div class="relative min-h-screen overflow-hidden scene-names">
     <div class="relative z-10">
       <HeaderIsland client:load lang="fr" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -116,7 +116,7 @@ const USES = [
           </p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="fr" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="fr" />
 
         {/* Cas d'usage */}
         <section class="space-y-4">

@@ -13,6 +13,13 @@ const TICKET_TEXT: Record<string, { date: string; time: string; entries: string;
   it: { date: "Data", time: "Ora", entries: "Partecipanti", backups: "Riserve, in ordine", locale: "it-IT" },
 };
 
+// The name-tag sticker shown by the name wheels (see .name-badge).
+const BADGE_TEXT: Record<string, [string, string]> = {
+  en: ["HELLO", "my name is"], fr: ["BONJOUR", "je m'appelle"], es: ["HOLA", "me llamo"], de: ["HALLO", "ich heiße"],
+  pt: ["OLÁ", "meu nome é"], it: ["CIAO", "mi chiamo"], pl: ["CZEŚĆ", "mam na imię"], nl: ["HALLO", "mijn naam is"],
+  tr: ["MERHABA", "benim adım"], zh: ["你好", "我的名字是"],
+};
+
 interface WinnerResultProps {
   winners: string[];
   onRelaunch: () => void;
@@ -24,6 +31,8 @@ interface WinnerResultProps {
   backups?: number;
   /** Number of entries in the draw, printed on the ticket. */
   entries?: number;
+  /** A single winner is shown on a name-tag sticker (name wheels). */
+  badge?: boolean;
 }
 
 const WinnerResult = ({ 
@@ -35,6 +44,7 @@ const WinnerResult = ({
   mode = "simple",
   backups = 0,
   entries,
+  badge = false,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
@@ -117,6 +127,12 @@ const WinnerResult = ({
                 <li key={`${winner}-${index}`}>{winner}</li>
               ))}
             </ol>
+          ) : badge ? (
+            <div className="name-badge">
+              <p className="name-badge-hello">{(BADGE_TEXT[language] ?? BADGE_TEXT.en)[0]}</p>
+              <p className="name-badge-sub">{(BADGE_TEXT[language] ?? BADGE_TEXT.en)[1]}</p>
+              <p className="name-badge-name">{main[0]}</p>
+            </div>
           ) : (
             <p className="ticket-name">{main[0]}</p>
           )}
