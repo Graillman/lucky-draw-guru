@@ -23,15 +23,16 @@ const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: s
 // dot in one of the six wheel colours (no emoji in the interface chrome).
 import type { Translations } from '@/lib/i18n';
 import { EXTRA_UI } from "@/i18n/extra";
+import { ToolIcon, type ToolIconName } from "@/components/ToolIcon";
 // The two newest wheels exist in English and in French only.
-const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: string }[]> = {
+const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: string; icon: ToolIconName }[]> = {
   en: [
-    { path: "/wheel-spinner-for-presentations", label: "Presentation Wheel", subtitle: "Full screen, verifiable draw" },
-    { path: "/fantasy-wheel-spinner", label: "Fantasy Wheel", subtitle: "Themed wheels for game nights" },
+    { path: "/wheel-spinner-for-presentations", label: "Presentation Wheel", subtitle: "Full screen, verifiable draw", icon: "presentation" },
+    { path: "/fantasy-wheel-spinner", label: "Fantasy Wheel", subtitle: "Themed wheels for game nights", icon: "fantasy" },
   ],
   fr: [
-    { path: "/tirage-au-sort-professionnel", label: "Roue pro", subtitle: "Plein écran, tirage vérifiable" },
-    { path: "/roue-fantasy", label: "Roue fantasy", subtitle: "Roues à thème pour vos parties" },
+    { path: "/tirage-au-sort-professionnel", label: "Roue pro", subtitle: "Plein écran, tirage vérifiable", icon: "presentation" },
+    { path: "/roue-fantasy", label: "Roue fantasy", subtitle: "Roues à thème pour vos parties", icon: "fantasy" },
   ],
 };
 // Same tool, page written in the visitor's language (the pairs declared in each
@@ -43,20 +44,19 @@ const LOCAL_PATHS: Record<string, Record<string, string>> = {
   it: { "/": "/sorteggio-online", "/wheel-of-names": "/ruota-dei-nomi", "/weighted-random-picker": "/ruota-con-percentuali" },
   de: { "/": "/zufallsgenerator", "/wheel-of-names": "/namenrad", "/weighted-random-picker": "/gluecksrad-mit-prozent" },
 };
-const DOTS = ["var(--rose)", "var(--amber-2)", "var(--amber)", "var(--emerald)", "var(--sky)", "var(--violet)"];
-const buildToolLinks = (t: Translations) => [
-  { path: "/", label: t.navSpinWheel },
-  { path: "/wheel-of-names", label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle },
-  { path: "/weighted-random-picker", label: t.navWeighted, subtitle: t.navWeightedSubtitle },
-  { path: "/yes-no-wheel", label: t.navYesNo },
-  { path: "/coin-flip", label: t.navCoinFlip },
-  { path: "/decision-wheel", label: t.navDecisionWheel },
-  { path: "/random-number-picker", label: t.navNumberPicker },
-  { path: "/giveaway-picker", label: t.navGiveaway, subtitle: t.navGiveawaySubtitle },
-  { path: "/classroom-picker", label: t.navClassroom },
-  { path: "/truth-or-dare-wheel", label: t.navTruthDare },
-  { path: "/party-wheel", label: t.navPartyWheel },
-  { path: "/spin-the-bottle", label: t.navSpinBottle },
+const buildToolLinks = (t: Translations): { path: string; label: string; subtitle?: string; icon: ToolIconName }[] => [
+  { path: "/", label: t.navSpinWheel, icon: "wheel" },
+  { path: "/wheel-of-names", label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle, icon: "names" },
+  { path: "/weighted-random-picker", label: t.navWeighted, subtitle: t.navWeightedSubtitle, icon: "weighted" },
+  { path: "/yes-no-wheel", label: t.navYesNo, icon: "yesno" },
+  { path: "/coin-flip", label: t.navCoinFlip, icon: "coin" },
+  { path: "/decision-wheel", label: t.navDecisionWheel, icon: "decision" },
+  { path: "/random-number-picker", label: t.navNumberPicker, icon: "number" },
+  { path: "/giveaway-picker", label: t.navGiveaway, subtitle: t.navGiveawaySubtitle, icon: "giveaway" },
+  { path: "/classroom-picker", label: t.navClassroom, icon: "classroom" },
+  { path: "/truth-or-dare-wheel", label: t.navTruthDare, icon: "truth" },
+  { path: "/party-wheel", label: t.navPartyWheel, icon: "party" },
+  { path: "/spin-the-bottle", label: t.navSpinBottle, icon: "bottle" },
 ];
 
 function parseParticipantsFromText(text: string): { pseudo: string; weight: number }[] {
@@ -73,7 +73,7 @@ const HeaderIsland = () => {
   const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
   const localPaths = LOCAL_PATHS[language] ?? {};
   const homeHref = localPaths["/"] ?? "/";
-  const baseLinks: { path: string; label: string; subtitle?: string }[] = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));
+  const baseLinks = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));
   const toolLinks = [...baseLinks.slice(0, 3), ...(EXTRA_TOOLS[language] ?? []), ...baseLinks.slice(3)];
   const [toolsOpen, setToolsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -179,25 +179,22 @@ const HeaderIsland = () => {
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
             </button>
             {toolsOpen && (
-              <div className="absolute top-full left-0 mt-2 w-64 max-h-[min(70vh,540px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
-                {toolLinks.map((tool, i) => (
+              <div className="tools-menu absolute top-full left-0 mt-2 max-h-[min(76vh,620px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg p-1.5 z-50">
+                {toolLinks.map((tool) => (
                   <a
                     key={tool.path}
                     href={tool.path}
                     onClick={() => setToolsOpen(false)}
-                    className={`block px-4 py-2 text-sm transition-colors ${
-                      isActive(tool.path)
-                        ? "text-foreground bg-muted font-semibold"
-                        : "text-foreground hover:bg-muted"
-                    }`}
+                    aria-current={isActive(tool.path) ? "page" : undefined}
+                    className={`tools-menu-item ${isActive(tool.path) ? "is-current" : ""}`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: DOTS[i % DOTS.length] }} aria-hidden="true" />
-                      {tool.label}
+                    <ToolIcon name={tool.icon} />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-foreground leading-tight">{tool.label}</span>
+                      {tool.subtitle && (
+                        <span className="block text-xs text-muted-foreground mt-0.5 leading-snug">{tool.subtitle}</span>
+                      )}
                     </span>
-                    {tool.subtitle && (
-                      <span className="block text-xs text-muted-foreground mt-0.5 pl-[18px]">{tool.subtitle}</span>
-                    )}
                   </a>
                 ))}
               </div>

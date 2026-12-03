@@ -33,23 +33,8 @@ interface Particle {
   gravity: number;
 }
 
-// Brand-aligned palette: high-saturation but not the cheap rainbow look.
-// Same hue family as the wheel default segments + a few accent pops so the
-// confetti reads as part of the same visual brand rather than a stock burst.
-const COLORS = [
-  "#f5c518", // saffron (brand primary)
-  "#ffd700", // gold
-  "#e53e3e", // crimson
-  "#ff6b6b", // coral
-  "#38a169", // pistachio
-  "#4ecdc4", // teal
-  "#3182ce", // sky
-  "#805ad5", // violet (brand accent)
-  "#c77dff", // light violet
-  "#dd6b20", // amber
-  "#319795", // ocean
-  "#f687b3", // rose
-];
+// The paints of the wheel, plus white and brass.
+const COLORS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6", "#e3bb5c", "#ffffff"];
 
 interface ConfettiEffectProps {
   active: boolean;

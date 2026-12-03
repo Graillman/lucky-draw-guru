@@ -99,7 +99,7 @@ export const DEFAULT_COLORS = [
 
 // Colour of slice i of n: the palette in turn, except that the last slice never
 // takes the colour of the first one, which it touches.
-function sliceColor(palette: string[], i: number, n: number): string {
+export function sliceColor(palette: string[], i: number, n: number): string {
   const k = palette.length;
   if (k > 2 && n > 1 && i === n - 1 && (n - 1) % k === 0) return palette[Math.floor(k / 2)];
   return palette[i % k];

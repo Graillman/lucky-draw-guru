@@ -14,7 +14,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Plus, Trash2, Sparkles, FileText, Download, Share2, Play, PieChart, Hash, Activity } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
-import { SpinningWheel } from '@/components/SpinningWheel';
+import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
 
@@ -40,23 +40,8 @@ const MAX_WEIGHT = 9999;
 const SIM_RUNS = 10000;
 const STORAGE_KEY = 'rwp:weighted-pro:v1';
 
-// Design System v2 — harmonized palette aligned with SpinningWheel DEFAULT_COLORS.
-// Hex equivalents of the HSL values used in SpinningWheel so the small swatches
-// in the entries list visually match the wheel segments.
-const COLORS = [
-  '#d63b58', // crimson
-  '#eb7849', // coral
-  '#e89916', // amber
-  '#e8be0d', // saffron (brand primary)
-  '#85c032', // pistachio
-  '#26a69a', // teal
-  '#3a8fd1', // sky
-  '#4a5fc2', // indigo
-  '#7c4ddc', // violet (brand accent)
-  '#c44ec1', // magenta
-  '#dc6a8e', // rose
-  '#9d4dad', // plum
-];
+// The list's dots and the pie use the wheel's own colours, slice by slice.
+const COLORS = DEFAULT_COLORS;
 
 const DEFAULTS: Item[] = [
   { id: 'a', name: 'Alice',   weight: 30 },
@@ -386,7 +371,7 @@ function PieChartCanvas({ items, total, label }: { items: Item[]; total: number;
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, angle, angle + slice);
       ctx.closePath();
-      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fillStyle = sliceColor(COLORS, i, items.length);
       ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.15)';
       ctx.lineWidth = 1;
@@ -843,7 +828,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           <div className="ws-scroll-list flex-1 min-h-[12rem] overflow-y-auto pr-1 space-y-1.5 rounded-md border border-border bg-muted/10 p-2">
             {items.map((item, idx) => {
               const pct = parseFloat(getPct(item.weight));
-              const color = COLORS[idx % COLORS.length];
+              const color = sliceColor(COLORS, idx, items.length);
               return (
                 <div key={item.id} className="flex items-center gap-2 p-2 rounded-md bg-card border border-border">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />

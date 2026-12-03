@@ -22,6 +22,7 @@ import {
   type WinnerEntry,
 } from "@/lib/winnerHistory";
 import { recordSpin } from "@/lib/spinCounter";
+import { EXTRA_UI } from "@/i18n/extra";
 
 interface Participant {
   pseudo: string;
@@ -36,6 +37,9 @@ interface SimpleWheelIslandProps {
   locked?: boolean; // hide the customize entries panel
   badge?: boolean; // name wheels: the winner appears on a name-tag sticker
 }
+
+// Short labels for the two tabs of the panel.
+const ENTRIES_TAB: Record<string, string> = { en: "Entries", fr: "Entrées", es: "Entradas", de: "Einträge", pt: "Entradas", it: "Voci" };
 
 const SOUND_PREF_KEY = "rwp:sound-on";
 const THEME_PREF_KEY = "rwp:wheel-theme";
@@ -234,12 +238,12 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
           <div className="ws-panel-head" role="tablist">
             {!locked && (
               <button type="button" role="tab" aria-selected={tab === "list"} onClick={() => setTab("list")} className={`panel-tab ${tab === "list" ? "is-active" : ""}`}>
-                {t.customizeEntries}
+                {ENTRIES_TAB[language] ?? EXTRA_UI[language]?.home?.tEntries ?? ENTRIES_TAB.en}
                 <span className="panel-tab-count">{activeParticipants.length}</span>
               </button>
             )}
             <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}`}>
-              {t.recentWinners}
+              {t.indexResultsTab}
               {history.length > 0 && <span className="panel-tab-count">{history.length}</span>}
             </button>
           </div>
