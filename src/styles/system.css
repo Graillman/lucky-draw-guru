@@ -537,6 +537,26 @@ main:focus {
   overflow-wrap: anywhere;
 }
 
+/* Backup winners: smaller, under the winners, numbered after them. */
+.ticket-alts {
+  margin-top: 0.875rem;
+}
+.ticket-alts-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b6b76;
+}
+.ticket-alts ol {
+  margin-top: 0.25rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--wheel-ink);
+}
+
 .ticket-facts {
   display: flex;
   justify-content: center;
