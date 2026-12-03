@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Listan rensad.', undo: 'Ångra', importFile: 'Importera fil (CSV, TXT)' },
   backups: 'Reserver, i tur och ordning',
   badge: ['HEJ', 'jag heter'],
+  footer: { cookies: 'Integritet och kakor', terms: 'Användarvillkor', widget: 'Hjulwidget' },
   hub: ['SNURRA', 'tryck här', 'Snurra hjulet'],
   names: ['Alice', 'William', 'Ella', 'Hugo', 'Astrid', 'Oscar', 'Saga', 'Elias'],
 };

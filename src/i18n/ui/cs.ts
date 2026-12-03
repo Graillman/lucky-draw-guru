@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Seznam vymazán.', undo: 'Zpět', importFile: 'Importovat soubor (CSV, TXT)' },
   backups: 'Náhradníci, v pořadí',
   badge: ['AHOJ', 'jmenuji se'],
+  footer: { cookies: 'Soukromí a cookies', terms: 'Podmínky užití', widget: 'Widget kola' },
   hub: ['TOČIT', 'klepněte', 'Zatočit kolem'],
   names: ['Tereza', 'Jakub', 'Eliška', 'Tomáš', 'Anna', 'Matyáš', 'Natálie', 'Adam'],
 };

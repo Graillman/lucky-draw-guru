@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Liste temizlendi.', undo: 'Geri al', importFile: 'Dosya içe aktar (CSV, TXT)' },
   backups: 'Yedekler, sırayla',
   badge: ['MERHABA', 'benim adım'],
+  footer: { cookies: 'Gizlilik ve çerez ayarları', terms: 'Kullanım koşulları', widget: 'Çark widget’ı' },
   hub: ['ÇEVİR', 'dokun', 'Çarkı çevir'],
   names: ['Zeynep', 'Yusuf', 'Elif', 'Mehmet', 'Defne', 'Emir', 'Asel', 'Kerem'],
 };

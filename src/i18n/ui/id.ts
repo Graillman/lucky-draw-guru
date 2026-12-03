@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Daftar dihapus.', undo: 'Urungkan', importFile: 'Impor berkas (CSV, TXT)' },
   backups: 'Cadangan, berurutan',
   badge: ['HALO', 'nama saya'],
+  footer: { cookies: 'Pengaturan privasi dan cookie', terms: 'Ketentuan layanan', widget: 'Widget roda' },
   hub: ['PUTAR', 'ketuk', 'Putar roda'],
   names: ['Putri', 'Budi', 'Ayu', 'Rizky', 'Dewi', 'Andi', 'Sari', 'Fajar'],
 };

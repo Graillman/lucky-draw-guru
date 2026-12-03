@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Lista wyczyszczona.', undo: 'Cofnij', importFile: 'Importuj plik (CSV, TXT)' },
   backups: 'Rezerwowi, w kolejności',
   badge: ['CZEŚĆ', 'mam na imię'],
+  footer: { cookies: 'Prywatność i pliki cookie', terms: 'Regulamin', widget: 'Widżet koła' },
   hub: ['KRĘĆ', 'dotknij', 'Zakręć kołem'],
   names: ['Zuzanna', 'Jakub', 'Julia', 'Antoni', 'Maja', 'Szymon', 'Lena', 'Filip'],
 };

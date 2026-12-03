@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: '목록을 지웠습니다.', undo: '되돌리기', importFile: '파일 가져오기 (CSV, TXT)' },
   backups: '예비 당첨자 (순서대로)',
   badge: ['안녕하세요', '제 이름은'],
+  footer: { cookies: '개인정보 및 쿠키 설정', terms: '이용약관', widget: '돌림판 위젯' },
   hub: ['돌리기', '탭하세요', '돌림판 돌리기'],
   names: ['지민', '서준', '하은', '도윤', '서연', '민준', '지우', '예준'],
 };

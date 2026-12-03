@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Lijst gewist.', undo: 'Ongedaan maken', importFile: 'Bestand importeren (CSV, TXT)' },
   backups: 'Reserves, op volgorde',
   badge: ['HALLO', 'mijn naam is'],
+  footer: { cookies: 'Privacy- en cookie-instellingen', terms: 'Gebruiksvoorwaarden', widget: 'Rad-widget' },
   hub: ['DRAAI', 'tik hier', 'Draai aan het rad'],
   names: ['Emma', 'Noah', 'Julia', 'Liam', 'Mila', 'Daan', 'Sophie', 'Sem'],
 };

@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Lista a fost ștearsă.', undo: 'Anulează', importFile: 'Importă un fișier (CSV, TXT)' },
   backups: 'Rezerve, în ordine',
   badge: ['BUNĂ', 'mă numesc'],
+  footer: { cookies: 'Confidențialitate și cookie-uri', terms: 'Termeni și condiții', widget: 'Widgetul roții' },
   hub: ['ÎNVÂRTE', 'atinge', 'Învârte roata'],
   names: ['Maria', 'Andrei', 'Ioana', 'Alexandru', 'Elena', 'Mihai', 'Sofia', 'David'],
 };

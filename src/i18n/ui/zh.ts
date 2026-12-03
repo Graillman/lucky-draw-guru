@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: '名单已清空。', undo: '撤销', importFile: '导入文件（CSV、TXT）' },
   backups: '候补（按顺序）',
   badge: ['你好', '我的名字是'],
+  footer: { cookies: '隐私与 Cookie 设置', terms: '服务条款', widget: '转盘小组件' },
   hub: ['转动', '点这里', '转动转盘'],
   names: ['子涵', '浩然', '欣怡', '梓轩', '雨桐', '宇航', '思琪', '俊杰'],
 };

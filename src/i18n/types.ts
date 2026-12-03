@@ -15,6 +15,8 @@ export interface ExtraUI {
   backups: string;
   /** The name-tag sticker: greeting, then "my name is". */
   badge: [string, string];
+  /** Footer links: privacy and cookie settings, terms, the widget page. */
+  footer: { cookies: string; terms: string; widget: string };
   /** The hub of the wheel: short verb, hint, label for screen readers. */
   hub: [string, string, string];
   /** Example names shown on a new wheel. */

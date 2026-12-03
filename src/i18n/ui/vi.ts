@@ -44,6 +44,7 @@ const ui: ExtraUI = {
   undo: { cleared: 'Đã xóa danh sách.', undo: 'Hoàn tác', importFile: 'Nhập tệp (CSV, TXT)' },
   backups: 'Dự bị, theo thứ tự',
   badge: ['XIN CHÀO', 'tên tôi là'],
+  footer: { cookies: 'Quyền riêng tư và cookie', terms: 'Điều khoản sử dụng', widget: 'Tiện ích vòng quay' },
   hub: ['QUAY', 'chạm vào', 'Quay vòng quay'],
   names: ['Linh', 'Minh', 'Anh', 'Huy', 'Trang', 'Nam', 'Mai', 'Khoa'],
 };
