@@ -2021,10 +2021,10 @@ main li a.text-primary {
 .scene-lab {
   background-color: #f7f9fc;
   background-image:
-    linear-gradient(rgb(37 99 235 / 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(37 99 235 / 0.09) 1px, transparent 1px),
-    linear-gradient(rgb(37 99 235 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(37 99 235 / 0.045) 1px, transparent 1px);
+    linear-gradient(rgb(37 99 235 / 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 0.15) 1px, transparent 1px),
+    linear-gradient(rgb(37 99 235 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 0.07) 1px, transparent 1px);
   background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
   background-position: -1px -1px;
 }

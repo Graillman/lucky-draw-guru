@@ -872,6 +872,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   winnersCount={winnersCount}
                   onSpin={handleDraw}
                   size={420}
+                  showPercent
                   displaySize="min(calc(100vw - 64px), max(260px, calc(100vh - 380px)), 620px)"
                   idleAnimation={false}
                 />
