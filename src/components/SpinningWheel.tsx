@@ -70,6 +70,10 @@ interface SpinningWheelProps {
   hubTheme?: string;   // 'default' | 'gold' | 'fire' | 'ice' | 'cosmic' | 'rose' | 'orange' | 'forest' | 'neon' | 'purple' | 'crimson' | 'teal' | 'amber'
   idleAnimation?: boolean; // continuous slow rotation when not spinning. Off by default — was causing serious lag in production (60fps React re-render + full canvas redraw). Re-enable per-page if needed.
   centerSpinButton?: boolean; // editorial design: replaces the canvas hub + arc text with a React overlay button (.btn-spin-center). Default true when onSpin is provided.
+  /** Marquee bulbs round the rim: they chase while the wheel spins and flash on the result (home stage). */
+  marquee?: boolean;
+  /** Called with the colour of the slice under the pointer each time it changes (ambient light). */
+  onPointerColor?: (color: string) => void;
 }
 
 // Editorial palette — 12 dopamine-saturated colors aligned with the brand
@@ -210,7 +214,7 @@ const ED_SPIN_EASING = bezierEasing(0.17, 0.67, 0.16, 0.99);
 
 export function SpinningWheel({
   participants, isSpinning, onComplete, mode, winnersCount,
-  onSpin, onTick, colors, borderStyle = 'default', backgroundImage,
+  onSpin, onTick, colors, borderStyle = 'default', backgroundImage, marquee = false, onPointerColor,
   size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = false,
   centerSpinButton = true, displaySize,
@@ -240,6 +244,15 @@ export function SpinningWheel({
   const onTickRef = useRef(onTick);
   useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
   useEffect(() => { onTickRef.current = onTick; }, [onTick]);
+  const onPointerColorRef = useRef(onPointerColor);
+  useEffect(() => { onPointerColorRef.current = onPointerColor; }, [onPointerColor]);
+  // The bulbs flash for a few seconds once the wheel has stopped.
+  const [justWon, setJustWon] = useState(false);
+  useEffect(() => {
+    if (!justWon) return;
+    const id = window.setTimeout(() => setJustWon(false), 3200);
+    return () => window.clearTimeout(id);
+  }, [justWon]);
 
   // Swipe-to-spin touch state
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -850,6 +863,7 @@ export function SpinningWheel({
             hapticTick(); // a light tap on phones, as each peg hits the flapper
           }
           onTickRef.current?.();
+          onPointerColorRef.current?.(segments[currentSeg]?.color ?? '#ffffff');
         }
       }
 
@@ -863,6 +877,7 @@ export function SpinningWheel({
         drawRef.current?.(newRotation);
         setRotation(newRotation);
         setIsAnimating(false);
+        if (marquee) setJustWon(true);
         hapticWin();
         onCompleteRef.current(selectedWinnersRef.current);
       }
@@ -961,6 +976,12 @@ export function SpinningWheel({
             onTouchEnd={handleTouchEnd}
           />
         </div>
+
+        {marquee && !compact && (
+          <div className={`wheel-marquee${isAnimating ? ' is-running' : ''}${justWon && !isAnimating ? ' is-won' : ''}`} aria-hidden="true">
+            {Array.from({ length: 32 }, (_, i) => <i key={i} style={{ ['--i' as string]: i } as React.CSSProperties} />)}
+          </div>
+        )}
 
         {/* Flapper: outside the round frame, its tip rests on the pegs of the rim. */}
         <div className="wheel-flapper" aria-hidden="true">

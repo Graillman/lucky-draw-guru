@@ -33,12 +33,13 @@ interface SimpleWheelIslandProps {
   wheelShape?: string;
   hubTheme?: string;
   locked?: boolean; // hide the customize entries panel
+  badge?: boolean; // name wheels: the winner appears on a name-tag sticker
 }
 
 const SOUND_PREF_KEY = "rwp:sound-on";
 const THEME_PREF_KEY = "rwp:wheel-theme";
 
-const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked }: SimpleWheelIslandProps) => {
+const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge }: SimpleWheelIslandProps) => {
   const { t, language } = useLanguage();
   const { playTick, playFanfare } = useWheelSound();
 
@@ -224,6 +225,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             onRemoveWinnersAndRespin={handleRemoveAndRespin}
             canRemoveWinners={participants.length > 2}
             mode="simple"
+            badge={badge}
           />
         )}
 
@@ -353,9 +355,9 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   );
 };
 
-const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, lang }: SimpleWheelIslandProps & { lang?: string }) => (
+const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, lang }: SimpleWheelIslandProps & { lang?: string }) => (
   <LanguageProvider initial={lang}>
-    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} />
+    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} badge={badge} />
   </LanguageProvider>
 );
 

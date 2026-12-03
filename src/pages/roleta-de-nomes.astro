@@ -54,7 +54,7 @@ const jsonLd = {
     { name: "Roleta de nomes", url: "https://realwheelpicker.com/roleta-de-nomes" },
   ]} />
 
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
+  <div class="min-h-screen scene-names">
     <HeaderIsland client:load lang="pt" />
 
     <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
@@ -70,7 +70,7 @@ const jsonLd = {
           <p>Escreva os nomes, gire a roleta da sorte e deixe o acaso escolher. Para a sala de aula, as reuniões, os jogos e qualquer tarefa que precise ser dividida.</p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="pt" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="pt" />
       </div>
 
       <section class="band band-ruled">

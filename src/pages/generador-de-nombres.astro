@@ -44,7 +44,7 @@ const defaultParticipants = [
 ---
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
+  <div class="relative min-h-screen overflow-hidden scene-names">
     <div class="relative z-10">
       <HeaderIsland client:load lang="es" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -64,7 +64,7 @@ const defaultParticipants = [
           </p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="es" />
 
         <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>

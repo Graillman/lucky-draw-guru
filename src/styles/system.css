@@ -1867,3 +1867,184 @@ main li a.text-primary {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+ * Scènes : chaque famille de pages a son décor, tiré de son sujet.
+ *  - Le plateau (accueils) : une scène de jeu télévisé, ampoules autour de la
+ *    roue, lumière qui prend la couleur du quartier qui passe sous l'aiguille.
+ *  - Les noms : le gagnant sur l'étiquette « Bonjour, je m'appelle ».
+ *  - Le labo (pourcentages) : papier millimétré, chiffres au carré.
+ *  - Le concours (giveaways) : la couleur du réseau social en lumière d'ambiance.
+ * ========================================================================= */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd27a;
+}
+
+/* — Le plateau — */
+.stage-band {
+  position: relative;
+  isolation: isolate;
+  color: #f6f1ff;
+  background:
+    radial-gradient(60% 70% at 34% -8%, rgb(255 224 170 / 0.22), transparent 70%),
+    radial-gradient(42% 10% at 34% 100%, rgb(0 0 0 / 0.5), transparent),
+    linear-gradient(180deg, #1c1627 0%, #130f1c 72%, #0f0c16 100%);
+  padding-bottom: 14px;
+}
+.stage-band .stage-title h1 { color: #fbf7ff; }
+.stage-band .stage-title .text-muted-foreground,
+.stage-band .on-stage .text-muted-foreground { color: rgb(246 241 255 / 0.7); }
+.stage-band .on-stage .hover\:text-foreground:hover,
+.stage-band .on-stage .text-foreground { color: #ffffff; }
+.stage-band .on-stage .hover\:bg-foreground\/\[0\.06\]:hover { background: rgb(255 255 255 / 0.08); }
+.stage-band .wheel-stage { --glow: #ffd27a; transition: --glow 0.22s linear; }
+.stage-band .wheel-stage::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 46%, transparent), transparent 100%);
+}
+.stage-band .wheel-stage::after { background: radial-gradient(closest-side, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0)); }
+.stage-band .btn-launch {
+  color: #16161d;
+  background: #ffcf4a;
+  box-shadow: 0 5px 0 #a8740a, 0 18px 34px -12px rgb(255 190 60 / 0.5);
+}
+.stage-band .btn-launch:hover:not(:disabled) { background: #ffd965; }
+.stage-band .btn-launch:active:not(:disabled) { box-shadow: 0 1px 0 #a8740a, 0 8px 16px -10px rgb(255 190 60 / 0.5); }
+
+/* the marquee: 32 bulbs on a ring just outside the rim (the canvas fills 90% of the wrapper) */
+.wheel-marquee {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.wheel-marquee i {
+  position: absolute;
+  left: calc(50% - 1.15cqw);
+  top: calc(50% - 1.15cqw);
+  width: 2.3cqw;
+  height: 2.3cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbe6, #ffd36b 45%, #b98407 100%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
+  opacity: 0.4;
+  transform: rotate(calc(var(--i) * 11.25deg)) translateY(-48.3cqw);
+  animation: marquee-idle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.33s);
+}
+.wheel-marquee i:nth-child(9) { display: none; } /* under the pointer */
+.wheel-marquee.is-running i { animation: marquee-chase 0.64s linear infinite; animation-delay: calc(var(--i) * 0.02s - 0.64s); }
+.wheel-marquee.is-won i { animation: marquee-blink 0.36s steps(2, jump-none) infinite; animation-delay: calc(mod(var(--i), 2) * 0.18s); }
+@keyframes marquee-idle { 0%, 100% { opacity: 0.38; } 50% { opacity: 0.85; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 1.4cqw #ffd36b; } }
+@keyframes marquee-chase {
+  0% { opacity: 1; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 1.8cqw #ffe08a; }
+  25%, 100% { opacity: 0.3; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3); }
+}
+@keyframes marquee-blink {
+  0% { opacity: 1; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 2cqw #ffe08a; }
+  100% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-marquee i, .wheel-marquee.is-running i, .wheel-marquee.is-won i { animation: none; opacity: 0.75; }
+}
+
+/* — Les noms — */
+.scene-names {
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgb(215 38 61 / 0.07), transparent 70%),
+    #f6f6f8;
+}
+.dark .scene-names { background: radial-gradient(60% 40% at 50% 0%, rgb(215 38 61 / 0.12), transparent 70%), hsl(var(--background)); }
+.scene-names .page-hero { position: relative; }
+@media (min-width: 900px) {
+  .scene-names .page-hero::before,
+  .scene-names .page-hero::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 92px;
+    height: 64px;
+    border-radius: 9px;
+    background: linear-gradient(#d7263d 0 38%, #ffffff 38% 100%);
+    box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.06);
+    pointer-events: none;
+  }
+  .scene-names .page-hero::before { left: 0; transform: rotate(-9deg); }
+  .scene-names .page-hero::after { right: 0; transform: rotate(7deg); }
+}
+.name-badge {
+  width: min(100%, 340px);
+  margin: 6px auto 4px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(0 0 0 / 0.06);
+  transform: rotate(-2deg);
+  animation: badge-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.name-badge-hello {
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #d7263d;
+  color: #ffffff;
+  font: 400 36px/1 var(--show);
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+.name-badge-sub {
+  margin: 0;
+  padding: 3px 12px 11px;
+  background: #d7263d;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  text-align: center;
+}
+.name-badge-name {
+  margin: 0;
+  padding: 20px 14px 24px;
+  color: #17171f;
+  font: 700 clamp(30px, 7vw, 46px)/1.1 "Marker Felt", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Relief", cursive;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@keyframes badge-in {
+  from { opacity: 0; transform: rotate(-14deg) scale(0.6) translateY(24px); }
+  to { opacity: 1; transform: rotate(-2deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .name-badge { animation: none; } }
+
+/* — Le labo — */
+.scene-lab {
+  background-color: #f7f9fc;
+  background-image:
+    linear-gradient(rgb(37 99 235 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 0.09) 1px, transparent 1px),
+    linear-gradient(rgb(37 99 235 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(37 99 235 / 0.045) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+.dark .scene-lab {
+  background-color: hsl(var(--background));
+  background-image:
+    linear-gradient(rgb(147 197 253 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(147 197 253 / 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.scene-lab h1 { letter-spacing: -0.01em; }
+.scene-lab .ruled { border-color: rgb(37 99 235 / 0.22); }
+.scene-lab .tool-panel, .scene-lab [class*="rounded-2xl"][class*="border"] { border-radius: 6px; }
+
+/* — Le concours — */
+.scene-giveaway {
+  --brand: #e1306c;
+  background:
+    radial-gradient(80% 36% at 50% 0%, color-mix(in srgb, var(--brand) 15%, transparent), transparent 72%),
+    #f7f7f9;
+}
+.dark .scene-giveaway { background: radial-gradient(80% 36% at 50% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 72%), hsl(var(--background)); }
+.scene-giveaway .tool-panel { border-top: 4px solid var(--brand); }
+.scene-giveaway .page-hero::before { content: ""; display: block; width: 56px; height: 6px; margin: 0 auto 14px; border-radius: 3px; background: var(--brand); }

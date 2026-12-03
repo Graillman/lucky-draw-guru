@@ -136,7 +136,8 @@ const jsonLd = {
 
   {/* The page title is visible: a hidden (sr-only) H1 tells visitors nothing
       and search engines give little weight to text people cannot see. */}
-  <div class="max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
+  <div class="stage-band">
+  <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
     <h1 class="text-2xl font-semibold tracking-tight text-foreground">
       Spin the Wheel
       <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Free online random picker and name wheel</span>
@@ -144,6 +145,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load />
+  </div>
 
   <div style="background: var(--gradient-bg)">
     <HomepageSEOIsland client:visible />
