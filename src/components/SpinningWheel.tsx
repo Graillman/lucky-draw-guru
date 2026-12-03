@@ -313,7 +313,7 @@ export function SpinningWheel({
     return () => { alive = false; };
   }, []);
   // Size and wording of each label, computed once per list (not per frame).
-  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean; pct?: string }[] | null>(null);
+  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }[] | null>(null);
   // The flapper: knocked by each peg, it springs back.
   const pointerRef = useRef<HTMLDivElement>(null);
   const lastKickRef = useRef(0);
@@ -442,12 +442,24 @@ export function SpinningWheel({
         const minFs = Math.max(7, 9 * scale);
         labelCacheRef.current = segments.map((segment) => {
           const segAngle = segment.endAngle - segment.startAngle;
+          // Weighted wheels: the chance sits at the rim, the name just inside it.
+          let pct: string | undefined;
+          let pfs = 0;
+          let reserve = 0;
+          if (showPercent) {
+            const share = segAngle / (Math.PI * 2);
+            try { pct = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent', maximumFractionDigits: share < 0.1 ? 1 : 0 }).format(share); }
+            catch { pct = `${Math.round(share * 1000) / 10}%`; }
+            pfs = Math.floor(Math.min(faceR * 0.085, 2 * rOut * Math.tan(Math.min(segAngle, 1.2) / 2) * 0.62));
+            if (pfs >= minFs) { ctx.font = `400 ${pfs}px ${LABEL_FONT}`; reserve = ctx.measureText(pct).width + pfs * 0.55; }
+            else pct = undefined;
+          }
           const fit = (t: string) => {
             ctx.font = `400 100px ${LABEL_FONT}`;
             const unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
-            let fs = Math.min(faceR * 0.19, ((rOut - rMin) * (showPercent ? 0.64 : 1)) / unit); // room left for the chance
+            let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
             for (let k = 0; k < 10; k++) {
-              const rIn = rOut - unit * fs;
+              const rIn = rOut - reserve - unit * fs;
               const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
               if (fs * 0.92 <= room) break;
               fs *= 0.88;
@@ -463,13 +475,7 @@ export function SpinningWheel({
             text = base.slice(0, len).trimEnd() + '…';
             fs = fit(text);
           }
-          let pct: string | undefined;
-          if (showPercent) {
-            const share = segAngle / (Math.PI * 2);
-            try { pct = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent', maximumFractionDigits: share < 0.1 ? 1 : 0 }).format(share); }
-            catch { pct = `${Math.round(share * 1000) / 10}%`; }
-          }
-          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color), pct };
+          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color), pct, pfs, reserve };
         });
       }
       labelCacheRef.current.forEach((label, i) => {
@@ -483,18 +489,12 @@ export function SpinningWheel({
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = label.dark ? INK : '#ffffff';
-        ctx.fillText(label.text, rOut, label.fs * 0.04);
-        if (label.pct) {
-          // the chance, smaller, just inside the name: drawn only where it fits
-          const nameW = ctx.measureText(label.text).width;
-          const pfs = Math.max(7, Math.round(label.fs * 0.56));
-          ctx.font = `400 ${pfs}px ${LABEL_FONT}`;
-          const x = rOut - nameW - pfs * 0.55;
-          if (x - ctx.measureText(label.pct).width > rMin * 0.92) {
-            ctx.globalAlpha = 0.82;
-            ctx.fillText(label.pct, x, label.fs * 0.04);
-            ctx.globalAlpha = 1;
-          }
+        ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.04);
+        if (label.pct && label.pfs) {
+          ctx.font = `400 ${label.pfs}px ${LABEL_FONT}`;
+          ctx.globalAlpha = 0.85;
+          ctx.fillText(label.pct, rOut, label.pfs * 0.04);
+          ctx.globalAlpha = 1;
         }
         ctx.restore();
       });
