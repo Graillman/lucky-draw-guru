@@ -7,9 +7,11 @@ interface DrawButtonProps {
   disabled: boolean;
   participantCount: number;
   mode?: "simple" | "advanced";
+  /** Replaces "Spin the wheel" (the roulette). */
+  label?: string;
 }
 
-const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple" }: DrawButtonProps) => {
+const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple", label }: DrawButtonProps) => {
   const { t } = useLanguage();
 
   return (
@@ -26,7 +28,7 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
             {t.drawing}
           </>
         ) : (
-          t.launchDraw
+          label ?? t.launchDraw
         )}
       </button>
 

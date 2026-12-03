@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type SetStateAction } from "react";
 import { ParticipantEntry } from "@/components/ParticipantInput";
 
 const STORAGE_KEY = "realwheelpicker_participants_v3";
@@ -38,8 +38,9 @@ export const useLocalStorageParticipants = () => {
     }
   }, [participants, isLoaded]);
 
-  const updateParticipants = useCallback((newParticipants: ParticipantEntry[]) => {
-    setParticipants(newParticipants);
+  // Takes a list or, like React's own setter, a function of the current list.
+  const updateParticipants = useCallback((next: SetStateAction<ParticipantEntry[]>) => {
+    setParticipants(next);
   }, []);
 
   const clearParticipants = useCallback(() => {

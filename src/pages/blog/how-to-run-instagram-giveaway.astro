@@ -143,7 +143,7 @@ const checklist = [
         <h2 class="text-2xl font-bold text-foreground">Best Entry Methods (Ranked by Effectiveness)</h2>
         <div class="space-y-3">
           {entryMethods.map((item) => (
-            <div key={item.rank} class="ruled flex gap-4">
+            <div class="ruled flex gap-4">
               <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <span class="text-primary font-bold text-sm">{item.rank}</span>
               </div>
@@ -234,7 +234,7 @@ const checklist = [
         <h2 class="text-2xl font-bold text-foreground">Common Mistakes That Kill Giveaway Credibility</h2>
         <div class="space-y-3">
           {mistakes.map((item, i) => (
-            <div key={i} class="ruled space-y-2">
+            <div class="ruled space-y-2">
               <div class="flex items-start gap-2">
                 <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
                 <p class="font-semibold text-foreground">{item.mistake}</p>
@@ -250,7 +250,7 @@ const checklist = [
         <h2 class="text-2xl font-bold text-foreground">Complete Instagram Giveaway Checklist</h2>
         <div class="ruled space-y-3">
           {checklist.map((item, i) => (
-            <label key={i} class="flex items-start gap-3 cursor-pointer group">
+            <label class="flex items-start gap-3 cursor-pointer group">
               <div class="w-5 h-5 rounded border border-border bg-muted/30 flex-shrink-0 mt-0.5 group-hover:border-primary transition-colors" />
               <span class="text-sm text-muted-foreground">{item}</span>
             </label>

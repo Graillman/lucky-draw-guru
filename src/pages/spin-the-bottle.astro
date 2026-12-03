@@ -65,14 +65,11 @@ const jsonLd = {
         <span class="text-foreground">Spin the Bottle</span>
       </nav>
 
-      <!-- Compact title: visible but doesn't push the bottle below the fold -->
-      <h1 class="text-lg md:text-xl font-bold text-center text-foreground py-1">
-        Spin the Bottle — Free Online Game
-      </h1>
-
-      <section class="flex flex-col items-center">
-        <SpinTheBottleIsland client:load />
+      <section class="page-hero">
+        <h1>Spin the Bottle — Free Online Game</h1>
+        <p>Add your players, tap the bottle and watch it spin. Then truth or dare?</p>
       </section>
+      <SpinTheBottleIsland client:load />
 
       <!-- Full description below the interactive tool -->
       <section class="text-center space-y-2 py-2">

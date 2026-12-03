@@ -1,17 +1,20 @@
+// Places where an ad may go, kept in the pages so that ads can be switched on
+// without touching them. Until then the slot renders nothing visible.
+type AdPosition =
+  | "after-winners"
+  | "after-use-cases"
+  | "bottom"
+  | "in-content"
+  | "mid-content"
+  | "mid-article-1"
+  | "mid-article-2";
+
 interface AdPlaceholderProps {
-  position: "after-winners" | "after-use-cases" | "bottom";
+  position: AdPosition;
   mode?: "simple" | "advanced";
 }
 
-const AdPlaceholder = ({ position, mode = "simple" }: AdPlaceholderProps) => {
-  const isAdvanced = mode === "advanced";
-  
-  const heights: Record<string, string> = {
-    "after-winners": "h-24",
-    "after-use-cases": "h-20",
-    "bottom": "h-28",
-  };
-
+const AdPlaceholder = (_props: AdPlaceholderProps) => {
   // Ad slot: activate when AdSense approved
   return <div style={{ display: "none" }} aria-hidden="true" />;
 };

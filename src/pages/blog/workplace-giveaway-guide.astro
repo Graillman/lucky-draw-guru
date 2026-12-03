@@ -187,7 +187,7 @@ const commonMistakes = [
             { title: "Impossible to manipulate retroactively", text: "The entry list is fixed and visible before the draw happens, so no one can claim names were added or removed." },
             { title: "Repeatable", text: "If someone questions the result, you can explain exactly how it worked and why the outcome is as legitimate as it gets." },
           ].map((item) => (
-            <div key={item.title} class="ruled flex gap-3">
+            <div class="ruled flex gap-3">
               <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
               <div>
                 <p class="font-semibold text-foreground text-sm">{item.title}</p>
@@ -218,7 +218,7 @@ const commonMistakes = [
             { step: "Step 6: Screenshot and save the result", text: "Take a screenshot of the result immediately. Save it with the date and prize description in the filename. This is your documentation. Email the winner directly with confirmation and prize details within 30 minutes." },
             { step: "Step 7: Record it in your HR log", text: "Add a one-line entry to your giveaway log: date, prize, eligible employees, winner name, method used. Keep this file. If a question ever arises, you have it." },
           ].map((item) => (
-            <div key={item.step} class="ruled">
+            <div class="ruled">
               <p class="font-semibold text-foreground">{item.step}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.text}</p>
             </div>
@@ -236,7 +236,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {prizeIdeas.map((item) => (
-            <div key={item.budget} class="ruled">
+            <div class="ruled">
               <div class="flex items-center gap-2 mb-2">
                 <Trophy className="w-4 h-4 text-primary" />
                 <p class="font-semibold text-foreground">{item.title} <span class="text-primary font-normal">({item.budget})</span></p>
@@ -266,7 +266,7 @@ const commonMistakes = [
             { title: "Use async-friendly formats when needed", text: "Not every team has a regular all-hands. For async teams, you can run the draw live on a recorded video, post the recording within hours, and announce the winner simultaneously. The key is that the process is documented and visible, even if not everyone watches it live." },
             { title: "Match the prize to the remote experience", text: "Remote employees often miss the social texture of office life — spontaneous lunch conversations, the break room, colleague interaction. Prizes that facilitate this are especially appreciated: a 'virtual lunch together' budget (everyone orders delivery, you eat on video), a group experience like an online escape room, or a 'Donut' subscription that automates random 1:1 coffee chats." },
           ].map((item) => (
-            <div key={item.title} class="ruled">
+            <div class="ruled">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.text}</p>
             </div>
@@ -310,7 +310,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {commonMistakes.map((item) => (
-            <div key={item.title} class="ruled flex gap-3">
+            <div class="ruled flex gap-3">
               <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
                 <p class="font-semibold text-foreground">{item.title}</p>

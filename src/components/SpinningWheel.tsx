@@ -58,7 +58,8 @@ interface Participant {
 interface SpinningWheelProps {
   participants: Participant[];
   isSpinning: boolean;
-  onComplete: (winners: string[]) => void;
+  /** Called when the wheel stops, with the winners and the colour of the winning slice. */
+  onComplete: (winners: string[], color?: string) => void;
   mode: "simple" | "advanced";
   winnersCount: number;
   onSpin?: () => void;
@@ -347,11 +348,15 @@ export function SpinningWheel({
   // ─── Draw function — extracted from the useEffect so we can call it directly
   // during the spin animation (bypassing React state and avoiding 60fps re-renders).
   const drawRef = useRef<((rotation: number) => void) | null>(null);
+  // Winning slice flash, read by the draw function.
+  const highlightRef = useRef<{ index: number; alpha: number } | null>(null);
+  const flashRafRef = useRef<number>();
+  const resumeIdleRef = useRef<number>();
 
   // ─── Draw effect ──────────────────────────────────────────────────────────
   useEffect(() => {
     labelCacheRef.current = null;
-    drawRef.current = (rotation: number) => {
+    const paint = (rotation: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -405,6 +410,17 @@ export function SpinningWheel({
       ctx.fillStyle = hasImage ? 'rgba(255,255,255,1)' : segment.color;
       ctx.fill();
     });
+    // The winning slice flashes when the wheel stops (labels stay on top).
+    const hl = highlightRef.current;
+    if (hl && hl.alpha > 0 && segments[hl.index]) {
+      const sg = segments[hl.index];
+      ctx.beginPath();
+      ctx.moveTo(center, center);
+      ctx.arc(center, center, faceR, sg.startAngle - Math.PI / 2, sg.endAngle - Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(255,252,236,${hl.alpha.toFixed(3)})`;
+      ctx.fill();
+    }
 
     if (!hasImage) {
       // The face sits a little below the rim: a narrow shade along its edge.
@@ -772,6 +788,8 @@ export function SpinningWheel({
       ctx.restore();
     }
     };
+    // A frame that fails (an odd size while the page resizes) must never stop a spin.
+    drawRef.current = (rotation: number) => { try { paint(rotation); } catch { /* skip this frame */ } };
 
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
@@ -793,18 +811,62 @@ export function SpinningWheel({
   // shaped wheels or wheels with a picture (their outline or picture stays
   // still), nor when the system asks for reduced motion.
   const idleOk = idleAnimation && !compact && wheelShape === 'circle' && !backgroundImage;
+  const idleOkRef = useRef(idleOk);
+  idleOkRef.current = idleOk;
   const idleRef = useRef(false);
-  useEffect(() => {
+  const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function startIdle() {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (idleOk && !reduce && !hasSpunRef.current) {
-      canvas.classList.add('is-idle');
-      idleRef.current = true;
-    } else {
-      foldIdle();
-    }
+    if (!canvas || !idleOkRef.current || reducedMotion()) return;
+    canvas.classList.add('is-idle');
+    canvas.getAnimations?.().forEach((a) => a.play());
+    idleRef.current = true;
+  }
+  useEffect(() => {
+    if (idleOk && !hasSpunRef.current) startIdle();
+    else if (!idleOk) foldIdle();
   }, [idleOk]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Entering or leaving full screen, or coming back to the tab, must not leave
+  // the wheel standing still.
+  useEffect(() => {
+    const again = () => { if (idleRef.current) startIdle(); };
+    document.addEventListener('fullscreenchange', again);
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('resize', again);
+    return () => {
+      document.removeEventListener('fullscreenchange', again);
+      document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('resize', again);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The win: the slice flashes twice, the wheel gives a small jolt, and a few
+  // seconds later it starts turning slowly again.
+  function celebrate(index: number) {
+    window.clearTimeout(resumeIdleRef.current);
+    resumeIdleRef.current = window.setTimeout(startIdle, 4500);
+    if (reducedMotion()) return;
+    const box = wrapRef.current;
+    if (box) {
+      box.classList.remove('is-landed');
+      void box.offsetWidth;
+      box.classList.add('is-landed');
+      window.setTimeout(() => box.classList.remove('is-landed'), 650);
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = (now - start) / 1100;
+      if (t >= 1) { highlightRef.current = null; drawRef.current?.(rotationRef.current); return; }
+      highlightRef.current = { index, alpha: 0.62 * Math.max(0, Math.sin(t * Math.PI * 4)) * (1 - t * 0.5) };
+      drawRef.current?.(rotationRef.current);
+      flashRafRef.current = requestAnimationFrame(step);
+    };
+    flashRafRef.current = requestAnimationFrame(step);
+  }
+  useEffect(() => () => {
+    window.clearTimeout(resumeIdleRef.current);
+    if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
+  }, []);
 
   // Fold the CSS idle angle into the drawn rotation and stop the CSS rotation.
   function foldIdle() {
@@ -825,6 +887,9 @@ export function SpinningWheel({
     if (!isSpinning || isAnimating) return;
 
     hasSpunRef.current = true;
+    window.clearTimeout(resumeIdleRef.current);
+    if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
+    highlightRef.current = null;
     foldIdle();
     setIsAnimating(true);
     startTimeRef.current = Date.now();
@@ -922,7 +987,8 @@ export function SpinningWheel({
         setRotation(newRotation);
         setIsAnimating(false);
         hapticWin();
-        onCompleteRef.current(selectedWinnersRef.current);
+        onCompleteRef.current(selectedWinnersRef.current, segments[winnerIndex]?.color);
+        celebrate(winnerIndex);
       }
     };
 

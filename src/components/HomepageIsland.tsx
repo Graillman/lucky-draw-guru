@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParticipantInput, { ParticipantEntry } from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
+import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
@@ -349,8 +350,12 @@ const HomepageIslandInner = () => {
   }, [wheelIsSpinning]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
-  const handleWheelComplete = useCallback((idx: number) => (selectedWinners: string[]) => {
+  // Colour of the winning slice (of the first wheel), for the ticket.
+  const winColorRef = useRef<string | undefined>();
+  const [winColor, setWinColor] = useState<string | undefined>();
+  const handleWheelComplete = useCallback((idx: number) => (selectedWinners: string[], color?: string) => {
     pendingWinnersRef.current.set(idx, selectedWinners[0]);
+    if (idx === 0 || !winColorRef.current) winColorRef.current = color;
     setWheelIsSpinning(prev => {
       const a = [...prev];
       a[idx] = false;
@@ -373,6 +378,8 @@ const HomepageIslandInner = () => {
     setSpinCount(increment());
     setWinnerHistory(prev => [allWinners, ...prev].slice(0, 20));
     setDrawStamp({ at: new Date(), entries: displayParticipantsRef.current });
+    setWinColor(winColorRef.current);
+    winColorRef.current = undefined;
     setShowWinnerModal(true);
     if (customizeConfig.launchConfetti) setShowConfetti(true);
     if (customizeConfig.resultSoundEnabled) playFanfare();
@@ -383,6 +390,14 @@ const HomepageIslandInner = () => {
     if (wheelIsSpinning[0] || displayParticipants.length < 2) return;
     setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
   }, [wheelIsSpinning, displayParticipants.length]);
+
+  // Spin again from the ticket: every wheel on the stage.
+  const spinAgainRef = useRef<() => void>(() => {});
+  spinAgainRef.current = () => {
+    if (totalWheels === 1) { handleDraw(); return; }
+    for (let i = 0; i < totalWheels; i++) handleWheelSpin(i);
+  };
+  const spinAgain = useCallback(() => spinAgainRef.current(), []);
 
   const handleCloseModal = useCallback(() => {
     setShowWinnerModal(false);
@@ -569,49 +584,6 @@ const HomepageIslandInner = () => {
         </div>
       )}
 
-      {/* Winner: a ticket with the name, and the facts of the draw on its stub */}
-      {showWinnerModal && winners.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={handleCloseModal}>
-          <div className="ticket" role="dialog" aria-modal="true" aria-label={t.winnerModalTitle} onClick={e => e.stopPropagation()}>
-            <div className="ticket-main">
-              <p className="ticket-kicker">{drawTitle || t.winnerModalTitle}</p>
-              {winners.length === 1 ? (
-                <p className="ticket-name">{winners[0]}</p>
-              ) : (
-                <div className="ticket-names">
-                  {winners.map((w, i) => (
-                    <p key={i}>{w}</p>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="ticket-stub">
-              {drawStamp && (
-                <dl className="ticket-facts">
-                  <div><dt>{ui.tDate}</dt><dd>{drawStamp.at.toLocaleDateString(ui.locale, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
-                  <div><dt>{ui.tTime}</dt><dd>{drawStamp.at.toLocaleTimeString(ui.locale, { hour: '2-digit', minute: '2-digit' })}</dd></div>
-                  <div><dt>{ui.tEntries}</dt><dd>{drawStamp.entries.toLocaleString(ui.locale)}</dd></div>
-                </dl>
-              )}
-              <div className="ticket-actions">
-                {customizeConfig.showRemoveButton && winnersForRemoval.some(({ wheelIdx }) => {
-                  const wp = wheelIdx === 0 ? participants : extraWheels[wheelIdx - 1]?.participants ?? [];
-                  return wp.length > 2;
-                }) && (
-                  <button onClick={handleRemoveFromModal} className="ticket-btn">
-                    {t.winnerModalRemove}
-                  </button>
-                )}
-                <button onClick={handleCloseModal} className="ticket-btn ticket-btn-solid" autoFocus>
-                  {t.winnerModalClose}
-                </button>
-              </div>
-              <p className="ticket-issuer">realwheelpicker.com</p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {showCustomize && (
         <CustomizePanel
           config={customizeConfig}
@@ -703,6 +675,25 @@ const HomepageIslandInner = () => {
             </div>
 
             {totalWheels === 1 && !wheelIsSpinning[0] && <div className="ws-launch-mobile">{launchRow}</div>}
+
+            {/* The winning ticket lies on the wheel */}
+            {showWinnerModal && winners.length > 0 && (
+              <WinnerResult
+                overlay
+                onClose={handleCloseModal}
+                winners={winners}
+                drawTitle={drawTitle || undefined}
+                entries={drawStamp?.entries}
+                accent={winColor}
+                drawNumber={winnerHistory.length}
+                canRemoveWinners={customizeConfig.showRemoveButton && winnersForRemoval.some(({ wheelIdx }) => {
+                  const wp = wheelIdx === 0 ? participants : extraWheels[wheelIdx - 1]?.participants ?? [];
+                  return wp.length > 2;
+                })}
+                onRemoveWinnersAndRespin={() => { handleRemoveFromModal(); window.setTimeout(spinAgain, 120); }}
+                onRelaunch={() => { handleCloseModal(); window.setTimeout(spinAgain, 60); }}
+              />
+            )}
           </section>
 
           {/* The list: as tall as the wheel, always in view */}

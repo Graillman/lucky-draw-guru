@@ -61,6 +61,9 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const [tab, setTab] = useState<"list" | "history">("list");
   // The result lies on the wheel until it is closed or the wheel spins again.
   const [showResult, setShowResult] = useState(false);
+  // Colour of the winning slice and number of draws in this visit, for the ticket.
+  const [winColor, setWinColor] = useState<string | undefined>();
+  const [drawCount, setDrawCount] = useState(0);
   const [history, setHistory] = useState<WinnerEntry[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
@@ -97,8 +100,10 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     setTimeout(() => { setIsSpinning(true); setWinners([]); }, offScreen ? 300 : 0);
   }, [isSpinning]);
 
-  const handleComplete = useCallback((w: string[]) => {
+  const handleComplete = useCallback((w: string[], color?: string) => {
     setWinners(w);
+    setWinColor(color);
+    setDrawCount((n) => n + 1);
     setShowResult(true);
     setIsSpinning(false);
     setShowConfetti(true);
@@ -229,6 +234,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
               canRemoveWinners={participants.length > 2}
               mode="simple"
               badge={badge}
+              accent={winColor}
+              drawNumber={drawCount}
             />
           )}
         </section>

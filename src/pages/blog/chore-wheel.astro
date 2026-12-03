@@ -146,7 +146,7 @@ const kidsChores = [
             { title: "It creates shared buy-in", desc: "When everyone agrees to a spin-based system upfront, they're consenting to whatever the wheel decides. That consent is what makes the assignment feel legitimate." },
             { title: "Variety prevents burnout", desc: "If you cleaned the bathroom every single week for six months, you'd be miserable too. Randomness distributes the painful chores across everyone over time, which is genuinely more fair." },
           ].map((item) => (
-            <div class="ruled" key={item.title}>
+            <div class="ruled">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
             </div>
@@ -168,7 +168,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {setupSteps.map((item, i) => (
-            <div class="ruled flex items-start gap-4" key={i}>
+            <div class="ruled flex items-start gap-4">
               <span class="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
               <div>
                 <p class="font-semibold text-foreground">{item.step}</p>
@@ -191,7 +191,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {dailyChores.map((chore) => (
-            <div class="ruled" key={chore.name}>
+            <div class="ruled">
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -213,7 +213,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {weeklyChores.map((chore) => (
-            <div class="ruled" key={chore.name}>
+            <div class="ruled">
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -238,7 +238,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {monthlyChores.map((chore) => (
-            <div class="ruled" key={chore.name}>
+            <div class="ruled">
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -260,7 +260,7 @@ const kidsChores = [
         </p>
         <div class="space-y-3">
           {seasonalChores.map((chore) => (
-            <div class="ruled" key={chore.name}>
+            <div class="ruled">
               <div class="flex items-start justify-between gap-4">
                 <p class="font-semibold text-foreground">{chore.name}</p>
                 <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full flex-shrink-0">{chore.effort}</span>
@@ -286,11 +286,11 @@ const kidsChores = [
         </p>
         <div class="space-y-4">
           {kidsChores.map((group) => (
-            <div class="ruled" key={group.age}>
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-3">{group.age}</p>
               <ul class="space-y-1">
                 {group.chores.map((chore) => (
-                  <li class="flex items-center gap-2 text-sm text-muted-foreground" key={chore}>
+                  <li class="flex items-center gap-2 text-sm text-muted-foreground">
                     <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                     {chore}
                   </li>
@@ -361,7 +361,7 @@ const kidsChores = [
               desc: "Allow each person to permanently exclude one chore that they genuinely cannot stand — not just dislike, but find deeply unpleasant (spiders in the bathroom, severe cleaning chemical sensitivity, etc.). That chore gets removed from their personal wheel. In exchange, they take on an agreed-upon alternative with similar effort. This exception must be used sparingly — max one per person — or the wheel becomes meaningless.",
             },
           ].map((item) => (
-            <div class="ruled" key={item.title}>
+            <div class="ruled">
               <p class="font-semibold text-foreground">{item.title}</p>
               <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
             </div>

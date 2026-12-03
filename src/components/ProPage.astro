@@ -133,6 +133,15 @@ const url = 'https://realwheelpicker.com' + p.canonical;
 .pp-hero { position: relative; display: grid; gap: 12px; padding: 6px 0 4px; isolation: isolate; }
 .pp-hero::after { content: ""; position: absolute; z-index: -1; right: -60px; top: -70px; width: 380px; height: 380px; background: url("/guilloche-rosette.svg") center / contain no-repeat; opacity: .32; pointer-events: none; }
 .pp-hero h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 54px)/1.05 var(--serif); letter-spacing: -.02em; max-width: 24ch; }
+/* On a computer the wheel must be whole on arrival: one line of title and the
+   four promises; the description waits below the tool. */
+@media (min-width: 1000px) {
+  .pp-main { padding-top: 10px; }
+  .pp-hero { padding: 0; gap: 8px; margin-bottom: calc(12px - clamp(28px, 4vw, 48px)); }
+  .pp-hero h1 { font-size: clamp(26px, 2.3vw, 36px); max-width: none; }
+  .pp-hero .pp-lede { display: none; }
+  .pp-hero::after { width: 220px; height: 220px; top: -40px; right: -20px; }
+}
 .pp-lede { margin: 0; max-width: 62ch; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; color: var(--ink-2); }
 .pp-trust { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 4px 0 0; padding: 0; list-style: none; font-weight: 600; font-size: 15px; }
 .pp-trust li::before { content: "✓"; color: var(--seal); font-weight: 800; margin-right: 8px; }

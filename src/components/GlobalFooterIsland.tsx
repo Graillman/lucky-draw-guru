@@ -39,7 +39,7 @@ const WheelLogoSmall = () => <span className="logo-mark-ed" aria-hidden="true" /
 
 // Localized pages column per language. NL/PL/TR/ZH had no entries — falls back
 // to FR as a sensible default (FR has the deepest localized catalog).
-const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; label: string }[] }> = {
+const LOCAL_LINKS: Partial<Record<Language, { title: string; links: { href: string; label: string }[] }>> & Record<'en', { title: string; links: { href: string; label: string }[] }> = {
   en: { title: 'En Français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },

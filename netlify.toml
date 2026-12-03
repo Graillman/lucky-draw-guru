@@ -15,3 +15,10 @@
   to = "https://realwheelpicker.com/:splat"
   status = 301
   force = true
+
+# Netlify builds nothing any more. The copy it last published keeps sending
+# every visitor to realwheelpicker.com with the rule above. Each production
+# deploy costs 15 Netlify credits (300 a month on the free plan); a skipped
+# build costs none. Netlify skips a build when this command exits with 0.
+[build]
+  ignore = "exit 0"

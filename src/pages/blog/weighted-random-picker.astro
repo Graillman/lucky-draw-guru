@@ -65,7 +65,7 @@ const jsonLd = {
               { name: "Bob (bought 2 tickets)", weight: 2, prob: "33%" },
               { name: "Charlie (bought 1 ticket)", weight: 1, prob: "17%" },
             ].map((row) => (
-              <div key={row.name} class="flex items-center gap-3">
+              <div class="flex items-center gap-3">
                 <span class="text-xs text-muted-foreground w-40 flex-shrink-0">{row.name}</span>
                 <div class="flex-1 bg-muted/50 rounded-full h-2">
                   <div
@@ -129,7 +129,7 @@ const jsonLd = {
             example: "Last place team (weight 5), Second to last (weight 4)... First place (weight 1).",
           },
         ].map((item, i) => (
-          <div key={i} class="ruled space-y-3">
+          <div class="ruled space-y-3">
             <h3 class="font-bold text-foreground">{item.title}</h3>
             <p class="text-sm text-muted-foreground">{item.desc}</p>
             <div class="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-muted-foreground">
@@ -153,7 +153,7 @@ const jsonLd = {
             "Click Spin — the wheel selects proportionally to the weights",
             "The result is cryptographically random but respects the probabilities",
           ].map((step, i) => (
-            <div key={i} class="ruled flex items-center gap-3">
+            <div class="ruled flex items-center gap-3">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
               <p class="text-sm text-muted-foreground">{step}</p>
             </div>
@@ -183,7 +183,7 @@ const jsonLd = {
               a: "It depends on your jurisdiction and how you disclose the weights. Many countries require that raffle odds be clearly disclosed. Always state your weight criteria in your giveaway rules if using weighted selection.",
             },
           ].map((item, i) => (
-            <div key={i} class="ruled space-y-2">
+            <div class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>
@@ -208,7 +208,7 @@ const jsonLd = {
                 "Transparency and trust are the primary goal",
                 "You want to keep rules simple",
               ].map((point, i) => (
-                <li key={i} class="flex items-start gap-2 text-sm text-muted-foreground">
+                <li class="flex items-start gap-2 text-sm text-muted-foreground">
                   <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                   {point}
                 </li>
@@ -225,7 +225,7 @@ const jsonLd = {
                 "Simulating real-world probability scenarios",
                 "Creating a game or prize wheel with varying prize rarity",
               ].map((point, i) => (
-                <li key={i} class="flex items-start gap-2 text-sm text-muted-foreground">
+                <li class="flex items-start gap-2 text-sm text-muted-foreground">
                   <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                   {point}
                 </li>
@@ -253,7 +253,7 @@ const jsonLd = {
             "Walk through the entries in order, subtracting each weight from the random number. The first entry where the number drops to 0 or below is the winner.",
             "This means each entry's probability = its weight ÷ total weight. Entry with weight 3 out of total 6 = 50% chance.",
           ].map((step, i) => (
-            <li key={i} class="flex items-start gap-3">
+            <li class="flex items-start gap-3">
               <span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex-shrink-0 mt-0.5">{i + 1}</span>
               <span class="text-muted-foreground text-sm">{step}</span>
             </li>
@@ -289,7 +289,7 @@ const jsonLd = {
               desc: "In some jurisdictions, weighted draws for prizes valued above certain thresholds require legal notices or official registration. Gift cards over $600 (US) have tax implications. When in doubt, consult a lawyer.",
             },
           ].map((tip, i) => (
-            <div key={i} class="ruled space-y-2">
+            <div class="ruled space-y-2">
               <p class="font-semibold text-foreground">{i + 1}. {tip.title}</p>
               <p class="text-sm text-muted-foreground">{tip.desc}</p>
             </div>
