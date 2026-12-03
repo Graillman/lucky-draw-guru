@@ -12,6 +12,7 @@ import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
 import { ParticipantEntry } from "@/components/ParticipantInput";
+import { instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
@@ -107,6 +108,58 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const eligible = excluded.size ? editableList.filter(p => !excluded.has(normAccount(p.pseudo))) : editableList;
   const excludedCount = editableList.length - eligible.length;
   const displayParticipants = eligible.length >= 2 ? eligible : pageDefaults;
+
+  // Instagram: comments read from a pasted post page, and the giveaway's rules.
+  // Changing a rule rebuilds the list from the pasted comments.
+  const [ig, setIg] = useState<{ paste: IgPaste; base: string[]; asPasted: string } | null>(null);
+  const [minTags, setMinTags] = useState(0);
+  const [eachComment, setEachComment] = useState(false);
+  const [keepPostAuthor, setKeepPostAuthor] = useState(false);
+  const [igNoteOpen, setIgNoteOpen] = useState(true);
+  const igStats = ig ? instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor }) : null;
+  const handleInstagramPaste = useCallback((paste: IgPaste, base: string[], asPasted: string) => {
+    setIgNoteOpen(true);
+    setIg((prev) => {
+      if (!prev) return { paste, base, asPasted };
+      // Another copy of the post (more comments loaded): add the comments not seen yet.
+      const key = (c: IgComment) => `${c.author.toLowerCase()}\n${c.text}`;
+      const known = new Set(prev.paste.comments.map(key));
+      return {
+        paste: {
+          postAuthor: prev.paste.postAuthor ?? paste.postAuthor,
+          comments: [...prev.paste.comments, ...paste.comments.filter((c) => !known.has(key(c)))],
+        },
+        base: prev.base,
+        asPasted,
+      };
+    });
+  }, []);
+  useEffect(() => {
+    if (!ig) return;
+    const stats = instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor });
+    const seen = new Set<string>();
+    const list: ParticipantEntry[] = [];
+    for (const line of ig.base) {
+      const k = normAccount(line);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      list.push({ pseudo: line, weight: 1 });
+    }
+    for (const name of stats.names) {
+      const k = normAccount(name);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      list.push({ pseudo: name, weight: eachComment ? stats.commentsPerAccount.get(k) ?? 1 : 1 });
+    }
+    handleListChange(list);
+  }, [ig, minTags, eachComment, keepPostAuthor, handleListChange]);
+  const keepIgTextAsPasted = () => {
+    if (!ig) return;
+    const lines = [...new Set(ig.asPasted.split(/[\n,]+/).map((l) => l.trim()).filter(Boolean))];
+    setIg(null);
+    handleListChange(lines.map((pseudo) => ({ pseudo, weight: 1 })));
+  };
+  const wheelMode = ig && eachComment ? "advanced" : mode;
   // Backup winners, drawn after the winners, in case a winner does not answer.
   const [backups, setBackups] = useState(0);
   const maxBackups = Math.max(0, Math.min(5, displayParticipants.length - 1 - winnersCount));
@@ -223,7 +276,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               isSpinning={isSpinning}
               onComplete={handleWheelComplete}
               onSpin={handleDraw}
-              mode={mode}
+              mode={wheelMode}
               winnersCount={winnersCount + backupsUsed}
               clickToSpinLabel="Click to spin"
               displaySize={wheelSize}
@@ -261,7 +314,29 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             onParticipantsChange={handleListChange}
             smartPaste={isSocial}
             exampleList={!touched && participants.length === 0}
+            onInstagramPaste={isSocial ? handleInstagramPaste : undefined}
           />
+          {ig && igStats && igNoteOpen && (
+            <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
+              <p>
+                <span className="font-semibold">
+                  {igStats.names.length} {igStats.names.length === 1 ? "account" : "accounts"} from {ig.paste.comments.length} Instagram {ig.paste.comments.length === 1 ? "comment" : "comments"}
+                </span>
+                {igStats.repeats > 0 && (eachComment
+                  ? <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment counts" : "comments count"} as extra chances</>
+                  : <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment" : "comments"} from the same accounts counted once</>)}.
+                {ig.paste.postAuthor && !keepPostAuthor && <> @{ig.paste.postAuthor} left out: it published the post.</>}
+                {minTags > 0 && igStats.tooFewTags > 0 && <> {igStats.tooFewTags} {igStats.tooFewTags === 1 ? "comment tags" : "comments tag"} fewer than {minTags} {minTags === 1 ? "account" : "accounts"}.</>}
+              </p>
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                {ig.paste.postAuthor && !keepPostAuthor && (
+                  <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setKeepPostAuthor(true)}>Put it back</button>
+                )}
+                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
+                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>Close</button>
+              </div>
+            </div>
+          )}
           {isLoaded && participants.length > 0 && <LocalStorageNotice mode="simple" />}
           <div className="opt-list">
             <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} />
@@ -280,6 +355,27 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                     <button type="button" onClick={() => setBackups(Math.min(maxBackups, backupsUsed + 1))} disabled={backupsUsed >= maxBackups} aria-label="+1">+</button>
                   </div>
                 </div>
+                {ig && (
+                  <>
+                    <div className="opt-row">
+                      <span className="opt-label" id="tags-label" title="A comment counts only if it tags at least this many other accounts.">Tagged friends required</span>
+                      <div className="stepper" role="group" aria-labelledby="tags-label">
+                        <button type="button" onClick={() => setMinTags(Math.max(0, minTags - 1))} disabled={minTags <= 0} aria-label="−1">−</button>
+                        <output className="stepper-value" aria-live="polite">{minTags}</output>
+                        <button type="button" onClick={() => setMinTags(Math.min(5, minTags + 1))} disabled={minTags >= 5} aria-label="+1">+</button>
+                      </div>
+                    </div>
+                    <label className="opt-row" style={{ cursor: "pointer" }} title="Someone who commented three times gets three times the chances. Off: one entry per account.">
+                      <span className="opt-label">Each comment is an entry</span>
+                      <input
+                        type="checkbox"
+                        className="switch"
+                        checked={eachComment}
+                        onChange={(e) => setEachComment(e.target.checked)}
+                      />
+                    </label>
+                  </>
+                )}
                 <div className="opt-row">
                   <label htmlFor="exclude-accounts" className="opt-label">Exclude</label>
                   <input

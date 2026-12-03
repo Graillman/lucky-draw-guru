@@ -5,8 +5,10 @@
 // Only a username that stands on its own line counts: that is where these
 // pages put the author of each entry. A mention inside a sentence (a bio, a
 // reply that tags friends, "Replying to @host") is not an entry, so it is left
-// out. Instagram, Facebook and Discord show authors without "@": pastes from
-// those pages are not recognised and stay ordinary text.
+// out. Instagram shows authors without "@": its pages are read by their own
+// layout (see instagramComments). Facebook and Discord pastes stay ordinary text.
+
+import { instagramEntries, parseInstagramCopy, type IgPaste } from "@/lib/instagramComments";
 
 /** 1 to 30 characters: letters, digits, "_", and "." or "-" inside (Instagram, TikTok, YouTube). */
 const HANDLE = "[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,28}[A-Za-z0-9_])?";
@@ -27,6 +29,8 @@ export interface PasteAnalysis {
   likelyHost: string | null;
   /** Lines that were not an author line (names, dates, texts, bios). */
   otherLines: number;
+  /** Set when the text is an Instagram post page: its comments, for the giveaway rules. */
+  instagram?: IgPaste;
 }
 
 /**
@@ -34,6 +38,21 @@ export interface PasteAnalysis {
  * author lines, or a list that is already clean (nothing but usernames).
  */
 export function analyzePaste(text: string): PasteAnalysis | null {
+  // An Instagram post page: authors come from the layout, not from "@".
+  const ig = parseInstagramCopy(text);
+  if (ig) {
+    const entries = instagramEntries(ig, { minTags: 0, includePostAuthor: false });
+    if (entries.names.length >= 2) {
+      return {
+        handles: entries.names,
+        duplicates: entries.repeats,
+        likelyHost: ig.postAuthor ? "@" + ig.postAuthor : null,
+        otherLines: 0,
+        instagram: ig,
+      };
+    }
+  }
+
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const counts = new Map<string, number>();
   const firstSpelling = new Map<string, string>();
