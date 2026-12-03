@@ -1833,6 +1833,8 @@ main li a.text-primary {
     align-items: start;
   }
 }
+/* Below the tool (the wheel comes first on arrival). */
+astro-island + .ig-grab { margin-top: 2.25rem; }
 .ig-grab-title {
   font-family: var(--show);
   font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
@@ -2307,7 +2309,15 @@ main li a.text-primary {
     align-items: stretch;
     gap: 1.75rem;
   }
-  .ws-stage { --wheel-fit: 86cqw; }
+  /* The stage keeps its own height and stays under the header while the
+     options run on below (giveaway pickers, weighted picker): the wheel is
+     whole on arrival and stays in view during the spin. */
+  .ws-stage {
+    --wheel-fit: 86cqw;
+    align-self: start;
+    position: sticky;
+    top: 64px;
+  }
   .ws-launch-mobile { display: none; }
   .ws-launch-desk { display: flex; gap: 0.5rem; align-items: stretch; }
 }
@@ -2351,17 +2361,18 @@ main li a.text-primary {
 @keyframes ws-veil { from { opacity: 0; } to { opacity: 1; } }
 
 /* Above a tool, the page title stays short: the wheel needs the height. The
-   title block is the element just before the tool's island, whatever its
-   markup (the template pages each have their own). */
+   title block is the element just before the tool's island, or just before
+   the plain box that holds it, whatever its markup (the template pages each
+   have their own). */
 @media (min-width: 1024px) {
   main:has(.ws) { padding-top: 0.75rem !important; }
-  :is(div, section):has(+ astro-island .ws) {
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) {
     margin-top: 0.25rem !important;
     margin-bottom: 0 !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
-  :is(div, section):has(+ astro-island .ws) > h1,
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > h1,
   .page-hero.is-compact > h1 {
     font-size: 1.5rem !important;
     line-height: 1.2 !important;
@@ -2369,13 +2380,14 @@ main li a.text-primary {
   }
   /* on a computer the description waits below the tool (phones keep it: the
      wheel comes after it anyway, and the page reads top to bottom) */
-  :is(div, section):has(+ astro-island .ws) > p,
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > p,
   .page-hero.is-compact > p { display: none !important; }
   /* decorations of the template pages: the big emoji and the row of tags */
-  :is(div, section):has(+ astro-island .ws) > .text-5xl,
-  :is(div, section):has(+ astro-island .ws) > div.flex-wrap:last-child:not(:first-child) { display: none !important; }
-  nav:has(~ astro-island .ws) { margin-bottom: 0.5rem !important; }
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > .text-5xl,
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > div.flex-wrap:last-child:not(:first-child) { display: none !important; }
+  nav:is(:has(~ astro-island .ws), :has(~ :is(section, div) > astro-island .ws)) { margin-bottom: 0.5rem !important; }
   :is(div, section):has(+ astro-island .ws) + astro-island { display: block; margin-top: 1rem !important; }
+  :is(div, section):has(+ :is(section, div) > astro-island .ws) + :is(section, div) { margin-top: 1rem !important; }
 }
 
 body { overflow-x: clip; }

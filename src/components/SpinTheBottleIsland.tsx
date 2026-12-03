@@ -105,6 +105,16 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
 
   const rand = (k: number) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; };
 
+  // The card under the table is brought into view once it shows (a laptop
+  // screen can leave it just below the fold).
+  const resultRef = useRef<HTMLDivElement>(null);
+  const reveal = useCallback(() => {
+    window.setTimeout(() => {
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    }, 60);
+  }, []);
+
   const spin = useCallback(() => {
     if (spinning || n < 2) return;
     const pick = rand(n);
@@ -133,12 +143,13 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
       setChosen(pick);
       setHistory((h) => [names[pick], ...h].slice(0, 12));
       hapticWin();
+      reveal();
       if (audio?.audible()) {
         audio.tone({ type: "triangle", f: 1320, f1: 1250, peak: 0.12, dur: 0.35 });
         audio.tone({ type: "sine", f: 1980, f1: 1900, peak: 0.06, dur: 0.3, when: 0.06 });
       }
     }, dur);
-  }, [spinning, n, names, audio]);
+  }, [spinning, n, names, audio, reveal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -157,6 +168,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     let text = list[rand(list.length)];
     if (card && card.kind === kind && list.length > 1) while (text === card.text) text = list[rand(list.length)];
     setCard({ kind, text });
+    reveal();
   };
 
   const toggleSound = () => setSoundOn((v) => {
@@ -195,7 +207,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
             </button>
           </div>
 
-          <div className="stb-result" aria-live="polite">
+          <div ref={resultRef} className="stb-result" aria-live="polite">
             {chosen !== null && !spinning && names[chosen] && (
               <div className="stb-card">
                 <p className="stb-card-kicker">{ui.chosen}</p>
