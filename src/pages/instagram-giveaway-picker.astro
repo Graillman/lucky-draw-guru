@@ -5,26 +5,27 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import { IG_BOOKMARKLET_CODE, IG_BOOKMARKLET_HREF } from '@/lib/igBookmarklet';
 
 // Searches: "instagram giveaway picker", "instagram comment picker",
 // "random comment picker instagram", "instagram giveaway winner picker".
 const title = "Instagram Giveaway Picker: Free Comment Picker Wheel";
-const description = "Copy your post's comments and paste them as they are: every commenter is found, repeats and your own account removed, tag rules applied. Free, no login.";
+const description = "Every comment of your post in one click: commenters found, repeats and your own account removed, tag and word rules applied. Free, no login, nothing stored.";
 
 const steps = [
   {
-    t: "Open the post on a computer",
-    d: "Go to instagram.com in a browser, open your giveaway post and scroll the comments until they are all loaded.",
+    t: "Install the bookmark once",
+    d: "Drag the Instagram comments button above to your browser's bookmarks bar. It stays there for your next giveaways.",
   },
   {
-    t: "Copy the page, paste it here",
-    d: "Select everything (Ctrl+A, or Cmd+A on a Mac), copy and paste into the box as it is. Names, dates, likes and Reply buttons are cleaned up: each commenter becomes an entry.",
+    t: "Click it on your post",
+    d: "Open your giveaway post on instagram.com on a computer and click the bookmark. It loads every comment, then opens this picker with all the commenters.",
   },
   {
     t: "Set your rules and spin",
-    d: "Tagged friends required, one entry per account or per comment, accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
+    d: "Tagged friends required, a required word, one entry per account or per comment, accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
   },
-];
+]
 
 const rules = [
   {
@@ -48,7 +49,7 @@ const rules = [
 const faqItems = [
   {
     question: "How do I get the comments of my Instagram post?",
-    answer: "Open the post on instagram.com on a computer, scroll until all the comments are loaded, select the whole page (Ctrl+A or Cmd+A), copy it and paste it into the box. Every commenter is found and the rest of the page is ignored.",
+    answer: "Drag the Instagram comments button to your bookmarks bar, open your post on instagram.com on a computer and click the bookmark: it loads every comment and opens this picker with them. When you are logged out, you can also copy the post page (Ctrl+A, Ctrl+C) and paste it into the box.",
   },
   {
     question: "Does it work whatever language my Instagram is in?",
@@ -63,12 +64,12 @@ const faqItems = [
     answer: "Yes, turn on Each comment is an entry. Someone who commented three times then has three times the chances of someone who commented once, and the wheel shows it with a bigger slice.",
   },
   {
-    question: "My post has hundreds of comments. Does one copy get them all?",
-    answer: "Instagram loads comments as you scroll, so one copy holds what has loaded. Load more, copy and paste again: new comments are added and the ones already pasted are ignored.",
+    question: "My post has hundreds of comments. Are they all included?",
+    answer: "The bookmark scrolls the comments and presses Load more until no new comment appears, for up to about a minute and a half, and shows the count as it goes. Click it again if your post has more: comments already received are ignored.",
   },
   {
-    question: "Do I need to log in or give access to my account?",
-    answer: "No. Nothing is sent to Instagram and you do not sign in anywhere. The comments stay in your browser.",
+    question: "Do I need to give access to my Instagram account?",
+    answer: "No. You do not sign in anywhere and nothing is sent to Instagram. The bookmark reads the post page you already have open, and the comments stay in your browser.",
   },
   {
     question: "How do I show the draw was fair?",
@@ -124,13 +125,34 @@ const jsonLd = {
 
       <section class="page-hero" style="margin-bottom: 1.5rem">
         <h1>Instagram Giveaway Picker</h1>
-        <p>Paste the comments of your post exactly as you copied them. Every commenter is found, repeats and your own account are removed, your tag rule is applied, then the wheel draws winners and backups.</p>
+        <p>Get every comment of your post in one click. Commenters are found, repeats and your own account removed, your rules on tags and words applied, then the wheel draws winners and backups.</p>
+      </section>
+
+      <section class="ig-grab" aria-labelledby="ig-grab-title">
+        <div class="ig-grab-intro">
+          <h2 id="ig-grab-title" class="ig-grab-title">Every comment, in one click</h2>
+          <p>When you are logged in, Instagram leaves the usernames out of a copied post. This bookmark reads them from the post page instead, then opens the picker below with all the comments.</p>
+        </div>
+        <ol class="ig-grab-steps" role="list">
+          <li>
+            <span class="ig-grab-step">Drag this button to your bookmarks bar</span>
+            <a class="ig-bookmark" href={IG_BOOKMARKLET_HREF} draggable="true" onclick="event.preventDefault(); this.nextElementSibling.hidden = false;">Instagram comments → wheel</a>
+            <span class="ig-grab-hint" hidden>Drag it to the bookmarks bar, then click it on your Instagram post. Bar hidden? Ctrl+Shift+B, or Cmd+Shift+B on a Mac.</span>
+          </li>
+          <li><span class="ig-grab-step">Open your giveaway post on instagram.com, on a computer</span></li>
+          <li><span class="ig-grab-step">Click the bookmark: the comments load, then arrive here in a new tab</span></li>
+        </ol>
+        <details class="ig-grab-code">
+          <summary>What the bookmark does, and its code</summary>
+          <p>It runs only when you click it, on the Instagram page you have open. It scrolls the comments until they are all loaded, reads each author, the accounts tagged and the beginning of each comment, then sends them to this page and nowhere else. It does not see your password, does not post or like anything, and stores nothing.</p>
+          <pre>{IG_BOOKMARKLET_CODE}</pre>
+        </details>
       </section>
 
       <SEOPageIsland slug="instagram-giveaway-picker" hideHero client:load />
 
       <section class="band band-ruled">
-        <h2 class="band-title">Collect the comments in two minutes</h2>
+        <h2 class="band-title">Collect the comments in a minute</h2>
         <ol class="steps" role="list">
           {steps.map(({ t, d }) => (
             <li>

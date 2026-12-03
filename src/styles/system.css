@@ -1706,6 +1706,138 @@ main li a.text-primary {
 }
 
 /* ============================================================================
+ * Instagram : le marque-page qui récupère les commentaires (à glisser dans la
+ * barre de favoris). Le bouton prend les couleurs d'Instagram pour qu'on le
+ * reconnaisse d'un coup d'œil ; le reste reste dans le papier du site.
+ * ========================================================================= */
+.ig-grab {
+  display: grid;
+  gap: 1rem 2rem;
+  max-width: 64rem;
+  margin: 0 auto 1.75rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-ed);
+}
+@media (min-width: 900px) {
+  .ig-grab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: start;
+  }
+}
+.ig-grab-title {
+  font-family: var(--show);
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground));
+}
+.ig-grab-intro p {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+}
+.ig-grab-steps {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: igstep;
+}
+.ig-grab-steps li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-left: 2.25rem;
+  counter-increment: igstep;
+}
+.ig-grab-steps li::before {
+  content: counter(igstep);
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font: 600 0.8125rem/1 system-ui, sans-serif;
+  color: hsl(var(--background));
+  background: hsl(var(--foreground));
+}
+.ig-grab-step {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.ig-bookmark {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  background: linear-gradient(90deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4);
+  box-shadow: 0 8px 18px -8px rgb(221 42 123 / 0.6);
+  cursor: grab;
+}
+.ig-bookmark:active {
+  cursor: grabbing;
+}
+.ig-bookmark:focus-visible {
+  outline: 3px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ig-bookmark:hover {
+    animation: ig-nudge 0.5s ease;
+  }
+}
+@keyframes ig-nudge {
+  25% { transform: translateY(-2px) rotate(-1.5deg); }
+  75% { transform: translateY(-1px) rotate(1.5deg); }
+}
+.ig-grab-hint {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.ig-grab-code {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.ig-grab-code summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.ig-grab-code p {
+  margin: 0.5rem 0;
+  line-height: 1.55;
+}
+.ig-grab-code pre {
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.06);
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: hsl(var(--foreground));
+}
+
+/* ============================================================================
  * Accessibilité : mouvement réduit
  * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
  * c'est l'action que la personne demande en cliquant sur SPIN.

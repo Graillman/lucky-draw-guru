@@ -148,6 +148,34 @@ export function parseInstagramCopy(text: string): IgPaste | null {
   return { comments, postAuthor };
 }
 
+/** Text compared without case or accents: "Table", "table" and "TABLE" match, "été" matches "ete". */
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const isUsername = (x: unknown): x is string => typeof x === "string" && /^[A-Za-z0-9._]{1,30}$/.test(x);
+
+/**
+ * Comments sent by the "Get Instagram comments" bookmark (postMessage, or the
+ * clipboard when the wheel could not be opened). Anything malformed is dropped:
+ * the data comes from another site.
+ */
+export function igFromBookmarklet(data: unknown): IgPaste | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as { rwp?: unknown; v?: unknown; host?: unknown; c?: unknown };
+  if (d.rwp !== "ig" || d.v !== 1 || !Array.isArray(d.c)) return null;
+  const postAuthor = isUsername(d.host) ? d.host : null;
+  const host = postAuthor?.toLowerCase() ?? null;
+  const comments: IgComment[] = [];
+  for (const row of d.c.slice(0, 20000)) {
+    if (!Array.isArray(row) || !isUsername(row[0])) continue;
+    const self = row[0].toLowerCase();
+    const mentions = Array.isArray(row[1])
+      ? [...new Set(row[1].filter(isUsername).map((m) => m.toLowerCase()))].filter((m) => m !== self && m !== host).slice(0, 50)
+      : [];
+    comments.push({ author: row[0], text: typeof row[2] === "string" ? row[2].slice(0, 300) : "", mentions });
+  }
+  return comments.length ? { comments, postAuthor } : null;
+}
+
 export interface IgEntries {
   /** One line per account, "@name", in the order of their first comment. */
   names: string[];
@@ -155,19 +183,30 @@ export interface IgEntries {
   commentsPerAccount: Map<string, number>;
   /** Comments set aside because they tag fewer accounts than required. */
   tooFewTags: number;
+  /** Comments set aside because they do not contain the required word. */
+  withoutWord: number;
   /** Accounts that commented more than once (counted once unless each comment is an entry). */
   repeats: number;
 }
 
 /** Entries from parsed comments, with the giveaway's rules applied. */
-export function instagramEntries(paste: IgPaste, opts: { minTags: number; includePostAuthor: boolean }): IgEntries {
+export function instagramEntries(
+  paste: IgPaste,
+  opts: { minTags: number; includePostAuthor: boolean; requiredWord?: string },
+): IgEntries {
   const host = paste.postAuthor?.toLowerCase() ?? null;
+  const word = fold((opts.requiredWord ?? "").trim());
   const names: string[] = [];
   const perAccount = new Map<string, number>();
   let tooFewTags = 0;
+  let withoutWord = 0;
   for (const c of paste.comments) {
     const key = c.author.toLowerCase();
     if (!opts.includePostAuthor && key === host) continue;
+    if (word && !fold(c.text).includes(word)) {
+      withoutWord++;
+      continue;
+    }
     if (c.mentions.length < opts.minTags) {
       tooFewTags++;
       continue;
@@ -177,5 +216,5 @@ export function instagramEntries(paste: IgPaste, opts: { minTags: number; includ
   }
   let repeats = 0;
   for (const n of perAccount.values()) repeats += n - 1;
-  return { names, commentsPerAccount: perAccount, tooFewTags, repeats };
+  return { names, commentsPerAccount: perAccount, tooFewTags, withoutWord, repeats };
 }

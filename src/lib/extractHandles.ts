@@ -8,7 +8,7 @@
 // out. Instagram shows authors without "@": its pages are read by their own
 // layout (see instagramComments). Facebook and Discord pastes stay ordinary text.
 
-import { instagramEntries, parseInstagramCopy, type IgPaste } from "@/lib/instagramComments";
+import { igFromBookmarklet, instagramEntries, parseInstagramCopy, type IgPaste } from "@/lib/instagramComments";
 
 /** 1 to 30 characters: letters, digits, "_", and "." or "-" inside (Instagram, TikTok, YouTube). */
 const HANDLE = "[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,28}[A-Za-z0-9_])?";
@@ -38,8 +38,18 @@ export interface PasteAnalysis {
  * author lines, or a list that is already clean (nothing but usernames).
  */
 export function analyzePaste(text: string): PasteAnalysis | null {
-  // An Instagram post page: authors come from the layout, not from "@".
-  const ig = parseInstagramCopy(text);
+  // An Instagram post page: authors come from the layout, not from "@". Or
+  // the comments copied by the bookmark when it could not open the wheel.
+  let ig: IgPaste | null = null;
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{"rwp":"ig"')) {
+    try {
+      ig = igFromBookmarklet(JSON.parse(trimmed));
+    } catch {
+      ig = null;
+    }
+  }
+  ig = ig ?? parseInstagramCopy(text);
   if (ig) {
     const entries = instagramEntries(ig, { minTags: 0, includePostAuthor: false });
     if (entries.names.length >= 2) {

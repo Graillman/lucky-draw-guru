@@ -12,7 +12,7 @@ import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
 import { ParticipantEntry } from "@/components/ParticipantInput";
-import { instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
+import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
@@ -115,8 +115,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [minTags, setMinTags] = useState(0);
   const [eachComment, setEachComment] = useState(false);
   const [keepPostAuthor, setKeepPostAuthor] = useState(false);
+  const [requiredWord, setRequiredWord] = useState("");
   const [igNoteOpen, setIgNoteOpen] = useState(true);
-  const igStats = ig ? instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor }) : null;
+  const igOpts = { minTags, includePostAuthor: keepPostAuthor, requiredWord };
+  const igStats = ig ? instagramEntries(ig.paste, igOpts) : null;
   const handleInstagramPaste = useCallback((paste: IgPaste, base: string[], asPasted: string) => {
     setIgNoteOpen(true);
     setIg((prev) => {
@@ -136,7 +138,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   }, []);
   useEffect(() => {
     if (!ig) return;
-    const stats = instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor });
+    const stats = instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor, requiredWord });
     const seen = new Set<string>();
     const list: ParticipantEntry[] = [];
     for (const line of ig.base) {
@@ -152,7 +154,45 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       list.push({ pseudo: name, weight: eachComment ? stats.commentsPerAccount.get(k) ?? 1 : 1 });
     }
     handleListChange(list);
-  }, [ig, minTags, eachComment, keepPostAuthor, handleListChange]);
+  }, [ig, minTags, eachComment, keepPostAuthor, requiredWord, handleListChange]);
+
+  // Comments sent by the Instagram bookmark (see igBookmarklet): this tab was
+  // opened by it at #from-instagram; it says "ready" to the Instagram tab and
+  // takes the comments posted back, from www.instagram.com only.
+  const [igWaiting, setIgWaiting] = useState(false);
+  useEffect(() => {
+    if (!isSocial || window.location.hash !== "#from-instagram") return;
+    setIgWaiting(true);
+    const opener = window.opener as Window | null;
+    const ping = () => {
+      try {
+        opener?.postMessage({ rwp: "ready" }, "https://www.instagram.com");
+      } catch {
+        /* the Instagram tab was closed */
+      }
+    };
+    ping();
+    const timer = window.setInterval(ping, 1500);
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== "https://www.instagram.com") return;
+      const paste = igFromBookmarklet(e.data);
+      if (!paste) return;
+      window.clearInterval(timer);
+      setIgWaiting(false);
+      handleInstagramPaste(paste, [], "");
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch {
+        /* keep the address as it is */
+      }
+      wheelSectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [isSocial, handleInstagramPaste]);
   const keepIgTextAsPasted = () => {
     if (!ig) return;
     const lines = [...new Set(ig.asPasted.split(/[\n,]+/).map((l) => l.trim()).filter(Boolean))];
@@ -316,6 +356,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             exampleList={!touched && participants.length === 0}
             onInstagramPaste={isSocial ? handleInstagramPaste : undefined}
           />
+          {igWaiting && !ig && (
+            <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
+              <p><span className="font-semibold">Waiting for the comments from Instagram…</span> They appear here as soon as the Instagram tab has read them. Keep that tab open.</p>
+              <button type="button" className="mt-1 underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgWaiting(false)}>Cancel</button>
+            </div>
+          )}
           {ig && igStats && igNoteOpen && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
               <p>
@@ -326,13 +372,16 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                   ? <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment counts" : "comments count"} as extra chances</>
                   : <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment" : "comments"} from the same accounts counted once</>)}.
                 {ig.paste.postAuthor && !keepPostAuthor && <> @{ig.paste.postAuthor} left out: it published the post.</>}
+                {requiredWord.trim() && igStats.withoutWord > 0 && <> {igStats.withoutWord} {igStats.withoutWord === 1 ? "comment does" : "comments do"} not contain “{requiredWord.trim()}”.</>}
                 {minTags > 0 && igStats.tooFewTags > 0 && <> {igStats.tooFewTags} {igStats.tooFewTags === 1 ? "comment tags" : "comments tag"} fewer than {minTags} {minTags === 1 ? "account" : "accounts"}.</>}
               </p>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 {ig.paste.postAuthor && !keepPostAuthor && (
                   <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setKeepPostAuthor(true)}>Put it back</button>
                 )}
-                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
+                {ig.asPasted && (
+                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
+                )}
                 <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>Close</button>
               </div>
             </div>
@@ -364,6 +413,17 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                         <output className="stepper-value" aria-live="polite">{minTags}</output>
                         <button type="button" onClick={() => setMinTags(Math.min(5, minTags + 1))} disabled={minTags >= 5} aria-label="+1">+</button>
                       </div>
+                    </div>
+                    <div className="opt-row">
+                      <label htmlFor="ig-word" className="opt-label" title="Only comments containing this word or hashtag count. Capitals and accents do not matter.">Required word</label>
+                      <input
+                        id="ig-word"
+                        value={requiredWord}
+                        onChange={(e) => setRequiredWord(e.target.value)}
+                        placeholder="e.g. #giveaway"
+                        maxLength={40}
+                        className="opt-input"
+                      />
                     </div>
                     <label className="opt-row" style={{ cursor: "pointer" }} title="Someone who commented three times gets three times the chances. Off: one entry per account.">
                       <span className="opt-label">Each comment is an entry</span>
