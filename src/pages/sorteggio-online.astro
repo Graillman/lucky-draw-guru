@@ -1,77 +1,57 @@
 ---
+// Italian home page: same full tool as "/", in Italian (language versions of each other in hreflang).
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import HomepageIsland from '@/components/HomepageIsland';
 
-const title = "Sorteggio Online Gratis — Ruota della Fortuna | Real Wheel Picker";
-const description = "Fai estrazioni online giuste e trasparenti. Aggiungi i partecipanti, gira la ruota e scegli il vincitore casualmente. Gratis, senza registrazione, casuale crittografico.";
+const title = "Sorteggio online gratis: ruota per estrazioni casuali";
+const description = "Incolla i nomi e gira la ruota: un vincitore estratto a caso in pochi secondi. Gratis, senza registrazione, con un'estrazione che puoi verificare.";
 const canonical = "/sorteggio-online";
 const locale = "it_IT";
+
+const steps = [{"t": "Scrivi i nomi", "d": "Un nome o un'opzione per riga. Puoi anche incollare un elenco copiato da Excel o da Google Sheets."}, {"t": "Gira la ruota", "d": "Clicca al centro della ruota o sul pulsante. Gira, rallenta e si ferma su un nome."}, {"t": "Annuncia il risultato", "d": "Il vincitore appare in grande. «Rimuovi vincitore e rigira» lo toglie dall'elenco prima della prossima estrazione; «Condividi» copia il link della ruota per riaprirla più tardi."}];
+
+const principles = [{"t": "Casualità di livello crittografico", "d": "Ogni estrazione usa crypto.getRandomValues(), il generatore crittografico del tuo browser. Il risultato non esiste prima del giro."}, {"t": "I tuoi nomi restano a te", "d": "L'elenco è salvato nel tuo browser, non sui nostri server. Il link di «Condividi» porta i nomi dopo il segno #, una parte dell'indirizzo che non viene mai inviata a un server."}, {"t": "Un risultato verificabile", "d": "Hai un dubbio? La ruota con percentuali simula 10.000 giri e confronta i risultati con le probabilità indicate.", "href": "/ruota-con-percentuali", "cta": "Apri il simulatore"}];
+
+const uses = [{"t": "Giveaway su Instagram e TikTok", "d": "Incolla l'elenco dei partecipanti, un nome per riga, e gira la ruota registrando lo schermo: chi ti segue vede che il vincitore esce a caso."}, {"t": "In classe", "d": "Scegli chi viene interrogato, chi va alla lavagna o l'ordine delle presentazioni, senza che nessuno pensi a favoritismi."}, {"t": "Turni e ordine", "d": "Chi inizia la partita, chi parla per primo in riunione, a chi tocca la faccenda della settimana."}, {"t": "Decisioni di tutti i giorni", "d": "Cosa mangiare stasera, quale film guardare, dove andare nel fine settimana: decide la ruota e nessuno discute."}];
+
+// Each tool is shown by its small wheel: unequal slices for the weighted draw.
+const tools = [
+  { href: "/ruota-con-percentuali", t: "Ruota con percentuali", d: "Dai a ogni opzione la sua probabilità, in percentuale o con un peso, ed estrai più vincitori senza ripetizioni.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
+  { href: "/ruota-dei-nomi", t: "Ruota dei nomi", d: "Incolla un elenco di nomi ed estraine uno a caso: interrogazioni, ordine degli interventi, volontari." },
+];
+
+const faq = [{"q": "Come si fa un sorteggio online?", "a": "Scrivi un nome per riga nell'elenco e clicca al centro della ruota. Si ferma su un nome estratto a caso. È gratis e senza registrazione."}, {"q": "L'estrazione è davvero casuale?", "a": "Sì. Il vincitore è scelto da crypto.getRandomValues(), il generatore crittografico del tuo browser, e non da una formula prevedibile. Ogni nome ha la stessa probabilità. Per dare probabilità diverse, usa la ruota con percentuali."}, {"q": "Che cos'è una ruota della fortuna online?", "a": "Una ruota divisa in spicchi, uno per opzione, che gira e si ferma su uno di essi. Serve a estrarre un nome, un premio, una domanda o una decisione davanti a tutti."}, {"q": "Si possono estrarre più vincitori?", "a": "Sì. Dopo ogni giro, «Rimuovi vincitore e rigira» toglie il nome dall'elenco e gira di nuovo: nessuno esce due volte. Per estrarre più vincitori in una volta, la ruota con percentuali permette di scegliere quanti."}, {"q": "I miei nomi vengono inviati da qualche parte?", "a": "No. L'elenco resta nel tuo browser. Il link di «Condividi» porta i nomi dopo il segno #, e questa parte dell'indirizzo non viene mai trasmessa a un server."}, {"q": "Un'azienda può usare la ruota per un concorso a premi?", "a": "In Italia i concorsi a premi promossi da un'azienda seguono il DPR 430/2001: tra l'altro, l'estrazione dei vincitori avviene davanti a un notaio o a un funzionario della Camera di commercio. La ruota va bene per la classe, il gruppo o un gioco tra amici, ma non sostituisce queste formalità."}];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "SoftwareApplication",
-      "name": "Sorteggio Online — Real Wheel Picker",
+      "@type": "WebApplication",
+      "name": "Sorteggio online — Real Wheel Picker",
       "url": "https://realwheelpicker.com/sorteggio-online",
+      "description": description,
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
       "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Effettua sorteggi online gratis con casualità crittografica. Aggiungi partecipanti, gira la ruota e scegli il vincitore.",
       "inLanguage": "it",
-    },,
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Questo sorteggio online è davvero casuale e giusto?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sì. Real Wheel Picker usa window.crypto.getRandomValues(), lo standard crittografico dei browser moderni. È lo stesso livello di casualità usato nell'online banking. Nessun partecipante ha più probabilità degli altri." },
-        },
-        {
-          "@type": "Question",
-          "name": "Quanti partecipanti posso aggiungere?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Puoi aggiungere quanti partecipanti vuoi. Clicca su qualsiasi nome per modificarlo e aggiungine altri. La ruota si adatta automaticamente." },
-        },
-        {
-          "@type": "Question",
-          "name": "Posso usarlo per sorteggi su Instagram o TikTok?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sì. Copia i nomi dai commenti, aggiungili alla ruota e registra lo schermo mentre giri. È trasparente e verificabile per il tuo pubblico." },
-        },
-      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Sorteggio Online" },
-      ],
+      "@type": "FAQPage",
+      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
     },
   ],
 };
-
-const defaultParticipants = [
-  { pseudo: "Partecipante 1", weight: 1 },
-  { pseudo: "Partecipante 2", weight: 1 },
-  { pseudo: "Partecipante 3", weight: 1 },
-  { pseudo: "Partecipante 4", weight: 1 },
-];
-
-const USI = [
-  "Estrazioni su Instagram — commenti e like",
-  "Lotterie e raccolte fondi",
-  "Sorteggi in diretta su YouTube o TikTok",
-  "Selezione vincitori nei concorsi",
-  "Scegliere compiti o turni in classe",
-  "Qualsiasi concorso online o di persona",
-];
 ---
 
-<Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale={locale}
+  jsonLd={jsonLd}
   hreflangLinks={[
     { hreflang: 'en',       href: 'https://realwheelpicker.com/' },
     { hreflang: 'fr',       href: 'https://realwheelpicker.com/tirage-au-sort' },
@@ -82,74 +62,89 @@ const USI = [
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div class="relative z-10">
-      <HeaderIsland client:load lang="it" />
-      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+  <HeaderIsland client:load lang="it" />
 
-        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Home</a>
-          <span>/</span>
-          <span class="text-foreground">Sorteggio Online</span>
-        </nav>
+  <div class="max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+      Sorteggio online
+      <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Ruota della fortuna gratuita, senza registrazione</span>
+    </h1>
+  </div>
 
-        <section class="page-hero">
-          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Sorteggio Online Gratis — Ruota per Scegliere il Vincitore
-          </h1>
-          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Fai sorteggi giusti e trasparenti in pochi secondi. Aggiungi i partecipanti, gira la ruota e scegli il vincitore con casualità crittografica. Senza registrazione, completamente gratis.
-          </p>
-        </section>
+  <HomepageIsland client:load lang="it" />
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="it" />
+  <div style="background: var(--gradient-bg)">
+    <div class="page-body">
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Sorteggio online:</strong> Aggiungi i nomi dei partecipanti, clicca su Gira la Ruota e il sistema sceglie un vincitore casualmente usando <code>window.crypto.getRandomValues()</code>. Ogni partecipante ha esattamente la stessa probabilità di vincere. Trasparente, verificabile, gratuito.
-          </p>
-        </section>
+      <section class="band">
+        <h2 class="band-title">Come fare un sorteggio online</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">A cosa serve questo strumento</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USI.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Un'estrazione che puoi spiegare</h2>
+          <p class="band-lede">Quando un premio, un voto o una decisione dipendono dal risultato, «fidati di me» non basta. Ecco cosa succede quando la ruota gira.</p>
+        </div>
+        <div class="facts">
+          {principles.map(({ t, d, href, cta }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+              {href && <p><a href={href} class="link-ink">{cta}</a></p>}
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="after-use-cases" client:visible />
+      <section class="band band-split">
+        <h2 class="band-title">A cosa serve un sorteggio online</h2>
+        <div class="facts">
+          {uses.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Domande frequenti</h2>
-          <div class="space-y-3">
-            {[
-              ["Questo sorteggio online è davvero casuale e giusto?", "Sì. Usiamo window.crypto.getRandomValues(), lo standard crittografico dei browser moderni. Nessun partecipante ha più probabilità degli altri."],
-              ["Quanti partecipanti posso aggiungere?", "Quanti ne vuoi. Clicca su qualsiasi nome per modificarlo e aggiungine altri. La ruota si adatta automaticamente."],
-              ["Posso usarlo per sorteggi su Instagram o TikTok?", "Sì. Copia i nomi dai commenti, aggiungili alla ruota e registra lo schermo mentre giri. Trasparente e verificabile per il tuo pubblico."],
-              ["È gratuito?", "Completamente gratuito. Senza registrazione, senza download, senza pagamenti."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
+      <section class="band">
+        <h2 class="band-title">Una ruota per ogni occasione</h2>
+        <div class="tool-list">
+          {tools.map(({ href, t, d, mw }) => (
+            <a href={href} class="tool">
+              <span class="mini-wheel" style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true"></span>
+              <div>
+                <h3 class="tool-name">{t}</h3>
+                <p class="tool-desc">{d}</p>
               </div>
-            ))}
-          </div>
-        </section>
+            </a>
+          ))}
+        </div>
+      </section>
 
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Strumento completo <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Domande frequenti sul sorteggio online</h2>
+        <div class="faq">
+          {faq.map(({ q, a }) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="bottom" client:visible />
-      </main>
-      <GlobalFooterIsland client:idle lang="it" />
     </div>
   </div>
+
+  <GlobalFooterIsland client:idle lang="it" />
 </Layout>

@@ -3,163 +3,146 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import SchemaFAQ from '@/components/SchemaFAQ.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
-const title = "Rueda de la Suerte Online Gratis — Gira y Elige | Real Wheel Picker";
-const description = "Gira la rueda de la suerte online y obtén un resultado aleatorio al instante. Añade tus opciones, gira y deja que la suerte decida. Gratis, sin registro.";
-const canonical = "/rueda-de-la-suerte";
-const locale = "es_ES";
+// Name wheel in this language; same cluster as /wheel-of-names (EN) and
+// /roue-des-noms (FR). The full tool is on the language home (/sorteo-online).
+const title = "Ruleta de nombres: elige un nombre al azar, gratis";
+const description = "Escribe los nombres, gira la ruleta y elige uno al azar. Para clase, reuniones y juegos. Gratis, sin registro, con historial de ganadores.";
+const defaultParticipants = [{"pseudo": "Lucía", "weight": 1}, {"pseudo": "Mateo", "weight": 1}, {"pseudo": "Sofía", "weight": 1}, {"pseudo": "Hugo", "weight": 1}, {"pseudo": "Valeria", "weight": 1}, {"pseudo": "Daniel", "weight": 1}, {"pseudo": "Martina", "weight": 1}, {"pseudo": "Leo", "weight": 1}];
+const steps = [["Escribe los nombres", "Uno por línea en «Personalizar entradas». Puedes pegar una lista entera: los nombres repetidos cuentan una sola vez."], ["Gira la ruleta", "Haz clic en el centro de la ruleta. Gira, frena y se detiene en un nombre."], ["Sigue con el siguiente", "«Eliminar ganador y volver a girar» saca el nombre elegido y vuelve a girar con los demás, hasta que hayan salido todos."]];
+const uses = [["En clase", "Quién responde a la pregunta, quién lee en voz alta, quién sale a la pizarra. El azar evita que participen siempre los mismos."], ["En el trabajo", "El orden de intervención en la reunión diaria, quién presenta el viernes, quién revisa el próximo informe."], ["En los juegos", "Quién empieza la partida, quién cuenta en el escondite, quién elige la próxima canción."], ["En casa", "A quién le toca fregar, sacar la basura o elegir la película del sábado."]];
+const tips = [["Comparte tu ruleta", "«Compartir ruleta» crea un enlace con tus nombres. Quien lo abra verá la misma ruleta, lista para girar."], ["Consulta el historial", "«Ganadores recientes» guarda los nombres que han salido, con la hora, para que nadie discuta quién fue elegido."], ["Proyecta la ruleta", "En la pizarra digital o en una videollamada, todos ven girar la ruleta y el resultado al mismo tiempo."], ["Silencio en clase", "El sonido de la ruleta se desactiva con un clic."]];
+const faqItems = [{"question": "¿Cómo elijo un nombre al azar?", "answer": "Escribe los nombres, uno por línea, y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar."}, {"question": "¿Es realmente aleatorio?", "answer": "Sí. Cada giro usa crypto.getRandomValues(), el generador criptográfico de tu navegador. Todos los nombres tienen la misma probabilidad."}, {"question": "¿Cómo evito que salga dos veces el mismo nombre?", "answer": "Después de cada giro, usa «Eliminar ganador y volver a girar»: el nombre sale de la ruleta y ya no puede volver a salir."}, {"question": "¿Cuántos nombres puedo poner?", "answer": "No hay un límite fijo. Por encima de unos cincuenta nombres las letras se hacen pequeñas, pero cada nombre conserva la misma probabilidad."}, {"question": "¿Se guardan mis nombres?", "answer": "Sí, en tu navegador, para que los encuentres al volver. No se envían a ningún servidor: el enlace para compartir lleva los nombres después del signo #, una parte de la dirección que no se transmite."}, {"question": "¿Puedo dar más probabilidades a un nombre?", "answer": "Sí, con la ruleta con porcentajes: das a cada nombre un porcentaje o un peso, y la ruleta lo respeta."}];
+const related = [["/sorteo-online", "Sorteo online", "La ruleta completa: varias ruletas a la vez, colores y ajustes."], ["/ruleta-con-porcentajes", "Ruleta con porcentajes", "Cuando un nombre debe tener más probabilidades que otro."]];
+const otherLanguages = [["/wheel-of-names", "English", "en"], ["/roue-des-noms", "Français", "fr"], ["/roleta-de-nomes", "Português", "pt"], ["/ruota-dei-nomi", "Italiano", "it"], ["/namenrad", "Deutsch", "de"]];
+
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "name": "Rueda de la Suerte Online — Real Wheel Picker",
-      "url": "https://realwheelpicker.com/rueda-de-la-suerte",
-      "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "All",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Rueda de la suerte online gratis. Gira para obtener un resultado aleatorio justo usando criptografía.",
-      "inLanguage": "es",
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "¿La rueda de la suerte es realmente aleatoria?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sí. Real Wheel Picker usa window.crypto.getRandomValues(), el estándar criptográfico de los navegadores modernos. Cada opción tiene exactamente la misma probabilidad de ser seleccionada." },
-        },
-        {
-          "@type": "Question",
-          "name": "¿Puedo personalizar las opciones de la rueda?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sí. Haz clic en cualquier etiqueta para editarla y añade tantas opciones como necesites. La rueda se adapta automáticamente." },
-        },
-      ],
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Rueda de la Suerte" },
-      ],
-    },
-  ],
+  "@type": "WebApplication",
+  "name": "Ruleta de nombres",
+  "url": "https://realwheelpicker.com/rueda-de-la-suerte",
+  "description": description,
+  "inLanguage": "es",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
 };
-
-const defaultParticipants = [
-  { pseudo: "Opción 1", weight: 1 },
-  { pseudo: "Opción 2", weight: 1 },
-  { pseudo: "Opción 3", weight: 1 },
-  { pseudo: "Opción 4", weight: 1 },
-];
-
-const USOS = [
-  "Decisiones del día a día — qué comer, adónde ir",
-  "Sorteos y concursos en redes sociales",
-  "Juegos de mesa — quién empieza",
-  "Clases — seleccionar alumnos aleatoriamente",
-  "Grupos y equipos de trabajo",
-  "Cualquier elección aleatoria justa",
-];
 ---
 
-<Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}
+<Layout
+  title={title}
+  description={description}
+  canonical="/rueda-de-la-suerte"
+  locale="es_ES"
+  jsonLd={jsonLd}
   hreflangLinks={[
-    { hreflang: 'en',       href: 'https://realwheelpicker.com/wheel-of-names' },
-    { hreflang: 'fr',       href: 'https://realwheelpicker.com/roue-des-noms' },
-    { hreflang: 'es',       href: 'https://realwheelpicker.com/rueda-de-la-suerte' },
-    { hreflang: 'pt',       href: 'https://realwheelpicker.com/roleta-de-nomes' },
-    { hreflang: 'it',       href: 'https://realwheelpicker.com/ruota-dei-nomi' },
-    { hreflang: 'de',       href: 'https://realwheelpicker.com/namenrad' },
+    { hreflang: 'en', href: 'https://realwheelpicker.com/wheel-of-names' },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/roue-des-noms' },
+    { hreflang: 'es', href: 'https://realwheelpicker.com/rueda-de-la-suerte' },
+    { hreflang: 'pt', href: 'https://realwheelpicker.com/roleta-de-nomes' },
+    { hreflang: 'it', href: 'https://realwheelpicker.com/ruota-dei-nomi' },
+    { hreflang: 'de', href: 'https://realwheelpicker.com/namenrad' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-of-names' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div class="relative z-10">
-      <HeaderIsland client:load lang="es" />
-      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+  <SchemaFAQ items={faqItems} />
+  <SchemaBreadcrumb items={[
+    { name: "Inicio", url: "https://realwheelpicker.com/sorteo-online" },
+    { name: "Ruleta de nombres", url: "https://realwheelpicker.com/rueda-de-la-suerte" },
+  ]} />
 
-        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Inicio</a>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="es" />
+
+    <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
+      <div class="space-y-3 md:space-y-4">
+        <nav aria-label="ruta de navegación" class="hidden md:flex text-xs text-muted-foreground gap-1">
+          <a href="/sorteo-online" class="hover:text-foreground transition-colors">Inicio</a>
           <span>/</span>
-          <span class="text-foreground">Rueda de la Suerte</span>
+          <span class="text-foreground">Ruleta de nombres</span>
         </nav>
 
         <section class="page-hero">
-          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Rueda de la Suerte Online — Gira y Deja que la Suerte Decida
-          </h1>
-          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            ¿No puedes decidir? Añade tus opciones, gira la rueda y obtén un resultado aleatorio justo al instante. Gratis, sin registro, criptográficamente imparcial.
-          </p>
+          <h1>Ruleta de nombres</h1>
+          <p>Escribe los nombres, gira la rueda de la suerte y deja que el azar elija. Para la clase, las reuniones, los juegos y cualquier turno que haya que repartir.</p>
         </section>
 
         <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="es" />
+      </div>
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Rueda de la suerte online:</strong> Escribe tus opciones, haz clic en Girar y la rueda selecciona una al azar con <code>window.crypto.getRandomValues()</code>. Cada opción tiene exactamente la misma probabilidad. Transparente, instantáneo, gratuito.
-          </p>
-        </section>
+      <section class="band band-ruled">
+        <h2 class="band-title">Cómo usar la ruleta de nombres</h2>
+        <ol class="steps" role="list">
+          {steps.map(([t, d]) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Usos de la rueda de la suerte</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USOS.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Para qué sirve una ruleta de nombres</h2>
+          <p class="band-lede">Cada vez que hay que elegir a alguien sin que parezca una preferencia.</p>
+        </div>
+        <div class="facts">
+          {uses.map(([t, d]) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="after-use-cases" client:visible />
+      <section class="band">
+        <h2 class="band-title">Trucos para sacarle partido</h2>
+        <div class="facts facts-cols">
+          {tips.map(([t, d]) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Más herramientas</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Sorteo Online", href: "/sorteo-online" },
-              { label: "Generador de Nombres", href: "/generador-de-nombres" },
-              { label: "Decisión Aleatoria", href: "/decision-wheel" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Preguntas frecuentes</h2>
+        <div class="faq">
+          {faqItems.map(({ question, answer }) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Preguntas frecuentes</h2>
-          <div class="space-y-3">
-            {[
-              ["¿La rueda de la suerte es realmente aleatoria?", "Sí. Usamos window.crypto.getRandomValues(), el estándar criptográfico de los navegadores. Cada opción tiene exactamente la misma probabilidad."],
-              ["¿Puedo personalizar las opciones?", "Sí. Haz clic en cualquier etiqueta para editarla. Añade las opciones que quieras."],
-              ["¿Es gratis?", "Completamente gratis. Sin registro, sin descargas, sin pagos."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Otras ruletas</h2>
+        <div class="link-list">
+          {related.map(([href, t, d]) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
+          ))}
+        </div>
+        <p class="doc-p" style="margin-top: 2rem">
+          Esta ruleta en otros idiomas:{" "}
+          {otherLanguages.map(([href, name, code], i) => (
+            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
+          ))}
+        </p>
+      </section>
+    </main>
 
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Herramienta completa <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
-
-        <AdPlaceholder position="bottom" client:visible />
-      </main>
-      <GlobalFooterIsland client:idle lang="es" />
-    </div>
+    <GlobalFooterIsland client:idle lang="es" />
   </div>
 </Layout>

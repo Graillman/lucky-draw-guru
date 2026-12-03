@@ -1,82 +1,57 @@
 ---
+// Portuguese (Brazil) home page: same full tool as "/", in Portuguese (language versions of each other in hreflang).
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import HomepageIsland from '@/components/HomepageIsland';
 
-const title = "Sorteio Online Grátis — Roleta para Sortear | Real Wheel Picker";
-const description = "Faça sorteios online justos e transparentes. Adicione os participantes, gire a roleta e escolha o ganhador aleatoriamente. Grátis, sem cadastro, aleatório criptográfico.";
+const title = "Sorteio online grátis: roleta aleatória para sortear";
+const description = "Cole os nomes e gire a roleta: um vencedor sorteado em segundos. Roleta aleatória grátis, sem cadastro, com um sorteio que você pode conferir.";
 const canonical = "/sorteio-online";
 const locale = "pt_BR";
+
+const steps = [{"t": "Escreva os nomes", "d": "Um nome ou opção por linha. Você também pode colar uma lista copiada do Excel ou do Google Sheets."}, {"t": "Gire a roleta", "d": "Clique no centro da roleta ou no botão. Ela gira, desacelera e para em um nome."}, {"t": "Anuncie o resultado", "d": "O vencedor aparece em destaque. “Remover vencedor e girar novamente” tira o nome da lista antes do próximo sorteio; “Compartilhar” copia o link da roleta para abrir depois."}];
+
+const principles = [{"t": "Aleatoriedade de nível criptográfico", "d": "Cada sorteio usa crypto.getRandomValues(), o gerador criptográfico do seu navegador. O resultado não existe antes do giro."}, {"t": "Seus nomes ficam com você", "d": "A lista fica salva no seu navegador, não nos nossos servidores. O link de “Compartilhar” leva os nomes depois do sinal #, uma parte do endereço que nunca é enviada a um servidor."}, {"t": "Um resultado que dá para conferir", "d": "Ficou com dúvida? A roleta com porcentagem simula 10.000 giros e compara os resultados com as chances anunciadas.", "href": "/roleta-com-porcentagem", "cta": "Abrir o simulador"}];
+
+const uses = [{"t": "Sorteios no Instagram e no TikTok", "d": "Cole a lista de participantes, um nome por linha, e gire a roleta gravando a tela: seus seguidores veem que o vencedor sai ao acaso."}, {"t": "Na sala de aula", "d": "Escolha quem responde, quem vai ao quadro ou a ordem das apresentações, sem que ninguém pense que existe favorito."}, {"t": "Ordem e turnos", "d": "Quem começa a partida, quem fala primeiro na reunião, quem fica com a tarefa da semana."}, {"t": "Decisões do dia a dia", "d": "O que jantar, que filme ver, aonde ir no fim de semana: a roleta decide e ninguém discute."}];
+
+// Each tool is shown by its small wheel: unequal slices for the weighted draw.
+const tools = [
+  { href: "/roleta-com-porcentagem", t: "Roleta com porcentagem", d: "Dê a cada opção a sua própria chance, em porcentagem ou em peso, e sorteie vários vencedores sem repetir.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
+  { href: "/roleta-de-nomes", t: "Roleta de nomes", d: "Cole uma lista de nomes e sorteie um: chamada na sala de aula, ordem de apresentação, voluntários." },
+];
+
+const faq = [{"q": "Como fazer um sorteio online?", "a": "Escreva um nome por linha na lista e clique no centro da roleta. Ela para em um nome sorteado ao acaso. É grátis e sem cadastro."}, {"q": "O sorteio é realmente aleatório?", "a": "Sim. O vencedor é escolhido por crypto.getRandomValues(), o gerador criptográfico do seu navegador, e não por uma fórmula previsível. Cada nome tem a mesma chance. Para dar chances diferentes, use a roleta com porcentagem."}, {"q": "O que é uma roleta aleatória?", "a": "Uma roda dividida em partes, uma por opção, que gira e para em uma delas. Serve para sortear um nome, um prêmio, uma pergunta ou uma decisão na frente de todos."}, {"q": "Dá para sortear vários vencedores?", "a": "Sim. Depois de cada giro, “Remover vencedor e girar novamente” tira o nome da lista e gira de novo: ninguém sai duas vezes. Para sortear vários vencedores de uma vez, a roleta com porcentagem permite escolher quantos."}, {"q": "Meus nomes são enviados para algum lugar?", "a": "Não. A lista fica no seu navegador. O link de “Compartilhar” leva os nomes depois do sinal #, e essa parte do endereço nunca é transmitida a um servidor."}, {"q": "Uma empresa pode usar a roleta em um sorteio promocional?", "a": "No Brasil, sorteios promocionais feitos por empresas dependem de autorização prévia da Secretaria de Prêmios e Apostas do Ministério da Fazenda (Lei 5.768/1971). A roleta serve para a sala de aula, o grupo de amigos ou uma decisão do dia a dia, mas não substitui essa autorização."}];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "SoftwareApplication",
-      "name": "Sorteio Online — Real Wheel Picker",
+      "@type": "WebApplication",
+      "name": "Sorteio online — Real Wheel Picker",
       "url": "https://realwheelpicker.com/sorteio-online",
+      "description": description,
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
       "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Realize sorteios online grátis com aleatoriedade criptográfica. Adicione participantes, gire a roleta e escolha o ganhador.",
       "inLanguage": "pt",
-    },,
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Este sorteio online é realmente aleatório e justo?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sim. Real Wheel Picker usa window.crypto.getRandomValues(), o padrão criptográfico dos navegadores modernos. É o mesmo nível de aleatoriedade usado em bancos online. Nenhum participante tem mais probabilidade que outro, e o resultado é impossível de prever ou manipular." },
-        },
-        {
-          "@type": "Question",
-          "name": "Quantos participantes posso adicionar?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Você pode adicionar quantos participantes precisar. Clique em qualquer nome para editá-lo e adicione mais entradas. A roleta se adapta automaticamente." },
-        },
-        {
-          "@type": "Question",
-          "name": "Posso usar para sorteios no Instagram ou TikTok?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sim. Copie os nomes dos comentários, adicione-os à roleta e grave a tela enquanto gira. É transparente e verificável para o seu público." },
-        },
-        {
-          "@type": "Question",
-          "name": "É gratuito?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Completamente gratuito. Sem cadastro, sem downloads, sem pagamentos. Funciona diretamente no seu navegador." },
-        },
-      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Sorteio Online" },
-      ],
+      "@type": "FAQPage",
+      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
     },
   ],
 };
-
-const defaultParticipants = [
-  { pseudo: "Participante 1", weight: 1 },
-  { pseudo: "Participante 2", weight: 1 },
-  { pseudo: "Participante 3", weight: 1 },
-  { pseudo: "Participante 4", weight: 1 },
-];
-
-const USOS = [
-  "Sorteios no Instagram — comentários e curtidas",
-  "Rifas para arrecadação de fundos",
-  "Sorteios ao vivo no YouTube ou TikTok",
-  "Seleção de ganhadores em concursos",
-  "Escolher tarefas ou turnos na sala de aula",
-  "Qualquer concurso online ou presencial",
-];
 ---
 
-<Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale={locale}
+  jsonLd={jsonLd}
   hreflangLinks={[
     { hreflang: 'en',       href: 'https://realwheelpicker.com/' },
     { hreflang: 'fr',       href: 'https://realwheelpicker.com/tirage-au-sort' },
@@ -87,103 +62,89 @@ const USOS = [
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div class="relative z-10">
-      <HeaderIsland client:load lang="pt" />
-      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+  <HeaderIsland client:load lang="pt" />
 
-        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Início</a>
-          <span>/</span>
-          <span class="text-foreground">Sorteio Online</span>
-        </nav>
+  <div class="max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+      Sorteio online
+      <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">Roleta aleatória grátis, sem cadastro</span>
+    </h1>
+  </div>
 
-        <section class="page-hero">
-          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Sorteio Online Grátis — Roleta para Escolher o Ganhador
-          </h1>
-          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Faça sorteios justos e transparentes em segundos. Adicione os participantes, gire a roleta e escolha o ganhador com aleatoriedade criptográfica. Sem cadastro, completamente grátis.
-          </p>
-        </section>
+  <HomepageIsland client:load lang="pt" />
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="pt" />
+  <div style="background: var(--gradient-bg)">
+    <div class="page-body">
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Sorteio online:</strong> Adicione os nomes dos participantes, clique em Girar a Roleta e o sistema escolhe um ganhador aleatoriamente usando <code>window.crypto.getRandomValues()</code> — o padrão criptográfico dos navegadores modernos. Cada participante tem exatamente a mesma probabilidade de ganhar. Transparente, verificável, gratuito.
-          </p>
-        </section>
+      <section class="band">
+        <h2 class="band-title">Como fazer um sorteio online</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Para que serve esta ferramenta</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USOS.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Um sorteio que você pode explicar</h2>
+          <p class="band-lede">Quando um prêmio, uma nota ou uma decisão depende do resultado, “confie em mim” não basta. Veja o que acontece quando a roleta gira.</p>
+        </div>
+        <div class="facts">
+          {principles.map(({ t, d, href, cta }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+              {href && <p><a href={href} class="link-ink">{cta}</a></p>}
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="after-use-cases" client:visible />
+      <section class="band band-split">
+        <h2 class="band-title">Para que serve um sorteio online</h2>
+        <div class="facts">
+          {uses.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="ruled space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Por que usar uma roleta para sorteios?</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Uma roleta digital com aleatoriedade criptográfica é o método mais justo e transparente para fazer sorteios online. Ao contrário de escolher "aleatoriamente" de forma manual (onde o viés humano é inevitável), <code>window.crypto.getRandomValues()</code> garante que cada participante tem exatamente a mesma probabilidade de ser escolhido.
-          </p>
-          <p class="text-muted-foreground leading-relaxed">
-            Para sorteios nas redes sociais, a transparência é fundamental: grave a tela enquanto gira a roleta e mostre ao seu público. O processo é verificável e difícil de questionar.
-          </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Mais ferramentas</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Roleta de Nomes", href: "/roleta-de-nomes" },
-              { label: "Giveaway Picker", href: "/giveaway-picker" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Perguntas frequentes</h2>
-          <div class="space-y-3">
-            {[
-              ["Este sorteio online é realmente aleatório e justo?",
-               "Sim. Usamos window.crypto.getRandomValues(), o padrão criptográfico dos navegadores modernos. Nenhum participante tem mais probabilidade que outro."],
-              ["Quantos participantes posso adicionar?",
-               "Quantos precisar. Clique em qualquer nome para editá-lo e adicione mais. A roleta se adapta automaticamente."],
-              ["Posso usar para sorteios no Instagram ou TikTok?",
-               "Sim. Copie os nomes dos comentários, adicione-os à roleta e grave a tela enquanto gira. É transparente e verificável para o seu público."],
-              ["É gratuito?",
-               "Completamente gratuito. Sem cadastro, sem downloads, sem pagamentos."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
+      <section class="band">
+        <h2 class="band-title">Uma roleta para cada situação</h2>
+        <div class="tool-list">
+          {tools.map(({ href, t, d, mw }) => (
+            <a href={href} class="tool">
+              <span class="mini-wheel" style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true"></span>
+              <div>
+                <h3 class="tool-name">{t}</h3>
+                <p class="tool-desc">{d}</p>
               </div>
-            ))}
-          </div>
-        </section>
+            </a>
+          ))}
+        </div>
+      </section>
 
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Ferramenta completa <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Perguntas frequentes sobre o sorteio online</h2>
+        <div class="faq">
+          {faq.map(({ q, a }) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="bottom" client:visible />
-      </main>
-      <GlobalFooterIsland client:idle lang="pt" />
     </div>
   </div>
+
+  <GlobalFooterIsland client:idle lang="pt" />
 </Layout>

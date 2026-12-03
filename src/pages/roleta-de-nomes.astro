@@ -3,160 +3,146 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight } from 'lucide-react';
+import SchemaFAQ from '@/components/SchemaFAQ.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
-const title = "Roleta de Nomes Online Grátis — Nome Aleatório | Real Wheel Picker";
-const description = "Gire a roleta de nomes e escolha um nome aleatório de forma justa e instantânea. Adicione quantos nomes quiser. Grátis, sem cadastro.";
-const canonical = "/roleta-de-nomes";
-const locale = "pt_BR";
+// Name wheel in this language; same cluster as /wheel-of-names (EN) and
+// /roue-des-noms (FR). The full tool is on the language home (/sorteio-online).
+const title = "Roleta de nomes: sorteie um nome online, grátis";
+const description = "Escreva os nomes, gire a roleta e sorteie um ao acaso. Para a sala de aula, reuniões e jogos. Grátis, sem cadastro, com histórico de vencedores.";
+const defaultParticipants = [{"pseudo": "Ana", "weight": 1}, {"pseudo": "Pedro", "weight": 1}, {"pseudo": "Júlia", "weight": 1}, {"pseudo": "Lucas", "weight": 1}, {"pseudo": "Beatriz", "weight": 1}, {"pseudo": "Gabriel", "weight": 1}, {"pseudo": "Larissa", "weight": 1}, {"pseudo": "Rafael", "weight": 1}];
+const steps = [["Escreva os nomes", "Um por linha em “Personalizar entradas”. Você pode colar uma lista inteira: nomes repetidos contam uma vez só."], ["Gire a roleta", "Clique no centro da roleta. Ela gira, desacelera e para em um nome."], ["Passe para o próximo", "“Remover vencedor e girar novamente” tira o nome sorteado e gira de novo com os outros, até que todos tenham saído."]];
+const uses = [["Na sala de aula", "Quem responde à pergunta, quem lê em voz alta, quem vai ao quadro. O acaso evita que sejam sempre os mesmos a participar."], ["No trabalho", "A ordem de fala na reunião diária, quem apresenta na sexta, quem revisa o próximo relatório."], ["Nos jogos", "Quem começa a partida, quem conta no esconde-esconde, quem escolhe a próxima música."], ["Em casa", "Quem lava a louça, quem leva o lixo para fora ou quem escolhe o filme de sábado."]];
+const tips = [["Compartilhe sua roleta", "“Compartilhar roleta” cria um link com os seus nomes. Quem abrir verá a mesma roleta, pronta para girar."], ["Veja o histórico", "“Vencedores recentes” guarda os nomes sorteados, com o horário, para ninguém discutir quem foi escolhido."], ["Projete a roleta", "Na lousa digital ou numa chamada de vídeo, todos veem a roleta girar e o resultado ao mesmo tempo."], ["Silêncio na sala", "O som da roleta pode ser desligado com um clique."]];
+const faqItems = [{"question": "Como sortear um nome online?", "answer": "Escreva os nomes, um por linha, e clique no centro da roleta. Ela para em um nome sorteado ao acaso."}, {"question": "O sorteio é realmente aleatório?", "answer": "Sim. Cada giro usa crypto.getRandomValues(), o gerador criptográfico do seu navegador. Todos os nomes têm a mesma chance."}, {"question": "Como evitar que o mesmo nome saia duas vezes?", "answer": "Depois de cada giro, use “Remover vencedor e girar novamente”: o nome sai da roleta e não pode ser sorteado de novo."}, {"question": "Quantos nomes posso colocar?", "answer": "Não há um limite fixo. Acima de uns cinquenta nomes as letras ficam pequenas, mas cada nome continua com a mesma chance."}, {"question": "Meus nomes ficam salvos?", "answer": "Sim, no seu navegador, para você encontrá-los quando voltar. Eles não são enviados a nenhum servidor: o link de compartilhamento leva os nomes depois do sinal #, uma parte do endereço que não é transmitida."}, {"question": "Posso dar mais chance a um nome?", "answer": "Sim, com a roleta com porcentagem: você dá a cada nome uma porcentagem ou um peso, e a roleta respeita."}];
+const related = [["/sorteio-online", "Sorteio online", "A roleta completa: várias roletas ao mesmo tempo, cores e ajustes."], ["/roleta-com-porcentagem", "Roleta com porcentagem", "Quando um nome deve ter mais chance que outro."]];
+const otherLanguages = [["/wheel-of-names", "English", "en"], ["/roue-des-noms", "Français", "fr"], ["/rueda-de-la-suerte", "Español", "es"], ["/ruota-dei-nomi", "Italiano", "it"], ["/namenrad", "Deutsch", "de"]];
+
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "name": "Roleta de Nomes — Real Wheel Picker",
-      "url": "https://realwheelpicker.com/roleta-de-nomes",
-      "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "All",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "inLanguage": "pt",
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Como funciona a roleta de nomes?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Adicione os nomes na roleta, clique em Girar e o sistema seleciona um nome aleatoriamente usando criptografia. Cada nome tem exatamente a mesma chance de ser escolhido." },
-        },
-        {
-          "@type": "Question",
-          "name": "Posso usar em sala de aula?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Sim. A roleta de nomes é ideal para professores sortearem alunos para responder perguntas, apresentações ou tarefas. Adicione os nomes da turma e gire." },
-        },
-      ],
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Roleta de Nomes" },
-      ],
-    },
-  ],
+  "@type": "WebApplication",
+  "name": "Roleta de nomes",
+  "url": "https://realwheelpicker.com/roleta-de-nomes",
+  "description": description,
+  "inLanguage": "pt",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
 };
-
-const defaultParticipants = [
-  { pseudo: "Ana", weight: 1 },
-  { pseudo: "Bruno", weight: 1 },
-  { pseudo: "Carla", weight: 1 },
-  { pseudo: "Diego", weight: 1 },
-  { pseudo: "Elena", weight: 1 },
-  { pseudo: "Fernanda", weight: 1 },
-];
 ---
 
-<Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}
+<Layout
+  title={title}
+  description={description}
+  canonical="/roleta-de-nomes"
+  locale="pt_BR"
+  jsonLd={jsonLd}
   hreflangLinks={[
-    { hreflang: 'en',       href: 'https://realwheelpicker.com/wheel-of-names' },
-    { hreflang: 'fr',       href: 'https://realwheelpicker.com/roue-des-noms' },
-    { hreflang: 'es',       href: 'https://realwheelpicker.com/rueda-de-la-suerte' },
-    { hreflang: 'pt',       href: 'https://realwheelpicker.com/roleta-de-nomes' },
-    { hreflang: 'it',       href: 'https://realwheelpicker.com/ruota-dei-nomi' },
-    { hreflang: 'de',       href: 'https://realwheelpicker.com/namenrad' },
+    { hreflang: 'en', href: 'https://realwheelpicker.com/wheel-of-names' },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/roue-des-noms' },
+    { hreflang: 'es', href: 'https://realwheelpicker.com/rueda-de-la-suerte' },
+    { hreflang: 'pt', href: 'https://realwheelpicker.com/roleta-de-nomes' },
+    { hreflang: 'it', href: 'https://realwheelpicker.com/ruota-dei-nomi' },
+    { hreflang: 'de', href: 'https://realwheelpicker.com/namenrad' },
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-of-names' },
   ]}
 >
-  <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div class="relative z-10">
-      <HeaderIsland client:load lang="pt" />
-      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+  <SchemaFAQ items={faqItems} />
+  <SchemaBreadcrumb items={[
+    { name: "Início", url: "https://realwheelpicker.com/sorteio-online" },
+    { name: "Roleta de nomes", url: "https://realwheelpicker.com/roleta-de-nomes" },
+  ]} />
 
-        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Início</a>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="pt" />
+
+    <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
+      <div class="space-y-3 md:space-y-4">
+        <nav aria-label="trilha de navegação" class="hidden md:flex text-xs text-muted-foreground gap-1">
+          <a href="/sorteio-online" class="hover:text-foreground transition-colors">Início</a>
           <span>/</span>
-          <span class="text-foreground">Roleta de Nomes</span>
+          <span class="text-foreground">Roleta de nomes</span>
         </nav>
 
         <section class="page-hero">
-          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Roleta de Nomes Online — Escolha um Nome Aleatório
-          </h1>
-          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Adicione nomes, gire a roleta e escolha um de forma completamente aleatória e justa. Ideal para professores, sorteios e dinâmicas de grupo.
-          </p>
+          <h1>Roleta de nomes</h1>
+          <p>Escreva os nomes, gire a roleta da sorte e deixe o acaso escolher. Para a sala de aula, as reuniões, os jogos e qualquer tarefa que precise ser dividida.</p>
         </section>
 
         <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="pt" />
+      </div>
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Roleta de nomes:</strong> Insira os nomes dos participantes, clique em Girar e o sistema sorteia um nome ao acaso usando <code>window.crypto.getRandomValues()</code>. Imparcial, instantâneo, gratuito.
-          </p>
-        </section>
+      <section class="band band-ruled">
+        <h2 class="band-title">Como usar a roleta de nomes</h2>
+        <ol class="steps" role="list">
+          {steps.map(([t, d]) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Para que usar a roleta de nomes</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              ["Sala de aula", "Sortear alunos para responder, apresentar ou liderar atividades."],
-              ["Sorteios e rifas", "Escolher ganhadores de forma transparente em sorteios online."],
-              ["Jogos em grupo", "Decidir quem começa, quem faz a tarefa ou quem escolhe a atividade."],
-              ["Equipes de trabalho", "Sortear responsáveis para reuniões, tarefas ou apresentações."],
-            ].map(([title, desc], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-1">{title}</p>
-                <p class="text-sm text-muted-foreground">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Para que serve uma roleta de nomes</h2>
+          <p class="band-lede">Sempre que for preciso escolher alguém sem parecer preferência.</p>
+        </div>
+        <div class="facts">
+          {uses.map(([t, d]) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <AdPlaceholder position="after-use-cases" client:visible />
+      <section class="band">
+        <h2 class="band-title">Dicas para aproveitar melhor</h2>
+        <div class="facts facts-cols">
+          {tips.map(([t, d]) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Perguntas frequentes</h2>
-          <div class="space-y-3">
-            {[
-              ["Como funciona a roleta de nomes?", "Adicione os nomes, clique em Girar e o sistema seleciona um aleatoriamente usando criptografia. Cada nome tem exatamente a mesma chance."],
-              ["Posso adicionar muitos nomes?", "Sim, adicione quantos nomes precisar. A roleta se adapta automaticamente."],
-              ["É realmente aleatório?", "Sim. Usamos window.crypto.getRandomValues(), o mesmo padrão criptográfico de bancos online."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Perguntas frequentes</h2>
+        <div class="faq">
+          {faqItems.map(({ question, answer }) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Mais ferramentas</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Sorteio Online", href: "/sorteio-online" },
-              { label: "Giveaway Picker", href: "/giveaway-picker" },
-              { label: "Classroom Picker", href: "/classroom-picker" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Outras roletas</h2>
+        <div class="link-list">
+          {related.map(([href, t, d]) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
+          ))}
+        </div>
+        <p class="doc-p" style="margin-top: 2rem">
+          Esta roleta em outros idiomas:{" "}
+          {otherLanguages.map(([href, name, code], i) => (
+            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
+          ))}
+        </p>
+      </section>
+    </main>
 
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Ferramenta completa <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
-
-        <AdPlaceholder position="bottom" client:visible />
-      </main>
-      <GlobalFooterIsland client:idle lang="pt" />
-    </div>
+    <GlobalFooterIsland client:idle lang="pt" />
   </div>
 </Layout>
