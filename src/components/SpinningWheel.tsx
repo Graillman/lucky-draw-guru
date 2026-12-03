@@ -314,7 +314,22 @@ export function SpinningWheel({
       { duration: 180, easing: 'ease-out' },
     );
   };
-  const canvasDisplaySize = size;
+  // Drawn at the size it is shown (the canvas fills 90% of the wrapper), in
+  // steps of 40px: sharp on a big screen, light on a phone. Compact wheels keep
+  // their fixed size.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [shownSize, setShownSize] = useState<number | null>(null);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (compact || !el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((items) => {
+      const w = items[0]?.contentRect.width ?? 0;
+      if (w > 0) setShownSize(Math.max(240, Math.min(760, Math.ceil((w * 0.9) / 40) * 40)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [compact]);
+  const canvasDisplaySize = compact ? size : (shownSize ?? size);
   const canvasPixelSize = canvasDisplaySize * dpr;
 
   // ─── Draw function — extracted from the useEffect so we can call it directly
@@ -898,6 +913,7 @@ export function SpinningWheel({
 
       {/* Outer wrapper for sparkles (not clipped) */}
       <div
+        ref={wrapRef}
         className="relative mx-auto"
         style={{
           // Wheel sizing — back to viewport-based after a `min(100%, ...)`
@@ -908,8 +924,8 @@ export function SpinningWheel({
           // The height term leaves room for the header, the title and the main
           // button, so wheel and button fit in one screen on a laptop; the
           // 280px floor keeps the wheel usable on a phone held sideways.
-          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - var(--wheel-headroom, 255px))), 560px)'),
-          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - var(--wheel-headroom, 255px))), 560px)'),
+          width: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - var(--wheel-headroom, 255px))), 720px)'),
+          height: compact ? `${canvasDisplaySize}px` : (displaySize ?? 'min(92vw, max(280px, calc(100vh - var(--wheel-headroom, 255px))), 720px)'),
           aspectRatio: '1 / 1',
         }}
       >

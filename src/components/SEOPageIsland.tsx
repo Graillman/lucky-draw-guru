@@ -297,7 +297,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // The whole page is rendered on the server (it used to send only a grey
   // placeholder until the saved list was read, so none of the text below was in
   // the HTML). Until the saved list is known the wheel shows the example names.
-  const wheelSize = "min(92vw, max(260px, calc(100vh - 400px)), 520px)";
+  const wheelSize = "min(92vw, max(260px, calc(100vh - 350px)), 680px)";
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (

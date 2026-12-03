@@ -1061,7 +1061,7 @@ main:focus {
 /* What follows a title block has less height left for the wheel: tell it, so
    the launch button stays on the first screen (see SpinningWheel's size). */
 .page-hero ~ * {
-  --wheel-headroom: 420px;
+  --wheel-headroom: 350px;
 }
 /* No balancing here: most of these titles are "Name — promise", and balancing
    pushed the dash to the start of the second line. */
