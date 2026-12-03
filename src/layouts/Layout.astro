@@ -21,6 +21,8 @@ interface Props {
   robots?: string;
   /** Page shown inside other sites (the embeddable wheel): no ads, no cookie banner. */
   bare?: boolean;
+  /** Reading direction of the page (Arabic: rtl). */
+  dir?: 'ltr' | 'rtl';
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   hreflangLinks,
   robots = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
   bare = false,
+  dir,
 } = Astro.props;
 
 const BASE_URL = 'https://realwheelpicker.com';
@@ -53,7 +56,7 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
 ---
 
 <!doctype html>
-<html lang={langCode}>
+<html lang={langCode} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

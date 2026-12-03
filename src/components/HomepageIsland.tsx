@@ -19,6 +19,7 @@ import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
+import { EXTRA_UI } from "@/i18n/extra";
 
 // Interface strings that used to be hard-coded (some in French on every
 // language). `n` is an already formatted number.
@@ -172,7 +173,7 @@ interface ExtraWheel {
 const HomepageIslandInner = () => {
   const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
   const { t, language } = useLanguage();
-  const ui = HOME_UI[language] ?? HOME_UI.en;
+  const ui = HOME_UI[language] ?? (EXTRA_UI[language]?.home as HomeUI | undefined) ?? HOME_UI.en;
   // Publishing a wheel makes its entries public: always ask first.
   const [confirmPublish, setConfirmPublish] = useState(false);
   const { increment } = useSpinCounter();

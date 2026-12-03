@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, Share2, Check, Twitter } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { EXTRA_UI } from "@/i18n/extra";
 
 // Words and date format printed on the result ticket.
 const TICKET_TEXT: Record<string, { date: string; time: string; entries: string; backups: string; locale: string }> = {
@@ -51,7 +52,11 @@ const WinnerResult = ({
   // Moment the result appeared: printed on the ticket.
   const [stamp] = useState(() => new Date());
 
-  const facts = TICKET_TEXT[language] ?? TICKET_TEXT.en;
+  const extra = EXTRA_UI[language];
+  const facts = TICKET_TEXT[language]
+    ?? (extra ? { date: extra.home.tDate, time: extra.home.tTime, entries: extra.home.tEntries, backups: extra.backups, locale: extra.home.locale } : undefined)
+    ?? TICKET_TEXT.en;
+  const badgeText = BADGE_TEXT[language] ?? extra?.badge ?? BADGE_TEXT.en;
   const backupCount = Math.max(0, Math.min(backups, winners.length - 1));
   const main = backupCount > 0 ? winners.slice(0, winners.length - backupCount) : winners;
   const alts = backupCount > 0 ? winners.slice(winners.length - backupCount) : [];
@@ -129,8 +134,8 @@ const WinnerResult = ({
             </ol>
           ) : badge ? (
             <div className="name-badge">
-              <p className="name-badge-hello">{(BADGE_TEXT[language] ?? BADGE_TEXT.en)[0]}</p>
-              <p className="name-badge-sub">{(BADGE_TEXT[language] ?? BADGE_TEXT.en)[1]}</p>
+              <p className="name-badge-hello">{badgeText[0]}</p>
+              <p className="name-badge-sub">{badgeText[1]}</p>
               <p className="name-badge-name">{main[0]}</p>
             </div>
           ) : (

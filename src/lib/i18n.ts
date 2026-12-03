@@ -1,4 +1,8 @@
-export type Language = 'en' | 'es' | 'fr' | 'de' | 'pt' | 'it';
+import { BASE_LANGS, EXTRA_LANGS, LANG_META, type BaseLang, type SiteLang } from '@/i18n/langs';
+import { EXTRA_UI } from '@/i18n/extra';
+
+/** Every language of the site (see i18n/langs.ts). The added ones reuse the English texts they do not translate. */
+export type Language = SiteLang;
 
 export interface SEOPageTranslations {
   h1: string;
@@ -514,7 +518,7 @@ export interface Translations {
   blogTagIdeas: string;
 }
 
-export const translations: Record<Language, Translations> = {
+const baseTranslations: Record<BaseLang, Translations> = {
   en: {
     heroTitle: 'Random Draw',
     heroSubtitle: 'Pick a winner instantly with equal chances or custom probabilities.',
@@ -3361,16 +3365,17 @@ export const translations: Record<Language, Translations> = {
   },
 };
 
-export const languageNames: Record<Language, string> = {
-  en: 'English',
-  es: 'Español',
-  fr: 'Français',
-  de: 'Deutsch',
-  pt: 'Português',
-  it: 'Italiano',
-};
+/** The interface of every language: the six full tables, then the added languages over English. */
+export const translations = {
+  ...baseTranslations,
+  ...Object.fromEntries(EXTRA_LANGS.map((code) => [code, { ...baseTranslations.en, ...(EXTRA_UI[code]?.t ?? {}) }])),
+} as Record<Language, Translations>;
 
-export const languageFlags: Record<Language, string> = {
+export const languageNames = Object.fromEntries(
+  [...BASE_LANGS, ...EXTRA_LANGS].map((code) => [code, LANG_META[code].name]),
+) as Record<Language, string>;
+
+export const languageFlags: Record<string, string> = {
   en: '🇺🇸',
   es: '🇪🇸',
   fr: '🇫🇷',

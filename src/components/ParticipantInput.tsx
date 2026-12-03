@@ -9,6 +9,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { analyzePaste } from "@/lib/extractHandles";
 import type { IgPaste } from "@/lib/instagramComments";
+import { EXTRA_UI } from "@/i18n/extra";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -50,7 +51,7 @@ interface ParticipantInputProps {
 
 const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
-  const ux = UNDO_TEXT[language] ?? UNDO_TEXT.en;
+  const ux = UNDO_TEXT[language] ?? EXTRA_UI[language]?.undo ?? UNDO_TEXT.en;
   const [textareaValue, setTextareaValue] = useState("");
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
   const px = PASTE_TEXT[language] ?? PASTE_TEXT.en;

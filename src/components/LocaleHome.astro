@@ -1,0 +1,96 @@
+---
+// Home page of an added language (/ja, /ko, /zh…): the full home tool on its
+// stage, then how it works, why the draw is fair, more tools and questions.
+// Texts: i18n/pages/<code>.ts; interface: i18n/ui/<code>.ts; list: i18n/langs.ts.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import HomepageIsland from '@/components/HomepageIsland';
+import { LANG_META, HOME_ALTERNATES, type ExtraLang } from '@/i18n/langs';
+import { LOCALE_PAGES } from '@/i18n/pages';
+
+interface Props { lang: ExtraLang }
+const { lang } = Astro.props;
+const p = LOCALE_PAGES[lang];
+const meta = LANG_META[lang];
+if (!p) throw new Error(`No page texts for ${lang}: add src/i18n/pages/${lang}.ts`);
+const url = 'https://realwheelpicker.com' + meta.home;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: `${p.h1} — Real Wheel Picker`,
+      url,
+      description: p.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      isAccessibleForFree: true,
+      inLanguage: meta.hreflang ?? lang,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  ],
+};
+---
+<Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir}>
+  <HeaderIsland client:load lang={lang} />
+
+  <div class="stage-band">
+    <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+        {p.h1}
+        <span class="block md:inline md:ms-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">{p.sub}</span>
+      </h1>
+    </div>
+    <HomepageIsland client:load lang={lang} />
+  </div>
+
+  <div style="background: var(--gradient-bg)">
+    <div class="page-body">
+      <section class="band">
+        <h2 class="band-title">{p.stepsTitle}</h2>
+        <ol class="steps" role="list">
+          {p.steps.map(({ t, d }) => (<li><h3>{t}</h3><p>{d}</p></li>))}
+        </ol>
+      </section>
+
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">{p.fairTitle}</h2>
+          <p class="band-lede">{p.fairLede}</p>
+        </div>
+        <div class="facts">
+          {p.fair.map(({ t, d }) => (<div><h3>{t}</h3><p>{d}</p></div>))}
+        </div>
+      </section>
+
+      <section class="band">
+        <h2 class="band-title">{p.toolsTitle}</h2>
+        <div class="tool-list">
+          {p.tools.map(({ href, t, d }) => (
+            <a href={href} class="tool">
+              <span class="mini-wheel" aria-hidden="true"></span>
+              <div>
+                <h3 class="tool-name">{t}</h3>
+                <p class="tool-desc">{d}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">{p.faqTitle}</h2>
+        <div class="faq">
+          {p.faq.map(({ q, a }) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <GlobalFooterIsland client:idle lang={lang} />
+</Layout>
