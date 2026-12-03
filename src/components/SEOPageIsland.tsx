@@ -93,7 +93,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const displayParticipants = editableList.length >= 2 ? editableList : pageDefaults;
 
   // Social proof counter
-  const { globalCount, increment } = useSpinCounter();
+  const { globalCount, increment } = useSpinCounter({ withCount: true });
   // Draw history: last 5 results with timestamps
   const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number }>>([]);
   // Countdown timer (null = off)

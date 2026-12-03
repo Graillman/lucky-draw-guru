@@ -1,11 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { getSpinCount, recordSpin } from '@/lib/spinCounter';
 
-export const useSpinCounter = () => {
+// `withCount`: read the site-wide total once on mount (pages that display it).
+// It used to be read again every 30 s on every page with a wheel, the home
+// page included, which never displays it.
+export const useSpinCounter = ({ withCount = false }: { withCount?: boolean } = {}) => {
   const [globalCount, setGlobalCount] = useState<number>(0);
   const [yearlyStart, setYearlyStart] = useState<number>(0);
   const [localSpins, setLocalSpins] = useState(0);
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const initYearlyTracking = (count: number) => {
     try {
@@ -25,17 +27,15 @@ export const useSpinCounter = () => {
   };
 
   useEffect(() => {
+    if (!withCount) return;
+    let alive = true;
     getSpinCount().then(c => {
+      if (!alive) return;
       setGlobalCount(c);
       initYearlyTracking(c);
     });
-    pollingRef.current = setInterval(() => {
-      getSpinCount().then(c => setGlobalCount(c));
-    }, 30_000);
-    return () => {
-      if (pollingRef.current) clearInterval(pollingRef.current);
-    };
-  }, []);
+    return () => { alive = false; };
+  }, [withCount]);
 
   const increment = (): number => {
     recordSpin();
