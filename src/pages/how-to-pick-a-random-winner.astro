@@ -94,7 +94,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           How to Pick a Random Winner Fairly (2026 Guide)
         </h1>
@@ -105,8 +105,8 @@ const jsonLd = {
       </section>
 
       <!-- HowTo Steps -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">5 Steps to Pick a Winner Fairly</h2>
+      <section class="doc-section space-y-6">
+        <h2 class="doc-title">5 Steps to Pick a Winner Fairly</h2>
         <ol class="space-y-5">
           {howToSteps.map((step, i) => (
             <li class="flex gap-4">
@@ -121,11 +121,11 @@ const jsonLd = {
       </section>
 
       <!-- Interactive tool -->
-      <SEOPageIsland slug="how-to-pick-a-random-winner" client:load />
+      <SEOPageIsland slug="how-to-pick-a-random-winner" hideHero client:load />
 
       <!-- Why Fair Winner Selection Matters -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Why Fair Winner Selection Matters</h2>
+        <h2 class="doc-title">Why Fair Winner Selection Matters</h2>
         <div class="space-y-4 text-muted-foreground leading-relaxed">
           <p>
             When you run a contest or giveaway, your audience trusts you to pick the winner fairly. A perceived rigged draw can destroy months of community building overnight. Courts in some jurisdictions treat online contests as regulated promotions — using a verifiable random tool isn't just ethical, it may be legally required.
@@ -138,9 +138,9 @@ const jsonLd = {
 
       <!-- 3 Methods -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">3 Methods to Pick a Random Winner</h2>
+        <h2 class="doc-title">3 Methods to Pick a Random Winner</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Method 1: Spinner Wheel <span class="text-sm font-normal text-primary">(Best for Transparency)</span></h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             A spinning wheel with visible segments is the gold standard for audience trust. Everyone can see every participant's name. The spin is visible. The result is instant and undeniable. Record the spin and post it — this is proof that can't be questioned.
@@ -150,7 +150,7 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Method 2: Random Number Generator</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Assign each participant a number, then generate a random number between 1 and the total count. Simple, fast, and explainable. Less visually engaging than a wheel but perfectly fair.
@@ -160,7 +160,7 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Method 3: Shuffle Algorithm</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             For multiple winners, shuffle the entire list and take the top N entries. Every permutation is equally likely. Better than drawing one at a time for large prize pools.
@@ -173,12 +173,12 @@ const jsonLd = {
 
       <!-- What Makes Random Selection Truly Fair -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">What Makes a Random Selection Truly Fair?</h2>
+        <h2 class="doc-title">What Makes a Random Selection Truly Fair?</h2>
         <div class="space-y-4 text-muted-foreground leading-relaxed">
           <p>Not all "random" tools are equal. The key question is: what's the source of randomness?</p>
         </div>
         <div class="space-y-3">
-          <div class="p-5 rounded-xl border bg-card border-border space-y-2">
+          <div class="ruled space-y-2">
             <p class="font-semibold text-foreground flex items-center gap-2">
               <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>
               <span class="text-xs font-normal text-amber-700 dark:text-amber-300 bg-yellow-500/10 px-2 py-0.5 rounded-full">Pseudo-random</span>
@@ -187,7 +187,7 @@ const jsonLd = {
               The sequence is deterministic if you know the seed. Technically gameable by someone with access to the initial state.
             </p>
           </div>
-          <div class="p-5 rounded-xl border bg-card border-primary/30 space-y-2">
+          <div class="ruled space-y-2">
             <p class="font-semibold text-foreground flex items-center gap-2">
               <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code>
               <span class="text-xs font-normal text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full">Cryptographically secure</span>
@@ -204,13 +204,13 @@ const jsonLd = {
 
       <!-- Legal Considerations -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Legal Considerations for Contest Winner Selection</h2>
+        <h2 class="doc-title">Legal Considerations for Contest Winner Selection</h2>
         <div class="space-y-4 text-muted-foreground leading-relaxed">
           <p>
             In many countries, giveaways with purchase requirements are legally considered lotteries and require permits. Free-to-enter contests avoid this, but documentation of fair selection is still important.
           </p>
         </div>
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <p class="font-semibold text-foreground">Minimum documentation you should keep:</p>
           <ul class="space-y-2 text-sm text-muted-foreground">
             <li class="flex gap-3">
@@ -239,13 +239,13 @@ const jsonLd = {
 
       <!-- How to Handle No-Shows -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Handle Winner No-Shows</h2>
+        <h2 class="doc-title">How to Handle Winner No-Shows</h2>
         <div class="space-y-4 text-muted-foreground leading-relaxed">
           <p>
             Set a clear claim deadline in your contest rules (24-48 hours is standard). If the winner doesn't respond:
           </p>
         </div>
-        <div class="p-6 rounded-xl border bg-card border-border space-y-2">
+        <div class="ruled space-y-2">
           <ol class="space-y-3 text-sm text-muted-foreground">
             <li class="flex gap-3">
               <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center">1</span>
@@ -269,10 +269,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -282,23 +282,22 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
-            { href: "/random-name-picker", label: "Random Name Picker", desc: "Pick a random name from any list instantly, without the wheel animation." },
+            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
             { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
             { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Assign different probabilities to each entry for weighted draws." },
-            { href: "/random-wheel", label: "Random Wheel", desc: "A customizable spinning wheel for any random selection task." },
+            { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
           ].map(({ href, label, desc }) => (
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

@@ -1,12 +1,10 @@
 import { useState, useCallback, useEffect, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
-  Settings, Trash2, Users, ChevronDown, ChevronUp, X,
-  ArrowUpAZ, ArrowDownAZ, Shuffle, List, Upload, Plus
+  Trash2, ChevronDown, ChevronUp, X,
+  ArrowUpAZ, ArrowDownAZ, Shuffle, Upload
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -249,6 +247,35 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
     return (weight / totalWeight) * 100;
   };
 
+  // Tools on the left, count and "clear all" on the right: one row, shared by
+  // the plain list and the weighted editor.
+  const toolsRow = (
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-0.5">
+        <button type="button" className="entry-tool" onClick={handleShuffle} disabled={participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
+        <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
+        <button type="button" className="entry-tool" onClick={handleSortZA} disabled={participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
+        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} />
+        <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
+      </div>
+      <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">
+        {undoList ? (
+          <>
+            <span className="truncate">{ux.cleared}</span>
+            <button type="button" onClick={handleUndoClear} className="shrink-0 px-1.5 py-1 rounded-md font-semibold text-foreground underline underline-offset-2 hover:bg-foreground/[0.07]">{ux.undo}</button>
+          </>
+        ) : (
+          <>
+            <span className="tabular-nums truncate">{participants.length} {participants.length !== 1 ? t.participants : t.participant}</span>
+            {participants.length > 0 && (
+              <button type="button" className="entry-tool is-danger" onClick={handleClearAll} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   if (!isAdvanced) {
     // Simple mode — single textarea block (write directly, one name per line)
     return (
@@ -261,110 +288,66 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange }: Particip
           className="min-h-[240px] text-[15px] leading-6 bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/30"
         />
 
-        {/* Tools on the left, count and "clear all" on the right: one row. */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-0.5">
-            <button type="button" className="entry-tool" onClick={handleShuffle} disabled={participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
-            <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
-            <button type="button" className="entry-tool" onClick={handleSortZA} disabled={participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
-            <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} />
-            <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
-          </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">
-            {undoList ? (
-              <>
-                <span className="truncate">{ux.cleared}</span>
-                <button type="button" onClick={handleUndoClear} className="shrink-0 px-1.5 py-1 rounded-md font-semibold text-foreground underline underline-offset-2 hover:bg-foreground/[0.07]">{ux.undo}</button>
-              </>
-            ) : (
-              <>
-                <span className="tabular-nums truncate">{participants.length} {participants.length !== 1 ? t.participants : t.participant}</span>
-                {participants.length > 0 && (
-                  <button type="button" className="entry-tool is-danger" onClick={handleClearAll} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+        {toolsRow}
       </section>
     );
   }
 
-  // Advanced mode — keep 2-column layout
+  // Weighted editor: the list, then one row per entry with its share. It sits
+  // in a narrow panel, so everything is in one column.
   return (
-    <section className="space-y-4">
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Input Area */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Users className="w-4 h-4 text-accent" />
-            {t.participantList}
-          </label>
-          <Textarea
-            placeholder={t.bulkAddPlaceholder}
-            value={textareaValue}
-            onChange={handleTextareaChange}
-            className="min-h-[250px] text-[15px] leading-6 bg-card border-border resize-none focus:border-accent placeholder:text-muted-foreground/50"
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleSortAZ} disabled={participants.length < 2}><ArrowUpAZ className="w-3.5 h-3.5 mr-1.5" />{t.sortAZ}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleSortZA} disabled={participants.length < 2}><ArrowDownAZ className="w-3.5 h-3.5 mr-1.5" />{t.sortZA}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleShuffle} disabled={participants.length < 2}><Shuffle className="w-3.5 h-3.5 mr-1.5" />{t.shuffle}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleOnePerLine} disabled={participants.length === 0}><List className="w-3.5 h-3.5 mr-1.5" />{t.onePerLine}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleCommaSeparated} disabled={participants.length === 0}><span className="mr-1.5 font-mono">,</span>{t.commaSeparated}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={handleRemoveDuplicates} disabled={participants.length < 2}><X className="w-3.5 h-3.5 mr-1.5" />{t.removeDuplicates}</Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs border-accent/30 hover:bg-accent/10" onClick={() => fileInputRef.current?.click()} title="Import CSV or TXT file"><Upload className="w-3.5 h-3.5 mr-1.5" />Import</Button>
-          </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">
-              {participants.length} {participants.length !== 1 ? t.participants : t.participant}
-              {participants.length >= 100 && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-500/20 text-green-500">{t.largeList}</span>}
-            </span>
-            {participants.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={handleClearAll} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4 mr-1" />{t.clearAll}</Button>
-            )}
-          </div>
-        </div>
+    <section className="space-y-3">
+      <Textarea
+        aria-label={t.participantList}
+        placeholder={t.bulkAddPlaceholder}
+        value={textareaValue}
+        onChange={handleTextareaChange}
+        className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
+      />
+      {toolsRow}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <button type="button" onClick={handleOnePerLine} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
+        <button type="button" onClick={handleCommaSeparated} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
+        <button type="button" onClick={handleRemoveDuplicates} disabled={participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
+      </div>
 
-        {/* Probabilities */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Settings className="w-4 h-4 text-accent" />
-            {t.adjustProbabilities}
-          </label>
-          <ScrollArea className="h-[300px] rounded-lg border border-accent/30 bg-card/50 p-3">
-            {participants.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-muted-foreground text-center px-4">{t.addParticipantsLeft}</div>
-            ) : (
-              <div className="space-y-2">
-                {participants.slice(0, 100).map((participant, index) => (
-                  <div key={`${participant.pseudo}-${index}`} className="rounded-lg border border-accent/30 bg-accent/5">
-                    <div className="flex items-center justify-between p-2 cursor-pointer" onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}>
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <span className="font-mono text-xs truncate text-foreground max-w-[120px]">{participant.pseudo}</span>
-                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-accent/20 text-accent whitespace-nowrap">{getProbability(participant.weight).toFixed(1)}%</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {expandedIndex === index ? <ChevronUp className="w-3 h-3 text-muted-foreground" /> : <ChevronDown className="w-3 h-3 text-muted-foreground" />}
-                        <button onClick={(e) => { e.stopPropagation(); handleRemove(index); }} className="p-0.5 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"><X className="w-3 h-3" /></button>
-                      </div>
+      <div>
+        <p className="mb-1 text-sm font-medium text-foreground">{t.adjustProbabilities}</p>
+        {participants.length === 0 ? (
+          <p className="py-3 text-sm text-muted-foreground">{t.addParticipantsLeft}</p>
+        ) : (
+          <div className="max-h-[280px] overflow-y-auto border-t border-border">
+            {participants.slice(0, 100).map((participant, index) => (
+              <div key={`${participant.pseudo}-${index}`} className="border-b border-border">
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
+                    aria-expanded={expandedIndex === index}
+                    className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                  >
+                    {expandedIndex === index ? <ChevronUp className="w-3.5 h-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                    <span className="truncate text-sm text-foreground">{participant.pseudo}</span>
+                  </button>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{getProbability(participant.weight).toFixed(1)}%</span>
+                  <button type="button" onClick={() => handleRemove(index)} aria-label={`${t.clearAll}: ${participant.pseudo}`} className="entry-tool is-danger" style={{ width: "1.75rem", height: "1.75rem" }}>
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                {expandedIndex === index && (
+                  <div className="pb-3 space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>{t.weight}: {participant.weight}</span>
+                      <span>{t.probability}: {getProbability(participant.weight).toFixed(2)}%</span>
                     </div>
-                    {expandedIndex === index && (
-                      <div className="px-2 pb-2 space-y-2 border-t border-accent/20 pt-2">
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>{t.weight}: {participant.weight}</span>
-                          <span>{t.probability}: {getProbability(participant.weight).toFixed(2)}%</span>
-                        </div>
-                        <Slider value={[participant.weight]} onValueChange={([value]: number[]) => handleWeightChange(index, value)} min={1} max={100} step={1} className="w-full" />
-                      </div>
-                    )}
+                    <Slider value={[participant.weight]} onValueChange={([value]: number[]) => handleWeightChange(index, value)} min={1} max={100} step={1} className="w-full" />
                   </div>
-                ))}
-                {participants.length > 100 && <div className="text-center text-xs text-muted-foreground py-2">+{participants.length - 100} {t.moreParticipants}</div>}
+                )}
               </div>
-            )}
-          </ScrollArea>
-        </div>
+            ))}
+            {participants.length > 100 && <div className="text-center text-xs text-muted-foreground py-2">+{participants.length - 100} {t.moreParticipants}</div>}
+          </div>
+        )}
       </div>
     </section>
   );

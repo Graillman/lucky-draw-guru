@@ -142,7 +142,7 @@ const winnerSelectionBestPractices = [
       </header>
 
       <!-- ToC -->
-      <nav class="bg-card border border-border rounded-xl p-6">
+      <nav class="ruled">
         <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
         <ol class="space-y-1.5 text-sm text-muted-foreground">
           <li><a href="#types" class="hover:text-primary transition-colors">1. Five school raffle formats compared</a></li>
@@ -165,7 +165,7 @@ const winnerSelectionBestPractices = [
         </p>
         <div class="space-y-4">
           {raffleTypes.map((type, i) => (
-            <div class="bg-card border border-border rounded-xl p-6">
+            <div class="ruled">
               <h3 class="text-foreground font-bold text-lg">{i + 1}. {type.name}</h3>
               <p class="text-muted-foreground text-sm mt-2">{type.description}</p>
               <div class="grid grid-cols-2 gap-3 mt-4">
@@ -199,7 +199,7 @@ const winnerSelectionBestPractices = [
         </p>
         <div class="space-y-3">
           {legalChecklist.map((item) => (
-            <div class="bg-card border border-border rounded-lg p-4">
+            <div class="ruled">
               <div class="flex items-start gap-3">
                 <Shield size={16} className="text-primary mt-0.5 flex-shrink-0" />
                 <div>
@@ -210,7 +210,7 @@ const winnerSelectionBestPractices = [
             </div>
           ))}
         </div>
-        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Start the licence application early.</strong> Most states process charitable gaming licences in 4-8 weeks. If your raffle is tied to an event date (annual fair, gala), apply 3 months out. Late applications are one of the most common reasons school raffles get cancelled or run illegally by accident.</p>
         </div>
       </section>
@@ -223,7 +223,7 @@ const winnerSelectionBestPractices = [
         </p>
         <div class="space-y-3">
           {prizeSourceStrategies.map((item) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
+            <div class="ruled flex gap-4">
               <Star size={18} className="text-primary mt-0.5 flex-shrink-0" />
               <div>
                 <p class="text-foreground font-semibold">{item.strategy}</p>
@@ -235,7 +235,7 @@ const winnerSelectionBestPractices = [
         <h3 class="text-foreground font-semibold mt-4">Prize tiers that drive ticket sales</h3>
         <div class="space-y-4">
           {prizeIdeas.map((tier) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <h4 class="text-primary font-bold">{tier.tier}</h4>
               <ul class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-1">
                 {tier.examples.map((example) => (
@@ -275,7 +275,7 @@ const winnerSelectionBestPractices = [
             </tbody>
           </table>
         </div>
-        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>The bundle psychology:</strong> When you offer "5 for $20" alongside "$5 each," approximately 70-80% of buyers choose the bundle even though the per-ticket price is the same. The bundle signals that you expect them to buy multiple and removes the decision about how many to get.</p>
         </div>
       </section>
@@ -318,7 +318,7 @@ const winnerSelectionBestPractices = [
         </p>
         <div class="space-y-3">
           {winnerSelectionBestPractices.map((item, i) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
+            <div class="ruled flex gap-4">
               <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
               <div>
                 <p class="text-foreground font-semibold">{item.step}</p>
@@ -327,7 +327,7 @@ const winnerSelectionBestPractices = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+        <div class="callout">
           <h3 class="text-foreground font-semibold mb-2">Digital draw at an in-person event</h3>
           <p class="text-muted-foreground text-sm">
             For digital ticket lists, project Real Wheel Picker on a screen at the event. Show all ticket numbers/names loaded into the wheel, then spin in front of the audience. The spin animation is inherently theatrical and crowd-pleasing — the wheel's visual randomness is actually more convincing to an audience than a paper draw that happens behind a table.
@@ -342,28 +342,28 @@ const winnerSelectionBestPractices = [
           Different from fundraising raffles — classroom ticket systems are behavior management tools, not public lotteries. No licensing required. Here's how to run them effectively:
         </p>
         <div class="space-y-3">
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
             <div>
               <p class="text-foreground font-semibold">Give tickets for specific, verifiable behaviors</p>
               <p class="text-muted-foreground text-sm mt-1">Not just "being good" — ticket for completing homework, answering a question, helping a classmate, on-time arrival. Specific criteria reduces accusations of favoritism.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
             <div>
               <p class="text-foreground font-semibold">Draw weekly, not daily</p>
               <p class="text-muted-foreground text-sm mt-1">Weekly draws create a sustained motivation throughout the week. Daily draws lose their novelty quickly. Friday afternoon draws create a positive end-of-week ritual.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
             <div>
               <p class="text-foreground font-semibold">Draw publicly in front of the class</p>
               <p class="text-muted-foreground text-sm mt-1">Students whose names are in the wheel but didn't win this week can see the process was fair. Use a projected wheel — kids love watching it spin.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
             <div>
               <p class="text-foreground font-semibold">Keep prizes small and varied</p>
@@ -374,7 +374,7 @@ const winnerSelectionBestPractices = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Users size={40} className="text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Run Your School Raffle Draw</h2>
         <p class="text-muted-foreground max-w-lg mx-auto">

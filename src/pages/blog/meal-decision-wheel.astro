@@ -94,7 +94,7 @@ const weeklyPlan = [
         </div>
       </section>
 
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why" class="hover:underline">Why dinner decisions are so exhausting</a></li>
@@ -117,7 +117,7 @@ const weeklyPlan = [
         <p class="text-muted-foreground leading-relaxed">
           The dinner problem has a specific compounding factor: the stakes feel asymmetric. If you choose badly — picked something nobody wanted, ordered something that took 90 minutes — you feel responsible for a bad evening. So instead of deciding, everyone defers. And the deferral loop ("I don't mind, whatever you want") can last 40 minutes.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The actual problem isn't hunger — it's meta-decision anxiety</p>
           <p class="text-sm text-muted-foreground">You're not really deciding what to eat. You're trying to simultaneously satisfy your own preferences, predict everyone else's preferences, assess your budget, estimate prep time, check what's in the fridge, and avoid repeating last night's meal. No wonder it's paralyzing. A spin wheel removes all of that — one spin, done.</p>
         </div>
@@ -132,15 +132,15 @@ const weeklyPlan = [
           There are three approaches, each suited for different households:
         </p>
         <div class="space-y-4">
-          <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+          <div class="ruled space-y-2">
             <p class="font-semibold text-foreground">Approach 1: Specific meals</p>
             <p class="text-sm text-muted-foreground">Put actual dishes on the wheel: "Pasta carbonara," "Chicken stir-fry," "Tacos," "Fried rice." The wheel picks tonight's dinner directly. Best for households with established favorites and a decent pantry. Downside: you need ingredients for whatever it picks — some advance planning required.</p>
           </div>
-          <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+          <div class="ruled space-y-2">
             <p class="font-semibold text-foreground">Approach 2: Cuisine categories</p>
             <p class="text-sm text-muted-foreground">Put cuisines on the wheel: "Italian," "Japanese," "Mexican," "Thai." The spin gives you a direction, then you pick the specific dish. More flexible — you decide within the category based on what you have or feel like. Works well when you want variety but not a rigid meal plan.</p>
           </div>
-          <div class="bg-card border border-border rounded-xl p-5 space-y-2">
+          <div class="ruled space-y-2">
             <p class="font-semibold text-foreground">Approach 3: Method categories</p>
             <p class="text-sm text-muted-foreground">Put cooking methods or meal types: "Order delivery," "Quick pasta," "Grilled protein + salad," "Batch cook something," "Breakfast for dinner," "Use the freezer." This is the most flexible — it doesn't commit you to a specific dish, just a general direction and effort level.</p>
           </div>
@@ -148,7 +148,7 @@ const weeklyPlan = [
         <p class="text-muted-foreground leading-relaxed">
           Most households find that a combination of approach 1 and 3 works best: specific favorites on the wheel alongside wildcard categories like "whatever's in the fridge" and "order delivery." The wildcard keeps the wheel practical on days when you haven't planned ahead.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">Pro tip: weight the wheel</p>
           <p class="text-sm text-muted-foreground">Real Wheel Picker supports weighted entries. If you want "quick pasta" to come up more often than "elaborate Sunday roast," give quick pasta a weight of 3 and the roast a weight of 1. The wheel will pick proportionally. Use this to match your actual cooking frequency — not your aspirational cooking frequency.</p>
         </div>
@@ -165,7 +165,7 @@ const weeklyPlan = [
         <h3 class="text-lg font-semibold text-foreground">Quick meals (under 25 minutes)</h3>
         <div class="space-y-2">
           {quickMeals.map((meal) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex items-start gap-4">
+            <div class="ruled flex items-start gap-4">
               <div class="shrink-0 text-right w-16">
                 <span class="text-xs font-mono bg-primary/10 text-primary px-2 py-0.5 rounded">{meal.time}</span>
               </div>
@@ -191,7 +191,7 @@ const weeklyPlan = [
             { name: "Chicken fajitas", notes: "High effort-to-enjoyment ratio, great leftovers" },
             { name: "Mushroom risotto", notes: "Requires stirring attention but only 35 minutes" },
           ].map((meal) => (
-            <div class="bg-card border border-border rounded-xl p-4">
+            <div class="ruled">
               <p class="font-semibold text-foreground text-sm">{meal.name}</p>
               <p class="text-xs text-muted-foreground">{meal.notes}</p>
             </div>
@@ -210,7 +210,7 @@ const weeklyPlan = [
             { name: "Lamb shoulder", notes: "Slow roasted until it falls apart — 4 hours, worth every minute" },
             { name: "Ramen from scratch", notes: "Project cooking at its finest — bone broth, 6-hour simmer" },
           ].map((meal) => (
-            <div class="bg-card border border-border rounded-xl p-4">
+            <div class="ruled">
               <p class="font-semibold text-foreground text-sm">{meal.name}</p>
               <p class="text-xs text-muted-foreground">{meal.notes}</p>
             </div>
@@ -239,13 +239,13 @@ const weeklyPlan = [
         </p>
         <div class="space-y-3">
           {cuisineOptions.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-4">
+            <div class="ruled">
               <p class="font-semibold text-foreground text-sm">{item.cuisine}</p>
               <p class="text-xs text-muted-foreground mt-1">{item.examples}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The two-spin approach</p>
           <p class="text-sm text-muted-foreground">Spin once for cuisine, then spin again within that cuisine for a specific dish. This creates a fun game out of dinner decision-making and gets everyone involved. Kids especially love being in charge of the second spin.</p>
         </div>
@@ -258,7 +258,7 @@ const weeklyPlan = [
         </p>
         <div class="space-y-3">
           {restaurantCategories.map((item) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-4">
+            <div class="ruled flex gap-4">
               <p class="font-semibold text-foreground text-sm w-36 shrink-0">{item.type}</p>
               <p class="text-xs text-muted-foreground">{item.examples}</p>
             </div>
@@ -278,7 +278,7 @@ const weeklyPlan = [
         </p>
         <div class="space-y-3">
           {weeklyPlan.map((day) => (
-            <div class="bg-card border border-border rounded-xl p-4 flex gap-4">
+            <div class="ruled flex gap-4">
               <p class="font-semibold text-foreground text-sm w-28 shrink-0">{day.day}</p>
               <div>
                 <p class="text-sm font-medium text-foreground">{day.category}</p>
@@ -307,7 +307,7 @@ const weeklyPlan = [
             { title: "Kids get one guaranteed night", desc: "Friday night or Saturday — a kid's choice night is not spun. This takes the pressure off the wheel needing to satisfy everyone every night. Six nights wheel-decided, one night theirs." },
             { title: "Spin in front of them", desc: "The ritual matters. Open the laptop together, paste the list, spin. The shared experience of watching the wheel spin is half the fun. It becomes a family activity, not just a tool." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground text-sm">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -327,7 +327,7 @@ const weeklyPlan = [
             { title: "Preference vs restriction", desc: "Be honest about the difference. 'I don't really feel like Indian food tonight' is a preference — the wheel still wins. 'Gluten gives me serious gastrointestinal distress' is a restriction — spin again. The wheel respects restrictions; it ignores preferences." },
             { title: "Flexible entries", desc: "Add versatile meals that adapt easily: 'Grain bowls' (can be vegetarian, vegan, or with chicken), 'Tacos' (beef or black bean), 'Stir-fry' (any protein). These flex entries work for almost any dietary situation." },
           ].map((item) => (
-            <div class="bg-card border border-border rounded-xl p-5 space-y-1">
+            <div class="ruled space-y-1">
               <p class="font-semibold text-foreground text-sm">{item.title}</p>
               <p class="text-sm text-muted-foreground">{item.desc}</p>
             </div>
@@ -348,7 +348,7 @@ const weeklyPlan = [
             { n: "4", t: "Save the wheel configuration", d: "Click the share icon to copy the URL. Save it as a bookmark or phone shortcut. Now the wheel is always ready with your meals pre-loaded." },
             { n: "5", t: "Spin at dinner time", d: "Open the bookmark, spin, done. The wheel chooses. Discussion over." },
           ].map((step) => (
-            <div class="flex gap-4 bg-card border border-border rounded-xl p-5">
+            <div class="ruled flex gap-4">
               <span class="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0">{step.n}</span>
               <div>
                 <p class="font-semibold text-foreground">{step.t}</p>
@@ -357,13 +357,13 @@ const weeklyPlan = [
             </div>
           ))}
         </ol>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The family shortcut trick</p>
           <p class="text-sm text-muted-foreground">Save the wheel URL as a home screen shortcut on your phone. On iOS: open in Safari → Share → Add to Home Screen. On Android: open in Chrome → menu → Add to Home Screen. Now your meal wheel is one tap away — faster than opening any app.</p>
         </div>
       </section>
 
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <h2 class="text-2xl font-bold text-foreground">End the dinner debate tonight</h2>
         <p class="text-muted-foreground">Set up your meal wheel in 3 minutes. Free, no signup, works on any device.</p>
         <div class="flex flex-wrap gap-3 justify-center">

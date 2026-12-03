@@ -49,7 +49,7 @@ export const seoPages: Record<string, SEOPageConfig> = {
 <strong class="text-foreground">Popular uses for a random wheel</strong>
 Giveaways and contest draws, classroom random student pickers, team standup order, office lunch deciders, party game starters, Dungeons & Dragons random encounter tables, workout challenge wheels, and anything else where you want a fair, visually engaging random decision.
 
-For weighted draws where some entries have higher odds, see our <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted random picker</a>. For social media giveaways with comment filtering, see our <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a>.`,
+For weighted draws where some entries have higher odds, see our <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted random picker</a>. For social media giveaways with comment filtering, see our <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a>.`,
     metaTitle: "Random Wheel — Free Custom Spinner | Decide Anything",
     metaDescription: "Create a custom wheel with any options and spin. Cryptographically random, instant results, no signup. The fastest free spinner wheel online.",
     faqs: [
@@ -129,7 +129,7 @@ If some entries should have higher odds — multi-ticket raffles, weighted prize
 Every spin uses <code>crypto.getRandomValues()</code> — a cryptographically secure RNG built into every modern browser. The result is not predictable, not reproducible, and not influenced by us. Your list of names never leaves your device. When you close the tab, everything is gone.
 
 <strong class="text-foreground">Need more than a simple picker?</strong>
-Try our <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted random picker</a> if some participants deserve higher odds (e.g., for loyalty programs or multi-ticket raffles). For social media giveaways, our <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> lets you paste raw Instagram or TikTok comments and filter by keyword, tags, and duplicates before spinning.`,
+Try our <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted random picker</a> if some participants deserve higher odds (e.g., for loyalty programs or multi-ticket raffles). For social media giveaways, our <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> lets you paste raw Instagram or TikTok comments and filter by keyword, tags, and duplicates before spinning.`,
     metaTitle: "Random Name Picker — Free Wheel Spinner | No Signup",
     metaDescription: "Pick a random name in 2 seconds. Paste your list, spin the wheel, get a fair result. Free, private, cryptographically random. No account needed.",
     faqs: [
@@ -170,7 +170,7 @@ Try our <a href="/weighted-random-picker" class="text-primary underline hover:no
 None of the big platforms — Instagram, TikTok, YouTube, Twitch — actually require any specific proof of fairness for prize draws. What they care about is whether the draw is fraudulent on its face. A visible wheel with everyone's name on it crosses that bar comfortably. We've seen people pair the spin with a notarised list for high-stakes draws (cars, paid trips), but for a $50 gift card the screen-record is plenty.
 
 <strong class="text-foreground">Things people try and how they go</strong>
-A few patterns we've watched users develop over time. Round-robin draws — same wheel, remove the winner after each spin, redraw — work great for tier prizes. Multi-account fraud is harder to fight than you'd think; the "exclude suspected bots" toggle on the <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> catches accounts that look auto-generated (all digits in the handle, no vowels), but a determined bad actor with five real-looking sockpuppets will get through. If that matters, weight entries by account age via the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a>.
+A few patterns we've watched users develop over time. Round-robin draws — same wheel, remove the winner after each spin, redraw — work great for tier prizes. Multi-account fraud is harder to fight than you'd think; the "exclude suspected bots" toggle on the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> catches accounts that look auto-generated (all digits in the handle, no vowels), but a determined bad actor with five real-looking sockpuppets will get through. If that matters, weight entries by account age via the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a>.
 
 For step-by-step walkthroughs of platform-specific giveaways, see the <a href="/how-to-pick-a-random-winner" class="text-primary underline hover:no-underline">picking-winners guide</a>.`,
     metaTitle: "Giveaway Picker Wheel — Free Random Winner Generator",
@@ -393,7 +393,7 @@ If you need to split a class of 28 into balanced groups rather than pick one stu
 The mildly annoying part of an IG giveaway is collecting comments. Instagram caps the visible comment count and replies expand inline; copy-paste from the app works but pastes a wall of usernames + reply markers. The picker strips Instagram's comment-thread metadata (timestamps, "@user replied", emoji-only entries) and gives you a clean list. Duplicates are removed by default; toggle that off if your rule is "more comments = more entries."
 
 <strong class="text-foreground">Tag-2-friends rules</strong>
-The <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> has a "minimum @ tags in comment" filter. Set it to 2 and only entries whose comment contains at least 2 @-mentions stay in. This is the cleanest way to enforce "tag 2 friends to enter" without manually scanning replies.
+The <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> has a "minimum @ tags in comment" filter. Set it to 2 and only entries whose comment contains at least 2 @-mentions stay in. This is the cleanest way to enforce "tag 2 friends to enter" without manually scanning replies.
 
 Once you've got the cleaned list, paste it here or stay on the social giveaway picker and spin from there. Either works.`,
     metaTitle: "Instagram Giveaway Picker — Free Winner Selector | Real Wheel Picker",
@@ -424,7 +424,7 @@ Screenshot-based "I picked @user randomly" announcements get accused of being fa
 <strong class="text-foreground">A note on platform rules</strong>
 TikTok Community Guidelines don't restrict prize draws as long as the contest itself is legal in the host's region and the prize delivery isn't a scam. Random-selection method isn't regulated. The clip-as-proof approach is what we see top creators using by default.
 
-For multi-platform draws (TikTok + Instagram + Twitter at the same time), combine the lists into the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">main giveaway picker</a>. For comment filtering by required keywords (e.g. "enter 🎁" must appear), the <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> has a keyword filter.`,
+For multi-platform draws (TikTok + Instagram + Twitter at the same time), combine the lists into the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">main giveaway picker</a>. For comment filtering by required keywords (e.g. "enter 🎁" must appear), the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> has a keyword filter.`,
     metaTitle: "TikTok Giveaway Picker — Free Winner Selector | Real Wheel Picker",
     metaDescription: "Paste raw TikTok comments, the picker cleans the reply markers and dupes, spin while recording, post the clip. No API key, no signup.",
     relatedBlogPost: { slug: "/blog/tiktok-giveaway-guide", title: "How to Run a TikTok Giveaway That Gets Results" },
@@ -453,7 +453,7 @@ Sort comments by Newest first. YouTube's default "Top comments" sort reorders by
 <strong class="text-foreground">Sub-only versus all-comment draws</strong>
 Members-only draws are easier to verify (YouTube Studio gives you a clean active-members CSV), and they convert better as channel-growth tools because the entry barrier creates the conversion. Open-comment draws cast a wider net but get more bots and the verification work falls on you.
 
-For comment-keyword filtering ("must include #giveaway" or similar) the <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> handles it. For weighted draws where channel members count for 3× a non-member's chance, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> sets that ratio.`,
+For comment-keyword filtering ("must include #giveaway" or similar) the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> handles it. For weighted draws where channel members count for 3× a non-member's chance, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> sets that ratio.`,
     metaTitle: "YouTube Giveaway Picker — Free Subscriber Winner Selector",
     metaDescription: "Paste comments or the YouTube Studio members CSV, spin once, screen-record the result. YPP-friendly, no API key, no signup.",
     relatedBlogPost: { slug: "/blog/youtube-giveaway-guide", title: "How to Run a YouTube Giveaway That Grows Your Channel" },
@@ -509,7 +509,7 @@ For server-wide draws where you want the giveaway message itself to handle entri
 Open the retweets panel of your giveaway tweet (click the retweet count). X paginates aggressively, so scroll until "End of retweets" appears or until you've covered the entry deadline. Select the username column with click-drag, copy, paste here. The picker drops @-symbols, removes duplicates by default, and gives you a clean list to spin.
 
 <strong class="text-foreground">Bot defence on X</strong>
-X giveaways attract a higher proportion of bot entries than other platforms because the entry barrier (RT or reply) is the lowest of any major social network. The <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a> has an "exclude suspected bots" toggle that catches handles with the all-digit or no-vowel patterns generated en masse. Verified accounts (legacy or paid Blue) typically pass through that filter; if you want to weight them higher to bias toward real engagement, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> sets per-entry odds.`,
+X giveaways attract a higher proportion of bot entries than other platforms because the entry barrier (RT or reply) is the lowest of any major social network. The <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a> has an "exclude suspected bots" toggle that catches handles with the all-digit or no-vowel patterns generated en masse. Verified accounts (legacy or paid Blue) typically pass through that filter; if you want to weight them higher to bias toward real engagement, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> sets per-entry odds.`,
     metaTitle: "Twitter Giveaway Picker — Free X Contest Winner Selector",
     metaDescription: "The post-API-shutdown way to pick X giveaway winners. Paste retweeters or repliers, spin, post the clip. No $100/mo API tier needed.",
     relatedBlogPost: { slug: "/blog/twitter-giveaway-guide", title: "How to Run a Twitter/X Giveaway That Goes Viral" },
@@ -538,7 +538,7 @@ On a public Page, the comment thread is your participant list. On a private Grou
 <strong class="text-foreground">The "must share to enter" trap</strong>
 Lots of Pages still post "comment + share to enter" giveaways. Sharing is technically prohibited as an entry requirement. Meta enforces this inconsistently — small Pages get away with it, large brands get flagged. Stick to "comment to enter" and you don't have to worry about the policy review email.
 
-For weighted draws where Page fans get higher odds than first-time commenters, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> handles per-entry weighting. For keyword-filtered draws (e.g., "must mention #brand"), use the <a href="/social-giveaway" class="text-primary underline hover:no-underline">social giveaway picker</a>.`,
+For weighted draws where Page fans get higher odds than first-time commenters, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> handles per-entry weighting. For keyword-filtered draws (e.g., "must mention #brand"), use the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">social giveaway picker</a>.`,
     metaTitle: "Facebook Giveaway Picker — Free Contest Winner Selector",
     metaDescription: "Paste FB post comments, spin, screen-record. Meta-Promotions-Guidelines-compliant workflow. Works for Pages, Groups, and Live streams.",
     relatedBlogPost: { slug: "/blog/facebook-giveaway-guide", title: "How to Run a Facebook Giveaway the Right Way" },

@@ -66,7 +66,7 @@ const jsonLd = {
         <span class="text-foreground">Jeu de la Bouteille</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Jeu de la Bouteille en Ligne — Tourner la Bouteille
         </h1>
@@ -82,8 +82,8 @@ const jsonLd = {
       </section>
 
       <section class="space-y-8">
-        <div class="p-6 rounded-xl border bg-card border-border space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-foreground">Comment jouer au jeu de la bouteille en ligne</h2>
+        <div class="ruled space-y-4">
+          <h2 class="doc-title">Comment jouer au jeu de la bouteille en ligne</h2>
           <ol class="space-y-3 text-muted-foreground">
             <li class="flex gap-3">
               <span class="text-primary font-bold shrink-0">1.</span>
@@ -100,8 +100,8 @@ const jsonLd = {
           </ol>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-foreground">Variantes et règles du jeu de la bouteille</h2>
+        <div class="ruled space-y-4">
+          <h2 class="doc-title">Variantes et règles du jeu de la bouteille</h2>
           <p class="text-muted-foreground leading-relaxed">
             Le jeu de la bouteille classique existe depuis des décennies, mais les versions modernes
             vont bien au-delà de l'original. Voici des variantes populaires que vous pouvez jouer
@@ -117,10 +117,10 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Questions fréquentes</h2>
+        <h2 class="doc-title">Questions fréquentes</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -129,7 +129,7 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Outils similaires</h2>
+        <h2 class="doc-title">Outils similaires</h2>
         <ul class="space-y-3">
           {[
             { href: "/tirage-au-sort", label: "Tirage au Sort", desc: "Roue de tirage au sort en ligne, gratuite." },
@@ -138,11 +138,10 @@ const jsonLd = {
             { href: "/templates", label: "Tous les templates", desc: "50 roues prêtes à utiliser." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

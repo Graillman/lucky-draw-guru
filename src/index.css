@@ -32,7 +32,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 3% 12%;
 
-    --primary: 215 92% 44%;
+    /* The accent is ink, not blue: the wheel is the only coloured object on a
+       page, so buttons, links and selected states stay black (white in dark). */
+    --primary: 240 14% 10%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 240 8% 93%;
@@ -49,38 +51,38 @@
 
     --border: 240 6% 86%;
     --input: 240 5% 78%;
-    --ring: 215 92% 44%;
+    --ring: 240 14% 10%;
 
     --radius: 0.75rem;
 
     /* Anciens noms conservés (utilisés par des classes existantes) : ils
        pointent maintenant sur le bleu d'action et le graphite. */
-    --gold: 215 92% 44%;
-    --gold-glow: 215 92% 56%;
+    --gold: 240 14% 10%;
+    --gold-glow: 240 10% 22%;
     --navy-deep: 240 11% 96.5%;
     --navy-light: 240 8% 93%;
     --purple: 240 3% 12%;
     --purple-glow: 240 3% 30%;
 
-    --gradient-gold: linear-gradient(hsl(215, 92%, 44%), hsl(215, 92%, 44%));
+    --gradient-gold: linear-gradient(hsl(240, 14%, 10%), hsl(240, 14%, 10%));
     --gradient-purple: linear-gradient(hsl(240, 3%, 12%), hsl(240, 3%, 12%));
     --gradient-card: linear-gradient(hsl(0, 0%, 100%), hsl(0, 0%, 100%));
     /* Fond de page : couleur unie. 107 pages l'appliquent en style inline. */
     --gradient-bg: hsl(240, 11%, 96.5%);
     --gradient-bg-purple: hsl(240, 11%, 96.5%);
 
-    --shadow-gold: 0 8px 24px -12px hsl(215 92% 44% / 0.45);
+    --shadow-gold: 0 8px 24px -12px hsl(240 14% 10% / 0.35);
     --shadow-purple: 0 8px 24px -12px hsl(240 3% 12% / 0.35);
     --shadow-card: 0 1px 2px hsl(240 6% 10% / 0.04), 0 8px 24px -12px hsl(240 6% 10% / 0.12);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 3% 12%;
-    --sidebar-primary: 215 92% 44%;
+    --sidebar-primary: 240 14% 10%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 8% 93%;
     --sidebar-accent-foreground: 240 3% 12%;
     --sidebar-border: 240 6% 86%;
-    --sidebar-ring: 215 92% 44%;
+    --sidebar-ring: 240 14% 10%;
   }
 
   /* Sombre : même valeurs dans les deux blocs. Le premier sert sans
@@ -95,7 +97,7 @@
       --card-foreground: 240 6% 96%;
       --popover: 240 5% 13%;
       --popover-foreground: 240 6% 96%;
-      --primary: 212 100% 64%;
+      --primary: 240 6% 96%;
       --primary-foreground: 240 6% 7%;
       --secondary: 240 4% 17%;
       --secondary-foreground: 240 6% 96%;
@@ -107,33 +109,33 @@
       --destructive-foreground: 240 6% 7%;
       --border: 240 4% 22%;
       --input: 240 4% 28%;
-      --ring: 212 100% 64%;
+      --ring: 240 6% 96%;
 
-      --gold: 212 100% 64%;
-      --gold-glow: 212 100% 74%;
+      --gold: 240 6% 96%;
+      --gold-glow: 0 0% 100%;
       --navy-deep: 240 6% 7%;
       --navy-light: 240 4% 17%;
       --purple: 240 6% 96%;
       --purple-glow: 240 6% 80%;
 
-      --gradient-gold: linear-gradient(hsl(212, 100%, 64%), hsl(212, 100%, 64%));
+      --gradient-gold: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
       --gradient-purple: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
       --gradient-card: linear-gradient(hsl(240, 5%, 11%), hsl(240, 5%, 11%));
       --gradient-bg: hsl(240, 6%, 7%);
       --gradient-bg-purple: hsl(240, 6%, 7%);
 
-      --shadow-gold: 0 8px 24px -12px hsl(212 100% 64% / 0.5);
+      --shadow-gold: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
       --shadow-purple: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
       --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
       --sidebar-background: 240 5% 11%;
       --sidebar-foreground: 240 6% 96%;
-      --sidebar-primary: 212 100% 64%;
+      --sidebar-primary: 240 6% 96%;
       --sidebar-primary-foreground: 240 6% 7%;
       --sidebar-accent: 240 4% 17%;
       --sidebar-accent-foreground: 240 6% 96%;
       --sidebar-border: 240 4% 22%;
-      --sidebar-ring: 212 100% 64%;
+      --sidebar-ring: 240 6% 96%;
     }
   }
 
@@ -145,7 +147,7 @@
     --card-foreground: 240 6% 96%;
     --popover: 240 5% 13%;
     --popover-foreground: 240 6% 96%;
-    --primary: 212 100% 64%;
+    --primary: 240 6% 96%;
     --primary-foreground: 240 6% 7%;
     --secondary: 240 4% 17%;
     --secondary-foreground: 240 6% 96%;
@@ -157,33 +159,33 @@
     --destructive-foreground: 240 6% 7%;
     --border: 240 4% 22%;
     --input: 240 4% 28%;
-    --ring: 212 100% 64%;
+    --ring: 240 6% 96%;
 
-    --gold: 212 100% 64%;
-    --gold-glow: 212 100% 74%;
+    --gold: 240 6% 96%;
+    --gold-glow: 0 0% 100%;
     --navy-deep: 240 6% 7%;
     --navy-light: 240 4% 17%;
     --purple: 240 6% 96%;
     --purple-glow: 240 6% 80%;
 
-    --gradient-gold: linear-gradient(hsl(212, 100%, 64%), hsl(212, 100%, 64%));
+    --gradient-gold: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
     --gradient-purple: linear-gradient(hsl(240, 6%, 96%), hsl(240, 6%, 96%));
     --gradient-card: linear-gradient(hsl(240, 5%, 11%), hsl(240, 5%, 11%));
     --gradient-bg: hsl(240, 6%, 7%);
     --gradient-bg-purple: hsl(240, 6%, 7%);
 
-    --shadow-gold: 0 8px 24px -12px hsl(212 100% 64% / 0.5);
+    --shadow-gold: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
     --shadow-purple: 0 8px 24px -12px hsl(0 0% 0% / 0.6);
     --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
     --sidebar-background: 240 5% 11%;
     --sidebar-foreground: 240 6% 96%;
-    --sidebar-primary: 212 100% 64%;
+    --sidebar-primary: 240 6% 96%;
     --sidebar-primary-foreground: 240 6% 7%;
     --sidebar-accent: 240 4% 17%;
     --sidebar-accent-foreground: 240 6% 96%;
     --sidebar-border: 240 4% 22%;
-    --sidebar-ring: 212 100% 64%;
+    --sidebar-ring: 240 6% 96%;
   }
 }
 

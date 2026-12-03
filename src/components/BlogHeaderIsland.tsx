@@ -95,7 +95,6 @@ const BlogHeaderContent = ({ featured, rest }: BlogHeaderIslandProps) => {
             { href: "/", label: "Spin the Wheel" },
             { href: "/giveaway-picker", label: "Giveaway Picker" },
             { href: "/classroom-picker", label: "Classroom Picker" },
-            { href: "/team-generator", label: "Team Generator" },
             { href: "/instagram-giveaway-picker", label: "Instagram Picker" },
             { href: "/weighted-random-picker", label: "Weighted Picker" },
           ].map((tool) => (

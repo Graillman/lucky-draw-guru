@@ -113,7 +113,7 @@ const twitchRules = [
         <p class="text-muted-foreground leading-relaxed">
           Unlike social media giveaways where most people see a static post, Twitch giveaways happen live. Your entire chat watches the wheel spin in real time. That shared moment of anticipation creates genuine community engagement.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="text-sm font-semibold text-foreground flex items-center gap-2"><Video className="w-4 h-4 text-primary" /> What a Twitch giveaway delivers:</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Viewer count spikes — people join specifically for giveaway streams</li>
@@ -156,7 +156,7 @@ const twitchRules = [
         <h2 class="text-2xl font-bold text-foreground">How to Run a Twitch Giveaway Live on Stream</h2>
         <div class="space-y-4">
           {steps.map((step) => (
-            <div key={step.n} class="bg-card border border-border rounded-xl p-5 space-y-3">
+            <div key={step.n} class="ruled space-y-3">
               <div class="flex items-start gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{step.n}</span>
                 <h3 class="font-semibold text-foreground text-lg leading-tight">{step.title}</h3>
@@ -180,7 +180,7 @@ const twitchRules = [
         <h2 class="text-2xl font-bold text-foreground">Best Prizes for Twitch Giveaways</h2>
         <div class="grid sm:grid-cols-2 gap-3">
           {prizeCategories.map((cat, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-4 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <h3 class="font-semibold text-foreground text-sm">{cat.cat}</h3>
               <ul class="space-y-1">
                 {cat.items.map((item, j) => (
@@ -212,7 +212,7 @@ const twitchRules = [
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-6 md:p-8 space-y-4 text-center">
+      <section class="cta-band space-y-4">
         <h2 class="text-xl font-bold text-foreground">Ready to run your Twitch giveaway?</h2>
         <p class="text-muted-foreground">Screen-share Real Wheel Picker live on stream for a transparent, exciting draw your chat will love.</p>
         <div class="flex flex-wrap justify-center gap-3">

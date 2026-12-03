@@ -94,11 +94,6 @@ const USES = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="fr" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -111,7 +106,7 @@ const USES = [
         </nav>
 
         {/* Hero */}
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Roue des noms en ligne — Gratuite et instantanée
           </h1>
@@ -128,7 +123,7 @@ const USES = [
           <h2 class="text-xl font-bold text-foreground">Pourquoi utiliser une roue des noms ?</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {USES.map((use, i) => (
-              <li class="flex items-start gap-3 bg-card border border-border rounded-xl p-4">
+              <li class="ruled flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <span class="text-sm text-muted-foreground">{use}</span>
               </li>
@@ -139,7 +134,7 @@ const USES = [
         <AdPlaceholder position="after-use-cases" client:visible />
 
         {/* SEO text */}
-        <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <section class="ruled space-y-3">
           <h2 class="text-xl font-bold text-foreground">La roue des noms : l'outil des enseignants et animateurs</h2>
           <p class="text-muted-foreground leading-relaxed">
             La roue des noms est devenue un incontournable dans les classes, les animations et les concours en ligne. En visualisant la sélection aléatoire — regarder la roue tourner, ralentir, s'arrêter — vous créez un moment de suspense partagé qui renforce l'engagement et la confiance dans le résultat.
@@ -160,7 +155,7 @@ const USES = [
             ].map((link) => (
               <a
                 href={link.href}
-                class="p-4 bg-card border border-border rounded-xl text-center hover:border-primary/50 hover:shadow-md transition-all text-sm font-semibold text-foreground"
+                class="chip-link"
               >
                 {link.label}
               </a>
@@ -180,7 +175,7 @@ const USES = [
               ["La roue des noms est-elle utilisable sur mobile ?",
                "Oui, entièrement responsive. Fonctionne sur iPhone, Android, tablette et ordinateur sans application à télécharger."],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>

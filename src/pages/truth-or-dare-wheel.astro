@@ -75,7 +75,7 @@ const jsonLd = {
         <span class="text-foreground">Truth or Dare Wheel</span>
       </nav>
 
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Truth or Dare Wheel — Spin to Decide
         </h1>
@@ -88,25 +88,25 @@ const jsonLd = {
       <!-- Tool above the fold -->
       <SEOPageIsland slug="truth-or-dare-wheel" hideHero client:load />
 
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Set Up Truth or Dare with the Wheel</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How to Set Up Truth or Dare with the Wheel</h2>
         <div class="grid sm:grid-cols-2 gap-4 pt-2">
-          <div class="p-4 rounded-xl bg-card border border-border space-y-2">
+          <div class="ruled space-y-2">
             <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mb-2">1</div>
             <p class="font-semibold text-foreground text-sm">Simple setup (2 options)</p>
             <p class="text-xs text-muted-foreground">Add "Truth" and "Dare" as your two entries. Spin to randomly pick which one the current player faces.</p>
           </div>
-          <div class="p-4 rounded-xl bg-card border border-border space-y-2">
+          <div class="ruled space-y-2">
             <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mb-2">2</div>
             <p class="font-semibold text-foreground text-sm">Custom questions and dares</p>
             <p class="text-xs text-muted-foreground">Add specific truth questions and dare challenges. The wheel picks one directly — no follow-up decision needed.</p>
           </div>
-          <div class="p-4 rounded-xl bg-card border border-border space-y-2">
+          <div class="ruled space-y-2">
             <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mb-2">3</div>
             <p class="font-semibold text-foreground text-sm">Pick who goes next</p>
             <p class="text-xs text-muted-foreground">Open a second wheel tab with all player names. Spin it to pick the next player randomly — eliminates "I don't want to go".</p>
           </div>
-          <div class="p-4 rounded-xl bg-card border border-border space-y-2">
+          <div class="ruled space-y-2">
             <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mb-2">4</div>
             <p class="font-semibold text-foreground text-sm">No-repeat mode</p>
             <p class="text-xs text-muted-foreground">Enable no-repeat mode so each question or dare can only come up once per round. Fresh experience every spin.</p>
@@ -115,13 +115,13 @@ const jsonLd = {
       </section>
 
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Truth or Dare Wheel Ideas</h2>
+        <h2 class="doc-title">Truth or Dare Wheel Ideas</h2>
         <p class="text-muted-foreground leading-relaxed">
           You can add any combination of truths, dares, or other prompts. Here are some ideas to get started:
         </p>
 
         <div class="grid md:grid-cols-2 gap-6">
-          <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+          <div class="ruled space-y-3">
             <h3 class="text-lg font-bold text-foreground">Truth Ideas</h3>
             <ul class="space-y-2 text-sm text-muted-foreground">
               <li class="flex gap-2"><span class="text-primary">•</span> What is your most embarrassing memory?</li>
@@ -133,7 +133,7 @@ const jsonLd = {
             </ul>
           </div>
 
-          <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+          <div class="ruled space-y-3">
             <h3 class="text-lg font-bold text-foreground">Dare Ideas</h3>
             <ul class="space-y-2 text-sm text-muted-foreground">
               <li class="flex gap-2"><span class="text-primary">•</span> Do your best impression of someone in the room</li>
@@ -148,10 +148,10 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -160,7 +160,7 @@ const jsonLd = {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Party Tools</h2>
+        <h2 class="doc-title">Related Party Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/party-wheel", label: "Party Wheel", desc: "General party game wheel for any group activity." },
@@ -170,11 +170,10 @@ const jsonLd = {
             { href: "/random-picker-no-repeat", label: "No-Repeat Picker", desc: "Ensure every player gets picked before anyone repeats." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

@@ -70,11 +70,6 @@ const defaultParticipants = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="de" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -85,7 +80,7 @@ const defaultParticipants = [
           <span class="text-foreground">Namenrad</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Namenrad Online — Zufälligen Namen auswählen
           </h1>
@@ -94,13 +89,13 @@ const defaultParticipants = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
+
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Namenrad:</strong> Trage alle Namen ein, drehe das Rad und erhalte sofort einen zufälligen Namen. Kryptografisch fair — mit <code>window.crypto.getRandomValues()</code>. Jeder Name hat exakt die gleiche Wahrscheinlichkeit.
           </p>
         </section>
-
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
 
         <section class="space-y-3">
           <h2 class="text-xl font-bold text-foreground">Einsatzmöglichkeiten</h2>
@@ -111,7 +106,7 @@ const defaultParticipants = [
               ["Gruppenspiele", "Entscheiden, wer anfängt oder eine Aufgabe übernimmt."],
               ["Team-Meetings", "Zufällig Moderatoren oder Aufgaben vergeben."],
             ].map(([title, desc], i) => (
-              <div class="bg-card border border-border rounded-xl p-4">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-1">{title}</p>
                 <p class="text-sm text-muted-foreground">{desc}</p>
               </div>
@@ -127,10 +122,9 @@ const defaultParticipants = [
             {[
               { label: "Zufallsgenerator", href: "/zufallsgenerator" },
               { label: "Classroom Picker", href: "/classroom-picker" },
-              { label: "Team Generator", href: "/team-generator" },
             ].map((link) => (
               <a href={link.href}
-                class="p-4 bg-card border border-border rounded-xl text-center hover:border-primary/50 hover:shadow-md transition-all text-sm font-semibold text-foreground">
+                class="chip-link">
                 {link.label}
               </a>
             ))}

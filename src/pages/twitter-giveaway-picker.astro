@@ -66,7 +66,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Twitter / X Giveaway Picker — Fair RT to Win Draws
         </h1>
@@ -80,8 +80,8 @@ const jsonLd = {
       <SEOPageIsland slug="twitter-giveaway-picker" hideHero client:load />
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Does the Twitter/X Giveaway Picker Work?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How Does the Twitter/X Giveaway Picker Work?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Collect your giveaway entries from Twitter/X — retweets, replies, or quote tweets — paste the handles into the wheel, and spin to select a random winner. Cryptographic randomness ensures the draw is fair and impossible to manipulate.
         </p>
@@ -92,9 +92,9 @@ const jsonLd = {
 
       <!-- Step-by-step guide -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Run a Twitter/X Giveaway</h2>
+        <h2 class="doc-title">How to Run a Twitter/X Giveaway</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Setting Up the Giveaway</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Post your giveaway tweet with: clear prize description, entry method (Follow + RT or Reply with something), deadline (date, time, timezone), winner announcement date.
@@ -104,7 +104,7 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Collecting Entries</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             For retweets: Twitter/X doesn't let you easily export who retweeted. Use Phantombuster or manually click the RT count and scroll through. For replies: scroll through the reply thread and copy handles.
@@ -114,7 +114,7 @@ const jsonLd = {
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Drawing and Announcing</h3>
           <ol class="space-y-2 text-sm text-muted-foreground">
             <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Paste handles into Real Wheel Picker</span></li>
@@ -128,7 +128,7 @@ const jsonLd = {
 
       <!-- Use Cases -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground text-center">Twitter/X Giveaway Use Cases</h2>
+        <h2 class="doc-title text-center">Twitter/X Giveaway Use Cases</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {[
             { emoji: "🎁", title: "Retweet Giveaways", desc: "Pick winners from RT participants" },
@@ -138,7 +138,7 @@ const jsonLd = {
             { emoji: "✨", title: "Brand Campaigns", desc: "Transparent promotional draws" },
             { emoji: "📡", title: "Twitter Spaces", desc: "Live draws during Spaces sessions" },
           ].map((c) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
+            <div class="ruled text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
               <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
               <p class="text-xs text-muted-foreground">{c.desc}</p>
@@ -149,10 +149,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -161,8 +161,8 @@ const jsonLd = {
       </section>
 
       <!-- SEO bottom -->
-      <section class="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Free Twitter/X Giveaway Picker — Fair RT to Win Draws</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Free Twitter/X Giveaway Picker — Fair RT to Win Draws</h2>
         <p class="text-muted-foreground leading-relaxed">
           Our Twitter giveaway picker selects random winners from your retweets, replies, or quote tweets. Screen-record the visual wheel spin and share it as proof of a fair draw.
         </p>
@@ -173,7 +173,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram post comments and story mentions." },
@@ -183,12 +183,11 @@ const jsonLd = {
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

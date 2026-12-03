@@ -62,7 +62,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           LinkedIn Giveaway Picker — Professional Contest Draws
         </h1>
@@ -75,8 +75,8 @@ const jsonLd = {
       <SEOPageIsland slug="linkedin-giveaway-picker" hideHero client:load />
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Does the LinkedIn Giveaway Picker Work?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How Does the LinkedIn Giveaway Picker Work?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Collect participant names from the comments on your LinkedIn post, load them into the wheel, and spin to select a winner. The cryptographic random selection is fair, auditable, and professional enough for a B2B audience.
         </p>
@@ -87,23 +87,23 @@ const jsonLd = {
 
       <!-- Step-by-step guide -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Run a LinkedIn Giveaway (B2B Style)</h2>
+        <h2 class="doc-title">How to Run a LinkedIn Giveaway (B2B Style)</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">What Works on LinkedIn</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             LinkedIn isn't Instagram. Your audience is professionals. The giveaway must feel relevant, not gimmicky. Effective formats: 'Comment your biggest challenge in [industry] for a chance to win [book/course/tool]', 'Share your prediction for [industry trend in 2026] — best answer wins a coaching session', 'We're giving away 3 annual licenses of [tool]. Comment why you'd use it.' What to avoid: 'Like and comment to win an iPad' (feels off-brand), generic gift cards, mystery prizes.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Collecting Entries from LinkedIn</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Go to your post. Scroll through comments. Copy the names of valid commenters. LinkedIn shows real full names — use these directly. LinkedIn doesn't have comment export tools. For posts with 100+ comments, you'll need to scroll and copy manually.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Announcing the Winner — The Professional Way</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Comment on your original post: 'Thanks to everyone who participated! After [X] entries, the wheel selected [Name]. Congrats!' Tag the winner. Post a screenshot or recording of the wheel (optional but builds trust). Thank participants individually if the count is manageable. This engagement further boosts the post's algorithm performance.
@@ -113,7 +113,7 @@ const jsonLd = {
 
       <!-- Use Cases -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground text-center">Use Cases</h2>
+        <h2 class="doc-title text-center">Use Cases</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
           {[
             { emoji: "💼", title: "B2B Contests", desc: "Professional course and tool giveaways" },
@@ -123,7 +123,7 @@ const jsonLd = {
             { emoji: "✨", title: "Coaching Sessions", desc: "Consulting time prize draws" },
             { emoji: "📈", title: "Thought Leadership", desc: "Comment-to-enter industry discussions" },
           ].map((c) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
+            <div class="ruled text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
               <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
               <p class="text-xs text-muted-foreground">{c.desc}</p>
@@ -134,10 +134,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -146,8 +146,8 @@ const jsonLd = {
       </section>
 
       <!-- SEO bottom -->
-      <section class="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Free LinkedIn Giveaway Picker — Professional Contest Draws</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Free LinkedIn Giveaway Picker — Professional Contest Draws</h2>
         <p class="text-muted-foreground leading-relaxed">
           Our LinkedIn giveaway picker brings transparent, random winner selection to professional networking. Run B2B contests, course giveaways, and event ticket drawings that boost your post reach and build industry credibility. For consumer-facing giveaways on other platforms, see our Instagram (<a href="/instagram-giveaway-picker" class="text-primary hover:underline">/instagram-giveaway-picker</a>), Facebook (<a href="/facebook-giveaway-picker" class="text-primary hover:underline">/facebook-giveaway-picker</a>), and Twitter/X (<a href="/twitter-giveaway-picker" class="text-primary hover:underline">/twitter-giveaway-picker</a>) pickers.
         </p>
@@ -155,7 +155,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram post comments." },
@@ -165,12 +165,11 @@ const jsonLd = {
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

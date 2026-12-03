@@ -6,10 +6,8 @@ import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
-import { CasinoRoulette } from "@/components/CasinoRoulette";
 import { DrawTitleInput } from "@/components/DrawTitleInput";
 import { WinnersCountInput } from "@/components/WinnersCountInput";
-import MicroTrustIndicators from "@/components/MicroTrustIndicators";
 import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
@@ -24,15 +22,6 @@ const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Fatima", weight: 1 },
 ];
 
-const iconEmoji: Record<string, string> = {
-  gift: '🎁',
-  video: '🎥',
-  graduation: '🎓',
-  users: '👥',
-  chart: '📊',
-  trophy: '🏆',
-  sparkles: '✨',
-};
 
 interface UseCase {
   icon: string;
@@ -91,9 +80,17 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [winnersCount, setWinnersCount] = useState(1);
   const wheelSectionRef = useRef<HTMLDivElement>(null);
 
-  const isAdvanced = mode === "advanced";
   const pageDefaults = propDefaults ?? DEFAULT_NAMES;
-  const displayParticipants = participants.length >= 2 ? participants : pageDefaults;
+  // Until the visitor edits the list, the example names are shown in the box as
+  // well as on the wheel (the box used to say "0 participants" under a wheel
+  // full of names). They are only saved once the visitor changes something.
+  const [touched, setTouched] = useState(false);
+  const editableList = !touched && participants.length === 0 ? pageDefaults : participants;
+  const handleListChange = useCallback((next: ParticipantEntry[]) => {
+    setTouched(true);
+    setParticipants(next);
+  }, [setParticipants]);
+  const displayParticipants = editableList.length >= 2 ? editableList : pageDefaults;
 
   // Social proof counter
   const { globalCount, increment } = useSpinCounter();
@@ -167,82 +164,40 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
   const handleRemoveWinnersAndRespin = useCallback(() => {
     if (winners.length > 0) {
-      const updatedParticipants = participants.filter(p => !winners.includes(p.pseudo));
-      setParticipants(updatedParticipants);
+      const updatedParticipants = editableList.filter(p => !winners.includes(p.pseudo));
+      handleListChange(updatedParticipants);
       setWinners([]);
       if (updatedParticipants.length >= 2) setTimeout(() => setIsSpinning(true), 100);
     }
-  }, [winners, participants, setParticipants]);
+  }, [winners, editableList, handleListChange]);
 
-  if (!isLoaded) return (
-    <div className="flex items-center justify-center w-full aspect-square max-w-md mx-auto">
-      <div className="relative w-full aspect-square rounded-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 animate-pulse">
-        <div className="absolute inset-4 rounded-full bg-white/50 dark:bg-gray-900/50"></div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-gray-400 dark:text-gray-500 text-sm font-medium">{t.preparingWheel}</span>
-        </div>
-      </div>
-    </div>
-  );
+  // The whole page is rendered on the server (it used to send only a grey
+  // placeholder until the saved list was read, so none of the text below was in
+  // the HTML). Until the saved list is known the wheel shows the example names.
+  const wheelSize = "min(92vw, max(260px, calc(100vh - 400px)), 520px)";
+  const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
   return (
-    <div className="space-y-8">
-      {/* Translated hero section — suppressed when the hosting page provides its own hero */}
+    <div>
+      {/* Hero: only when the page has not written its own */}
       {!hideHero && (displayH1 || displaySubtitle) && (
-        <section className="text-center space-y-4 py-4 md:py-6">
-          {displayH1 && (
-            <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-              {displayH1}
-            </h1>
-          )}
-          {displaySubtitle && (
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-              {displaySubtitle}
-            </p>
-          )}
-          {displayMicroText && (
-            <p className="text-sm text-muted-foreground">{displayMicroText}</p>
-          )}
+        <section className="page-hero" style={{ marginBottom: "1.5rem" }}>
+          {displayH1 && <h1>{displayH1}</h1>}
+          {displaySubtitle && <p>{displaySubtitle}</p>}
         </section>
       )}
 
-      {/* Translated how it works */}
-      {(displayHowItWorksTitle || displayHowItWorksText) && (
-        <section className="p-6 rounded-xl border bg-primary/5 border-primary/30">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-lg">
-              ❓
-            </div>
-            <div className="space-y-2">
-              {displayHowItWorksTitle && (
-                <h2 className="text-lg md:text-xl font-bold text-foreground">{displayHowItWorksTitle}</h2>
-              )}
-              {displayHowItWorksText && (
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{displayHowItWorksText}</p>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Interactive wheel */}
-      <div className={`flex flex-col lg:flex-row gap-6 items-start transition-all duration-500 ${isAdvanced ? "p-6 rounded-xl bg-accent/5 border border-accent/20" : ""}`}>
-        {/* LEFT: Wheel */}
-        <div ref={wheelSectionRef} className="flex-shrink-0 w-full lg:w-[500px] space-y-3 relative">
-          {/* Countdown overlay */}
+      {/* The tool: wheel and launch button on the left, entries and options on the right */}
+      <div className="tool-grid">
+        <div ref={wheelSectionRef} className="tool-wheel">
           {countdown !== null && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 rounded-xl">
-              <span className="text-8xl font-black text-white drop-shadow-2xl" style={{ textShadow: '0 0 40px rgba(255,255,255,0.5)' }}>
-                {countdown === 0 ? '🎲' : countdown}
-              </span>
-            </div>
+            <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
           )}
-          {drawTitle && (
-            <h2 className={`text-2xl font-bold text-center ${isAdvanced ? "text-accent" : "text-primary"}`}>
-              {drawTitle}
-            </h2>
-          )}
-          {winnersCount === 1 ? (
+          {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
+          {/* One wheel for every draw. With several winners it lands on the first
+              and draws the others without repeats; the ticket lists them all.
+              (A separate roulette with tiny labels used to replace it.) */}
+          <div className="wheel-stage">
             <SpinningWheel
               participants={displayParticipants}
               isSpinning={isSpinning}
@@ -251,167 +206,141 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               mode={mode}
               winnersCount={winnersCount}
               clickToSpinLabel="Click to spin"
+              displaySize={wheelSize}
             />
-          ) : (
-            <CasinoRoulette
-              participants={displayParticipants}
-              isSpinning={isSpinning}
-              onComplete={handleWheelComplete}
-              mode={mode}
-              winnersCount={winnersCount}
-            />
-          )}
+          </div>
           {!isSpinning && winners.length === 0 && (
-            <div className="space-y-3">
-              <DrawButton
-                onDraw={handleDraw}
-                isSpinning={isSpinning}
-                disabled={displayParticipants.length < 2}
-                participantCount={displayParticipants.length}
-                mode={mode}
-              />
-              <MicroTrustIndicators mode={mode} />
-            </div>
+            <DrawButton
+              onDraw={handleDraw}
+              isSpinning={isSpinning}
+              disabled={displayParticipants.length < 2}
+              participantCount={displayParticipants.length}
+              mode={mode}
+            />
           )}
           {winners.length > 0 && !isSpinning && (
             <WinnerResult
               winners={winners}
               onRelaunch={handleRelaunch}
               onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
-              canRemoveWinners={participants.length > winnersCount + 1}
+              canRemoveWinners={editableList.length > winnersCount + 1}
               drawTitle={drawTitle}
               mode={mode}
             />
           )}
         </div>
 
-        {/* RIGHT: Config */}
-        <div className="flex-1 w-full space-y-4 min-w-0">
+        <div className="tool-panel">
           {allowAdvanced && <DrawModes mode={mode} onModeChange={setMode} />}
-          <div className="grid grid-cols-2 gap-4">
-            <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} mode={mode} />
+          {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
+          <ParticipantInput
+            mode={mode}
+            participants={editableList}
+            onParticipantsChange={handleListChange}
+          />
+          {isLoaded && participants.length > 0 && <LocalStorageNotice mode="simple" />}
+          <div className="opt-list">
+            <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} />
             <WinnersCountInput
               count={winnersCount}
               onCountChange={setWinnersCount}
               maxWinners={Math.max(1, displayParticipants.length - 1)}
-              mode={mode}
             />
+            <label className="opt-row" style={{ cursor: "pointer" }} title="Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.">
+              <span className="opt-label">3-2-1 countdown</span>
+              <input
+                type="checkbox"
+                className="switch"
+                checked={countdownEnabled}
+                onChange={(e) => setCountdownEnabled(e.target.checked)}
+              />
+            </label>
           </div>
-          {mode === "advanced" && <AdvancedModeExplainer participants={participants} mode={mode} />}
-          <ParticipantInput
-            mode={mode}
-            participants={participants}
-            onParticipantsChange={setParticipants}
-          />
-          {participants.length > 0 && <LocalStorageNotice mode={mode} />}
         </div>
       </div>
 
-      {/* Social proof + countdown toggle */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        {globalCount > 500 && (
-          <div className="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-card/50">
-            <span className="text-xl">🌍</span>
-            <div>
-              <p className="text-sm font-bold text-foreground">{new Intl.NumberFormat('en-US').format(globalCount)} spins worldwide</p>
-              <p className="text-xs text-muted-foreground">Free, no signup, runs in your browser</p>
-            </div>
-          </div>
-        )}
-        <button
-          onClick={() => setCountdownEnabled(!countdownEnabled)}
-          title="Toggle 3-2-1 countdown before each spin (great for streamers)"
-          className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all text-sm font-medium ${
-            countdownEnabled
-              ? 'border-primary/50 bg-primary/10 text-primary'
-              : 'border-border bg-card/50 text-muted-foreground hover:text-foreground hover:border-primary/30'
-          }`}
-        >
-          <span>⏱</span>
-          <span>Countdown {countdownEnabled ? 'ON' : 'OFF'}</span>
-        </button>
-      </div>
-
-      {/* Draw history */}
+      {/* Recent draws on this device */}
       {drawHistory.length > 0 && (
-        <div className="p-4 rounded-xl border border-border bg-card/50 space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-              <span>📋</span> Recent draws
-            </h3>
+        <div className="draw-log" style={{ marginTop: "2.5rem" }}>
+          <div className="draw-log-head">
+            <span>Recent draws</span>
             <button
+              type="button"
               onClick={() => {
                 setDrawHistory([]);
                 try { localStorage.removeItem(`rw_hist_${slug}`); } catch {}
               }}
-              className="text-xs text-muted-foreground hover:text-destructive transition-colors"
+              className="font-medium text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
               Clear
             </button>
           </div>
-          <div className="space-y-1.5">
-            {drawHistory.map((entry, i) => {
-              const diff = Math.floor((Date.now() - entry.time) / 1000);
-              const rel = diff < 60 ? 'just now' : diff < 3600 ? `${Math.floor(diff / 60)}m ago` : `${Math.floor(diff / 3600)}h ago`;
-              return (
-                <div key={i} className="flex items-center justify-between py-1.5 px-3 rounded-lg bg-secondary/30">
-                  <span className="text-sm font-medium text-foreground">{entry.winners.join(', ')}</span>
-                  <span className="text-xs text-muted-foreground">{rel}</span>
-                </div>
-              );
-            })}
-          </div>
+          {drawHistory.map((entry, i) => {
+            const diff = Math.floor((Date.now() - entry.time) / 1000);
+            const rel = diff < 60 ? "just now" : diff < 3600 ? `${Math.floor(diff / 60)} min ago` : `${Math.floor(diff / 3600)} h ago`;
+            return (
+              <div key={i} className="draw-log-row">
+                <span className="font-medium text-foreground">{entry.winners.join(", ")}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{rel}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Use Cases */}
+      {globalCount > 500 && (
+        <p className="text-center text-xs text-muted-foreground" style={{ marginTop: "1.5rem" }}>
+          {new Intl.NumberFormat("en-US").format(globalCount)} spins on this site so far
+        </p>
+      )}
+
+      {/* How it works */}
+      {(displayHowItWorksTitle || displayHowItWorksText) && (
+        <section className="band band-ruled band-split">
+          {displayHowItWorksTitle && <h2 className="band-title">{displayHowItWorksTitle}</h2>}
+          {displayHowItWorksText && <p className="doc-p">{displayHowItWorksText}</p>}
+        </section>
+      )}
+
+      {/* When to use it */}
       {displayWhenToUseTitle && displayUseCases && displayUseCases.length > 0 && (
-        <section className="py-8 space-y-6">
-          <h2 className="text-xl md:text-2xl font-bold text-foreground text-center">{displayWhenToUseTitle}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <section className="band band-ruled">
+          <h2 className="band-title">{displayWhenToUseTitle}</h2>
+          <div className={useCaseCols}>
             {displayUseCases.map((useCase, i) => (
-              <div key={i} className="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">
-                  {iconEmoji[useCase.icon] ?? '⭐'}
-                </div>
-                <h3 className="font-semibold text-foreground text-sm mb-1">{useCase.title}</h3>
-                <p className="text-xs text-muted-foreground">{useCase.description}</p>
+              <div key={i}>
+                <h3>{useCase.title}</h3>
+                <p>{useCase.description}</p>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* SEO bottom section */}
+      {/* Longer explanation */}
       {(displaySeoTitle || displaySeoText) && (
-        <section className="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20">
-          {displaySeoTitle && <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4">{displaySeoTitle}</h2>}
-          {displaySeoText && <p className="text-sm md:text-base text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: displaySeoText }} />}
+        <section className="band band-ruled band-split">
+          {displaySeoTitle && <h2 className="band-title">{displaySeoTitle}</h2>}
+          <div>
+            {displaySeoText && <p className="doc-p" dangerouslySetInnerHTML={{ __html: displaySeoText }} />}
+            {relatedBlogPost && (
+              <p className="doc-p" style={{ marginTop: "1rem" }}>
+                {t.relatedBlogPostLabel} <a href={relatedBlogPost.slug}>{relatedBlogPost.title}</a>
+              </p>
+            )}
+          </div>
         </section>
       )}
 
-      {/* Related blog post */}
-      {relatedBlogPost && (
-        <section className="p-6 rounded-xl border bg-primary/5 border-primary/20">
-          <p className="text-sm text-muted-foreground mb-2">{t.relatedBlogPostLabel}</p>
-          <a href={relatedBlogPost.slug} className="font-semibold text-primary hover:underline">
-            {relatedBlogPost.title} →
-          </a>
-        </section>
-      )}
-
-      {/* FAQs */}
+      {/* Questions */}
       {displayFaqs && displayFaqs.length > 0 && (
-        <section className="space-y-4 py-4">
-          <h2 className="text-xl md:text-2xl font-bold text-foreground">{t.faqsTitle}</h2>
-          <div className="space-y-3">
+        <section className="band band-ruled band-split">
+          <h2 className="band-title">{t.faqsTitle}</h2>
+          <div className="faq">
             {displayFaqs.map(({ question, answer }, i) => (
-              <details key={i} className="bg-card border border-border rounded-xl p-5 group">
-                <summary className="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span className="text-muted-foreground shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p className="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
+              <details key={i}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
               </details>
             ))}
           </div>

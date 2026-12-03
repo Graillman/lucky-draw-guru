@@ -104,7 +104,7 @@ const commonMistakes = [
         <p class="text-lg text-muted-foreground">
           Charity raffles raise billions every year. They also generate thousands of regulatory fines — usually because well-meaning organizers didn't know the rules. This guide covers the legal requirements in the US, UK, and Canada, plus how to pick winners in a way that's transparent, documented, and dispute-proof.
         </p>
-        <div class="bg-amber-500/10 border border-yellow-500/40 rounded-lg p-4">
+        <div class="callout">
           <div class="flex items-start gap-3">
             <AlertTriangle size={20} className="text-amber-700 dark:text-amber-300 mt-0.5 flex-shrink-0" />
             <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Disclaimer:</strong> This guide is for informational purposes only and does not constitute legal advice. Raffle laws vary by jurisdiction and change frequently. Always consult a lawyer familiar with charitable gaming laws in your specific location before running a raffle.</p>
@@ -113,7 +113,7 @@ const commonMistakes = [
       </header>
 
       <!-- Table of Contents -->
-      <nav class="bg-card border border-border rounded-xl p-6">
+      <nav class="ruled">
         <h2 class="text-foreground font-semibold mb-3">What's in this guide</h2>
         <ol class="space-y-1.5 text-sm text-muted-foreground">
           <li><a href="#raffle-vs-sweepstakes" class="hover:text-primary transition-colors">1. Raffle vs. sweepstakes — the legal difference that matters</a></li>
@@ -136,7 +136,7 @@ const commonMistakes = [
           These two words get mixed up constantly, and the confusion creates legal exposure. In most jurisdictions, the distinction is:
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+          <div class="callout">
             <h3 class="text-primary font-semibold mb-3 flex items-center gap-2">
               <FileText size={18} className="text-primary" /> Raffle
             </h3>
@@ -148,7 +148,7 @@ const commonMistakes = [
               <li>• Proceeds must go to charitable purpose</li>
             </ul>
           </div>
-          <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+          <div class="callout">
             <h3 class="text-green-700 dark:text-green-400 font-semibold mb-3 flex items-center gap-2">
               <Globe size={18} className="text-green-700 dark:text-green-400" /> Sweepstakes
             </h3>
@@ -164,7 +164,7 @@ const commonMistakes = [
         <p class="text-muted-foreground">
           The critical element is "consideration" — if people have to pay or provide significant effort to enter, it's a lottery. If there's a free entry path, it's a sweepstakes. Most charity "raffles" are legally lotteries, which is why they require licences in most places.
         </p>
-        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-red-700 dark:text-red-400 text-sm"><strong>Important:</strong> Running an unlicensed lottery (even for charity) is a criminal offence in the UK and a misdemeanor or felony in many US states. "We didn't know" is not a defence.</p>
         </div>
       </section>
@@ -195,7 +195,7 @@ const commonMistakes = [
             </tbody>
           </table>
         </div>
-        <div class="bg-card rounded-xl p-5 space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-foreground font-semibold">Federal layer: The Charity Games Advertising Clarification Act</h3>
           <p class="text-muted-foreground text-sm">
             Federal law generally prohibits operating lotteries, but the 1988 Charity Games Act provides an exception: states may authorize charitable lotteries without violating federal law. This means if your state authorizes it and you have a valid licence, you're covered federally. But the moment you sell tickets across state lines online, you may be triggering federal mail or wire fraud statutes. This is why most lawyers advise keeping ticket sales strictly within your licensed state.
@@ -214,7 +214,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {ukRules.map((item) => (
-            <div class="bg-card border border-border rounded-lg p-4">
+            <div class="ruled">
               <h3 class="text-foreground font-semibold text-sm">{item.rule}</h3>
               <p class="text-muted-foreground text-sm mt-1">{item.detail}</p>
             </div>
@@ -223,7 +223,7 @@ const commonMistakes = [
         <p class="text-muted-foreground">
           For most charity events, the "small society lottery" category is the relevant one. If your charity has an annual turnover under £250,000, you can register with your local authority (not the Gambling Commission) and run lotteries with ticket prices up to £2 and prizes up to £25,000. Above those thresholds, you need a full Gambling Commission operating licence — a significantly more complex process.
         </p>
-        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>UK requirement:</strong> At least 20% of proceeds from a registered lottery must go to the society's purposes. Maximum 80% can be used for prizes and expenses combined. Keep detailed accounts — HMRC and the Gambling Commission both have audit rights.</p>
         </div>
       </section>
@@ -236,7 +236,7 @@ const commonMistakes = [
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {canadaProvinces.map((p) => (
-            <div class="bg-card border border-border rounded-xl p-4">
+            <div class="ruled">
               <h3 class="text-foreground font-semibold">{p.province}</h3>
               <p class="text-primary text-sm">{p.body}</p>
               <p class="text-muted-foreground text-sm mt-2">{p.notes}</p>
@@ -254,7 +254,7 @@ const commonMistakes = [
         <p class="text-muted-foreground">
           This is where most charities run into serious trouble: they get a licence in their state or province, then put the ticket sales link on social media — and suddenly they have buyers from 40 different jurisdictions, none of which they're licensed in.
         </p>
-        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 space-y-3">
+        <div class="callout space-y-3">
           <h3 class="text-red-700 dark:text-red-400 font-semibold flex items-center gap-2">
             <AlertTriangle size={18} className="text-red-700 dark:text-red-400" /> The core problem
           </h3>
@@ -291,7 +291,7 @@ const commonMistakes = [
         </p>
         <div class="space-y-3">
           {winnerSelectionBestPractices.map((item, i) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
+            <div class="ruled flex gap-4">
               <div class="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
               <div>
                 <div class="flex items-center gap-2 mb-1">
@@ -304,7 +304,7 @@ const commonMistakes = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-6">
+        <div class="callout">
           <h3 class="text-foreground font-semibold mb-3">Why tool choice matters for credibility</h3>
           <p class="text-muted-foreground text-sm mb-3">
             Not all "random" is equal. JavaScript's Math.random() uses a pseudo-random algorithm that produces predictable sequences if you know the seed. A determined critic could theoretically claim the draw was manipulated.
@@ -324,7 +324,7 @@ const commonMistakes = [
         <p class="text-muted-foreground">
           Every regulatory body — IRS, HMRC, provincial gaming authorities — requires post-raffle reporting. Keep these documents for at least 3 years, 7 years if you're in the US and the IRS requires it for your tax exemption status.
         </p>
-        <div class="bg-card border border-border rounded-xl p-6">
+        <div class="ruled">
           <div class="space-y-2">
             {documentationChecklist.map((item) => (
               <label class="flex items-start gap-3 cursor-pointer group">
@@ -334,7 +334,7 @@ const commonMistakes = [
             ))}
           </div>
         </div>
-        <div class="bg-card rounded-xl p-5">
+        <div class="ruled">
           <h3 class="text-foreground font-semibold mb-2">Financial reporting requirements (US nonprofit)</h3>
           <p class="text-muted-foreground text-sm">
             If your organization files Form 990, gaming income is reported on Schedule G. Gross receipts from gaming over $15,000 trigger Part III of Schedule G. Paid gaming workers must receive W-2s if their winnings exceed $600 in a calendar year. If a winner's prize is over $600 and more than 300x the ticket price, your organization must withhold 24% federal tax and file Form W-2G.
@@ -347,7 +347,7 @@ const commonMistakes = [
         <h2 class="text-2xl font-bold text-foreground">8. Common Mistakes That Get Charities in Trouble</h2>
         <div class="space-y-3">
           {commonMistakes.map((item) => (
-            <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
+            <div class="callout">
               <div class="flex items-start gap-3">
                 <AlertTriangle size={18} className="text-red-700 dark:text-red-400 mt-0.5 flex-shrink-0" />
                 <div>
@@ -358,7 +358,7 @@ const commonMistakes = [
             </div>
           ))}
         </div>
-        <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-6">
+        <div class="callout">
           <h3 class="text-green-700 dark:text-green-400 font-semibold mb-3 flex items-center gap-2">
             <CheckCircle size={18} className="text-green-700 dark:text-green-400" /> The short version
           </h3>
@@ -369,7 +369,7 @@ const commonMistakes = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <DollarSign size={40} className="text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Ready to Run Your Charity Draw?</h2>
         <p class="text-muted-foreground max-w-lg mx-auto">

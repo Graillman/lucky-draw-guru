@@ -232,7 +232,7 @@ const jsonLd = {
 
       <!-- Character descriptions -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">The Characters</h2>
+        <h2 class="doc-title">The Characters</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             { name: "⚡ Harry Potter", desc: "The Boy Who Lived. Brave, loyal, and always ready to sacrifice for others. Born to be a hero." },
@@ -245,7 +245,7 @@ const jsonLd = {
             { name: "💀 Voldemort", desc: "The Dark Lord himself. Power-obsessed, brilliant, and feared above all others." },
             { name: "🦁 Neville Longbottom", desc: "The underdog who becomes a hero. Quiet bravery that grows into something extraordinary." },
           ].map(({ name, desc }) => (
-            <div class="p-4 rounded-xl border bg-card border-border space-y-2 hover:border-primary/40 transition-colors">
+            <div class="ruled space-y-2">
               <p class="font-bold text-foreground text-sm">{name}</p>
               <p class="text-xs text-muted-foreground leading-relaxed">{desc}</p>
             </div>
@@ -254,7 +254,7 @@ const jsonLd = {
       </section>
 
       <!-- How to use for groups -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/20 space-y-3">
+      <section class="doc-section space-y-3">
         <h2 class="text-lg font-bold text-foreground">How to use with friends</h2>
         <p class="text-sm text-muted-foreground leading-relaxed">
           Each person spins once — that's their character for the night. Use it for Harry Potter movie marathons, trivia nights, costume parties, or just settling the "who are you most like?" debate once and for all. Click <strong class="text-foreground">✏️ Customize entries</strong> to add other characters or remove ones you want to exclude.
@@ -272,7 +272,7 @@ const jsonLd = {
             { href: "/", label: "🎲 Spin the Wheel", desc: "The full random picker — add any list." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <div>
                   <p class="font-semibold text-foreground text-sm">{label}</p>
                   <p class="text-xs text-muted-foreground mt-0.5">{desc}</p>

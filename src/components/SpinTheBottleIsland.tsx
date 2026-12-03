@@ -56,7 +56,7 @@ function SpinTheBottleInner() {
 
         {/* Game area */}
         <div className="flex flex-col items-center flex-1">
-          <div className="relative w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] select-none">
+          <div className="relative w-[min(380px,calc(100vw-2rem))] h-[min(380px,calc(100vw-2rem))] sm:w-[560px] sm:h-[560px] select-none">
 
             <div className="absolute inset-6 rounded-full border-2 border-dashed border-border" />
 

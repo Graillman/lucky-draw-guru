@@ -557,12 +557,6 @@ const HomepageIslandInner = () => {
         </div>
       )}
 
-      {/* Aurora background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="aurora-orb aurora-orb-gold" />
-        <div className="aurora-orb aurora-orb-purple" />
-        <div className="aurora-orb aurora-orb-blue" />
-      </div>
 
       <div className="relative z-10">
         <main className="max-w-7xl mx-auto px-4 pb-2">

@@ -108,53 +108,40 @@ function CookieConsentBannerInner() {
       <button
         onClick={() => setCollapsed(false)}
         aria-label={t.cookieTitle}
-        className="fixed bottom-4 right-4 z-[9999] flex items-center gap-1.5 px-3 py-2 rounded-full bg-card/90 backdrop-blur border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+        className="fixed bottom-3 right-3 z-[9999] px-3 py-1.5 rounded-full bg-card border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
       >
-        <span aria-hidden="true">🍪</span>
-        <span>{t.cookieTitle}</span>
+        {t.cookieTitle}
       </button>
     );
   }
 
+  // Compact on purpose: on a phone the previous card (title, close button, text,
+  // buttons) was 190px tall and covered the launch button. Two answers of equal
+  // weight, one tap each.
   return (
     <div
       role="dialog"
       aria-label={t.cookieTitle}
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-[9999] w-[min(380px,calc(100vw-2rem))] p-4 rounded-2xl bg-card/95 backdrop-blur-md border border-border shadow-2xl space-y-3 animate-fade-in"
+      className="fixed bottom-2 left-2 right-2 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-lg" aria-hidden="true">🍪</span>
-          <h3 className="text-sm font-semibold text-foreground">{t.cookieTitle}</h3>
-        </div>
-        <button
-          onClick={() => setCollapsed(true)}
-          aria-label={t.hideEditor}
-          className="text-muted-foreground hover:text-foreground transition-colors p-1 -m-1 leading-none"
-        >
-          ✕
-        </button>
-      </div>
-
       <p className="text-xs text-muted-foreground leading-relaxed">
         {t.cookieMessageBefore}{' '}
-        <a href="/privacy-policy" className="text-primary hover:underline font-medium">
+        <a href="/privacy-policy" className="font-medium text-foreground underline underline-offset-2">
           {t.cookiePrivacyLink}
         </a>
         {t.cookieMessageAfter}
       </p>
-
-      <div className="flex gap-2">
+      <div className="mt-2 flex gap-2">
         <button
           onClick={decline}
-          className="flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
+          className="flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground/30 text-foreground hover:border-foreground transition-colors"
         >
           {t.cookieDecline}
         </button>
         <button
           onClick={accept}
-          className="flex-1 px-3 py-2 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          className="flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground bg-foreground text-background hover:opacity-90 transition-opacity"
         >
           {t.cookieAccept}
         </button>

@@ -86,8 +86,8 @@ const jsonLd = {
 
       <!-- How it works -->
       <section class="space-y-6">
-        <div class="p-6 rounded-xl border bg-card border-border space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Use the Giveaway Picker</h2>
+        <div class="ruled space-y-4">
+          <h2 class="doc-title">How to Use the Giveaway Picker</h2>
           <ol class="space-y-3 text-muted-foreground">
             <li class="flex gap-3">
               <span class="text-primary font-bold shrink-0">1.</span>
@@ -108,8 +108,8 @@ const jsonLd = {
           </ol>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-foreground">Giveaway Rules You Can Enforce</h2>
+        <div class="ruled space-y-4">
+          <h2 class="doc-title">Giveaway Rules You Can Enforce</h2>
           <ul class="space-y-3 text-muted-foreground">
             <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Tag 1 / 2 / 3 friends:</strong> Use the "Minimum @ tags" filter. Only entries with at least N @mentions are kept.</span></li>
             <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Must comment a specific word:</strong> Use "Required keyword" (e.g. "ENTER", "#contest", "✅") — only matching comments stay.</span></li>
@@ -119,8 +119,8 @@ const jsonLd = {
           </ul>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-foreground">Paste Formats Supported</h2>
+        <div class="ruled space-y-4">
+          <h2 class="doc-title">Paste Formats Supported</h2>
           <div class="grid sm:grid-cols-2 gap-4 text-sm text-muted-foreground">
             <div class="p-3 rounded-lg bg-secondary/30 font-mono text-xs">
               <p class="font-semibold text-foreground mb-1 font-sans">Instagram / TikTok format</p>
@@ -146,10 +146,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <details class="bg-card border border-border rounded-xl p-5 group">
+            <details class="ruled group">
               <summary class="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between gap-2">
                 {question}
                 <span class="text-muted-foreground shrink-0 group-open:rotate-180 transition-transform">▾</span>
@@ -162,7 +162,7 @@ const jsonLd = {
 
       <!-- Related tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="grid sm:grid-cols-2 gap-3">
           {[
             { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Dedicated picker for Instagram contests." },
@@ -171,11 +171,10 @@ const jsonLd = {
             { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Assign different odds per participant." },
           ].map(({ href, label, desc }) => (
             <li>
-              <a href={href} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all">
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
+              <a href={href} class="ruled ruled-link items-start gap-3">
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

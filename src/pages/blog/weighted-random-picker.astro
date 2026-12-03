@@ -50,7 +50,7 @@ const jsonLd = {
       </section>
 
       {/* What is it */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <HelpCircle className="w-5 h-5 text-primary" /> What is a Weighted Random Picker?
         </h2>
@@ -129,7 +129,7 @@ const jsonLd = {
             example: "Last place team (weight 5), Second to last (weight 4)... First place (weight 1).",
           },
         ].map((item, i) => (
-          <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div key={i} class="ruled space-y-3">
             <h3 class="font-bold text-foreground">{item.title}</h3>
             <p class="text-sm text-muted-foreground">{item.desc}</p>
             <div class="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-muted-foreground">
@@ -153,7 +153,7 @@ const jsonLd = {
             "Click Spin — the wheel selects proportionally to the weights",
             "The result is cryptographically random but respects the probabilities",
           ].map((step, i) => (
-            <div key={i} class="flex items-center gap-3 bg-card border border-border rounded-xl p-4">
+            <div key={i} class="ruled flex items-center gap-3">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
               <p class="text-sm text-muted-foreground">{step}</p>
             </div>
@@ -183,7 +183,7 @@ const jsonLd = {
               a: "It depends on your jurisdiction and how you disclose the weights. Many countries require that raffle odds be clearly disclosed. Always state your weight criteria in your giveaway rules if using weighted selection.",
             },
           ].map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>
@@ -198,7 +198,7 @@ const jsonLd = {
           The choice between a weighted and a fair (uniform) random picker comes down to your goal. Here's a simple decision framework:
         </p>
         <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div class="ruled space-y-3">
             <h3 class="font-bold text-foreground text-lg">Use Fair (equal odds) when:</h3>
             <ul class="space-y-2">
               {[
@@ -215,7 +215,7 @@ const jsonLd = {
               ))}
             </ul>
           </div>
-          <div class="bg-card border border-border rounded-xl p-5 space-y-3">
+          <div class="ruled space-y-3">
             <h3 class="font-bold text-foreground text-lg">Use Weighted when:</h3>
             <ul class="space-y-2">
               {[
@@ -239,7 +239,7 @@ const jsonLd = {
       </section>
 
       {/* How the math works */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <BarChart2 className="w-5 h-5 text-primary" /> How Weighted Random Selection Works Mathematically
         </h2>
@@ -289,7 +289,7 @@ const jsonLd = {
               desc: "In some jurisdictions, weighted draws for prizes valued above certain thresholds require legal notices or official registration. Gift cards over $600 (US) have tax implications. When in doubt, consult a lawyer.",
             },
           ].map((tip, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <p class="font-semibold text-foreground">{i + 1}. {tip.title}</p>
               <p class="text-sm text-muted-foreground">{tip.desc}</p>
             </div>
@@ -298,7 +298,7 @@ const jsonLd = {
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <BarChart2 className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Try the Weighted Random Picker</h2>
         <p class="text-muted-foreground">Set custom probabilities for each entry. Free, instant, no signup.</p>

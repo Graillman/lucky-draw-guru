@@ -66,7 +66,7 @@ const jsonLd = {
       </nav>
 
       <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
+      <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           Facebook Giveaway Picker — Draw Winners From Comments
         </h1>
@@ -80,8 +80,8 @@ const jsonLd = {
       <SEOPageIsland slug="facebook-giveaway-picker" hideHero client:load />
 
       <!-- How it works -->
-      <section class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How Does the Facebook Giveaway Picker Work?</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">How Does the Facebook Giveaway Picker Work?</h2>
         <p class="text-muted-foreground leading-relaxed">
           Collect commenter names from your Facebook post, paste them into the wheel, and spin to draw a winner. The draw is cryptographically random, visual, and recordable — everything you need for a Facebook contest that your community actually trusts.
         </p>
@@ -92,9 +92,9 @@ const jsonLd = {
 
       <!-- Step-by-step guide -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">How to Run a Facebook Giveaway</h2>
+        <h2 class="doc-title">How to Run a Facebook Giveaway</h2>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">For Business Pages</h3>
           <ol class="space-y-2 text-sm text-muted-foreground">
             <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Create a post with your prize, rules, and deadline</span></li>
@@ -106,7 +106,7 @@ const jsonLd = {
           </ol>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">For Facebook Groups</h3>
           <ol class="space-y-2 text-sm text-muted-foreground">
             <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Create a giveaway post in your group</span></li>
@@ -117,14 +117,14 @@ const jsonLd = {
           </ol>
         </div>
 
-        <div class="p-6 rounded-xl border bg-card border-border space-y-3">
+        <div class="ruled space-y-3">
           <h3 class="text-lg font-bold text-foreground">Collecting Names from Facebook Comments</h3>
           <p class="text-sm text-muted-foreground leading-relaxed">
             Click 'Most Relevant' and switch to 'All Comments' to see everything. Scroll through and copy names. For large posts (300+ comments), use Facebook's Graph API or tools like Woobox or ShortStack.
           </p>
         </div>
 
-        <div class="p-6 rounded-xl border bg-primary/5 border-primary/30 space-y-3">
+        <div class="callout space-y-3">
           <h3 class="text-lg font-bold text-foreground">Facebook Promotion Rules (2026)</h3>
           <ul class="space-y-2 text-sm text-muted-foreground">
             <li class="flex gap-2"><span class="text-green-500 font-bold">✓</span><span>You CAN run promotions on Pages, Groups, and Events</span></li>
@@ -137,7 +137,7 @@ const jsonLd = {
 
       <!-- Use Cases -->
       <section class="space-y-6">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground text-center">Facebook Giveaway Use Cases</h2>
+        <h2 class="doc-title text-center">Facebook Giveaway Use Cases</h2>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {[
             { emoji: "🎁", title: "Post Comment Draws", desc: "Pick winners from post commenters" },
@@ -147,7 +147,7 @@ const jsonLd = {
             { emoji: "✨", title: "Event Draws", desc: "Prizes for event attendees" },
             { emoji: "📍", title: "Local Business Contests", desc: "Reach local community members" },
           ].map((c) => (
-            <div class="p-4 rounded-xl bg-card border border-border text-center hover:scale-105 transition-all hover:border-primary/50">
+            <div class="ruled text-center">
               <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
               <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
               <p class="text-xs text-muted-foreground">{c.desc}</p>
@@ -158,10 +158,10 @@ const jsonLd = {
 
       <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+        <h2 class="doc-title">Frequently Asked Questions</h2>
         <div class="space-y-3">
           {faqItems.map(({ question, answer }) => (
-            <div class="bg-card border border-border rounded-xl p-5">
+            <div class="ruled">
               <p class="font-semibold text-foreground mb-2">{question}</p>
               <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
             </div>
@@ -170,8 +170,8 @@ const jsonLd = {
       </section>
 
       <!-- SEO bottom -->
-      <section class="py-8 px-6 rounded-xl border bg-primary/5 border-primary/20 space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Free Facebook Giveaway Picker — Draw Winners From Comments</h2>
+      <section class="doc-section space-y-4">
+        <h2 class="doc-title">Free Facebook Giveaway Picker — Draw Winners From Comments</h2>
         <p class="text-muted-foreground leading-relaxed">
           Our Facebook giveaway picker randomly selects winners from your post's comment section. Visual wheel spin, cryptographic fairness, and recordable results — everything you need for community contests that build trust.
         </p>
@@ -182,7 +182,7 @@ const jsonLd = {
 
       <!-- Related Tools -->
       <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Related Tools</h2>
+        <h2 class="doc-title">Related Tools</h2>
         <ul class="space-y-3">
           {[
             { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram post comments and story mentions." },
@@ -192,12 +192,11 @@ const jsonLd = {
             <li>
               <a
                 href={href}
-                class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl hover:border-primary/50 hover:shadow-md transition-all"
+                class="ruled ruled-link items-start gap-3"
               >
-                <span class="text-primary font-bold text-sm mt-0.5">→</span>
                 <span>
                   <span class="font-semibold text-foreground">{label}</span>
-                  <span class="text-muted-foreground text-sm"> — {desc}</span>
+                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
                 </span>
               </a>
             </li>

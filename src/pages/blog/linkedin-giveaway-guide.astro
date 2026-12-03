@@ -109,7 +109,7 @@ const prizes = [
       <section class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">LinkedIn Promotion Policies</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-red-500/5 border border-red-500/20 space-y-2">
+          <div class="callout space-y-2">
             <h3 class="font-bold text-red-700 dark:text-red-400 text-sm">Not Recommended</h3>
             <ul class="space-y-1 text-muted-foreground text-sm">
               <li>&#x2715; Requiring likes as entry condition (harms post distribution)</li>
@@ -118,7 +118,7 @@ const prizes = [
               <li>&#x2715; Running illegal lotteries (requiring purchase to enter)</li>
             </ul>
           </div>
-          <div class="p-4 rounded-xl bg-green-500/5 border border-green-500/20 space-y-2">
+          <div class="callout space-y-2">
             <h3 class="font-bold text-green-700 dark:text-green-400 text-sm">Fully Allowed</h3>
             <ul class="space-y-1 text-muted-foreground text-sm">
               <li>&#x2713; Comment to enter (free sweepstakes)</li>
@@ -136,7 +136,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">How to Run a LinkedIn Giveaway: Step by Step</h2>
 
         {steps.map(({ step, title, content }) => (
-          <div key={step} class="p-5 rounded-xl bg-card border border-border space-y-2">
+          <div key={step} class="ruled space-y-2">
             <div class="flex items-center gap-3">
               <span class="bg-primary/20 text-primary text-xs font-bold px-2 py-1 rounded">{step}</span>
               <h3 class="font-bold text-foreground">{title}</h3>
@@ -146,7 +146,7 @@ const prizes = [
         ))}
       </section>
 
-      <section class="p-6 rounded-xl bg-primary/5 border border-primary/20 space-y-3">
+      <section class="doc-section space-y-3">
         <h2 class="text-xl font-bold text-foreground">Pick Your LinkedIn Winner Now</h2>
         <p class="text-muted-foreground text-sm">
           Paste your list of LinkedIn commenters, spin the wheel, record the result, and post it as proof to your network. Free, instant, no signup required.
@@ -165,7 +165,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">5 LinkedIn Giveaway Mistakes to Avoid</h2>
         <div class="space-y-3">
           {mistakes.map(({ title, desc }) => (
-            <div key={title} class="flex gap-3 p-4 rounded-lg bg-card border border-border">
+            <div key={title} class="ruled flex gap-3">
               <span class="text-red-700 dark:text-red-400 font-bold text-lg leading-none mt-0.5">&#x2715;</span>
               <div>
                 <p class="font-semibold text-foreground text-sm">{title}</p>
@@ -180,7 +180,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">Best Prize Ideas for LinkedIn</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           {prizes.map(({ category, ideas }) => (
-            <div key={category} class="p-4 rounded-lg bg-card border border-border">
+            <div key={category} class="ruled">
               <p class="font-bold text-foreground text-sm mb-1">{category}</p>
               <p class="text-muted-foreground text-xs">{ideas}</p>
             </div>

@@ -78,11 +78,6 @@ const ANWENDUNGEN = [
   ]}
 >
   <div class="relative min-h-screen overflow-hidden" style="background: var(--gradient-bg)">
-    <div aria-hidden class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <div class="aurora-orb aurora-orb-gold"></div>
-      <div class="aurora-orb aurora-orb-purple"></div>
-      <div class="aurora-orb aurora-orb-blue"></div>
-    </div>
     <div class="relative z-10">
       <HeaderIsland client:load lang="de" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -93,7 +88,7 @@ const ANWENDUNGEN = [
           <span class="text-foreground">Zufallsgenerator</span>
         </nav>
 
-        <section class="text-center space-y-4 py-2">
+        <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
             Zufallsgenerator Online — Zufällig auswählen mit dem Glücksrad
           </h1>
@@ -102,19 +97,19 @@ const ANWENDUNGEN = [
           </p>
         </section>
 
-        <section class="bg-card border border-border rounded-xl p-5 text-sm text-muted-foreground leading-relaxed">
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
+
+        <section class="ruled text-sm text-muted-foreground leading-relaxed">
           <p>
             <strong class="text-foreground">Zufallsgenerator:</strong> Trage deine Optionen ein, drehe das Rad und erhalte sofort ein zufälliges Ergebnis — mit <code>window.crypto.getRandomValues()</code>, dem kryptografischen Standard für echte Zufälligkeit. Jeder Eintrag hat exakt die gleiche Wahrscheinlichkeit.
           </p>
         </section>
 
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load lang="de" />
-
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-foreground">Anwendungsmöglichkeiten</h2>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {ANWENDUNGEN.map((uso, i) => (
-              <li class="flex items-start gap-3 bg-card border border-border rounded-xl p-4">
+              <li class="ruled flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <span class="text-sm text-muted-foreground">{uso}</span>
               </li>
@@ -124,7 +119,7 @@ const ANWENDUNGEN = [
 
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <section class="ruled space-y-3">
           <h2 class="text-xl font-bold text-foreground">Warum ein digitales Glücksrad statt Würfeln?</h2>
           <p class="text-muted-foreground leading-relaxed">
             Ein physischer Würfel hat mechanische Unvollkommenheiten — das Gewichtszentrum ist nicht perfekt zentriert, und bestimmte Zahlen werden leicht häufiger gewürfelt. Ein digitaler Zufallsgenerator mit <code>window.crypto.getRandomValues()</code> hat keinen physischen Bias. Jeder Eintrag hat exakt die gleiche Wahrscheinlichkeit.
@@ -140,7 +135,7 @@ const ANWENDUNGEN = [
               { label: "Decision Wheel", href: "/decision-wheel" },
             ].map((link) => (
               <a href={link.href}
-                class="p-4 bg-card border border-border rounded-xl text-center hover:border-primary/50 hover:shadow-md transition-all text-sm font-semibold text-foreground">
+                class="chip-link">
                 {link.label}
               </a>
             ))}
@@ -155,7 +150,7 @@ const ANWENDUNGEN = [
               ["Wie viele Einträge kann ich hinzufügen?", "So viele wie nötig. Das Rad passt sich automatisch an beliebig viele Einträge an."],
               ["Ist es kostenlos?", "Vollständig kostenlos. Keine Anmeldung, kein Download, keine Zahlung erforderlich."],
             ].map(([q, a], i) => (
-              <div class="bg-card border border-border rounded-xl p-5">
+              <div class="ruled">
                 <p class="font-semibold text-foreground mb-2">{q}</p>
                 <p class="text-muted-foreground">{a}</p>
               </div>

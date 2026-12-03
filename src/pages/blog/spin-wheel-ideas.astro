@@ -144,7 +144,7 @@ const categories = [
           </h2>
           <div class="space-y-3">
             {cat.ideas.map((idea, ii) => (
-              <div key={ii} class="bg-card border border-border rounded-xl p-4 flex gap-4">
+              <div key={ii} class="ruled flex gap-4">
                 <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">
                   {ci * 10 + ii + 1}
                 </span>
@@ -173,7 +173,7 @@ const categories = [
             "Click Spin — the wheel selects a random entry",
             "Use the 'Remove winner' option if you want to avoid repeat picks",
           ].map((step, i) => (
-            <div key={i} class="flex items-center gap-3 bg-card border border-border rounded-xl p-4">
+            <div key={i} class="ruled flex items-center gap-3">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
               <p class="text-sm text-muted-foreground">{step}</p>
             </div>
@@ -182,7 +182,7 @@ const categories = [
       </section>
 
       {/* CTA */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <Sparkles className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Start spinning</h2>
         <p class="text-muted-foreground">Free, instant, works on every device. Pick an idea above and try it now.</p>

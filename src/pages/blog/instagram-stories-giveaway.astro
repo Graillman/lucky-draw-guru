@@ -127,7 +127,7 @@ const growthTips = [
       </header>
 
       <!-- ToC -->
-      <nav class="bg-card border border-border rounded-xl p-6">
+      <nav class="ruled">
         <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
         <ol class="space-y-1.5 text-sm text-muted-foreground">
           <li><a href="#types" class="hover:text-primary transition-colors">1. Five Stories giveaway formats compared</a></li>
@@ -149,7 +149,7 @@ const growthTips = [
         </p>
         <div class="space-y-5">
           {storyGiveawayTypes.map((type, i) => (
-            <div class="bg-card border border-border rounded-xl p-6 space-y-4">
+            <div class="ruled space-y-4">
               <div class="flex items-start justify-between gap-4">
                 <h3 class="text-foreground font-bold text-lg">{i + 1}. {type.type}</h3>
               </div>
@@ -192,7 +192,7 @@ const growthTips = [
         </p>
         <div class="space-y-3">
           {storySequence.map((slide) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4 border border-border">
+            <div class="ruled flex gap-4">
               <div class="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">{slide.slide}</div>
               <div>
                 <p class="text-primary font-semibold text-sm">{slide.name}</p>
@@ -201,7 +201,7 @@ const growthTips = [
             </div>
           ))}
         </div>
-        <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <div class="callout">
           <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Posting tip:</strong> Post all 6 slides in rapid succession (within 5 minutes). Instagram bundles Stories posted close together, keeping your giveaway sequence intact rather than splitting it across your Story ring.</p>
         </div>
       </section>
@@ -214,13 +214,13 @@ const growthTips = [
         </p>
         <ol class="space-y-2">
           {dmGiveawayProcess.map((step, i) => (
-            <li class="flex gap-4 bg-card rounded-xl p-4">
+            <li class="ruled flex gap-4">
               <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
               <p class="text-muted-foreground text-sm">{step}</p>
             </li>
           ))}
         </ol>
-        <div class="bg-amber-500/10 border border-yellow-500/30 rounded-xl p-5">
+        <div class="callout">
           <h3 class="text-amber-700 dark:text-amber-300 font-semibold mb-2 flex items-center gap-2">
             <AlertTriangle size={16} className="text-amber-700 dark:text-amber-300" /> The disappearing data problem
           </h3>
@@ -236,15 +236,15 @@ const growthTips = [
         </p>
         <div class="space-y-3">
           {instagramRules.map((rule) => (
-            <div class="bg-card border border-border rounded-lg p-4">
+            <div class="ruled">
               <h3 class="text-foreground font-semibold text-sm">{rule.rule}</h3>
               <p class="text-muted-foreground text-sm mt-1">{rule.detail}</p>
             </div>
           ))}
         </div>
-        <div class="bg-card rounded-xl p-5">
+        <div class="ruled">
           <h3 class="text-foreground font-semibold mb-2">The disclaimer you need to include</h3>
-          <div class="bg-card rounded-lg p-4">
+          <div class="ruled">
             <p class="text-muted-foreground text-sm italic">"This promotion is in no way sponsored, endorsed or administered by, or associated with, Instagram. By participating, you release Instagram from any liability."</p>
           </div>
           <p class="text-muted-foreground text-sm mt-3">Put this in your Feed post caption if you have one, or on a dedicated Story slide. Too long for a Story? Shorten to: "Not affiliated with or endorsed by Instagram."</p>
@@ -258,28 +258,28 @@ const growthTips = [
           Once you have your entry list, the winner selection itself is simple — but the tool you use and the documentation you create determines how trustworthy the result looks.
         </p>
         <div class="space-y-3">
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
             <div>
               <p class="text-foreground font-semibold">Post the entry list to your Stories first</p>
               <p class="text-muted-foreground text-sm mt-1">Screenshot your text document with all usernames and post it to Stories before spinning. "Here are all [X] entries — spinning now!" This pre-commitment is critical for fairness.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
             <div>
               <p class="text-foreground font-semibold">Paste all usernames into Real Wheel Picker</p>
               <p class="text-muted-foreground text-sm mt-1">One username per line. The wheel uses cryptographic randomness — the same standard as banking software. Verifiable claim you can cite in disputes.</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
             <div>
               <p class="text-foreground font-semibold">Screen-record from list entry to result</p>
               <p class="text-muted-foreground text-sm mt-1">On iPhone: Control Center → Screen Recording. On Android: notification shade swipe. On desktop: QuickTime, OBS, or Windows Game Bar (Win+G).</p>
             </div>
           </div>
-          <div class="flex gap-4 bg-card rounded-xl p-4">
+          <div class="ruled flex gap-4">
             <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
             <div>
               <p class="text-foreground font-semibold">Post the spin recording to Stories</p>
@@ -297,7 +297,7 @@ const growthTips = [
         </p>
         <div class="space-y-3">
           {growthTips.map((item) => (
-            <div class="flex gap-4 bg-card rounded-xl p-4">
+            <div class="ruled flex gap-4">
               <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
               <div>
                 <p class="text-foreground font-semibold">{item.tip}</p>
@@ -306,7 +306,7 @@ const growthTips = [
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5">
+        <div class="callout">
           <h3 class="text-foreground font-semibold mb-2">The honest truth about giveaway growth</h3>
           <p class="text-muted-foreground text-sm">
             Most giveaway followers are prize-seekers, not content lovers. The follow/unfollow rate after a giveaway is typically 30-60% within two weeks. This isn't a failure — it's expected. The goal is the 40-70% who stay because they genuinely liked what they saw. To maximize retention: post your absolute best content for the 48 hours immediately after a giveaway when eyes are on you. That's your real window.
@@ -315,7 +315,7 @@ const growthTips = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <TrendingUp size={40} className="text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Pick Your Instagram Giveaway Winner</h2>
         <p class="text-muted-foreground max-w-lg mx-auto">

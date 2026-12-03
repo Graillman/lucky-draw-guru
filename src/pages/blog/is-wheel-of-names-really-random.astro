@@ -69,7 +69,7 @@ const fairnessPoints = [
       </section>
 
       {/* Two Types of Random */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Shield className="w-5 h-5 text-primary" /> Two Types of Random: Pseudo vs. Cryptographic
         </h2>
@@ -82,7 +82,7 @@ const fairnessPoints = [
         <p class="text-muted-foreground leading-relaxed">
           Cryptographic randomness is different. Functions like <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> pull entropy from your operating system's hardware: timing variations in your CPU, electrical noise in your circuits, mouse movements, and keystroke timing. This entropy pool is genuinely unpredictable — not even the developer who wrote the code can predict the next value.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground text-sm">At a glance:</p>
           <ul class="space-y-1 text-sm text-muted-foreground">
             <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> <strong class="text-foreground">Math.random()</strong> — fast, pseudo-random, technically predictable</li>
@@ -98,7 +98,7 @@ const fairnessPoints = [
         <h2 class="text-2xl font-bold text-foreground">What Makes a Wheel "Fair"?</h2>
         <div class="space-y-4">
           {fairnessPoints.map((point, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={i} class="ruled space-y-3">
               <div class="flex items-center gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{point.number}</span>
                 <h3 class="text-lg font-semibold text-foreground">{point.title}</h3>
@@ -110,7 +110,7 @@ const fairnessPoints = [
       </section>
 
       {/* Modulo Bias */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300" /> The Modulo Bias Problem
         </h2>
@@ -132,7 +132,7 @@ const fairnessPoints = [
       <AdPlaceholder position="after-winners" client:visible />
 
       {/* How to Test */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <CheckCircle className="w-5 h-5 text-primary" /> How to Test If a Wheel Is Fair
         </h2>
@@ -194,7 +194,7 @@ const fairnessPoints = [
       </section>
 
       {/* Low Entropy Edge Case */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground">What Happens When Your Device Has Low Entropy?</h2>
         <p class="text-muted-foreground leading-relaxed">
           The <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> function pulls from your operating system's entropy pool — a reservoir filled by physical events like mouse movements, keyboard timings, and hardware interrupts. On a modern desktop or phone, this pool is effectively infinite and always full.
@@ -214,11 +214,11 @@ const fairnessPoints = [
           For most classroom or party uses, the difference between <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code> and <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> is negligible. Both will feel random. But for public-facing giveaways with real prizes, the distinction becomes important for two reasons:
         </p>
         <div class="space-y-3">
-          <div class="p-4 rounded-xl bg-primary/5 border border-primary/20">
+          <div class="callout">
             <p class="font-semibold text-foreground mb-1">1. Legal defensibility</p>
             <p class="text-sm text-muted-foreground">Some jurisdictions require demonstrably unbiased selection for prize draws. "We used crypto.getRandomValues()" is a verifiable, auditable statement. "We used Math.random()" is technically true but harder to defend in a dispute because it implies a predictable algorithm.</p>
           </div>
-          <div class="p-4 rounded-xl bg-primary/5 border border-primary/20">
+          <div class="callout">
             <p class="font-semibold text-foreground mb-1">2. Trust from your audience</p>
             <p class="text-sm text-muted-foreground">If a follower with technical knowledge checks how you picked your winner and sees that the wheel uses cryptographic randomness, they'll accept the result. If they see Math.random(), some will wonder whether the sequence was seeded to favor a specific outcome. Even if it wasn't, the perception of possible manipulation is the problem.</p>
           </div>

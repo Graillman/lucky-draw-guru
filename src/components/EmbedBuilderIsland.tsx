@@ -14,7 +14,6 @@ const EMBED_PAGES = [
   { label: "Giveaway Picker", path: "/giveaway-picker" },
   { label: "Yes or No Wheel", path: "/yes-no-wheel" },
   { label: "Classroom Picker", path: "/classroom-picker" },
-  { label: "Team Generator", path: "/team-generator" },
   { label: "Random Number Generator", path: "/random-number-picker" },
 ];
 

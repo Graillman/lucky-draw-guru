@@ -202,7 +202,7 @@ const checklistItems = [
       </section>
 
       <!-- Table of Contents -->
-      <section class="bg-card border border-border rounded-xl p-6 space-y-3">
+      <section class="ruled space-y-3">
         <h2 class="font-bold text-foreground">In this guide</h2>
         <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
           <li><a href="#why-random" class="hover:underline">Why randomness is psychologically powerful in classrooms</a></li>
@@ -231,7 +231,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">
           The spin wheel eliminates both problems by transferring the decision to an external, visible, impartial system. Researchers who study attribution theory in education describe this as shifting from an internal locus of control (the teacher chose) to an external locus (the wheel chose). Students are far more accepting of outcomes from external random systems than from human decisions — even if the human decision was perfectly fair.
         </p>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">The "It's Not Your Fault" Effect</p>
           <p class="text-sm text-muted-foreground">When a shy student gets picked by the wheel, they can't feel singled out — the wheel picked them at random, and the wheel doesn't have feelings about them. This dramatically reduces the anxiety associated with cold-calling, particularly for students with social anxiety or those learning in a second language.</p>
         </div>
@@ -244,7 +244,7 @@ const checklistItems = [
             { stat: "3x", label: "more equitable participation across gender and background with random selection" },
             { stat: "68%", label: "of students report the wheel feels 'fairer' than teacher choice" },
           ].map((item, i) => (
-            <div key={i} class="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center space-y-1">
+            <div key={i} class="cta-band space-y-1">
               <div class="text-2xl font-bold text-primary">{item.stat}</div>
               <p class="text-xs text-muted-foreground">{item.label}</p>
             </div>
@@ -258,7 +258,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">These are the uses most teachers already know about — but even here, there are techniques and nuances that dramatically improve the results you get.</p>
         <div class="space-y-4">
           {selectionUses.map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -278,7 +278,7 @@ const checklistItems = [
         </div>
 
         <!-- Uses 4 and 5 inline -->
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           <div class="flex items-start gap-4">
             <span class="text-3xl font-black text-primary/30 leading-none">04</span>
             <div class="space-y-2 flex-1">
@@ -295,7 +295,7 @@ const checklistItems = [
           </div>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           <div class="flex items-start gap-4">
             <span class="text-3xl font-black text-primary/30 leading-none">05</span>
             <div class="space-y-2 flex-1">
@@ -321,7 +321,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">This is where most teachers leave enormous value on the table. The spin wheel isn't just for picking students — it can be loaded with content and used as an actual instructional tool.</p>
         <div class="space-y-4">
           {contentUses.map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -340,7 +340,7 @@ const checklistItems = [
           ))}
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           <div class="flex items-start gap-4">
             <span class="text-3xl font-black text-primary/30 leading-none">09</span>
             <div class="space-y-2 flex-1">
@@ -357,7 +357,7 @@ const checklistItems = [
           </div>
         </div>
 
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           <div class="flex items-start gap-4">
             <span class="text-3xl font-black text-primary/30 leading-none">10</span>
             <div class="space-y-2 flex-1">
@@ -381,7 +381,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">Some of the highest-impact uses for the spin wheel aren't instructional at all — they're about removing friction from the daily mechanics of running a classroom.</p>
         <div class="space-y-4">
           {managementUses.map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -407,7 +407,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">Writers have been using random prompts to break creative blocks for decades. The spin wheel is a perfect delivery mechanism for constrained creative writing — and constraints, counterintuitively, improve creative output by removing the terror of the blank page.</p>
         <div class="space-y-4">
           {writingUses.map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -433,7 +433,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">Differentiation is one of the most time-consuming parts of teaching. The spin wheel can help reduce the visibility of ability differences while still getting students the right challenge level.</p>
         <div class="space-y-4">
           {differentiationUses.map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -497,7 +497,7 @@ const checklistItems = [
               tip: "This only works if you're genuinely comfortable teaching subjects in any order. Don't spin if certain sequences are pedagogically important for that day's content.",
             },
           ].map((item) => (
-            <div key={item.num} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={item.num} class="ruled space-y-3">
               <div class="flex items-start gap-4">
                 <span class="text-3xl font-black text-primary/30 leading-none">{item.num}</span>
                 <div class="space-y-2 flex-1">
@@ -523,7 +523,7 @@ const checklistItems = [
         <p class="text-muted-foreground leading-relaxed">Here are specific, ready-to-configure wheel templates organized by grade band. Copy these exactly or adapt them for your curriculum.</p>
         <div class="space-y-4">
           {gradeTemplates.map((template) => (
-            <div key={template.level} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={template.level} class="ruled space-y-3">
               <h3 class="font-bold text-foreground text-lg">{template.level}</h3>
               <ul class="space-y-1">
                 {template.wheels.map((wheel, i) => (
@@ -556,13 +556,13 @@ const checklistItems = [
             { step: "5", text: "The spinning animation is large and clearly visible from the back of most classrooms" },
             { step: "6", text: "Bookmark the page — your list persists in the browser between sessions" },
           ].map((item) => (
-            <div key={item.step} class="flex items-start gap-4 bg-card border border-border rounded-xl p-4">
+            <div key={item.step} class="ruled flex items-start gap-4">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{item.step}</span>
               <p class="text-muted-foreground text-sm mt-0.5">{item.text}</p>
             </div>
           ))}
         </div>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-2">
+        <div class="callout space-y-2">
           <p class="font-semibold text-foreground">Sharing Wheels Between Teachers</p>
           <p class="text-sm text-muted-foreground">If you work in a team or co-teach, you can share a wheel configuration by copying the URL from your browser's address bar after setting up your list. The URL contains your wheel data and can be shared via email, Google Classroom, or a shared document. Your co-teacher opens the link and gets an identical copy of your wheel.</p>
         </div>
@@ -596,7 +596,7 @@ const checklistItems = [
               a: "This is a sign of engagement, not a problem. Explain that the wheel uses cryptographic randomness — it's impossible to predict. If you want, share the fact that the same technology protects their passwords online. Then spin and let the result speak for itself.",
             },
           ].map((item, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-5 space-y-2">
+            <div key={i} class="ruled space-y-2">
               <p class="font-semibold text-foreground">{item.q}</p>
               <p class="text-sm text-muted-foreground">{item.a}</p>
             </div>
@@ -608,7 +608,7 @@ const checklistItems = [
       <section id="checklist" class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Teacher Implementation Checklist</h2>
         <p class="text-muted-foreground leading-relaxed">Use this checklist to get fully set up with the classroom spin wheel in your first week.</p>
-        <div class="bg-card border border-border rounded-xl p-6 space-y-3">
+        <div class="ruled space-y-3">
           {checklistItems.map((item, i) => (
             <div key={i} class="flex items-start gap-3">
               <CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
@@ -627,7 +627,7 @@ const checklistItems = [
             { label: "Physical Wheel", pros: ["No tech required", "Tangible, students can touch it", "Works during internet outages"], cons: ["Fixed segments, hard to update", "Need multiple wheels for multiple uses", "Can be 'gamed' by pushing technique"] },
             { label: "Digital Wheel (realwheelpicker.com)", pros: ["Unlimited customizable lists", "True cryptographic randomness", "Free, no account needed, projects on any screen"], cons: ["Requires internet/device", "Less tactile experience for young students", "Depends on teacher's tech comfort"] },
           ].map((col) => (
-            <div key={col.label} class="bg-card border border-border rounded-xl p-5 space-y-3">
+            <div key={col.label} class="ruled space-y-3">
               <h3 class="font-bold text-foreground">{col.label}</h3>
               <div>
                 <p class="text-xs font-semibold text-green-600 mb-1">Pros</p>
@@ -644,7 +644,7 @@ const checklistItems = [
       </section>
 
       <!-- CTA -->
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center space-y-4">
+      <section class="cta-band space-y-4">
         <BookOpen className="w-10 h-10 text-primary mx-auto" />
         <h2 class="text-2xl font-bold text-foreground">Try the Classroom Spin Wheel Right Now</h2>
         <p class="text-muted-foreground">Free, no account needed. Works on any device and projects beautifully on a smartboard. Your student list saves automatically in the browser.</p>

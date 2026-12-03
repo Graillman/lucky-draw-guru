@@ -105,7 +105,7 @@ const prizes = [
       </section>
 
       {/* With vs Without Bot */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Users className="w-5 h-5 text-primary" /> Bot vs. Manual: Which Should You Use?
         </h2>
@@ -146,7 +146,7 @@ const prizes = [
         <h2 class="text-2xl font-bold text-foreground">How to Run a Discord Giveaway (Step by Step)</h2>
         <div class="space-y-4">
           {steps.map((s, i) => (
-            <div key={i} class="bg-card border border-border rounded-xl p-6 space-y-3">
+            <div key={i} class="ruled space-y-3">
               <div class="flex items-center gap-3">
                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{i + 1}</span>
                 <h3 class="text-lg font-semibold text-foreground">{s.title}</h3>
@@ -164,7 +164,7 @@ const prizes = [
       </section>
 
       {/* Entry Types Comparison */}
-      <section class="bg-card border border-border rounded-xl p-6 space-y-4">
+      <section class="ruled space-y-4">
         <h2 class="text-xl font-bold text-foreground">Discord Entry Types Compared</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
@@ -200,7 +200,7 @@ const prizes = [
         </p>
         <div class="space-y-3">
           {trustPoints.map((point, i) => (
-            <div key={i} class="flex items-start gap-3 p-4 bg-card border border-border rounded-xl">
+            <div key={i} class="ruled flex items-start gap-3">
               <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
               <div>
                 <p class="font-semibold text-foreground text-sm">{point.title}</p>
@@ -212,7 +212,7 @@ const prizes = [
       </section>
 
       {/* Prize Ideas */}
-      <section class="bg-primary/5 border border-primary/20 rounded-xl p-6 md:p-8 space-y-4">
+      <section class="doc-section space-y-4">
         <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
           <Trophy className="w-5 h-5 text-primary" /> Discord Giveaway Prize Ideas That Work
         </h2>
@@ -221,7 +221,7 @@ const prizes = [
         </p>
         <div class="grid md:grid-cols-2 gap-4">
           {prizes.map((p, i) => (
-            <div key={i} class="bg-card border border-border rounded-lg p-4 space-y-1">
+            <div key={i} class="ruled space-y-1">
               <p class="font-semibold text-foreground text-sm">{p.category}</p>
               <p class="text-xs text-muted-foreground">{p.prizes}</p>
             </div>
