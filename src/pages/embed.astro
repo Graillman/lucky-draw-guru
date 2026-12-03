@@ -1,50 +1,18 @@
 ---
+// The wheel other sites show in a frame. Built by /spin-wheel-widget, never
+// listed in search results (noindex), shown without ads or cookie banner (bare).
+// public/_headers lets any site frame this page and only this page.
 import Layout from '@/layouts/Layout.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-
-const title = "Embed Real Wheel Picker — Widget Being Rebuilt";
-const description = "The embeddable wheel is being rebuilt. In the meantime, share any wheel with a link.";
-const canonical = "/embed";
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": "https://realwheelpicker.com/embed",
-  "name": "Embed Real Wheel Picker Widget",
-  "url": "https://realwheelpicker.com/embed",
-  "description": "Embed a free spin-the-wheel widget on your website with one line of code.",
-  "isPartOf": { "@id": "https://realwheelpicker.com/#website" },
-  "publisher": { "@id": "https://realwheelpicker.com/#organization" },
-};
-
-const steps = [
-  { step: "1", title: "Copy the code", desc: "Click Copy Code above to copy your customized embed snippet." },
-  { step: "2", title: "Paste into your site", desc: "Open your website editor, switch to HTML mode, and paste the code where you want the wheel to appear." },
-  { step: "3", title: "Done!", desc: "The wheel loads instantly for your visitors — no account needed on their end." },
-];
-
-const platforms = [
-  { platform: "WordPress", instruction: "Add a Custom HTML block, paste the code inside." },
-  { platform: "Squarespace", instruction: "Add a Code Block, paste the HTML embed code." },
-  { platform: "Wix", instruction: "Add an HTML iFrame element from the Add menu." },
-  { platform: "Notion", instruction: "Type /embed, paste the URL, press Enter." },
-  { platform: "Google Sites", instruction: "Insert → Embed → paste the full iframe code." },
-  { platform: "Webflow", instruction: "Add an Embed element, paste the iframe code." },
-];
+import EmbedWheelIsland from '@/components/EmbedWheelIsland';
 ---
 
-<Layout title={title} description={description} canonical={canonical} robots="noindex, nofollow">
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="max-w-2xl mx-auto px-4 py-16 space-y-6">
-      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">The embeddable wheel is being rebuilt</h1>
-      <p class="text-lg text-muted-foreground">The previous embed code no longer displays on other websites, so we stopped handing it out. A new widget is on the way.</p>
-      <div class="ruled space-y-3">
-        <h2 class="text-base font-semibold text-foreground">In the meantime: share a wheel by link</h2>
-        <p class="text-sm text-muted-foreground leading-relaxed">Build your wheel on the <a class="text-primary font-medium hover:underline" href="/">home page</a>, press Share, and paste the link on your site. The link contains the wheel itself: visitors open it and spin, with nothing to install.</p>
-      </div>
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
+<Layout
+  title="Spinning wheel by Real Wheel Picker"
+  description="A spinning wheel shown on another website. Make your own on realwheelpicker.com."
+  canonical="/embed"
+  robots="noindex, follow"
+  hreflangLinks={[]}
+  bare
+>
+  <EmbedWheelIsland client:only="react" />
 </Layout>

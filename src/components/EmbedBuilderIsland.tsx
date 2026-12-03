@@ -1,118 +1,207 @@
-import { useState } from "react";
-import { Copy, Check, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useState } from "react";
+import { Check, Copy, ExternalLink } from "lucide-react";
+import {
+  EMBED_CREDIT, EMBED_HOME, EMBED_LANGS, EMBED_LAUNCH, EMBED_MAX_ENTRIES, EMBED_ORIGIN,
+  type EmbedLang, embedQuery, escapeHtml, isEmbedLang, parseNames,
+} from "@/lib/embedWheel";
 
-const EMBED_SIZES = [
-  { label: "Small (400×500)", width: 400, height: 500 },
-  { label: "Medium (600×650)", width: 600, height: 650 },
-  { label: "Large (800×700)", width: 800, height: 700 },
-  { label: "Full width", width: "100%", height: 700 },
-];
+// Writes the code that puts a wheel on another site: an iframe of /embed with
+// the list in its address, then a visible credit line. The credit line sits
+// outside the iframe, in the host page itself, so it is a real link.
 
-const EMBED_PAGES = [
-  { label: "Spin the Wheel", path: "/" },
-  { label: "Giveaway Picker", path: "/giveaway-picker" },
-  { label: "Yes or No Wheel", path: "/yes-no-wheel" },
-  { label: "Classroom Picker", path: "/classroom-picker" },
-  { label: "Random Number Generator", path: "/random-number-picker" },
-];
+const SIZES = [
+  { id: "s", label: "Small", width: "400", height: "520" },
+  { id: "m", label: "Medium", width: "600", height: "680" },
+  { id: "l", label: "Large", width: "800", height: "760" },
+  { id: "full", label: "Full width", width: "100%", height: "720" },
+] as const;
+type Size = (typeof SIZES)[number];
+
+const LANG_NAMES: Record<EmbedLang, string> = {
+  en: "English", fr: "Français", es: "Español", pt: "Português", de: "Deutsch", it: "Italiano",
+};
+
+const EXAMPLE = "Alice\nBruno\nClara\nDavid\nEmma\nFatima";
+// Past this length some platforms cut the address: the list should be shorter.
+const MAX_ADDRESS = 8000;
 
 const EmbedBuilderIsland = () => {
-  const [selectedSize, setSelectedSize] = useState(EMBED_SIZES[1]);
-  const [selectedPage, setSelectedPage] = useState(EMBED_PAGES[0]);
-  const [copied, setCopied] = useState(false);
+  const [text, setText] = useState(EXAMPLE);
+  const [title, setTitle] = useState("");
+  const [lang, setLang] = useState<EmbedLang>("en");
+  const [dark, setDark] = useState(false);
+  const [size, setSize] = useState<Size>(SIZES[1]);
+  const [copied, setCopied] = useState<"code" | "link" | null>(null);
 
-  const embedUrl = `https://realwheelpicker.com${selectedPage.path}?embed=1`;
-  const widthAttr = typeof selectedSize.width === "number" ? `${selectedSize.width}` : selectedSize.width;
-  const embedCode = `<iframe
-  src="${embedUrl}"
-  width="${widthAttr}"
-  height="${selectedSize.height}"
-  style="border:none;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.15);"
-  allow="clipboard-write"
-  title="Real Wheel Picker"
-  loading="lazy"
-></iframe>
-<!-- Powered by realwheelpicker.com — Free spin the wheel tool -->`;
+  // A wheel sent from another page of the site (?names=…&title=…&lang=…) is
+  // loaded here once the page is on screen.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const names = parseNames(params.get("names") ?? "");
+    if (names.length >= 2) setText(names.join("\n"));
+    const t = params.get("title");
+    if (t) setTitle(t.trim().slice(0, 60));
+    const l = params.get("lang");
+    if (isEmbedLang(l)) setLang(l);
+  }, []);
 
-  const handleCopy = async () => {
+  const names = useMemo(() => parseNames(text), [text]);
+  const cleanTitle = title.trim().slice(0, 60);
+  const query = embedQuery(names, cleanTitle, lang, dark);
+  const address = `${EMBED_ORIGIN}/embed?${query}`;
+  const tooFew = names.length < 2;
+  const tooLong = address.length > MAX_ADDRESS;
+
+  // The preview reloads a moment after typing stops, not on every key.
+  const [previewQuery, setPreviewQuery] = useState(query);
+  useEffect(() => {
+    const id = window.setTimeout(() => setPreviewQuery(query), 450);
+    return () => window.clearTimeout(id);
+  }, [query]);
+
+  const frameTitle = cleanTitle || EMBED_LAUNCH[lang];
+  const code =
+    `<iframe src="${escapeHtml(address)}" width="${size.width}" height="${size.height}" ` +
+    `style="border:0;border-radius:12px;max-width:100%" title="${escapeHtml(frameTitle)}" loading="lazy"></iframe>\n` +
+    `<p style="margin:6px 0 0;font:13px/1.4 system-ui,sans-serif">${EMBED_CREDIT[lang]} ` +
+    `<a href="${EMBED_ORIGIN}${EMBED_HOME[lang]}">Real Wheel Picker</a></p>`;
+
+  const copy = async (what: "code" | "link") => {
     try {
-      await navigator.clipboard.writeText(embedCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(what === "code" ? code : address);
+      setCopied(what);
+      window.setTimeout(() => setCopied(null), 2000);
     } catch {
-      // clipboard unavailable
+      setCopied(null);
     }
   };
 
+  const blocked = tooFew || tooLong;
+
   return (
-    <section className="bg-card border border-border rounded-2xl p-6 space-y-6">
-      <h2 className="text-xl font-bold text-foreground">Customize Your Embed</h2>
+    <div className="tool-grid embed-builder">
+      <div className="tool-wheel">
+        {tooFew ? (
+          <p className="embed-preview embed-preview-empty" style={{ height: `${size.height}px` }}>
+            Add at least 2 names to see the wheel.
+          </p>
+        ) : (
+          <iframe
+            key={previewQuery}
+            src={`/embed?${previewQuery}`}
+            title="Preview of the wheel as your visitors will see it"
+            className="embed-preview"
+            style={{
+              width: size.width === "100%" ? "100%" : `min(100%, ${size.width}px)`,
+              height: `${size.height}px`,
+            }}
+          />
+        )}
+      </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Tool selector */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">Select Tool</label>
-          <div className="grid grid-cols-1 gap-2">
-            {EMBED_PAGES.map((page) => (
-              <button
-                key={page.path}
-                onClick={() => setSelectedPage(page)}
-                className={`text-left px-4 py-2.5 rounded-lg border transition-colors text-sm ${
-                  selectedPage.path === page.path
-                    ? "border-primary bg-primary/10 text-primary font-medium"
-                    : "border-border hover:border-primary/50 text-foreground"
-                }`}
-              >
-                {page.label}
-              </button>
-            ))}
+      <div className="tool-panel">
+        <div>
+          <label htmlFor="embed-names" className="opt-label">Names, one per line</label>
+          <textarea
+            id="embed-names"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={7}
+            spellCheck={false}
+            aria-describedby="embed-names-help"
+            className="mt-1.5 w-full rounded-[10px] border border-border bg-background px-3 py-2 text-[15px] leading-6 text-foreground"
+          />
+          <p id="embed-names-help" className="mt-1 text-xs text-muted-foreground" aria-live="polite">
+            {tooFew
+              ? "Add at least 2 names."
+              : tooLong
+                ? "This list is too long to fit in a link. Shorten the names or remove some."
+                : `${names.length} ${names.length === 1 ? "name" : "names"}, up to ${EMBED_MAX_ENTRIES}. Visitors spin the wheel; only you can change the list.`}
+          </p>
+        </div>
+
+        <div className="opt-list">
+          <div className="opt-row">
+            <label htmlFor="embed-title" className="opt-label">Title</label>
+            <input
+              id="embed-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={60}
+              placeholder="Optional"
+              className="opt-input"
+            />
+          </div>
+          <div className="opt-row">
+            <label htmlFor="embed-lang" className="opt-label">Language</label>
+            <select
+              id="embed-lang"
+              value={lang}
+              onChange={(e) => isEmbedLang(e.target.value) && setLang(e.target.value)}
+              className="opt-input"
+            >
+              {EMBED_LANGS.map((l) => (
+                <option key={l} value={l}>{LANG_NAMES[l]}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Size selector */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">Select Size</label>
-          <div className="grid grid-cols-1 gap-2">
-            {EMBED_SIZES.map((size) => (
-              <button
-                key={size.label}
-                onClick={() => setSelectedSize(size)}
-                className={`text-left px-4 py-2.5 rounded-lg border transition-colors text-sm ${
-                  selectedSize.label === size.label
-                    ? "border-primary bg-primary/10 text-primary font-medium"
-                    : "border-border hover:border-primary/50 text-foreground"
-                }`}
-              >
-                {size.label}
-              </button>
-            ))}
+        <div className="seg" role="radiogroup" aria-label="Background">
+          {[{ v: false, label: "Light" }, { v: true, label: "Dark" }].map(({ v, label }) => (
+            <button
+              key={label}
+              type="button"
+              role="radio"
+              aria-checked={dark === v}
+              onClick={() => setDark(v)}
+              className={`seg-item ${dark === v ? "is-active" : ""}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="seg" role="radiogroup" aria-label="Size">
+          {SIZES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={size.id === s.id}
+              onClick={() => setSize(s)}
+              className={`seg-item ${size.id === s.id ? "is-active" : ""}`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <div>
+          <p className="opt-label" id="embed-code-label">Code to paste</p>
+          <pre className="embed-code mt-1.5" aria-labelledby="embed-code-label" tabIndex={0}>{code}</pre>
+          <div className="embed-copy">
+            <button type="button" onClick={() => copy("code")} disabled={blocked} className="ticket-btn ticket-btn-solid">
+              {copied === "code" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+              {copied === "code" ? "Code copied" : "Copy the code"}
+            </button>
+            <button type="button" onClick={() => copy("link")} disabled={blocked} className="ticket-btn">
+              {copied === "link" ? "Link copied" : "Copy the link"}
+            </button>
           </div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            Notion and Google Sites ask for a link rather than code: copy the link.{" "}
+            {!blocked && (
+              <a href={address} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2">
+                Open the wheel in a new tab
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+            )}
+          </p>
+          <p className="sr-only" aria-live="polite">{copied === "code" ? "Code copied" : copied === "link" ? "Link copied" : ""}</p>
         </div>
       </div>
-
-      {/* Code output */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-foreground">Embed Code</label>
-          <Button variant="outline" size="sm" onClick={handleCopy}>
-            {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Code</>}
-          </Button>
-        </div>
-        <pre className="bg-secondary text-foreground text-xs md:text-sm p-4 rounded-xl overflow-x-auto border border-border leading-relaxed font-mono">
-          {embedCode}
-        </pre>
-      </div>
-
-      {/* Preview link */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <ExternalLink className="w-4 h-4" />
-        <span>Preview: </span>
-        <a href={embedUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-          {embedUrl}
-        </a>
-      </div>
-    </section>
+    </div>
   );
 };
 

@@ -1,0 +1,204 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import EmbedBuilderIsland from '@/components/EmbedBuilderIsland';
+import SchemaFAQ from '@/components/SchemaFAQ.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+
+// The page that writes the code to paste. The wheel itself is /embed (noindex).
+// Searches it answers: "spin wheel widget", "embed spin wheel", "spinning wheel
+// for website", "wheel of names embed", "add a wheel to google sites / notion".
+const title = "Spin Wheel Widget: Free Embed Code for Your Website";
+const description = "Put a spinning wheel on your website, blog, Google Sites or Notion page: type the names, copy the code. Free, no account, no ads inside the wheel.";
+const url = "https://realwheelpicker.com/spin-wheel-widget";
+
+const steps = [
+  {
+    t: "Type the names",
+    d: "One per line, up to 200. Add a title if you want one and choose the language of the button.",
+  },
+  {
+    t: "Copy the code",
+    d: "Choose a size and copy. The code holds the whole list: there is nothing to save and no account to create.",
+  },
+  {
+    t: "Paste it into your page",
+    d: "Use the HTML or embed block of your site builder. To change the list later, edit it here and paste the new code in place of the old one.",
+  },
+];
+
+const platforms = [
+  { t: "WordPress", d: "Add a Custom HTML block (type /html) and paste the code. On WordPress.com, frames are kept on the Business plan and above." },
+  { t: "Google Sites", d: "Insert, then Embed. Paste the code in the Embed code tab, or the link in the By URL tab." },
+  { t: "Notion", d: "Type /embed, paste the link, then choose Embed link. Drag the corner of the block to make it taller." },
+  { t: "Wix", d: "Add, then Embed code, then Embed HTML. Paste the code and give the element the size you chose." },
+  { t: "Squarespace", d: "Add a Code block and paste the code. Frames in Code blocks need a plan that allows custom code." },
+  { t: "Webflow, Shopify, Blogger", d: "Webflow: a Code Embed element. Shopify: the HTML view of a page. Blogger: the HTML view of a post." },
+  { t: "Canvas, Moodle, Schoology", d: "Open the HTML view of a page and paste the code. If your school removes frames, post the link instead." },
+];
+
+const facts = [
+  { t: "The list is locked in the link", d: "Visitors spin but cannot change the names. They can take a winner off the wheel for their own turn; reloading the page brings every name back." },
+  { t: "Every name has the same chance", d: "Each spin draws with the browser's cryptographic generator, the one used for encryption keys. Nobody, us included, can steer the result." },
+  { t: "Nothing added to your site", d: "No ads inside the wheel, no tracking cookies, no script on your page: only a frame and a credit line." },
+  { t: "Six languages", d: "The button, the result and the center of the wheel in English, French, Spanish, Portuguese, German or Italian." },
+  { t: "From a sidebar to a projector", d: "The wheel takes the size of its frame, on phones as on large screens." },
+  { t: "The names are readable in the code", d: "Anyone who opens the source of your page can see them. On a public class page, first names are enough." },
+];
+
+const faqItems = [
+  {
+    question: "Is the spin wheel widget free?",
+    answer: "Yes. There is no account, no limit on spins and no ads inside the wheel. A short credit line under the wheel links to Real Wheel Picker; keeping it helps the tool stay free.",
+  },
+  {
+    question: "Can visitors change the names on the wheel?",
+    answer: "No. The names are part of the link, and a new list means new code. Visitors can take a winner off the wheel for their own session, and reloading the page puts every name back.",
+  },
+  {
+    question: "How do I change the names later?",
+    answer: "Come back to this page, type the new list and paste the new code in place of the old one. There is nothing to log in to: the code holds the whole wheel.",
+  },
+  {
+    question: "Why does the wheel not appear on my site?",
+    answer: "Some platforms remove frames from pages: WordPress.com below the Business plan, some Squarespace plans and some school platforms. Post the link instead, in the text or behind a button: it opens the same wheel.",
+  },
+  {
+    question: "Does it work in Notion and Google Sites?",
+    answer: "Yes. Copy the link and paste it in the platform's embed block: type /embed in Notion, or choose Insert then Embed in Google Sites.",
+  },
+  {
+    question: "Is the result really random?",
+    answer: "Yes. Each spin uses crypto.getRandomValues, the cryptographic random generator built into the browser, and every name has the same chance. The draw happens on the visitor's device and is not sent anywhere.",
+  },
+  {
+    question: "How many names can the wheel hold?",
+    answer: "Up to 200 names of up to 60 characters. Every name keeps the same chance, but past about 50 names the text on the wheel gets small: a taller frame helps.",
+  },
+];
+
+const related = [
+  { href: "/wheel-of-names", t: "Wheel of names", d: "Spin your list here, then share it with a link." },
+  { href: "/classroom-picker", t: "Classroom picker", d: "Call on students one by one, without repeats." },
+  { href: "/wheel-spinner-for-presentations", t: "Wheel for presentations", d: "Full screen, for a projector or a live stream." },
+  { href: "/random-picker-no-repeat", t: "Random picker without repeats", d: "Each name comes out once." },
+  { href: "/giveaway-picker", t: "Giveaway picker", d: "Winners and backups for a contest." },
+  { href: "/", t: "Spin the wheel", d: "Colors, weights and several winners at once." },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Spin Wheel Widget",
+  "url": url,
+  "description": description,
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="/spin-wheel-widget"
+  jsonLd={jsonLd}
+>
+  <SchemaFAQ items={faqItems} />
+  <SchemaBreadcrumb items={[
+    { name: "Home", url: "https://realwheelpicker.com" },
+    { name: "Spin Wheel Widget", url },
+  ]} />
+
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+        <a href="/" class="hover:text-foreground transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-foreground">Spin Wheel Widget</span>
+      </nav>
+
+      <section class="page-hero" style="margin-bottom: 1.5rem">
+        <h1>Spin wheel widget for your website</h1>
+        <p>Type the names, copy the code and paste it into your page. Your visitors spin the wheel right there, on any device. Free, with no account and no ads inside the wheel.</p>
+      </section>
+
+      <EmbedBuilderIsland client:load />
+
+      <section class="band band-ruled">
+        <h2 class="band-title">Put the wheel on your page in a minute</h2>
+        <ol class="steps" role="list">
+          {steps.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">Where to paste the code</h2>
+          <p class="band-lede">Any site that accepts HTML or an embed block can show the wheel. The steps on the most used platforms:</p>
+        </div>
+        <div class="facts">
+          {platforms.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="band band-split">
+        <div>
+          <h2 class="band-title">What your visitors get</h2>
+          <p class="band-lede">The same wheel as on this site, in a frame: big, fair and quick to load.</p>
+        </div>
+        <div class="facts">
+          {facts.map(({ t, d }) => (
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="faq" class="band band-split">
+        <h2 class="band-title">Questions about the widget</h2>
+        <div class="faq">
+          {faqItems.map(({ question, answer }) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="band" style="padding-bottom: 4rem">
+        <h2 class="band-title">Other wheels and pickers</h2>
+        <div class="link-list">
+          {related.map(({ href, t, d }) => (
+            <a href={href}>
+              <span class="tool-name">{t}</span>
+              <span class="tool-desc">{d}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+    </main>
+
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>

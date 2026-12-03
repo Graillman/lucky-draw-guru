@@ -91,6 +91,16 @@ const LOCAL_LINKS: Record<Language, { title: string; links: { href: string; labe
   ]},
 };
 
+// The page that writes the code to put a wheel on another site.
+const WIDGET_LINK: Record<string, string> = {
+  en: 'Spin wheel widget',
+  fr: 'Roue pour votre site',
+  es: 'Ruleta para tu web',
+  de: 'Rad für deine Website',
+  pt: 'Roleta para o seu site',
+  it: 'Ruota per il tuo sito',
+};
+
 const TERMS_LINK: Record<string, string> = {
   en: 'Terms of service',
   fr: "Conditions d'utilisation",
@@ -131,6 +141,7 @@ const GlobalFooterInner = () => {
               <a href="/random-number-picker" className="footer-link">Number Picker</a>
               <a href="/classroom-picker" className="footer-link">Classroom Picker</a>
               <a href="/party-wheel" className="footer-link">Party Wheel</a>
+              <a href="/spin-wheel-widget" className="footer-link">{WIDGET_LINK[language] ?? WIDGET_LINK.en}</a>
             </nav>
           </div>
 

@@ -1391,6 +1391,195 @@ main li a.text-primary {
 }
 
 /* ============================================================================
+ * La roue intégrée (/embed) : affichée dans un cadre, sur le site de quelqu'un
+ * d'autre. Tout tient dans la hauteur du cadre : le résultat se pose sur la
+ * roue au lieu de s'ajouter dessous.
+ * ========================================================================= */
+.embed-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100vh;
+  padding: 12px 10px 10px;
+}
+.embed-wheel .tool-title {
+  flex: none;
+  max-width: 100%;
+}
+/* Ce qui reste de hauteur, quelle que soit la taille du cadre : la roue s'y
+ * ajuste (unités cqw / cqh). */
+.embed-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.embed-wheel .btn-launch {
+  flex: none;
+  min-width: min(280px, 100%);
+}
+.embed-result {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+}
+.embed-ticket {
+  position: relative;
+  width: min(88%, 380px);
+  padding: 18px 18px 16px;
+  text-align: center;
+  color: var(--wheel-ink);
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 26px 44px -14px rgb(0 0 0 / 0.55);
+  animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+.embed-name {
+  margin-top: 4px;
+  padding: 0 18px;
+  font-family: var(--show);
+  font-size: clamp(30px, 9vw, 60px);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.embed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.embed-actions .ticket-btn {
+  flex: 1 1 auto;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.embed-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #5b5b66;
+}
+.embed-close:hover {
+  color: var(--wheel-ink);
+  background: #f0f0f4;
+}
+.embed-close:focus-visible {
+  outline: 3px solid var(--wheel-ink);
+  outline-offset: 1px;
+}
+.embed-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+.embed-foot a {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.embed-foot button {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Page qui écrit le code à coller (/spin-wheel-widget). */
+.embed-builder .tool-wheel {
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .embed-builder .tool-wheel {
+    flex: 1 1 0;
+  }
+}
+.embed-preview {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: hsl(var(--background));
+  box-shadow: 0 0 0 1px hsl(var(--border)), var(--shadow-ed);
+}
+.embed-preview-empty {
+  display: grid;
+  place-items: center;
+  max-height: 60vh;
+  padding: 1rem;
+  font-size: 0.875rem;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+  box-shadow: none;
+  border: 1.5px dashed hsl(var(--border));
+}
+.embed-code {
+  max-height: 10rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.06);
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: hsl(var(--foreground));
+}
+.embed-code:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 1px;
+}
+.embed-copy {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.embed-copy .ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: none;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.embed-copy .ticket-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dark .embed-copy .ticket-btn {
+  color: hsl(var(--foreground));
+  background: transparent;
+  border-color: hsl(var(--border));
+}
+.dark .embed-copy .ticket-btn-solid {
+  color: var(--wheel-ink);
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* ============================================================================
  * Accessibilité : mouvement réduit
  * La rotation de la roue elle-même (pilotée en JavaScript) n'est pas touchée :
  * c'est l'action que la personne demande en cliquant sur SPIN.
@@ -1412,6 +1601,7 @@ main li a.text-primary {
   }
   .winner-pop-ed,
   .ticket,
+  .embed-ticket,
   .spin-loading > span,
   .animate-bounce-subtle,
   .animate-spin-slow {
