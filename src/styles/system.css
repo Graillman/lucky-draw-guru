@@ -1896,8 +1896,9 @@ main li a.text-primary {
 .stage-band .stage-title h1 { color: #fbf7ff; }
 .stage-band .stage-title .text-muted-foreground,
 .stage-band .on-stage .text-muted-foreground { color: rgb(246 241 255 / 0.7); }
+.stage-band .min-h-screen { min-height: 0; background: transparent !important; }
 .stage-band .on-stage .hover\:text-foreground:hover,
-.stage-band .on-stage .text-foreground { color: #ffffff; }
+.stage-band .on-stage .text-foreground:not([class*="bg-"]) { color: #ffffff; }
 .stage-band .on-stage .hover\:bg-foreground\/\[0\.06\]:hover { background: rgb(255 255 255 / 0.08); }
 .stage-band .wheel-stage { --glow: #ffd27a; transition: --glow 0.22s linear; }
 .stage-band .wheel-stage::before {
