@@ -1771,9 +1771,13 @@ html.embed-clear .embed-foot button {
 .yn-answer-word {
   font-family: var(--wheel-font);
   font-weight: 800;
-  font-size: clamp(56px, 14vw, 104px);
+  /* Long answers (VIELLEICHT, PEUT-ÊTRE) shrink to stay on one line: the card
+     is at most 560px wide, or the screen less its margins (112px in all), and
+     a wide capital takes up to 0.68em. --yn-chars is the length of the word. */
+  font-size: min(clamp(56px, 14vw, 104px), calc(min(100vw - 112px, 504px) / (var(--yn-chars, 5) * 0.68)));
   line-height: 1;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .yn-tally {
   display: flex;

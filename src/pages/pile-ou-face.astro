@@ -9,6 +9,7 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { COIN_HREFLANG } from '@/data/coinFlipPages';
 
 // Même outil et même grappe hreflang que /coin-flip (EN).
 const title = "Pile ou face en ligne : lancer une pièce, gratuit";
@@ -99,11 +100,7 @@ const jsonLd = {
   canonical={canonical}
   locale={locale}
   jsonLd={jsonLd}
-  hreflangLinks={[
-    { hreflang: 'en',        href: 'https://realwheelpicker.com/coin-flip' },
-    { hreflang: 'fr',        href: 'https://realwheelpicker.com/pile-ou-face' },
-    { hreflang: 'x-default', href: 'https://realwheelpicker.com/coin-flip' },
-  ]}
+  hreflangLinks={COIN_HREFLANG}
 >
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load lang="fr" />
@@ -149,6 +146,7 @@ const jsonLd = {
           title="D'autres façons de décider"
           tint="gold"
           links={[
+            { href: "/roue-oui-ou-non", title: "Roue oui ou non", desc: "Posez une question, ajoutez « peut-être », tenez le compte." },
             { href: "/tirage-au-sort", title: "Tirage au sort", desc: "Une roue pour n'importe quelle liste, avec tous les réglages." },
             { href: "/roue-des-noms", title: "Roue des noms", desc: "Tirez un prénom au hasard, en classe ou entre amis." },
             { href: "/tirage-aleatoire", title: "Tirage aléatoire", desc: "Une liste, un nom, en un clic." },

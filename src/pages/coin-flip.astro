@@ -9,6 +9,7 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { COIN_HREFLANG } from '@/data/coinFlipPages';
 
 // Search Console: "coin flip online", "online coin flip", "flip a coin online",
 // "coin flip simulator", "coin toss simulator", "yes no coin flip".
@@ -98,11 +99,7 @@ const jsonLd = {
   description={description}
   canonical={canonical}
   jsonLd={jsonLd}
-  hreflangLinks={[
-    { hreflang: 'en',        href: 'https://realwheelpicker.com/coin-flip' },
-    { hreflang: 'fr',        href: 'https://realwheelpicker.com/pile-ou-face' },
-    { hreflang: 'x-default', href: 'https://realwheelpicker.com/coin-flip' },
-  ]}
+  hreflangLinks={COIN_HREFLANG}
 >
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
