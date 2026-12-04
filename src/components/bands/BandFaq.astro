@@ -1,0 +1,18 @@
+---
+// Questions people ask: one line each, the answer opens under it.
+import { bandClasses, type Tint } from "./bandClasses";
+interface QA { q: string; a: string }
+interface Props { title: string; items: QA[]; tint?: Tint; id?: string }
+const { title, items, tint, id = "faq" } = Astro.props;
+---
+<section class:list={bandClasses({ split: true, tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  <div class="faq">
+    {items.map(({ q, a }) => (
+      <details>
+        <summary>{q}</summary>
+        <p set:html={a} />
+      </details>
+    ))}
+  </div>
+</section>

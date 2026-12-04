@@ -5,24 +5,37 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Dessert Picker Wheel — Random Sweet Treat Spinner";
 const description = "Spin the dessert wheel for a random sweet treat. 12 options from ice cream to tiramisu. Perfect for restaurants, home baking, and dessert debates. Free.";
 const canonical = "/templates/dessert-picker";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Can I use this at a restaurant to pick dessert?",
-    answer: "Yes — load the wheel with items from the actual dessert menu, spin, and order whatever lands. It removes the guilt of 'should I really get dessert?' and makes it fate's decision instead.",
+    q: "Can I use this at a restaurant to pick dessert?",
+    a: "Yes. Load the wheel with items from the actual dessert menu, spin, and order whatever lands. It removes the guilt of “should I really get dessert?” and makes it fate's decision instead.",
   },
   {
-    question: "What if I don't know how to make the dessert I land on?",
-    answer: "Treat it as a baking adventure. Landing on Crème Brûlée and attempting it at home for the first time is more memorable than getting your usual brownie. The wheel pushes you toward new skills.",
+    q: "What if I don't know how to make the dessert I land on?",
+    a: "Treat it as a baking adventure. Landing on Crème Brûlée and attempting it at home for the first time is more memorable than getting your usual brownie. The wheel pushes you toward new skills.",
   },
   {
-    question: "How do I make the wheel kid-friendly?",
-    answer: "Replace sophisticated options like Tiramisu with kid favorites: Brownie, Ice Cream Sundae, Cupcake, Pudding, Jello. Customize it for whoever is spinning.",
+    q: "How do I make the wheel kid-friendly?",
+    a: "Replace sophisticated options like Tiramisu with kid favorites: Brownie, Ice Cream Sundae, Cupcake, Pudding, Jello. Customize it for whoever is spinning.",
   },
+];
+
+const NIGHTS = [
+  { title: "Bake-off", text: "Everyone spins, and each person makes their result. Compare and taste-test at the end of the night." },
+  { title: "Restaurant roulette", text: "Research which local spot does each dessert best, then visit based on your spin." },
+  { title: "International tour", text: "Load the wheel with desserts from different countries and make one per week." },
+  { title: "Dessert exchange", text: "Each person spins and brings that dessert to a group gathering." },
 ];
 
 const defaultParticipants = [
@@ -57,7 +70,7 @@ const jsonLd = {
     background: #0a0008;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond sucré pastel */
@@ -271,77 +284,73 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .ds-card {
-    background: rgba(18,3,15,0.82);
-    border: 1px solid rgba(220,100,180,0.22);
-    border-radius: 1rem;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .ds-card:hover {
-    border-color: rgba(255,140,200,0.45);
-    background: rgba(25,5,20,0.88);
-  }
-
-  details.ds-faq {
-    background: rgba(12,2,10,0.82);
-    border: 1px solid rgba(200,80,160,0.22);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .ds-halo-pink,
+    .ds-halo-lavender,
+    .ds-halo-mint,
+    .ds-stripes,
+    .ds-sprinkle,
+    .ds-star,
+    .ds-sugar-bubble,
+    .ds-emoji,
+    .ds-bottom-glow,
+    .ds-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Dessert Picker Wheel", url: "https://realwheelpicker.com/templates/dessert-picker" },
   ]} />
 
-  <div class="ds-page">
-    <div class="ds-sky"></div>
-    <div class="ds-halo-pink"></div>
-    <div class="ds-halo-lavender"></div>
-    <div class="ds-halo-mint"></div>
-    <div class="ds-stripes"></div>
-    <div class="ds-bottom-glow"></div>
+  <div class="ds-page dark">
+    <div aria-hidden="true" class="ds-sky"></div>
+    <div aria-hidden="true" class="ds-halo-pink"></div>
+    <div aria-hidden="true" class="ds-halo-lavender"></div>
+    <div aria-hidden="true" class="ds-halo-mint"></div>
+    <div aria-hidden="true" class="ds-stripes"></div>
+    <div aria-hidden="true" class="ds-bottom-glow"></div>
 
     <!-- 30 sprinkles tombants -->
     {Array.from({length: 30}).map((_, i) => (
-      <div class="ds-sprinkle" style={`--sleft:${(i*33+5)%100}%;--sdur:${5+((i*2)%6)}s;--sdelay:-${(i*1.3)%10}s;--sw:${3+((i*2)%4)}px;--sh:${8+((i*3)%8)}px;--srot:${(i*37)%180}deg;--scolor:${['#ff88cc','#88ddcc','#ffcc88','#cc88ff','#88ccff','#ffaadd','#aaffcc'][i%7]}`}></div>
+      <div aria-hidden="true" class="ds-sprinkle" style={`--sleft:${(i*33+5)%100}%;--sdur:${5+((i*2)%6)}s;--sdelay:-${(i*1.3)%10}s;--sw:${3+((i*2)%4)}px;--sh:${8+((i*3)%8)}px;--srot:${(i*37)%180}deg;--scolor:${['#ff88cc','#88ddcc','#ffcc88','#cc88ff','#88ccff','#ffaadd','#aaffcc'][i%7]}`}></div>
     ))}
 
     <!-- 20 étoiles sucrées -->
     {Array.from({length: 20}).map((_, i) => (
-      <div class="ds-star" style={`--stleft:${(i*47+9)%100}%;--sttop:${(i*23+5)%85}%;--stdur:${2+((i*3)%4)}s;--stdelay:-${(i*1.7)%6}s;--stsize:${10+((i*4)%14)}px;--stcolor:${['#ffddee','#ccffee','#ffeedd','#ddccff','#eeffcc'][i%5]}`}>★</div>
+      <div aria-hidden="true" class="ds-star" style={`--stleft:${(i*47+9)%100}%;--sttop:${(i*23+5)%85}%;--stdur:${2+((i*3)%4)}s;--stdelay:-${(i*1.7)%6}s;--stsize:${10+((i*4)%14)}px;--stcolor:${['#ffddee','#ccffee','#ffeedd','#ddccff','#eeffcc'][i%5]}`}>★</div>
     ))}
 
     <!-- 15 bulles de sucre -->
     {Array.from({length: 15}).map((_, i) => (
-      <div class="ds-sugar-bubble" style={`--sbleft:${(i*67+11)%100}%;--sbdur:${7+((i*3)%6)}s;--sbdelay:-${(i*2.1)%10}s;--sbw:${14+((i*4)%20)}px;--sbcolor:${i%3===0?'rgba(255,150,200,0.4)':i%3===1?'rgba(180,120,220,0.4)':'rgba(100,210,200,0.4)'}`}></div>
+      <div aria-hidden="true" class="ds-sugar-bubble" style={`--sbleft:${(i*67+11)%100}%;--sbdur:${7+((i*3)%6)}s;--sbdelay:-${(i*2.1)%10}s;--sbw:${14+((i*4)%20)}px;--sbcolor:${i%3===0?'rgba(255,150,200,0.4)':i%3===1?'rgba(180,120,220,0.4)':'rgba(100,210,200,0.4)'}`}></div>
     ))}
 
     <!-- 10 emoji desserts tombants -->
     {['🍰','🧁','🍭','🍬','🍫','🍩','🍪','🎂','🍮','🧇'].map((emoji, i) => (
-      <div class="ds-emoji" style={`--eleft:${(i*97+7)%95}%;--edur:${10+((i*4)%8)}s;--edelay:-${(i*2.3)%12}s;--esize:${16+((i*3)%12)}px`}>{emoji}</div>
+      <div aria-hidden="true" class="ds-emoji" style={`--eleft:${(i*97+7)%95}%;--edur:${10+((i*4)%8)}s;--edelay:-${(i*2.3)%12}s;--esize:${16+((i*3)%12)}px`}>{emoji}</div>
     ))}
 
     <div class="ds-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Dessert Picker Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Dessert Picker Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🍭</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🍭</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight ds-title mb-3">
             Dessert Picker Wheel
           </h1>
@@ -365,89 +374,44 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="ds-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Case for Random Dessert Selection</h2>
-          <p class="text-white/60 leading-relaxed">
-            Dessert decisions have a unique psychological trap: you want to try something new, but you keep ordering the same thing because it's safe. The dessert wheel breaks that cycle by removing the safety option from your hands. Whatever the wheel picks, that's what you're having.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            This is especially powerful when baking at home. Instead of defaulting to brownies every weekend, spin for your next baking project. You might discover that making a fruit tart from scratch is both easier and more impressive than expected.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            For families with kids, the dessert wheel becomes a ritual. Friday night dessert is whatever the wheel picks. Kids love the anticipation of the spin, and parents enjoy not being asked "can we have ice cream?" for the thousandth time.
-          </p>
-        </div>
-
-        <div class="ds-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Dessert Night Ideas</h2>
-          <p class="text-white/60 leading-relaxed">Use the dessert wheel to run a themed dessert night with friends or family:</p>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="ds-card p-4">
-              <p class="text-pink-300 font-semibold text-sm mb-1">Bake-off</p>
-              <p class="text-white/55 text-sm">Everyone spins, each person makes their result. Compare and taste-test at the end of the night.</p>
-            </div>
-            <div class="ds-card p-4">
-              <p class="text-cyan-300 font-semibold text-sm mb-1">Restaurant Roulette</p>
-              <p class="text-white/55 text-sm">Research which local spot does each dessert best, then visit based on your spin.</p>
-            </div>
-            <div class="ds-card p-4">
-              <p class="text-purple-300 font-semibold text-sm mb-1">International Tour</p>
-              <p class="text-white/55 text-sm">Load the wheel with desserts from different countries and make one per week.</p>
-            </div>
-            <div class="ds-card p-4">
-              <p class="text-amber-300 font-semibold text-sm mb-1">Dessert Exchange</p>
-              <p class="text-white/55 text-sm">Each person spins and brings that dessert to a group gathering.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="ds-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Customizing Your Dessert Wheel</h2>
-          <p class="text-white/60 leading-relaxed">
-            The default 12 options cover a wide range from simple to ambitious. Tailor it to your context: add your city's best specialty desserts, remove anything you're allergic to, or create themed versions — a "summer wheel" with ice cream, sorbet, and fruit-based desserts, or a "chocolate only" wheel for true chocoholics.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="ds-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/lunch-spinner", label: "Lunch Spinner", desc: "Decide what to eat for lunch before worrying about dessert." },
-              { href: "/templates/restaurant-picker", label: "Restaurant Picker", desc: "Pick where to go for your full meal, dessert included." },
-              { href: "/templates/what-to-eat-wheel", label: "What to Eat Wheel", desc: "General meal idea spinner for any time of day." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="ds-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="The case for random dessert selection"
+            paragraphs={[
+              "Dessert decisions have a unique psychological trap: you want to try something new, but you keep ordering the same thing because it's safe. The dessert wheel breaks that cycle by removing the safety option from your hands. Whatever the wheel picks, that's what you're having.",
+              "This is especially powerful when baking at home. Instead of defaulting to brownies every weekend, spin for your next baking project. You might discover that making a fruit tart from scratch is both easier and more impressive than expected.",
+              "For families with kids, the dessert wheel becomes a ritual. Friday night dessert is whatever the wheel picks. Kids love the anticipation of the spin, and parents enjoy not being asked “can we have ice cream?” for the thousandth time.",
+            ]}
+          />
+          <BandFacts
+            title="Dessert night ideas"
+            lede="Use the dessert wheel to run a themed dessert night with friends or family."
+            tint="blue"
+            items={NIGHTS}
+          />
+          <BandText
+            title="Customizing your dessert wheel"
+            paragraphs={[
+              "The default 12 options cover a wide range from simple to ambitious. Tailor it to your context: add your city's best specialty desserts, remove anything you're allergic to, or create themed versions, like a “summer wheel” with ice cream, sorbet, and fruit-based desserts, or a “chocolate only” wheel for true chocoholics. Save each version with <em>Share wheel</em> to reopen it later.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More food wheels"
+            tint="gold"
+            links={[
+              { href: "/templates/what-to-eat-wheel", title: "What to Eat Wheel", desc: "A meal idea spinner for any time of day." },
+              { href: "/templates/lunch-spinner", title: "Lunch Spinner", desc: "Decide what to eat for lunch before worrying about dessert." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker", desc: "Pick where to go for your full meal, dessert included." },
+              { href: "/templates/coffee-order-wheel", title: "Coffee Order Wheel", desc: "A random coffee to go with your dessert." },
+              { href: "/blog/meal-decision-wheel", title: "Meal decision wheel guide", desc: "40 meal ideas to end “what should we eat?”" },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

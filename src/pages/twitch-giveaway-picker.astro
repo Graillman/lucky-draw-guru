@@ -3,41 +3,115 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Twitch Giveaway Picker — Live Stream Winner Selector | Real Wheel Picker";
+const title = "Twitch Giveaway Picker: Live Stream Winner Selector";
 const description = "Pick Twitch giveaway winners live on stream. Load subscriber or chat names into the wheel, spin as an OBS overlay. Cryptographically fair, no bot needed.";
 
-const faqItems = [
+const HOW = [
+  "Collect viewer names from your chat, your subscriber list or a Channel Points reward, paste them into the box and spin to draw a winner live while your audience watches. Backups are drawn in the same spin, in case the winner has already left.",
+  "Twitch giveaways are best live. Your viewers are already watching: they want to see the draw happen, not read a congratulations message afterwards. The wheel slowing down, after a 3-2-1 countdown, is a moment chat reacts to.",
+  "To show the wheel on stream, two ways. For a clean overlay, type the names on the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page, copy its link and add it to OBS or Streamlabs as a Browser Source: just the wheel, without the header, ads or cookie banner of this page. Or capture your browser window, cropped to the wheel, to keep what only this page has: backups, several winners in one spin and the countdown.",
+];
+
+const STEPS = [
   {
-    question: "Can I use this as an OBS overlay?",
-    answer: "Yes. Add Real Wheel Picker as a Browser Source in OBS or Streamlabs. The wheel renders in the browser and can be captured, resized, and overlaid on your stream.",
+    title: "Choose how viewers enter",
+    text: "A chat keyword such as !enter, a Channel Points reward, or subscribers only. Say it on stream and in your chat rules, with the time of the draw.",
   },
   {
-    question: "Is this better than StreamElements or Nightbot giveaway commands?",
-    answer: "Bot giveaways are fast but invisible — chat just sees 'Winner: username.' The wheel gives you a visual, hype-building moment that creates better content and more trust.",
+    title: "Collect the names",
+    text: "Keyword: copy the usernames of the people who typed it, or the entry list of your chat bot. Channel Points: the redemptions wait in the reward requests queue, each with its username. Subscribers: start from your subscriber list. Paste the usernames into the box, one per line; repeats are merged.",
   },
   {
-    question: "Can I limit entries to subscribers?",
-    answer: "We don't integrate directly with Twitch. But you can export your subscriber list from the Twitch dashboard and only load those names into the picker.",
+    title: "Make the draw a moment",
+    text: "Announce it a minute ahead, show the names on stream, turn on the 3-2-1 countdown and spin. React to the result: your genuine reaction is part of the content.",
+  },
+];
+
+const ANNOUNCE = [
+  "Say the winner's name on stream and mention them in chat (@username). Give them a few minutes to answer in chat or to whisper you; if they have left, go to the first backup, live, so chat sees the giveaway end fairly.",
+  "Clip the draw so the moment stays on your channel: the result ticket shows the date, the time and the number of entries. Send game keys and gift codes by whisper or email, never in public chat.",
+  "More on rules, prizes and timing in our <a href=\"/blog/twitch-giveaway-guide\">Twitch giveaway guide</a>.",
+];
+
+const USES = [
+  { title: "Live stream draws", text: "Spin on screen while chat watches the names go round." },
+  { title: "Sub giveaways", text: "A prize for your subscribers, drawn from your subscriber list." },
+  { title: "Chat keyword draws", text: "Viewers type !enter, and the wheel draws among the usernames that did." },
+  { title: "Sub goals", text: "A draw when you reach a subscriber goal, for everyone who helped." },
+  { title: "Channel Points rewards", text: "An “Enter the giveaway” reward: everyone who redeems it is in." },
+  { title: "Overlay for OBS", text: "The <a href=\"/spin-wheel-widget\">embeddable wheel</a> sits in your scene, without the page around it." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Can I use the wheel as an OBS overlay?",
+    a: "Yes, with the embeddable wheel. On the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page, type the names (up to 200), copy the link and add it to OBS or Streamlabs as a Browser Source: just the wheel, without this page's header, ads or cookie banner. To spin, open the source's Interact window and click the wheel or press Space. That wheel draws one winner per spin and can take a winner off before the next one.",
   },
   {
-    question: "How do I export Twitch chat participants?",
-    answer: "Most Twitch bots (StreamElements, Nightbot) log chat. You can also use chat logging tools or the Twitch API to get a list of users who sent messages during a specific time window.",
+    q: "Is this better than StreamElements or Nightbot giveaway commands?",
+    a: "They do different jobs. A bot is the quickest way to collect entries with a chat command; the wheel turns the draw itself into a moment chat can watch, with backups ready. Many streamers use both: the bot collects, the wheel draws.",
   },
+  {
+    q: "Can I limit entries to subscribers?",
+    a: "We don't connect to Twitch, so the wheel cannot check who is subscribed. Start from your subscriber list instead, which you can export from your Twitch dashboard, and paste only those usernames. If the export is a spreadsheet, copy the username column.",
+  },
+  {
+    q: "How do I get the usernames from chat?",
+    a: "Ask viewers to type a keyword such as !enter, then copy the usernames of the people who did. Chat bots such as StreamElements or Nightbot can run the entry for you and show who joined, and with Channel Points the reward requests queue lists every viewer who redeemed. Paste the usernames one per line.",
+  },
+  {
+    q: "Can I build up suspense before the spin?",
+    a: "Turn on the 3-2-1 countdown: the numbers show over the wheel before every spin. Give the draw a title, the prize for example, and it appears above the wheel on stream.",
+  },
+];
+
+const RELATED = [
+  { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Comments or live chat of a YouTube video." },
+  { href: "/discord-giveaway-picker", title: "Discord giveaway picker", desc: "Reactions, roles or messages, without adding a bot." },
+  { href: "/tiktok-giveaway-picker", title: "TikTok giveaway picker", desc: "Draw among the commenters of a video." },
+  { href: "/spin-wheel-widget", title: "Spin wheel widget", desc: "The overlay wheel: the names in a link, for OBS or a website." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "Full screen, a result sealed before the spin, a certificate." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Twitch Giveaway Picker — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/twitch-giveaway-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Twitch Giveaway Picker — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/twitch-giveaway-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Twitch Giveaway Picker", "item": "https://realwheelpicker.com/twitch-giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +121,6 @@ const jsonLd = {
   canonical="/twitch-giveaway-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Twitch Giveaway Picker", url: "https://realwheelpicker.com/twitch-giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #9146ff">
     <HeaderIsland client:load />
 
@@ -71,122 +139,21 @@ const jsonLd = {
           Twitch Giveaway Picker — Live Draws Your Chat Will Love
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Load viewer names, spin the wheel on stream, let chat watch the draw happen in real-time. Works as an OBS overlay.
+          Load viewer names, spin the wheel on stream and let chat watch the draw happen in real time, with an overlay wheel for OBS.
         </p>
       </section>
 
       <!-- Tool above the fold -->
-      <SEOPageIsland slug="twitch-giveaway-picker" hideHero client:load />
+      <SEOPageIsland slug="twitch-giveaway-picker" hideHero hideSections client:load />
 
-      <!-- How it works -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How Does the Twitch Giveaway Picker Work?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Collect viewer names from your Twitch chat, subscriber list, or channel points redemptions. Paste them into the wheel, share your screen, and spin to draw a winner live while your audience watches.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Twitch giveaways are best when they're live. Your viewers are already watching — they want to see the draw happen in real-time, not read a 'congratulations' message after the fact. The visual wheel spin creates a hype moment that chat goes wild for.
-        </p>
-      </section>
-
-      <!-- Step-by-step guide -->
-      <section class="space-y-6">
-        <h2 class="doc-title">How to Run a Twitch Giveaway Live</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Setup Before Going Live</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Plan your giveaway trigger: subscriber-only, follower-only, chat command, or channel points. Open Real Wheel Picker in a browser tab. In OBS/Streamlabs, add a Browser Source pointing to your picker tab, OR simply screen-share the tab when it's time to draw.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Collecting Entries During Stream</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Chat-based: Ask viewers to type a keyword like !enter in chat. Copy unique usernames from chat (most Twitch bots can export chat participants). Subscriber/follower lists: Export from Twitch Creator Dashboard &gt; Analytics &gt; Subscribers. Channel Points redemption: Create a Channel Points reward called 'Enter Giveaway' and export the redemption list.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">The Draw — Making It a Moment</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Build hype: 'We're drawing the winner in 60 seconds!' Show the loaded wheel on stream. Let chat see all the names. Count down: '3... 2... 1... SPIN!' The wheel animation creates natural suspense as it slows. React to the result — your genuine reaction is content.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">OBS/Streamlabs Integration</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Browser Source: Add a new Browser Source with the URL of your picker page. Resize to fit your layout. Window Capture: Alternatively, capture the browser window directly. Scene switching: Create a dedicated 'Giveaway' scene with the wheel prominently displayed.
-          </p>
-        </div>
-      </section>
-
-      <!-- Use Cases -->
-      <section class="space-y-6">
-        <h2 class="doc-title text-center">Use Cases</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {[
-            { emoji: "🎥", title: "Live Stream Draws", desc: "Spin on screen for chat to watch" },
-            { emoji: "👥", title: "Sub Giveaways", desc: "Reward subscribers with random prizes" },
-            { emoji: "🎁", title: "Chat Contests", desc: "Pick from chat command participants" },
-            { emoji: "🏆", title: "Sub Milestones", desc: "Celebrate sub counts with prizes" },
-            { emoji: "✨", title: "Viewer Rewards", desc: "Random rewards for active viewers" },
-            { emoji: "📺", title: "OBS Overlay", desc: "Use as a visual overlay in your stream" },
-          ].map((c) => (
-            <div class="ruled text-center">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
-              <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
-              <p class="text-xs text-muted-foreground">{c.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- SEO bottom -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Free Twitch Giveaway Picker — Live Draws Your Chat Will Love</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Our Twitch giveaway picker creates visual, hype-worthy live draws that are better content than any bot command. Load viewer names, spin the wheel on stream, and let chat explode when the winner is revealed. Works with OBS and Streamlabs as a browser source. For off-stream draws, see our Discord (<a href="/discord-giveaway-picker" class="text-primary hover:underline">/discord-giveaway-picker</a>) and YouTube (<a href="/youtube-giveaway-picker" class="text-primary hover:underline">/youtube-giveaway-picker</a>) pickers.
-        </p>
-      </section>
-
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/discord-giveaway-picker", label: "Discord Giveaway Picker", desc: "Pick winners from Discord server members or reactions." },
-            { href: "/youtube-giveaway-picker", label: "YouTube Giveaway Picker", desc: "Select random winners from YouTube video comments." },
-            { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a
-                href={href}
-                class="ruled ruled-link items-start gap-3"
-              >
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandText title="A draw your chat can watch" paragraphs={HOW} />
+        <BandSteps title="Run a Twitch giveaway live" steps={STEPS} tint="blue" />
+        <BandText title="After the spin: claim it live" paragraphs={ANNOUNCE} />
+        <BandFacts title="Draws streamers run" items={USES} tint="jade" />
+        <BandFaq title="Streamers' questions" items={FAQ} />
+        <BandLinks title="Other ways to draw" links={RELATED} tint="gold" />
+      </Bands>
 
     </main>
 

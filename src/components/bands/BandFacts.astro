@@ -1,0 +1,31 @@
+---
+// Short facts: in columns under coloured rules (like "Why use our random
+// wheel?" on the home), or as a list beside the title.
+import { bandClasses, factColumns, type Tint } from "./bandClasses";
+interface Item { title: string; text?: string; href?: string; cta?: string }
+interface Props {
+  title: string;
+  lede?: string;
+  items: Item[];
+  layout?: "cols" | "list";
+  tint?: Tint;
+  id?: string;
+}
+const { title, lede, items, layout = "cols", tint, id } = Astro.props;
+const cols = layout === "cols";
+---
+<section class:list={bandClasses({ split: !cols, tint })} id={id}>
+  <div>
+    <h2 class="band-title">{title}</h2>
+    {lede && <p class="band-lede">{lede}</p>}
+  </div>
+  <div class:list={["facts", cols && "facts-cols", cols && factColumns(items.length)]}>
+    {items.map((it) => (
+      <div>
+        <h3>{it.title}</h3>
+        {it.text && <p set:html={it.text} />}
+        {it.href && <p><a href={it.href} class="link-ink">{it.cta ?? it.title}</a></p>}
+      </div>
+    ))}
+  </div>
+</section>

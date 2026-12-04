@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Odkaz zkopírován', toastLinkCopiedDesc: 'Odkaz otevře stejné kolo.', toastSaveFailed: 'Kolo se nepodařilo uložit. Zkuste to znovu.',
     toastWheelSaved: 'Kolo zveřejněno v galerii.', toolbarAddImage: 'Přidat obrázek', toolbarChangeImage: 'Změnit obrázek', toolbarSave: 'Zveřejnit', toolbarSaving: 'Ukládání…',
     weight: 'Váha', wheelPrefix: 'Kolo', winnerModalClose: 'Zavřít', winnerModalRemove: 'Odebrat', winnerModalTitle: 'Máme vítěze!',
+    footerSweepstakes: 'Spotřebitelské soutěže', footerUniversal: 'Univerzální losování', languageMenu: 'Změnit jazyk',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'Jedna položka na řádek. Změny se hned projeví na kole.', resetToDefaults: 'Obnovit výchozí',
+    shareWheel: 'Sdílet kolo', shareWheelCopied: 'Odkaz zkopírován!',
+    shareWheelHint: 'Kdo otevře odkaz, uvidí stejné kolo — bez registrace.',
+    soundOn: 'Zvuk zapnutý', soundOff: 'Zvuk vypnutý', noRecentWinners: 'Zatím žádní výherci — zatočte kolem!',
+    clearHistory: 'Vymazat historii', loadedFromLink: 'Kolo načtené ze sdíleného odkazu',
   },
   home: {
     addTitle: 'Přidat nadpis', titlePh: 'Název losování',

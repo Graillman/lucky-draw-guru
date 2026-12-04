@@ -4,7 +4,7 @@
 
 export type ToolIconName =
   | "wheel" | "names" | "weighted" | "yesno" | "coin" | "decision" | "number"
-  | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy";
+  | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy" | "santa";
 
 const P = {
   red: "#e0452f", gold: "#f4b72f", blue: "#2d5cc8", rose: "#f28c9b", jade: "#178f66",
@@ -15,7 +15,7 @@ const P = {
 const TILE: Record<ToolIconName, string> = {
   wheel: "#fde9e5", names: "#fde9e5", weighted: "#e7edfb", yesno: "#e3f3ec", coin: "#fdf3dc",
   decision: "#e7edfb", number: "#efecf8", giveaway: "#fdf3dc", classroom: "#fde9e5", truth: "#fdebef",
-  party: "#fdf3dc", bottle: "#e3f3ec", presentation: "#e7edfb", fantasy: "#efecf8",
+  party: "#fdf3dc", bottle: "#e3f3ec", presentation: "#e7edfb", fantasy: "#efecf8", santa: "#e3f3ec",
 };
 
 function Glyph({ name }: { name: ToolIconName }) {
@@ -106,6 +106,15 @@ function Glyph({ name }: { name: ToolIconName }) {
           <path d="M3.5 6.6a2.6 2.6 0 0 1 2.6-2.6h7.8a2.6 2.6 0 0 1 2.6 2.6v4.2a2.6 2.6 0 0 1-2.6 2.6H8.4l-3 2.6v-2.7a2.6 2.6 0 0 1-1.9-2.5Z" fill={P.rose} />
           <path d="M20.5 11.6a2.4 2.4 0 0 0-2.4-2.4h-.6v1.6a3.6 3.6 0 0 1-3.6 3.6H10v.7a2.4 2.4 0 0 0 2.4 2.4h4.3l2.8 2.3v-2.5a2.4 2.4 0 0 0 1-1.9Z" fill={P.violet} />
           <circle cx="10" cy="8.7" r="1.1" fill={P.ink} />
+        </>
+      );
+    case "santa":
+      // a red hat with its cream band and bobble
+      return (
+        <>
+          <path d="M5.2 16.6C6 9.6 11.6 5 17.4 6.3C15.5 8.2 16.5 12.5 18.3 16.6Z" fill={P.red} />
+          <rect x="3.6" y="15.6" width="16.4" height="4" rx="2" fill={P.cream} stroke="#d9cdb4" strokeWidth="0.7" />
+          <circle cx="18.3" cy="6.2" r="2.1" fill={P.cream} stroke="#d9cdb4" strokeWidth="0.7" />
         </>
       );
     case "party":

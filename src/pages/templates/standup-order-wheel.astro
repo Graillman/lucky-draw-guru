@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Standup Order Picker — Random Dev Team Sequence";
 const description = "Spin to randomize your daily standup order. Replace the default names with your team. Fair, instant, no more same-person-always-goes-first.";
@@ -13,15 +18,15 @@ const canonical = "/templates/standup-order-wheel";
 const faqItems = [
   {
     question: "How do we use this for a remote standup?",
-    answer: "Screen-share the wheel during your standup video call. Whoever is facilitating spins once per person. The name that comes up goes next. Remove each name after they've spoken to avoid picking the same person twice.",
+    answer: "Screen-share the wheel during your standup video call. Whoever is facilitating spins once per person. The name that comes up goes next. Remove each name after they've spoken (“Remove Winner & Re-spin”) to avoid picking the same person twice.",
   },
   {
     question: "Should I remove names after they speak?",
-    answer: "Yes. Click 'Remove winner' after each spin to ensure everyone goes exactly once before the wheel resets. This gives you a random order without repetition.",
+    answer: "Yes. Click “Remove Winner & Re-spin” after each update: the speaker leaves the wheel and it spins for the next one, so everyone goes exactly once, in random order. When two names are left the button disappears; the last spin picks who goes before the final speaker. Open your bookmarked “Share wheel” link to get the whole team back the next day.",
   },
   {
     question: "Why randomize standup order at all?",
-    answer: "Predictable order causes people to 'mentally check out' until it's their turn. Random order keeps everyone engaged because they don't know when they'll be called.",
+    answer: "Predictable order causes people to “mentally check out” until it's their turn. Random order keeps everyone engaged because they don't know when they'll be called.",
   },
 ];
 
@@ -53,7 +58,7 @@ const jsonLd = {
     background: #030810;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .su-sky {
@@ -207,23 +212,18 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .su-card {
-    background: rgba(245,158,11,0.05);
-    border: 1px solid rgba(245,158,11,0.18);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .su-card:hover {
-    border-color: rgba(245,158,11,0.45);
-    background: rgba(245,158,11,0.1);
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .su-sunrise,
+    .su-steam,
+    .su-coffee,
+    .su-bubble,
+    .su-laptop,
+    .su-star,
+    .su-glow,
+    .su-title { animation: none !important; }
   }
 
-  details.su-faq {
-    background: rgba(245,158,11,0.04);
-    border: 1px solid rgba(245,158,11,0.15);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -234,28 +234,28 @@ const jsonLd = {
     { name: "Standup Order Picker", url: "https://realwheelpicker.com/templates/standup-order-wheel" },
   ]} />
 
-  <div class="su-page">
-    <div class="su-sky"></div>
-    <div class="su-sunrise"></div>
+  <div class="su-page dark">
+    <div aria-hidden="true" class="su-sky"></div>
+    <div aria-hidden="true" class="su-sunrise"></div>
 
     <!-- Warm glow orbs -->
-    <div class="su-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(245,158,11,0.25) 0%,transparent 70%);bottom:-50px;left:-80px;animation-duration:6s;"></div>
-    <div class="su-glow" style="width:400px;height:350px;background:radial-gradient(circle,rgba(249,115,22,0.2) 0%,transparent 70%);bottom:-30px;right:-60px;animation-duration:8s;animation-delay:2s;"></div>
-    <div class="su-glow" style="width:350px;height:300px;background:radial-gradient(circle,rgba(96,165,250,0.15) 0%,transparent 70%);top:10%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="su-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(245,158,11,0.25) 0%,transparent 70%);bottom:-50px;left:-80px;animation-duration:6s;"></div>
+    <div aria-hidden="true" class="su-glow" style="width:400px;height:350px;background:radial-gradient(circle,rgba(249,115,22,0.2) 0%,transparent 70%);bottom:-30px;right:-60px;animation-duration:8s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="su-glow" style="width:350px;height:300px;background:radial-gradient(circle,rgba(96,165,250,0.15) 0%,transparent 70%);top:10%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
 
     <!-- Stars fading — 20 -->
     {Array.from({ length: 20 }, (_, i) => (
-      <div class="su-star" style={`width:${2+i%3}px;height:${2+i%3}px;background:#93c5fd;left:${i*5+2}%;top:${5+i%25}%;animation-duration:${4+i%5}s;animation-delay:${i*0.3}s;`}></div>
+      <div aria-hidden="true" class="su-star" style={`width:${2+i%3}px;height:${2+i%3}px;background:#93c5fd;left:${i*5+2}%;top:${5+i%25}%;animation-duration:${4+i%5}s;animation-delay:${i*0.3}s;`}></div>
     ))}
 
     <!-- Coffee cups -->
-    <div class="su-coffee" style="left:4%;bottom:18%;animation-duration:7s;">☕</div>
-    <div class="su-coffee" style="right:5%;bottom:22%;animation-duration:9s;animation-delay:1.5s;">☕</div>
-    <div class="su-coffee" style="left:88%;top:35%;animation-duration:8s;animation-delay:3s;font-size:1.3rem;">🫖</div>
+    <div aria-hidden="true" class="su-coffee" style="left:4%;bottom:18%;animation-duration:7s;">☕</div>
+    <div aria-hidden="true" class="su-coffee" style="right:5%;bottom:22%;animation-duration:9s;animation-delay:1.5s;">☕</div>
+    <div aria-hidden="true" class="su-coffee" style="left:88%;top:35%;animation-duration:8s;animation-delay:3s;font-size:1.3rem;">🫖</div>
 
     <!-- Steam wisps for coffee -->
     {Array.from({ length: 6 }, (_, i) => (
-      <div class="su-steam" style={`height:${20+i*8}px;left:${5+i*16}%;bottom:${22+i%3*2}%;animation-duration:${2.5+i*0.4}s;animation-delay:${i*0.5}s;`}></div>
+      <div aria-hidden="true" class="su-steam" style={`height:${20+i*8}px;left:${5+i*16}%;bottom:${22+i%3*2}%;animation-duration:${2.5+i*0.4}s;animation-delay:${i*0.5}s;`}></div>
     ))}
 
     <!-- Speech bubbles -->
@@ -267,29 +267,29 @@ const jsonLd = {
       {l:"40%",t:"15%",txt:"No blockers.",dur:"6s",del:"2s"},
       {l:"60%",t:"70%",txt:"In progress...",dur:"10s",del:"4s"},
     ].map(b => (
-      <div class="su-bubble" style={`left:${b.l};top:${b.t};animation-duration:${b.dur};animation-delay:${b.del};`}>{b.txt}</div>
+      <div aria-hidden="true" class="su-bubble" style={`left:${b.l};top:${b.t};animation-duration:${b.dur};animation-delay:${b.del};`}>{b.txt}</div>
     ))}
 
     <!-- Laptops -->
-    <div class="su-laptop" style="left:6%;top:40%;">💻</div>
-    <div class="su-laptop" style="right:7%;top:38%;animation-delay:1s;">💻</div>
-    <div class="su-laptop" style="left:15%;bottom:30%;animation-delay:2s;font-size:1.1rem;">🖥️</div>
-    <div class="su-laptop" style="right:15%;bottom:32%;animation-delay:0.5s;font-size:1.1rem;">⌨️</div>
+    <div aria-hidden="true" class="su-laptop" style="left:6%;top:40%;">💻</div>
+    <div aria-hidden="true" class="su-laptop" style="right:7%;top:38%;animation-delay:1s;">💻</div>
+    <div aria-hidden="true" class="su-laptop" style="left:15%;bottom:30%;animation-delay:2s;font-size:1.1rem;">🖥️</div>
+    <div aria-hidden="true" class="su-laptop" style="right:15%;bottom:32%;animation-delay:0.5s;font-size:1.1rem;">⌨️</div>
 
     <div class="su-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Standup Order Picker</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Standup Order Picker</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">☀️</div>
+          <div class="text-5xl mb-3" aria-hidden="true">☀️</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight su-title mb-3">
             Standup Order Picker
           </h1>
@@ -314,77 +314,43 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="su-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Problem with Fixed Standup Order</h2>
-          <p class="text-white/60 leading-relaxed">
-            When standups always go in the same order, team members optimize for their slot. People who go first give brief updates. People who go last rush or get cut off. People in the middle mentally disengage.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            Random order keeps everyone present. You don't know when you'll be called, so you stay ready. The wheel also adds a tiny bit of ceremony to an otherwise routine meeting — watching the wheel spin creates a small moment of attention before you speak.
-          </p>
-        </div>
-
-        <div class="su-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">How to Set Up</h2>
-          <ul class="space-y-3">
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">1.</span>
-              <span class="text-white/60">Click "Customize entries" and replace the example names with your team members.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">2.</span>
-              <span class="text-white/60">Screen-share or open on a shared screen at standup time.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">3.</span>
-              <span class="text-white/60">Spin once. The person whose name comes up goes next.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">4.</span>
-              <span class="text-white/60">Click "Remove winner" after each update to prevent duplicates.</span>
-            </li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="su-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/meeting-icebreaker-wheel", label: "💬 Meeting Icebreaker Spinner", desc: "Warm up your standup with a quick team question." },
-              { href: "/templates/sprint-retrospective-wheel", label: "⚙️ Sprint Retro Wheel", desc: "Random discussion prompts for retrospectives." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="su-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="The problem with a fixed standup order"
+            paragraphs={[
+              "When standups always go in the same order, team members optimize for their slot. People who go first give brief updates. People who go last rush or get cut off. People in the middle mentally disengage.",
+              "Random order keeps everyone present. You don't know when you'll be called, so you stay ready. The wheel also adds a tiny bit of ceremony to an otherwise routine meeting: watching the wheel spin creates a small moment of attention before you speak.",
+            ]}
+          />
+          <BandSteps
+            title="How to set up"
+            tint="blue"
+            steps={[
+              { title: "Add your team", text: "In the Entries list, replace the example names with your team members, one per line. Press “Share wheel” and bookmark the link to keep the list for the next standups." },
+              { title: "Share your screen", text: "Screen-share the wheel, or open it on a shared screen at standup time." },
+              { title: "Spin once", text: "The person whose name comes up goes next." },
+              { title: "Remove and spin again", text: "After each update, click “Remove Winner & Re-spin”: that person leaves the wheel and it spins for the next speaker. With two names left the button disappears, and the last spin decides who goes before the final speaker." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for teams"
+            tint="gold"
+            links={[
+              { href: "/random-picker-no-repeat", title: "Random Picker No Repeat", desc: "Everyone once, in random order." },
+              { href: "/templates/meeting-icebreaker-wheel", title: "Meeting Icebreaker Spinner", desc: "Warm up your standup with a quick team question." },
+              { href: "/templates/sprint-retrospective-wheel", title: "Sprint Retro Wheel", desc: "Random discussion prompts for retrospectives." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "A fair pick for who starts." },
+              { href: "/templates/random-task-wheel", title: "Random Task Picker", desc: "Pick your next task after standup." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

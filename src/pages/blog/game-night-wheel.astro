@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, Star, Clock, Users, Gamepad2, Dice5, Trophy } from 'lucide-react';
 
-const title = "Game Night Wheel: 60+ Games Sorted by Player Count, Time & Vibe";
-const description = "Stop spending 20 minutes arguing about what to play. Use a game night wheel to pick your next board game, card game, or party game instantly. 60+ game ideas sorted by group size, time, and mood.";
+const title = "Game Night Wheel: 60+ Games by Player Count, Time and Mood";
+const description = "Stop arguing about what to play. A game night wheel picks your next board, card or party game. 60+ game ideas sorted by group size, time and mood.";
 const canonical = "/blog/game-night-wheel";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -107,7 +107,7 @@ const hostingTips = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -340,7 +340,7 @@ const hostingTips = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

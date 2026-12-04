@@ -4,18 +4,48 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Rad van Fortuin Online — Gratis Draaiend Wiel | Real Wheel Picker";
-const description = "Draai het rad van fortuin online en krijg direct een willekeurig resultaat. Voeg opties toe, draai en laat het toeval beslissen. Gratis, geen aanmelding vereist.";
+const title = "Rad van fortuin online: gratis draaiend wiel";
+const description = "Draai het rad van fortuin online en krijg direct een willekeurig resultaat. Voeg opties toe, draai en laat het toeval beslissen. Gratis, zonder account.";
 const canonical = "/rad-van-fortuin";
 const locale = "nl_NL";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Is het rad van fortuin echt willekeurig?",
+    a: "Ja. Real Wheel Picker gebruikt crypto.getRandomValues(), de cryptografische toevalsgenerator van moderne browsers. Elke optie heeft precies dezelfde kans om gekozen te worden.",
+  },
+  {
+    q: "Kan ik mijn eigen opties toevoegen?",
+    a: "Ja. Typ ze in het tabblad “Deelnemers”, één per regel, of plak een kant-en-klare lijst. Voeg zoveel opties toe als je wilt — het rad past zich automatisch aan.",
+  },
+  {
+    q: "Hoe voorkom ik dat dezelfde optie twee keer wint?",
+    a: "Klik na een trekking op “Winnaar verwijderen en draaien”: de gekozen optie verdwijnt van het rad en het rad draait meteen opnieuw.",
+  },
+  {
+    q: "Kan ik een optie meer kans geven?",
+    a: "Niet op dit rad: hier heeft elke optie dezelfde kans. Voor verschillende kansen is er het <a href=\"/weighted-random-picker\">rad met percentages</a> (in het Engels).",
+  },
+  {
+    q: "Is het gratis?",
+    a: "Volledig gratis. Geen aanmelding, geen download, geen betaling.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "Rad van Fortuin Online — Real Wheel Picker",
+      "name": "Rad van fortuin online — Real Wheel Picker",
       "url": "https://realwheelpicker.com/rad-van-fortuin",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
@@ -26,24 +56,17 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Is het rad van fortuin echt willekeurig?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Ja. Real Wheel Picker gebruikt window.crypto.getRandomValues(), de cryptografische standaard van moderne browsers. Elke optie heeft exact gelijke kans om gekozen te worden." },
-        },
-        {
-          "@type": "Question",
-          "name": "Kan ik mijn eigen opties toevoegen?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Ja. Klik op een label om het te bewerken. Voeg zoveel opties toe als je wilt — het wiel past zich automatisch aan." },
-        },
-      ],
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Rad van Fortuin" },
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/nl" },
+        { "@type": "ListItem", "position": 2, "name": "Rad van fortuin" },
       ],
     },
   ],
@@ -58,100 +81,84 @@ const defaultParticipants = [
   { pseudo: "Optie 6", weight: 1 },
 ];
 
-const USOS = [
-  "Beslissingen — wat eten, waar naartoe gaan",
-  "Wedstrijden en winnaars kiezen op sociale media",
-  "Klas activiteiten — willekeurig een leerling kiezen",
-  "Gezelschapsspellen — wie begint?",
-  "Teamverdeling — eerlijk en willekeurig",
-  "Elke willekeurige keuze",
+const STEPS = [
+  {
+    title: "Vul je opties in",
+    text: "Eén per regel in het tabblad “Deelnemers”, of gescheiden door komma’s. Je kunt ook een hele lijst plakken: dubbele namen tellen maar één keer.",
+  },
+  {
+    title: "Draai aan het rad",
+    text: "Klik op het midden van het rad of op de knop “Draai aan het rad”. Het resultaat wordt bepaald met <code>crypto.getRandomValues()</code>, de cryptografische toevalsgenerator van je browser: elke optie heeft precies dezelfde kans.",
+  },
+  {
+    title: "Ga verder",
+    text: "“Opnieuw draaien” herhaalt de trekking met dezelfde lijst; “Winnaar verwijderen en draaien” haalt eerst de gekozen optie van het rad. In het tabblad “Resultaten” zie je de laatste uitkomsten.",
+  },
+];
+
+const USES = [
+  { title: "Beslissingen", text: "Wat eten we, waar gaan we naartoe?" },
+  { title: "Winacties op sociale media", text: "Plak de lijst met deelnemers en kies een winnaar waar iedereen bij is." },
+  { title: "In de klas", text: "Willekeurig een leerling kiezen." },
+  { title: "Gezelschapsspellen", text: "Wie mag er beginnen?" },
+  { title: "Teams indelen", text: "Trek de namen één voor één en verdeel ze om de beurt over de teams." },
+  { title: "Elke willekeurige keuze", text: "Overal waar de uitkomst eerlijk moet zijn." },
 ];
 ---
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
   <div class="relative min-h-screen overflow-hidden scene-names">
     <div class="relative z-10">
-      <HeaderIsland client:load />
+      <HeaderIsland client:load lang="nl" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Home</a>
+          <a href="/nl" class="hover:text-primary transition-colors">Home</a>
           <span>/</span>
-          <span class="text-foreground">Rad van Fortuin</span><!-- NL: "Home" is universally used -->
+          <span class="text-foreground">Rad van fortuin</span>
         </nav>
 
         <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Rad van Fortuin Online — Draai voor een Willekeurig Resultaat
+            Rad van fortuin online — draai voor een willekeurig resultaat
           </h1>
           <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Kun je geen beslissing nemen? Voeg je opties toe, draai het wiel en laat het toeval beslissen. Gratis, geen aanmelding, cryptografisch eerlijk.
           </p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load />
-
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Rad van fortuin online:</strong> Typ je opties, klik op Draaien en het resultaat wordt bepaald met <code>window.crypto.getRandomValues()</code> — elke optie heeft precies gelijke kans. Nul bias, nul manipulatie.
-          </p>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Wanneer gebruik je het rad van fortuin?</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USOS.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="nl" />
 
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Meer tools</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Ja of Nee Wiel", href: "/yes-no-wheel" },
-              { label: "Coin Flip", href: "/coin-flip" },
-              { label: "Random Decision Maker", href: "/decision-wheel" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Veelgestelde vragen</h2>
-          <div class="space-y-3">
-            {[
-              ["Is het rad van fortuin echt willekeurig?", "Ja. We gebruiken window.crypto.getRandomValues(), de cryptografische standaard in browsers. Elke optie heeft exact gelijke kans."],
-              ["Kan ik mijn eigen opties toevoegen?", "Ja. Klik op een label om het te bewerken. Voeg zoveel opties toe als je wilt."],
-              ["Is het gratis?", "Volledig gratis. Geen aanmelding, geen download, geen betaling."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Volledige tool <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandSteps title="Zo werkt het rad van fortuin" steps={STEPS} />
+          <BandFacts title="Wanneer gebruik je het rad van fortuin?" tint="blue" items={USES} />
+          <BandText
+            title="Eerlijk toeval, zonder manipulatie"
+            paragraphs={[
+              "De uitkomst hangt niet af van de animatie of van wie er klikt: ze wordt bepaald door <code>crypto.getRandomValues()</code>, de cryptografische generator die in je browser is ingebouwd, en niet door een voorspelbare formule zoals <code>Math.random()</code>. Geen voorkeur, geen manipulatie.",
+              "Je lijst wordt naar geen enkele server gestuurd: hij blijft in je browser en verdwijnt als je de pagina sluit. Wil je hem bewaren, gebruik dan de deelknop: die maakt een link met de hele lijst.",
+            ]}
+          />
+          <BandFaq title="Veelgestelde vragen" items={FAQ} />
+          <BandLinks
+            title="Meer tools"
+            tint="gold"
+            links={[
+              { href: "/nl", title: "Het volledige rad", desc: "In het Nederlands: meerdere raderen tegelijk, een titel voor je trekking en instellingen." },
+              { href: "/yes-no-wheel", title: "Ja-of-nee-rad (in het Engels)", desc: "Een willekeurig ja of nee." },
+              { href: "/coin-flip", title: "Kop of munt (in het Engels)", desc: "Een munt opgooien, precies 50/50." },
+              { href: "/decision-wheel", title: "Beslissingsrad (in het Engels)", desc: "Zet je opties op een rad en hak de knoop door." },
+              { href: "/weighted-random-picker", title: "Rad met percentages (in het Engels)", desc: "Een eigen kans per optie." },
+              { href: "/random-number-picker", title: "Willekeurig getal (in het Engels)", desc: "Een getal binnen een bereik, bijvoorbeeld 1 tot 100." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>
-      <GlobalFooterIsland client:idle />
+      <GlobalFooterIsland client:idle lang="nl" />
     </div>
   </div>
 </Layout>

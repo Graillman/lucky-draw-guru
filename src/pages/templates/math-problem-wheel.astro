@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Math Problem Spinner — Random Question Generator";
-const description = "Spin the math wheel to get a random topic for practice or classroom activities. 12 math areas from addition to algebra. Free, instant, customizable for any level.";
+const description = "Spin the math wheel to get a random topic for practice or class activities. 12 math areas from addition to algebra. Free, instant, customizable for any level.";
 const canonical = "/templates/math-problem-wheel";
 
 const faqItems = [
   {
     question: "How do teachers use this in the classroom?",
-    answer: "Spin to pick the math topic for a warm-up question, then write a specific problem on the board. Or spin to decide which student answers, or which category to focus on during a review session. It adds energy and unpredictability to math practice.",
+    answer: "Spin to pick the math topic for a warm-up question, then write a specific problem on the board. Or replace the topics with student names to decide who answers, or spin for the category to focus on during a review session. It adds energy and unpredictability to math practice.",
   },
   {
     question: "Can I use this for specific grade levels?",
-    answer: "Yes — customize the wheel for your curriculum. Remove advanced topics like Square Roots for younger students, or replace basic Addition with Calculus or Statistics for older students. The wheel adapts to any level.",
+    answer: "Yes. Edit the list (one topic per line) to match your curriculum: remove advanced topics like Square Roots for younger students, or replace basic Addition with Calculus or Statistics for older students. The wheel adapts to any level.",
   },
   {
     question: "Is this good for self-study?",
-    answer: "Great for self-study. Spin to pick your practice topic for the day, removing the temptation to only practice the areas you're already good at. Random selection forces balanced coverage across all math topics.",
+    answer: "Yes. Spin to pick your practice topic for the day, removing the temptation to only practice the areas you're already good at. Every topic has the same chance on each spin, so over time your practice spreads across all of them.",
   },
 ];
 
@@ -57,7 +62,7 @@ const jsonLd = {
     background: #000000;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .math-sky {
@@ -203,22 +208,13 @@ const jsonLd = {
     font-family: 'Courier New', monospace;
   }
 
-  .math-card {
-    background: rgba(0,255,65,0.04);
-    border: 1px solid rgba(0,255,65,0.18);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .math-card:hover {
-    border-color: rgba(0,255,65,0.45);
-    background: rgba(0,255,65,0.08);
-  }
-
-  details.math-faq {
-    background: rgba(0,255,65,0.03);
-    border: 1px solid rgba(0,255,65,0.15);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .math-col,
+    .math-formula,
+    .math-glow,
+    .math-cursor,
+    .math-title { animation: none !important; }
   }
 </style>
 
@@ -230,14 +226,14 @@ const jsonLd = {
     { name: "Math Problem Spinner", url: "https://realwheelpicker.com/templates/math-problem-wheel" },
   ]} />
 
-  <div class="math-page">
-    <div class="math-sky"></div>
-    <div class="math-grid"></div>
-    <div class="math-scanlines"></div>
+  <div class="math-page dark">
+    <div aria-hidden="true" class="math-sky"></div>
+    <div aria-hidden="true" class="math-grid"></div>
+    <div aria-hidden="true" class="math-scanlines"></div>
 
     <!-- Green glow orbs -->
-    <div class="math-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(0,255,65,0.15) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:6s;"></div>
-    <div class="math-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(0,200,50,0.12) 0%,transparent 70%);bottom:5%;right:-80px;animation-duration:8s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="math-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(0,255,65,0.15) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:6s;"></div>
+    <div aria-hidden="true" class="math-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(0,200,50,0.12) 0%,transparent 70%);bottom:5%;right:-80px;animation-duration:8s;animation-delay:2s;"></div>
 
     <!-- Matrix rain — 16 columns -->
     {[
@@ -258,7 +254,7 @@ const jsonLd = {
       {l:"88%", chars:["∞","∑","k","=","0","x","k","/","k","!","=","e"],dur:"6.2s",del:"1.2s"},
       {l:"94%", chars:["0","1","2","3","4","5","6","7","8","9","π","∑"],dur:"4.4s",del:"2.8s"},
     ].map(col => (
-      <div class="math-col" style={`left:${col.l};animation-duration:${col.dur};animation-delay:${col.del};`}>
+      <div aria-hidden="true" class="math-col" style={`left:${col.l};animation-duration:${col.dur};animation-delay:${col.del};`}>
         {col.chars.map(c => <span>{c}</span>)}
       </div>
     ))}
@@ -276,27 +272,27 @@ const jsonLd = {
       {l:"3%",t:"40%",txt:"a²+b²=c²",fs:"0.85rem",dur:"10s",del:"1.8s"},
       {l:"85%",t:"40%",txt:"e^iπ+1=0",fs:"0.9rem",dur:"11s",del:"3.5s"},
     ].map(f => (
-      <div class="math-formula" style={`left:${f.l};top:${f.t};font-size:${f.fs};animation-duration:${f.dur};animation-delay:${f.del};`}>{f.txt}</div>
+      <div aria-hidden="true" class="math-formula" style={`left:${f.l};top:${f.t};font-size:${f.fs};animation-duration:${f.dur};animation-delay:${f.del};`}>{f.txt}</div>
     ))}
 
     <!-- Blinking cursor -->
-    <div class="math-cursor" style="bottom:15%;left:8%;"></div>
-    <div class="math-cursor" style="bottom:25%;right:10%;animation-delay:0.5s;"></div>
+    <div aria-hidden="true" class="math-cursor" style="bottom:15%;left:8%;"></div>
+    <div aria-hidden="true" class="math-cursor" style="bottom:25%;right:10%;animation-delay:0.5s;"></div>
 
     <div class="math-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Math Problem Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Math Problem Spinner</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🔢</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🔢</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight math-title mb-3">
             Math Problem Spinner
           </h1>
@@ -321,80 +317,44 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="math-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Using Random Selection in Math Education</h2>
-          <p class="text-white/60 leading-relaxed">
-            One of the biggest barriers to effective math practice is selective avoidance — students naturally gravitate toward problems they're already comfortable with. Random topic selection breaks this pattern by removing the choice entirely.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            For teachers, the math spinner adds a game element to practice sessions. Instead of announcing "open to page 47," spinning the wheel to reveal today's topic creates engagement. Students pay attention during the spin.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            For students practicing independently, spin for your daily focus topic. Over a week of spinning, you'll naturally cover all areas rather than spending 100% of your time on comfortable material.
-          </p>
-        </div>
-
-        <div class="math-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Classroom Activity Ideas</h2>
-          <ul class="space-y-3">
-            <li class="flex gap-3">
-              <span class="text-green-400 font-bold font-mono">→</span>
-              <span class="text-white/60"><strong class="text-white">Warm-Up Roulette:</strong> Start each class with a 5-minute wheel spin. Write a problem of that type on the board.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-green-400 font-bold font-mono">→</span>
-              <span class="text-white/60"><strong class="text-white">Team Challenge:</strong> Divide into teams, spin for a topic, each team races to write 3 problems of that type.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-green-400 font-bold font-mono">→</span>
-              <span class="text-white/60"><strong class="text-white">Review Marathon:</strong> Spin once per student. Each student solves a problem of their topic on the board.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-green-400 font-bold font-mono">→</span>
-              <span class="text-white/60"><strong class="text-white">Homework Generator:</strong> Spin to determine which topic makes up 50% of the next assignment.</span>
-            </li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="math-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/science-topic-wheel", label: "🔬 Science Topic Spinner", desc: "Random science subject picker for classroom activities." },
-              { href: "/templates/vocabulary-wheel", label: "📖 Vocabulary Wheel", desc: "Random word practice for vocabulary building." },
-              { href: "/classroom-picker", label: "🏫 Classroom Picker", desc: "Pick a random student for answering questions." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="math-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Using random selection in math education"
+            paragraphs={[
+              "One of the biggest barriers to effective math practice is selective avoidance: students naturally gravitate toward problems they're already comfortable with. Random topic selection breaks this pattern by removing the choice entirely.",
+              "For teachers, the math spinner adds a game element to practice sessions. Instead of announcing “open to page 47”, spinning the wheel to reveal today's topic creates engagement. Students pay attention during the spin.",
+              "For students practicing on their own, spin for your daily focus topic. Every topic has the same chance on each spin, so over a few weeks your practice spreads across all areas instead of staying on comfortable material.",
+            ]}
+          />
+          <BandFacts
+            title="Classroom activity ideas"
+            tint="blue"
+            items={[
+              { title: "Warm-up roulette", text: "Start each class with a spin, then a 5-minute problem of that type on the board." },
+              { title: "Team challenge", text: "Divide the class into teams, spin for a topic, and each team races to write 3 problems of that type." },
+              { title: "Review marathon", text: "Spin once per student. Each student solves a problem from their topic on the board." },
+              { title: "Homework generator", text: "Spin to pick the topic that makes up half of the next assignment." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for the classroom"
+            tint="gold"
+            links={[
+              { href: "/templates/science-topic-wheel", title: "Science Topic Spinner", desc: "A random science subject for class or study." },
+              { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "A random word to define or use in a sentence." },
+              { href: "/templates/number-wheel-1-10", title: "Number Wheel 1 to 10", desc: "A random number for games and quick drills." },
+              { href: "/random-number-picker", title: "Random Number Picker", desc: "Draw one or several numbers per spin." },
+              { href: "/classroom-picker", title: "Classroom Picker", desc: "Call on a random student, fairly." },
+              { href: "/templates/back-to-school-wheel", title: "Back to School Wheel", desc: "A random subject or study activity." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

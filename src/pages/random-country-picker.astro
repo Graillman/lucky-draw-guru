@@ -3,29 +3,37 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Country Picker — Spin to Pick a Random Country";
-const description = "Spin the wheel to pick a random country from around the world. Customize the list — all 195 countries or a regional subset. Free, cryptographically random, instant.";
+const description = "Spin the wheel to pick a random country. Use all 195 countries or a regional subset, and edit the list as you like. Free, cryptographically random.";
 const canonical = "/random-country-picker";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Does this include all countries in the world?",
-    answer: "The default wheel includes 30 of the most globally recognized countries. You can easily edit the wheel to add more — click any country label to edit or add additional countries. There are 195 UN-recognized countries you can include.",
+    q: "Does this include all countries in the world?",
+    a: "The default wheel holds 20 widely known countries. Add more by typing or pasting them into the list beside the wheel, one per line: there are 195 countries you can include (193 UN members and 2 observer states).",
   },
   {
-    question: "How is the country selected?",
-    answer: "The wheel uses crypto.getRandomValues() — cryptographic randomness sourced from your device's hardware. Each spin is independent and genuinely random. Every country on the wheel has equal probability.",
+    q: "How is the country selected?",
+    a: "The wheel uses crypto.getRandomValues() — cryptographic randomness drawn from the entropy your device collects. Each spin is independent and genuinely random. Every country on the wheel has equal probability.",
   },
   {
-    question: "Can I filter by continent or region?",
-    answer: "Remove countries you don't want by clicking the × next to them in the entry list, or click any label to rename it. You can set up a Europe-only wheel, an Asia-only wheel, or any regional subset you need.",
+    q: "Can I filter by continent or region?",
+    a: "Yes. Delete the lines of the countries you don't want, or paste a regional list in their place. You can set up a Europe-only wheel, an Asia-only wheel, or any regional subset you need.",
   },
   {
-    question: "What's a good use for a random country picker?",
-    answer: "Travel planning (spin to decide your next destination), geography education (learning capital cities and flags), world history research prompts, cultural exploration challenges, and international cooking nights where you cook a dish from the randomly picked country.",
+    q: "Can I keep my custom country list?",
+    a: "Your edited list is saved in this browser, so it is still there when you come back to this page; “Reset to defaults” brings back the default countries. To use it on another device or send it to someone, click “Share wheel”: the link opens your version of the wheel.",
+  },
+  {
+    q: "What's a good use for a random country picker?",
+    a: "Travel planning (spin to decide your next destination), geography education (learning capital cities and flags), world history research prompts, cultural exploration challenges, and international cooking nights where you cook a dish from the randomly picked country.",
   },
 ];
 
@@ -67,6 +75,14 @@ const jsonLd = {
       "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
     },
     {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
@@ -75,15 +91,18 @@ const jsonLd = {
     },
   ],
 };
+
+const USES = [
+  { title: "Next travel destination", text: "Spin to decide where to plan your next trip. Research flights, culture and must-see cities." },
+  { title: "World cuisine night", text: "Cook a traditional dish from the random country. A fun way to explore world food at home." },
+  { title: "Geography education", text: "Spin and quiz yourself or students on the capital, flag, population and neighboring countries." },
+  { title: "History research prompts", text: "Write a one-page summary of a historical event from the randomly selected country." },
+  { title: "Language learning", text: "Learn 10 words in the language of the spun country. Use the same wheel every week." },
+  { title: "Cultural challenge", text: "Watch a film from the picked country, listen to its national music, or read a local news story." },
+];
 ---
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Random Country Picker", url: "https://realwheelpicker.com/random-country-picker" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
@@ -109,75 +128,37 @@ const jsonLd = {
         <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
       </section>
 
-      <section class="space-y-6">
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">What to Do With a Random Country</h2>
-          <div class="grid sm:grid-cols-2 gap-3 text-sm">
-            {[
-              { use: "Next travel destination", example: "Spin to decide where to plan your next trip. Research flights, culture, and must-see cities." },
-              { use: "World cuisine night", example: "Cook a traditional dish from the random country. A fun way to explore world food at home." },
-              { use: "Geography education", example: "Spin and quiz yourself or students on the capital, flag, population, and neighboring countries." },
-              { use: "History research prompts", example: "Write a one-page summary of a historical event from the randomly selected country." },
-              { use: "Language learning", example: "Learn 10 words in the language of the spun country. Use the same wheel every week." },
-              { use: "Cultural challenge", example: "Watch a film from the picked country, listen to its national music, or read a local news story." },
-            ].map((item) => (
-              <div class="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <p class="font-semibold text-foreground text-sm mb-0.5">{item.use}</p>
-                <p class="text-xs text-muted-foreground">{item.example}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h2 class="doc-title">Customize for Any Region</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Edit the wheel to include only the countries you need. Click any entry to rename it, use the + button to add countries, or × to remove them. You can build:
-          </p>
-          <ul class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> A Europe-only wheel for travel within the EU</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> An Asia wheel covering all 48 countries</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> A G20 countries wheel for economics lessons</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> A World Cup participants wheel for tournament draws</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> A personal bucket list of countries you want to visit</li>
+      <Bands>
+        <BandFacts title="What to do with a random country" items={USES} />
+        <BandText
+          title="Customize for any region"
+          tint="blue"
+          paragraphs={[
+            "The list beside the wheel holds one country per line: delete the lines you don't need, type new ones or paste a whole list, and the wheel follows. “Reset to defaults” brings back the starting 20, and “Share wheel” copies a link that opens your version. You can build:",
+          ]}
+        >
+          <ul>
+            <li>A Europe-only wheel for travel within the EU</li>
+            <li>An Asia wheel covering all 48 countries</li>
+            <li>A G20 countries wheel for economics lessons</li>
+            <li>A World Cup participants wheel for tournament draws</li>
+            <li>A personal bucket list of countries you want to visit</li>
           </ul>
-        </div>
-
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/decision-wheel", label: "Decision Wheel", desc: "Custom options for any decision — travel, food, activities." },
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            { href: "/templates/dice-roller-wheel", label: "Dice Roller Wheel", desc: "Virtual 6-sided die — equal 1-in-6 odds." },
-            { href: "/", label: "Spin the Wheel", desc: "The main wheel — add any custom options and spin." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </BandText>
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/random-state-picker", title: "Random US State Picker", desc: "All 50 states on one wheel." },
+            { href: "/templates/travel-destination-wheel", title: "Travel Destination Spinner", desc: "Where should I go? Let the wheel answer." },
+            { href: "/decision-wheel", title: "Decision Wheel", desc: "Custom options for any decision — travel, food, activities." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            { href: "/templates/dice-roller-wheel", title: "Dice Roller Wheel", desc: "Virtual 6-sided die — equal 1-in-6 odds." },
+            { href: "/", title: "Spin the Wheel", desc: "The main wheel — add any custom options and spin." },
+          ]}
+        />
+      </Bands>
 
     </main>
     <GlobalFooterIsland client:idle />

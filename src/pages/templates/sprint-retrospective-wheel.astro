@@ -5,6 +5,12 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Sprint Retro Wheel — Random Discussion Topics";
 const description = "Spin for sprint retrospective discussion prompts. Keep retros fresh and focused. Pre-loaded with 8 proven prompts for agile teams.";
@@ -13,15 +19,15 @@ const canonical = "/templates/sprint-retrospective-wheel";
 const faqItems = [
   {
     question: "How do we structure a retro using this wheel?",
-    answer: "Spin 3-4 times to pick the topics for the session. Spend 5-10 minutes on each. This keeps retros focused and under 45 minutes, which prevents the energy drain of open-ended sessions.",
+    answer: "Spin 3 or 4 times to pick the topics for the session, clicking “Remove Winner & Re-spin” after each so no topic repeats. Spend 5 to 10 minutes on each. This keeps retros focused and under 45 minutes, which prevents the energy drain of open-ended sessions.",
   },
   {
     question: "Can we add our own retro formats?",
-    answer: "Yes. Replace defaults with prompts specific to your team's current challenges — 'On-call pain points', 'Documentation gaps', 'Cross-team dependencies'. The wheel works for any retrospective format.",
+    answer: "Yes. Replace the defaults with prompts specific to your team's current challenges, one per line: “On-call pain points”, “Documentation gaps”, “Cross-team dependencies”. The wheel works for any retrospective format.",
   },
   {
     question: "How often should we change the prompts?",
-    answer: "Every 2-3 sprints. Using the same prompts repeatedly reduces engagement. Refresh the wheel with new questions when you notice shorter answers and less discussion.",
+    answer: "Every 2 or 3 sprints. Using the same prompts repeatedly reduces engagement. Refresh the wheel with new questions when you notice shorter answers and less discussion.",
   },
 ];
 
@@ -53,7 +59,7 @@ const jsonLd = {
     background: #020008;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond terminal noir profond */
@@ -297,26 +303,6 @@ const jsonLd = {
     font-family: 'Courier New', monospace;
   }
 
-  .sr-card {
-    background: rgba(5,0,15,0.85);
-    border: 1px solid rgba(157,78,237,0.22);
-    border-radius: 1rem;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .sr-card:hover {
-    border-color: rgba(199,125,255,0.45);
-    box-shadow: 0 0 20px rgba(157,78,237,0.12);
-  }
-
-  details.sr-faq {
-    background: rgba(3,0,10,0.85);
-    border: 1px solid rgba(157,78,237,0.22);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-
   /* Terminal décoratif */
   .sr-terminal {
     position: fixed;
@@ -352,6 +338,23 @@ const jsonLd = {
   .sr-prompt { color: rgba(199,125,255,0.8); }
   .sr-cmd    { color: rgba(100,220,180,0.7); }
   .sr-out    { color: rgba(157,78,237,0.5); }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .sr-grid,
+    .sr-halo-tl,
+    .sr-halo-br,
+    .sr-halo-center,
+    .sr-scanlines,
+    .sr-code-col,
+    .sr-code-line,
+    .sr-particle,
+    .sr-cursor,
+    .sr-ticket,
+    .sr-title,
+    .sr-terminal,
+    .sr-prompt { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -362,75 +365,75 @@ const jsonLd = {
     { name: "Sprint Retro Wheel", url: "https://realwheelpicker.com/templates/sprint-retrospective-wheel" },
   ]} />
 
-  <div class="sr-page">
-    <div class="sr-sky"></div>
-    <div class="sr-grid"></div>
-    <div class="sr-scanlines"></div>
-    <div class="sr-halo-tl"></div>
-    <div class="sr-halo-br"></div>
-    <div class="sr-halo-center"></div>
+  <div class="sr-page dark">
+    <div aria-hidden="true" class="sr-sky"></div>
+    <div aria-hidden="true" class="sr-grid"></div>
+    <div aria-hidden="true" class="sr-scanlines"></div>
+    <div aria-hidden="true" class="sr-halo-tl"></div>
+    <div aria-hidden="true" class="sr-halo-br"></div>
+    <div aria-hidden="true" class="sr-halo-center"></div>
 
     <!-- 12 colonnes de code tombant -->
-    <div class="sr-code-col" style="--crleft:2%;--crdur:12s;--crdelay:0s;--crcolor:#9d4edd;">{'sprint.run()\nconst ret\nfunc()=>\nlet done\nreturn 1\n{} [] ()'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:2%;--crdur:12s;--crdelay:0s;--crcolor:#9d4edd;">{'sprint.run()\nconst ret\nfunc()=>\nlet done\nreturn 1\n{} [] ()'}
     </div>
-    <div class="sr-code-col" style="--crleft:10%;--crdur:15s;--crdelay:2s;--crcolor:#c77dff;">{'async fn\nretro()\nteam.ok\nconst x\nimport *\nexport{}'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:10%;--crdur:15s;--crdelay:2s;--crcolor:#c77dff;">{'async fn\nretro()\nteam.ok\nconst x\nimport *\nexport{}'}
     </div>
-    <div class="sr-code-col" style="--crleft:19%;--crdur:11s;--crdelay:4s;--crcolor:#7b2fbe;">{'git push\nCI pass\nbuild ok\ntest run\ndeploy!\n=> prod'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:19%;--crdur:11s;--crdelay:4s;--crcolor:#7b2fbe;">{'git push\nCI pass\nbuild ok\ntest run\ndeploy!\n=> prod'}
     </div>
-    <div class="sr-code-col" style="--crleft:28%;--crdur:14s;--crdelay:1s;--crcolor:#9d4edd;">{'velocity\npoints++\nsprint=8\nburn dwn\ncapacity\nplanning'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:28%;--crdur:14s;--crdelay:1s;--crcolor:#9d4edd;">{'velocity\npoints++\nsprint=8\nburn dwn\ncapacity\nplanning'}
     </div>
-    <div class="sr-code-col" style="--crleft:37%;--crdur:16s;--crdelay:6s;--crcolor:#e0aaff;">{'TODO fix\nFIXME now\nHACK note\nNB: check\ncomment!\n// done!'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:37%;--crdur:16s;--crdelay:6s;--crcolor:#e0aaff;">{'TODO fix\nFIXME now\nHACK note\nNB: check\ncomment!\n// done!'}
     </div>
-    <div class="sr-code-col" style="--crleft:46%;--crdur:13s;--crdelay:3s;--crcolor:#a855f7;">{'review ok\napproved!\nmerged in\nhotfix go\nrollback?\ndeploy ok'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:46%;--crdur:13s;--crdelay:3s;--crcolor:#a855f7;">{'review ok\napproved!\nmerged in\nhotfix go\nrollback?\ndeploy ok'}
     </div>
-    <div class="sr-code-col" style="--crleft:56%;--crdur:17s;--crdelay:5s;--crcolor:#7c3aed;">{'npm test\nall green\npassed 42\ncoverage!\n100% ok\nno errors'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:56%;--crdur:17s;--crdelay:5s;--crcolor:#7c3aed;">{'npm test\nall green\npassed 42\ncoverage!\n100% ok\nno errors'}
     </div>
-    <div class="sr-code-col" style="--crleft:65%;--crdur:12s;--crdelay:7s;--crcolor:#9d4edd;">{'standup!\nblocked?\nhelp req\nPR open\nreview!\nshippit!'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:65%;--crdur:12s;--crdelay:7s;--crcolor:#9d4edd;">{'standup!\nblocked?\nhelp req\nPR open\nreview!\nshippit!'}
     </div>
-    <div class="sr-code-col" style="--crleft:74%;--crdur:15s;--crdelay:1.5s;--crcolor:#c77dff;">{'retro ok\naction!\nnext spr\ngoal set\nvision!\nalign ok'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:74%;--crdur:15s;--crdelay:1.5s;--crcolor:#c77dff;">{'retro ok\naction!\nnext spr\ngoal set\nvision!\nalign ok'}
     </div>
-    <div class="sr-code-col" style="--crleft:82%;--crdur:13s;--crdelay:8s;--crcolor:#7b2fbe;">{'bug #117\nfix prod\nlog tail\nerror!\ncatch err\nresolve!'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:82%;--crdur:13s;--crdelay:8s;--crcolor:#7b2fbe;">{'bug #117\nfix prod\nlog tail\nerror!\ncatch err\nresolve!'}
     </div>
-    <div class="sr-code-col" style="--crleft:89%;--crdur:18s;--crdelay:2.5s;--crcolor:#e0aaff;">{'kanban!\nscrum ok\nagile do\nlean go\ncraft it\nship now'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:89%;--crdur:18s;--crdelay:2.5s;--crcolor:#e0aaff;">{'kanban!\nscrum ok\nagile do\nlean go\ncraft it\nship now'}
     </div>
-    <div class="sr-code-col" style="--crleft:95%;--crdur:11s;--crdelay:9s;--crcolor:#a855f7;">{'done:42\nwip: 3\ntodo:8\nsprint!\npoint=5\nspeed++'}
+    <div aria-hidden="true" class="sr-code-col" style="--crleft:95%;--crdur:11s;--crdelay:9s;--crcolor:#a855f7;">{'done:42\nwip: 3\ntodo:8\nsprint!\npoint=5\nspeed++'}
     </div>
 
     <!-- 15 lignes de code flottantes -->
-    <div class="sr-code-line" style="--clleft:3%;--cltop:35%;--cldur:8s;--cldelay:0s;--clcolor:rgba(199,125,255,0.6);--clborder:rgba(157,78,237,0.35);">git commit -m "retro: fix"</div>
-    <div class="sr-code-line" style="--clleft:68%;--cltop:22%;--cldur:11s;--cldelay:3s;--clcolor:rgba(100,220,180,0.6);--clborder:rgba(80,180,140,0.3);">npm run retro --team</div>
-    <div class="sr-code-line" style="--clleft:5%;--cltop:62%;--cldur:9s;--cldelay:5s;--clcolor:rgba(157,78,237,0.6);--clborder:rgba(120,40,200,0.3);">TODO: fix blocker #99</div>
-    <div class="sr-code-line" style="--clleft:75%;--cltop:55%;--cldur:12s;--cldelay:1s;--clcolor:rgba(251,146,60,0.6);--clborder:rgba(200,100,30,0.3);">DONE: shipped to prod</div>
-    <div class="sr-code-line" style="--clleft:20%;--cltop:78%;--cldur:7s;--cldelay:6s;--clcolor:rgba(74,222,128,0.5);--clborder:rgba(40,180,80,0.3);">SCRUM-42: velocity++</div>
-    <div class="sr-code-line" style="--clleft:55%;--cltop:15%;--cldur:10s;--cldelay:2s;--clcolor:rgba(157,78,237,0.5);--clborder:rgba(100,40,180,0.3);">sprint.review(team)</div>
-    <div class="sr-code-line" style="--clleft:40%;--cltop:88%;--cldur:14s;--cldelay:4s;--clcolor:rgba(199,125,255,0.5);--clborder:rgba(157,78,237,0.3);">async retrospective()</div>
-    <div class="sr-code-line" style="--clleft:82%;--cltop:40%;--cldur:8s;--cldelay:7s;--clcolor:rgba(100,220,180,0.5);--clborder:rgba(80,180,140,0.25);">BUG-117: resolved ✓</div>
-    <div class="sr-code-line" style="--clleft:12%;--cltop:48%;--cldur:11s;--cldelay:0.5s;--clcolor:rgba(224,170,255,0.5);--clborder:rgba(180,100,240,0.3);">FEAT-88: deployed</div>
-    <div class="sr-code-line" style="--clleft:60%;--cltop:70%;--cldur:9s;--cldelay:8s;--clcolor:rgba(157,78,237,0.55);--clborder:rgba(120,40,200,0.3);">const team = happy()</div>
-    <div class="sr-code-line" style="--clleft:30%;--cltop:25%;--cldur:13s;--cldelay:3.5s;--clcolor:rgba(251,146,60,0.5);--clborder:rgba(200,100,30,0.25);">build.status: GREEN</div>
-    <div class="sr-code-line" style="--clleft:88%;--cltop:80%;--cldur:10s;--cldelay:6.5s;--clcolor:rgba(74,222,128,0.5);--clborder:rgba(40,180,80,0.25);">DONE ✓ all tests pass</div>
-    <div class="sr-code-line" style="--clleft:48%;--cltop:44%;--cldur:7s;--cldelay:1.8s;--clcolor:rgba(199,125,255,0.5);--clborder:rgba(157,78,237,0.28);">deploy.then(celebrate)</div>
-    <div class="sr-code-line" style="--clleft:15%;--cltop:92%;--cldur:15s;--cldelay:9s;--clcolor:rgba(157,78,237,0.45);--clborder:rgba(100,40,180,0.25);">sprint.close(); // done</div>
-    <div class="sr-code-line" style="--clleft:72%;--cltop:8%;--cldur:12s;--cldelay:4.5s;--clcolor:rgba(224,170,255,0.5);--clborder:rgba(180,100,240,0.28);">review.approved = true</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:3%;--cltop:35%;--cldur:8s;--cldelay:0s;--clcolor:rgba(199,125,255,0.6);--clborder:rgba(157,78,237,0.35);">git commit -m "retro: fix"</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:68%;--cltop:22%;--cldur:11s;--cldelay:3s;--clcolor:rgba(100,220,180,0.6);--clborder:rgba(80,180,140,0.3);">npm run retro --team</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:5%;--cltop:62%;--cldur:9s;--cldelay:5s;--clcolor:rgba(157,78,237,0.6);--clborder:rgba(120,40,200,0.3);">TODO: fix blocker #99</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:75%;--cltop:55%;--cldur:12s;--cldelay:1s;--clcolor:rgba(251,146,60,0.6);--clborder:rgba(200,100,30,0.3);">DONE: shipped to prod</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:20%;--cltop:78%;--cldur:7s;--cldelay:6s;--clcolor:rgba(74,222,128,0.5);--clborder:rgba(40,180,80,0.3);">SCRUM-42: velocity++</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:55%;--cltop:15%;--cldur:10s;--cldelay:2s;--clcolor:rgba(157,78,237,0.5);--clborder:rgba(100,40,180,0.3);">sprint.review(team)</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:40%;--cltop:88%;--cldur:14s;--cldelay:4s;--clcolor:rgba(199,125,255,0.5);--clborder:rgba(157,78,237,0.3);">async retrospective()</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:82%;--cltop:40%;--cldur:8s;--cldelay:7s;--clcolor:rgba(100,220,180,0.5);--clborder:rgba(80,180,140,0.25);">BUG-117: resolved ✓</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:12%;--cltop:48%;--cldur:11s;--cldelay:0.5s;--clcolor:rgba(224,170,255,0.5);--clborder:rgba(180,100,240,0.3);">FEAT-88: deployed</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:60%;--cltop:70%;--cldur:9s;--cldelay:8s;--clcolor:rgba(157,78,237,0.55);--clborder:rgba(120,40,200,0.3);">const team = happy()</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:30%;--cltop:25%;--cldur:13s;--cldelay:3.5s;--clcolor:rgba(251,146,60,0.5);--clborder:rgba(200,100,30,0.25);">build.status: GREEN</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:88%;--cltop:80%;--cldur:10s;--cldelay:6.5s;--clcolor:rgba(74,222,128,0.5);--clborder:rgba(40,180,80,0.25);">DONE ✓ all tests pass</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:48%;--cltop:44%;--cldur:7s;--cldelay:1.8s;--clcolor:rgba(199,125,255,0.5);--clborder:rgba(157,78,237,0.28);">deploy.then(celebrate)</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:15%;--cltop:92%;--cldur:15s;--cldelay:9s;--clcolor:rgba(157,78,237,0.45);--clborder:rgba(100,40,180,0.25);">sprint.close(); // done</div>
+    <div aria-hidden="true" class="sr-code-line" style="--clleft:72%;--cltop:8%;--cldur:12s;--cldelay:4.5s;--clcolor:rgba(224,170,255,0.5);--clborder:rgba(180,100,240,0.28);">review.approved = true</div>
 
     <!-- 20 particules montantes -->
     {Array.from({length: 20}).map((_, i) => (
-      <div class="sr-particle" style={`--ppleft:${(i*53+7)%100}%;--ppdur:${5+((i*3)%6)}s;--ppdelay:-${(i*1.7)%9}s;--ppw:${2+((i%3))}px;--pph:${2+((i%3))}px;--ppcolor:${i%4===0?'#9d4edd':i%4===1?'#c77dff':i%4===2?'#7b2fbe':'#e0aaff'}`}></div>
+      <div aria-hidden="true" class="sr-particle" style={`--ppleft:${(i*53+7)%100}%;--ppdur:${5+((i*3)%6)}s;--ppdelay:-${(i*1.7)%9}s;--ppw:${2+((i%3))}px;--pph:${2+((i%3))}px;--ppcolor:${i%4===0?'#9d4edd':i%4===1?'#c77dff':i%4===2?'#7b2fbe':'#e0aaff'}`}></div>
     ))}
 
     <!-- 3 curseurs clignotants -->
-    <div class="sr-cursor" style="top:18%;left:8%;--curcolor:#9d4edd;--curdelay:0s;"></div>
-    <div class="sr-cursor" style="top:55%;right:12%;--curcolor:#c77dff;--curdelay:0.5s;"></div>
-    <div class="sr-cursor" style="top:75%;left:18%;--curcolor:#7b2fbe;--curdelay:1s;"></div>
+    <div aria-hidden="true" class="sr-cursor" style="top:18%;left:8%;--curcolor:#9d4edd;--curdelay:0s;"></div>
+    <div aria-hidden="true" class="sr-cursor" style="top:55%;right:12%;--curcolor:#c77dff;--curdelay:0.5s;"></div>
+    <div aria-hidden="true" class="sr-cursor" style="top:75%;left:18%;--curcolor:#7b2fbe;--curdelay:1s;"></div>
 
     <!-- 4 tickets flottants -->
-    <div class="sr-ticket" style="--tkleft:4%;--tktop:40%;--tkdur:8s;--tkdelay:0s;--tkborder:rgba(157,78,237,0.4);--tkcolor:rgba(199,125,255,0.7);">SCRUM-42</div>
-    <div class="sr-ticket" style="--tkleft:77%;--tktop:55%;--tkdur:11s;--tkdelay:3s;--tkborder:rgba(100,220,180,0.4);--tkcolor:rgba(80,200,160,0.7);">BUG-117</div>
-    <div class="sr-ticket" style="--tkleft:60%;--tktop:28%;--tkdur:9s;--tkdelay:6s;--tkborder:rgba(251,146,60,0.4);--tkcolor:rgba(251,146,60,0.7);">FEAT-88</div>
-    <div class="sr-ticket" style="--tkleft:22%;--tktop:72%;--tkdur:7s;--tkdelay:1.5s;--tkborder:rgba(74,222,128,0.4);--tkcolor:rgba(74,222,128,0.7);">DONE ✓</div>
+    <div aria-hidden="true" class="sr-ticket" style="--tkleft:4%;--tktop:40%;--tkdur:8s;--tkdelay:0s;--tkborder:rgba(157,78,237,0.4);--tkcolor:rgba(199,125,255,0.7);">SCRUM-42</div>
+    <div aria-hidden="true" class="sr-ticket" style="--tkleft:77%;--tktop:55%;--tkdur:11s;--tkdelay:3s;--tkborder:rgba(100,220,180,0.4);--tkcolor:rgba(80,200,160,0.7);">BUG-117</div>
+    <div aria-hidden="true" class="sr-ticket" style="--tkleft:60%;--tktop:28%;--tkdur:9s;--tkdelay:6s;--tkborder:rgba(251,146,60,0.4);--tkcolor:rgba(251,146,60,0.7);">FEAT-88</div>
+    <div aria-hidden="true" class="sr-ticket" style="--tkleft:22%;--tktop:72%;--tkdur:7s;--tkdelay:1.5s;--tkborder:rgba(74,222,128,0.4);--tkcolor:rgba(74,222,128,0.7);">DONE ✓</div>
 
     <!-- Terminal décoratif -->
-    <div class="sr-terminal">
+    <div aria-hidden="true" class="sr-terminal">
       <div class="sr-terminal-bar">
         <div class="sr-terminal-dot" style="background:#ff5f57;"></div>
         <div class="sr-terminal-dot" style="background:#febc2e;"></div>
@@ -447,16 +450,16 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Sprint Retro Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Sprint Retro Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">⚙️</div>
+          <div class="text-5xl mb-3" aria-hidden="true">⚙️</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight sr-title mb-3">
             Sprint Retro Wheel
           </h1>
@@ -481,84 +484,55 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="sr-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Fix Stale Retrospectives</h2>
-          <p class="text-white/60 leading-relaxed">
-            The most common retro problem: teams fall into the same format every sprint. "What went well, what didn't, what to improve" — repeated verbatim for months. Engagement drops, answers get shorter, and the retro becomes a box-ticking exercise.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            Adding randomness to the format breaks this pattern. Spin 3-4 topics from the wheel. The uncertainty of what comes next keeps the team engaged. Add prompts specific to your current sprint challenges to keep it relevant.
-          </p>
-        </div>
-
-        <div class="sr-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">How to Structure the Retro</h2>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="sr-card p-4">
-              <p class="text-purple-300 font-semibold text-sm mb-1 font-mono">Step 1: Spin 3-4 topics</p>
-              <p class="text-white/55 text-sm">Select the discussion areas for the session before anyone arrives.</p>
-            </div>
-            <div class="sr-card p-4">
-              <p class="text-violet-300 font-semibold text-sm mb-1 font-mono">Step 2: 5-10 min each</p>
-              <p class="text-white/55 text-sm">Time-box each topic. Set a visible timer to maintain pace.</p>
-            </div>
-            <div class="sr-card p-4">
-              <p class="text-fuchsia-300 font-semibold text-sm mb-1 font-mono">Step 3: Action items</p>
-              <p class="text-white/55 text-sm">End each topic with one concrete action item, not just discussion.</p>
-            </div>
-            <div class="sr-card p-4">
-              <p class="text-cyan-300 font-semibold text-sm mb-1 font-mono">Step 4: Refresh wheel</p>
-              <p class="text-white/55 text-sm">Update prompts every 2-3 sprints to maintain engagement.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="sr-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Advanced Retro Prompts</h2>
-          <p class="text-white/60 leading-relaxed">
-            Beyond the defaults, consider adding team-specific prompts: "On-call pain points", "Documentation gaps", "Cross-team dependency blockers", "Tech debt that slowed us down", "Ceremony that should be shorter", "Tool that frustrated the team". The more specific to your current context, the more useful the conversation.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="sr-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/standup-order-wheel", label: "Standup Order Wheel", desc: "Who speaks first at standup?" },
-              { href: "/templates/team-building-wheel", label: "Team Building Wheel", desc: "Random team activities and icebreakers." },
-              { href: "/templates/icebreaker-wheel", label: "Icebreaker Wheel", desc: "Warm up any team meeting." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="sr-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Fix stale retrospectives"
+            paragraphs={[
+              "The most common retro problem: teams fall into the same format every sprint. “What went well, what didn't, what to improve”, repeated verbatim for months. Engagement drops, answers get shorter, and the retro becomes a box-ticking exercise.",
+              "Adding randomness to the format breaks this pattern. Spin 3 or 4 topics from the wheel. The uncertainty of what comes next keeps the team engaged. Add prompts specific to your current sprint challenges to keep it relevant.",
+            ]}
+          />
+          <BandSteps
+            title="How to structure the retro"
+            tint="blue"
+            steps={[
+              { title: "Spin 3 or 4 topics", text: "Select the discussion areas before anyone arrives. Click “Remove Winner & Re-spin” after each pick so no topic comes up twice." },
+              { title: "5 to 10 minutes each", text: "Time-box each topic. Set a visible timer to maintain pace." },
+              { title: "Action items", text: "End each topic with one concrete action item, not just discussion." },
+              { title: "Refresh the wheel", text: "Update the prompts every 2 or 3 sprints to maintain engagement." },
+            ]}
+          />
+          <BandFacts
+            title="Advanced retro prompts"
+            lede="Beyond the defaults, add prompts specific to your team, one per line. The more specific to your current context, the more useful the conversation."
+            items={[
+              { title: "On-call pain points" },
+              { title: "Documentation gaps" },
+              { title: "Cross-team dependency blockers" },
+              { title: "Tech debt that slowed us down" },
+              { title: "Ceremony that should be shorter" },
+              { title: "Tool that frustrated the team" },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for agile teams"
+            tint="gold"
+            links={[
+              { href: "/templates/standup-order-wheel", title: "Standup Order Picker", desc: "Who speaks first at standup?" },
+              { href: "/templates/meeting-icebreaker-wheel", title: "Meeting Icebreaker Spinner", desc: "A quick question to open any meeting." },
+              { href: "/templates/team-building-wheel", title: "Team Building Activity Spinner", desc: "A random activity for offsites and retreats." },
+              { href: "/templates/icebreaker-wheel", title: "Icebreaker Wheel", desc: "Warm up any team meeting." },
+              { href: "/templates/random-task-wheel", title: "Random Task Picker", desc: "Pick the next task from your backlog." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Pick this sprint's facilitator at random." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -2,6 +2,7 @@
 import '../index.css';
 import '../styles/system.css';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
+import { LANG_META } from '@/i18n/langs';
 
 interface HreflangLink {
   hreflang: string;
@@ -11,9 +12,13 @@ interface HreflangLink {
 interface Props {
   title: string;
   description: string;
+  /** Path of the canonical URL ("/about"). Defaults to the page's own path. */
   canonical?: string;
+  /** Absolute URL of a 1200×630 image; defaults to /og-default.png. */
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   ogType?: string;
   jsonLd?: Record<string, unknown>;
   locale?: string;
@@ -25,12 +30,17 @@ interface Props {
   dir?: 'ltr' | 'rtl';
 }
 
+const BASE_URL = 'https://realwheelpicker.com';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/og-default.png`;
+
 const {
   title,
   description,
-  canonical = '/',
-  ogImage = 'https://realwheelpicker.com/og-default.png',
+  canonical,
+  ogImage = DEFAULT_OG_IMAGE,
   ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
   ogType = 'website',
   jsonLd,
   locale = 'en_US',
@@ -40,23 +50,99 @@ const {
   dir,
 } = Astro.props;
 
-const BASE_URL = 'https://realwheelpicker.com';
-const canonicalUrl = `${BASE_URL}${canonical}`;
+// One spelling per URL: no trailing slash (the home page is "/"), no ".html", no "/index".
+const normalizePath = (p: string) => {
+  const s = p.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/\/+$/, '');
+  return s.startsWith('/') ? s : `/${s}`;
+};
+const absolute = (u: string) => (/^https?:\/\//.test(u) ? u : `${BASE_URL}${normalizePath(u)}`);
+
+const ownPath = normalizePath(Astro.url.pathname);
+const selfUrl = `${BASE_URL}${ownPath}`;
+const canonicalUrl = absolute(canonical ?? ownPath);
+const noindex = /noindex/i.test(robots);
+// A page that must not be indexed does not point search engines at another URL
+// (noindex + a canonical elsewhere are contradictory signals): its canonical is
+// printed only when it names the page itself.
+const showCanonical = !noindex || canonicalUrl === selfUrl;
+const pageUrl = showCanonical ? canonicalUrl : selfUrl;
+
 const langCode = locale.split('_')[0];
+// hreflang code of this language as used in the clusters (zh → zh-Hans).
+const hreflangCode = (LANG_META as Record<string, { hreflang?: string }>)[langCode]?.hreflang ?? langCode;
+// <html lang>: the region too when the text is written for one (pt_BR → pt-BR).
+const REGIONAL: Record<string, string> = { pt_BR: 'pt-BR', zh_TW: 'zh-Hant' };
+const htmlLang = REGIONAL[locale] ?? hreflangCode;
 
-// AdSense and Google Fonts are heavyweight and only useful in production.
-// Loading them in dev mode triples page weight and can hang the browser
-// when localhost can't reach the AdSense network reliably.
+// hreflang: the alternates the page declares. Without them, an English page names
+// itself (and itself as x-default); a page in another language names only itself,
+// because pointing x-default at the English home, which does not point back,
+// makes an invalid (non-reciprocal) cluster. noindex pages print none.
+const resolvedHreflang: HreflangLink[] = noindex
+  ? []
+  : hreflangLinks ??
+    (langCode === 'en'
+      ? [
+          { hreflang: 'en', href: canonicalUrl },
+          { hreflang: 'x-default', href: canonicalUrl },
+        ]
+      : [{ hreflang: hreflangCode, href: canonicalUrl }]);
+
+const ogImageUrl = absolute(ogImage);
+const isDefaultImage = ogImageUrl === DEFAULT_OG_IMAGE;
+const ogWidth = ogImageWidth ?? (isDefaultImage ? 1200 : undefined);
+const ogHeight = ogImageHeight ?? (isDefaultImage ? 630 : undefined);
+
+// JSON-LD, with "<" escaped so that no text inside can close the script element.
+const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : '';
+// Types this page already declares: SchemaBreadcrumb and SchemaFAQ print nothing
+// when the page's own JSON-LD has a BreadcrumbList or a FAQPage (one of each per page).
+const ldNodes: unknown[] = jsonLd ? (Array.isArray(jsonLd['@graph']) ? jsonLd['@graph'] : [jsonLd]) : [];
+const ldTypes = new Set<string>();
+for (const node of ldNodes) {
+  const type = (node as { '@type'?: unknown } | null)?.['@type'];
+  for (const t of Array.isArray(type) ? type : [type]) if (typeof t === 'string') ldTypes.add(t);
+}
+(Astro.locals as Record<string, unknown>).rwpLdTypes = ldTypes;
+
+// Bitter letters the wheel and every page title (tools, guides, legal pages):
+// fetched early everywhere, so titles are not redrawn after the first paint.
+const preloadWheelFont = true;
+
+const SKIP_LINK: Record<string, string> = {
+  en: 'Skip to main content',
+  fr: 'Aller au contenu',
+  es: 'Saltar al contenido',
+  de: 'Zum Inhalt springen',
+  pt: 'Pular para o conteúdo',
+  it: 'Vai al contenuto',
+  ja: 'メインコンテンツへスキップ',
+  ko: '본문 바로가기',
+  zh: '跳到主要内容',
+  ru: 'Перейти к основному содержанию',
+  pl: 'Przejdź do treści',
+  tr: 'Ana içeriğe geç',
+  nl: 'Direct naar de inhoud',
+  id: 'Langsung ke konten utama',
+  vi: 'Chuyển đến nội dung chính',
+  ar: 'انتقل إلى المحتوى الرئيسي',
+  th: 'ข้ามไปยังเนื้อหาหลัก',
+  hi: 'मुख्य सामग्री पर जाएँ',
+  uk: 'Перейти до основного вмісту',
+  sv: 'Hoppa till huvudinnehållet',
+  cs: 'Přejít na hlavní obsah',
+  ro: 'Salt la conținutul principal',
+};
+const skipLabel = SKIP_LINK[langCode] ?? SKIP_LINK.en;
+
+// AdSense is heavyweight and only useful in production. Loading it in dev mode
+// triples page weight and can hang the browser when localhost can't reach the
+// AdSense network reliably.
 const isProd = import.meta.env.PROD;
-
-const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
-  { hreflang: langCode, href: canonicalUrl },
-  { hreflang: 'x-default', href: langCode === 'en' ? canonicalUrl : `${BASE_URL}/` },
-];
 ---
 
 <!doctype html>
-<html lang={langCode} dir={dir}>
+<html lang={htmlLang} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -65,29 +151,32 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- Wheel lettering (15 KB): fetched early so the wheel is not redrawn after the first paint -->
+    <!-- Display lettering (Anton, 15 KB) and wheel lettering (Bitter, 45 KB), fetched
+         early so the titles and the wheel are not redrawn after the first paint.
+         Same URLs as the @font-face rules in system.css. -->
     <link rel="preload" href="/fonts/anton-latin.woff" as="font" type="font/woff" crossorigin />
+    {preloadWheelFont && <link rel="preload" href="/fonts/bitter-latin.woff" as="font" type="font/woff" crossorigin />}
 
     {isProd && !bare && (
-      <>
-        <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
-      </>
+      <!-- AdSense loads after the page (see the end of body): resolving its host
+           early is enough; a full preconnect would be closed before it is used. -->
+      <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
     )}
 
     <!-- Primary Meta -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <link rel="canonical" href={canonicalUrl} />
+    {showCanonical && <link rel="canonical" href={canonicalUrl} />}
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content={ogImageUrl} />
+    {ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+    {ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
     <meta property="og:image:alt" content={ogImageAlt ?? title} />
     <meta property="og:site_name" content="Real Wheel Picker" />
     <meta property="og:locale" content={locale} />
@@ -97,22 +186,16 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
     <meta name="twitter:site" content="@realwheelpicker" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt ?? title} />
 
     <!-- Hreflang -->
     {resolvedHreflang.map(({ hreflang, href }) => (
-      <link
-        rel="alternate"
-        hreflang={hreflang}
-        href={href.startsWith('http') ? href : `${BASE_URL}${href}`}
-      />
+      <link rel="alternate" hreflang={hreflang} href={absolute(href)} />
     ))}
 
     <!-- JSON-LD -->
-    {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    )}
+    {ldJson && <script type="application/ld+json" set:html={ldJson} />}
 
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
@@ -129,11 +212,19 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
             var s = localStorage.getItem('theme');
             var d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.classList.add(d ? 'dark' : 'light');
+            // A theme chosen on the site also colours the browser bar.
+            if (s) {
+              document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+                m.setAttribute('content', d ? '#111113' : '#f5f5f7');
+              });
+            }
           } catch (e) {}
         })();
       </script>
     )}
     <meta name="indexnow-key" content="a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5" />
+    <!-- Head elements a page or component needs (stylesheets, preloads): <Fragment slot="head">…</Fragment> -->
+    <slot name="head" />
   </head>
   <body>
     <a
@@ -141,7 +232,7 @@ const resolvedHreflang: HreflangLink[] = hreflangLinks ?? [
       id="skip-link"
       class="absolute left-2 top-2 -translate-y-20 focus:translate-y-0 z-[2000] rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg transition-transform"
     >
-      Skip to main content
+      {skipLabel}
     </a>
     <!-- Le lien ci-dessus vise #main, qu'aucune page ne définit. Au clic, on
          cible le premier <main> (ou le titre) présent à ce moment-là : cela

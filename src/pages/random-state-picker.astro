@@ -3,33 +3,41 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random US State Picker — Spin to Pick a Random State";
 const description = "Spin the wheel to pick a random US state. All 50 states included. Customize the list for any region. Free, cryptographically random, instant result.";
 const canonical = "/random-state-picker";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Does this include all 50 US states?",
-    answer: "Yes. The default wheel includes all 50 states. You can remove states you don't need — for example, spin only the continental 48, or restrict to a specific region like the Southeast or the Pacific Coast.",
+    q: "Does this include all 50 US states?",
+    a: "Yes. The default wheel includes all 50 states. You can remove the ones you don't need by deleting their lines in the list — for example, spin only the continental 48, or restrict it to a region like the Southeast or the Pacific Coast.",
   },
   {
-    question: "How is the state selected?",
-    answer: "The wheel uses crypto.getRandomValues() — cryptographic randomness sourced from your device's hardware. Each spin is independent and genuinely random. Every state on the wheel has equal probability.",
+    q: "How is the state selected?",
+    a: "The wheel uses crypto.getRandomValues() — cryptographic randomness drawn from the entropy your device collects. Each spin is independent and genuinely random. Every state on the wheel has equal probability.",
   },
   {
-    question: "Can I add only certain states?",
-    answer: "Yes. Click the × next to any state to remove it, or click any label to edit it. You can set up a wheel for only West Coast states, only swing states, or your own custom regional list.",
+    q: "Can I add only certain states?",
+    a: "Yes. Delete the lines of the states you don't want, or replace the list with your own, one state per line. You can set up a wheel for only West Coast states, only swing states, or your own custom regional list.",
   },
   {
-    question: "What's a good use for a random state picker?",
-    answer: "Road trip planning (spin to pick your next destination), US geography education, trivia games, travel bucket list challenges, virtual field trips, and deciding which state's cuisine to cook this weekend.",
+    q: "Can I keep my custom list?",
+    a: "Your edited list is saved in this browser, so it is still there when you come back to this page; “Reset to defaults” brings back all 50 states. To use it on another device or send it to someone, click “Share wheel”: the link opens your version of the wheel.",
   },
   {
-    question: "Can I use this for a geography quiz?",
-    answer: "Absolutely. Spin to pick a state, then quiz yourself or students on the capital, abbreviation, population, famous landmarks, or bordering states. Remove each state after you've covered it to go through all 50 systematically.",
+    q: "What's a good use for a random state picker?",
+    a: "Road trip planning (spin to pick your next destination), US geography education, trivia games, travel bucket list challenges, virtual field trips, and deciding which state's cuisine to cook this weekend.",
+  },
+  {
+    q: "Can I use this for a geography quiz?",
+    a: "Absolutely. Spin to pick a state, then quiz yourself or students on the capital, abbreviation, population, famous landmarks or bordering states. When you're done with a state, press “Remove Winner & Re-spin”: it leaves the wheel and the next one is drawn, so you go through all 50 systematically. “Reset to defaults” puts them all back.",
   },
 ];
 
@@ -101,6 +109,14 @@ const jsonLd = {
       "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
     },
     {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
@@ -109,15 +125,31 @@ const jsonLd = {
     },
   ],
 };
+
+const USES = [
+  { title: "Road trip planning", text: "Spin to decide your next US destination. Research the state capital, national parks and must-see landmarks." },
+  { title: "Geography education", text: "Spin and quiz yourself or your class on the state capital, abbreviation, population and famous facts." },
+  { title: "State cuisine night", text: "Cook a traditional dish from the random state — explore regional American food one spin at a time." },
+  { title: "Trivia game host", text: "Use the wheel to randomly pick which state's trivia questions you answer next in a US geography game." },
+  { title: "Travel bucket list", text: "Spin to add random states to your road trip bucket list — challenge yourself to visit all 50 someday." },
+  { title: "History research", text: "Write a one-page summary of the randomly picked state's most important historical event or figure." },
+];
+
+// Value first, then what it is.
+const QUICK_FACTS = [
+  { title: "50", text: "Total states" },
+  { title: "Alaska", text: "Largest by area" },
+  { title: "Rhode Island", text: "Smallest by area" },
+  { title: "California", text: "Most populous" },
+  { title: "Wyoming", text: "Least populous" },
+  { title: "Hawaii (1959)", text: "Newest state" },
+  { title: "Delaware (1787)", text: "Oldest state" },
+  { title: "Kansas", text: "Home of the geographic center of the lower 48 states" },
+  { title: "Alaska", text: "Longest coastline" },
+];
 ---
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Random State Picker", url: "https://realwheelpicker.com/random-state-picker" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
@@ -143,97 +175,38 @@ const jsonLd = {
         <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
       </section>
 
-      <section class="space-y-6">
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">What to Do With a Random State</h2>
-          <div class="grid sm:grid-cols-2 gap-3 text-sm">
-            {[
-              { use: "Road trip planning", example: "Spin to decide your next US destination. Research the state capital, national parks, and must-see landmarks." },
-              { use: "Geography education", example: "Spin and quiz yourself or your class on the state capital, abbreviation, population, and famous facts." },
-              { use: "State cuisine night", example: "Cook a traditional dish from the random state — explore regional American food one spin at a time." },
-              { use: "Trivia game host", example: "Use the wheel to randomly pick which state's trivia questions you answer next in a US geography game." },
-              { use: "Travel bucket list", example: "Spin to add random states to your road trip bucket list — challenge yourself to visit all 50 someday." },
-              { use: "History research", example: "Write a one-page summary of the randomly picked state's most important historical event or figure." },
-            ].map((item) => (
-              <div class="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <p class="font-semibold text-foreground text-sm mb-0.5">{item.use}</p>
-                <p class="text-xs text-muted-foreground">{item.example}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h2 class="doc-title">Customize for Any Region</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Remove states you don't need by clicking the × next to them. Click any state name to rename it. You can build regional wheels for:
-          </p>
-          <ul class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> The 48 continental states (remove Alaska and Hawaii)</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> Southeast states (Alabama, Georgia, Florida, Tennessee…)</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> Pacific Coast only (California, Oregon, Washington)</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> Midwest states for a regional geography lesson</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span> Swing states for a political science class exercise</li>
+      <Bands>
+        <BandFacts title="What to do with a random state" items={USES} />
+        <BandText
+          title="Customize for any region"
+          tint="blue"
+          paragraphs={[
+            "The list beside the wheel holds one state per line: delete the lines of the states you don't need, or type over a name to change it. “Reset to defaults” brings all 50 back, and “Share wheel” copies a link that opens your version. You can build regional wheels for:",
+          ]}
+        >
+          <ul>
+            <li>The 48 continental states (remove Alaska and Hawaii)</li>
+            <li>Southeast states (Alabama, Georgia, Florida, Tennessee…)</li>
+            <li>Pacific Coast only (California, Oregon, Washington)</li>
+            <li>Midwest states for a regional geography lesson</li>
+            <li>Swing states for a political science class exercise</li>
           </ul>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">US State Quick Facts</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-            {[
-              { label: "Total states", value: "50" },
-              { label: "Largest by area", value: "Alaska" },
-              { label: "Smallest by area", value: "Rhode Island" },
-              { label: "Most populous", value: "California" },
-              { label: "Least populous", value: "Wyoming" },
-              { label: "Newest state", value: "Hawaii (1959)" },
-              { label: "Oldest state", value: "Delaware (1787)" },
-              { label: "Most landlocked", value: "Kansas (center)" },
-              { label: "Longest coastline", value: "Alaska" },
-            ].map((fact) => (
-              <div class="p-3 bg-card border border-border rounded-lg">
-                <p class="text-xs text-muted-foreground">{fact.label}</p>
-                <p class="font-semibold text-foreground text-sm">{fact.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/random-country-picker", label: "Random Country Picker", desc: "Spin to pick a random country from around the world." },
-            { href: "/decision-wheel", label: "Decision Wheel", desc: "Custom options for any decision — places, activities, or cities." },
-            { href: "/random-number-picker", label: "Random Number Picker", desc: "Pick any random number from a custom range." },
-            { href: "/", label: "Spin the Wheel", desc: "The main wheel — add any custom options and spin." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </BandText>
+        <BandFacts title="US state quick facts" items={QUICK_FACTS} />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/random-country-picker", title: "Random Country Picker", desc: "Spin to pick a random country from around the world." },
+            { href: "/templates/travel-destination-wheel", title: "Travel Destination Spinner", desc: "Where should I go? Let the wheel answer." },
+            { href: "/decision-wheel", title: "Decision Wheel", desc: "Custom options for any decision — places, activities or cities." },
+            { href: "/random-number-picker", title: "Random Number Picker", desc: "Pick any random number from a custom range." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            { href: "/", title: "Spin the Wheel", desc: "The main wheel — add any custom options and spin." },
+          ]}
+        />
+      </Bands>
 
     </main>
     <GlobalFooterIsland client:idle />

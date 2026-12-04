@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, Users, Trophy, Zap, Lightbulb } from 'lucide-react';
 
-const title = "Random Team Generator for Sports: How Coaches Create Fair, Balanced Teams";
-const description = "The captain-picks system is humiliating and creates unequal teams. Random team generation is faster, fairer, and more fun. Complete guide for coaches, PE teachers, and league organizers.";
+const title = "Random Team Generator for Sports: Fair, Balanced Teams";
+const description = "Captains picking teams leaves someone last and teams uneven. Random teams are faster and fairer: a guide for coaches, PE teachers and league organizers.";
 const canonical = "/blog/random-team-generator-sports";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -56,7 +56,7 @@ const hybridMethod = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <section class="space-y-4">
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -258,7 +258,7 @@ const hybridMethod = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

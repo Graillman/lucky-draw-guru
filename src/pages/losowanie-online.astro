@@ -4,18 +4,48 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Losowanie Online — Darmowe Koło Fortuny | Real Wheel Picker";
+const title = "Losowanie online — darmowe koło fortuny | Real Wheel Picker";
 const description = "Losowanie online za darmo. Kręć kołem fortuny i wybierz zwycięzcę w sposób sprawiedliwy i losowy. Bez rejestracji, kryptograficznie uczciwe.";
 const canonical = "/losowanie-online";
 const locale = "pl_PL";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Czy losowanie online jest naprawdę losowe?",
+    a: "Tak. Real Wheel Picker używa crypto.getRandomValues(), kryptograficznego generatora liczb losowych wbudowanego w przeglądarkę. Każdy uczestnik ma dokładnie takie samo prawdopodobieństwo wylosowania.",
+  },
+  {
+    q: "Czy mogę dodać własnych uczestników?",
+    a: "Tak. Wpisz ich w zakładce „Uczestnicy”, po jednym w wierszu, albo wklej gotową listę. Możesz dodać tylu uczestników, ilu chcesz — koło dostosowuje się automatycznie.",
+  },
+  {
+    q: "Jak sprawić, żeby ta sama osoba nie wygrała dwa razy?",
+    a: "Po losowaniu kliknij „Usuń zwycięzcę i kręć”: wylosowana osoba znika z koła, a koło od razu kręci się ponownie.",
+  },
+  {
+    q: "Czy mogę dać komuś większe szanse?",
+    a: "Nie na tym kole: tutaj wszyscy mają równe szanse. Do losowania z różnymi szansami służy <a href=\"/weighted-random-picker\">koło z procentami</a> (po angielsku).",
+  },
+  {
+    q: "Czy to jest darmowe?",
+    a: "Całkowicie darmowe. Bez rejestracji, bez pobierania, bez płatności.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "Losowanie Online — Real Wheel Picker",
+      "name": "Losowanie online — Real Wheel Picker",
       "url": "https://realwheelpicker.com/losowanie-online",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
@@ -26,24 +56,17 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Czy losowanie online jest naprawdę losowe?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Tak. Real Wheel Picker używa window.crypto.getRandomValues(), kryptograficznego standardu nowoczesnych przeglądarek. Każdy uczestnik ma dokładnie takie samo prawdopodobieństwo wylosowania." },
-        },
-        {
-          "@type": "Question",
-          "name": "Czy mogę dodać własnych uczestników?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Tak. Kliknij na dowolną etykietę, aby ją edytować. Możesz dodać tylu uczestników, ile chcesz — koło dostosowuje się automatycznie." },
-        },
-      ],
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Losowanie Online" },
+        { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://realwheelpicker.com/pl" },
+        { "@type": "ListItem", "position": 2, "name": "Losowanie online" },
       ],
     },
   ],
@@ -58,100 +81,84 @@ const defaultParticipants = [
   { pseudo: "Uczestnik 6", weight: 1 },
 ];
 
-const USOS = [
-  "Losowania konkursów — Instagram, TikTok, YouTube",
-  "Wybór uczniów w klasie — sprawiedliwy i losowy",
-  "Gry planszowe — kto zaczyna?",
-  "Podział na zespoły — losowy i uczciwy",
-  "Codzienne decyzje — co zjeść, gdzie pójść",
-  "Każde losowe wybranie",
+const STEPS = [
+  {
+    title: "Wpisz uczestników",
+    text: "Po jednym w wierszu w zakładce „Uczestnicy” albo oddzielonych przecinkami. Możesz też wkleić całą listę: powtórzone imiona liczą się tylko raz.",
+  },
+  {
+    title: "Zakręć kołem",
+    text: "Kliknij środek koła albo przycisk „Zakręć kołem”. Zwycięzcę wybiera <code>crypto.getRandomValues()</code>, kryptograficzny generator liczb losowych Twojej przeglądarki: każdy uczestnik ma dokładnie takie samo prawdopodobieństwo.",
+  },
+  {
+    title: "Losuj dalej",
+    text: "„Zakręć jeszcze raz” powtarza losowanie z tą samą listą, a „Usuń zwycięzcę i kręć” najpierw usuwa wylosowaną osobę. W zakładce „Wyniki” zobaczysz ostatnich zwycięzców.",
+  },
+];
+
+const USES = [
+  { title: "Konkursy w mediach społecznościowych", text: "Wklej listę uczestników z Instagrama, TikToka czy YouTube’a i wylosuj zwycięzcę na oczach wszystkich." },
+  { title: "Wybór ucznia w klasie", text: "Kto odpowiada, kto czyta na głos — sprawiedliwie i losowo." },
+  { title: "Gry planszowe", text: "Koło rozstrzyga, kto zaczyna." },
+  { title: "Podział na zespoły", text: "Losuj osoby po kolei i przydzielaj je na zmianę do drużyn." },
+  { title: "Codzienne decyzje", text: "Co zjeść, dokąd pójść, jaki film obejrzeć." },
+  { title: "Każdy inny losowy wybór", text: "Wszędzie tam, gdzie wynik ma być bezstronny." },
 ];
 ---
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
   <div class="relative min-h-screen overflow-hidden scene-names">
     <div class="relative z-10">
-      <HeaderIsland client:load />
+      <HeaderIsland client:load lang="pl" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Strona główna</a>
+          <a href="/pl" class="hover:text-primary transition-colors">Strona główna</a>
           <span>/</span>
-          <span class="text-foreground">Losowanie Online</span>
+          <span class="text-foreground">Losowanie online</span>
         </nav>
 
         <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Losowanie Online — Darmowe Koło Fortuny
+            Losowanie online — darmowe koło fortuny
           </h1>
           <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Dodaj uczestników, zakręć kołem i wylosuj zwycięzcę w sposób sprawiedliwy i przejrzysty. Za darmo, bez rejestracji, kryptograficznie uczciwe.
           </p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load />
-
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Losowanie online:</strong> Wpisz uczestników, kliknij Zakręć i wynik jest losowany za pomocą <code>window.crypto.getRandomValues()</code> — każdy uczestnik ma dokładnie takie samo prawdopodobieństwo. Zero stronniczości, zero manipulacji.
-          </p>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Kiedy używać losowania online?</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USOS.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="pl" />
 
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Więcej narzędzi</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Random Winner Picker", href: "/giveaway-picker" },
-              { label: "Yes or No Wheel", href: "/yes-no-wheel" },
-              { label: "Coin Flip", href: "/coin-flip" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Często zadawane pytania</h2>
-          <div class="space-y-3">
-            {[
-              ["Czy losowanie online jest naprawdę losowe?", "Tak. Używamy window.crypto.getRandomValues(), kryptograficznego standardu przeglądarek. Każdy uczestnik ma dokładnie takie samo prawdopodobieństwo."],
-              ["Czy mogę dodać własnych uczestników?", "Tak. Kliknij na etykietę, aby ją edytować. Dodaj tylu uczestników, ilu chcesz."],
-              ["Czy to jest darmowe?", "Całkowicie darmowe. Bez rejestracji, bez pobierania, bez płatności."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Pełne narzędzie <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandSteps title="Jak działa losowanie online" steps={STEPS} />
+          <BandFacts title="Kiedy używać losowania online?" tint="blue" items={USES} />
+          <BandText
+            title="Uczciwe losowanie, bez manipulacji"
+            paragraphs={[
+              "Wynik nie zależy od animacji ani od tego, kto klika: wybiera go <code>crypto.getRandomValues()</code>, generator kryptograficzny wbudowany w przeglądarkę, a nie przewidywalna formuła w rodzaju <code>Math.random()</code>. Zero stronniczości, zero manipulacji.",
+              "Lista uczestników nie jest wysyłana na żaden serwer: zostaje w Twojej przeglądarce i znika po zamknięciu strony. Jeśli chcesz ją zachować, użyj przycisku udostępniania — tworzy link z całą listą.",
+            ]}
+          />
+          <BandFaq title="Najczęstsze pytania" items={FAQ} />
+          <BandLinks
+            title="Więcej narzędzi"
+            tint="gold"
+            links={[
+              { href: "/pl", title: "Koło fortuny online", desc: "Pełne narzędzie po polsku: kilka kół naraz, tytuł losowania i ustawienia." },
+              { href: "/giveaway-picker", title: "Losowanie w konkursie (po angielsku)", desc: "Komentarze z Instagrama, TikToka czy YouTube’a, filtry i kilku zwycięzców." },
+              { href: "/weighted-random-picker", title: "Koło z procentami (po angielsku)", desc: "Każda pozycja z własną szansą." },
+              { href: "/random-number-picker", title: "Losowa liczba (po angielsku)", desc: "Liczba z wybranego zakresu, np. od 1 do 100." },
+              { href: "/coin-flip", title: "Rzut monetą (po angielsku)", desc: "Orzeł czy reszka, dokładnie 50/50." },
+              { href: "/yes-no-wheel", title: "Koło tak czy nie (po angielsku)", desc: "Odpowiedź tak albo nie w jednym obrocie." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>
-      <GlobalFooterIsland client:idle />
+      <GlobalFooterIsland client:idle lang="pl" />
     </div>
   </div>
 </Layout>

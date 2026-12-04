@@ -1,4 +1,4 @@
-import { useRef, useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 // Each tick sound profile: oscillator params + envelope
 type SoundProfile = {
@@ -24,22 +24,71 @@ const SOUND_PROFILES: Record<string, SoundProfile> = {
   spring: { type: "triangle", freq: 320, freq2: 450, gainPeak: 0.07, decay: 0.07 },
 };
 
-export function useWheelSound() {
-  const audioCtxRef = useRef<AudioContext | null>(null);
+// One audio context for the page, shared by the wheels and the sound previews.
+let sharedCtx: AudioContext | null = null;
 
-  const getCtx = useCallback(() => {
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+function wake(ctx: AudioContext): Promise<void> {
+  // "suspended", or "interrupted" on iPhone after a call or another app.
+  if (ctx.state === "running") return Promise.resolve();
+  try {
+    return Promise.resolve(ctx.resume()).catch(() => {});
+  } catch {
+    return Promise.resolve(); // very old Safari
+  }
+}
+
+function getCtx(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (!sharedCtx || sharedCtx.state === "closed") {
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    sharedCtx = new Ctor();
+  }
+  void wake(sharedCtx);
+  return sharedCtx;
+}
+
+// Gestures that let a page start sound: iPhone and iPad count the end of a tap
+// (touchend, pointerup, click), not the finger going down.
+const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+
+export function useWheelSound() {
+  // Safari (iPhone, iPad, Mac) keeps a context silent unless it was created or
+  // resumed during a tap, a click or a key press, and the ticks are played from
+  // an animation frame. So the context is created and woken on the first
+  // gesture on the page; once it runs, these listeners are removed.
+  useEffect(() => {
+    let done = false;
+    const stop = () => {
+      done = true;
+      GESTURES.forEach((type) => window.removeEventListener(type, unlock, true));
+    };
+    function unlock() {
+      if (done) return;
+      // Not a gesture yet (a finger coming down on a phone): wait for the next event.
+      const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+      if (activation && !activation.isActive) return;
+      const ctx = getCtx();
+      if (!ctx) { stop(); return; }
+      // Older iPhones also wanted a sound started in the gesture: one silent sample.
+      try {
+        const silent = ctx.createBufferSource();
+        silent.buffer = ctx.createBuffer(1, 1, 22050);
+        silent.connect(ctx.destination);
+        silent.start(0);
+      } catch { /* not needed elsewhere */ }
+      if (ctx.state === "running") stop();
+      else void wake(ctx).then(() => { if (ctx.state === "running") stop(); });
     }
-    if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume();
-    }
-    return audioCtxRef.current;
+    if (sharedCtx?.state === "running") return;
+    GESTURES.forEach((type) => window.addEventListener(type, unlock, { capture: true, passive: true }));
+    return stop;
   }, []);
 
   const playTick = useCallback((soundKey = "click") => {
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       const profile = SOUND_PROFILES[soundKey] ?? SOUND_PROFILES.click;
       const t = ctx.currentTime;
 
@@ -88,11 +137,12 @@ export function useWheelSound() {
     } catch {
       // Audio API unavailable
     }
-  }, [getCtx]);
+  }, []);
 
   const playFanfare = useCallback(() => {
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       // C5, E5, G5, C6
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => {
@@ -112,7 +162,7 @@ export function useWheelSound() {
     } catch {
       // Audio API unavailable
     }
-  }, [getCtx]);
+  }, []);
 
   return { playTick, playFanfare };
 }

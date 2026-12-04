@@ -3,52 +3,57 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Weighted Random Picker: Spin a Wheel with Percentages";
 const description = "Give each entry its own chance, as a percentage or a weight, then spin. Check the odds with 10,000 simulated spins. Several winners, no repeats. Free.";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What is a weighted random picker and how is it different from a normal random picker?",
-    answer: "A weighted random picker assigns each entry a probability proportional to its weight, instead of equal odds for everyone. If Alice has weight 3 and Bob has weight 1, Alice is selected 75% of the time and Bob 25%. A standard random picker gives both 50%. Weighted picking is the right tool for raffles with multiple ticket holders, loyalty rewards, or any draw where some participants earned extra entries.",
+    q: "What is a weighted random picker and how is it different from a normal random picker?",
+    a: "A weighted random picker assigns each entry a probability proportional to its weight, instead of equal odds for everyone. If Alice has weight 3 and Bob has weight 1, Alice is selected 75% of the time and Bob 25%. A standard random picker gives both 50%. Weighted picking is the right tool for raffles with multiple ticket holders, loyalty rewards, or any draw where some participants earned extra entries.",
   },
   {
-    question: "How do I prove the weighted draw is fair?",
-    answer: "Use the built-in 10 000-simulation tool inside the picker. It runs ten thousand draws against your current weights, displays the observed frequencies side by side with the expected frequencies, and computes a chi-squared goodness-of-fit statistic. If chi-squared p-value > 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce. Real Wheel Picker is the only free weighted picker that exposes this test.",
+    q: "How do I prove the weighted draw is fair?",
+    a: "Use the built-in 10,000-draw simulator inside the picker. It runs ten thousand draws against your current weights, shows the observed frequencies side by side with the expected ones, and computes a chi-squared goodness-of-fit statistic. If the p-value is above 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce.",
   },
   {
-    question: "What is the maximum number of entries and the maximum weight?",
-    answer: "Up to 100 entries per draw, with weights from 1 to 9 999 each. That covers raffles up to about one million weighted tickets total. For larger draws, run the picker multiple times and combine winners, or contact us for the upcoming API tier.",
+    q: "What is the maximum number of entries and the maximum weight?",
+    a: "Up to 100 entries per draw, with weights from 0.01 to 9,999 each (decimals allowed). That covers raffles of up to about one million weighted tickets in total. For a longer list with equal odds, the <a class=\"link-ink\" href=\"/wheel-of-names\">wheel of names</a> takes any number of entries.",
   },
   {
-    question: "Can I import a participant list from a spreadsheet?",
-    answer: "Yes. Click 'Bulk paste' and paste any of these formats: comma-separated, tab-separated (copy-paste from Excel or Google Sheets), one entry per line with weight after a colon ('Alice: 3'), equal sign ('Alice = 3'), or parenthesis ('Alice (3)'). Lines with no weight default to 1.",
+    q: "Can I import a participant list from a spreadsheet?",
+    a: "Yes. Click “Bulk paste” and paste any of these formats: comma-separated, tab-separated (copy-paste from Excel or Google Sheets), or one entry per line with the weight after a colon (“Alice: 3”), an equal sign (“Alice = 3”) or in parentheses (“Alice (3)”). Lines with no weight default to 1.",
   },
   {
-    question: "Is the randomness actually cryptographic, or is it Math.random() with extra steps?",
-    answer: "It is genuinely cryptographic. Each spin calls window.crypto.getRandomValues() — the Web Crypto API — which sources entropy from your device's hardware random number generator. This is the same standard used by SSL/TLS, password managers, and online banking. Math.random() is a pseudorandom generator seeded from the system clock and is technically reproducible. crypto.getRandomValues() is not reproducible and not predictable.",
+    q: "Is the randomness actually cryptographic, or is it Math.random() with extra steps?",
+    a: "It is genuinely cryptographic. Each draw calls window.crypto.getRandomValues() — the Web Crypto API — which draws on the entropy your device collects. This is the same standard used by SSL/TLS, password managers and online banking. Math.random() is a fast pseudo-random generator whose output follows from an internal state, so it is reproducible in principle; crypto.getRandomValues() is neither reproducible nor predictable.",
   },
   {
-    question: "How is this different from the weighted mode in Wheel of Names?",
-    answer: "Wheel of Names also supports weights through its Advanced mode and, like this tool, draws with crypto.getRandomValues(). Real Wheel Picker is built around weighted draws: every entry shows its exact percentage, presets fill common weight patterns in one click, several winners can be drawn without replacement, and the 10 000-draw simulation ends with a chi-squared verdict you can show your audience. Nothing needs an account, and the whole configuration can be shared as a link.",
+    q: "How is this different from Wheel of Names?",
+    a: "Real Wheel Picker is an independent site, and this page is built around weighted draws: every entry shows its exact percentage, chances can be typed as weights or as percentages, presets fill common weight patterns in one click, several winners can be drawn without replacement, and the 10,000-draw simulation ends with a chi-squared verdict you can show your audience. Nothing needs an account, and the whole configuration can be shared as a link.",
   },
   {
-    question: "Can I pick multiple winners without replacement?",
-    answer: "Yes. Set 'Winners to draw' to any number from 1 to N. Each winner is removed from the pool and the remaining weights are re-normalised before the next draw, so no entry can win twice in the same draw. This is the standard 'reservoir without replacement' algorithm.",
+    q: "Can I pick multiple winners without replacement?",
+    a: "Yes. Set “Winners to draw” to any number from 1 to the number of entries. Each winner is removed from the pool and the remaining weights are re-normalized before the next draw, so no entry can win twice in the same draw. This is standard successive weighted sampling without replacement.",
   },
   {
-    question: "Can I use decimal weights, or only whole numbers?",
-    answer: "Both. Any positive number works — including 0.5, 1.5, 2.7. Decimal weights are useful when scaling from percentages (enter weights as percentage points) or when downgrading bonus entries (a partial-eligibility entry might get weight 0.5).",
+    q: "Can I use decimal weights, or only whole numbers?",
+    a: "Both. Any positive number from 0.01 to 9,999 works, with up to two decimals — 0.5, 1.5, 2.7. Decimal weights are useful when scaling from percentages (Percent mode does it for you) or when downgrading bonus entries (a partial-eligibility entry might get weight 0.5).",
   },
   {
-    question: "Will my participant list be saved or sent to a server?",
-    answer: "Never. The picker runs entirely in your browser. The participant list, weights, and results are stored only in your browser's localStorage (so you can refresh without losing your draw) and are never transmitted to any server. We have no database of past draws and cannot see your data.",
+    q: "Will my participant list be saved or sent to a server?",
+    a: "It is never sent anywhere. The picker runs entirely in your browser. The participant list, weights and settings are stored only in your browser's local storage (so you can refresh without losing your draw) and are never transmitted to any server. We have no database of past draws and cannot see your data.",
   },
   {
-    question: "How can I share the same weighted draw configuration with someone else?",
-    answer: "Click 'Share configuration'. The picker encodes your entries and weights into a URL parameter. Anyone who opens that URL sees your exact configuration loaded — names, weights, winners count, all matching. Useful for team draws on calls, public lottery configurations, or saving a complex weighted draw for next time.",
+    q: "How can I share the same weighted draw configuration with someone else?",
+    a: "Click “Share”. The picker puts your entries, weights and number of winners into a link, after the # sign, a part of an address that browsers don't send to servers. Anyone who opens that link sees your exact configuration loaded. Useful for team draws on calls, public lottery configurations, or saving a complex weighted draw for next time.",
   },
 ];
 
@@ -70,16 +75,16 @@ const jsonLd = {
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "featureList": [
         "Cryptographically secure random selection (crypto.getRandomValues)",
-        "Weights from 1 to 9 999 per entry",
+        "Weights from 0.01 to 9,999 per entry, or a percentage per entry",
         "Up to 100 entries per draw",
         "Bulk paste from Excel, Google Sheets, CSV, or any text",
         "4 weight presets: equal, geometric, tier-based, draft-priority",
         "Live pie chart and probability bars",
-        "10 000-spin simulation with chi-squared goodness-of-fit test",
+        "10,000-spin simulation with chi-squared goodness-of-fit test",
         "Multi-winner mode without replacement",
         "Share configuration via URL",
         "Export results to CSV with timestamp",
-        "100% browser-based — no server, no signup, no data collection"
+        "Runs in the browser — no signup, the list is never sent to a server"
       ],
     },
     {
@@ -102,13 +107,13 @@ const jsonLd = {
           "@type": "HowToStep",
           "position": 2,
           "name": "Assign weights",
-          "text": "Set a weight from 1 to 9 999 for each entry — the higher the weight, the higher the odds. Use a preset (Equal, Geometric, Tiers, Draft) or set values manually. The probability column updates live."
+          "text": "Set a weight from 0.01 to 9,999 for each entry, or a percentage in Percent mode — the higher the weight, the higher the odds. Use a preset (Equal, Geometric, Tier, Draft priority) or set values manually. The probability column updates live."
         },
         {
           "@type": "HowToStep",
           "position": 3,
           "name": "(Optional) Verify fairness with the simulator",
-          "text": "Click Run 10 000 simulations to verify that the algorithm respects your weights. The picker reports observed vs expected frequencies and computes a chi-squared goodness-of-fit statistic."
+          "text": "Click Run 10,000 simulations to verify that the algorithm respects your weights. The picker reports observed vs expected frequencies and computes a chi-squared goodness-of-fit statistic."
         },
         {
           "@type": "HowToStep",
@@ -120,12 +125,93 @@ const jsonLd = {
           "@type": "HowToStep",
           "position": 5,
           "name": "Spin the wheel",
-          "text": "Click SPIN. The wheel uses crypto.getRandomValues() to pick the winner with probability exactly proportional to its weight. Export the result as CSV with timestamp for auditability."
+          "text": "Click Spin. The wheel uses crypto.getRandomValues() to pick the winner with probability exactly proportional to its weight. Export the result as CSV with timestamp for auditability."
         }
       ]
-    }
-  ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Weighted Random Picker", "item": "https://realwheelpicker.com/weighted-random-picker" },
+      ],
+    },
+  ],
 };
+
+const USES = [
+  {
+    title: "Giveaway with bonus entries",
+    text: "“Like for 1 entry, share for +1, comment for +1.” Set everyone's weight to the entries they earned. The wheel shows the proportional segments, and you can verify the math with the simulator before going live.",
+  },
+  {
+    title: "Physical raffle tickets",
+    text: "Bought 5 raffle tickets? Weight 5. Bought 1? Weight 1. One line per person — no duplicate names cluttering the wheel. The segment is proportional to the number of tickets.",
+  },
+  {
+    title: "Loyalty and tier rewards",
+    text: "Give Bronze members weight 1, Silver 3 and Gold 9; the Tier preset fills 9, 3, 1 in turn down the list as a starting point. For Patreon, membership clubs or any loyalty program that promises higher odds to long-term members.",
+  },
+  {
+    title: "Fantasy sports draft order",
+    text: "List the teams from last place to champion and use the Draft priority preset: with 5 teams, last place gets weight 5, the next 4, down to 1 for the champion. Run it on a group call, screen-record, post the result.",
+  },
+  {
+    title: "Probability-weighted simulations",
+    text: "Need to draw from a non-uniform distribution? Type your discrete probabilities in Percent mode and spin — or run 10,000 simulations to validate the empirical distribution.",
+  },
+  {
+    title: "Workload distribution",
+    text: "Someone has half the workload this week? Weight 2. Just finished a heavy project? Weight 0.5. Spin to assign extra tasks roughly fairly without complex formulas.",
+  },
+];
+
+// What this picker does (nothing about other tools).
+const FEATURES = [
+  {
+    title: "Weights or percentages",
+    text: "Give each entry a weight from 0.01 to 9,999, or switch to Percent mode and type each entry's chance; “Adjust to 100%” rescales the list.",
+  },
+  {
+    title: "Exact odds on screen",
+    text: "Every entry shows its probability in the list and on the wheel, and the Pie chart tab draws the whole distribution.",
+  },
+  {
+    title: "Presets",
+    text: "Equal, Geometric ×2, Tier (Gold/Silver/Bronze) and Draft priority fill common weight patterns in one click.",
+  },
+  {
+    title: "Several winners, no repeats",
+    text: "Set “Winners to draw”: each winner is drawn from the entries still in the pool, with their weights, so no entry wins twice in the same draw.",
+  },
+  {
+    title: "A 10,000-draw test",
+    text: "The Simulator tab replays 10,000 draws against your weights and ends with a chi-squared verdict.",
+  },
+  {
+    title: "Share and export",
+    text: "Share copies a link with your entries and weights; CSV exports them with their probabilities and a timestamp. No account needed.",
+  },
+  {
+    title: "Cryptographic randomness",
+    text: "Every draw uses window.crypto.getRandomValues(), your browser's cryptographic generator.",
+  },
+];
+
+const ALGORITHM = [
+  { title: "Add up the weights", text: "Compute <code>total = Σ weight[i]</code>." },
+  { title: "Draw one random number", text: "Generate <code>u = crypto.getRandomValues(Uint32Array)[0] / 2³²</code> — a uniform real in [0, 1)." },
+  { title: "Scale it", text: "Compute the target <code>t = u × total</code>." },
+  { title: "Walk the entries", text: "Walk through the entries, accumulating their weights, until the running sum exceeds <code>t</code> — return that entry." },
+];
 ---
 
 <Layout
@@ -143,18 +229,12 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Weighted Random Picker", url: "https://realwheelpicker.com/weighted-random-picker" },
-  ]} />
-
   <div class="min-h-screen scene-lab">
     <HeaderIsland client:load />
 
     <main class="max-w-5xl mx-auto px-4 pt-3 md:pt-4 pb-6 space-y-10 md:space-y-14">
 
-      <!-- First screen: a short heading, then the wheel. The explanations come after. -->
+      {/* First screen: a short heading, then the wheel. The explanations come after. */}
       <div class="space-y-3 md:space-y-4">
         <nav aria-label="breadcrumb" class="hidden md:flex text-xs text-muted-foreground gap-1">
           <a href="/" class="hover:text-primary transition-colors">Home</a>
@@ -171,7 +251,7 @@ const jsonLd = {
           </p>
         </section>
 
-        <!-- THE TOOL — pro mode -->
+        {/* THE TOOL — pro mode */}
         <WeightedPickerProIsland client:load />
 
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
@@ -179,164 +259,64 @@ const jsonLd = {
         </p>
       </div>
 
-      <!-- E-E-A-T section #1 — How it works (HowTo schema-aligned) -->
-      <section id="how-it-works" class="doc-section space-y-4">
-        <h2 class="doc-title">How weighted random selection actually works</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A weighted draw assigns each entry a probability proportional to its weight, not equal probability for everyone. If Alice has weight 3, Bob weight 1, Carol weight 1, the wheel is divided into segments of size 3/5, 1/5, 1/5 — Alice's odds are 60%, Bob and Carol 20% each.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Real Wheel Picker computes this with the inverse cumulative distribution algorithm: sum all weights, draw a single 32-bit random integer with <code class="bg-muted px-1 rounded font-mono text-xs">window.crypto.getRandomValues()</code>, scale it into the [0, total weight) range, then walk through entries accumulating their weights until the running sum exceeds the random value. This is mathematically equivalent to drawing a weighted ticket from a drum, but cryptographically secure and instantaneous.
-        </p>
-      </section>
-
-      <!-- E-E-A-T section #2 — When to use it -->
-      <section class="space-y-6">
-        <h2 class="doc-title">When weighted odds are the right tool</h2>
-
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Giveaway with bonus entries</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">"Like for 1 entry, share for +1, comment for +1." Set everyone's weight to the entries they earned. The wheel shows the proportional segments, and you can verify the math with the simulator before going live.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Physical raffle tickets</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Bought 5 raffle tickets? Weight 5. Bought 1? Weight 1. One line per person — no duplicate names cluttering the wheel. The segment is proportional to investment.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Loyalty & tier rewards</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Use the Tier preset: Bronze ×1, Silver ×3, Gold ×9. Patreon, membership clubs, or any loyalty programme that promises higher odds to long-term members.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Fantasy sports draft order</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Use the Draft preset: last-place team gets weight 5, second-to-last 4, down to 1 for the champion. Run on a group call, screen-record, post the result.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Probability-weighted simulations</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Need to draw from a non-uniform distribution? Set weights as your discrete probabilities (×100 to keep integer math) and spin — or run 10 000 simulations to validate the empirical distribution.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Workload distribution</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Someone has half the workload this week? Weight 2. Just finished a heavy project? Weight 0.5. Spin to assign extra tasks roughly fairly without complex formulas.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- E-E-A-T section #3 — Comparison vs competitors (the moat) -->
-      <section class="space-y-4">
-        <h2 class="doc-title">How Real Wheel Picker compares to other weighted pickers</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Most popular online wheels do not offer a real weighted mode, and those that do rarely expose the maths. Here is what each tool actually delivers:
-        </p>
-        <div class="overflow-x-auto rounded-xl border border-border">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="bg-primary/10 border-b border-border">
-                <th class="text-left p-3 font-bold text-foreground">Feature</th>
-                <th class="text-center p-3 font-bold text-primary">Real Wheel Picker</th>
-                <th class="text-center p-3 font-bold text-muted-foreground">Wheel of Names</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              <tr class="bg-card"><td class="p-3 text-foreground">Weighted entries</td><td class="p-3 text-center text-green-600 font-semibold">Yes</td><td class="p-3 text-center text-green-600">Yes (Advanced mode)</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Randomness source</td><td class="p-3 text-center text-green-600 font-semibold">crypto.getRandomValues()</td><td class="p-3 text-center text-green-600">crypto.getRandomValues()</td></tr>
-              <tr class="bg-card"><td class="p-3 text-foreground">10 000-draw distribution test</td><td class="p-3 text-center text-green-600 font-semibold">Yes, with chi-squared verdict</td><td class="p-3 text-center text-green-600">Yes (audit tool)</td></tr>
-              <tr class="bg-card/50"><td class="p-3 text-foreground">Saving your setup</td><td class="p-3 text-center text-green-600 font-semibold">Shareable link, no account</td><td class="p-3 text-center text-amber-700 dark:text-amber-300">Cloud save needs a login</td></tr>
-              <tr class="bg-card"><td class="p-3 text-foreground">Price</td><td class="p-3 text-center text-green-600 font-semibold">Free</td><td class="p-3 text-center text-green-600">Free (ads you can close)</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="text-muted-foreground text-sm leading-relaxed">
-          Both tools draw with the browser's cryptographic generator and both let you test the distribution; Picker Wheel supports weights as well. What this page adds is a workflow built for weighted draws: exact percentages next to every entry, weight presets, multi-winner draws without replacement and a chi-squared verdict. Comparison based on each tool's public documentation, December 2026.
-        </p>
-      </section>
-
-      <!-- E-E-A-T section #4 — Verify the maths yourself -->
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Verify the fairness yourself</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Most online pickers ask you to trust their claim of fairness. We expose the maths so you can verify it. Inside the picker above, switch to the <strong class="text-foreground">Simulator</strong> tab and click <strong class="text-foreground">Run 10 000 simulations</strong>.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The picker spins ten thousand times against your current weights, counts the observed frequency of each entry, compares it against the expected frequency, and computes a chi-squared goodness-of-fit statistic. If the chi-squared p-value is greater than 0.05, no significant deviation from your declared weights was detected — evidence your audience can reproduce, not a marketing claim.
-        </p>
-        <div class="bg-muted/40 border border-border rounded-lg p-4 space-y-2 font-mono text-xs text-muted-foreground">
-          <div>Example output for weights [Alice: 3, Bob: 1, Carol: 1]:</div>
-          <div>  Alice — observed 6 042 / expected 6 000 (delta 0.7%)</div>
-          <div>  Bob   — observed 1 988 / expected 2 000 (delta -0.6%)</div>
-          <div>  Carol — observed 1 970 / expected 2 000 (delta -1.5%)</div>
-          <div>  chi-squared = 0.82, df = 2, p-value = 0.66</div>
-          <div class="text-green-600 font-bold">  Verdict: distribution matches weights ✓</div>
-        </div>
-      </section>
-
-      <!-- E-E-A-T section #5 — Mathematical method -->
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">The algorithm — inverse cumulative distribution sampling</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Weighted random selection has several valid algorithms. We use inverse-CDF sampling because it is provably uniform when the underlying RNG is uniform, and it requires only one random number per draw — minimising the cryptographic overhead.
-        </p>
-        <ol class="space-y-2 text-muted-foreground text-sm">
-          <li class="flex gap-3">
-            <span class="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
-            <span>Compute <code class="bg-muted px-1 rounded text-foreground">total = Σ weight[i]</code>.</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-            <span>Generate <code class="bg-muted px-1 rounded text-foreground">u = crypto.getRandomValues(Uint32Array)[0] / 2³²</code> — a uniform real in [0, 1).</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-            <span>Compute target <code class="bg-muted px-1 rounded text-foreground">t = u × total</code>.</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
-            <span>Walk through entries accumulating their weights until the running sum exceeds <code class="bg-muted px-1 rounded text-foreground">t</code> — return that entry.</span>
-          </li>
-        </ol>
-        <p class="text-muted-foreground text-sm leading-relaxed">
-          Pitfalls we avoid: re-rolling on tie-breaks (introduces bias against the last entry), using <code class="bg-muted px-1 rounded text-foreground">Math.random()</code> (insufficient entropy and predictable across browser sessions), and modulo bias on the random integer (use <code class="bg-muted px-1 rounded text-foreground">u × total</code> instead of <code class="bg-muted px-1 rounded text-foreground">int % total</code>).
-        </p>
-      </section>
-
-      <!-- E-E-A-T section #6 — FAQ visible (also in JSON-LD) -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently asked questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
-                <span>{question}</span>
-                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <!-- Related tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Universal giveaway winner picker for any platform." },
-            { href: "/random-picker-no-repeat", label: "No-Repeat Picker", desc: "Pick every name exactly once — equal odds, no repeats until all drawn." },
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            { href: "/wheel-of-names-alternative", label: "Wheel of Names Alternative", desc: "Why cryptographic randomness matters for fair draws." },
-            { href: "/blog/weighted-random-picker", label: "Article — Weighted Random Selection Explained", desc: "Deep dive into the maths of fair weighted lotteries (3 minutes)." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandText
+          id="how-it-works"
+          title="How weighted random selection actually works"
+          paragraphs={[
+            "A weighted draw assigns each entry a probability proportional to its weight, not equal probability for everyone. If Alice has weight 3, Bob weight 1 and Carol weight 1, the wheel is divided into segments of size 3/5, 1/5 and 1/5 — Alice's odds are 60%, Bob's and Carol's 20% each.",
+            "Real Wheel Picker uses inverse cumulative distribution sampling: a 32-bit random integer from <code>window.crypto.getRandomValues()</code>, scaled into the [0, total weight) range, falls in the entry whose cumulative range contains it — that is how the simulator draws. On the wheel, each entry's slice is its share of the circle and the angle where the wheel stops is drawn with the same generator, which comes to the same thing. It is mathematically equivalent to drawing a weighted ticket from a drum, but cryptographically secure and instantaneous.",
+          ]}
+        />
+        <BandFacts title="When weighted odds are the right tool" layout="list" tint="jade" items={USES} />
+        <BandFacts
+          title="What this weighted picker gives you"
+          lede="Built around weighted draws, from the first entry to the final check."
+          layout="list"
+          items={FEATURES}
+        />
+        <BandText
+          title="Verify the fairness yourself"
+          tint="blue"
+          paragraphs={[
+            "You don't have to take our word for it: the maths is exposed so you can check it. Inside the picker above, switch to the <strong>Simulator</strong> tab and click <strong>Run 10,000 simulations</strong>.",
+            "The picker spins ten thousand times against your current weights, counts the observed frequency of each entry, compares it with the expected frequency, and computes a chi-squared goodness-of-fit statistic. If the p-value is greater than 0.05, no significant deviation from your declared weights was detected — evidence your audience can reproduce, not a marketing claim.",
+            "Example output for weights Alice 3, Bob 1, Carol 1:",
+          ]}
+        >
+          <ul>
+            <li>Alice — observed 6,042 / expected 6,000 (delta +0.7%)</li>
+            <li>Bob — observed 1,988 / expected 2,000 (delta −0.6%)</li>
+            <li>Carol — observed 1,970 / expected 2,000 (delta −1.5%)</li>
+            <li>chi-squared = 0.82, df = 2, p-value = 0.66</li>
+            <li>Verdict: the distribution matches the weights</li>
+          </ul>
+        </BandText>
+        <BandSteps
+          title="The algorithm — inverse cumulative distribution sampling"
+          lede="Weighted random selection has several valid algorithms. We use inverse-CDF sampling because it is exact when the underlying generator is uniform, and it needs only one random number per draw."
+          steps={ALGORITHM}
+        />
+        <BandText
+          title="Pitfalls we avoid"
+          paragraphs={[
+            "Re-rolling on tie-breaks (it introduces a bias against the last entry), using <code>Math.random()</code> (a pseudo-random generator that is not designed to be unpredictable), and modulo bias on the random integer (<code>u × total</code> is used instead of <code>int % total</code>).",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/giveaway-picker", title: "Giveaway Picker", desc: "Universal giveaway winner picker for any platform." },
+            { href: "/random-picker-no-repeat", title: "No-Repeat Picker", desc: "Pick every name exactly once — equal odds, no repeats until all are drawn." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            { href: "/wheel-of-names-alternative", title: "Wheel of Names Alternative", desc: "Why cryptographic randomness matters for fair draws." },
+            { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "Steps, methods and the records to keep." },
+            { href: "/blog/weighted-random-picker", title: "Weighted random selection, explained", desc: "What a weighted picker is, and when to use one." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

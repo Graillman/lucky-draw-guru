@@ -4,8 +4,8 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import ContactFormIsland from '@/components/ContactFormIsland';
 
-const title = "Contact Us — Real Wheel Picker";
-const description = "Have feedback, a bug report, or a feature request? Get in touch with the Real Wheel Picker team. We read every message and respond to bugs within 24 hours.";
+const title = "Contact Real Wheel Picker — Bugs, Ideas, Wheel Requests";
+const description = "Report a bug, suggest a feature or ask for a new wheel. The form writes the email for you; you can also write to contact@realwheelpicker.com.";
 const canonical = "/contact";
 
 const jsonLd = {
@@ -14,30 +14,31 @@ const jsonLd = {
   "@id": "https://realwheelpicker.com/contact",
   "name": "Contact Real Wheel Picker",
   "url": "https://realwheelpicker.com/contact",
-  "description": "Contact the Real Wheel Picker team for feedback, bug reports, or feature requests.",
+  "description": "Contact Real Wheel Picker for bug reports, feature requests and wheel requests.",
   "isPartOf": { "@id": "https://realwheelpicker.com/#website" },
   "publisher": { "@id": "https://realwheelpicker.com/#organization" },
 };
 ---
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
+  <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-2xl mx-auto px-4 py-12 space-y-8">
-
-      <section class="text-center space-y-4">
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground">Contact Us</h1>
-        <p class="text-lg text-muted-foreground">
-          Bug reports get a reply within 24h. Feature requests get read but not always answered — we triage them in batches every few weeks. Press and partnership inquiries: same form, just lead with "Press" or "Partnership" in the subject.
-        </p>
-        <p class="text-sm text-muted-foreground">
-          Direct email if you prefer:
-          <a href="mailto:contact@realwheelpicker.com" class="text-primary hover:underline font-medium">contact@realwheelpicker.com</a>
-        </p>
-      </section>
-
-      <ContactFormIsland client:load />
-
+    <main id="main" class="page-body contact-page">
+      <div class="contact-grid">
+        <header class="contact-intro">
+          <nav aria-label="breadcrumb" class="blog-crumbs">
+            <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact</span>
+          </nav>
+          <h1 class="blog-title">Write to us</h1>
+          <p class="blog-lede">A bug, an idea, a wheel that does not exist yet: every message is read.</p>
+          <ul class="contact-notes" role="list">
+            <li><strong>For a bug</strong>, say what you did and what happened instead; the page you came from and your browser are added for you.</li>
+            <li><strong>For a new wheel</strong>, send the list of entries you would like on it.</li>
+            <li><strong>Before writing</strong>, the <a href="/faq" class="link-ink">FAQ</a> may already have the answer.</li>
+          </ul>
+        </header>
+        <ContactFormIsland client:load />
+      </div>
     </main>
     <GlobalFooterIsland client:idle />
   </div>

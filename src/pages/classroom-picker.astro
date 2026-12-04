@@ -3,48 +3,111 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Classroom Random Picker — Free Student Selector for Teachers";
 const description = "Pick a random student in seconds. Add your class roster, spin the wheel, call on students fairly. No favoritism, more engagement. Free, no signup.";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How do I add my class roster?",
-    answer: "Type student names one per line, or paste directly from Google Classroom, Google Sheets, or any spreadsheet. The tool accepts one name per line.",
+    q: "How do I add my class roster?",
+    a: "Type student names one per line, or paste them directly from Google Classroom, Google Sheets or any spreadsheet. You can also import a CSV, TXT or Excel file with the upload icon above the list.",
   },
   {
-    question: "Can I avoid picking the same student twice?",
-    answer: "Yes. Click 'Remove winner' after each spin. The student is removed from the wheel and won't be picked again until you reset the list for a new session.",
+    q: "Can I avoid picking the same student twice?",
+    a: "Yes. On this page “Remove each winner from the wheel” is on: each student picked leaves the wheel and won't be picked again until you press “Put everyone back”.",
   },
   {
-    question: "Can I save my class list for next time?",
-    answer: "Your list is saved in your browser's local storage. It will still be there the next time you open the tool on the same device and browser.",
+    q: "Can I save my class list for next time?",
+    a: "Your list is saved in your browser's local storage. It will still be there the next time you open the tool on the same device and browser.",
   },
   {
-    question: "Does it work on a smartboard or projector?",
-    answer: "Yes. The tool is fully responsive and works on any screen size. Open it in a browser tab and project it directly — students can watch the wheel spin in real time.",
+    q: "Does it work on a smartboard or projector?",
+    a: "Yes. The tool is fully responsive and works on any screen size. Open it in a browser tab and project it directly — students can watch the wheel spin in real time.",
   },
   {
-    question: "Is the selection fair?",
-    answer: "Yes. Each student has exactly the same probability of being selected on each spin. We use crypto.getRandomValues() — the same cryptographic standard used in banking.",
+    q: "Is the selection fair?",
+    a: "Yes. In Fair Draw mode, each student has exactly the same probability of being selected on each spin (Custom Draw is there when you want to give extra chances on purpose). The draw uses crypto.getRandomValues() — the same cryptographic standard used in banking.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/classroom-picker#app",
-  "name": "Classroom Random Picker — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/classroom-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/classroom-picker#app",
+      "name": "Classroom Random Picker — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/classroom-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Classroom Picker", "item": "https://realwheelpicker.com/classroom-picker" },
+      ],
+    },
+  ],
 };
+
+const STEPS = [
+  {
+    title: "Add your class roster",
+    text: "Type student first names (or full names) one per line, or paste them from Google Classroom, a spreadsheet or a text file. The list saves automatically in your browser, so you paste the roster once per device.",
+  },
+  {
+    title: "Spin the wheel",
+    text: "Click Spin or tap the wheel. Every student's name is on a slice; the wheel slows down and stops on a random name. Project it on your smartboard so students can watch live.",
+  },
+  {
+    title: "Remove and continue",
+    text: "“Remove each winner from the wheel” is on, so the student picked leaves the wheel. Spin again for the next one; when the whole class has had a turn, or for the next lesson, press “Put everyone back”.",
+  },
+];
+
+const USES = [
+  { title: "Q&A sessions", text: "Pick who answers the next question, without playing favorites." },
+  { title: "Group projects", text: "Spin a few times to choose group leaders or fill groups fairly." },
+  { title: "Presentation order", text: "Who goes first, and who goes next, decided at random." },
+  { title: "Class rewards", text: "Pick a student for a prize or a mention, without picking the same student every time." },
+  { title: "Daily roles", text: "Line leader, paper passer, board cleaner — rotated fairly." },
+  { title: "Breaking ties", text: "Two students want the same role: the wheel decides, and nobody feels singled out by the adult in the room." },
+];
+
+const TIPS = [
+  {
+    title: "On the smartboard",
+    text: "The wheel is drawn as large as the screen allows, so the back row can read the names. On a computer, the full-screen button in the header makes the page fill the screen. Some teachers use the spin as a ritual at the start of a reading circle, with students predicting where it will stop.",
+  },
+  {
+    title: "Extra chances with Custom Draw",
+    text: "Some students earned extra raffle tickets? Switch from Fair Draw to Custom Draw, open a student's row and set a weight from 1 to 100: their slice of the wheel and their percentage grow with it. For bigger weighted draws, use the <a class=\"link-ink\" href=\"/weighted-random-picker\">weighted random picker</a>.",
+  },
+  {
+    title: "The roster stays on your device",
+    text: "The draw runs in your browser. The list is saved in this browser only and is never sent to a server.",
+  },
+];
 ---
 
 <Layout
@@ -53,12 +116,6 @@ const jsonLd = {
   canonical="/classroom-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Classroom Picker", url: "https://realwheelpicker.com/classroom-picker" },
-  ]} />
-
   <div class="min-h-screen scene-names">
     <HeaderIsland client:load />
 
@@ -79,74 +136,36 @@ const jsonLd = {
         </p>
       </section>
 
-      <!-- Tool above the fold so teachers can start picking immediately -->
-      <SEOPageIsland slug="classroom-picker" hideHero client:load />
+      {/* Tool above the fold so teachers can start picking immediately */}
+      <SEOPageIsland slug="classroom-picker" hideHero hideSections client:load />
 
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Why Use a Random Student Picker?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Teachers who use random selection report higher attention in class — students stay focused because they know they could be called on at any moment. It also removes any perception of favoritism, which matters for classroom dynamics.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Add your roster once, spin as many times as you need. Remove each selected student to avoid repeats. Reset at the start of each session.
-        </p>
-      </section>
-
-      <section class="space-y-6">
-        <h2 class="doc-title">How to Use the Classroom Picker</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 1 — Add Your Class Roster</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Type student first names (or full names) one per line. Or paste directly from Google Classroom, a spreadsheet, or a text file. The list saves automatically in your browser.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 2 — Spin the Wheel</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Click spin or tap the wheel. All student names appear on the wheel segments. The wheel slows down and stops on a random name. Project this on your smartboard so students can watch live.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 3 — Remove and Continue</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Click 'Remove winner' to take the selected student off the wheel. Spin again to pick the next student. No one gets called on twice until you reset the list.
-          </p>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "The classic spinning wheel for any name list." },
-            { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Give extra chances to students who earned bonus points." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps title="How to use the classroom picker" steps={STEPS} />
+        <BandText
+          title="Why use a random student picker?"
+          tint="blue"
+          paragraphs={[
+            "The hardest part of cold-calling isn't picking a name. It's noticing that you've called on the same few students all week while others never get a turn. The wheel takes that decision out of your hands.",
+            "With random calling, every student knows they could be picked next, so the whole class keeps following. It also removes any perception of favoritism, which matters for classroom dynamics. Students appreciate the fairness, and teachers like how quick it is: no account, no setup, just paste the names and spin.",
+            "Add your roster once and spin as many times as you need. Each student picked leaves the wheel until you press “Put everyone back”, so everyone gets a turn before anyone gets a second one.",
+          ]}
+        />
+        <BandFacts title="When should you use a classroom picker?" items={USES} />
+        <BandFacts title="Tips for the classroom" layout="list" tint="jade" items={TIPS} />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "The classic spinning wheel for any name list." },
+            { href: "/random-picker-no-repeat", title: "Random Picker No Repeat", desc: "Every name once, in a random order." },
+            { href: "/weighted-random-picker", title: "Weighted Random Picker", desc: "Give extra chances to students who earned bonus points." },
+            { href: "/random-word-generator", title: "Random Word Generator", desc: "Spin your vocabulary list or writing prompts." },
+            { href: "/blog/classroom-random-picker", title: "10 classroom ideas", desc: "Ways to use a random name picker in class." },
+            { href: "/blog/classroom-spin-wheel-guide", title: "25 spin wheel activities", desc: "A K-12 guide to the wheel in the classroom." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

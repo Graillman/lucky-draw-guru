@@ -3,31 +3,78 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
 const title = "Ruota della fortuna con percentuali: estrazione pesata";
 const description = "Crea una ruota con una percentuale per ogni opzione, girala e verifica l'equità con 10.000 giri simulati. Gratis e senza registrazione.";
-const steps = [["Scrivi le opzioni", "Una per riga, oppure incolla un elenco da Excel o Google Sheets con «Incolla un elenco»."], ["Dai una percentuale a ognuna", "Se il totale non fa 100%, la ruota ripartisce in proporzione. Puoi anche toccare «Porta a 100%»."], ["Gira la ruota", "Scegli quanti vincitori vuoi. Con più vincitori, nessuno esce due volte."]];
-const facts = [["Il 30% è il 30%", "Un'opzione al 30% vince in media 30 giri su 100. Ogni giro è indipendente: la stessa opzione può uscire due volte di fila."], ["Percentuali o pesi", "Con i pesi (1, 2, 5…) conti i biglietti: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1. La ruota converte i pesi in percentuali e le mostra."], ["Il caso viene dal browser", "Il vincitore è scelto con crypto.getRandomValues(), il generatore crittografico del browser, non con una formula prevedibile."], ["La tua lista resta a te", "È salvata nel tuo browser e viene condivisa solo se invii il link."]];
-const examples = [["Ruota dei premi per un negozio", "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%."], ["Estrazione con più biglietti", "Chi ha comprato 3 biglietti ha peso 3, chi ne ha comprato 1 ha peso 1. Più biglietti danno più probabilità, mai la certezza."], ["Turni e faccende", "Chi ha fatto il compito la settimana scorsa riceve un peso minore."], ["Giochi e sfide", "Sfide facili spesso, sfide difficili ogni tanto."]];
-const faqItems = [{"question": "Come faccio una ruota della fortuna con percentuali?", "answer": "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira. La grandezza di ogni spicchio segue la percentuale, quindi si vede subito quale opzione ha più probabilità."}, {"question": "E se le percentuali non fanno 100%?", "answer": "La ruota ripartisce in proporzione: con 50 e 25, la prima opzione ha il doppio delle probabilità della seconda. Il pulsante «Porta a 100%» corregge i numeri per te."}, {"question": "Posso estrarre più vincitori?", "answer": "Sì. Scegli il numero di vincitori: escono senza ripetizioni, e ogni estrazione rispetta le probabilità delle opzioni rimaste."}, {"question": "Il risultato può essere truccato?", "answer": "No. Il vincitore esce dal generatore crittografico del tuo browser, e il simulatore permette di verificare la distribuzione su 10.000 giri."}, {"question": "Posso condividere la mia ruota?", "answer": "Sì: il pulsante «Condividi» crea un link con le opzioni e le percentuali. Chi lo apre vedrà la stessa ruota."}];
-const related = [["/sorteggio-online", "Sorteggio online", "Una ruota classica: tutte le opzioni con la stessa probabilità."], ["/ruota-dei-nomi", "Ruota dei nomi", "Scrivi dei nomi e gira per sceglierne uno a caso."]];
+
+const STEPS = [
+  { title: "Scrivi le opzioni", text: "Una per riga dell'elenco: «Aggiungi» ne crea una nuova. Puoi anche incollare un elenco da Excel o Google Sheets con «Incolla un elenco»." },
+  { title: "Dai una percentuale a ognuna", text: "Se il totale non fa 100%, la ruota ripartisce in proporzione. Puoi anche toccare «Porta a 100%»." },
+  { title: "Gira la ruota", text: "Scegli quanti vincitori vuoi e clicca al centro della ruota o su «Gira la ruota». Con più vincitori, nessuno esce due volte." },
+];
+const FACTS = [
+  { title: "Il 30% è il 30%", text: "Un'opzione al 30% vince in media 30 giri su 100. Ogni giro è indipendente: la stessa opzione può uscire due volte di fila." },
+  { title: "Percentuali o pesi", text: "In modalità «Pesi» (1, 2, 5…) conti i biglietti: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1. La ruota converte i pesi in percentuali e le mostra." },
+  { title: "Il caso viene dal browser", text: "Il vincitore è scelto con crypto.getRandomValues(), il generatore crittografico del browser, non con una formula prevedibile." },
+  { title: "La tua lista resta tua", text: "È salvata nel tuo browser e viene condivisa solo se invii il link." },
+];
+const EXAMPLES = [
+  { title: "Ruota dei premi per un negozio", text: "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%." },
+  { title: "Estrazione con più biglietti", text: "Chi ha comprato 3 biglietti ha peso 3, chi ne ha comprato 1 ha peso 1. Più biglietti danno più probabilità, mai la certezza." },
+  { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa riceve un peso minore." },
+  { title: "Giochi e sfide", text: "Sfide facili spesso, sfide difficili ogni tanto." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira. La grandezza di ogni spicchio segue la percentuale, quindi si vede subito quale opzione ha più probabilità." },
+  { q: "E se le percentuali non fanno 100%?", a: "La ruota ripartisce in proporzione: con 50 e 25, la prima opzione ha il doppio delle probabilità della seconda. Il pulsante «Porta a 100%» corregge i numeri per te." },
+  { q: "Posso estrarre più vincitori?", a: "Sì. Scegli il numero di vincitori: escono senza ripetizioni, e ogni estrazione rispetta le probabilità delle opzioni rimaste." },
+  { q: "Il risultato può essere truccato?", a: "No. Il vincitore esce dal generatore crittografico del tuo browser, e il simulatore permette di verificare la distribuzione su 10.000 giri." },
+  { q: "Posso condividere la mia ruota?", a: "Sì: il pulsante «Condividi» copia un link con le opzioni e le percentuali. Chi lo apre vedrà la stessa ruota." },
+];
+
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/gluecksrad-mit-prozent", "Deutsch", "de"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Ruota della fortuna con percentuali",
-  "url": "https://realwheelpicker.com/ruota-con-percentuali",
-  "description": description,
-  "inLanguage": "it",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Ruota della fortuna con percentuali",
+      "url": "https://realwheelpicker.com/ruota-con-percentuali",
+      "description": description,
+      "inLanguage": "it",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/sorteggio-online" },
+        { "@type": "ListItem", "position": 2, "name": "Ruota con percentuali", "item": "https://realwheelpicker.com/ruota-con-percentuali" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +94,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/sorteggio-online" },
-    { name: "Ruota con percentuali", url: "https://realwheelpicker.com/ruota-con-percentuali" },
-  ]} />
-
   <div class="min-h-screen scene-lab">
     <HeaderIsland client:load lang="it" />
 
@@ -74,79 +115,34 @@ const jsonLd = {
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">La grandezza di ogni spicchio segue la sua percentuale. La scheda Simulatore ripete 10.000 estrazioni per verificare che il caso rispetti le tue probabilità.</p>
       </div>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">Come fare una ruota con percentuali</h2>
-        <ol class="steps" role="list">
-          {steps.map(([t, d]) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">Come funzionano le percentuali</h2>
-          <p class="band-lede">Cosa fa la ruota con i numeri che scrivi.</p>
-        </div>
-        <div class="facts">
-          {facts.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Esempi di ruote con percentuali</h2>
-        <div class="facts facts-cols">
-          {examples.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Verifica tu stesso che è equa</h2>
-        <p class="doc-p">Apri la scheda Simulatore e lancia 10.000 estrazioni: la tabella confronta quante volte esce ogni opzione con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.</p>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Domande frequenti</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Altre ruote</h2>
-        <div class="link-list">
-          {related.map(([href, t, d]) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          Questa ruota in altre lingue:{" "}
-          {otherLanguages.map(([href, name, code], i) => (
-            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
-          ))}
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="Come fare una ruota con percentuali" steps={STEPS} />
+        <BandFacts
+          title="Come funzionano le percentuali"
+          lede="Cosa fa la ruota con i numeri che scrivi."
+          layout="list"
+          tint="blue"
+          items={FACTS}
+        />
+        <BandFacts title="Esempi di ruote con percentuali" items={EXAMPLES} />
+        <BandText
+          title="Verifica tu stesso che sia equa"
+          tint="jade"
+          paragraphs={[
+            "Apri la scheda Simulatore e lancia 10.000 estrazioni: il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
+          ]}
+        />
+        <BandFaq title="Domande frequenti" items={FAQ} />
+        <BandText title="Questa ruota in altre lingue" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Altre ruote"
+          tint="gold"
+          links={[
+            { href: "/sorteggio-online", title: "Sorteggio online", desc: "Una ruota classica: tutte le opzioni con la stessa probabilità." },
+            { href: "/ruota-dei-nomi", title: "Ruota dei nomi", desc: "Scrivi dei nomi e gira per sceglierne uno a caso." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="it" />

@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertTriangle, Instagram, Clock, Users, TrendingUp, Star } from 'lucide-react';
 
-const title = "Instagram Stories Giveaway: The Complete 2026 Guide (Rules, Tools & Results)";
-const description = "Run an Instagram Stories giveaway that actually grows your account. Covers entry mechanics, Story sequence structure, DM reply giveaways, the 'Add Yours' sticker, legal rules, and picking winners fairly.";
+const title = "Instagram Stories Giveaway: Complete 2026 Guide";
+const description = "Run an Instagram Stories giveaway: entry mechanics, Story sequence, DM reply giveaways, the Add Yours sticker, legal rules and picking winners fairly.";
 const canonical = "/blog/instagram-stories-giveaway";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -108,7 +108,7 @@ const growthTips = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -326,7 +326,7 @@ const growthTips = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

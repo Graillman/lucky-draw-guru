@@ -1,0 +1,409 @@
+// The Secret Santa pages: one per language, same tool (SecretSantaIsland),
+// same structure (components/SecretSantaPage.astro). Each language uses the
+// name people search for: Secret Santa, Père Noël secret, amigo invisible,
+// amigo secreto, Wichteln, Babbo Natale segreto, lootjes trekken.
+//
+// Everything stated here is what the tool does: no account, no email
+// collected, the draw made in the browser, the name carried in the link after
+// "#" (never sent to a server), links that anyone who opens them can read.
+
+import type { SantaLang } from "@/i18n/secretSanta";
+
+interface Item { title: string; text: string }
+interface QA { q: string; a: string }
+interface LinkItem { href: string; title: string; desc: string }
+
+export interface SantaPage {
+  lang: SantaLang;
+  /** og:locale of the page. */
+  locale: string;
+  /** hreflang code of the page in the cluster. */
+  hreflang: string;
+  path: string;
+  title: string;
+  description: string;
+  h1: string;
+  h1Sub: string;
+  /** Names in the breadcrumb data. */
+  homeLabel: string;
+  crumb: string;
+  stepsTitle: string;
+  steps: Item[];
+  factsTitle: string;
+  factsLede: string;
+  facts: Item[];
+  seeTitle: string;
+  see: string[];
+  faqTitle: string;
+  /** Plain text: the same questions are shown on the page and given to search engines. */
+  faq: QA[];
+  linksTitle: string;
+  links: LinkItem[];
+}
+
+const en: SantaPage = {
+  lang: "en",
+  locale: "en_US",
+  hreflang: "en",
+  path: "/secret-santa-generator",
+  title: "Secret Santa Generator: Draw Names Online, No Email Needed",
+  description:
+    "Free Secret Santa generator: write the names, add exclusions, and send each person a private link. A wheel reveals who they got. No email, no sign-up.",
+  h1: "Secret Santa Generator",
+  h1Sub: "Draw names online, one private link per person",
+  homeLabel: "Home",
+  crumb: "Secret Santa Generator",
+  stepsTitle: "How to draw names for Secret Santa",
+  steps: [
+    { title: "Write the names", text: "One per line, three people or more. The wheel fills in as you type." },
+    { title: "Add rules, if you need them", text: "Open <em>Rules</em> to stop two people from drawing each other: a couple, housemates, a manager and their team. You can also forbid direct swaps." },
+    { title: "Draw the names", text: "Press <em>Draw names</em>. The draw is made in your browser, and the page does not show you who gives to whom." },
+    { title: "Send each person their link", text: "Use <em>Copy</em>, WhatsApp or Email next to each name. The person opens the link, spins the wheel and sees the one name they drew." },
+  ],
+  factsTitle: "How this Secret Santa works",
+  factsLede: "What happens when you press Draw names.",
+  facts: [
+    { title: "A fair shuffle", text: "The names are shuffled with <code>crypto.getRandomValues()</code>, the cryptographic generator of your browser. The first shuffle that respects every rule is kept, so every valid draw has the same chance. Nobody draws their own name." },
+    { title: "No account, no email addresses", text: "You do not collect anyone’s email. Each person gets their link through the app your group already uses: WhatsApp, a text message, an email, the chat at work." },
+    { title: "The name travels in the link", text: "A link carries the one name its owner drew, after the # sign: the part of an address that browsers never send to a web server. Our server does not receive the names." },
+    { title: "Kept in your browser", text: "Your group and its draw stay in this browser’s storage, so you can come back and copy a link again. <em>Start over</em> erases them." },
+  ],
+  seeTitle: "Can the organizer see who got whom?",
+  see: [
+    "Only if they choose to. The list of links shows names and buttons, never the names drawn, and each link is scrambled so that the name cannot be read in the address. But a link is a key, not a safe: whoever opens it sees the name inside, the organizer included. If you take part in the draw yourself, send the links without opening them and open only your own.",
+    "Someone dropped out, or lost their link? <em>See who gives to whom</em> shows the whole draw, after a warning.",
+  ],
+  faqTitle: "Questions about the Secret Santa generator",
+  faq: [
+    { q: "How does a Secret Santa generator work without email?", a: "You write the names and press Draw names. The page makes the draw in your browser and gives you one private link per person. You send each link yourself, by WhatsApp, text message or email. Nobody creates an account and no email address is asked for." },
+    { q: "Can the organizer take part without knowing who has whom?", a: "Yes. The page never shows you who gives to whom unless you ask for it. Send each link without opening it and open only your own: you will see the one name you drew, like everyone else." },
+    { q: "Can I stop couples or family members from drawing each other?", a: "Yes. Open Rules, choose two people and add the rule. It applies both ways by default. If the rules make a draw impossible, for example three people of whom two are a couple, the page tells you." },
+    { q: "Is the draw really random?", a: "Yes. The names are shuffled with crypto.getRandomValues(), the cryptographic generator of your browser, and the first shuffle that respects every rule is kept, so every valid draw has the same chance. When the rules are so tight that almost no shuffle passes, the draw is built one person at a time instead, still at random." },
+    { q: "What if someone loses their link?", a: "Open this page again in the browser you used for the draw: the Links tab still holds every link, and you can copy theirs again. A person’s link does not change unless you draw again." },
+    { q: "How many people can take part?", a: "From 3 to 100. With 2 people there is nothing to keep secret: each would know who has their name." },
+    { q: "Do the links expire? Are the names stored on a server?", a: "No to both. A link holds its own information and works for as long as this page exists. The names stay in your browser and in the links you send; they are not sent to our server." },
+  ],
+  linksTitle: "More for the party",
+  links: [
+    { href: "/blog/secret-santa-guide", title: "Secret Santa guide", desc: "Budget, rules and timing for a group that enjoys it." },
+    { href: "/templates/christmas-gift-wheel", title: "Christmas gift wheel", desc: "Stuck on a present? Spin for an idea." },
+    { href: "/templates/gift-idea-wheel", title: "Gift idea wheel", desc: "Gift ideas for any occasion, on a wheel." },
+    { href: "/wheel-of-names", title: "Wheel of names", desc: "Pick one person from a list, in front of everyone." },
+    { href: "/party-wheel", title: "Party wheel", desc: "Games and dares for the evening itself." },
+    { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "One question, one answer." },
+  ],
+};
+
+// French: « vous »; narrow no-break space before ? ! : ; (U+202F).
+const fr: SantaPage = {
+  lang: "fr",
+  locale: "fr_FR",
+  hreflang: "fr",
+  path: "/secret-santa-tirage-au-sort",
+  title: "Secret Santa : tirage au sort en ligne, gratuit, sans e-mail",
+  description:
+    "Tirage au sort de Secret Santa (Père Noël secret) : écrivez les prénoms, ajoutez des exclusions, envoyez à chacun son lien privé. Gratuit, sans inscription.",
+  h1: "Tirage au sort Secret Santa",
+  h1Sub: "Un lien privé par personne, sans e-mail ni inscription",
+  homeLabel: "Accueil",
+  crumb: "Tirage au sort Secret Santa",
+  stepsTitle: "Comment faire le tirage au sort d’un Secret Santa",
+  steps: [
+    { title: "Écrivez les prénoms", text: "Un par ligne, trois personnes au minimum. La roue se remplit à mesure que vous écrivez." },
+    { title: "Ajoutez des règles, si besoin", text: "Ouvrez <em>Règles</em> pour empêcher deux personnes de se tirer : un couple, des colocataires, un responsable et son équipe. Vous pouvez aussi interdire les échanges croisés." },
+    { title: "Lancez le tirage", text: "Appuyez sur <em>Lancer le tirage</em>. Le tirage se fait dans votre navigateur, et la page ne vous montre pas qui offre à qui." },
+    { title: "Envoyez à chacun son lien", text: "Utilisez <em>Copier</em>, WhatsApp ou E-mail à côté de chaque prénom. La personne ouvre le lien, lance la roue et découvre le seul prénom qu’elle a tiré." },
+  ],
+  factsTitle: "Comment fonctionne ce Père Noël secret",
+  factsLede: "Ce qui se passe quand vous lancez le tirage.",
+  facts: [
+    { title: "Un mélange équitable", text: "Les prénoms sont mélangés avec <code>crypto.getRandomValues()</code>, le générateur cryptographique de votre navigateur. Le premier mélange qui respecte toutes les règles est gardé : chaque tirage valable a donc la même chance. Personne ne tire son propre prénom." },
+    { title: "Ni compte ni adresse e-mail", text: "Vous ne collectez l’adresse de personne. Chacun reçoit son lien par l’application que le groupe utilise déjà : WhatsApp, SMS, e-mail, messagerie du travail." },
+    { title: "Le prénom voyage dans le lien", text: "Un lien contient le seul prénom tiré par son destinataire, après le signe # : la partie d’une adresse que les navigateurs n’envoient jamais à un serveur. Notre serveur ne reçoit pas les prénoms." },
+    { title: "Gardé dans votre navigateur", text: "Le groupe et son tirage restent dans la mémoire de ce navigateur : vous pouvez revenir copier un lien. <em>Tout effacer</em> les supprime." },
+  ],
+  seeTitle: "L’organisateur peut-il voir qui a tiré qui ?",
+  see: [
+    "Seulement s’il le décide. La liste des liens montre des prénoms et des boutons, jamais les prénoms tirés, et chaque lien est brouillé : le prénom ne se lit pas dans l’adresse. Mais un lien est une clé, pas un coffre : quiconque l’ouvre voit le prénom qu’il contient, organisateur compris. Si vous participez au tirage, envoyez les liens sans les ouvrir et n’ouvrez que le vôtre.",
+    "Quelqu’un se désiste ou a perdu son lien ? <em>Voir qui offre à qui</em> affiche tout le tirage, après un avertissement.",
+  ],
+  faqTitle: "Questions sur le tirage au sort du Secret Santa",
+  faq: [
+    { q: "Comment faire un Secret Santa en ligne sans adresse e-mail ?", a: "Écrivez les prénoms et lancez le tirage. La page fait le tirage dans votre navigateur et vous donne un lien privé par personne. Vous envoyez chaque lien vous-même, par WhatsApp, SMS ou e-mail. Personne ne crée de compte et aucune adresse n’est demandée." },
+    { q: "L’organisateur peut-il participer sans savoir qui offre à qui ?", a: "Oui. La page ne vous montre jamais qui offre à qui, sauf si vous le demandez. Envoyez chaque lien sans l’ouvrir et n’ouvrez que le vôtre : vous verrez le seul prénom que vous avez tiré, comme tout le monde." },
+    { q: "Peut-on empêcher un couple ou des proches de se tirer ?", a: "Oui. Ouvrez Règles, choisissez deux personnes et ajoutez la règle. Elle vaut dans les deux sens par défaut. Si les règles rendent le tirage impossible, par exemple trois personnes dont deux en couple, la page vous le dit." },
+    { q: "Le tirage est-il vraiment aléatoire ?", a: "Oui. Les prénoms sont mélangés avec crypto.getRandomValues(), le générateur cryptographique du navigateur, et le premier mélange qui respecte toutes les règles est gardé : chaque tirage valable a la même chance. Quand les règles sont si serrées que presque aucun mélange ne passe, le tirage est construit personne par personne, toujours au hasard." },
+    { q: "Que faire si quelqu’un perd son lien ?", a: "Rouvrez cette page dans le navigateur qui a servi au tirage : l’onglet Liens contient toujours tous les liens, et vous pouvez recopier le sien. Le lien d’une personne ne change pas tant que vous ne refaites pas le tirage." },
+    { q: "Combien de personnes peuvent participer ?", a: "De 3 à 100. À 2, il n’y a rien à garder secret : chacun saurait qui a son prénom." },
+    { q: "Les liens expirent-ils ? Les prénoms sont-ils enregistrés sur un serveur ?", a: "Non, dans les deux cas. Un lien contient ses propres informations et fonctionne tant que cette page existe. Les prénoms restent dans votre navigateur et dans les liens que vous envoyez ; ils ne sont pas envoyés à notre serveur." },
+  ],
+  linksTitle: "Pour la fête, aussi",
+  links: [
+    { href: "/tirage-au-sort", title: "Tirage au sort", desc: "Une liste, un ou plusieurs gagnants." },
+    { href: "/roue-des-noms", title: "Roue des noms", desc: "Écrivez les prénoms et lancez la roue." },
+    { href: "/pile-ou-face", title: "Pile ou face", desc: "Une pièce, une chance sur deux." },
+    { href: "/jeu-de-la-bouteille", title: "Jeu de la bouteille", desc: "La bouteille désigne un joueur." },
+    { href: "/tirage-au-sort-pondere", title: "Tirage au sort pondéré", desc: "Des chances différentes pour chacun." },
+    { href: "/roue-fantasy", title: "Roue fantasy", desc: "Des roues à thème pour vos soirées." },
+  ],
+};
+
+const es: SantaPage = {
+  lang: "es",
+  locale: "es_ES",
+  hreflang: "es",
+  path: "/amigo-invisible",
+  title: "Amigo invisible online: sorteo gratis, sin correo ni registro",
+  description:
+    "Sorteo del amigo invisible (amigo secreto): escribe los nombres, añade exclusiones y envía a cada persona su enlace privado. Gratis, sin correo ni registro.",
+  h1: "Sorteo del amigo invisible",
+  h1Sub: "Un enlace privado por persona, sin correo ni registro",
+  homeLabel: "Inicio",
+  crumb: "Amigo invisible",
+  stepsTitle: "Cómo hacer el sorteo del amigo invisible",
+  steps: [
+    { title: "Escribe los nombres", text: "Uno por línea, tres personas como mínimo. La ruleta se llena mientras escribes." },
+    { title: "Añade reglas, si hace falta", text: "Abre <em>Reglas</em> para evitar que dos personas se toquen: una pareja, compañeros de piso, un jefe y su equipo. También puedes impedir los intercambios cruzados." },
+    { title: "Haz el sorteo", text: "Pulsa <em>Hacer el sorteo</em>. El sorteo se hace en tu navegador, y la página no te muestra quién regala a quién." },
+    { title: "Envía a cada uno su enlace", text: "Usa <em>Copiar</em>, WhatsApp o Correo junto a cada nombre. La persona abre el enlace, gira la ruleta y descubre el único nombre que le ha tocado." },
+  ],
+  factsTitle: "Cómo funciona este amigo invisible",
+  factsLede: "Lo que ocurre cuando haces el sorteo.",
+  facts: [
+    { title: "Un reparto justo", text: "Los nombres se barajan con <code>crypto.getRandomValues()</code>, el generador criptográfico de tu navegador. Se conserva la primera mezcla que respeta todas las reglas, así que cada sorteo válido tiene la misma probabilidad. A nadie le toca su propio nombre." },
+    { title: "Sin cuenta ni correos", text: "No recoges el correo de nadie. Cada persona recibe su enlace por la aplicación que el grupo ya usa: WhatsApp, SMS, correo o el chat del trabajo." },
+    { title: "El nombre viaja en el enlace", text: "Un enlace lleva el único nombre que le ha tocado a su destinatario, después del signo #: la parte de una dirección que los navegadores nunca envían a un servidor. Nuestro servidor no recibe los nombres." },
+    { title: "Guardado en tu navegador", text: "El grupo y su sorteo se quedan en la memoria de este navegador: puedes volver para copiar un enlace. <em>Borrar todo</em> los elimina." },
+  ],
+  seeTitle: "¿Puede el organizador ver quién regala a quién?",
+  see: [
+    "Solo si quiere. La lista de enlaces muestra nombres y botones, nunca los nombres sorteados, y cada enlace va codificado: el nombre no se lee en la dirección. Pero un enlace es una llave, no una caja fuerte: quien lo abre ve el nombre que contiene, también el organizador. Si participas en el sorteo, envía los enlaces sin abrirlos y abre solo el tuyo.",
+    "¿Alguien se da de baja o ha perdido su enlace? <em>Ver quién regala a quién</em> muestra todo el sorteo, tras un aviso.",
+  ],
+  faqTitle: "Preguntas sobre el sorteo del amigo invisible",
+  faq: [
+    { q: "¿Cómo hacer el amigo invisible online sin correo electrónico?", a: "Escribe los nombres y haz el sorteo. La página sortea en tu navegador y te da un enlace privado por persona. Tú envías cada enlace por WhatsApp, SMS o correo. Nadie crea una cuenta y no se pide ningún correo." },
+    { q: "¿Puede participar el organizador sin saber quién regala a quién?", a: "Sí. La página nunca te muestra quién regala a quién, salvo que lo pidas. Envía cada enlace sin abrirlo y abre solo el tuyo: verás el único nombre que te ha tocado, como los demás." },
+    { q: "¿Se puede evitar que una pareja o unos familiares se toquen?", a: "Sí. Abre Reglas, elige a dos personas y añade la regla. Por defecto vale en los dos sentidos. Si las reglas hacen imposible el sorteo, por ejemplo tres personas de las que dos son pareja, la página te avisa." },
+    { q: "¿El sorteo es realmente aleatorio?", a: "Sí. Los nombres se barajan con crypto.getRandomValues(), el generador criptográfico del navegador, y se conserva la primera mezcla que respeta todas las reglas: cada sorteo válido tiene la misma probabilidad. Cuando las reglas son tan estrictas que casi ninguna mezcla sirve, el sorteo se construye persona a persona, también al azar." },
+    { q: "¿Qué pasa si alguien pierde su enlace?", a: "Vuelve a abrir esta página en el navegador con el que hiciste el sorteo: la pestaña Enlaces conserva todos los enlaces y puedes copiar el suyo otra vez. El enlace de una persona no cambia mientras no repitas el sorteo." },
+    { q: "¿Cuántas personas pueden participar?", a: "De 3 a 100. Con 2 no hay nada que guardar en secreto: cada una sabría quién tiene su nombre." },
+    { q: "¿Caducan los enlaces? ¿Se guardan los nombres en un servidor?", a: "No, en ambos casos. Un enlace contiene su propia información y funciona mientras exista esta página. Los nombres se quedan en tu navegador y en los enlaces que envías; no se envían a nuestro servidor." },
+  ],
+  linksTitle: "Más para la fiesta",
+  links: [
+    { href: "/sorteo-online", title: "Sorteo online", desc: "Una lista, uno o varios ganadores." },
+    { href: "/rueda-de-la-suerte", title: "Rueda de la suerte", desc: "Escribe los nombres y gira la rueda." },
+    { href: "/ruleta-con-porcentajes", title: "Ruleta con porcentajes", desc: "Probabilidades distintas para cada opción." },
+  ],
+};
+
+// Brazilian Portuguese.
+const pt: SantaPage = {
+  lang: "pt",
+  locale: "pt_BR",
+  hreflang: "pt",
+  path: "/amigo-secreto",
+  title: "Amigo secreto online: sorteio grátis, sem e-mail nem cadastro",
+  description:
+    "Sorteio de amigo secreto (amigo oculto): escreva os nomes, adicione restrições e envie a cada pessoa o link privado dela. Grátis, sem e-mail nem cadastro.",
+  h1: "Sorteio de amigo secreto",
+  h1Sub: "Um link privado por pessoa, sem e-mail nem cadastro",
+  homeLabel: "Início",
+  crumb: "Amigo secreto",
+  stepsTitle: "Como fazer o sorteio do amigo secreto",
+  steps: [
+    { title: "Escreva os nomes", text: "Um por linha, no mínimo três pessoas. A roleta se preenche enquanto você escreve." },
+    { title: "Adicione regras, se precisar", text: "Abra <em>Regras</em> para impedir que duas pessoas se tirem: um casal, quem mora junto, um chefe e sua equipe. Também dá para impedir trocas diretas." },
+    { title: "Faça o sorteio", text: "Toque em <em>Fazer o sorteio</em>. O sorteio é feito no seu navegador, e a página não mostra quem tirou quem." },
+    { title: "Envie a cada um o seu link", text: "Use <em>Copiar</em>, WhatsApp ou E-mail ao lado de cada nome. A pessoa abre o link, gira a roleta e descobre o único nome que ela tirou." },
+  ],
+  factsTitle: "Como funciona este amigo secreto",
+  factsLede: "O que acontece quando você faz o sorteio.",
+  facts: [
+    { title: "Um sorteio justo", text: "Os nomes são embaralhados com <code>crypto.getRandomValues()</code>, o gerador criptográfico do seu navegador. Vale o primeiro embaralhamento que respeita todas as regras: cada sorteio válido tem a mesma chance. Ninguém tira o próprio nome." },
+    { title: "Sem conta e sem e-mails", text: "Você não recolhe o e-mail de ninguém. Cada pessoa recebe o link pelo aplicativo que o grupo já usa: WhatsApp, SMS, e-mail ou o chat do trabalho." },
+    { title: "O nome viaja dentro do link", text: "O link leva o único nome que o destinatário tirou, depois do sinal #: a parte de um endereço que os navegadores nunca enviam a um servidor. Nosso servidor não recebe os nomes." },
+    { title: "Guardado no seu navegador", text: "O grupo e o sorteio ficam na memória deste navegador: você pode voltar para copiar um link de novo. <em>Apagar tudo</em> remove os dois." },
+  ],
+  seeTitle: "O organizador consegue ver quem tirou quem?",
+  see: [
+    "Só se quiser. A lista de links mostra nomes e botões, nunca os nomes sorteados, e cada link é embaralhado: não dá para ler o nome no endereço. Mas um link é uma chave, não um cofre: quem abre vê o nome que está nele, inclusive o organizador. Se você participa do sorteio, envie os links sem abrir e abra só o seu.",
+    "Alguém desistiu ou perdeu o link? <em>Ver quem tirou quem</em> mostra o sorteio completo, depois de um aviso.",
+  ],
+  faqTitle: "Perguntas sobre o sorteio do amigo secreto",
+  faq: [
+    { q: "Como fazer amigo secreto online sem e-mail?", a: "Escreva os nomes e faça o sorteio. A página sorteia no seu navegador e entrega um link privado por pessoa. Você mesmo envia cada link, por WhatsApp, SMS ou e-mail. Ninguém cria conta e nenhum e-mail é pedido." },
+    { q: "O organizador pode participar sem saber quem tirou quem?", a: "Sim. A página nunca mostra quem tirou quem, a não ser que você peça. Envie cada link sem abrir e abra só o seu: você verá o único nome que tirou, como todo mundo." },
+    { q: "Dá para impedir que um casal ou parentes se tirem?", a: "Sim. Abra Regras, escolha duas pessoas e adicione a regra. Por padrão ela vale nos dois sentidos. Se as regras tornarem o sorteio impossível, por exemplo três pessoas das quais duas são um casal, a página avisa." },
+    { q: "O sorteio é mesmo aleatório?", a: "Sim. Os nomes são embaralhados com crypto.getRandomValues(), o gerador criptográfico do navegador, e vale o primeiro embaralhamento que respeita todas as regras: cada sorteio válido tem a mesma chance. Quando as regras são tão apertadas que quase nenhum embaralhamento serve, o sorteio é montado pessoa por pessoa, também ao acaso." },
+    { q: "E se alguém perder o link?", a: "Abra esta página de novo no navegador em que você fez o sorteio: a aba Links guarda todos os links, e você pode copiar o dessa pessoa outra vez. O link de uma pessoa não muda enquanto você não sortear de novo." },
+    { q: "Quantas pessoas podem participar?", a: "De 3 a 100. Com 2 não há segredo: cada uma saberia quem tirou o seu nome." },
+    { q: "Os links expiram? Os nomes ficam em algum servidor?", a: "Não, nos dois casos. O link carrega as próprias informações e funciona enquanto esta página existir. Os nomes ficam no seu navegador e nos links que você envia; eles não são enviados ao nosso servidor." },
+  ],
+  linksTitle: "Mais para a festa",
+  links: [
+    { href: "/sorteio-online", title: "Sorteio online", desc: "Uma lista, um ou vários ganhadores." },
+    { href: "/roleta-de-nomes", title: "Roleta de nomes", desc: "Escreva os nomes e gire a roleta." },
+    { href: "/roleta-com-porcentagem", title: "Roleta com porcentagem", desc: "Chances diferentes para cada opção." },
+  ],
+};
+
+const de: SantaPage = {
+  lang: "de",
+  locale: "de_DE",
+  hreflang: "de",
+  path: "/wichteln-auslosen",
+  title: "Wichteln auslosen: online, kostenlos, ohne E-Mail und Anmeldung",
+  description:
+    "Wichteln online auslosen: Namen eintragen, Ausschlüsse festlegen und jeder Person ihren privaten Link schicken. Kostenlos, ohne E-Mail, ohne Anmeldung.",
+  h1: "Wichteln auslosen",
+  h1Sub: "Ein privater Link pro Person, ohne E-Mail und Anmeldung",
+  homeLabel: "Startseite",
+  crumb: "Wichteln auslosen",
+  stepsTitle: "So lost du das Wichteln aus",
+  steps: [
+    { title: "Namen eintragen", text: "Einer pro Zeile, mindestens drei Personen. Das Rad füllt sich beim Tippen." },
+    { title: "Regeln festlegen, falls nötig", text: "Öffne <em>Regeln</em>, damit sich zwei Personen nicht ziehen: ein Paar, Mitbewohner, Vorgesetzte und ihr Team. Du kannst auch verhindern, dass sich zwei gegenseitig ziehen." },
+    { title: "Auslosen", text: "Tippe auf <em>Namen auslosen</em>. Die Auslosung läuft in deinem Browser, und die Seite zeigt dir nicht, wer wen beschenkt." },
+    { title: "Jeder Person ihren Link schicken", text: "Nutze <em>Kopieren</em>, WhatsApp oder E-Mail neben jedem Namen. Die Person öffnet den Link, dreht das Rad und sieht den einen Namen, den sie gezogen hat." },
+  ],
+  factsTitle: "So funktioniert dieser Wichtelgenerator",
+  factsLede: "Was passiert, wenn du die Namen auslost.",
+  facts: [
+    { title: "Fair gemischt", text: "Die Namen werden mit <code>crypto.getRandomValues()</code> gemischt, dem kryptografischen Zufallsgenerator deines Browsers. Die erste Mischung, die alle Regeln einhält, gilt: Jede gültige Auslosung ist gleich wahrscheinlich. Niemand zieht sich selbst." },
+    { title: "Kein Konto, keine E-Mail-Adressen", text: "Du sammelst von niemandem die E-Mail-Adresse ein. Jede Person bekommt ihren Link über die App, die eure Gruppe ohnehin nutzt: WhatsApp, SMS, E-Mail oder den Chat bei der Arbeit." },
+    { title: "Der Name steckt im Link", text: "Ein Link enthält den einen Namen, den die Person gezogen hat, hinter dem Zeichen #: dem Teil einer Adresse, den Browser nie an einen Server senden. Unser Server erhält die Namen nicht." },
+    { title: "In deinem Browser gespeichert", text: "Gruppe und Auslosung bleiben im Speicher dieses Browsers: Du kannst zurückkommen und einen Link erneut kopieren. <em>Alles löschen</em> entfernt sie." },
+  ],
+  seeTitle: "Kann der Organisator sehen, wer wen gezogen hat?",
+  see: [
+    "Nur, wenn er es will. Die Liste der Links zeigt Namen und Schaltflächen, nie die gezogenen Namen, und jeder Link ist verschleiert: Der Name lässt sich in der Adresse nicht lesen. Aber ein Link ist ein Schlüssel, kein Tresor: Wer ihn öffnet, sieht den Namen darin, auch der Organisator. Wenn du selbst mitmachst, verschicke die Links ungeöffnet und öffne nur deinen eigenen.",
+    "Jemand springt ab oder hat seinen Link verloren? <em>Sehen, wer wen beschenkt</em> zeigt nach einer Warnung die ganze Auslosung.",
+  ],
+  faqTitle: "Fragen zum Auslosen beim Wichteln",
+  faq: [
+    { q: "Wie kann man Wichteln online auslosen, ohne E-Mail-Adressen?", a: "Trage die Namen ein und lose aus. Die Seite lost in deinem Browser aus und gibt dir pro Person einen privaten Link. Du verschickst jeden Link selbst, per WhatsApp, SMS oder E-Mail. Niemand legt ein Konto an, und es wird keine E-Mail-Adresse abgefragt." },
+    { q: "Kann der Organisator mitmachen, ohne zu wissen, wer wen beschenkt?", a: "Ja. Die Seite zeigt dir nie, wer wen beschenkt, außer du verlangst es. Verschicke jeden Link ungeöffnet und öffne nur deinen eigenen: Du siehst wie alle anderen nur den einen Namen, den du gezogen hast." },
+    { q: "Kann man verhindern, dass sich Paare oder Verwandte ziehen?", a: "Ja. Öffne Regeln, wähle zwei Personen und füge die Regel hinzu. Sie gilt standardmäßig in beide Richtungen. Machen die Regeln eine Auslosung unmöglich, zum Beispiel bei drei Personen, von denen zwei ein Paar sind, sagt dir die Seite das." },
+    { q: "Ist die Auslosung wirklich zufällig?", a: "Ja. Die Namen werden mit crypto.getRandomValues() gemischt, dem kryptografischen Zufallsgenerator des Browsers, und die erste Mischung, die alle Regeln einhält, gilt: Jede gültige Auslosung ist gleich wahrscheinlich. Sind die Regeln so eng, dass fast keine Mischung passt, wird die Auslosung Person für Person aufgebaut, ebenfalls zufällig." },
+    { q: "Was, wenn jemand seinen Link verliert?", a: "Öffne diese Seite wieder in dem Browser, mit dem du ausgelost hast: Im Reiter Links stehen weiterhin alle Links, und du kannst den passenden noch einmal kopieren. Der Link einer Person ändert sich nicht, solange du nicht neu auslost." },
+    { q: "Wie viele Personen können mitmachen?", a: "3 bis 100. Bei 2 gibt es nichts geheim zu halten: Beide wüssten, wer ihren Namen hat." },
+    { q: "Laufen die Links ab? Werden die Namen auf einem Server gespeichert?", a: "Beides nein. Ein Link enthält seine eigenen Angaben und funktioniert, solange es diese Seite gibt. Die Namen bleiben in deinem Browser und in den Links, die du verschickst; an unseren Server werden sie nicht gesendet." },
+  ],
+  linksTitle: "Mehr für die Feier",
+  links: [
+    { href: "/zufallsgenerator", title: "Zufallsgenerator", desc: "Eine Liste, ein oder mehrere Gewinner." },
+    { href: "/namenrad", title: "Namenrad", desc: "Namen eintragen und das Rad drehen." },
+    { href: "/gluecksrad-mit-prozent", title: "Glücksrad mit Prozent", desc: "Unterschiedliche Chancen für jede Option." },
+  ],
+};
+
+const it: SantaPage = {
+  lang: "it",
+  locale: "it_IT",
+  hreflang: "it",
+  path: "/babbo-natale-segreto",
+  title: "Babbo Natale segreto: estrazione online gratis, senza email",
+  description:
+    "Babbo Natale segreto (Secret Santa): scrivi i nomi, aggiungi le esclusioni e invia a ognuno il suo link privato. Gratis, senza email né registrazione.",
+  h1: "Babbo Natale segreto",
+  h1Sub: "Estrazione online: un link privato a testa, senza email",
+  homeLabel: "Home",
+  crumb: "Babbo Natale segreto",
+  stepsTitle: "Come fare l’estrazione del Babbo Natale segreto",
+  steps: [
+    { title: "Scrivi i nomi", text: "Uno per riga, almeno tre persone. La ruota si riempie mentre scrivi." },
+    { title: "Aggiungi le regole, se servono", text: "Apri <em>Regole</em> per evitare che due persone si peschino: una coppia, dei coinquilini, un responsabile e il suo team. Puoi anche vietare gli scambi incrociati." },
+    { title: "Fai l’estrazione", text: "Premi <em>Fai l’estrazione</em>. L’estrazione avviene nel tuo browser, e la pagina non ti mostra chi fa il regalo a chi." },
+    { title: "Invia a ognuno il suo link", text: "Usa <em>Copia</em>, WhatsApp o Email accanto a ogni nome. La persona apre il link, gira la ruota e scopre l’unico nome che ha pescato." },
+  ],
+  factsTitle: "Come funziona questo Babbo Natale segreto",
+  factsLede: "Che cosa succede quando fai l’estrazione.",
+  facts: [
+    { title: "Un’estrazione equa", text: "I nomi vengono mescolati con <code>crypto.getRandomValues()</code>, il generatore crittografico del tuo browser. Vale il primo mescolamento che rispetta tutte le regole: ogni estrazione valida ha la stessa probabilità. Nessuno pesca sé stesso." },
+    { title: "Niente account, niente email", text: "Non raccogli l’email di nessuno. Ognuno riceve il link con l’app che il gruppo usa già: WhatsApp, SMS, email o la chat di lavoro." },
+    { title: "Il nome viaggia nel link", text: "Un link contiene l’unico nome pescato dal suo destinatario, dopo il segno #: la parte di un indirizzo che i browser non inviano mai a un server. Il nostro server non riceve i nomi." },
+    { title: "Salvato nel tuo browser", text: "Il gruppo e l’estrazione restano nella memoria di questo browser: puoi tornare a copiare un link. <em>Cancella tutto</em> li elimina." },
+  ],
+  seeTitle: "L’organizzatore può vedere chi ha pescato chi?",
+  see: [
+    "Solo se lo vuole. L’elenco dei link mostra nomi e pulsanti, mai i nomi estratti, e ogni link è offuscato: il nome non si legge nell’indirizzo. Ma un link è una chiave, non una cassaforte: chi lo apre vede il nome che contiene, organizzatore compreso. Se partecipi all’estrazione, invia i link senza aprirli e apri solo il tuo.",
+    "Qualcuno si ritira o ha perso il link? <em>Vedi chi fa il regalo a chi</em> mostra tutta l’estrazione, dopo un avviso.",
+  ],
+  faqTitle: "Domande sull’estrazione del Babbo Natale segreto",
+  faq: [
+    { q: "Come fare il Babbo Natale segreto online senza email?", a: "Scrivi i nomi e fai l’estrazione. La pagina estrae nel tuo browser e ti dà un link privato per persona. Sei tu a inviare ogni link, con WhatsApp, SMS o email. Nessuno crea un account e non viene chiesta nessuna email." },
+    { q: "L’organizzatore può partecipare senza sapere chi fa il regalo a chi?", a: "Sì. La pagina non ti mostra mai chi fa il regalo a chi, a meno che tu lo chieda. Invia ogni link senza aprirlo e apri solo il tuo: vedrai l’unico nome che hai pescato, come tutti gli altri." },
+    { q: "Si può evitare che una coppia o dei parenti si peschino?", a: "Sì. Apri Regole, scegli due persone e aggiungi la regola. Vale nei due sensi, se non indichi altro. Se le regole rendono impossibile l’estrazione, per esempio tre persone di cui due sono una coppia, la pagina te lo dice." },
+    { q: "L’estrazione è davvero casuale?", a: "Sì. I nomi vengono mescolati con crypto.getRandomValues(), il generatore crittografico del browser, e vale il primo mescolamento che rispetta tutte le regole: ogni estrazione valida ha la stessa probabilità. Quando le regole sono così strette che quasi nessun mescolamento va bene, l’estrazione viene costruita persona per persona, sempre a caso." },
+    { q: "E se qualcuno perde il link?", a: "Riapri questa pagina nel browser con cui hai fatto l’estrazione: la scheda Link conserva tutti i link e puoi copiare di nuovo il suo. Il link di una persona non cambia finché non rifai l’estrazione." },
+    { q: "Quante persone possono partecipare?", a: "Da 3 a 100. In 2 non c’è niente da tenere segreto: ognuno saprebbe chi ha il suo nome." },
+    { q: "I link scadono? I nomi vengono salvati su un server?", a: "No, in entrambi i casi. Un link contiene le proprie informazioni e funziona finché esiste questa pagina. I nomi restano nel tuo browser e nei link che invii; non vengono inviati al nostro server." },
+  ],
+  linksTitle: "Altro per la festa",
+  links: [
+    { href: "/sorteggio-online", title: "Sorteggio online", desc: "Una lista, uno o più vincitori." },
+    { href: "/ruota-dei-nomi", title: "Ruota dei nomi", desc: "Scrivi i nomi e gira la ruota." },
+    { href: "/ruota-con-percentuali", title: "Ruota con percentuali", desc: "Probabilità diverse per ogni opzione." },
+  ],
+};
+
+const nl: SantaPage = {
+  lang: "nl",
+  locale: "nl_NL",
+  hreflang: "nl",
+  path: "/lootjes-trekken",
+  title: "Lootjes trekken online: gratis, zonder e-mail of account",
+  description:
+    "Online lootjes trekken voor Sinterklaas of kerst: vul de namen in, stel regels in en stuur iedereen een privélink. Gratis, zonder e-mail of account.",
+  h1: "Lootjes trekken",
+  h1Sub: "Eén privélink per persoon, zonder e-mail of account",
+  homeLabel: "Home",
+  crumb: "Lootjes trekken",
+  stepsTitle: "Zo trek je online lootjes",
+  steps: [
+    { title: "Vul de namen in", text: "Eén per regel, minstens drie mensen. Het rad vult zich terwijl je typt." },
+    { title: "Stel regels in, als dat nodig is", text: "Open <em>Regels</em> om te voorkomen dat twee mensen elkaar trekken: een stel, huisgenoten, een leidinggevende en het team. Je kunt ook voorkomen dat twee mensen elkaar over en weer trekken." },
+    { title: "Trek de lootjes", text: "Tik op <em>Lootjes trekken</em>. De trekking gebeurt in je browser, en de pagina laat je niet zien wie wie heeft." },
+    { title: "Stuur iedereen zijn link", text: "Gebruik <em>Kopiëren</em>, WhatsApp of E-mail naast elke naam. Diegene opent de link, draait aan het rad en ziet de ene naam die hij of zij heeft getrokken." },
+  ],
+  factsTitle: "Hoe dit lootjes trekken werkt",
+  factsLede: "Wat er gebeurt als je de lootjes trekt.",
+  facts: [
+    { title: "Eerlijk geschud", text: "De namen worden geschud met <code>crypto.getRandomValues()</code>, de cryptografische generator van je browser. De eerste schudbeurt die aan alle regels voldoet, telt: elke geldige trekking heeft dezelfde kans. Niemand trekt zichzelf." },
+    { title: "Geen account, geen e-mailadressen", text: "Je hoeft van niemand het e-mailadres te verzamelen. Iedereen krijgt zijn link via de app die jullie groep al gebruikt: WhatsApp, sms, e-mail of de chat op het werk." },
+    { title: "De naam reist mee in de link", text: "Een link bevat de ene naam die de ontvanger heeft getrokken, achter het teken #: het deel van een adres dat browsers nooit naar een server sturen. Onze server krijgt de namen niet." },
+    { title: "Bewaard in je browser", text: "De groep en de trekking blijven in het geheugen van deze browser: je kunt terugkomen om een link opnieuw te kopiëren. <em>Alles wissen</em> verwijdert ze." },
+  ],
+  seeTitle: "Kan de organisator zien wie wie heeft?",
+  see: [
+    "Alleen als hij of zij dat wil. De lijst met links toont namen en knoppen, nooit de getrokken namen, en elke link is onleesbaar gemaakt: de naam is niet in het adres te lezen. Maar een link is een sleutel, geen kluis: wie hem opent, ziet de naam die erin zit, ook de organisator. Doe je zelf mee, verstuur de links dan zonder ze te openen en open alleen die van jezelf.",
+    "Haakt iemand af of is iemand zijn link kwijt? <em>Zien wie wie heeft</em> toont na een waarschuwing de hele trekking.",
+  ],
+  faqTitle: "Vragen over online lootjes trekken",
+  faq: [
+    { q: "Hoe trek je online lootjes zonder e-mailadressen?", a: "Vul de namen in en trek de lootjes. De pagina trekt in je browser en geeft je per persoon een privélink. Je verstuurt elke link zelf, via WhatsApp, sms of e-mail. Niemand maakt een account aan en er wordt geen e-mailadres gevraagd." },
+    { q: "Kan de organisator meedoen zonder te weten wie wie heeft?", a: "Ja. De pagina laat je nooit zien wie wie heeft, tenzij je erom vraagt. Verstuur elke link zonder hem te openen en open alleen die van jezelf: je ziet net als iedereen alleen de ene naam die jij hebt getrokken." },
+    { q: "Kun je voorkomen dat een stel of familieleden elkaar trekken?", a: "Ja. Open Regels, kies twee mensen en voeg de regel toe. Die geldt standaard in beide richtingen. Maken de regels een trekking onmogelijk, bijvoorbeeld bij drie mensen van wie er twee een stel zijn, dan zegt de pagina dat." },
+    { q: "Is de trekking echt willekeurig?", a: "Ja. De namen worden geschud met crypto.getRandomValues(), de cryptografische generator van de browser, en de eerste schudbeurt die aan alle regels voldoet, telt: elke geldige trekking heeft dezelfde kans. Zijn de regels zo streng dat bijna geen schudbeurt past, dan wordt de trekking persoon voor persoon opgebouwd, ook willekeurig." },
+    { q: "Wat als iemand zijn link kwijt is?", a: "Open deze pagina opnieuw in de browser waarmee je de lootjes hebt getrokken: op het tabblad Links staan nog alle links, en je kunt de juiste opnieuw kopiëren. De link van iemand verandert niet zolang je niet opnieuw trekt." },
+    { q: "Hoeveel mensen kunnen meedoen?", a: "Van 3 tot 100. Met 2 valt er niets geheim te houden: beiden weten wie hun naam heeft." },
+    { q: "Verlopen de links? Worden de namen op een server bewaard?", a: "Nee, allebei niet. Een link bevat zijn eigen gegevens en werkt zolang deze pagina bestaat. De namen blijven in je browser en in de links die je verstuurt; ze worden niet naar onze server gestuurd." },
+  ],
+  linksTitle: "Meer voor het feest",
+  links: [
+    { href: "/nl", title: "Draai aan het rad", desc: "Elke lijst, één of meer winnaars." },
+    { href: "/rad-van-fortuin", title: "Rad van fortuin", desc: "Vul de namen in en draai." },
+  ],
+};
+
+export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl };
+
+const BASE = "https://realwheelpicker.com";
+
+/** The same list on every page of the cluster: each one names all the others and itself. */
+export const SANTA_HREFLANG = [
+  ...Object.values(SANTA_PAGES).map((p) => ({ hreflang: p.hreflang, href: `${BASE}${p.path}` })),
+  { hreflang: "x-default", href: `${BASE}${en.path}` },
+];

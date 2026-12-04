@@ -4,6 +4,9 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Magical Creature Wheel — Which Fantasy Creature Are You?";
 const description = "Spin the magical creature wheel to discover your inner beast — Dragon, Unicorn, Phoenix, Mermaid and more. Free, instant, no signup.";
@@ -21,6 +24,31 @@ const defaultParticipants = [
   { pseudo: "🐺 Werewolf",     weight: 1 },
   { pseudo: "🧚 Fairy",        weight: 1 },
   { pseudo: "🌊 Kraken",       weight: 1 },
+];
+
+// The twelve entries of the wheel, in the same order.
+const CREATURES = [
+  { title: "Dragon", text: "Fierce, powerful, ancient. You command respect through strength and intelligence. Fire runs through your veins." },
+  { title: "Unicorn", text: "Pure, rare, and magical. You bring light into darkness and inspire those around you." },
+  { title: "Phoenix", text: "Reborn from ashes, unstoppable. Every ending is a new beginning. You rise stronger each time." },
+  { title: "Mermaid", text: "Mysterious and enchanting. You draw others in with your depth, and they never quite understand you." },
+  { title: "Griffin", text: "Noble guardian of treasures. Half eagle, half lion — the perfect blend of sky and earth." },
+  { title: "Pegasus", text: "Freedom above all else. The winged horse gallops through clouds, never bound by gravity or convention." },
+  { title: "Kitsune", text: "The trickster fox spirit of Japanese legend. Clever, unpredictable, and far more powerful than you appear." },
+  { title: "Centaur", text: "Wisdom of the ages, strength of nature. A bridge between the animal and the divine." },
+  { title: "Chimera", text: "Lion, goat and serpent in one fire-breathing body, straight from Greek myth. Unpredictable and impossible to pin down." },
+  { title: "Werewolf", text: "Torn between two worlds. Wild and loyal, primal and human — you contain multitudes." },
+  { title: "Fairy", text: "Small, quick, and full of mischief. You see magic in ordinary things and bend the rules with a smile." },
+  { title: "Kraken", text: "The giant sea monster of Scandinavian legend. Calm on the surface, overwhelming once roused." },
+];
+
+const USES = [
+  "Fantasy game night character assignment",
+  "DnD and tabletop RPG session warm-ups",
+  "Creative writing character inspiration",
+  "Halloween costume ideas",
+  "Icebreaker for fantasy fans",
+  "Art challenge prompts",
 ];
 
 const jsonLd = {
@@ -157,6 +185,15 @@ const jsonLd = {
     font-size: 0.7rem;
     font-weight: 600;
   }
+
+  /* The sections under the wheel stay in the enchanted night, in light ink (Bands on-dark). */
+  .magic-content { background: #030d0a; }
+
+  /* Less motion asked for: auroras, stars, creatures, orbs and title stand still. */
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .mstar, .float-creature, .orb, .magic-title { animation: none !important; }
+    .orb { opacity: 0.45; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical="/magical-creature-wheel" jsonLd={jsonLd}>
@@ -204,10 +241,10 @@ const jsonLd = {
 
     <div class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-      <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-        <a href="/" class="hover:text-white/60 transition-colors">Home</a>
+      <nav aria-label="breadcrumb" class="text-xs text-white/70 flex gap-1 mb-6">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
         <span>/</span>
-        <span class="text-white/50">Magical Creature Wheel</span>
+        <span class="text-white/90">Magical Creature Wheel</span>
       </nav>
 
       <!-- Title -->
@@ -240,67 +277,30 @@ const jsonLd = {
   <!-- CONTENT                                                    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   <div style="background: var(--gradient-bg)">
-    <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-      <!-- Creature lore -->
-      <section class="space-y-6">
-        <h2 class="doc-title">The Creatures</h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            { name: "🐉 Dragon", desc: "Fierce, powerful, ancient. You command respect through strength and intelligence. Fire runs through your veins." },
-            { name: "🦄 Unicorn", desc: "Pure, rare, and magical. You bring light into darkness and inspire those around you." },
-            { name: "🦅 Phoenix", desc: "Reborn from ashes, unstoppable. Every ending is a new beginning. You rise stronger each time." },
-            { name: "🧜 Mermaid", desc: "Mysterious and enchanting. You draw others in with your depth and they never quite understand you." },
-            { name: "🦁 Griffin", desc: "Noble guardian of treasures. Half eagle, half lion — the perfect blend of sky and earth." },
-            { name: "🦊 Kitsune", desc: "The trickster fox spirit of Japanese legend. Clever, unpredictable, and far more powerful than you appear." },
-            { name: "🐴 Pegasus", desc: "Freedom above all else. The winged horse gallops through clouds, never bound by gravity or convention." },
-            { name: "🌿 Centaur", desc: "Wisdom of the ages, strength of nature. A bridge between the animal and the divine." },
-            { name: "🐺 Werewolf", desc: "Torn between two worlds. Wild and loyal, primal and human — you contain multitudes." },
-          ].map(({ name, desc }) => (
-            <div class="ruled space-y-2">
-              <p class="font-bold text-foreground text-sm">{name}</p>
-              <p class="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Use cases -->
-      <section class="doc-section space-y-3">
-        <h2 class="text-lg font-bold text-foreground">Perfect for</h2>
-        <ul class="grid sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> Fantasy game night character assignment</li>
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> DnD / tabletop RPG session warm-ups</li>
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> Creative writing character inspiration</li>
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> Halloween costume ideas</li>
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> Icebreaker for fantasy fans</li>
-          <li class="flex items-center gap-2"><span class="text-primary">→</span> Art challenge prompts</li>
-        </ul>
-      </section>
-
-      <!-- More wheels -->
-      <section class="space-y-4">
-        <h2 class="text-xl font-bold text-foreground">More Fun Wheels</h2>
-        <ul class="grid sm:grid-cols-2 gap-3">
-          {[
-            { href: "/harry-potter-wheel", label: "⚡ Harry Potter Wheel", desc: "Which HP character are you?" },
-            { href: "/party-wheel", label: "🎉 Party Wheel", desc: "Truth, dare, challenges — the party spinner." },
-            { href: "/yes-no-wheel", label: "✅ Yes or No Wheel", desc: "Let the wheel make decisions for you." },
-            { href: "/", label: "🎲 Spin the Wheel", desc: "The full random picker — add any list." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <div>
-                  <p class="font-semibold text-foreground text-sm">{label}</p>
-                  <p class="text-xs text-muted-foreground mt-0.5">{desc}</p>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-    </main>
+    <div class="magic-content">
+      <main class="max-w-5xl mx-auto px-4 py-10">
+        <Bands class="on-dark">
+          <BandFacts
+            title="The creatures"
+            lede="The twelve creatures on the wheel, from myths and legends around the world."
+            items={CREATURES}
+          />
+          <BandFacts title="Perfect for" layout="list" items={USES.map((use) => ({ title: use }))} />
+          <BandLinks
+            title="More fun wheels"
+            tint="gold"
+            links={[
+              { href: "/harry-potter-wheel", title: "Harry Potter wheel", desc: "Which Harry Potter character are you?" },
+              { href: "/fantasy-wheel-spinner", title: "Fantasy wheel spinner", desc: "24 creatures, classes and loot, in five worlds." },
+              { href: "/party-wheel", title: "Party wheel", desc: "Truth, dare, challenges: the party spinner." },
+              { href: "/templates/halloween-costume-wheel", title: "Halloween costume picker", desc: "A random costume idea for Halloween." },
+              { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "Let the wheel make decisions for you." },
+              { href: "/", title: "Spin the wheel", desc: "The full random picker: add any list." },
+            ]}
+          />
+        </Bands>
+      </main>
+    </div>
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>

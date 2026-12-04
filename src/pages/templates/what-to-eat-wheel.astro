@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "What Should I Eat? — Food Spinner Wheel | Decide Now";
 const description = "Can't decide what to eat? Spin the food wheel. Pre-loaded with 12 meal ideas for lunch, dinner, and takeout. End the debate instantly.";
@@ -13,15 +18,15 @@ const canonical = "/templates/what-to-eat-wheel";
 const faqItems = [
   {
     question: "What if I don't like what it lands on?",
-    answer: "That's the point — commit before you spin. But if you genuinely can't (allergies, ingredients not available), one re-spin is allowed.",
+    answer: "That's the point: commit before you spin. The only exception is a real constraint (allergies, ingredients not available): then one re-spin is allowed.",
   },
   {
     question: "Can I add restaurants instead of cuisines?",
-    answer: "Absolutely. Replace the food types with your local restaurant names for a 'where should we eat' wheel.",
+    answer: "Yes. Replace the food types with your local restaurant names, one per line, for a “where should we eat?” wheel.",
   },
   {
     question: "Is there a healthy eating mode?",
-    answer: "Customize the wheel with only healthy options. Remove fast food, add vegetables. The wheel doesn't judge your choices.",
+    answer: "There's no special mode: customize the wheel with only healthy options. Remove fast food, add vegetables. The wheel doesn't judge your choices.",
   },
 ];
 
@@ -57,7 +62,7 @@ const themeColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'
     background: #050a0f;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .sf-page::before {
@@ -211,30 +216,17 @@ const themeColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'
     font-weight: 600;
   }
 
-  /* Card */
-  .sf-card {
-    background: rgba(10,5,20,0.75);
-    border: 1px solid rgba(239,68,68,0.25);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .sf-card:hover {
-    border-color: rgba(239,68,68,0.55);
-    background: rgba(15,8,30,0.85);
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .sf-food,
+    .sf-neon,
+    .sf-steam,
+    .sf-glow,
+    .sf-spark,
+    .sf-lantern,
+    .sf-title { animation: none !important; }
   }
 
-  /* FAQ */
-  details.sf-faq {
-    background: rgba(10,5,20,0.75);
-    border: 1px solid rgba(239,68,68,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  details.sf-faq[open] {
-    border-color: rgba(239,68,68,0.45);
-  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -245,47 +237,47 @@ const themeColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'
     { name: "What to Eat Wheel", url: "https://realwheelpicker.com/templates/what-to-eat-wheel" },
   ]} />
 
-  <div class="sf-page">
-    <div class="sf-sky"></div>
+  <div class="sf-page dark">
+    <div aria-hidden="true" class="sf-sky"></div>
 
     <!-- Atmospheric glow orbs -->
-    <div class="sf-glow" style="width:500px;height:400px;background:rgba(239,68,68,0.12);top:10%;left:-10%;animation-duration:7s;"></div>
-    <div class="sf-glow" style="width:400px;height:350px;background:rgba(168,85,247,0.1);top:40%;right:-8%;animation-duration:9s;animation-delay:2s;"></div>
-    <div class="sf-glow" style="width:350px;height:300px;background:rgba(245,158,11,0.1);bottom:15%;left:30%;animation-duration:8s;animation-delay:4s;"></div>
+    <div aria-hidden="true" class="sf-glow" style="width:500px;height:400px;background:rgba(239,68,68,0.12);top:10%;left:-10%;animation-duration:7s;"></div>
+    <div aria-hidden="true" class="sf-glow" style="width:400px;height:350px;background:rgba(168,85,247,0.1);top:40%;right:-8%;animation-duration:9s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="sf-glow" style="width:350px;height:300px;background:rgba(245,158,11,0.1);bottom:15%;left:30%;animation-duration:8s;animation-delay:4s;"></div>
 
     <!-- 35 falling food emojis -->
     {Array.from({ length: 35 }, (_, i) => {
       const emojis = ['🍕','🌮','🍜','🍱','🥙','🌯','🍛','🍝','🍔','🥗','🍣','🌽','🥪','🫔','🥘','🍤','🥚','🍙','🍚','🥟'];
       const e = emojis[i % emojis.length];
       return (
-        <span class="sf-food" style={`left:${(i * 2.8 + 1) % 100}%;animation-duration:${6 + (i % 7)}s;animation-delay:${i * 0.4}s;font-size:${1.1 + (i % 4) * 0.3}rem;`}>{e}</span>
+        <span aria-hidden="true" class="sf-food" style={`left:${(i * 2.8 + 1) % 100}%;animation-duration:${6 + (i % 7)}s;animation-delay:${i * 0.4}s;font-size:${1.1 + (i % 4) * 0.3}rem;`}>{e}</span>
       );
     })}
 
     <!-- 10 neon sign decorations -->
-    <div class="sf-neon" style="width:80px;height:8px;background:#ef4444;color:#ef4444;top:12%;left:5%;animation-duration:3.1s;"></div>
-    <div class="sf-neon" style="width:60px;height:8px;background:#a855f7;color:#a855f7;top:20%;right:8%;animation-duration:2.7s;animation-delay:0.5s;"></div>
-    <div class="sf-neon" style="width:100px;height:6px;background:#f59e0b;color:#f59e0b;top:35%;left:3%;animation-duration:4s;animation-delay:1s;"></div>
-    <div class="sf-neon" style="width:70px;height:8px;background:#22c55e;color:#22c55e;top:50%;right:4%;animation-duration:3.5s;animation-delay:0.8s;"></div>
-    <div class="sf-neon" style="width:90px;height:6px;background:#06b6d4;color:#06b6d4;top:65%;left:6%;animation-duration:2.9s;animation-delay:1.5s;"></div>
-    <div class="sf-neon" style="width:55px;height:8px;background:#ec4899;color:#ec4899;top:75%;right:10%;animation-duration:3.8s;animation-delay:0.3s;"></div>
-    <div class="sf-neon" style="width:8px;height:60px;background:#f97316;color:#f97316;top:25%;left:15%;animation-duration:2.5s;animation-delay:2s;"></div>
-    <div class="sf-neon" style="width:8px;height:45px;background:#84cc16;color:#84cc16;top:55%;right:18%;animation-duration:3.3s;animation-delay:0.7s;"></div>
-    <div class="sf-neon" style="width:110px;height:6px;background:#3b82f6;color:#3b82f6;bottom:20%;left:8%;animation-duration:4.2s;animation-delay:1.2s;"></div>
-    <div class="sf-neon" style="width:65px;height:8px;background:#14b8a6;color:#14b8a6;bottom:30%;right:6%;animation-duration:3s;animation-delay:0.9s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:80px;height:8px;background:#ef4444;color:#ef4444;top:12%;left:5%;animation-duration:3.1s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:60px;height:8px;background:#a855f7;color:#a855f7;top:20%;right:8%;animation-duration:2.7s;animation-delay:0.5s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:100px;height:6px;background:#f59e0b;color:#f59e0b;top:35%;left:3%;animation-duration:4s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:70px;height:8px;background:#22c55e;color:#22c55e;top:50%;right:4%;animation-duration:3.5s;animation-delay:0.8s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:90px;height:6px;background:#06b6d4;color:#06b6d4;top:65%;left:6%;animation-duration:2.9s;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:55px;height:8px;background:#ec4899;color:#ec4899;top:75%;right:10%;animation-duration:3.8s;animation-delay:0.3s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:8px;height:60px;background:#f97316;color:#f97316;top:25%;left:15%;animation-duration:2.5s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:8px;height:45px;background:#84cc16;color:#84cc16;top:55%;right:18%;animation-duration:3.3s;animation-delay:0.7s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:110px;height:6px;background:#3b82f6;color:#3b82f6;bottom:20%;left:8%;animation-duration:4.2s;animation-delay:1.2s;"></div>
+    <div aria-hidden="true" class="sf-neon" style="width:65px;height:8px;background:#14b8a6;color:#14b8a6;bottom:30%;right:6%;animation-duration:3s;animation-delay:0.9s;"></div>
 
     <!-- 5 steam puffs -->
-    <div class="sf-steam" style="left:10%;animation-duration:5s;animation-delay:0s;"></div>
-    <div class="sf-steam" style="left:25%;animation-duration:6s;animation-delay:1.2s;"></div>
-    <div class="sf-steam" style="left:50%;animation-duration:4.5s;animation-delay:0.7s;"></div>
-    <div class="sf-steam" style="left:70%;animation-duration:5.5s;animation-delay:2s;"></div>
-    <div class="sf-steam" style="left:88%;animation-duration:4.8s;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="sf-steam" style="left:10%;animation-duration:5s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="sf-steam" style="left:25%;animation-duration:6s;animation-delay:1.2s;"></div>
+    <div aria-hidden="true" class="sf-steam" style="left:50%;animation-duration:4.5s;animation-delay:0.7s;"></div>
+    <div aria-hidden="true" class="sf-steam" style="left:70%;animation-duration:5.5s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="sf-steam" style="left:88%;animation-duration:4.8s;animation-delay:1.5s;"></div>
 
     <!-- 20 sparkles -->
     {Array.from({ length: 20 }, (_, i) => {
       const colors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899','#06b6d4','#f97316'];
       return (
-        <div class="sf-spark" style={`left:${5 + i * 4.5}%;top:${10 + (i % 6) * 14}%;background:${colors[i % colors.length]};animation-duration:${2 + i * 0.3}s;animation-delay:${i * 0.2}s;`}></div>
+        <div aria-hidden="true" class="sf-spark" style={`left:${5 + i * 4.5}%;top:${10 + (i % 6) * 14}%;background:${colors[i % colors.length]};animation-duration:${2 + i * 0.3}s;animation-delay:${i * 0.2}s;`}></div>
       );
     })}
 
@@ -293,24 +285,24 @@ const themeColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'
     {Array.from({ length: 8 }, (_, i) => {
       const colors = ['#ef4444','#f59e0b','#ec4899','#a855f7','#22c55e','#06b6d4','#f97316','#3b82f6'];
       return (
-        <div class="sf-lantern" style={`background:${colors[i]};top:${2 + i * 1}%;left:${8 + i * 11}%;opacity:0.7;animation-duration:${3 + i * 0.4}s;box-shadow:0 0 12px ${colors[i]};`}></div>
+        <div aria-hidden="true" class="sf-lantern" style={`background:${colors[i]};top:${2 + i * 1}%;left:${8 + i * 11}%;opacity:0.7;animation-duration:${3 + i * 0.4}s;box-shadow:0 0 12px ${colors[i]};`}></div>
       );
     })}
 
     <div class="sf-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">What to Eat Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">What to Eat Wheel</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🍜</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🍜</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight sf-title mb-3">What Should I Eat?</h1>
-          <p class="text-lg text-white/55 max-w-xl mx-auto mb-5">End the meal debate in 3 seconds. Spin the food wheel and commit to the result — no more scrolling delivery apps for 30 minutes.</p>
+          <p class="text-lg text-white/55 max-w-xl mx-auto mb-5">End the meal debate in seconds. Spin the food wheel and commit to the result — no more scrolling delivery apps for 30 minutes.</p>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <span class="sf-tag">Street Food</span>
             <span class="sf-tag">Meal Picker</span>
@@ -321,100 +313,63 @@ const themeColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="sf-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Stop Scrolling Delivery Apps — Let the Wheel Decide</h2>
-          <p class="text-white/60 leading-relaxed">The average person spends 11 minutes deciding what to eat every single meal. That's over 200 hours per year staring at Uber Eats, DoorDash, or an open fridge. The food wheel ends the cycle in 3 seconds.</p>
-          <p class="text-white/60 leading-relaxed">The problem isn't indecision — it's the paradox of choice. When every option is equally available, the brain stalls. A spinning wheel short-circuits the comparison loop by making the decision external. You're not choosing; you're accepting the result of a fair random process. It's surprisingly satisfying.</p>
-          <p class="text-white/60 leading-relaxed">Spin the wheel, look at where it lands, and notice your gut reaction. If you feel relief, great — that's dinner. If you feel a flash of disappointment, that tells you something too: you already knew what you wanted. Either way, the wheel gets you to an answer faster than any app.</p>
-        </div>
-
-        <div class="sf-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">How to Use the Food Wheel</h2>
-          <div class="space-y-3">
-            <div class="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
-              <p class="font-semibold text-white text-sm mb-1">For solo decisions</p>
-              <p class="text-white/60 text-sm">Spin and commit. No re-spins. Whatever it lands on, that's dinner. The re-spin loophole defeats the purpose — if you're going to re-spin until you get what you wanted, you already knew what you wanted.</p>
-            </div>
-            <div class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-              <p class="font-semibold text-white text-sm mb-1">For couples</p>
-              <p class="text-white/60 text-sm">Each person gets one veto per week. Spin the wheel. If neither vetoes, that's the answer. This prevents the infinite loop that wastes more time than the meal itself takes to cook.</p>
-            </div>
-            <div class="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-              <p class="font-semibold text-white text-sm mb-1">For groups</p>
-              <p class="text-white/60 text-sm">Everyone adds one suggestion to the wheel. Spin to decide. No arguments — everyone had input, the wheel had the final say. This scales to any group size.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="sf-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Customize by Meal Type</h2>
-          <p class="text-white/60 leading-relaxed">The default wheel covers popular cuisines. Replace or supplement with options suited to your situation:</p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p class="font-semibold text-white text-sm mb-2">Quick lunch</p>
-              <p class="text-white/50 text-sm">Sandwich, Leftover, Wrap, Soup, Grain Bowl, Smoothie</p>
-            </div>
-            <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p class="font-semibold text-white text-sm mb-2">Date night</p>
-              <p class="text-white/50 text-sm">Italian, Japanese, Steakhouse, French, Seafood, Tapas</p>
-            </div>
-            <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p class="font-semibold text-white text-sm mb-2">Budget meals</p>
-              <p class="text-white/50 text-sm">Rice &amp; Beans, Pasta, Stir-fry, Omelette, Quesadilla, Soup</p>
-            </div>
-            <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p class="font-semibold text-white text-sm mb-2">Healthy options</p>
-              <p class="text-white/50 text-sm">Poke Bowl, Salad, Grilled Chicken, Sushi, Buddha Bowl, Fish</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="sf-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Psychology of Food Decisions</h2>
-          <p class="text-white/60 leading-relaxed">Decision fatigue is real. By the end of the day, your brain has made thousands of micro-decisions and it's exhausted. Outsourcing one decision to a random wheel isn't lazy — it's efficient.</p>
-          <p class="text-white/60 leading-relaxed">Research from Cornell University found that people make an average of 226 food-related decisions daily. Reducing even a few per meal creates measurable cognitive relief. The food wheel removes one decision from the stack entirely.</p>
-          <p class="text-white/60 leading-relaxed">There's also an element of novelty: when the wheel lands on something you wouldn't have chosen yourself, you often discover you enjoy it more than expected. Removing your own bias from the selection process occasionally leads you somewhere better.</p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="sf-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-              { href: "/yes-no-wheel", label: "Yes or No Wheel", desc: "Settle quick yes/no questions in a single spin." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "Random challenges and party activities for game nights." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="sf-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Bands>
+          <BandText
+            title="Stop scrolling delivery apps: let the wheel decide"
+            paragraphs={[
+              "Deciding what to eat can take longer than eating it: scrolling Uber Eats or DoorDash, or staring into an open fridge, meal after meal. The food wheel ends the cycle in seconds.",
+              "The problem isn't indecision: it's the paradox of choice. When every option is equally available, the brain stalls. A spinning wheel short-circuits the comparison loop by making the decision external. You're not choosing; you're accepting the result of a fair random process. It's surprisingly satisfying.",
+              "Spin the wheel, look at where it lands, and notice your gut reaction. If you feel relief, great: that's dinner. If you feel a flash of disappointment, that tells you something too: you already knew what you wanted. Either way, the wheel gets you to an answer faster than any app.",
+            ]}
+          />
+          <BandFacts
+            title="How to use the food wheel"
+            layout="list"
+            tint="blue"
+            items={[
+              { title: "For solo decisions", text: "Spin and commit. No re-spins just because you'd prefer something else: if you re-spin until you get what you wanted, you already knew what you wanted. The only exception is a real constraint, like an allergy or a missing ingredient." },
+              { title: "For couples", text: "Each person gets one veto per week. Spin the wheel. If neither vetoes, that's the answer. This prevents the infinite loop that wastes more time than the meal itself takes to cook." },
+              { title: "For groups", text: "Everyone adds one suggestion to the wheel. Spin to decide. No arguments: everyone had input, the wheel had the final say. This scales to any group size." },
+            ]}
+          />
+          <BandFacts
+            title="Customize by meal type"
+            lede="The default wheel covers popular cuisines. Replace or supplement them, one per line, with options suited to your situation."
+            items={[
+              { title: "Quick lunch", text: "Sandwich, leftovers, wrap, soup, grain bowl, smoothie" },
+              { title: "Date night", text: "Italian, Japanese, steakhouse, French, seafood, tapas" },
+              { title: "Budget meals", text: "Rice and beans, pasta, stir-fry, omelette, quesadilla, soup" },
+              { title: "Healthy options", text: "Poke bowl, salad, grilled chicken, sushi, Buddha bowl, fish" },
+            ]}
+          />
+          <BandText
+            title="The psychology of food decisions"
+            tint="jade"
+            paragraphs={[
+              "By the end of the day you've already made plenty of decisions, and choosing dinner is one more. Outsourcing it to a random wheel isn't lazy: it's efficient. The food wheel takes that decision off the stack entirely.",
+              "There's also an element of novelty: when the wheel lands on something you wouldn't have chosen yourself, you often discover you enjoy it more than expected. Removing your own bias from the selection process occasionally leads you somewhere better.",
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for food lovers"
+            tint="gold"
+            links={[
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker Wheel", desc: "12 cuisines: let the wheel choose where to eat." },
+              { href: "/templates/lunch-spinner", title: "Lunch Spinner Wheel", desc: "12 quick options for what to eat at noon." },
+              { href: "/templates/dessert-picker", title: "Dessert Picker Wheel", desc: "Can't choose a sweet treat? Let the wheel pick." },
+              { href: "/templates/coffee-order-wheel", title: "Coffee Order Spinner", desc: "Your next drink, from espresso to cold brew." },
+              { href: "/templates/movie-picker-wheel", title: "Movie Picker Wheel", desc: "Dinner sorted? Spin for the movie." },
+              { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "Settle quick yes/no questions in a single spin." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

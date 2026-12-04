@@ -29,7 +29,9 @@ const EmbedBuilderIsland = () => {
   const [text, setText] = useState(EXAMPLE);
   const [title, setTitle] = useState("");
   const [lang, setLang] = useState<EmbedLang>("en");
-  const [dark, setDark] = useState(false);
+  const [back, setBack] = useState<"light" | "dark" | "clear">("light");
+  const dark = back === "dark";
+  const clear = back === "clear";
   const [size, setSize] = useState<Size>(SIZES[1]);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
 
@@ -47,7 +49,7 @@ const EmbedBuilderIsland = () => {
 
   const names = useMemo(() => parseNames(text), [text]);
   const cleanTitle = title.trim().slice(0, 60);
-  const query = embedQuery(names, cleanTitle, lang, dark);
+  const query = embedQuery(names, cleanTitle, lang, dark, clear);
   const address = `${EMBED_ORIGIN}/embed?${query}`;
   const tooFew = names.length < 2;
   const tooLong = address.length > MAX_ADDRESS;
@@ -90,7 +92,7 @@ const EmbedBuilderIsland = () => {
             key={previewQuery}
             src={`/embed?${previewQuery}`}
             title="Preview of the wheel as your visitors will see it"
-            className="embed-preview"
+            className={`embed-preview ${clear ? "is-clear" : ""}`}
             style={{
               width: size.width === "100%" ? "100%" : `min(100%, ${size.width}px)`,
               height: `${size.height}px`,
@@ -148,19 +150,24 @@ const EmbedBuilderIsland = () => {
         </div>
 
         <div className="seg" role="radiogroup" aria-label="Background">
-          {[{ v: false, label: "Light" }, { v: true, label: "Dark" }].map(({ v, label }) => (
+          {([["light", "Light"], ["dark", "Dark"], ["clear", "Transparent"]] as const).map(([v, label]) => (
             <button
-              key={label}
+              key={v}
               type="button"
               role="radio"
-              aria-checked={dark === v}
-              onClick={() => setDark(v)}
-              className={`seg-item ${dark === v ? "is-active" : ""}`}
+              aria-checked={back === v}
+              onClick={() => setBack(v)}
+              className={`seg-item ${back === v ? "is-active" : ""}`}
             >
               {label}
             </button>
           ))}
         </div>
+        {clear && (
+          <p className="text-xs leading-5 text-muted-foreground">
+            For a stream: in OBS or Streamlabs, add a <strong className="text-foreground">Browser</strong> source and paste the link (Copy the link). The wheel shows over your scene with nothing behind it; use the source’s <strong className="text-foreground">Interact</strong> window to spin.
+          </p>
+        )}
 
         <div className="seg" role="radiogroup" aria-label="Size">
           {SIZES.map((s) => (

@@ -5,24 +5,36 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Dare Wheel — Spin for Random Party Challenges";
 const description = "Spin the dare wheel for random party challenges. 8 dares pre-loaded and fully customizable. Great for party nights, sleepovers, and group games. Free, instant.";
 const canonical = "/templates/dare-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How is this different from the Truth or Dare wheel?",
-    answer: "The dare wheel is dares only — no truth questions. Use this when your group wants pure challenges without the personal questions. It keeps the energy physical and active rather than conversational.",
+    q: "How is this different from the Truth or Dare wheel?",
+    a: "The dare wheel is dares only, no truth questions. Use this when your group wants pure challenges without the personal questions. It keeps the energy physical and active rather than conversational. For both, use the <a href=\"/truth-or-dare-wheel\">truth or dare wheel</a>.",
   },
   {
-    question: "Can I make the dares harder or easier?",
-    answer: "Yes — completely customize the dare list. Remove easy options to ramp up difficulty, or swap all dares for mild challenges to keep it family-friendly. The wheel adapts to your group's comfort level.",
+    q: "Can I make the dares harder or easier?",
+    a: "Yes. Edit the dare list completely: remove easy options to ramp up difficulty, or swap all dares for mild challenges to keep it family-friendly. The wheel adapts to your group's comfort level.",
   },
   {
-    question: "What's the best number of dares on the wheel?",
-    answer: "8-12 works well. Enough variety that the same dare doesn't repeat too often, but few enough that everyone remembers what's on the wheel and builds anticipation for certain outcomes.",
+    q: "What's the best number of dares on the wheel?",
+    a: "8–12 works well. Enough variety that the same dare doesn't repeat too often, but few enough that everyone remembers what's on the wheel and builds anticipation for certain outcomes. To retire a dare once it has been done, click <em>Remove Winner &amp; Re-spin</em>.",
   },
+];
+
+const CATEGORIES = [
+  { title: "Physical dares", text: "Push-ups, planks, silly walks, dance challenges, voice impressions." },
+  { title: "Social dares", text: "Text someone, post to social media, call a contact, compliment a stranger." },
+  { title: "Creative dares", text: "Draw something in 60 seconds, improvise a song, act out a movie scene." },
 ];
 
 const defaultParticipants = [
@@ -54,7 +66,7 @@ const jsonLd = {
     position: relative;
     background: #050005;
     color: #f0d0e0;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond noir absolu avec fumée rouge/violette */
@@ -203,92 +215,47 @@ const jsonLd = {
   .dare-subtitle { color: #c08090; }
   .dare-badge    { color: #806070; font-size: 0.875rem; }
 
-  /* Breadcrumb */
-  .dare-breadcrumb a         { color: rgba(200,120,140,0.7); transition: color 0.2s; text-decoration: none; }
-  .dare-breadcrumb a:hover   { color: #ff6688; }
-  .dare-breadcrumb .sep      { color: rgba(160,80,100,0.5); }
-  .dare-breadcrumb .cur      { color: rgba(240,200,210,0.9); }
-
-  /* Cards */
-  .dare-card {
-    background: rgba(25, 0, 12, 0.82);
-    border: 1px solid rgba(180, 0, 60, 0.45);
-    border-radius: 16px;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 40px rgba(150,0,40,0.25), inset 0 1px 0 rgba(255,100,100,0.08);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .dare-sky,
+    .dare-smoke-a,
+    .dare-smoke-b,
+    .dare-halo,
+    .dare-bolt,
+    .dare-ember,
+    .dare-scan,
+    .dare-title {
+      animation: none !important;
+    }
   }
-  .dare-card h2 { color: #ff6688; text-shadow: 0 0 15px rgba(255,50,80,0.5); margin-bottom: 0.5rem; }
-  .dare-card p, .dare-card li { color: #c0a0b0; line-height: 1.65; }
-
-  .dare-tag {
-    background: rgba(120, 0, 30, 0.3);
-    border: 1px solid rgba(200, 0, 50, 0.45);
-    border-radius: 10px;
-    padding: 1rem;
-  }
-  .dare-tag .tag-label { color: #ff8899; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
-  .dare-tag .tag-desc  { color: #b09098; font-size: 0.875rem; }
-
-  /* FAQ */
-  .dare-faq {
-    background: rgba(20, 0, 10, 0.85);
-    border: 1px solid rgba(160, 0, 50, 0.35);
-    border-radius: 12px;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .dare-faq .faq-q { color: #ff7799; font-weight: 600; margin-bottom: 0.5rem; }
-  .dare-faq .faq-a { color: #b09098; font-size: 0.875rem; line-height: 1.6; }
-
-  /* Related links */
-  .dare-link {
-    display: flex; align-items: flex-start; gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(20, 0, 10, 0.75);
-    border: 1px solid rgba(150, 0, 40, 0.35);
-    border-radius: 12px;
-    backdrop-filter: blur(8px);
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .dare-link:hover {
-    border-color: rgba(255, 50, 80, 0.65);
-    box-shadow: 0 0 25px rgba(200, 0, 40, 0.3);
-  }
-  .dare-link .arrow      { color: #cc0033; font-weight: 700; font-size: 0.875rem; margin-top: 2px; flex-shrink: 0; }
-  .dare-link .link-title { color: #ff8899; font-weight: 600; }
-  .dare-link .link-desc  { color: #907080; font-size: 0.875rem; }
-
-  .section-title { color: #ff6688; text-shadow: 0 0 12px rgba(255,50,80,0.4); }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Dare Wheel", url: "https://realwheelpicker.com/templates/dare-wheel" },
   ]} />
 
-  <div class="dare-page">
+  <div class="dare-page dark">
 
     <!-- Fond atmosphérique (position: fixed) -->
-    <div class="dare-sky"></div>
-    <div class="dare-smoke-a"></div>
-    <div class="dare-smoke-b"></div>
-    <div class="dare-halo"></div>
-    <div class="dare-scan"></div>
+    <div aria-hidden="true" class="dare-sky"></div>
+    <div aria-hidden="true" class="dare-smoke-a"></div>
+    <div aria-hidden="true" class="dare-smoke-b"></div>
+    <div aria-hidden="true" class="dare-halo"></div>
+    <div aria-hidden="true" class="dare-scan"></div>
 
     <!-- 20 éclairs électriques -->
-    <div class="dare-bolts">
+    <div aria-hidden="true" class="dare-bolts">
       {Array.from({length: 20}).map((_, i) => (
         <div class="dare-bolt" style={`--bleft:${(i*17+5)%98}%;--btop:${(i*11)%30}%;--bh:${120+(i*30)%200}px;--brot:${-15+(i*7)%30}deg;--bdur:${5+(i*3)%7}s;--bdelay:-${(i*2.3)%9}s`}></div>
       ))}
     </div>
 
     <!-- Braises montantes -->
-    <div class="dare-embers">
+    <div aria-hidden="true" class="dare-embers">
       {Array.from({length: 30}).map((_, i) => (
         <div class="dare-ember" style={`--el:${(i*13+7)%98}%;--ew:${2+(i%3)}px;--ec:${i%3===0?'#ff4400':i%3===1?'#ff0055':'#cc3300'};--edur:${6+(i*2.7)%8}s;--edelay:-${(i*1.9)%10}s;--edx:${-30+(i*7)%60}px`}></div>
       ))}
@@ -298,12 +265,12 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="dare-breadcrumb text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Dare Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Dare Wheel</span>
         </nav>
 
         <section class="text-center space-y-4 py-2 md:py-6 mb-8">
@@ -325,79 +292,39 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="dare-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Why a Dare-Only Wheel Works</h2>
-            <p>
-              Truth or dare is a classic, but sometimes you want the energy of dares without the vulnerability of personal questions. The dare wheel keeps the game active and physical — great for groups that are already comfortable with each other and want pure challenge-based fun.
-            </p>
-            <p>
-              It also works better for mixed-age groups or professional settings where truth questions might cross comfort boundaries. Everyone knows what they're signing up for: a challenge, not a confession.
-            </p>
-            <p>
-              Pair this with a player name wheel: spin names to pick who goes, then spin this wheel for their dare. Two spins, one complete round. No targeting, no favoritism, pure randomness.
-            </p>
-          </div>
-
-          <div class="dare-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Dare Categories to Try</h2>
-            <p>Build your dare wheel around a theme for a more cohesive party experience:</p>
-            <div class="space-y-3">
-              <div class="dare-tag">
-                <p class="tag-label">Physical Dares</p>
-                <p class="tag-desc">Push-ups, planks, silly walks, dance challenges, voice impressions</p>
-              </div>
-              <div class="dare-tag">
-                <p class="tag-label">Social Dares</p>
-                <p class="tag-desc">Text someone, post to social media, call a contact, compliment a stranger</p>
-              </div>
-              <div class="dare-tag">
-                <p class="tag-label">Creative Dares</p>
-                <p class="tag-desc">Draw something in 60 seconds, improvise a song, act out a movie scene</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="dare-faq">
-                <p class="faq-q">{question}</p>
-                <p class="faq-a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/truth-or-dare-wheel", label: "Truth or Dare Wheel", desc: "The full truth or dare experience — questions and challenges combined." },
-              { href: "/templates/never-have-i-ever-wheel", label: "Never Have I Ever Wheel", desc: "Classic party game questions — perfect follow-up to dares." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "More party challenges and game night options." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="dare-link">
-                  <span class="arrow">&#8594;</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Why a dare-only wheel works"
+            paragraphs={[
+              "Truth or dare is a classic, but sometimes you want the energy of dares without the vulnerability of personal questions. The dare wheel keeps the game active and physical: great for groups that are already comfortable with each other and want pure challenge-based fun.",
+              "It also works better for mixed-age groups or professional settings where truth questions might cross comfort boundaries. Everyone knows what they're signing up for: a challenge, not a confession.",
+              "Pair this with a <a href=\"/wheel-of-names\">player name wheel</a>: spin names to pick who goes, then spin this wheel for their dare. Two spins, one complete round. No targeting, no favoritism, pure randomness.",
+            ]}
+          />
+          <BandFacts
+            title="Dare categories to try"
+            lede="Build your dare wheel around a theme for a more cohesive party experience."
+            tint="blue"
+            items={CATEGORIES}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More party games"
+            tint="gold"
+            links={[
+              { href: "/truth-or-dare-wheel", title: "Truth or Dare Wheel", desc: "Questions and challenges combined." },
+              { href: "/templates/never-have-i-ever-wheel", title: "Never Have I Ever Wheel", desc: "Classic party game questions, a perfect follow-up to dares." },
+              { href: "/templates/would-you-rather-wheel", title: "Would You Rather Wheel", desc: "Dilemma questions for any group." },
+              { href: "/spin-the-bottle", title: "Spin the Bottle", desc: "Let the bottle pick who takes the next dare." },
+              { href: "/party-wheel", title: "Party Wheel", desc: "More party challenges and game night options." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -152,20 +152,48 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
   },
 };
 
+// Theme names in the other languages, by theme id (English: the `label` above).
+// Languages without a list show the English names.
+const THEME_NAMES: Record<string, Record<string, string>> = {
+  fr: { signature: "Signature", classic: "Classique", candy: "Bonbon", ocean: "Océan", fire: "Feu", forest: "Forêt", sunset: "Coucher de soleil", neon: "Néon", gold: "Or", pastel: "Pastel", galaxy: "Galaxie", mono: "Noir et blanc", halloween: "Halloween", christmas: "Noël", cosmic: "Cosmique", tropical: "Tropical", rose: "Or rose" },
+  es: { signature: "Original", classic: "Clásico", candy: "Caramelo", ocean: "Océano", fire: "Fuego", forest: "Bosque", sunset: "Atardecer", neon: "Neón", gold: "Oro", pastel: "Pastel", galaxy: "Galaxia", mono: "Blanco y negro", halloween: "Halloween", christmas: "Navidad", cosmic: "Cósmico", tropical: "Tropical", rose: "Oro rosa" },
+  de: { signature: "Original", classic: "Klassisch", candy: "Bonbon", ocean: "Ozean", fire: "Feuer", forest: "Wald", sunset: "Sonnenuntergang", neon: "Neon", gold: "Gold", pastel: "Pastell", galaxy: "Galaxie", mono: "Schwarz-Weiß", halloween: "Halloween", christmas: "Weihnachten", cosmic: "Kosmisch", tropical: "Tropisch", rose: "Roségold" },
+  pt: { signature: "Original", classic: "Clássico", candy: "Doce", ocean: "Oceano", fire: "Fogo", forest: "Floresta", sunset: "Pôr do sol", neon: "Neon", gold: "Ouro", pastel: "Pastel", galaxy: "Galáxia", mono: "Preto e branco", halloween: "Halloween", christmas: "Natal", cosmic: "Cósmico", tropical: "Tropical", rose: "Ouro rosé" },
+  it: { signature: "Originale", classic: "Classico", candy: "Caramella", ocean: "Oceano", fire: "Fuoco", forest: "Foresta", sunset: "Tramonto", neon: "Neon", gold: "Oro", pastel: "Pastello", galaxy: "Galassia", mono: "Bianco e nero", halloween: "Halloween", christmas: "Natale", cosmic: "Cosmico", tropical: "Tropicale", rose: "Oro rosa" },
+};
+
+/** Name of a theme in a language, for the theme pickers (CustomizePanel, SimpleWheelIsland). */
+export const themeLabel = (key: string, lang?: string): string =>
+  (lang && THEME_NAMES[lang]?.[key]) || WHEEL_THEMES[key]?.label || key;
+
+const PICKER_LABEL: Record<string, string> = {
+  en: "Wheel theme:",
+  fr: "Thème de la roue :",
+  es: "Tema de la ruleta:",
+  de: "Rad-Design:",
+  pt: "Tema da roleta:",
+  it: "Tema della ruota:",
+};
+
 interface WheelThemePickerProps {
   selected: string;
   onChange: (theme: string) => void;
+  /** Language of the page (en, fr…). */
+  lang?: string;
 }
 
-export function WheelThemePicker({ selected, onChange }: WheelThemePickerProps) {
+export function WheelThemePicker({ selected, onChange, lang = "en" }: WheelThemePickerProps) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-xs text-muted-foreground font-medium">Wheel theme:</span>
+      <span className="text-xs text-muted-foreground font-medium">{PICKER_LABEL[lang] ?? PICKER_LABEL.en}</span>
       <div className="flex gap-2">
         {Object.entries(WHEEL_THEMES).map(([key, theme]) => (
           <button
             key={key}
-            title={theme.label}
+            type="button"
+            title={themeLabel(key, lang)}
+            aria-label={themeLabel(key, lang)}
+            aria-pressed={selected === key}
             onClick={() => onChange(key)}
             className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${
               selected === key ? "border-foreground scale-110 shadow-md" : "border-transparent"

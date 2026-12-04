@@ -5,24 +5,37 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Fortnite Drop Location Wheel — Where to Land";
 const description = "Spin the Fortnite drop wheel to pick a random landing spot. 10 locations pre-loaded. Perfect for challenge runs and breaking your drop routine. Free, instant.";
 const canonical = "/templates/fortnite-drop-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Can I update the locations for the current season?",
-    answer: "Yes — Fortnite's map changes every season with new named locations. Edit the wheel to add current POIs and remove deprecated ones. The wheel stays accurate as long as you keep it updated.",
+    q: "Can I update the locations for the current season?",
+    a: "Yes, and you should: Fortnite's map changes from season to season, and the defaults are classic named locations from earlier chapters. Edit the wheel to add current POIs and remove the ones that are gone, one per line. The wheel stays accurate as long as you keep it updated.",
   },
   {
-    question: "How do I use this in a squad game?",
-    answer: "Spin before the match starts and all squad members commit to the result. The person who spins doesn't get a veto. This forces the squad to play unfamiliar locations and often leads to the most chaotic and memorable games.",
+    q: "How do I use this in a squad game?",
+    a: "Spin before the match starts and all squad members commit to the result. The person who spins doesn't get a veto. This forces the squad to play unfamiliar locations and often leads to the most chaotic and memorable games.",
   },
   {
-    question: "What if I land on a hot-drop location?",
-    answer: "That's part of the fun. Landing at Tilted Towers knowing it's a hot drop is a completely different experience than landing there by accident. The wheel makes it intentional — embrace the chaos.",
+    q: "What if I land on a hot-drop location?",
+    a: "That's part of the fun. Landing at Tilted Towers knowing it's a hot drop is a completely different experience than landing there by accident. The wheel makes it intentional: embrace the chaos.",
   },
+];
+
+const CHALLENGES = [
+  { title: "Hot drop challenge", text: "Add only hot-drop locations and survive as long as possible from pure combat." },
+  { title: "Safe drop week", text: "Add only quiet, low-traffic zones to practice late-game survival and circle rotations." },
+  { title: "Location bingo", text: "Spin a new location each match and mark it off. The first to complete the map wins the challenge." },
+  { title: "Solo grind", text: "Commit to every spin result for 10 matches and track your placement average." },
 ];
 
 const defaultParticipants = [
@@ -55,7 +68,7 @@ const jsonLd = {
     min-height: 100vh;
     background: #0a0015;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Storm sky gradient */
@@ -236,62 +249,6 @@ const jsonLd = {
     z-index: 10;
   }
 
-  /* Cards */
-  .fn-card {
-    background: rgba(10, 0, 30, 0.85);
-    border: 1px solid rgba(139, 92, 246, 0.3);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 0 30px rgba(124,58,237,0.12), inset 0 1px 0 rgba(168,85,247,0.08);
-    transition: border-color 0.3s, box-shadow 0.3s;
-  }
-  .fn-card:hover {
-    border-color: rgba(168, 85, 247, 0.5);
-    box-shadow: 0 0 40px rgba(124,58,237,0.2);
-  }
-  .fn-card h2     { color: #c4b5fd; text-shadow: 0 0 20px rgba(139,92,246,0.5); }
-  .fn-card p      { color: rgba(196, 181, 253, 0.8); }
-  .fn-card strong { color: #a78bfa; }
-
-  .fn-faq {
-    background: rgba(8, 0, 22, 0.9);
-    border: 1px solid rgba(124,58,237,0.25);
-    border-radius: 1rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .fn-faq .q { color: #a78bfa; font-weight: 600; margin-bottom: 0.5rem; }
-  .fn-faq .a { color: rgba(196,181,253,0.75); font-size: 0.875rem; line-height: 1.6; }
-
-  .fn-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(8, 0, 22, 0.85);
-    border: 1px solid rgba(124,58,237,0.22);
-    border-radius: 1rem;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    backdrop-filter: blur(6px);
-  }
-  .fn-link:hover {
-    border-color: rgba(168, 85, 247, 0.55);
-    box-shadow: 0 0 20px rgba(124,58,237,0.2);
-  }
-  .fn-link .arrow      { color: #a855f7; font-weight: 700; font-size: 0.875rem; margin-top: 0.125rem; flex-shrink: 0; }
-  .fn-link .link-title { color: #c4b5fd; font-weight: 600; }
-  .fn-link .link-desc  { color: rgba(196,181,253,0.6); font-size: 0.875rem; }
-
-  .fn-list-item { color: rgba(196,181,253,0.8); }
-  .fn-list-item strong { color: #a78bfa; }
-
-  .breadcrumb-nav a { color: rgba(139,92,246,0.6); transition: color 0.2s; }
-  .breadcrumb-nav a:hover { color: #c4b5fd; }
-  .breadcrumb-nav .sep { color: rgba(124,58,237,0.4); }
-  .breadcrumb-nav .cur { color: rgba(196,181,253,0.9); }
-
   .fn-hero-title {
     color: #e0d5ff;
     text-shadow: 0 0 40px rgba(139,92,246,0.6), 0 0 80px rgba(59,130,246,0.25);
@@ -299,33 +256,35 @@ const jsonLd = {
   }
   .fn-hero-sub   { color: rgba(196,181,253,0.75); }
   .fn-hero-badge { color: rgba(139,92,246,0.6); }
-  .fn-section-title { color: #c4b5fd; text-shadow: 0 0 20px rgba(139,92,246,0.4); }
 
-  .fn-tag {
-    background: rgba(124,58,237,0.12);
-    border: 1px solid rgba(139,92,246,0.3);
-    border-radius: 0.75rem;
-    padding: 1rem;
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .storm-circle,
+    .storm-circle-inner,
+    .lightning,
+    .chute,
+    .elec-dot,
+    .fn-glow-top {
+      animation: none !important;
+    }
   }
-  .fn-tag .label { color: #a78bfa; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
-  .fn-tag .desc  { color: rgba(196,181,253,0.7); font-size: 0.875rem; }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Fortnite Drop Location Wheel", url: "https://realwheelpicker.com/templates/fortnite-drop-wheel" },
   ]} />
 
-  <div class="fn-page">
-    <div class="fn-sky"></div>
-    <div class="fn-glow-top"></div>
-    <div class="storm-circle"></div>
-    <div class="storm-circle-inner"></div>
+  <div class="fn-page dark">
+    <div aria-hidden="true" class="fn-sky"></div>
+    <div aria-hidden="true" class="fn-glow-top"></div>
+    <div aria-hidden="true" class="storm-circle"></div>
+    <div aria-hidden="true" class="storm-circle-inner"></div>
 
-    <div class="lightning-container">
+    <div aria-hidden="true" class="lightning-container">
       <div class="lightning"></div>
       <div class="lightning"></div>
       <div class="lightning"></div>
@@ -343,7 +302,7 @@ const jsonLd = {
       <div class="lightning"></div>
     </div>
 
-    <div class="chute-container">
+    <div aria-hidden="true" class="chute-container">
       <div class="chute">🪂</div>
       <div class="chute">🪂</div>
       <div class="chute">🪂</div>
@@ -356,7 +315,7 @@ const jsonLd = {
       <div class="chute">🪂</div>
     </div>
 
-    <div class="elec-particles">
+    <div aria-hidden="true" class="elec-particles">
       <div class="elec-dot"></div>
       <div class="elec-dot"></div>
       <div class="elec-dot"></div>
@@ -375,16 +334,16 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="breadcrumb-nav text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Fortnite Drop Location Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Fortnite Drop Location Wheel</span>
         </nav>
 
         <div class="text-center space-y-4 py-2 md:py-6 mb-8">
-          <div class="flex flex-wrap justify-center gap-2 mb-3">
+          <div class="flex flex-wrap justify-center gap-2 mb-3" aria-hidden="true">
             <span style="background:rgba(124,58,237,0.2);border:1px solid rgba(139,92,246,0.4);color:#a78bfa;padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.75rem;">⚡ Storm Zone</span>
             <span style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.75rem;">🪂 Drop Wheel</span>
             <span style="background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.3);color:#67e8f9;padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.75rem;">Battle Royale</span>
@@ -407,70 +366,34 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-8">
-          <div class="fn-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Break Your Drop Spot Habit</h2>
-            <p class="leading-relaxed">
-              Every Fortnite player has a comfort drop. You know the loot route, the chests, the rotations. That familiarity makes you better at one location but worse at the overall map. The drop wheel forces you to learn every POI instead of one.
-            </p>
-            <p class="leading-relaxed">
-              Random drops improve your game in unexpected ways: you discover loot patterns you didn't know existed, you practice rotations from every corner of the map, and you stop being predictable to opponents who might recognize your playstyle. The discomfort of unfamiliar drops is exactly where improvement happens.
-            </p>
-            <p class="leading-relaxed">
-              For squads, the drop wheel is also a great team-building tool. Everyone commits before the match — no arguments mid-bus about where to go. The wheel decided, and you play it out together.
-            </p>
-          </div>
-
-          <div class="fn-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Challenge Ideas with the Drop Wheel</h2>
-            <ul class="space-y-2">
-              <li class="fn-list-item flex gap-3"><span style="color:#a855f7;font-weight:700;">→</span><span><strong>Hot Drop Challenge:</strong> Add only hot-drop locations and survive as long as possible from pure combat.</span></li>
-              <li class="fn-list-item flex gap-3"><span style="color:#a855f7;font-weight:700;">→</span><span><strong>Safe Drop Week:</strong> Add only quiet, low-traffic zones to practice late-game survival and circle rotations.</span></li>
-              <li class="fn-list-item flex gap-3"><span style="color:#a855f7;font-weight:700;">→</span><span><strong>Location Bingo:</strong> Spin a new location each match and mark it off — first to complete the map wins the challenge.</span></li>
-              <li class="fn-list-item flex gap-3"><span style="color:#a855f7;font-weight:700;">→</span><span><strong>Solo Grind:</strong> Commit to every spin result for 10 matches and track your placement average.</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="fn-section-title text-xl md:text-2xl font-bold">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="fn-faq">
-                <p class="q">{question}</p>
-                <p class="a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="fn-section-title text-xl md:text-2xl font-bold">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/minecraft-challenge-wheel", label: "Minecraft Challenge Wheel", desc: "Random run ideas for Minecraft when Fortnite needs a break." },
-              { href: "/templates/video-game-picker", label: "Video Game Picker", desc: "Spin for a random game genre across all platforms." },
-              { href: "/templates/who-goes-first-wheel", label: "Who Goes First Wheel", desc: "Decide who picks the next game mode or leads the squad." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="fn-link">
-                  <span class="arrow">→</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Break your drop spot habit"
+            paragraphs={[
+              "Every Fortnite player has a comfort drop. You know the loot route, the chests, the rotations. That familiarity makes you better at one location but worse at the overall map. The drop wheel forces you to learn every POI instead of one.",
+              "Random drops improve your game in unexpected ways: you discover loot patterns you didn't know existed, you practice rotations from every corner of the map, and you stop being predictable to opponents who might recognize your playstyle. The discomfort of unfamiliar drops is exactly where improvement happens.",
+              "For squads, the drop wheel is also a great team-building tool. Everyone commits before the match: no arguments mid-bus about where to go. The wheel decided, and you play it out together.",
+            ]}
+          />
+          <BandFacts title="Challenge ideas with the drop wheel" tint="blue" items={CHALLENGES} />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More gaming wheels"
+            tint="gold"
+            links={[
+              { href: "/templates/minecraft-challenge-wheel", title: "Minecraft Challenge Wheel", desc: "Random run ideas for when Fortnite needs a break." },
+              { href: "/templates/roblox-wheel", title: "Roblox Wheel", desc: "A random Roblox game to play next." },
+              { href: "/templates/video-game-picker", title: "Video Game Picker", desc: "Spin for a random game genre across all platforms." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First Wheel", desc: "Decide who picks the next game mode or leads the squad." },
+              { href: "/random-picker-no-repeat", title: "No-Repeat Picker", desc: "Every location once before any repeats: made for location bingo." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

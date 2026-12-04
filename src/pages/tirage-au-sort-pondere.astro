@@ -3,68 +3,73 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Roue de la chance avec pourcentage : tirage pondéré gratuit";
-const description = "Crée une roue de la chance avec un pourcentage par part, lance le tirage pondéré et vérifie l'équité sur 10 000 tirages. Gratuit, sans inscription.";
+const title = "Roue de la chance avec pourcentage : tirage pondéré gratuit";
+const description = "Créez une roue de la chance avec un pourcentage par part, lancez le tirage pondéré et vérifiez l'équité sur 10 000 tirages. Gratuit, sans inscription.";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Comment faire une roue de la chance avec des pourcentages ?",
-    answer: "Écris une part par ligne, reste en mode « Pourcentages » et tape la chance de chaque part, par exemple 50, 30 et 20. La roue se redessine aussitôt : chaque part occupe une surface égale à son pourcentage. Clique ensuite au centre de la roue ou sur « Lancer la Roue ».",
+    q: "Comment faire une roue de la chance avec des pourcentages ?",
+    a: "Écrivez une part par ligne de la liste (« Ajouter » en crée une), restez en mode « Pourcentages » et tapez la chance de chaque part, par exemple 50, 30 et 20. La roue se redessine aussitôt : chaque part occupe une surface égale à son pourcentage. Cliquez ensuite au centre de la roue ou sur « Lancer la roue ».",
   },
   {
-    question: "Que se passe-t-il si mes pourcentages ne font pas 100 % ?",
-    answer: "Le tirage reste juste : chaque part est ramenée à sa proportion du total. Avec 30, 20 et 10, les chances réelles sont 50 %, 33,3 % et 16,7 %, affichées à droite de chaque ligne. Le bouton « Ajuster à 100 % » réécrit les valeurs pour que le total fasse exactement 100.",
+    q: "Que se passe-t-il si mes pourcentages ne font pas 100 % ?",
+    a: "Le tirage reste juste : chaque part est ramenée à sa proportion du total. Avec 30, 20 et 10, les chances réelles sont 50 %, 33,3 % et 16,7 %, affichées à droite de chaque ligne. Le bouton « Ajuster à 100 % » réécrit les valeurs pour que le total fasse exactement 100.",
   },
   {
-    question: "Peut-on mettre un pourcentage à virgule, comme 0,5 % ?",
-    answer: "Oui. Les décimales sont acceptées, avec une virgule ou un point : 0,5 % pour un lot rare, 12,5 % pour un partage en huit. Chaque valeur peut avoir jusqu'à deux décimales.",
+    q: "Peut-on mettre un pourcentage à virgule, comme 0,5 % ?",
+    a: "Oui. Les décimales sont acceptées, avec une virgule ou un point : 0,5 % pour un lot rare, 12,5 % pour un partage en huit. Chaque valeur peut avoir jusqu'à deux décimales.",
   },
   {
-    question: "Qu'est-ce qu'un tirage au sort pondéré ?",
-    answer: "C'est un tirage où les participants n'ont pas tous la même chance. Chacun reçoit un poids ou un pourcentage, et sa probabilité de gagner lui est proportionnelle. Si Alice a un poids de 3 et Bob un poids de 1, Alice gagne 75 % du temps et Bob 25 %. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
+    q: "Qu'est-ce qu'un tirage au sort pondéré ?",
+    a: "C'est un tirage où les participants n'ont pas tous la même chance. Chacun reçoit un poids ou un pourcentage, et sa probabilité de gagner lui est proportionnelle. Si Alice a un poids de 3 et Bob un poids de 1, Alice gagne 75 % du temps et Bob 25 %. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
   },
   {
-    question: "La roue peut-elle être truquée ?",
-    answer: "Non. Les pourcentages sont écrits à côté de chaque part et dessinés sur la roue : rien n'est caché. Le résultat n'existe pas avant le lancer, et l'outil n'a aucun réglage pour désigner un gagnant à l'avance. Pour le montrer à ton public, lance le simulateur de 10 000 tirages devant lui.",
+    q: "La roue peut-elle être truquée ?",
+    a: "Non. Les pourcentages sont écrits à côté de chaque part et dessinés sur la roue : rien n'est caché. Le résultat n'existe pas avant le lancer, et l'outil n'a aucun réglage pour désigner un gagnant à l'avance. Pour le montrer à votre public, lancez le simulateur de 10 000 tirages devant lui.",
   },
   {
-    question: "Comment prouver que mon tirage pondéré est équitable ?",
-    answer: "Ouvre l'onglet « Simulateur » et lance 10 000 tirages avec tes réglages actuels. L'outil affiche, pour chaque part, le nombre de tirages obtenus et le nombre attendu, puis un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel.",
+    q: "Comment prouver que mon tirage pondéré est équitable ?",
+    a: "Ouvrez l'onglet « Simulateur » et lancez 10 000 tirages avec vos réglages actuels. L'outil affiche, pour chaque part, le nombre de tirages obtenus et le nombre attendu, puis un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel.",
   },
   {
-    question: "Combien de parts, et quelles valeurs maximales ?",
-    answer: "Jusqu'à 100 parts. En mode « Pourcentages », chaque part va de 0,01 à 100. En mode « Poids », de 0,01 à 9 999, ce qui permet par exemple de saisir un nombre de billets.",
+    q: "Combien de parts, et quelles valeurs maximales ?",
+    a: "Jusqu'à 100 parts. En mode « Pourcentages », chaque part va de 0,01 à 100. En mode « Poids », de 0,01 à 9 999, ce qui permet par exemple de saisir un nombre de billets.",
   },
   {
-    question: "Puis-je importer ma liste depuis un tableur ?",
-    answer: "Oui. Clique sur « Coller une liste » et colle tes lignes depuis Excel ou Google Sheets. Les formats « Alice, 3 », « Alice : 3 », « Alice (3) » et la tabulation sont reconnus. Une ligne sans nombre reçoit la valeur 1.",
+    q: "Puis-je importer ma liste depuis un tableur ?",
+    a: "Oui. Cliquez sur « Coller une liste » et collez vos lignes depuis Excel ou Google Sheets. Les formats « Alice, 3 », « Alice : 3 », « Alice (3) » et la tabulation sont reconnus. Une ligne sans nombre reçoit la valeur 1.",
   },
   {
-    question: "Le hasard est-il vraiment cryptographique ?",
-    answer: "Oui. Chaque tirage utilise crypto.getRandomValues(), le générateur cryptographique intégré aux navigateurs et alimenté par le système d'exploitation. Math.random(), utilisé par beaucoup d'outils, est rapide mais n'a jamais été conçu pour être imprévisible.",
+    q: "Le hasard est-il vraiment cryptographique ?",
+    a: "Oui. Chaque tirage utilise crypto.getRandomValues(), le générateur cryptographique intégré aux navigateurs et alimenté par le système d'exploitation. Math.random(), utilisé par beaucoup d'outils, est rapide mais n'a jamais été conçu pour être imprévisible.",
   },
   {
-    question: "Puis-je tirer plusieurs gagnants ?",
-    answer: "Oui. Choisis le nombre de gagnants : chaque gagnant est retiré avant le tirage suivant et les chances des parts restantes sont recalculées. Personne ne peut gagner deux fois dans le même tirage.",
+    q: "Puis-je tirer plusieurs gagnants ?",
+    a: "Oui. Choisissez le nombre de gagnants : chaque gagnant est retiré avant le tirage suivant et les chances des parts restantes sont recalculées. Personne ne peut gagner deux fois dans le même tirage.",
   },
   {
-    question: "Quelle différence avec le mode pondéré de Wheel of Names ?",
-    answer: "Wheel of Names gère aussi les poids et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chance réelle affichée sur chaque ligne, modèles en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire.",
+    q: "Quelle différence avec le mode pondéré de Wheel of Names ?",
+    a: "Wheel of Names gère aussi les poids et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chance réelle affichée sur chaque ligne, modèles en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire.",
   },
   {
-    question: "Mes données sont-elles envoyées à un serveur ?",
-    answer: "Non. La liste, les pourcentages et les résultats restent dans ton navigateur, dans son stockage local, pour que tu les retrouves en rechargeant la page. Le lien de partage contient la configuration elle-même : rien n'est enregistré en ligne.",
+    q: "Mes données sont-elles envoyées à un serveur ?",
+    a: "Non. La liste, les pourcentages et le nombre de gagnants restent dans votre navigateur, dans son stockage local, pour que vous les retrouviez en rechargeant la page ; les tirages se font sur votre appareil. Le lien de partage contient la configuration elle-même : rien n'est enregistré en ligne.",
   },
   {
-    question: "Comment partager exactement la même roue ?",
-    answer: "Clique sur « Partager ». L'outil copie un lien qui contient tes parts, leurs valeurs et le nombre de gagnants. La personne qui l'ouvre retrouve la même roue, prête à être lancée.",
+    q: "Comment partager exactement la même roue ?",
+    a: "Cliquez sur « Partager ». L'outil copie un lien qui contient vos parts, leurs valeurs et le nombre de gagnants. La personne qui l'ouvre retrouve la même roue, prête à être lancée.",
   },
   {
-    question: "Cet outil suffit-il pour un jeu-concours en France ?",
-    answer: "Il fournit le tirage. Les jeux-concours et les loteries sont encadrés par la loi française : rédige un règlement, garde une trace du tirage (enregistrement vidéo, export CSV) et, si les lots ont de la valeur, fais-toi conseiller par un juriste ou un commissaire de justice.",
+    q: "Cet outil suffit-il pour un jeu-concours en France ?",
+    a: "Il fournit le tirage. Les jeux-concours et les loteries sont encadrés par la loi française : rédigez un règlement, gardez une trace du tirage (enregistrement vidéo, export CSV) et, si les lots ont de la valeur, faites-vous conseiller par un juriste ou un commissaire de justice.",
   },
 ];
 
@@ -86,21 +91,119 @@ const jsonLd = {
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "featureList": [
         "Saisie des chances en pourcentages ou en poids",
-        "Décimales acceptées (0,5 %)",
-        "Ajustement automatique du total à 100 %",
+        "Décimales acceptées (0,5 %)",
+        "Ajustement du total à 100 % en un clic",
         "Jusqu'à 100 parts par roue",
         "Tirage avec crypto.getRandomValues()",
-        "Import depuis Excel, Google Sheets, CSV",
+        "Liste collée depuis Excel, Google Sheets ou un CSV",
         "Camembert des probabilités en direct",
-        "Simulateur de 10 000 tirages avec test du khi-deux",
+        "Simulateur de 10 000 tirages avec test du khi-deux",
         "Plusieurs gagnants sans remise",
         "Partage de la roue par lien",
         "Export CSV horodaté",
         "Gratuit, sans inscription"
       ],
-    }
-  ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Roue avec pourcentage", "item": "https://realwheelpicker.com/tirage-au-sort-pondere" },
+      ],
+    },
+  ],
 };
+
+const STEPS = [
+  {
+    title: "Écrivez vos parts",
+    text: "Une ligne par part : prénoms, lots, récompenses, tâches. « Ajouter » crée une ligne ; vous pouvez aussi coller une liste depuis Excel ou Google Sheets avec « Coller une liste ».",
+  },
+  {
+    title: "Donnez un pourcentage à chacune",
+    text: "En mode « Pourcentages », tapez la chance de chaque part : 50, 30, 20… Les décimales sont acceptées (0,5 % pour un lot rare). Si le total ne fait pas 100 %, « Ajuster à 100 % » recalcule les valeurs en gardant leurs proportions.",
+  },
+  {
+    title: "Lancez la roue",
+    text: "Chaque part occupe sur la roue une surface égale à son pourcentage. Cliquez au centre de la roue ou sur « Lancer la roue » : le gagnant est tiré avec le générateur cryptographique de votre navigateur.",
+  },
+];
+
+const EXAMPLES = [
+  {
+    title: "Roue des lots",
+    text: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retentez votre chance » 50 %. Tout le monde voit les chances avant le lancer.",
+  },
+  {
+    title: "Table de butin de jeu de rôle",
+    text: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %. La roue fantasy a déjà une table de butin pondérée, de la potion commune à l'épée légendaire, dans cinq mondes : Arcane, Dragon, Sylve, Abysses et Céleste.",
+    href: "/roue-fantasy",
+    cta: "Ouvrir la roue fantasy",
+  },
+  {
+    title: "Concours avec chances bonus",
+    text: "Une participation simple vaut une part, un partage en vaut deux : passez en mode « Poids », saisissez le nombre de participations, et la roue calcule le pourcentage de chacun.",
+  },
+  {
+    title: "Décision à plusieurs",
+    text: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences.",
+  },
+];
+
+const HOW = [
+  "Un tirage pondéré attribue à chaque participant une probabilité proportionnelle à son poids, au lieu d'une probabilité égale pour tous. Si Alice a un poids de 3, Bob 1 et Carol 1, la roue est divisée en segments de tailles 3/5, 1/5 et 1/5 : les chances d'Alice sont de 60 %, celles de Bob et de Carol de 20 % chacune.",
+  "Real Wheel Picker calcule cela par échantillonnage selon la fonction de répartition inverse : somme des poids, génération d'un entier aléatoire de 32 bits avec <code>window.crypto.getRandomValues()</code>, mise à l'échelle dans l'intervalle [0, somme), puis parcours des entrées en cumulant leurs poids jusqu'à dépasser la valeur tirée. C'est mathématiquement équivalent à tirer un ticket pondéré dans une urne, mais cryptographiquement sûr et instantané.",
+];
+
+const USES = [
+  {
+    title: "Concours avec participations bonus",
+    text: "« J'aime = 1 participation, partage = +1, identifier un ami = +1 ». Le poids de chaque participant correspond aux participations gagnées. La roue affiche les segments proportionnels, et vous pouvez vérifier le calcul avec le simulateur avant le direct.",
+  },
+  {
+    title: "Tombolas avec billets multiples",
+    text: "Quelqu'un a acheté 5 billets ? Poids 5. Un seul billet ? Poids 1. Une ligne par personne, sans noms en double qui encombrent la roue : le segment est proportionnel au nombre de billets.",
+  },
+  {
+    title: "Récompenses fidélité et paliers",
+    text: "Bronze ×1, argent ×3, or ×9 : donnez à chaque membre le poids de son palier. Le modèle « Paliers » applique ces valeurs à tour de rôle, ligne après ligne. Pour Patreon, les abonnés ou tout programme de fidélité qui promet plus de chances aux membres anciens.",
+  },
+  {
+    title: "Ordre de draft sportif",
+    text: "Modèle « Priorité inversée » : listez les équipes de la dernière à la première du classement. La dernière reçoit le poids le plus fort (5 sur 5 équipes), et ainsi de suite jusqu'à 1 pour le champion. Tirage en visio, capture d'écran, publication.",
+  },
+  {
+    title: "Simulations probabilistes",
+    text: "Besoin de tirer selon une loi de probabilité donnée ? Saisissez directement vos probabilités en pourcentages, lancez un tirage, ou simulez-en 10 000 pour comparer la répartition obtenue à la théorie.",
+  },
+  {
+    title: "Répartition de tâches inégale",
+    text: "Quelqu'un a moitié moins de charge cette semaine ? Poids 2. Vient de finir un gros projet ? Poids 0,5. Un tirage pour répartir les tâches sans formules complexes.",
+  },
+];
+
+const VERIFY = [
+  "La plupart des tirages en ligne vous demandent de les croire sur parole. Ici, vous pouvez vérifier. Dans l'outil ci-dessus, ouvrez l'onglet <strong>Simulateur</strong> et cliquez sur <strong>Lancer 10 000 simulations</strong>.",
+  "L'outil effectue 10 000 tirages avec vos réglages, compte combien de fois chaque part est sortie, compare ce nombre à celui qu'on attend et calcule un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel. Votre public peut refaire le test lui-même.",
+  "Exemple pour les poids [Alice : 3, Bob : 1, Carol : 1] :",
+];
+const VERIFY_ROWS = [
+  "Alice — observé 6 042, attendu 6 000 (écart +0,7 %)",
+  "Bob — observé 1 988, attendu 2 000 (écart −0,6 %)",
+  "Carol — observé 1 970, attendu 2 000 (écart −1,5 %)",
+  "khi-deux = 0,82, ddl = 2, valeur p = 0,66. Verdict : la répartition correspond aux chances déclarées.",
+];
+
+const otherLanguages = [["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 ---
 
 <Layout
@@ -119,12 +222,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
-    { name: "Roue avec pourcentage", url: "https://realwheelpicker.com/tirage-au-sort-pondere" },
-  ]} />
-
   <div class="min-h-screen scene-lab">
     <HeaderIsland client:load lang="fr" />
 
@@ -143,149 +240,42 @@ const jsonLd = {
             Roue de la chance avec pourcentage
           </h1>
           <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
-            Donne un pourcentage à chaque part et lance la roue : chaque part a exactement la chance que tu lui as donnée. Gratuit, sans inscription.
+            Donnez un pourcentage à chaque part et lancez la roue&#8239;: chaque part a exactement la chance que vous lui avez donnée. Gratuit, sans inscription.
           </p>
         </section>
 
         <WeightedPickerProIsland client:load lang="fr" percent />
 
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
-          La taille de chaque part suit son pourcentage. L'onglet Simulateur rejoue 10 000 tirages pour vérifier que le hasard respecte tes chances.
+          La taille de chaque part suit son pourcentage. L'onglet Simulateur rejoue 10&#8239;000 tirages pour vérifier que le hasard respecte vos chances.
         </p>
       </div>
 
-      <section class="space-y-6">
-        <h2 class="doc-title">Comment faire une roue avec des pourcentages</h2>
-        <ol class="grid md:grid-cols-3 gap-4">
-          {[
-            { n: "1", t: "Écris tes parts", d: "Une ligne par part : prénoms, lots, récompenses, tâches. Tu peux aussi coller une liste depuis Excel ou Google Sheets avec « Coller une liste »." },
-            { n: "2", t: "Donne un pourcentage à chacune", d: "En mode « Pourcentages », tape la chance de chaque part : 50, 30, 20… Les décimales sont acceptées (0,5 % pour un lot rare). Si le total ne fait pas 100 %, « Ajuster à 100 % » recalcule les valeurs en gardant leurs proportions." },
-            { n: "3", t: "Lance la roue", d: "Chaque part occupe sur la roue une surface égale à son pourcentage. Le gagnant est tiré avec le générateur cryptographique de ton navigateur." },
-          ].map(({ n, t, d }) => (
-            <li class="ruled flex gap-4 items-start">
-              <span class="w-8 h-8 rounded-full border border-border text-sm font-semibold text-foreground flex items-center justify-center shrink-0">{n}</span>
-              <div>
-                <h3 class="font-bold text-foreground">{t}</h3>
-                <p class="mt-1 text-sm text-muted-foreground leading-relaxed">{d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="space-y-6">
-        <h2 class="doc-title">Exemples de roues avec pourcentages</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          {[
-            { t: "Roue des lots", d: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retente ta chance » 50 %. Tout le monde voit les chances avant le lancer." },
-            { t: "Table de butin de jeu de rôle", d: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %. La roue fantasy propose ces réglages avec un décor arcane, dragon ou forêt.", href: "/roue-fantasy", cta: "Ouvrir la roue fantasy" },
-            { t: "Concours avec chances bonus", d: "Une participation simple vaut une part, un partage en vaut deux : passe en mode « Poids », saisis le nombre de participations, et la roue calcule le pourcentage de chacun." },
-            { t: "Décision à plusieurs", d: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences." },
-          ].map(({ t, d, href, cta }) => (
-            <div class="ruled space-y-2">
-              <h3 class="font-bold text-foreground">{t}</h3>
-              <p class="text-sm text-muted-foreground leading-relaxed">{d}</p>
-              {href && <a href={href} class="inline-block text-sm font-medium text-primary hover:underline">{cta} →</a>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Comment fonctionne un tirage au sort pondéré ?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Un tirage pondéré attribue à chaque participant une probabilité proportionnelle à son poids, au lieu d'une probabilité égale pour tous. Si Alice a un poids de 3, Bob 1, Carol 1, la roue est divisée en segments de tailles 3/5, 1/5, 1/5 — les chances d'Alice sont de 60%, celles de Bob et Carol de 20% chacune.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Real Wheel Picker calcule cela avec l'algorithme d'échantillonnage par fonction de répartition inverse : somme des poids, génération d'un entier aléatoire 32 bits via <code class="bg-muted px-1 rounded font-mono text-xs">window.crypto.getRandomValues()</code>, mise à l'échelle dans l'intervalle [0, somme), puis parcours des entrées en accumulant leurs poids jusqu'à dépasser la valeur tirée. C'est mathématiquement équivalent à tirer un ticket pondéré dans une urne, mais cryptographiquement sécurisé et instantané.
-        </p>
-      </section>
-
-      <section class="space-y-6">
-        <h2 class="doc-title">À quoi sert un tirage au sort pondéré ?</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Concours avec entrées bonus</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">« Liker = 1 entrée, partager = +1, tagger un ami = +1 ». Le poids de chaque participant correspond aux entrées gagnées. La roue affiche les segments proportionnels et tu peux vérifier la math avec le simulateur avant le live.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Tombolas physiques avec billets multiples</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Quelqu'un a acheté 5 billets ? Poids 5. Un seul billet ? Poids 1. Une ligne par personne — pas de noms en double qui encombrent la roue. Le segment est proportionnel à l'investissement.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Récompenses fidélité &amp; paliers</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Utilise le modèle « Paliers » : bronze ×1, argent ×3, or ×9. Pour Patreon, abonnés, ou tout programme de fidélité qui promet plus de chances aux membres anciens.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Ordre de draft sportif</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Modèle « Priorité inversée » : la dernière équipe au classement reçoit le poids 5, l'avant-dernière 4, jusqu'à 1 pour le champion. Tirage en visio, capture d'écran, publication.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Simulations probabilistes</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Besoin de tirer selon une loi de probabilité donnée ? Saisis directement tes probabilités en pourcentages, lance un tirage, ou simule-en 10 000 pour comparer la répartition obtenue à la théorie.</p>
-          </div>
-          <div class="ruled space-y-2">
-            <h3 class="font-bold text-foreground">Répartition de tâches inégale</h3>
-            <p class="text-sm text-muted-foreground leading-relaxed">Quelqu'un a moitié moins de charge cette semaine ? Poids 2. Vient de finir un gros projet ? Poids 0,5. Tirage pour répartir les tâches sans formules complexes.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="ruled space-y-4">
-        <h2 class="doc-title">Vérifie l'équité du tirage toi-même</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          La plupart des tirages en ligne te demandent de les croire sur parole. Ici, tu peux vérifier. Dans l'outil ci-dessus, ouvre l'onglet <strong class="text-foreground">Simulateur</strong> et clique sur <strong class="text-foreground">Lancer 10 000 simulations</strong>.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          L'outil effectue 10 000 tirages avec tes réglages, compte combien de fois chaque part est sortie, compare ce nombre à celui qu'on attend et calcule un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel. Ton public peut refaire le test lui-même.
-        </p>
-        <div class="bg-muted/40 border border-border rounded-lg p-4 space-y-2 font-mono text-xs text-muted-foreground">
-          <div>Exemple pour les poids [Alice : 3, Bob : 1, Carol : 1] :</div>
-          <div>  Alice — observé 6 042 / attendu 6 000 (delta 0,7 %)</div>
-          <div>  Bob   — observé 1 988 / attendu 2 000 (delta -0,6 %)</div>
-          <div>  Carol — observé 1 970 / attendu 2 000 (delta -1,5 %)</div>
-          <div>  khi-deux = 0,82, ddl = 2, valeur p = 0,66</div>
-          <div class="text-green-700 dark:text-green-400 font-bold">  Verdict : la répartition correspond aux chances déclarées ✓</div>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Questions fréquentes</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer select-none flex items-start justify-between gap-4">
-                <span>{question}</span>
-                <span class="text-muted-foreground group-open:rotate-45 transition-transform shrink-0">+</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Outils connexes</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/tirage-au-sort", label: "Tirage au sort en ligne", desc: "Roue classique, mêmes chances pour tous." },
-            { href: "/roue-des-noms", label: "Roue des noms", desc: "Tire un prénom dans une liste." },
-            { href: "/roue-fantasy", label: "Roue fantasy", desc: "Décors arcane, dragon et forêt, avec table de butin pondérée." },
-            { href: "/tirage-au-sort-professionnel", label: "Tirage au sort professionnel", desc: "Roue épurée en plein écran, avec preuve du tirage." },
-            { href: "/pile-ou-face", label: "Pile ou face", desc: "Une chance sur deux, en un clic." },
-            { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Le même outil en anglais." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps title="Comment faire une roue avec des pourcentages" steps={STEPS} />
+        <BandFacts title="Exemples de roues avec pourcentages" tint="blue" items={EXAMPLES} />
+        <BandText title={"Comment fonctionne un tirage au sort pondéré ?"} paragraphs={HOW} />
+        <BandFacts title={"À quoi sert un tirage au sort pondéré ?"} layout="list" tint="jade" items={USES} />
+        <BandText title="Vérifiez vous-même l'équité du tirage" paragraphs={VERIFY}>
+          <ul>
+            {VERIFY_ROWS.map((row) => <li>{row}</li>)}
+          </ul>
+        </BandText>
+        <BandFaq title="Questions fréquentes" items={FAQ} />
+        <BandText title="Cette roue dans d'autres langues" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Outils connexes"
+          tint="gold"
+          links={[
+            { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "Roue classique, mêmes chances pour tous." },
+            { href: "/roue-des-noms", title: "Roue des noms", desc: "Un prénom tiré au hasard dans une liste." },
+            { href: "/roue-fantasy", title: "Roue fantasy", desc: "Cinq mondes (Arcane, Dragon, Sylve…) et une table de butin déjà pondérée." },
+            { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Roue épurée en plein écran, avec preuve du tirage." },
+            { href: "/pile-ou-face", title: "Pile ou face", desc: "Une chance sur deux, en un clic." },
+            { href: "/tirage-aleatoire", title: "Tirage aléatoire", desc: "Une liste, un résultat, en un clic." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

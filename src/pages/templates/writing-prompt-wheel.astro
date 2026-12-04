@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Writing Prompt Spinner — Random Story Starter";
-const description = "Spin the writing prompt wheel for a random story starter. 10 unique prompts pre-loaded. Beat writer's block instantly. Great for writers, students, and NaNoWriMo. Free.";
+const description = "Spin the writing prompt wheel for a random story starter. 10 unique prompts pre-loaded. Beat writer's block instantly. Great for writers and students. Free.";
 const canonical = "/templates/writing-prompt-wheel";
 
 const faqItems = [
   {
     question: "How long should I write for each prompt?",
-    answer: "There's no rule. Some writers use prompts for 10-minute free-writing sessions. Others use them as seeds for full short stories or novels. The prompt is just the starting point — you decide where to take it and how far.",
+    answer: "There's no rule. Some writers use prompts for 10-minute free-writing sessions. Others use them as seeds for full short stories or novels. The prompt is just the starting point: you decide where to take it and how far.",
   },
   {
     question: "Can I add my own writing prompts?",
-    answer: "Yes — edit the wheel and add any prompts that inspire you. Genre-specific prompts (horror, romance, sci-fi), prompts from writing books, or your own original starters all work perfectly on the wheel.",
+    answer: "Yes. Edit the list and add any prompts that inspire you, one per line. Genre-specific prompts (horror, romance, sci-fi), prompts from writing books, or your own original starters all work perfectly on the wheel.",
   },
   {
     question: "What if the prompt doesn't match my genre?",
-    answer: "That's a feature, not a bug. A horror writer using a romance prompt, or a sci-fi writer using a fantasy prompt, produces unexpected creative combinations. The constraint of an 'wrong genre' prompt often generates the most original work.",
+    answer: "That's a feature, not a bug. A horror writer using a romance prompt, or a sci-fi writer using a fantasy prompt, produces unexpected creative combinations. The constraint of a “wrong genre” prompt often generates the most original work.",
   },
 ];
 
@@ -55,7 +60,7 @@ const jsonLd = {
     background: #050812;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .wp-sky {
@@ -229,23 +234,18 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .wp-card {
-    background: rgba(212,168,83,0.05);
-    border: 1px solid rgba(212,168,83,0.18);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .wp-card:hover {
-    border-color: rgba(212,168,83,0.45);
-    background: rgba(212,168,83,0.1);
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .wp-moon,
+    .wp-page-leaf,
+    .wp-ink,
+    .wp-star,
+    .wp-quill,
+    .wp-line,
+    .wp-shoot,
+    .wp-title { animation: none !important; }
   }
 
-  details.wp-faq {
-    background: rgba(212,168,83,0.04);
-    border: 1px solid rgba(212,168,83,0.16);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -256,20 +256,20 @@ const jsonLd = {
     { name: "Writing Prompt Spinner", url: "https://realwheelpicker.com/templates/writing-prompt-wheel" },
   ]} />
 
-  <div class="wp-page">
-    <div class="wp-sky"></div>
+  <div class="wp-page dark">
+    <div aria-hidden="true" class="wp-sky"></div>
 
     <!-- Moon -->
-    <div class="wp-moon"></div>
+    <div aria-hidden="true" class="wp-moon"></div>
 
     <!-- Ink atmosphere -->
-    <div class="wp-ink" style="width:500px;height:400px;background:radial-gradient(circle,rgba(45,74,138,0.3) 0%,transparent 70%);top:-100px;left:-80px;animation-duration:7s;"></div>
-    <div class="wp-ink" style="width:400px;height:350px;background:radial-gradient(circle,rgba(139,115,85,0.25) 0%,transparent 70%);bottom:5%;right:-60px;animation-duration:9s;animation-delay:2s;"></div>
-    <div class="wp-ink" style="width:300px;height:250px;background:radial-gradient(circle,rgba(212,168,83,0.15) 0%,transparent 70%);top:40%;left:5%;animation-duration:8s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="wp-ink" style="width:500px;height:400px;background:radial-gradient(circle,rgba(45,74,138,0.3) 0%,transparent 70%);top:-100px;left:-80px;animation-duration:7s;"></div>
+    <div aria-hidden="true" class="wp-ink" style="width:400px;height:350px;background:radial-gradient(circle,rgba(139,115,85,0.25) 0%,transparent 70%);bottom:5%;right:-60px;animation-duration:9s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="wp-ink" style="width:300px;height:250px;background:radial-gradient(circle,rgba(212,168,83,0.15) 0%,transparent 70%);top:40%;left:5%;animation-duration:8s;animation-delay:1s;"></div>
 
     <!-- Flying pages — 28 -->
     {Array.from({ length: 28 }, (_, i) => (
-      <div class="wp-page-leaf" style={`left:${i * 3.6}%;animation-duration:${6 + i % 7}s;animation-delay:${i * 0.4}s;transform:rotate(${i * 13}deg);`}></div>
+      <div aria-hidden="true" class="wp-page-leaf" style={`left:${i * 3.6}%;animation-duration:${6 + i % 7}s;animation-delay:${i * 0.4}s;transform:rotate(${i * 13}deg);`}></div>
     ))}
 
     <!-- Stars — 30 -->
@@ -290,38 +290,38 @@ const jsonLd = {
       {l:"65%",t:"95%",s:3,c:"#fffde7",dur:"1.7s",del:"1.5s"},{l:"75%",t:"85%",s:2,c:"#f5deb3",dur:"2.9s",del:"0.1s"},
       {l:"85%",t:"92%",s:4,c:"#d4a853",dur:"2.1s",del:"2.2s"},{l:"92%",t:"80%",s:2,c:"#fffde7",dur:"1.8s",del:"1.7s"},
     ].map(st => (
-      <div class="wp-star" style={`width:${st.s}px;height:${st.s}px;background:${st.c};color:${st.c};left:${st.l};top:${st.t};animation-duration:${st.dur};animation-delay:${st.del};`}></div>
+      <div aria-hidden="true" class="wp-star" style={`width:${st.s}px;height:${st.s}px;background:${st.c};color:${st.c};left:${st.l};top:${st.t};animation-duration:${st.dur};animation-delay:${st.del};`}></div>
     ))}
 
     <!-- Quill pens decorative -->
-    <div class="wp-quill" style="left:4%;top:55%;animation-duration:7s;">✒️</div>
-    <div class="wp-quill" style="right:5%;top:62%;animation-duration:9s;animation-delay:2s;font-size:1.6rem;">📝</div>
-    <div class="wp-quill" style="left:8%;top:30%;animation-duration:8s;animation-delay:3s;font-size:1.4rem;">🖊️</div>
+    <div aria-hidden="true" class="wp-quill" style="left:4%;top:55%;animation-duration:7s;">✒️</div>
+    <div aria-hidden="true" class="wp-quill" style="right:5%;top:62%;animation-duration:9s;animation-delay:2s;font-size:1.6rem;">📝</div>
+    <div aria-hidden="true" class="wp-quill" style="left:8%;top:30%;animation-duration:8s;animation-delay:3s;font-size:1.4rem;">🖊️</div>
 
     <!-- Writing lines -->
     {Array.from({ length: 8 }, (_, i) => (
-      <div class="wp-line" style={`top:${30 + i * 8}%;left:5%;animation-duration:${5 + i}s;animation-delay:${i * 1.2}s;`}></div>
+      <div aria-hidden="true" class="wp-line" style={`top:${30 + i * 8}%;left:5%;animation-duration:${5 + i}s;animation-delay:${i * 1.2}s;`}></div>
     ))}
 
     <!-- Shooting stars -->
-    <div class="wp-shoot" style="width:180px;top:12%;left:0%;animation-duration:6s;animation-delay:0s;"></div>
-    <div class="wp-shoot" style="width:240px;top:28%;left:15%;animation-duration:8s;animation-delay:3s;"></div>
-    <div class="wp-shoot" style="width:150px;top:8%;left:35%;animation-duration:7s;animation-delay:5s;"></div>
+    <div aria-hidden="true" class="wp-shoot" style="width:180px;top:12%;left:0%;animation-duration:6s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="wp-shoot" style="width:240px;top:28%;left:15%;animation-duration:8s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="wp-shoot" style="width:150px;top:8%;left:35%;animation-duration:7s;animation-delay:5s;"></div>
 
     <div class="wp-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Writing Prompt Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Writing Prompt Spinner</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">✍️</div>
+          <div class="text-5xl mb-3" aria-hidden="true">✍️</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight wp-title mb-3">
             Writing Prompt Spinner
           </h1>
@@ -330,7 +330,7 @@ const jsonLd = {
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <span class="wp-tag">✒️ Story Starters</span>
-            <span class="wp-tag">📖 NaNoWriMo</span>
+            <span class="wp-tag">📖 Daily Practice</span>
             <span class="wp-tag">🌙 Creative Writing</span>
             <span class="wp-tag">🖊️ Beat Block</span>
           </div>
@@ -346,83 +346,45 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="wp-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Using Prompts to Beat Writer's Block</h2>
-          <p class="text-white/60 leading-relaxed">
-            Writer's block is mostly a problem of infinite possibility. When you can write anything, choosing what to write becomes paralyzing. A prompt eliminates that paralysis by collapsing your options to one — this prompt, right now, go.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            The spinning wheel adds a ritual to prompt selection. The act of spinning, watching the wheel slow, and seeing the result creates a moment of anticipation that primes your creative brain. By the time the wheel stops, you're already imagining possibilities.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            For regular writing practice, set a timer (10 to 30 minutes), spin the wheel, and write without stopping until the timer ends. Don't edit, don't pause, don't judge. The goal is words on the page.
-          </p>
-        </div>
-
-        <div class="wp-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Prompt Expansion Techniques</h2>
-          <p class="text-white/60 leading-relaxed">
-            A prompt is a seed. Here's how to expand any single-line prompt into a full story concept:
-          </p>
-          <ul class="space-y-3">
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">→</span>
-              <span class="text-white/60"><strong class="text-white">Who?</strong> Who is the protagonist? What do they want? What stands in their way?</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">→</span>
-              <span class="text-white/60"><strong class="text-white">When?</strong> What era, season, or time of day? How does this affect the story's mood?</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">→</span>
-              <span class="text-white/60"><strong class="text-white">Where?</strong> What setting makes this premise most interesting?</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold">→</span>
-              <span class="text-white/60"><strong class="text-white">What if?</strong> Add one unexpected twist to deepen the premise.</span>
-            </li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="wp-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/reading-genre-wheel", label: "📚 Book Genre Spinner", desc: "Get reading inspiration before you write." },
-              { href: "/templates/vocabulary-wheel", label: "📖 Vocabulary Wheel", desc: "Build your writing vocabulary with random word practice." },
-              { href: "/templates/hobby-wheel", label: "🎨 Random Hobby Spinner", desc: "Other creative pursuits to complement your writing." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="wp-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Using prompts to beat writer's block"
+            paragraphs={[
+              "Writer's block is mostly a problem of infinite possibility. When you can write anything, choosing what to write becomes paralyzing. A prompt eliminates that paralysis by collapsing your options to one: this prompt, right now, go.",
+              "The spinning wheel adds a ritual to prompt selection. The act of spinning, watching the wheel slow, and seeing the result creates a moment of anticipation that primes your creative brain. By the time the wheel stops, you're already imagining possibilities.",
+              "For regular writing practice, set a timer (10 to 30 minutes), spin the wheel, and write without stopping until the timer ends. Don't edit, don't pause, don't judge. The goal is words on the page.",
+            ]}
+          />
+          <BandFacts
+            title="Prompt expansion techniques"
+            lede="A prompt is a seed. Here's how to expand any single-line prompt into a full story concept."
+            tint="blue"
+            items={[
+              { title: "Who?", text: "Who is the protagonist? What do they want? What stands in their way?" },
+              { title: "When?", text: "What era, season, or time of day? How does this affect the story's mood?" },
+              { title: "Where?", text: "What setting makes this premise most interesting?" },
+              { title: "What if?", text: "Add one unexpected twist to deepen the premise." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for writers"
+            tint="gold"
+            links={[
+              { href: "/templates/reading-genre-wheel", title: "Book Genre Spinner", desc: "Get reading inspiration before you write." },
+              { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "Build your vocabulary, one random word at a time." },
+              { href: "/random-word-generator", title: "Random Word Generator", desc: "Spin for a random word to work into your story." },
+              { href: "/templates/alphabet-wheel", title: "Random Letter Wheel", desc: "A random letter for word games and writing constraints." },
+              { href: "/fantasy-wheel-spinner", title: "Fantasy Wheel Spinner", desc: "Creatures, classes and loot to seed a fantasy story." },
+              { href: "/templates/hobby-wheel", title: "Random Hobby Spinner", desc: "Other creative pursuits to complement your writing." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

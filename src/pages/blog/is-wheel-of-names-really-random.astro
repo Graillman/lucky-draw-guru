@@ -4,21 +4,21 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Shield } from 'lucide-react';
 
-const title = "Is Wheel of Names Really Random? The Math Behind Spinner Wheels";
-const description = "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and why some wheels are fairer than others.";
+const title = "Is Wheel of Names Really Random? The Math Behind Wheels";
+const description = "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and how to check that a wheel is fair.";
 const canonical = "/blog/is-wheel-of-names-really-random";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Is Wheel of Names Really Random? The Math Behind Spinner Wheels",
-  "description": "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and why some wheels are fairer than others.",
+  "description": "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and how to check that a wheel is fair.",
   "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
   "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
   "datePublished": "2026-03-01",
-  "dateModified": "2026-03-08",
+  "dateModified": "2026-12-04",
   "image": "https://realwheelpicker.com/og-default.png",
   "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/is-wheel-of-names-really-random" },
 };
@@ -46,7 +46,7 @@ const fairnessPoints = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       {/* Header */}
       <section class="space-y-4">
@@ -59,12 +59,12 @@ const fairnessPoints = [
           Is Wheel of Names Really Random? The Math Behind Spinner Wheels
         </h1>
         <p class="text-lg text-muted-foreground leading-relaxed">
-          You spin an online wheel. It lands on a name. But was the selection actually random, or did the code just make it look that way? This is a fair question — and the answer depends entirely on how the wheel was built.
+          You spin an online wheel. It lands on a name. But was the selection actually random, or did the code just make it look that way? The short answer for Wheel of Names is yes: its site states that the wheel is driven by crypto.getRandomValues(), the browser's cryptographic generator. The longer answer explains what that means, where a wheel can still go wrong, and how to check any spinner yourself.
         </p>
         <div class="flex items-center gap-4 text-sm text-muted-foreground">
           <span>5 min read</span>
           <span>·</span>
-          <span>Updated March 2026</span>
+          <span>Updated December 2026</span>
         </div>
       </section>
 
@@ -158,7 +158,7 @@ const fairnessPoints = [
       <section class="space-y-6">
         <h2 class="text-2xl font-bold text-foreground">Which Spinner Wheels Are Actually Cryptographically Random?</h2>
         <p class="text-muted-foreground leading-relaxed">
-          Most online spinner tools don't publish their source code, so we can only assess them by reading their JavaScript in the browser. Here's what a quick inspection reveals about the most popular options:
+          A wheel that takes fairness seriously says which generator it uses. Here is what the two best-known wheels state about themselves (checked in December 2026):
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -176,20 +176,23 @@ const fairnessPoints = [
                 <td class="py-3 px-4 text-green-600 dark:text-green-400">Yes — rejection sampling</td>
               </tr>
               <tr class="border-b border-border/50">
-                <td class="py-3 px-4 text-muted-foreground">Wheel of Names</td>
-                <td class="py-3 px-4 text-yellow-600 dark:text-yellow-400">Math.random()</td>
-                <td class="py-3 px-4 text-red-500">Not applicable</td>
+                <td class="py-3 px-4 text-foreground font-medium">Wheel of Names</td>
+                <td class="py-3 px-4 text-green-600 dark:text-green-400">crypto.getRandomValues(), according to its own site</td>
+                <td class="py-3 px-4 text-muted-foreground">Not stated</td>
               </tr>
               <tr class="border-b border-border/50">
-                <td class="py-3 px-4 text-muted-foreground">Generic spinner sites</td>
-                <td class="py-3 px-4 text-yellow-600 dark:text-yellow-400">Math.random() (typical)</td>
-                <td class="py-3 px-4 text-red-500">Rarely</td>
+                <td class="py-3 px-4 text-muted-foreground">A wheel that does not say</td>
+                <td class="py-3 px-4 text-muted-foreground">Unknown: ask its makers, or test it as described above</td>
+                <td class="py-3 px-4 text-muted-foreground">Unknown</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="text-sm text-muted-foreground">
           To verify any site yourself: open the browser Developer Tools (F12), go to Sources, and search for "Math.random" or "getRandomValues" in the site's JavaScript files.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          So, is Wheel of Names really random? Yes: its site says the wheel is driven by <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code>, the cryptographic generator described above. For a prize draw, what matters next is being able to show the draw to other people: record the spin, or use a draw whose result anyone can check afterwards, such as our <a href="/wheel-spinner-for-presentations" class="text-primary underline">official draw with a certificate</a>.
         </p>
       </section>
 
@@ -229,7 +232,7 @@ const fairnessPoints = [
       <section class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">The Bottom Line</h2>
         <p class="text-muted-foreground leading-relaxed">
-          Not all spinner wheels are created equal. Look for two things: <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> (not <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>) and rejection sampling (not modulo). If a wheel uses both, it's as fair as mathematics allows.
+          When you choose a wheel for a draw that matters, look for two things: <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> (not <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>) and rejection sampling (not modulo). If a wheel uses both, it's as fair as mathematics allows.
         </p>
         <p class="text-muted-foreground leading-relaxed">
           Our <a href="/wheel-of-names" class="text-primary hover:underline">wheel of names</a>, <a href="/giveaway-picker" class="text-primary hover:underline">giveaway picker</a>, and every other tool on Real Wheel Picker uses this exact approach. The code runs in your browser, the randomness comes from your hardware, and we never see the results.
@@ -259,7 +262,7 @@ const fairnessPoints = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/is-wheel-of-names-really-random" client:idle />
+      <RelatedPosts currentSlug="/blog/is-wheel-of-names-really-random" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

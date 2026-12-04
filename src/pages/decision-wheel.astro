@@ -3,57 +3,122 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Decision Wheel — Spin to Make a Random Choice";
 const description = "Can't decide? Add your options and spin the decision wheel. Works for any choice — food, activities, tasks, or yes/no. Free, no login.";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What is a decision wheel?",
-    answer: "A decision wheel is a spinning wheel that randomly selects from a list of options you provide. You add your choices — restaurants, activities, tasks, names — spin the wheel, and it picks one at random. It's used to break indecision or settle group disagreements.",
+    q: "What is a decision wheel?",
+    a: "A decision wheel is a spinning wheel that randomly selects from a list of options you provide. You add your choices — restaurants, activities, tasks, names — spin the wheel, and it picks one at random. It's used to break indecision or settle group disagreements.",
   },
   {
-    question: "How do I make my own decision wheel?",
-    answer: "Open Real Wheel Picker, clear the default entries, and type in your own options — one per line. The wheel updates instantly. Hit Spin to get a random choice.",
+    q: "How do I make my own decision wheel?",
+    a: "Clear the example options (the bin button above the list) and type your own, one per line. The wheel updates instantly. Hit Spin to get a random choice.",
   },
   {
-    question: "Can I make a yes/no decision wheel?",
-    answer: "Yes. Add just two options: Yes and No. The wheel gives each a 50/50 chance. You can also weight them differently — add Yes twice and No once to get 66/33 odds.",
+    q: "Can I make a yes/no decision wheel?",
+    a: "Yes. Add just two options, Yes and No: each gets a 50/50 chance. The list merges identical lines, so adding Yes twice does not change the odds; for uneven odds such as 2 to 1, use the <a class=\"link-ink\" href=\"/weighted-random-picker\">weighted random picker</a>. The <a class=\"link-ink\" href=\"/yes-no-wheel\">yes or no wheel</a> is ready-made for even answers.",
   },
   {
-    question: "Is the result actually random?",
-    answer: "Yes. Real Wheel Picker uses crypto.getRandomValues() — the same cryptographic standard used in security applications. Each spin is unpredictable and independent of every other spin.",
+    q: "Is the result actually random?",
+    a: "Yes. Real Wheel Picker uses crypto.getRandomValues() — the same cryptographic standard used in security applications. Each spin is unpredictable and independent of every other spin.",
   },
   {
-    question: "Can I save my decision wheel for later?",
-    answer: "Your options are saved in your browser's local storage automatically. They'll be there the next time you visit on the same device and browser, with no account needed.",
+    q: "Can I save my decision wheel for later?",
+    a: "Your options are saved in your browser's local storage automatically. They'll be there the next time you visit on the same device and browser, with no account needed.",
   },
   {
-    question: "How do I pick a random restaurant?",
-    answer: "Add your restaurant options to the wheel, one per line. Spin to get a random pick. If the group wants to veto it, remove that option and spin again — or agree to stick with the first result.",
+    q: "How do I pick a random restaurant?",
+    a: "Add your restaurant options to the wheel, one per line, and spin. If the group vetoes the result, press “Remove Winner & Re-spin” on the winner's ticket: that option leaves the wheel and the wheel spins again. Or agree to stick with the first result.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/decision-wheel#app",
-  "name": "Decision Wheel — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/decision-wheel",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "publisher": {
-    "@type": "Organization",
-    "@id": "https://realwheelpicker.com/#organization",
-    "name": "Real Wheel Picker",
-    "url": "https://realwheelpicker.com"
-  },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/decision-wheel#app",
+      "name": "Decision Wheel — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/decision-wheel",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://realwheelpicker.com/#organization",
+        "name": "Real Wheel Picker",
+        "url": "https://realwheelpicker.com",
+      },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Decision Wheel", "item": "https://realwheelpicker.com/decision-wheel" },
+      ],
+    },
+  ],
 };
+
+// The wheel opens with options to choose from, not people's names.
+const defaultOptions = [
+  { pseudo: "Pizza", weight: 1 },
+  { pseudo: "Tacos", weight: 1 },
+  { pseudo: "Sushi", weight: 1 },
+  { pseudo: "Burger", weight: 1 },
+  { pseudo: "Pasta", weight: 1 },
+  { pseudo: "Curry", weight: 1 },
+];
+
+const STEPS = [
+  {
+    title: "List your options",
+    text: "Write down every option you're considering. Be honest — if one option isn't really on the table, don't add it.",
+  },
+  {
+    title: "Add them to the wheel",
+    text: "Type or paste your options, one per line. The wheel builds itself automatically.",
+  },
+  {
+    title: "Spin and commit",
+    text: "The most important rule: agree before you spin that you'll accept the result. Otherwise, you'll just spin until you get the outcome you wanted.",
+  },
+  {
+    title: "Optional: weight it",
+    text: "If some options deserve better odds, use the <a class=\"link-ink\" href=\"/weighted-random-picker\">weighted picker</a> to give them proportionally more chances.",
+  },
+];
+
+const USES = [
+  { title: "What to eat tonight", text: "Add Pizza, Tacos, Sushi, Burger… and let the wheel end the debate." },
+  { title: "What to watch", text: "Add shows from your watchlist and spin to pick tonight's watch." },
+  { title: "Which task first", text: "Overwhelmed by your to-do list? Spin to pick your next task randomly." },
+  { title: "Yes or no", text: "Can't decide between two options? A two-entry wheel gives 50/50 odds." },
+  { title: "Which game to play", text: "Too many games, not enough time. Spin to pick." },
+  { title: "Where to go", text: "Add nearby places, parks or activities. Let the wheel decide the outing." },
+  { title: "Who goes first", text: "Add names and spin to pick who starts, who presents or who picks next." },
+  { title: "What to gift", text: "Add gift ideas for someone and get a random suggestion." },
+  { title: "What to study", text: "Students use it to randomly select which subject to review first." },
+];
 ---
 
 <Layout
@@ -62,12 +127,6 @@ const jsonLd = {
   canonical="/decision-wheel"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Decision Wheel", url: "https://realwheelpicker.com/decision-wheel" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
@@ -89,97 +148,33 @@ const jsonLd = {
         <p class="text-sm text-muted-foreground">Free • Instant • No signup • Cryptographically random</p>
       </section>
 
-      <SEOPageIsland slug="decision-wheel" hideHero client:load />
+      <SEOPageIsland slug="decision-wheel" hideHero hideSections defaultParticipants={defaultOptions} client:load />
 
-      <!-- Popular presets -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Popular Decision Wheel Uses</h2>
-        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {[
-            { emoji: "🍕", title: "What to eat tonight", desc: "Add Pizza, Tacos, Sushi, Burger... and let the wheel end the debate." },
-            { emoji: "📺", title: "What to watch", desc: "Add shows from your watchlist and spin to pick tonight's watch." },
-            { emoji: "✅", title: "Which task first", desc: "Overwhelmed by your to-do list? Spin to pick your next task randomly." },
-            { emoji: "🎯", title: "Yes or no", desc: "Can't decide between two options? A two-entry wheel gives 50/50 odds." },
-            { emoji: "🎮", title: "Which game to play", desc: "Too many games, not enough time. Spin to pick." },
-            { emoji: "🏃", title: "Where to go", desc: "Add nearby places, parks, or activities. Let the wheel decide the outing." },
-            { emoji: "👤", title: "Who goes first", desc: "Add names and spin to pick who starts, who presents, or who picks next." },
-            { emoji: "🎁", title: "What to gift", desc: "Add gift ideas for someone and get a random suggestion." },
-            { emoji: "📚", title: "What to study", desc: "Students use it to randomly select which subject to review first." },
-          ].map(({ emoji, title, desc }) => (
-            <div class="ruled space-y-2">
-              <div class="text-2xl">{emoji}</div>
-              <h3 class="font-bold text-foreground text-sm">{title}</h3>
-              <p class="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Why Random Decision-Making Works</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          When you're choosing between two or more options that are genuinely close in value, the time spent deliberating is disproportionate to the actual quality difference between outcomes. Research in behavioral psychology suggests that deferring low-stakes decisions to a random process reduces cognitive load, eliminates post-decision regret ("I picked wrong"), and often leaves people more satisfied with the result — because they accepted the outcome as fair.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The wheel also has a secondary benefit: if you're disappointed by the result, that feeling tells you which option you actually preferred. Spin the wheel, observe your gut reaction, and you now know your real preference — even if you follow the wheel anyway.
-        </p>
-      </section>
-
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How to Build a Decision Wheel</h2>
-        <ol class="space-y-3 text-muted-foreground">
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
-            <span><strong class="text-foreground">List your options.</strong> Write down every option you're considering. Be honest — if one option isn't really on the table, don't add it.</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-            <span><strong class="text-foreground">Add them to the wheel.</strong> Type or paste your options, one per line. The wheel builds itself automatically.</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-            <span><strong class="text-foreground">Spin and commit.</strong> The most important rule: agree before you spin that you'll accept the result. Otherwise, you'll just spin until you get the outcome you wanted.</span>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
-            <span><strong class="text-foreground">Optional: weight it.</strong> If some options are more likely or more preferred, use the weighted picker to give them proportionally higher odds.</span>
-          </li>
-        </ol>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/yes-no-wheel", label: "Yes or No Wheel", desc: "Simple 50/50 spin — yes or no." },
-            { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Classic name-picking wheel." },
-            { href: "/party-wheel", label: "Party Wheel", desc: "Fun party game spins — dares, activities, and more." },
-            { href: "/weighted-random-picker", label: "Weighted Picker", desc: "Give some options higher odds than others." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps title="How to build a decision wheel" steps={STEPS} />
+        <BandFacts title="Popular decision wheel uses" items={USES} />
+        <BandText
+          title="Why random decision-making works"
+          tint="blue"
+          paragraphs={[
+            "When you're choosing between two or more options that are genuinely close in value, the time spent deliberating is out of proportion with the actual difference between outcomes. Research in behavioral psychology suggests that handing low-stakes decisions to a random process saves mental effort, limits second-guessing (“I picked wrong”) and often leaves people more satisfied with the result, because they accept the outcome as fair.",
+            "The wheel also has a secondary benefit: if you're disappointed by the result, that feeling tells you which option you actually preferred. Spin the wheel, observe your gut reaction, and you now know your real preference — even if you follow the wheel anyway.",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "Simple 50/50 spin — yes or no." },
+            { href: "/coin-flip", title: "Coin Flip", desc: "Heads or tails for a two-way choice." },
+            { href: "/", title: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Classic name-picking wheel." },
+            { href: "/party-wheel", title: "Party Wheel", desc: "Fun party game spins — dares, activities and more." },
+            { href: "/weighted-random-picker", title: "Weighted Picker", desc: "Give some options higher odds than others." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

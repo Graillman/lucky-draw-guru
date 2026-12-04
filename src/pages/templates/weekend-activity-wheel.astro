@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Weekend Activity Spinner — What to Do This Weekend";
 const description = "Can't decide what to do this weekend? Spin the wheel. Pre-loaded with 12 activities from relaxing to adventurous. Free, instant, no signup.";
@@ -13,7 +18,7 @@ const canonical = "/templates/weekend-activity-wheel";
 const faqItems = [
   {
     question: "How do I pick activities for the whole weekend vs. one day?",
-    answer: "Spin twice — once for Saturday, once for Sunday. Or spin for a morning activity and an afternoon activity separately. The wheel is most useful when you commit to a specific time slot.",
+    answer: "Spin twice: once for Saturday, once for Sunday. Or spin for a morning activity and an afternoon activity separately. The wheel is most useful when you commit to a specific time slot.",
   },
   {
     question: "What if the wheel picks something too adventurous for the weather?",
@@ -21,7 +26,7 @@ const faqItems = [
   },
   {
     question: "Can I use this with friends or a partner?",
-    answer: "Yes — everyone adds one suggestion to the wheel, then you spin together. Since everyone contributed, the result feels fair and no one feels their preference was ignored.",
+    answer: "Yes. Everyone adds one suggestion to the wheel, one per line, then you spin together. Since everyone contributed, the result feels fair and no one feels their preference was ignored.",
   },
 ];
 
@@ -88,7 +93,7 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
     background: linear-gradient(180deg, #0e2a4a 0%, #163d2e 100%);
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .wa-sky {
     position: fixed;
@@ -225,14 +230,6 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
     0%, 100% { filter: drop-shadow(0 0 25px rgba(251,191,36,0.4)); }
     50% { filter: drop-shadow(0 0 40px rgba(96,165,250,0.5)); }
   }
-  .wa-card {
-    background: rgba(10,25,45,0.8);
-    border: 1px solid rgba(96,165,250,0.2);
-    border-radius: 1rem;
-    padding: 1.5rem;
-  }
-  .wa-card h2 { color: #f0f9ff; }
-  .wa-card p, .wa-card li { color: rgba(240,249,255,0.65); line-height: 1.7; }
   .wa-tag {
     display: inline-flex;
     align-items: center;
@@ -245,43 +242,16 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
     background: rgba(96,165,250,0.12);
     color: #93c5fd;
   }
-  details.wa-faq {
-    background: rgba(10,25,45,0.8);
-    border: 1px solid rgba(96,165,250,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
-  details.wa-faq summary {
-    font-weight: 600;
-    color: #f0f9ff;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  details.wa-faq summary::before { content: '🌤️'; font-size: 0.9rem; }
-  details.wa-faq[open] summary::before { content: '☀️'; }
-  details.wa-faq p {
-    margin-top: 0.75rem;
-    color: rgba(240,249,255,0.65);
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-  .wa-related-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(10,25,45,0.8);
-    border: 1px solid rgba(96,165,250,0.18);
-    border-radius: 0.75rem;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .wa-related-link:hover {
-    border-color: rgba(96,165,250,0.45);
-    box-shadow: 0 0 20px rgba(96,165,250,0.12);
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .wa-sun,
+    .wa-sun-ray,
+    .wa-cloud,
+    .wa-bird,
+    .wa-petal,
+    .wa-halo-sun,
+    .wa-title { animation: none !important; }
   }
 </style>
 
@@ -293,11 +263,11 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
     { name: "Weekend Activity Spinner", url: "https://realwheelpicker.com/templates/weekend-activity-wheel" },
   ]} />
 
-  <div class="wa-page">
-    <div class="wa-sky"></div>
-    <div class="wa-halo-sun"></div>
+  <div class="wa-page dark">
+    <div aria-hidden="true" class="wa-sky"></div>
+    <div aria-hidden="true" class="wa-halo-sun"></div>
 
-    <div class="wa-sun-container">
+    <div aria-hidden="true" class="wa-sun-container">
       <div class="wa-sun"></div>
       {sunRays.map((r) => (
         <div class="wa-sun-ray" style={`--ray-rot:${r.rotation}; --ray-len:${r.length};`}></div>
@@ -305,40 +275,40 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
     </div>
 
     {clouds.map((c, i) => (
-      <div
+      <div aria-hidden="true"
         class="wa-cloud"
         style={`top:${c.top}; width:${c.width}; height:${c.height}; --cop:${c.opacity}; --cdur:${c.duration}; --cdelay:${c.delay}; --cstart:${c.startLeft === '-15%' ? '-200px' : '110vw'}; --cend:${c.startLeft === '-15%' ? '110vw' : '-200px'};`}
       ></div>
     ))}
 
     {birds.map((b) => (
-      <div
+      <div aria-hidden="true"
         class="wa-bird"
         style={`top:${b.top}; --bdur:${b.duration}; --bdelay:${b.delay}; --bsize:${b.size};`}
       >🐦</div>
     ))}
 
     {petals.map((p) => (
-      <div
+      <div aria-hidden="true"
         class="wa-petal"
         style={`left:${p.left}; width:${p.size}; height:${p.size}; background:${p.color}; --pdur:${p.duration}; --pdelay:${p.delay}; --prot:${p.rotation};`}
       ></div>
     ))}
 
-    <div class="wa-grass"></div>
+    <div aria-hidden="true" class="wa-grass"></div>
 
     <div class="wa-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Weekend Activity Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Weekend Activity Spinner</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🌞</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🌞</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight wa-title mb-3">
             Weekend Activity Spinner — What to Do This Weekend
           </h1>
@@ -356,60 +326,44 @@ const sunRays = Array.from({length: 12}, (_, i) => ({
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="wa-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">The Problem with Weekend Planning</h2>
-          <p>Most weekends don't fail because nothing was available — they fail because decision fatigue kicks in before anything gets decided. You talk about going hiking but never pick which trail. You say you want to try a new restaurant but can't agree on which one. By noon Saturday, the best options have passed.</p>
-          <p>The weekend activity wheel forces a decision in two seconds. You've already pre-loaded it with activities you'd enjoy. Whatever it picks, you start planning that activity instead of staying in the loop of "what do you want to do?"</p>
-        </div>
-
-        <div class="wa-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Make It Your Weekend Ritual</h2>
-          <p>Spin every Friday evening as a ritual with whoever you'll spend the weekend with. It sets a positive tone — you have a plan before the weekend starts. Customize the wheel seasonally: add outdoor options in summer, cozy indoor activities in winter.</p>
-          <ul class="space-y-3 mt-2">
-            <li class="flex gap-3"><span style="color:#fbbf24" class="font-bold">→</span><span><strong style="color:#f0f9ff">Summer:</strong> Beaches, hikes, outdoor concerts, farmers markets</span></li>
-            <li class="flex gap-3"><span style="color:#60a5fa" class="font-bold">→</span><span><strong style="color:#f0f9ff">Winter:</strong> Museums, cozy cafes, movie marathons, baking projects</span></li>
-            <li class="flex gap-3"><span style="color:#4ade80" class="font-bold">→</span><span><strong style="color:#f0f9ff">Spring:</strong> Garden projects, cycling, picnics, day trips</span></li>
-            <li class="flex gap-3"><span style="color:#fb923c" class="font-bold">→</span><span><strong style="color:#f0f9ff">Autumn:</strong> Pumpkin patches, apple picking, trail walks, cozy cooking</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#f0f9ff">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="wa-faq">
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#f0f9ff">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/hobby-wheel", label: "Hobby Wheel", desc: "Shorter activities — spin when you have an hour to fill." },
-              { href: "/templates/travel-destination-wheel", label: "Travel Destination Spinner", desc: "Ready for a bigger adventure? Spin for a travel destination." },
-              { href: "/templates/date-night-wheel", label: "Date Night Wheel", desc: "Spin for a random date night idea — dinner, activity, and more." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="wa-related-link">
-                  <span style="color:#60a5fa" class="font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#f0f9ff">{label}</span>
-                    <span style="color:rgba(240,249,255,0.55)" class="text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="The problem with weekend planning"
+            paragraphs={[
+              "Most weekends don't fail because nothing was available: they fail because decision fatigue kicks in before anything gets decided. You talk about going hiking but never pick which trail. You say you want to try a new restaurant but can't agree on which one. By noon Saturday, the best options have passed.",
+              "The weekend activity wheel forces a decision in a few seconds. You've already loaded it with activities you'd enjoy. Whatever it picks, you start planning that activity instead of staying in the loop of “what do you want to do?”",
+            ]}
+          />
+          <BandFacts
+            title="Make it your weekend ritual"
+            lede="Spin every Friday evening with whoever you'll spend the weekend with: you have a plan before the weekend starts. Change the list with the seasons."
+            tint="blue"
+            items={[
+              { title: "Summer", text: "Beaches, hikes, outdoor concerts, farmers markets" },
+              { title: "Winter", text: "Museums, cozy cafes, movie marathons, baking projects" },
+              { title: "Spring", text: "Garden projects, cycling, picnics, day trips" },
+              { title: "Autumn", text: "Pumpkin patches, apple picking, trail walks, cozy cooking" },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for your free time"
+            tint="gold"
+            links={[
+              { href: "/templates/hobby-wheel", title: "Random Hobby Spinner", desc: "Shorter activities: spin when you have an hour to fill." },
+              { href: "/templates/travel-destination-wheel", title: "Travel Destination Spinner", desc: "Ready for a bigger adventure? Spin for a destination." },
+              { href: "/templates/date-night-wheel", title: "Date Night Spinner", desc: "A random date night idea, from cozy to adventurous." },
+              { href: "/templates/movie-picker-wheel", title: "Movie Picker Wheel", desc: "Movie marathon? Spin for what to watch." },
+              { href: "/templates/board-game-picker", title: "Board Game Picker", desc: "Game night? Let the wheel pick the game." },
+              { href: "/templates/self-care-wheel", title: "Self-Care Wheel", desc: "A slow weekend: a random wellness activity." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

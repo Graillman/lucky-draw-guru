@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Länken kopierad', toastLinkCopiedDesc: 'Länken öppnar samma hjul.', toastSaveFailed: 'Hjulet kunde inte sparas. Försök igen.',
     toastWheelSaved: 'Hjulet publicerat i galleriet.', toolbarAddImage: 'Lägg till bild', toolbarChangeImage: 'Byt bild', toolbarSave: 'Publicera', toolbarSaving: 'Sparar…',
     weight: 'Vikt', wheelPrefix: 'Hjul', winnerModalClose: 'Stäng', winnerModalRemove: 'Ta bort', winnerModalTitle: 'Vi har en vinnare!',
+    footerSweepstakes: 'Pristävlingar', footerUniversal: 'Universell dragning', languageMenu: 'Byt språk',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'Ett alternativ per rad. Ändringar syns direkt på hjulet.', resetToDefaults: 'Återställ standard',
+    shareWheel: 'Dela hjulet', shareWheelCopied: 'Länken kopierad!',
+    shareWheelHint: 'Alla som öppnar länken får samma hjul – inget konto behövs.',
+    soundOn: 'Ljud på', soundOff: 'Ljud av', noRecentWinners: 'Inga vinnare än – snurra hjulet!',
+    clearHistory: 'Rensa historik', loadedFromLink: 'Hjulet laddades från en delad länk',
   },
   home: {
     addTitle: 'Lägg till rubrik', titlePh: 'Lottningens namn',

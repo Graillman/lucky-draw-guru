@@ -19,7 +19,7 @@ const ui: ExtraUI = {
     indexClearResults: 'Очистить результаты', indexNoResults: 'Крутите колесо — результаты появятся здесь', indexResultsTab: 'Результаты',
     launchDraw: 'Крутить колесо', localStorageSaved: 'Список хранится только в вашем браузере.', moreParticipants: 'участников ещё',
     navAbout: 'О нас', navBlog: 'Блог', navClassroom: 'Кого спросить на уроке', navCoinFlip: 'Орёл или решка', navDecisionWheel: 'Колесо решений',
-    navExploreTools: 'Другие инструменты', navFullscreen: 'Во весь экран', navGiveaway: 'Розыгрыш', navGiveawaySubtitle: 'Для блогеров и авторов',
+    navExploreTools: 'Инструменты', navFullscreen: 'Во весь экран', navGiveaway: 'Розыгрыш', navGiveawaySubtitle: 'Для блогеров и авторов',
     navHome: 'Главная', navImport: 'Импорт', navImportCsv: 'Импорт CSV', navImportTxt: 'Импорт TXT', navNumberPicker: 'Случайное число',
     navPartyWheel: 'Колесо для вечеринки', navSpinBottle: 'Бутылочка', navSpinWheel: 'Колесо фортуны', navTruthDare: 'Правда или действие',
     navWeighted: 'Колесо с процентами', navWeightedSubtitle: 'Свой шанс у каждого варианта', navWheelOfNames: 'Колесо имён', navWheelOfNamesSubtitle: 'классический выбор имени',
@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Ссылка скопирована', toastLinkCopiedDesc: 'По этой ссылке откроется то же колесо.', toastSaveFailed: 'Не удалось сохранить колесо. Попробуйте ещё раз.',
     toastWheelSaved: 'Колесо опубликовано в галерее.', toolbarAddImage: 'Добавить картинку', toolbarChangeImage: 'Сменить картинку', toolbarSave: 'Опубликовать', toolbarSaving: 'Сохранение…',
     weight: 'Вес', wheelPrefix: 'Колесо', winnerModalClose: 'Закрыть', winnerModalRemove: 'Убрать', winnerModalTitle: 'У нас есть победитель!',
+    footerSweepstakes: 'Призовые розыгрыши', footerUniversal: 'Универсальный розыгрыш', languageMenu: 'Сменить язык',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'По одному варианту на строку. Изменения сразу появляются на колесе.', resetToDefaults: 'Восстановить по умолчанию',
+    shareWheel: 'Поделиться колесом', shareWheelCopied: 'Ссылка скопирована!',
+    shareWheelHint: 'По ссылке любой увидит то же колесо — без регистрации.',
+    soundOn: 'Звук включён', soundOff: 'Звук выключен', noRecentWinners: 'Победителей пока нет — крутите колесо!',
+    clearHistory: 'Очистить историю', loadedFromLink: 'Колесо открыто по ссылке',
   },
   home: {
     addTitle: 'Добавить заголовок', titlePh: 'Название розыгрыша',

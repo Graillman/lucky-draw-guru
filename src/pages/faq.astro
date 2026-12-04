@@ -3,93 +3,206 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import FaqAccordionIsland from '@/components/FaqAccordionIsland';
-import FaqPageHeaderIsland from '@/components/FaqPageHeaderIsland';
 
-const title = "Random Picker FAQ — Common Questions Answered | Real Wheel Picker";
-const description = "Answers to the most common questions about Real Wheel Picker: randomness, fairness, privacy, giveaway rules, classroom use, and more. Free, no signup required.";
+const title = "Random Picker FAQ: Fairness, Privacy, Giveaways";
+const description = "How the wheel picks a winner, what happens to the names you type, how to run a giveaway people trust, and how to use every option. Free, no signup.";
 const canonical = "/faq";
 
-const faqItems = [
+// One list for the page and its structured data, so the two always match.
+// Answers may hold links; the structured data gets them as plain text.
+const GROUPS = [
   {
-    question: "Is this random picker actually fair, or is that just marketing?",
-    answer: "It's verifiable. Every draw calls window.crypto.getRandomValues(), the browser API that backs TLS handshakes and password generators. You can open DevTools → Sources → find the spin function and read the line yourself. There's no server roundtrip, so we couldn't manipulate the result if we tried — the page wouldn't know which entry you'd want to win.",
+    id: "fairness",
+    title: "Fairness and randomness",
+    paint: "#e0452f",
+    items: [
+      {
+        q: "Is the wheel really random?",
+        a: "Yes. Where the wheel stops comes from your browser's <code>crypto.getRandomValues()</code>, the cryptographically secure generator that security code relies on, seeded by your operating system. Nobody can steer or predict a spin, us included, and every spin is independent of the ones before. The method is written out step by step in <a href=\"/how-the-wheel-works\">how the wheel picks a winner</a>.",
+      },
+      {
+        q: "Does every entry have the same chance?",
+        a: "On a standard wheel, yes: each entry gets an equal slice, so with 20 names each has a 1 in 20 chance. On the <a href=\"/weighted-random-picker\">weighted picker</a> you give each entry a weight, and its chance becomes its weight divided by the total; the picker shows every percentage before you spin.",
+      },
+      {
+        q: "Can I give someone more chances by typing their name twice?",
+        a: "No: the entries box merges identical lines, so a name typed twice still counts once. To give extra chances, use the <a href=\"/weighted-random-picker\">weighted picker</a> and raise that entry's weight.",
+      },
+      {
+        q: "Why did the same name come up twice in a row?",
+        a: "Because spins are independent: with 10 names there is a 1 in 10 chance that the next spin repeats the last winner. If each person should be picked only once, use \"Remove Winner &amp; Re-spin\" after each draw, or the <a href=\"/random-picker-no-repeat\">no-repeat picker</a>, which takes each winner off the wheel for you.",
+      },
+      {
+        q: "Can anyone check a draw afterwards?",
+        a: "Yes, with the <a href=\"/wheel-spinner-for-presentations\">official draw</a>. Before the spin it shows the fingerprint (SHA-256) of a secret seed; after the spin it reveals the seed. The certificate link lets anyone's browser redo the draw from that seed and the list, and confirm the same winner comes out.",
+      },
+    ],
   },
   {
-    question: "How is crypto.getRandomValues() different from Math.random()?",
-    answer: "Math.random() uses a deterministic pseudo-random algorithm seeded by a timestamp. Given the seed and the call sequence, the output is reproducible — which is fine for visual effects but bad for prize draws where someone with the timestamp could in principle reproduce your sequence. crypto.getRandomValues() pulls from a kernel-level CSPRNG that mixes hardware entropy (CPU jitter, mouse-movement timing, etc.) and is not reproducible. Same RNG that TLS uses.",
+    id: "privacy",
+    title: "Your names and your privacy",
+    paint: "#2d5cc8",
+    items: [
+      {
+        q: "Where are the names I type stored?",
+        a: "In your browser only (its local storage), so a list is still there the next time you open the same tool on the same device. The names are not sent to our servers. The Clear button, or clearing your browser data, removes them.",
+      },
+      {
+        q: "What does a share link contain?",
+        a: "The list itself, written after the # of the link. That part of a link is never sent to a server: it is read by the browser of the person who opens it. Anyone with the link can see the entries, so share it only with people who may.",
+      },
+      {
+        q: "Does the site use cookies?",
+        a: "The tools need none. The site is paid for by ads from Google AdSense, which uses cookies. The banner lets you accept personalised ads or decline them, in which case Google shows ads that are not based on your browsing. The <a href=\"/privacy-policy\">privacy policy</a> has the details.",
+      },
+      {
+        q: "Do I need an account?",
+        a: "No. Every tool works without signing up and without giving an email address.",
+      },
+    ],
   },
   {
-    question: "What do you store about me on your servers?",
-    answer: "Nothing about your draws. The site has Google AdSense, which sets advertising cookies — that's the only third-party tracking. Your participant list lives in your browser's localStorage (you can wipe it via the trash icon or DevTools → Application → Local Storage). We don't have an API endpoint that accepts your list, which means we don't have an inbox of leaked rosters either.",
+    id: "giveaways",
+    title: "Giveaways and contests",
+    paint: "#f4b72f",
+    items: [
+      {
+        q: "Can I use it for an Instagram, TikTok or YouTube giveaway?",
+        a: "Yes. Copy the entries (the usernames from the comments), paste them into the <a href=\"/giveaway-picker\">giveaway picker</a> or the picker for your platform, and spin. The platform pickers let you exclude accounts (yours, your team's) and draw backup winners in case a winner does not answer.",
+      },
+      {
+        q: "How do I show my audience the draw was fair?",
+        a: "Show the full list on screen before you spin, record the whole spin, and post the recording with the result. For a proof anyone can check later, run it with the <a href=\"/wheel-spinner-for-presentations\">official draw</a> and share its certificate.",
+      },
+      {
+        q: "Can I draw several winners at once?",
+        a: "Yes. Set the number of winners before you spin: each winner is drawn from the entries left after the previous one, so nobody wins twice. On the giveaway pickers you can also draw backup winners.",
+      },
+      {
+        q: "Is a giveaway with a random draw legal?",
+        a: "In most places a free giveaway decided by chance is allowed, but the rules differ by country and by platform (official rules, no purchase required, age limits, no tagging of the platform). Our <a href=\"/blog/giveaway-legal-guide\">giveaway legal guide</a> covers the usual requirements; for large prizes, check with a lawyer where you live.",
+      },
+    ],
   },
   {
-    question: "Can I use this for Instagram or YouTube giveaways?",
-    answer: "Yes, and the platform-specific pages handle the awkward bits: Instagram's reply-thread paste, YouTube's Newest-first sort trap, TikTok's interleaved comments. The dedicated /instagram-giveaway-picker / /youtube-giveaway-picker / /tiktok-giveaway-picker pages all run the same crypto-RNG underneath but with platform-aware comment cleaning.",
+    id: "using",
+    title: "Using the wheel",
+    paint: "#178f66",
+    items: [
+      {
+        q: "How many entries can a wheel hold?",
+        a: "Thousands. Past a few dozen, the names get too small to read on the slices, but every entry keeps its exact chance and the winner is always shown in full.",
+      },
+      {
+        q: "How do I import a list?",
+        a: "Paste it into the entries box, one name per line. You can also import a CSV, TXT or Excel (.xlsx) file from the header (Import) or from the list tools under the box. In a table, the name column is used, and the cells you copy from a spreadsheet give one entry per row.",
+      },
+      {
+        q: "Can I show the wheel on a projector or a stream?",
+        a: "Yes. On a computer, the full-screen button in the header fills the screen with the page, which suits a projector. For a stream overlay or another website, the <a href=\"/spin-wheel-widget\">wheel widget</a> gives you a link and an embed code that show only the wheel.",
+      },
+      {
+        q: "Does it work on phones and tablets?",
+        a: "Yes. Tap the wheel or the button to spin, or swipe across the wheel. The page scrolls normally when your finger moves up or down.",
+      },
+      {
+        q: "Are there ready-made wheels?",
+        a: "Yes: the <a href=\"/templates\">templates</a> open a wheel already filled for a classroom, a party, dinner, chores, games and more. You can edit every entry before you spin.",
+      },
+    ],
   },
   {
-    question: "What's the difference between equal-odds and weighted draws?",
-    answer: "Equal-odds means every entry gets the same segment size (1/N each). Weighted means you assign per-entry weights (numbers) and the segment sizes scale to match — entry with weight 5 takes 5× the space of weight 1. Use the /weighted-random-picker for tickets-purchased, sub-tier, or donation-amount draws. The wheel shows the exact percentages live as you edit.",
+    id: "free",
+    title: "Price",
+    paint: "#5b47a8",
+    items: [
+      {
+        q: "Is it really free?",
+        a: "Yes, every tool and every option. The site is paid for by ads; there is no paid plan and nothing to unlock.",
+      },
+      {
+        q: "Who makes Real Wheel Picker?",
+        a: "An independent developer based in France. You can read <a href=\"/about\">how the site works</a> or <a href=\"/contact\">write to us</a>.",
+      },
+    ],
   },
-  {
-    question: "Can I pick multiple winners in one draw?",
-    answer: "Yes. Set the winners count above the wheel before spinning. The picker draws without replacement — first winner gets removed from the pool, second winner comes from the remaining N-1, and so on. The result panel shows them in draw order. Useful for 1st/2nd/3rd place sequences.",
-  },
-  {
-    question: "Does it work on phones and tablets?",
-    answer: "Yes. The canvas renders the same on mobile as on desktop, and the spin works via tap or swipe instead of click. The one caveat: the wheel sizes to viewport height, so on a tall narrow screen it'll be smaller than on a 16:9 monitor. If you need a larger wheel on mobile, the fullscreen icon (top-right) gives you the entire viewport.",
-  },
-  {
-    question: "What's the catch? Why is it free?",
-    answer: "The site runs Google AdSense — not paywalled tools, not feature locks. Ads sit in fixed slots that don't overlay the wheel. The tool is genuinely free with no usage caps. If you find that annoying, an uBlock-style blocker disables them and we don't paywall in response. The math doesn't change either way.",
-  },
-];
+] as const;
+
+const plain = (html: string) =>
+  html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqItems.map((item) => ({
-    "@type": "Question",
-    "name": item.question,
-    "acceptedAnswer": { "@type": "Answer", "text": item.answer },
-  })),
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "@id": "https://realwheelpicker.com/faq#faq",
+      "url": "https://realwheelpicker.com/faq",
+      "mainEntity": GROUPS.flatMap((g) =>
+        g.items.map((it) => ({
+          "@type": "Question",
+          "name": it.q,
+          "acceptedAnswer": { "@type": "Answer", "text": plain(it.a) },
+        })),
+      ),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
+        { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://realwheelpicker.com/faq" },
+      ],
+    },
+  ],
 };
 ---
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
+  <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <main id="main" class="page-body faq-page">
+      <header class="faq-head">
+        <nav aria-label="breadcrumb" class="blog-crumbs">
+          <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">FAQ</span>
+        </nav>
+        <h1 class="blog-title">Questions about the wheel</h1>
+        <p class="blog-lede">Short answers on how a winner is picked, what happens to the names you type, and how to run a draw people trust.</p>
+        <nav class="shelf-nav" aria-label="Topics">
+          {GROUPS.map((g) => (
+            <a href={`#${g.id}`}>
+              <span class="shelf-dot" style={`--shelf: ${g.paint}`} aria-hidden="true" />
+              {g.title}
+              <span class="shelf-count">{g.items.length}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
 
-      <FaqPageHeaderIsland client:load />
+      {GROUPS.map((g, i) => (
+        <section id={g.id} class:list={["band", "band-split", "faq-group", i % 2 === 1 && "is-tinted"]} style={`--shelf: ${g.paint}`}>
+          <h2 class="band-title">{g.title}</h2>
+          <div class="faq">
+            {g.items.map((it) => (
+              <details>
+                <summary>{it.q}</summary>
+                <p set:html={it.a} />
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
 
-      <FaqAccordionIsland client:load />
-
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Still have questions?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The questions we get most often that aren't in the list above: how to put the wheel on a website (the <a href="/spin-wheel-widget" class="text-primary hover:underline">spin wheel widget</a> writes the code), how to verify a winner after the fact (screen-record the spin, the recording is the proof), what happens if a winner doesn't respond within X days (remove them in the result panel and re-spin from the remaining pool).
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For anything not covered, the <a href="/contact" class="text-primary hover:underline">contact page</a> has the email. We answer questions about the maths in detail because we'd rather you understood how the tool works than took our word for it.
-        </p>
+      <section class="band band-split faq-more">
+        <h2 class="band-title">Still a question?</h2>
+        <div class="band-prose">
+          <p>Write to us from the <a href="/contact">contact page</a>: questions, bugs and ideas for new wheels are all welcome. The <a href="/blog">guides</a> go further on giveaways, classrooms and team picking.</p>
+        </div>
       </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      <section class="text-center py-8 space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">Ready to pick a winner?</h2>
-        <a
-          href="/"
-          class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity"
-        >
-          Start Your Free Draw
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-      </section>
-
-      <AdPlaceholder position="bottom" client:visible />
     </main>
+
+    <div class="max-w-4xl mx-auto px-4 pb-10">
+      <AdPlaceholder position="bottom" client:visible />
+    </div>
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>

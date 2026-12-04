@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Team Building Activity Spinner — Group Activities";
 const description = "Spin for a random team building activity. Pre-loaded with 10 proven activities for offsites, retreats, and virtual team events.";
@@ -13,20 +18,20 @@ const canonical = "/templates/team-building-wheel";
 const faqItems = [
   {
     question: "How do we use this for a remote team?",
-    answer: "Several activities work great remotely: Two truths one lie, Trivia, Show and tell, Speed networking (in breakout rooms), and Pair interviews. Mark which ones are remote-compatible and spin from that subset.",
+    answer: "Several activities work great remotely: Two truths and a lie, Trivia, Show and tell, Speed networking (in breakout rooms), and Pair interviews. Keep only the remote-compatible ones on the wheel and spin from that subset.",
   },
   {
     question: "How long do team building activities typically take?",
-    answer: "15-30 minutes for most of these. Speed networking and trivia can be longer if you want. For half-day retreats, spin 3-4 activities with breaks in between. For a 30-minute team call, spin once and do that one activity well.",
+    answer: "15 to 30 minutes for most of these. Speed networking and trivia can be longer if you want. For half-day retreats, spin 3 or 4 activities with breaks in between (“Remove Winner & Re-spin” avoids doing one twice). For a 30-minute team call, spin once and do that one activity well.",
   },
   {
     question: "Can I add activities specific to our company culture?",
-    answer: "Absolutely — and you should. Generic activities matter less than ones tailored to your team's interests and inside jokes. Add your own and remove anything that wouldn't land.",
+    answer: "Yes, and you should. Generic activities matter less than ones tailored to your team's interests and inside jokes. Add your own, one per line, and remove anything that wouldn't land.",
   },
 ];
 
 const defaultParticipants = [
-  { pseudo: "Two truths, one lie", weight: 1 },
+  { pseudo: "Two truths and a lie", weight: 1 },
   { pseudo: "Scavenger hunt", weight: 1 },
   { pseudo: "Trivia game", weight: 1 },
   { pseudo: "Escape room", weight: 1 },
@@ -90,7 +95,7 @@ const rainbowLayers = [
     background: #060210;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .tb-sky {
     position: fixed;
@@ -187,14 +192,6 @@ const rainbowLayers = [
     0% { background-position: 0% center; }
     100% { background-position: 200% center; }
   }
-  .tb-card {
-    background: rgba(6,2,16,0.85);
-    border: 1px solid rgba(239,68,68,0.22);
-    border-radius: 1rem;
-    padding: 1.5rem;
-  }
-  .tb-card h2 { color: #fdf4ff; }
-  .tb-card p, .tb-card li { color: rgba(253,244,255,0.65); line-height: 1.7; }
   .tb-tag {
     display: inline-flex;
     align-items: center;
@@ -207,44 +204,6 @@ const rainbowLayers = [
     background: rgba(239,68,68,0.1);
     color: #fca5a5;
   }
-  details.tb-faq {
-    background: rgba(6,2,16,0.85);
-    border: 1px solid rgba(239,68,68,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
-  details.tb-faq summary {
-    font-weight: 600;
-    color: #fdf4ff;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  details.tb-faq summary::before { content: '🤝'; font-size: 0.9rem; }
-  details.tb-faq[open] summary::before { content: '🏆'; }
-  details.tb-faq p {
-    margin-top: 0.75rem;
-    color: rgba(253,244,255,0.65);
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-  .tb-related-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(6,2,16,0.85);
-    border: 1px solid rgba(239,68,68,0.18);
-    border-radius: 0.75rem;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .tb-related-link:hover {
-    border-color: rgba(239,68,68,0.45);
-    box-shadow: 0 0 20px rgba(239,68,68,0.12);
-  }
   @keyframes tbHandshakeWave {
     0%, 100% { transform: rotate(-5deg) scale(1); }
     50% { transform: rotate(5deg) scale(1.1); }
@@ -252,6 +211,17 @@ const rainbowLayers = [
   .tb-banner-icon {
     display: inline-block;
     animation: tbHandshakeWave 2s ease-in-out infinite;
+  }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .tb-rainbow-layer,
+    .tb-halo-center,
+    .tb-confetti,
+    .tb-festive,
+    .tb-star,
+    .tb-title,
+    .tb-banner-icon { animation: none !important; }
   }
 </style>
 
@@ -263,33 +233,33 @@ const rainbowLayers = [
     { name: "Team Building Activity Spinner", url: "https://realwheelpicker.com/templates/team-building-wheel" },
   ]} />
 
-  <div class="tb-page">
-    <div class="tb-sky"></div>
-    <div class="tb-halo-center"></div>
+  <div class="tb-page dark">
+    <div aria-hidden="true" class="tb-sky"></div>
+    <div aria-hidden="true" class="tb-halo-center"></div>
 
     {rainbowLayers.map((r) => (
-      <div
+      <div aria-hidden="true"
         class="tb-rainbow-layer"
         style={`background:${r.color}; width:${r.width}; top:${r.top}; --rop:${r.opacity};`}
       ></div>
     ))}
 
     {confetti.map((c) => (
-      <div
+      <div aria-hidden="true"
         class="tb-confetti"
         style={`left:${c.left}; width:${c.isCircle ? c.width : c.width}; height:${c.isCircle ? c.width : c.height}; background:${c.color}; border-radius:${c.isCircle ? '50%' : '2px'}; --tdur:${c.duration}; --tdelay:${c.delay}; --trot:${c.rotation}; box-shadow: 0 0 3px ${c.color}44;`}
       ></div>
     ))}
 
     {festiveEmojis.map((e) => (
-      <div
+      <div aria-hidden="true"
         class="tb-festive"
         style={`left:${e.left}; --fdur:${e.duration}; --fdelay:${e.delay}; --fsize:${e.size};`}
       >{e.emoji}</div>
     ))}
 
     {stars.map((s) => (
-      <div
+      <div aria-hidden="true"
         class="tb-star"
         style={`left:${s.left}; top:${s.top}; --ssize:${s.size}; --sdur:${s.duration}; --sdelay:${s.delay}; color:${s.color};`}
       >★</div>
@@ -298,15 +268,15 @@ const rainbowLayers = [
     <div class="tb-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Team Building Activity Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Team Building Activity Spinner</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3 tb-banner-icon">🤝</div>
+          <div class="text-5xl mb-3 tb-banner-icon" aria-hidden="true">🤝</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight tb-title mb-3">
             Team Building Activity Spinner — Random Group Activities
           </h1>
@@ -324,59 +294,43 @@ const rainbowLayers = [
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="tb-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Why Random Selection Works for Team Activities</h2>
-          <p>Choosing team activities by committee is famously slow. Some people want something active, others prefer low-key. Someone always vetoes the suggestion they personally find awkward. The negotiation takes longer than the activity would have.</p>
-          <p>Pre-loading the wheel with activities that have already been screened for your team's culture and logistics removes the debate. Everyone agreed to the list; the wheel just picks from it. The randomness also adds a bit of suspense that makes people more curious about what they'll be doing.</p>
-        </div>
-
-        <div class="tb-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Best Practices for Team Activities</h2>
-          <ul class="space-y-3">
-            <li class="flex gap-3"><span style="color:#ef4444" class="font-bold">→</span><span><strong style="color:#fdf4ff">Screen your list first:</strong> Remove anything logistically impossible (escape room for remote teams).</span></li>
-            <li class="flex gap-3"><span style="color:#f59e0b" class="font-bold">→</span><span><strong style="color:#fdf4ff">Time-box it:</strong> Set a clear end time before you start the activity. Teams engage more when they know it's finite.</span></li>
-            <li class="flex gap-3"><span style="color:#22c55e" class="font-bold">→</span><span><strong style="color:#fdf4ff">Include the quiet ones:</strong> Pick activities with low performance anxiety for your first few spins.</span></li>
-            <li class="flex gap-3"><span style="color:#3b82f6" class="font-bold">→</span><span><strong style="color:#fdf4ff">Rotate ownership:</strong> Whoever the wheel selects as "winner" runs the next activity planning.</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fdf4ff">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="tb-faq">
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fdf4ff">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/meeting-icebreaker-wheel", label: "Meeting Icebreaker Spinner", desc: "Quick questions to warm up any team gathering." },
-              { href: "/classroom-picker", label: "Classroom Picker", desc: "Call on students at random." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="tb-related-link">
-                  <span style="color:#ef4444" class="font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#fdf4ff">{label}</span>
-                    <span style="color:rgba(253,244,255,0.55)" class="text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Why random selection works for team activities"
+            paragraphs={[
+              "Choosing team activities by committee is famously slow. Some people want something active, others prefer low-key. Someone always vetoes the suggestion they personally find awkward. The negotiation takes longer than the activity would have.",
+              "Loading the wheel with activities that have already been screened for your team's culture and logistics removes the debate. Everyone agreed to the list; the wheel just picks from it. The randomness also adds a bit of suspense that makes people more curious about what they'll be doing.",
+            ]}
+          />
+          <BandFacts
+            title="Best practices for team activities"
+            tint="blue"
+            items={[
+              { title: "Screen your list first", text: "Remove anything logistically impossible, like an escape room for a remote team." },
+              { title: "Time-box it", text: "Set a clear end time before you start the activity. Teams engage more when they know it's finite." },
+              { title: "Include the quiet ones", text: "Pick activities with low performance anxiety for your first few spins." },
+              { title: "Rotate ownership", text: "Take turns planning the next activity, or put your teammates on the <a href=\"/wheel-of-names\">wheel of names</a> to pick who plans it." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for teams"
+            tint="gold"
+            links={[
+              { href: "/templates/meeting-icebreaker-wheel", title: "Meeting Icebreaker Spinner", desc: "Quick questions to warm up any team gathering." },
+              { href: "/templates/icebreaker-wheel", title: "Icebreaker Wheel", desc: "Conversation starters for teams and groups." },
+              { href: "/templates/would-you-rather-wheel", title: "Would You Rather Wheel", desc: "Fun dilemmas that get teams talking." },
+              { href: "/templates/sprint-retrospective-wheel", title: "Sprint Retro Wheel", desc: "Random prompts for agile retrospectives." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "A fair turn order for any group activity." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Pick who plans the next activity." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -5,24 +5,41 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Baby Name Spinner Wheel — Pick a Name by Chance";
 const description = "Can't decide on a baby name? Put your top choices on the wheel and let fate decide. A fun way to narrow down your shortlist.";
 const canonical = "/templates/baby-name-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What if the wheel picks a name I hate?",
-    answer: "Remove it from the wheel and spin again. The wheel works best when all remaining options are ones you could genuinely accept.",
+    q: "What if the wheel picks a name I hate?",
+    a: "Click <em>Remove Winner &amp; Re-spin</em>: the name leaves the wheel and the wheel spins again. The wheel works best when all remaining options are ones you could genuinely accept.",
   },
   {
-    question: "Can I use this for pet names too?",
-    answer: "Absolutely — it works for any naming decision. Pets, characters, businesses, whatever needs a name.",
+    q: "Can we give our favorite names a better chance?",
+    a: "Not on this wheel: every name has exactly the same chance. To give each name its own odds, use the <a href=\"/weighted-random-picker\">weighted random picker</a>.",
   },
   {
-    question: "Should we tell people the wheel picked the name?",
-    answer: "That's up to you. Some parents love the story; others prefer to say they 'just loved it.' Either way, it's a great conversation starter.",
+    q: "Can I use this for pet names too?",
+    a: "Absolutely. It works for any naming decision: pets, characters, businesses, whatever needs a name.",
   },
+  {
+    q: "Should we tell people the wheel picked the name?",
+    a: "That's up to you. Some parents love the story; others prefer to say they ‘just loved it’. Either way, it's a great conversation starter.",
+  },
+];
+
+const ORIGINS = [
+  { title: "Classic English", text: "William, Charlotte, Henry, Eleanor, George, Alice" },
+  { title: "Irish", text: "Aoife, Ciarán, Siobhán, Pádraig, Niamh, Darragh" },
+  { title: "Scandinavian", text: "Astrid, Lars, Freya, Bjørn, Ingrid, Magnus" },
+  { title: "Japanese", text: "Hana, Kenji, Yuki, Riku, Sakura, Haruto" },
 ];
 
 const defaultParticipants = [
@@ -58,7 +75,7 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
     background: #1a0f1f;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Soft pastel sky — pink to blue gradient */
@@ -200,46 +217,31 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
     backdrop-filter: blur(6px);
   }
 
-  .baby-card {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(253,164,175,0.2);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.2s;
-  }
-
-  .baby-card:hover {
-    border-color: rgba(253,164,175,0.45);
-  }
-
-  .baby-inner-card {
-    background: rgba(253,164,175,0.08);
-    border: 1px solid rgba(253,164,175,0.15);
-    border-radius: 0.5rem;
-    padding: 0.875rem;
-  }
-
-  details.baby-faq {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(147,197,253,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .baby-sky,
+    .baby-star,
+    .baby-butterfly,
+    .baby-sparkle,
+    .baby-moon,
+    .baby-cloud,
+    .baby-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Baby Name Wheel", url: "https://realwheelpicker.com/templates/baby-name-wheel" },
   ]} />
 
-  <div class="baby-page">
-    <div class="baby-sky"></div>
-    <div class="baby-moon"></div>
+  <div class="baby-page dark">
+    <div aria-hidden="true" class="baby-sky"></div>
+    <div aria-hidden="true" class="baby-moon"></div>
 
     <!-- Drifting soft clouds -->
     {[
@@ -248,7 +250,7 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
       {top:"65%",h:"90px", w:"200px",bg:"rgba(249,168,212,0.22)",dur:"28s",delay:"-8s"},
       {top:"82%",h:"70px", w:"160px",bg:"rgba(165,243,252,0.18)",dur:"42s",delay:"-22s"},
     ].map(({top,h,w,bg,dur,delay}) => (
-      <div class="baby-cloud" style={`top:${top};height:${h};width:${w};background:${bg};animation-duration:${dur};animation-delay:${delay};`}></div>
+      <div aria-hidden="true" class="baby-cloud" style={`top:${top};height:${h};width:${w};background:${bg};animation-duration:${dur};animation-delay:${delay};`}></div>
     ))}
 
     <!-- Falling soft stars -->
@@ -256,7 +258,7 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
       const starSymbols = ["✦","✧","★","✩","✪","✫"];
       const pinkBlue = ["#fda4af","#a5f3fc","#fbcfe8","#bfdbfe","#f9a8d4","#93c5fd"];
       return (
-        <div
+        <div aria-hidden="true"
           class="baby-star"
           style={`left:${(i*5.6)%100}%;font-size:${0.6+(i%4)*0.3}rem;color:${pinkBlue[i%pinkBlue.length]};animation-duration:${10+(i%6)*2}s,${2+(i%3)*0.7}s;animation-delay:-${(i*1.8)%15}s,-${i*0.4}s;`}
         >{starSymbols[i%starSymbols.length]}</div>
@@ -272,7 +274,7 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
       {l:"90%", t:"55%", d:"10s", delay:"3s"},
       {l:"40%", t:"15%", d:"7s",  delay:"5s"},
     ].map(({l,t,d,delay}) => (
-      <div class="baby-butterfly" style={`left:${l};top:${t};animation-duration:${d};animation-delay:${delay};`}>🦋</div>
+      <div aria-hidden="true" class="baby-butterfly" style={`left:${l};top:${t};animation-duration:${d};animation-delay:${delay};`}>🦋</div>
     ))}
 
     <!-- Sparkle dots -->
@@ -286,7 +288,7 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
       {l:"60%", t:"88%", bg:"#fecdd3", d:"2.6s"},
       {l:"33%", t:"42%", bg:"#bae6fd", d:"3.4s"},
     ].map(({l,t,bg,d}) => (
-      <div class="baby-sparkle" style={`left:${l};top:${t};width:7px;height:7px;background:${bg};box-shadow:0 0 8px ${bg};animation-duration:${d};`}></div>
+      <div aria-hidden="true" class="baby-sparkle" style={`left:${l};top:${t};width:7px;height:7px;background:${bg};box-shadow:0 0 8px ${bg};animation-duration:${d};`}></div>
     ))}
 
     <div class="baby-content">
@@ -294,16 +296,16 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/45">Baby Name Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Baby Name Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🍼</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🍼</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight baby-title mb-3">
             Baby Name Spinner Wheel
           </h1>
@@ -321,78 +323,37 @@ const myColors = ['#fda4af','#a5f3fc','#fbcfe8','#bfdbfe','#f9a8d4','#93c5fd','#
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={myColors} wheelShape="circle" hubTheme="rose" client:load />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="baby-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Baby Name Dilemma</h2>
-          <p class="text-white/55 leading-relaxed">
-            You've been discussing baby names for weeks. Both of you have strong opinions. The list is down to 8 names and nobody will budge. The wheel doesn't have feelings — it just picks. Once you see the result, notice how you both feel: relief or disappointment? That gut reaction tells you everything.
-          </p>
-          <p class="text-white/55 leading-relaxed">
-            Use this as a starting point, not a final verdict. The wheel helps you break analysis paralysis and start leaning toward something concrete.
-          </p>
-        </div>
-
-        <div class="baby-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Name Origin Themes</h2>
-          <div class="space-y-3">
-            <div class="baby-inner-card">
-              <p class="font-semibold text-white/80 text-sm mb-1">🏰 Classic English</p>
-              <p class="text-white/50 text-sm">William, Charlotte, Henry, Eleanor, George, Alice</p>
-            </div>
-            <div class="baby-inner-card" style="border-color:rgba(147,197,253,0.2);">
-              <p class="font-semibold text-white/80 text-sm mb-1">🍀 Irish</p>
-              <p class="text-white/50 text-sm">Aoife, Ciarán, Siobhán, Padraig, Niamh, Darragh</p>
-            </div>
-            <div class="baby-inner-card" style="border-color:rgba(165,243,252,0.2);">
-              <p class="font-semibold text-white/80 text-sm mb-1">❄️ Scandinavian</p>
-              <p class="text-white/50 text-sm">Astrid, Lars, Freya, Bjorn, Ingrid, Magnus</p>
-            </div>
-            <div class="baby-inner-card" style="border-color:rgba(249,168,212,0.2);">
-              <p class="font-semibold text-white/80 text-sm mb-1">🌸 Japanese</p>
-              <p class="text-white/50 text-sm">Hana, Kenji, Yuki, Riku, Sakura, Haruto</p>
-            </div>
-          </div>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="baby-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/55 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/", label: "🎡 Spin the Wheel", desc: "The main wheel picker — add any options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/party-wheel", label: "🎉 Party Wheel", desc: "Pre-loaded with party game ideas." },
-              { href: "/templates", label: "✨ All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="baby-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="The baby name dilemma"
+            paragraphs={[
+              "You've been discussing baby names for weeks. Both of you have strong opinions. The list is down to 8 names and nobody will budge. The wheel doesn't have feelings: it just picks. Once you see the result, notice how you both feel. Relief or disappointment? That gut reaction tells you everything.",
+              "Use this as a starting point, not a final verdict. The wheel helps you break analysis paralysis and start leaning toward something concrete.",
+            ]}
+          />
+          <BandFacts
+            title="Name origin themes"
+            lede="Paste a list into the entries, one name per line, to spin within a theme."
+            tint="blue"
+            items={ORIGINS}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="Related wheels and tools"
+            tint="gold"
+            links={[
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+              { href: "/templates/alphabet-wheel", title: "Alphabet Wheel", desc: "A random letter to start the name with." },
+              { href: "/weighted-random-picker", title: "Weighted Random Picker", desc: "Give each name its own odds." },
+              { href: "/random-picker-no-repeat", title: "No-Repeat Picker", desc: "Every name is drawn once before anyone is drawn twice." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Choose between any list of options." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

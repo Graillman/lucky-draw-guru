@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'लिंक कॉपी हो गया', toastLinkCopiedDesc: 'यह लिंक यही पहिया खोलता है।', toastSaveFailed: 'पहिया सहेजा नहीं जा सका। फिर कोशिश करें।',
     toastWheelSaved: 'पहिया गैलरी में प्रकाशित हो गया।', toolbarAddImage: 'तस्वीर जोड़ें', toolbarChangeImage: 'तस्वीर बदलें', toolbarSave: 'प्रकाशित करें', toolbarSaving: 'सहेज रहे हैं…',
     weight: 'भार', wheelPrefix: 'पहिया', winnerModalClose: 'बंद करें', winnerModalRemove: 'हटाएँ', winnerModalTitle: 'विजेता मिल गया!',
+    footerSweepstakes: 'इनामी ड्रॉ', footerUniversal: 'यूनिवर्सल ड्रॉ', languageMenu: 'भाषा बदलें',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'हर पंक्ति में एक विकल्प। बदलाव तुरंत पहिये पर दिखते हैं।', resetToDefaults: 'डिफ़ॉल्ट पर लौटें',
+    shareWheel: 'पहिया शेयर करें', shareWheelCopied: 'लिंक कॉपी हो गया!',
+    shareWheelHint: 'लिंक खोलने वाले हर व्यक्ति को यही पहिया दिखेगा — कोई अकाउंट नहीं चाहिए।',
+    soundOn: 'आवाज़ चालू', soundOff: 'आवाज़ बंद', noRecentWinners: 'अभी कोई विजेता नहीं — पहिया घुमाएँ!',
+    clearHistory: 'इतिहास मिटाएँ', loadedFromLink: 'शेयर किए गए लिंक से पहिया खुला',
   },
   home: {
     addTitle: 'शीर्षक जोड़ें', titlePh: 'ड्रॉ का नाम',

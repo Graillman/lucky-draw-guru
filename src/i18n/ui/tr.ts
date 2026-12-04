@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Bağlantı kopyalandı', toastLinkCopiedDesc: 'Bu bağlantı aynı çarkı açar.', toastSaveFailed: 'Çark kaydedilemedi. Tekrar deneyin.',
     toastWheelSaved: 'Çark galeride yayınlandı.', toolbarAddImage: 'Görsel ekle', toolbarChangeImage: 'Görseli değiştir', toolbarSave: 'Yayınla', toolbarSaving: 'Kaydediliyor…',
     weight: 'Ağırlık', wheelPrefix: 'Çark', winnerModalClose: 'Kapat', winnerModalRemove: 'Çıkar', winnerModalTitle: 'Kazanan belli oldu!',
+    footerSweepstakes: 'Ödüllü çekilişler', footerUniversal: 'Evrensel çekiliş', languageMenu: 'Dili değiştir',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'Her satıra bir seçenek. Değişiklikler çarkta hemen görünür.', resetToDefaults: 'Varsayılana dön',
+    shareWheel: 'Çarkı paylaş', shareWheelCopied: 'Bağlantı kopyalandı!',
+    shareWheelHint: 'Bağlantıyı açan herkes aynı çarkı görür — kayıt gerekmez.',
+    soundOn: 'Ses açık', soundOff: 'Ses kapalı', noRecentWinners: 'Henüz kazanan yok — çarkı çevir!',
+    clearHistory: 'Geçmişi temizle', loadedFromLink: 'Çark paylaşılan bağlantıdan yüklendi',
   },
   home: {
     addTitle: 'Başlık ekle', titlePh: 'Çekilişin adı',

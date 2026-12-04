@@ -41,13 +41,15 @@ export function parseNames(raw: string): string[] {
  * the link short and readable; with line breaks instead when a name contains a
  * comma ("Smith, Anna"), so that it stays one name.
  */
-export function embedQuery(names: string[], title: string, lang: EmbedLang, dark: boolean): string {
+export function embedQuery(names: string[], title: string, lang: EmbedLang, dark: boolean, clear = false): string {
   const enc = (s: string) => encodeURIComponent(s).replace(/%20/g, "+");
   const sep = names.some((n) => n.includes(",")) ? "%0A" : ",";
   const parts = [`names=${names.map(enc).join(sep)}`];
   if (title) parts.push(`title=${enc(title)}`);
   if (lang !== "en") parts.push(`lang=${lang}`);
-  if (dark) parts.push("theme=dark");
+  // A wheel over a video (stream overlay) has no background of its own.
+  if (clear) parts.push("bg=transparent");
+  else if (dark) parts.push("theme=dark");
   return parts.join("&");
 }
 

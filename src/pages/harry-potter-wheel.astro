@@ -4,6 +4,10 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Harry Potter Character Wheel — Which Character Are You?";
 const description = "Spin the Harry Potter wheel to discover which character you are. Harry, Hermione, Snape, Dumbledore — let the wheel sort you. Free, instant, no signup.";
@@ -21,6 +25,28 @@ const defaultParticipants = [
   { pseudo: "⭐ Sirius Black",       weight: 1 },
   { pseudo: "🦊 Ginny Weasley",      weight: 1 },
   { pseudo: "🐾 Rubeus Hagrid",      weight: 1 },
+];
+
+// The twelve entries of the wheel, in the same order, in our own words.
+const CHARACTERS = [
+  { title: "Harry Potter", text: "Brave, loyal, and always ready to sacrifice for others. Born to be a hero." },
+  { title: "Hermione Granger", text: "The top student of her year. Meticulous, principled, and fiercely loyal to those she loves." },
+  { title: "Ron Weasley", text: "The heart of the trio. Funny, genuine, and more courageous than he gives himself credit for." },
+  { title: "Albus Dumbledore", text: "The headmaster of Hogwarts. Wise, cryptic, and carrying secrets that shape everything." },
+  { title: "Severus Snape", text: "Enigmatic, complex, and misunderstood. A man of sacrifice hiding behind a cold exterior." },
+  { title: "Luna Lovegood", text: "Dreamy, honest, and unafraid to be different. Sees the world in ways others can't imagine." },
+  { title: "Draco Malfoy", text: "Ambitious, proud, and shaped by his upbringing — but not beyond redemption." },
+  { title: "Lord Voldemort", text: "The villain of the saga. Power-obsessed, brilliant, and feared above all others." },
+  { title: "Neville Longbottom", text: "The underdog who becomes a hero. Quiet bravery that grows into something extraordinary." },
+  { title: "Sirius Black", text: "Harry's godfather. Bold, restless, and fiercely loyal to his friends." },
+  { title: "Ginny Weasley", text: "The youngest of the Weasleys. Fearless, quick-witted, and nobody's sidekick." },
+  { title: "Rubeus Hagrid", text: "The gamekeeper of Hogwarts. Big-hearted, loyal, and far too fond of dangerous creatures." },
+];
+
+const STEPS = [
+  { title: "Set the list", text: "The list is a text box, one character per line: add other characters or delete the ones you want to exclude. <em>Reset to defaults</em> brings the twelve back." },
+  { title: "One spin each", text: "Each person spins once: that's their character for the night. Click the wheel or the Spin the Wheel button, or tap or swipe the wheel on a phone." },
+  { title: "No two alike", text: "After a spin, <em>Remove Winner &amp; Re-spin</em> takes that character off the wheel and spins again for the next person." },
 ];
 
 const jsonLd = {
@@ -146,6 +172,14 @@ const jsonLd = {
   .house-slytherin   { background: rgba(0,100,60,0.2); border-color: rgba(0,100,60,0.5); color: #4ece9e; }
   .house-ravenclaw   { background: rgba(0,50,150,0.2); border-color: rgba(0,50,150,0.5); color: #74a0ff; }
   .house-hufflepuff  { background: rgba(200,150,0,0.2); border-color: rgba(200,150,0,0.5); color: #FFD700; }
+
+  /* The sections under the wheel stay on the night sky, in light ink (Bands on-dark). */
+  .hp-content { background: #08060f; }
+
+  /* Less motion asked for: the stars and glows stand still, no sparkles. */
+  @media (prefers-reduced-motion: reduce) {
+    .star, .hp-glow-purple, .hp-glow-purple2, .magic-particle { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical="/harry-potter-wheel" jsonLd={jsonLd}>
@@ -192,10 +226,10 @@ const jsonLd = {
 
     <div class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-      <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-        <a href="/" class="hover:text-white/60 transition-colors">Home</a>
+      <nav aria-label="breadcrumb" class="text-xs text-white/70 flex gap-1 mb-6">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
         <span>/</span>
-        <span class="text-white/50">Harry Potter Wheel</span>
+        <span class="text-white/90">Harry Potter Wheel</span>
       </nav>
 
       <!-- Title -->
@@ -228,62 +262,34 @@ const jsonLd = {
   <!-- CONTENT                                                    -->
   <!-- ═══════════════════════════════════════════════════════════ -->
   <div style="background: var(--gradient-bg)">
-    <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-      <!-- Character descriptions -->
-      <section class="space-y-6">
-        <h2 class="doc-title">The Characters</h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            { name: "⚡ Harry Potter", desc: "The Boy Who Lived. Brave, loyal, and always ready to sacrifice for others. Born to be a hero." },
-            { name: "📚 Hermione Granger", desc: "Brightest witch of her age. Meticulous, principled, and fiercely loyal to those she loves." },
-            { name: "🧡 Ron Weasley", desc: "The heart of the trio. Funny, genuine, and more courageous than he gives himself credit for." },
-            { name: "👴 Dumbledore", desc: "The greatest wizard of his time. Wise, cryptic, and carrying secrets that shape everything." },
-            { name: "🖤 Severus Snape", desc: "Enigmatic, complex, and misunderstood. A man of sacrifice hiding behind a cold exterior." },
-            { name: "🌙 Luna Lovegood", desc: "Dreamy, honest, and unafraid to be different. Sees the world in ways others can't imagine." },
-            { name: "🐍 Draco Malfoy", desc: "Ambitious, proud, and shaped by his upbringing — but not beyond redemption." },
-            { name: "💀 Voldemort", desc: "The Dark Lord himself. Power-obsessed, brilliant, and feared above all others." },
-            { name: "🦁 Neville Longbottom", desc: "The underdog who becomes a hero. Quiet bravery that grows into something extraordinary." },
-          ].map(({ name, desc }) => (
-            <div class="ruled space-y-2">
-              <p class="font-bold text-foreground text-sm">{name}</p>
-              <p class="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- How to use for groups -->
-      <section class="doc-section space-y-3">
-        <h2 class="text-lg font-bold text-foreground">How to use with friends</h2>
-        <p class="text-sm text-muted-foreground leading-relaxed">
-          Each person spins once — that's their character for the night. Use it for Harry Potter movie marathons, trivia nights, costume parties, or just settling the "who are you most like?" debate once and for all. Click <strong class="text-foreground">✏️ Customize entries</strong> to add other characters or remove ones you want to exclude.
-        </p>
-      </section>
-
-      <!-- Related -->
-      <section class="space-y-4">
-        <h2 class="text-xl font-bold text-foreground">More Fun Wheels</h2>
-        <ul class="grid sm:grid-cols-2 gap-3">
-          {[
-            { href: "/magical-creature-wheel", label: "🐉 Magical Creature Wheel", desc: "Dragon, Unicorn, Phoenix — which creature are you?" },
-            { href: "/party-wheel", label: "🎉 Party Wheel", desc: "Truth, dare, challenges — the ultimate party spinner." },
-            { href: "/yes-no-wheel", label: "✅ Yes or No Wheel", desc: "Can't decide? Let the wheel answer." },
-            { href: "/", label: "🎲 Spin the Wheel", desc: "The full random picker — add any list." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <div>
-                  <p class="font-semibold text-foreground text-sm">{label}</p>
-                  <p class="text-xs text-muted-foreground mt-0.5">{desc}</p>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-    </main>
+    <div class="hp-content">
+      <main class="max-w-5xl mx-auto px-4 py-10">
+        <Bands class="on-dark">
+          <BandFacts
+            title="The characters"
+            lede="The twelve characters on the wheel, in a few words. An unofficial fan wheel, not affiliated with the Harry Potter books or films."
+            items={CHARACTERS}
+          />
+          <BandSteps
+            title="How to use with friends"
+            lede="For Harry Potter movie marathons, trivia nights, costume parties, or to settle the “who are you most like?” debate once and for all."
+            steps={STEPS}
+          />
+          <BandLinks
+            title="More fun wheels"
+            tint="gold"
+            links={[
+              { href: "/magical-creature-wheel", title: "Magical creature wheel", desc: "Dragon, unicorn, phoenix: which creature are you?" },
+              { href: "/fantasy-wheel-spinner", title: "Fantasy wheel spinner", desc: "Creatures, classes, loot and encounters, in five worlds." },
+              { href: "/party-wheel", title: "Party wheel", desc: "Truth, dare, challenges: the ultimate party spinner." },
+              { href: "/templates/movie-picker-wheel", title: "Movie picker wheel", desc: "Movie marathon? Spin for what to watch next." },
+              { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "Can't decide? Let the wheel answer." },
+              { href: "/", title: "Spin the wheel", desc: "The full random picker: add any list." },
+            ]}
+          />
+        </Bands>
+      </main>
+    </div>
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>

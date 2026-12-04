@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Tautan disalin', toastLinkCopiedDesc: 'Tautan ini membuka roda yang sama.', toastSaveFailed: 'Roda gagal disimpan. Coba lagi.',
     toastWheelSaved: 'Roda diterbitkan di galeri.', toolbarAddImage: 'Tambah gambar', toolbarChangeImage: 'Ganti gambar', toolbarSave: 'Terbitkan', toolbarSaving: 'Menyimpan…',
     weight: 'Bobot', wheelPrefix: 'Roda', winnerModalClose: 'Tutup', winnerModalRemove: 'Hapus', winnerModalTitle: 'Ada pemenangnya!',
+    footerSweepstakes: 'Undian berhadiah', footerUniversal: 'Undian universal', languageMenu: 'Ganti bahasa',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'Satu pilihan per baris. Perubahan langsung terlihat di roda.', resetToDefaults: 'Kembalikan ke awal',
+    shareWheel: 'Bagikan roda', shareWheelCopied: 'Tautan disalin!',
+    shareWheelHint: 'Siapa pun yang membuka tautan ini melihat roda yang sama — tanpa daftar.',
+    soundOn: 'Suara aktif', soundOff: 'Suara mati', noRecentWinners: 'Belum ada pemenang — putar rodanya!',
+    clearHistory: 'Hapus riwayat', loadedFromLink: 'Roda dimuat dari tautan yang dibagikan',
   },
   home: {
     addTitle: 'Tambah judul', titlePh: 'Judul undian',

@@ -3,31 +3,78 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
 const title = "Glücksrad mit Prozent: Wahrscheinlichkeiten selbst festlegen";
 const description = "Erstelle ein Glücksrad mit einem Prozentsatz pro Feld, dreh es und prüfe die Fairness mit 10.000 simulierten Drehungen. Kostenlos, ohne Anmeldung.";
-const steps = [["Felder eintragen", "Eines pro Zeile, oder füge mit „Liste einfügen“ eine Liste aus Excel oder Google Sheets ein."], ["Prozent vergeben", "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen."], ["Rad drehen", "Wähle die Anzahl der Gewinner. Bei mehreren wird niemand zweimal gezogen."]];
-const facts = [["30 % heißt 30 %", "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen."], ["Prozent oder Gewichte", "Mit Gewichten (1, 2, 5 …) zählst du Lose: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1. Das Rad rechnet die Gewichte in Prozent um und zeigt sie an."], ["Der Zufall kommt aus dem Browser", "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel."], ["Deine Liste bleibt bei dir", "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst."]];
-const examples = [["Gewinnrad für den Laden", "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %."], ["Verlosung mit mehreren Losen", "Wer 3 Lose gekauft hat, bekommt Gewicht 3, wer 1 Los hat, Gewicht 1. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit."], ["Aufgaben verteilen", "Wer die Aufgabe letzte Woche erledigt hat, bekommt ein kleineres Gewicht."], ["Spiele und Challenges", "Leichte Aufgaben oft, schwere Aufgaben ab und zu."]];
-const faqItems = [{"question": "Wie erstelle ich ein Glücksrad mit Prozent?", "answer": "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad. Die Größe jedes Feldes folgt seinem Prozentsatz, so siehst du sofort, welches Feld die besten Chancen hat."}, {"question": "Was passiert, wenn die Summe nicht 100 % ergibt?", "answer": "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert."}, {"question": "Kann ich mehrere Gewinner ziehen?", "answer": "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder."}, {"question": "Kann das Ergebnis manipuliert sein?", "answer": "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen."}, {"question": "Kann ich mein Glücksrad teilen?", "answer": "Ja: Mit „Teilen“ erstellst du einen Link mit den Feldern und Prozentsätzen. Wer ihn öffnet, sieht dasselbe Rad."}];
-const related = [["/zufallsgenerator", "Zufallsgenerator", "Ein klassisches Glücksrad: alle Felder mit gleicher Chance."], ["/namenrad", "Namensrad", "Namen eintragen und drehen, um einen zufällig auszuwählen."]];
+
+const STEPS = [
+  { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „Hinzufügen“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du mit „Liste einfügen“ ein." },
+  { title: "Prozent vergeben", text: "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen." },
+  { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen." },
+];
+const FACTS = [
+  { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
+  { title: "Prozent oder Gewichte", text: "Im Modus „Gewichte“ (1, 2, 5 …) zählst du Lose: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1. Das Rad rechnet die Gewichte in Prozent um und zeigt sie an." },
+  { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
+  { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
+];
+const EXAMPLES = [
+  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %." },
+  { title: "Verlosung mit mehreren Losen", text: "Wer 3 Lose gekauft hat, bekommt Gewicht 3, wer 1 Los hat, Gewicht 1. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit." },
+  { title: "Aufgaben verteilen", text: "Wer die Aufgabe letzte Woche erledigt hat, bekommt ein kleineres Gewicht." },
+  { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad. Die Größe jedes Feldes folgt seinem Prozentsatz, so siehst du sofort, welches Feld die besten Chancen hat." },
+  { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
+  { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
+  { q: "Kann das Ergebnis manipuliert sein?", a: "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen." },
+  { q: "Kann ich mein Glücksrad teilen?", a: "Ja: „Teilen“ kopiert einen Link mit den Feldern und Prozentsätzen. Wer ihn öffnet, sieht dasselbe Rad." },
+];
+
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/ruota-con-percentuali", "Italiano", "it"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Glücksrad mit Prozent",
-  "url": "https://realwheelpicker.com/gluecksrad-mit-prozent",
-  "description": description,
-  "inLanguage": "de",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Glücksrad mit Prozent",
+      "url": "https://realwheelpicker.com/gluecksrad-mit-prozent",
+      "description": description,
+      "inLanguage": "de",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Start", "item": "https://realwheelpicker.com/zufallsgenerator" },
+        { "@type": "ListItem", "position": 2, "name": "Glücksrad mit Prozent", "item": "https://realwheelpicker.com/gluecksrad-mit-prozent" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +94,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Start", url: "https://realwheelpicker.com/zufallsgenerator" },
-    { name: "Glücksrad mit Prozent", url: "https://realwheelpicker.com/gluecksrad-mit-prozent" },
-  ]} />
-
   <div class="min-h-screen scene-lab">
     <HeaderIsland client:load lang="de" />
 
@@ -74,79 +115,34 @@ const jsonLd = {
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">Die Größe jedes Feldes entspricht seinem Prozentsatz. Der Tab Simulator wiederholt 10.000 Ziehungen, damit du prüfen kannst, ob der Zufall deine Chancen einhält.</p>
       </div>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">So erstellst du ein Glücksrad mit Prozent</h2>
-        <ol class="steps" role="list">
-          {steps.map(([t, d]) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">So funktionieren die Prozentsätze</h2>
-          <p class="band-lede">Was das Rad mit deinen Zahlen macht.</p>
-        </div>
-        <div class="facts">
-          {facts.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Beispiele für ein Glücksrad mit Prozent</h2>
-        <div class="facts facts-cols">
-          {examples.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Prüfe selbst, ob es fair ist</h2>
-        <p class="doc-p">Öffne den Tab Simulator und starte 10.000 Ziehungen: Die Tabelle vergleicht, wie oft jedes Feld gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.</p>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Häufige Fragen</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Weitere Räder</h2>
-        <div class="link-list">
-          {related.map(([href, t, d]) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          Dieses Rad in anderen Sprachen:{" "}
-          {otherLanguages.map(([href, name, code], i) => (
-            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
-          ))}
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="So erstellst du ein Glücksrad mit Prozent" steps={STEPS} />
+        <BandFacts
+          title="So funktionieren die Prozentsätze"
+          lede="Was das Rad mit deinen Zahlen macht."
+          layout="list"
+          tint="blue"
+          items={FACTS}
+        />
+        <BandFacts title="Beispiele für ein Glücksrad mit Prozent" items={EXAMPLES} />
+        <BandText
+          title="Prüfe selbst, ob es fair ist"
+          tint="jade"
+          paragraphs={[
+            "Öffne den Tab „Simulator“ und starte 10.000 Ziehungen: Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
+          ]}
+        />
+        <BandFaq title="Häufige Fragen" items={FAQ} />
+        <BandText title="Dieses Rad in anderen Sprachen" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Weitere Räder"
+          tint="gold"
+          links={[
+            { href: "/zufallsgenerator", title: "Zufallsgenerator", desc: "Ein klassisches Glücksrad: alle Felder mit gleicher Chance." },
+            { href: "/namenrad", title: "Namensrad", desc: "Namen eintragen und drehen, um einen zufällig auszuwählen." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="de" />

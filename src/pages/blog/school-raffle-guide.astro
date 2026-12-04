@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertTriangle, BookOpen, Users, DollarSign, Star, Clock, Shield } from 'lucide-react';
 
-const title = "School Raffle Guide: How PTAs & Teachers Run Fundraising Raffles That Actually Make Money";
-const description = "Everything PTAs, teachers, and school fundraising committees need to know about running a school raffle — ticket pricing, prize sourcing, legal compliance, digital vs. paper tickets, and picking winners fairly.";
+const title = "School Raffle Guide for PTAs and Teachers: Run It Right";
+const description = "What PTAs, teachers and fundraising committees need to run a school raffle: ticket pricing, prizes, legal compliance, paper or digital tickets, fair draws.";
 const canonical = "/blog/school-raffle-guide";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -123,7 +123,7 @@ const winnerSelectionBestPractices = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -385,7 +385,7 @@ const winnerSelectionBestPractices = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

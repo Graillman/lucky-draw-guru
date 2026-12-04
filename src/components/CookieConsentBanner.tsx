@@ -13,8 +13,13 @@ import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
  * Wrapped in `LanguageProvider` so the banner copy follows the page locale
  * (es/fr/de/pt/it) — previously the banner stayed in English on every page.
  */
+// Japanese and Chinese put no space between words, so none goes before the
+// link; the Korean text carries its own space.
+const NO_SPACE_BEFORE_LINK = new Set(['ja', 'zh', 'ko']);
+
 function CookieConsentBannerInner() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const gap = NO_SPACE_BEFORE_LINK.has(language) || /\s$/.test(t.cookieMessageBefore) ? '' : ' ';
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -126,7 +131,7 @@ function CookieConsentBannerInner() {
       className="fixed bottom-2 left-2 right-2 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
     >
       <p className="text-xs text-muted-foreground leading-relaxed">
-        {t.cookieMessageBefore}{' '}
+        {t.cookieMessageBefore}{gap}
         <a href="/privacy-policy" className="font-medium text-foreground underline underline-offset-2">
           {t.cookiePrivacyLink}
         </a>
@@ -151,8 +156,10 @@ function CookieConsentBannerInner() {
 }
 
 export default function CookieConsentBanner({ lang }: { lang?: string }) {
+  // The page may name its language with a script or region (zh-Hans, pt-BR):
+  // the texts are keyed by the language alone.
   return (
-    <LanguageProvider initial={lang}>
+    <LanguageProvider initial={lang?.split('-')[0].toLowerCase()}>
       <CookieConsentBannerInner />
     </LanguageProvider>
   );

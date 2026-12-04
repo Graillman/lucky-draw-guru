@@ -3,37 +3,45 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Word Generator — Spin to Pick a Random Word";
-const description = "Spin the wheel to generate a random word. Add any words you need — vocabulary lists, writing prompts, creative triggers, or game challenges. Free, cryptographically random.";
+const description = "Spin the wheel to generate a random word. Add your own words: vocabulary lists, writing prompts or game challenges. Free, cryptographically random.";
 const canonical = "/random-word-generator";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What is a random word generator?",
-    answer: "A random word generator picks one word at random from a list you define. Unlike a simple random word list, this wheel lets you add your own words — vocabulary terms, writing prompts, names, themes, or anything you need. Spin and one word is selected with equal probability.",
+    q: "What is a random word generator?",
+    a: "A random word generator picks one word at random from a list you define. Unlike a fixed random word list, this wheel lets you add your own words — vocabulary terms, writing prompts, names, themes or anything you need. Spin and one word is selected with equal probability.",
   },
   {
-    question: "How do I add my own words?",
-    answer: "Click any word on the wheel to edit it. Use the + button to add more words. Each word becomes one equal segment of the wheel. You can add dozens of words — the wheel scales to fit them all.",
+    q: "How do I add my own words?",
+    a: "Type them into the list beside the wheel, one word per line, or paste a whole list (commas separate entries too). Each word becomes one equal segment of the wheel. You can add dozens of words — the wheel scales to fit them all.",
   },
   {
-    question: "Is this good for vocabulary practice?",
-    answer: "Yes. Load your vocabulary list into the wheel and spin during study sessions. The random element keeps practice unpredictable — you can't just memorize the order. Teachers use it to call on students with specific words to define.",
+    q: "Can I keep my word list?",
+    a: "Your edited list is saved in this browser, so it is still there when you come back to this page; “Reset to defaults” brings back the 12 default words. To send it to your students or open it on another device, click “Share wheel”: the link opens your version of the wheel.",
   },
   {
-    question: "Can I use this for creative writing prompts?",
-    answer: "Absolutely. Add abstract nouns, verbs, or themes — spin to pick your writing prompt for the day. The randomness forces you to write outside your comfort zone. Add 'regret', 'lighthouse', 'unexpected gift', 'lost letter' and spin for your next story opening.",
+    q: "Is this good for vocabulary practice?",
+    a: "Yes. Load your vocabulary list into the wheel and spin during study sessions. The random element keeps practice unpredictable — you can't just memorize the order. Teachers use it to call on students with specific words to define.",
   },
   {
-    question: "Can I use this for word games like charades or Taboo?",
-    answer: "Yes. Add your game words and spin instead of drawing cards. One player spins while others can't see the result. Works for charades, Pictionary, Taboo, 20 questions, or any word-based game.",
+    q: "Can I use this for creative writing prompts?",
+    a: "Absolutely. Add abstract nouns, verbs or themes — spin to pick your writing prompt for the day. The randomness forces you to write outside your comfort zone. Add “regret”, “lighthouse”, “unexpected gift”, “lost letter” and spin for your next story opening.",
   },
   {
-    question: "How many words can I add?",
-    answer: "There is no hard limit. The wheel handles hundreds of words. For word games and prompts, 10–30 words gives a satisfying spin. For large vocabulary lists, hundreds of entries all work correctly.",
+    q: "Can I use this for word games like charades or Taboo?",
+    a: "Yes. Add your game words and spin instead of drawing cards. One player spins while the others can't see the result. Works for charades, Pictionary, Taboo, 20 questions or any word-based game.",
+  },
+  {
+    q: "How many words can I add?",
+    a: "There is no hard limit. The wheel handles hundreds of words. For word games and prompts, 10–30 words give a satisfying spin; for large vocabulary lists, hundreds of entries work too, with smaller labels.",
   },
 ];
 
@@ -67,6 +75,14 @@ const jsonLd = {
       "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
     },
     {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
@@ -75,15 +91,25 @@ const jsonLd = {
     },
   ],
 };
+
+const TIPS = [
+  { title: "Vocabulary practice", text: "Add your study vocabulary and spin before each flashcard session to randomize the order." },
+  { title: "Writing prompts", text: "Add themes, objects or emotions — spin for today's creative writing trigger." },
+  { title: "Word games", text: "Replace the cards in charades, Pictionary or Taboo with a wheel spin." },
+  { title: "Language learning", text: "Load target-language words and spin to quiz yourself on translations." },
+];
+
+const WORD_LISTS = [
+  { title: "Creative writing", text: "Lighthouse, Betrayal, Last train, Storm at sea, Unopened letter, Old photograph" },
+  { title: "English vocabulary", text: "Ephemeral, Serendipity, Melancholy, Lucid, Paradox, Resilience, Nostalgia" },
+  { title: "Emotions", text: "Anticipation, Regret, Gratitude, Envy, Wonder, Relief, Dread, Elation" },
+  { title: "Story elements", text: "The detective, A hidden map, At midnight, The last key, Wrong address, Missing page" },
+  { title: "Debate topics", text: "Technology, Climate, Education, Democracy, Privacy, Wealth, Justice" },
+  { title: "Poetry prompts", text: "The moon, Hands, Time, Distance, Rain, A door, What was left" },
+];
 ---
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Random Word Generator", url: "https://realwheelpicker.com/random-word-generator" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
@@ -109,91 +135,39 @@ const jsonLd = {
         <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
       </section>
 
-      <section class="space-y-6">
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">How to Use the Random Word Generator</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            The default wheel has 12 evocative words — perfect for creative writing prompts. To use it for your own purpose, click any word to replace it, use the + button to add more, and × to remove entries. The wheel adapts to any word list.
-          </p>
-          <div class="grid sm:grid-cols-2 gap-3 mt-2 text-sm">
-            {[
-              { tip: "Vocabulary practice", how: "Add your study vocabulary, spin before each flashcard session to randomize order." },
-              { tip: "Writing prompts", how: "Add themes, objects, or emotions — spin for today's creative writing trigger." },
-              { tip: "Word games", how: "Replace cards in charades, Pictionary, or Taboo with a wheel spin." },
-              { tip: "Language learning", how: "Load target-language words and spin to quiz yourself on translations." },
-            ].map((item) => (
-              <div class="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <p class="font-semibold text-foreground text-xs mb-1">{item.tip}</p>
-                <p class="text-xs text-muted-foreground">{item.how}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Word Lists You Can Load</h2>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-            {[
-              { category: "Creative writing", words: "Lighthouse, Betrayal, Last train, Storm at sea, Unopened letter, Old photograph" },
-              { category: "English vocabulary", words: "Ephemeral, Serendipity, Melancholy, Lucid, Paradox, Resilience, Nostalgia" },
-              { category: "Emotions", words: "Anticipation, Regret, Gratitude, Envy, Wonder, Relief, Dread, Elation" },
-              { category: "Story elements", words: "The detective, A hidden map, At midnight, The last key, Wrong address, Missing page" },
-              { category: "Debate topics", words: "Technology, Climate, Education, Democracy, Privacy, Wealth, Justice" },
-              { category: "Poetry prompts", words: "The moon, Hands, Time, Distance, Rain, A door, What was left" },
-            ].map((item) => (
-              <div class="p-3 bg-card border border-border rounded-lg">
-                <p class="font-semibold text-foreground text-xs mb-1">{item.category}</p>
-                <p class="text-xs text-muted-foreground leading-relaxed">{item.words}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h2 class="doc-title">Random Word Generator for Teachers</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Load your weekly vocabulary list and spin during class. Students must use the selected word in a sentence, define it, or find its opposite. The spinning wheel removes the predictable "going around the room" order — every student is alert because any word could appear next.
-          </p>
-          <p class="text-muted-foreground text-sm leading-relaxed">
-            For spelling bees, load challenge words and spin to select the next word for each contestant. Remove words after they've been used. The visual wheel is more engaging than reading from a list.
-          </p>
-        </div>
-
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            { href: "/random-number-picker", label: "Random Number Picker", desc: "Pick any random number from a custom range." },
-            { href: "/decision-wheel", label: "Decision Wheel", desc: "Add any options and spin to make a decision." },
-            { href: "/", label: "Spin the Wheel", desc: "The main wheel — fully customizable for any use case." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandFacts
+          title="How to use the random word generator"
+          lede="The default wheel has 12 evocative words, perfect for creative writing prompts. For your own purpose, replace them in the list beside the wheel, one word per line: the wheel adapts to any word list, and “Reset to defaults” brings the 12 words back."
+          items={TIPS}
+        />
+        <BandFacts
+          title="Word lists you can load"
+          lede="Copy a line and paste it into the list: commas separate the entries, just like new lines."
+          tint="jade"
+          items={WORD_LISTS}
+        />
+        <BandText
+          title="Random word generator for teachers"
+          paragraphs={[
+            "Load your weekly vocabulary list and spin during class. Students must use the selected word in a sentence, define it, or find its opposite. The spinning wheel removes the predictable “going around the room” order — every student is alert because any word could appear next.",
+            "For spelling bees, load the challenge words and spin to select the next word for each contestant. Press “Remove Winner & Re-spin” to take a word off the wheel once it's been used. The visual wheel is more engaging than reading from a list.",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "Random word practice, ready to spin." },
+            { href: "/templates/writing-prompt-wheel", title: "Writing Prompt Spinner", desc: "A random story starter." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            { href: "/random-number-picker", title: "Random Number Picker", desc: "Pick any random number from a custom range." },
+            { href: "/decision-wheel", title: "Decision Wheel", desc: "Add any options and spin to make a decision." },
+            { href: "/", title: "Spin the Wheel", desc: "The main wheel — fully customizable for any use case." },
+          ]}
+        />
+      </Bands>
 
     </main>
     <GlobalFooterIsland client:idle />

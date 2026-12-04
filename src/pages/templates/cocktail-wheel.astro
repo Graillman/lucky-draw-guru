@@ -5,24 +5,36 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Cocktail Spinner Wheel — Random Drink Picker (21+)";
-const description = "Spin the cocktail wheel for a random drink suggestion. 12 classic cocktails pre-loaded. Perfect for bars, parties, and home bartending nights. 21+ only.";
+const title = "Cocktail Spinner Wheel — Random Drink Picker";
+const description = "Spin the cocktail wheel for a random drink suggestion. 12 classic cocktails pre-loaded. For bars, parties and home bartending. Legal drinking age only.";
 const canonical = "/templates/cocktail-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Can I add my own cocktail recipes?",
-    answer: "Yes — replace any item with your own cocktail names or even full recipes. The wheel works with any text, so 'Spicy Jalapeño Margarita' or 'House Special' are valid entries.",
+    q: "Can I add my own cocktail recipes?",
+    a: "Yes. Replace any entry with your own cocktail names, one per line: “Spicy Jalapeño Margarita” or “House Special” are valid entries. Keep each entry to a name, though: a comma or a line break starts a new entry, so a full recipe won't fit on one slice.",
   },
   {
-    question: "How do I use this at a bar?",
-    answer: "Show the bartender your spin result. Most bartenders are familiar with the classic cocktails on this wheel. For home bars, look up the recipe for whatever you land on and attempt it — that's half the fun.",
+    q: "How do I use this at a bar?",
+    a: "Show the bartender your spin result. Most bartenders are familiar with the classic cocktails on this wheel. For home bars, look up the recipe for whatever you land on and attempt it: that's half the fun.",
   },
   {
-    question: "What if I land on something I don't have ingredients for?",
-    answer: "Spin again, or challenge yourself to make a simpler version of the result. A Negroni without Campari becomes something else entirely — and that's an adventure.",
+    q: "What if I land on something I don't have ingredients for?",
+    a: "Spin again, click <em>Remove Winner &amp; Re-spin</em> to take it off the wheel, or challenge yourself to make a simpler version of the result. A Negroni without Campari becomes something else entirely, and that's an adventure.",
   },
+];
+
+const GUIDE = [
+  { title: "Negroni", text: "Gin, Campari, sweet vermouth, in equal parts. Stirred, served on ice with orange peel. Bitter, complex, an acquired taste that most people come to love." },
+  { title: "Old Fashioned", text: "Whiskey (bourbon or rye), sugar, Angostura bitters, orange peel. One of the oldest cocktails. Simple, strong, timeless." },
+  { title: "Espresso Martini", text: "Vodka, espresso, coffee liqueur. Shaken hard for the foam on top. The modern crowd-pleaser: energizing and dessert-like." },
 ];
 
 const defaultParticipants = [
@@ -57,7 +69,7 @@ const jsonLd = {
     background: #04000f;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond noir profond avec lueurs néon */
@@ -200,73 +212,40 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .cktl-card {
-    background: rgba(8,0,25,0.75);
-    border: 1px solid rgba(124,58,237,0.25);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 30px rgba(124,58,237,0.08), inset 0 1px 0 rgba(196,160,255,0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .cktl-neon-orb,
+    .cktl-neon-line,
+    .cktl-bubble,
+    .cktl-glass,
+    .cktl-glint,
+    .cktl-bar-glow,
+    .cktl-title {
+      animation: none !important;
+    }
   }
-  .cktl-card:hover {
-    border-color: rgba(124,58,237,0.5);
-    box-shadow: 0 0 40px rgba(124,58,237,0.18);
-  }
-  .cktl-card h2 { color: #c4a0ff; text-shadow: 0 0 12px rgba(168,85,247,0.5); margin-bottom: 1rem; }
-  .cktl-card p, .cktl-card li { color: #8878b0; line-height: 1.75; }
-
-  details.cktl-faq {
-    background: rgba(4,0,15,0.85);
-    border: 1px solid rgba(124,58,237,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  details.cktl-faq summary { color: #c4a0ff; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  details.cktl-faq p { color: #8878b0; font-size: 0.875rem; line-height: 1.65; margin-top: 0.75rem; }
-
-  .cktl-related a {
-    display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem;
-    background: rgba(4,0,15,0.7);
-    border: 1px solid rgba(124,58,237,0.22);
-    border-radius: 0.75rem;
-    backdrop-filter: blur(8px);
-    transition: all 0.2s; text-decoration: none;
-  }
-  .cktl-related a:hover { border-color: rgba(168,85,247,0.55); box-shadow: 0 0 20px rgba(124,58,237,0.2); }
-
-  .cktl-drink-card {
-    background: rgba(8,0,25,0.65);
-    border: 1px solid rgba(20,184,166,0.2);
-    border-radius: 0.5rem;
-    padding: 0.75rem;
-    backdrop-filter: blur(8px);
-  }
-  .cktl-drink-card strong { color: #5eead4; display: block; margin-bottom: 4px; font-size: 0.9rem; }
-  .cktl-drink-card span { color: #7878a8; font-size: 0.78rem; }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Cocktail Spinner Wheel", url: "https://realwheelpicker.com/templates/cocktail-wheel" },
   ]} />
 
-  <div class="cktl-page">
-    <div class="cktl-sky"></div>
+  <div class="cktl-page dark">
+    <div aria-hidden="true" class="cktl-sky"></div>
 
     <!-- Halos néon -->
-    <div class="cktl-neon-orb" style="width:700px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.4) 0%,transparent 70%);top:-200px;left:-150px;animation-duration:6s;"></div>
-    <div class="cktl-neon-orb" style="width:600px;height:500px;background:radial-gradient(circle,rgba(20,184,166,0.3) 0%,transparent 70%);top:-100px;right:-120px;animation-duration:8s;animation-delay:1.5s;"></div>
-    <div class="cktl-neon-orb" style="width:500px;height:400px;background:radial-gradient(circle,rgba(99,102,241,0.25) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="cktl-neon-orb" style="width:700px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.4) 0%,transparent 70%);top:-200px;left:-150px;animation-duration:6s;"></div>
+    <div aria-hidden="true" class="cktl-neon-orb" style="width:600px;height:500px;background:radial-gradient(circle,rgba(20,184,166,0.3) 0%,transparent 70%);top:-100px;right:-120px;animation-duration:8s;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="cktl-neon-orb" style="width:500px;height:400px;background:radial-gradient(circle,rgba(99,102,241,0.25) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:3s;"></div>
 
     <!-- Lignes scan néon -->
-    <div class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(168,85,247,0.7),transparent);animation-duration:9s;animation-delay:0s;"></div>
-    <div class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(20,184,166,0.6),transparent);animation-duration:12s;animation-delay:4s;"></div>
-    <div class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(132,204,22,0.5),transparent);animation-duration:10s;animation-delay:7s;"></div>
+    <div aria-hidden="true" class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(168,85,247,0.7),transparent);animation-duration:9s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(20,184,166,0.6),transparent);animation-duration:12s;animation-delay:4s;"></div>
+    <div aria-hidden="true" class="cktl-neon-line" style="background:linear-gradient(90deg,transparent,rgba(132,204,22,0.5),transparent);animation-duration:10s;animation-delay:7s;"></div>
 
     <!-- Bulles montantes — 25 -->
     {[
@@ -284,7 +263,7 @@ const jsonLd = {
       {l:"15%",s:5,c:"rgba(20,184,166,0.5)",dur:"13s",del:"9s"},{l:"42%",s:3,c:"rgba(99,102,241,0.45)",dur:"8s",del:"4.2s"},
       {l:"67%",s:4,c:"rgba(132,204,22,0.5)",dur:"11s",del:"7.5s"},
     ].map(b => (
-      <div class="cktl-bubble" style={`width:${b.s}px;height:${b.s}px;background:${b.c};box-shadow:0 0 ${b.s*3}px ${b.c};left:${b.l};animation-duration:${b.dur};animation-delay:${b.del};`}></div>
+      <div aria-hidden="true" class="cktl-bubble" style={`width:${b.s}px;height:${b.s}px;background:${b.c};box-shadow:0 0 ${b.s*3}px ${b.c};left:${b.l};animation-duration:${b.dur};animation-delay:${b.del};`}></div>
     ))}
 
     <!-- Emoji cocktails flottants — 30 -->
@@ -305,7 +284,7 @@ const jsonLd = {
       {l:"48%",fs:"1.4rem",dur:"8s",del:"7.5s",e:"🍺"},{l:"62%",fs:"1rem",dur:"12s",del:"3.7s",e:"🍸"},
       {l:"76%",fs:"0.85rem",dur:"10s",del:"5.2s",e:"🍹"},{l:"96%",fs:"1.2rem",dur:"9s",del:"0.9s",e:"🥂"},
     ].map(g => (
-      <span class="cktl-glass" style={`font-size:${g.fs};left:${g.l};animation-duration:${g.dur};animation-delay:${g.del};`}>{g.e}</span>
+      <span aria-hidden="true" class="cktl-glass" style={`font-size:${g.fs};left:${g.l};animation-duration:${g.dur};animation-delay:${g.del};`}>{g.e}</span>
     ))}
 
     <!-- Eclats lumineux (glints) -->
@@ -317,36 +296,36 @@ const jsonLd = {
       {l:"12%",t:"80%",c:"#84cc16",dur:"3s",del:"0.2s"},{l:"36%",t:"10%",c:"#ec4899",dur:"2.2s",del:"1.3s"},
       {l:"60%",t:"85%",c:"#a855f7",dur:"1.7s",del:"0.7s"},{l:"84%",t:"40%",c:"#06b6d4",dur:"2.6s",del:"2.2s"},
     ].map(g => (
-      <div class="cktl-glint" style={`left:${g.l};top:${g.t};color:${g.c};background:${g.c};animation-duration:${g.dur};animation-delay:${g.del};`}></div>
+      <div aria-hidden="true" class="cktl-glint" style={`left:${g.l};top:${g.t};color:${g.c};background:${g.c};animation-duration:${g.dur};animation-delay:${g.del};`}></div>
     ))}
 
-    <div class="cktl-bar-glow"></div>
+    <div aria-hidden="true" class="cktl-bar-glow"></div>
 
     <div class="cktl-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/40">Cocktail Spinner Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Cocktail Spinner Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🍸</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🍸</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight cktl-title mb-3">
             Cocktail Spinner Wheel
           </h1>
-          <p class="text-lg text-white/45 max-w-xl mx-auto mb-5">
-            Can't decide what to drink? Spin the neon bar wheel. 12 classics pre-loaded. 21+ only.
+          <p class="text-lg text-white/80 max-w-xl mx-auto mb-5">
+            Can't decide what to drink? Spin the neon bar wheel. 12 classics pre-loaded. Legal drinking age only.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <span class="cktl-tag">🍹 Bar Night</span>
             <span class="cktl-tag">🥂 Party</span>
             <span class="cktl-tag">🍷 Cocktails</span>
-            <span class="cktl-tag">21+</span>
+            <span class="cktl-tag">Legal drinking age</span>
           </div>
         </div>
 
@@ -359,79 +338,38 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="cktl-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Random Cocktail Picking for Parties and Bars</h2>
-          <p>
-            The cocktail wheel works for two situations: when you genuinely can't choose, and when you want to be adventurous. In the first case, the wheel eliminates choice paralysis at the bar. In the second, it forces you outside the same order you always make.
-          </p>
-          <p>
-            For home bar nights, load the wheel with cocktails you have ingredients for. Spin at the start of each round. The host makes whatever the wheel picks, and everyone tries something they might not have chosen themselves. It turns a regular night in into a mini cocktail menu experience.
-          </p>
-          <p>
-            For bar crawls or group outings, use the wheel to pick the first round for everyone. When the group commits to one spin result, it speeds up ordering and creates a shared experience from drink one.
-          </p>
-        </div>
-
-        <div class="cktl-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Quick Cocktail Guide</h2>
-          <p>If you land on something unfamiliar, here's a quick reference:</p>
-          <div class="space-y-2">
-            <div class="cktl-drink-card">
-              <strong>Negroni</strong>
-              <span>Gin, Campari, sweet vermouth — equal parts. Stirred, served on ice with orange peel. Bitter, complex, acquired taste that most people come to love.</span>
-            </div>
-            <div class="cktl-drink-card">
-              <strong>Old Fashioned</strong>
-              <span>Whiskey (bourbon or rye), sugar, Angostura bitters, orange peel. The original cocktail. Simple, strong, timeless.</span>
-            </div>
-            <div class="cktl-drink-card">
-              <strong>Espresso Martini</strong>
-              <span>Vodka, espresso, coffee liqueur. Shaken hard for the foam on top. The modern crowd-pleaser — energizing and dessert-like.</span>
-            </div>
-          </div>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#c4a0ff">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="cktl-faq group">
-                <summary>
-                  {question}
-                  <span style="color:rgba(196,160,255,0.4)" class="shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="cktl-related space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#c4a0ff">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/drinking-game-wheel", label: "🎲 Drinking Game Wheel", desc: "Party drinking games — spin for your next challenge." },
-              { href: "/templates/restaurant-picker", label: "🍽️ Restaurant Picker", desc: "Decide where to go for drinks and dinner tonight." },
-              { href: "/templates/dare-wheel", label: "😈 Dare Wheel", desc: "Party challenges for game nights and social gatherings." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href}>
-                  <span style="color:#7c3aed;font-weight:bold;font-size:0.875rem;margin-top:2px;">→</span>
-                  <span>
-                    <span style="color:#c4a0ff;font-weight:600;">{label}</span>
-                    <span style="color:#7878a8;font-size:0.875rem;display:block;margin-top:2px;">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Random cocktail picking for parties and bars"
+            paragraphs={[
+              "The cocktail wheel works for two situations: when you genuinely can't choose, and when you want to be adventurous. In the first case, the wheel eliminates choice paralysis at the bar. In the second, it forces you outside the same order you always make.",
+              "For home bar nights, load the wheel with cocktails you have ingredients for. Spin at the start of each round. The host makes whatever the wheel picks, and everyone tries something they might not have chosen themselves. It turns a regular night in into a mini cocktail menu experience.",
+              "For bar crawls or group outings, use the wheel to pick the first round for everyone. When the group commits to one spin result, it speeds up ordering and creates a shared experience from drink one.",
+            ]}
+          />
+          <BandFacts
+            title="Quick cocktail guide"
+            lede="If you land on something unfamiliar, here's a quick reference."
+            tint="blue"
+            items={GUIDE}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More wheels for a night out"
+            tint="gold"
+            links={[
+              { href: "/templates/drinking-game-wheel", title: "Drinking Game Wheel", desc: "Classic party games for adults of legal drinking age." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker", desc: "Decide where to go for drinks and dinner tonight." },
+              { href: "/templates/coffee-order-wheel", title: "Coffee Order Wheel", desc: "A random coffee drink for indecisive mornings." },
+              { href: "/templates/dessert-picker", title: "Dessert Picker", desc: "A random sweet treat when you can't choose." },
+              { href: "/templates/dare-wheel", title: "Dare Wheel", desc: "Party challenges for game nights and social gatherings." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -3,75 +3,93 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import CoinFlipperIsland from '@/components/CoinFlipperIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Même outil et même grappe hreflang que /coin-flip (EN).
-const title = "Pile ou face en ligne : lancer une pièce, gratuit";
-const description = "Lancez une pièce en ligne : pile ou face d'un geste, exactement 50/50 grâce au générateur cryptographique de votre navigateur. Gratuit, sans inscription.";
+const title = "Pile ou face en ligne : lancer une pièce, gratuit";
+const description = "Lancez une pièce en ligne : pile ou face d'un geste, exactement 50/50 grâce au générateur cryptographique de votre navigateur. Gratuit, sans inscription.";
 const canonical = "/pile-ou-face";
 const locale = "fr_FR";
 
-const steps = [
-  { t: "Touchez la pièce", d: "Ou appuyez sur Espace. La pièce tourne en l'air et retombe sur pile ou sur face." },
-  { t: "Lisez le résultat", d: "La face visible donne le résultat, et le compteur sous la pièce totalise les pile et les face." },
-  { t: "Relancez", d: "Chaque lancer repart de zéro : la pièce ne se souvient pas du précédent. Remettez le compteur à zéro quand vous voulez." },
+const STEPS = [
+  { title: "Pariez, si vous voulez", text: "Avant le lancer, choisissez Face ou Pile sous « Ton pari », ou laissez « Sans pari ». Le panneau compte les paris gagnés." },
+  { title: "Touchez la pièce", text: "Ou le bouton « Lancer la pièce », ou appuyez sur Espace. La pièce quitte le tapis, tourne en l'air et retombe sur pile ou sur face." },
+  { title: "Lisez le résultat", text: "La face visible donne le résultat. Le panneau affiche les pile, les face et la série en cours sur vos 24 derniers lancers." },
+  { title: "Relancez", text: "Chaque lancer repart de zéro : la pièce ne se souvient pas du précédent. « Recommencer » remet le compteur à zéro quand vous voulez." },
 ];
 
-const facts = [
-  { t: "Exactement 50/50", d: "Chaque lancer est tiré avec crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur. Pile et face ont la même chance, à chaque fois." },
-  { t: "Pas de mémoire", d: "Cinq face d'affilée ne rendent pas pile plus probable. Sur 50 lancers, une série de cinq ou six résultats identiques est normale." },
-  { t: "Rien à installer, rien d'envoyé", d: "La pièce fonctionne dans votre navigateur : pas d'application, pas de compte, et les résultats restent sur votre écran." },
+const FACTS = [
+  { title: "Exactement 50/50", text: "Chaque lancer est tiré avec <code>crypto.getRandomValues()</code>, le générateur cryptographique intégré à votre navigateur. Pile et face ont la même chance, à chaque fois." },
+  { title: "Pas de mémoire", text: "Cinq face d'affilée ne rendent pas pile plus probable. Sur 50 lancers, une série de cinq ou six résultats identiques est normale." },
+  { title: "Rien à installer, rien d'envoyé", text: "La pièce fonctionne dans votre navigateur : pas d'application, pas de compte, et les résultats restent sur votre écran." },
 ];
 
-const uses = [
-  { t: "Coup d'envoi et service", d: "Qui engage, qui sert, quel côté du terrain : le départage classique du sport." },
-  { t: "Deux bonnes options", d: "Pizza ou burger, ce film ou l'autre : quand les deux vous conviennent, la pièce évite le débat." },
-  { t: "Jeux", d: "Qui joue en premier, quelle règle s'applique, qui choisit la prochaine partie." },
-  { t: "Cours de probabilités", d: "Projetez la pièce, lancez-la 100 fois avec la classe et regardez le compteur se rapprocher de 50/50 : la loi des grands nombres, en direct." },
+const USES = [
+  { title: "Coup d'envoi et service", text: "Qui engage, qui sert, quel côté du terrain : le départage classique du sport." },
+  { title: "Deux bonnes options", text: "Pizza ou burger, ce film ou l'autre : quand les deux vous conviennent, la pièce évite le débat." },
+  { title: "Jeux", text: "Qui joue en premier, quelle règle s'applique, qui choisit la prochaine partie." },
+  { title: "Cours de probabilités", text: "Projetez la pièce et lancez-la avec la classe. Le panneau affiche la part de pile et de face sur les 24 derniers lancers ; notez le total au tableau sur 100 lancers et regardez-le se rapprocher de 50/50 : la loi des grands nombres, en direct." },
 ];
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Ce pile ou face en ligne est-il aléatoire ?",
-    answer: "Oui. Chaque lancer est tiré avec crypto.getRandomValues(), le générateur aléatoire cryptographique de votre navigateur : pile et face ont chacun exactement 50 % de chances, et personne ne peut prévoir le lancer suivant.",
+    q: "Ce pile ou face en ligne est-il aléatoire ?",
+    a: "Oui. Chaque lancer est tiré avec crypto.getRandomValues(), le générateur aléatoire cryptographique de votre navigateur : pile et face ont chacun exactement 50 % de chances, et personne ne peut prévoir le lancer suivant.",
   },
   {
-    question: "Une vraie pièce est-elle à 50/50 ?",
-    answer: "Presque. Une pièce lancée oscille, et cette oscillation la fait retomber un peu plus souvent du côté où elle est partie : 50,8 % du temps dans une étude de 350 757 lancers publiée en 2025. Pile et face, eux, sortent aussi souvent l'un que l'autre. Une vraie pièce est équitable tant que personne ne sait quelle face était visible avant le lancer.",
+    q: "Une vraie pièce est-elle à 50/50 ?",
+    a: "Presque. Une pièce lancée oscille, et cette oscillation la fait retomber un peu plus souvent du côté où elle est partie : 50,8 % du temps dans une étude de 350 757 lancers publiée en 2025. Pile et face, eux, sortent aussi souvent l'un que l'autre. Une vraie pièce est équitable tant que personne ne sait quelle face était visible avant le lancer.",
   },
   {
-    question: "Quelle est la probabilité de faire trois pile d'affilée ?",
-    answer: "Une sur huit, soit 12,5 % : chaque lancer donne une chance sur deux, et 1/2 × 1/2 × 1/2 = 1/8. Cinq pile d'affilée, c'est une chance sur 32 ; dix d'affilée, une sur 1 024.",
+    q: "Quelle est la probabilité de faire trois pile d'affilée ?",
+    a: "Une sur huit, soit 12,5 % : chaque lancer donne une chance sur deux, et 1/2 × 1/2 × 1/2 = 1/8. Cinq pile d'affilée, c'est une chance sur 32 ; dix d'affilée, une sur 1 024.",
   },
   {
-    question: "Faut-il tirer à pile ou face une grande décision ?",
-    answer: "Cela peut aider. Dans une étude de l'économiste Steven Levitt, les personnes hésitant devant un grand changement à qui la pièce disait de le faire l'ont fait plus souvent, et se disaient plus heureuses six mois plus tard. Servez-vous de la pièce pour départager deux options qui vous conviennent toutes les deux.",
+    q: "Faut-il tirer à pile ou face une grande décision ?",
+    a: "Cela peut aider. Dans une étude de l'économiste Steven Levitt, les personnes hésitant devant un grand changement à qui la pièce disait de le faire l'ont fait plus souvent, et se disaient plus heureuses six mois plus tard. Servez-vous de la pièce pour départager deux options qui vous conviennent toutes les deux.",
   },
   {
-    question: "Quelque chose est-il enregistré ?",
-    answer: "Non. La pièce fonctionne dans votre navigateur, et les résultats ne sont ni enregistrés ni envoyés.",
+    q: "Quelque chose est-il enregistré ?",
+    a: "Seulement votre réglage du son, dans votre navigateur. Les lancers ne sont ni enregistrés ni envoyés : rechargez la page et le compteur repart de zéro.",
   },
-];
-
-const related = [
-  { href: "/tirage-au-sort", t: "Tirage au sort", d: "Une roue pour n'importe quelle liste, avec tous les réglages." },
-  { href: "/roue-des-noms", t: "Roue des noms", d: "Tirez un prénom au hasard, en classe ou entre amis." },
-  { href: "/tirage-au-sort-pondere", t: "Roue avec pourcentage", d: "Quand une option doit avoir plus de chances qu'une autre." },
-  { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Pile ou face en ligne",
-  "url": "https://realwheelpicker.com/pile-ou-face",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "fr",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Pile ou face en ligne",
+      "url": "https://realwheelpicker.com/pile-ou-face",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "fr",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Pile ou face", "item": "https://realwheelpicker.com/pile-ou-face" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -87,12 +105,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/coin-flip' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
-    { name: "Pile ou face", url: "https://realwheelpicker.com/pile-ou-face" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load lang="fr" />
 
@@ -114,79 +126,38 @@ const jsonLd = {
         lang="fr"
       />
 
-      <section class="band band-ruled">
-        <h2 class="band-title">Comment jouer à pile ou face en ligne</h2>
-        <ol class="steps" role="list">
-          {steps.map(({ t, d }) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Une vraie pièce, c'est 50/50 ?</h2>
-        <div>
-          <p class="doc-p">Presque. En 2007, les mathématiciens Persi Diaconis, Susan Holmes et Richard Montgomery ont montré qu'une pièce lancée oscille en l'air, et que cette oscillation devrait la faire retomber du côté où elle est partie environ 51 % du temps. Une équipe menée par František Bartoš l'a vérifié avec 350 757 lancers, faits avec des pièces de 46 monnaies : les pièces sont retombées sur leur face de départ dans 50,8 % des cas. Pile et face, eux, sont sortis aussi souvent l'un que l'autre. L'étude a paru en 2025 dans le <a href="https://doi.org/10.1080/01621459.2025.2516210" rel="noopener" class="link-ink" hreflang="en">Journal of the American Statistical Association</a>.</p>
-          <p class="doc-p" style="margin-top: 1rem">Une vraie pièce est donc équitable tant que personne ne sait quelle face était visible avant le lancer. La pièce de cette page n'a ni face de départ ni oscillation : chaque résultat est tiré par le générateur cryptographique de votre navigateur, exactement 50/50.</p>
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">Comment fonctionne cette pièce</h2>
-          <p class="band-lede">Ce qui décide de pile ou de face quand vous touchez la pièce.</p>
-        </div>
-        <div class="facts">
-          {facts.map(({ t, d }) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Quand tirer à pile ou face</h2>
-        <div class="facts facts-cols">
-          {uses.map(({ t, d }) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Questions sur le pile ou face</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">D'autres façons de décider</h2>
-        <div class="link-list">
-          {related.map(({ href, t, d }) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          En anglais : <a href="/coin-flip" hreflang="en" lang="en">Coin flip</a>
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="Comment jouer à pile ou face en ligne" steps={STEPS} />
+        <BandFacts
+          title="Comment fonctionne cette pièce"
+          lede="Ce qui décide de pile ou de face quand vous touchez la pièce."
+          layout="list"
+          tint="blue"
+          items={FACTS}
+        />
+        <BandFacts title="Quand tirer à pile ou face" items={USES} />
+        <BandText
+          title={"Une vraie pièce, c'est 50/50 ?"}
+          tint="jade"
+          paragraphs={[
+            "Presque. En 2007, les mathématiciens Persi Diaconis, Susan Holmes et Richard Montgomery ont montré qu'une pièce lancée oscille en l'air, et que cette oscillation devrait la faire retomber du côté où elle est partie environ 51 % du temps. Une équipe menée par František Bartoš l'a vérifié avec 350 757 lancers, faits avec des pièces de 46 monnaies : les pièces sont retombées sur leur face de départ dans 50,8 % des cas. Pile et face, eux, sont sortis aussi souvent l'un que l'autre. L'étude a paru en 2025 dans le <a href=\"https://doi.org/10.1080/01621459.2025.2516210\" rel=\"noopener\" hreflang=\"en\">Journal of the American Statistical Association</a>.",
+            "Une vraie pièce est donc équitable tant que personne ne sait quelle face était visible avant le lancer. La pièce de cette page n'a ni face de départ ni oscillation : chaque résultat est tiré par le générateur cryptographique de votre navigateur, exactement 50/50.",
+          ]}
+        />
+        <BandFaq title="Questions sur le pile ou face" items={FAQ} />
+        <BandLinks
+          title="D'autres façons de décider"
+          tint="gold"
+          links={[
+            { href: "/tirage-au-sort", title: "Tirage au sort", desc: "Une roue pour n'importe quelle liste, avec tous les réglages." },
+            { href: "/roue-des-noms", title: "Roue des noms", desc: "Tirez un prénom au hasard, en classe ou entre amis." },
+            { href: "/tirage-aleatoire", title: "Tirage aléatoire", desc: "Une liste, un nom, en un clic." },
+            { href: "/tirage-au-sort-pondere", title: "Roue avec pourcentage", desc: "Quand une option doit avoir plus de chances qu'une autre." },
+            { href: "/jeu-de-la-bouteille", title: "Jeu de la bouteille", desc: "Faites tourner la bouteille pour désigner quelqu'un." },
+            { href: "/roue-fantasy", title: "Roue fantasy", desc: "Créatures, classes, butin et cinq mondes à faire tourner." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="fr" />

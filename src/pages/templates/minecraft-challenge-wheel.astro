@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Minecraft Challenge Wheel — Random Run Ideas";
 const description = "Spin the Minecraft challenge wheel for a random run idea. 10 challenges pre-loaded from no armor to hardcore mode. Break your usual playstyle. Free, instant.";
@@ -13,11 +18,11 @@ const canonical = "/templates/minecraft-challenge-wheel";
 const faqItems = [
   {
     question: "Can I add my own custom Minecraft challenges?",
-    answer: "Yes — edit the wheel with any challenge you want. Add modded challenges, speedrun categories, or rules specific to your playstyle. The wheel works with any text, so 'No pickaxe run' or 'Only wood tools forever' are valid entries.",
+    answer: "Yes. Edit the list (one challenge per line) with anything you want: modded challenges, speedrun categories, or rules specific to your playstyle. The wheel works with any text, so “No pickaxe run” or “Only wood tools forever” are valid entries.",
   },
   {
     question: "How do I play the 'No crafting table' challenge?",
-    answer: "You can only use items found in chests, mob drops, or naturally occurring in the world. No crafting at all — which means no tools beyond what you find. It's a brutal survival test that changes the entire game loop.",
+    answer: "You never place a crafting table, so you can only craft what fits in the 2×2 grid of your inventory, such as planks, sticks and torches. Tools and armor have to come from chests, mob drops or villager trades. Stricter players ban crafting entirely. Either way, it's a brutal survival test that changes the entire game loop.",
   },
   {
     question: "Can I use this for YouTube challenge content?",
@@ -55,7 +60,7 @@ const jsonLd = {
     min-height: 100vh;
     background: #1a3a5c;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
     font-family: inherit;
   }
 
@@ -240,76 +245,16 @@ const jsonLd = {
     z-index: 10;
   }
 
-  /* Cards — pixel style */
-  .mc-card {
-    background: rgba(15, 30, 50, 0.88);
-    border: 2px solid rgba(74, 222, 128, 0.4);
-    border-radius: 0;
-    padding: 1.5rem;
-    backdrop-filter: blur(8px);
-    box-shadow: 4px 4px 0 rgba(34,197,94,0.2), inset 0 0 30px rgba(74,222,128,0.04);
-    image-rendering: pixelated;
-    font-family: 'Courier New', monospace;
-    transition: border-color 0.2s, box-shadow 0.2s;
+  /* Under the tool the page goes underground (grass, dirt, then dark stone),
+     so the text below sits on a dark ground instead of the light sky. */
+  .mc-underground {
+    position: relative;
+    background:
+      linear-gradient(#4ade80, #4ade80) top / 100% 8px no-repeat,
+      repeating-linear-gradient(90deg, #92400e 0 16px, #78350f 16px 32px) 0 8px / 100% 24px no-repeat,
+      #16191d;
   }
-  .mc-card:hover {
-    border-color: rgba(74, 222, 128, 0.7);
-    box-shadow: 6px 6px 0 rgba(34,197,94,0.3);
-  }
-  .mc-card h2     { color: #4ade80; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); font-family: 'Courier New', monospace; }
-  .mc-card p      { color: rgba(187, 247, 208, 0.85); font-family: 'Courier New', monospace; }
-  .mc-card strong { color: #86efac; }
 
-  .mc-diff-box {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(74,222,128,0.25);
-    border-radius: 0;
-    padding: 1rem;
-    font-family: 'Courier New', monospace;
-    image-rendering: pixelated;
-  }
-  .mc-diff-box .label { color: #4ade80; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
-  .mc-diff-box .desc  { color: rgba(187,247,208,0.7); font-size: 0.875rem; }
-
-  .mc-faq {
-    background: rgba(10, 20, 35, 0.9);
-    border: 2px solid rgba(74,222,128,0.22);
-    border-radius: 0;
-    padding: 1.25rem;
-    font-family: 'Courier New', monospace;
-    box-shadow: 3px 3px 0 rgba(34,197,94,0.15);
-  }
-  .mc-faq .q { color: #86efac; font-weight: 600; margin-bottom: 0.5rem; }
-  .mc-faq .a { color: rgba(187,247,208,0.75); font-size: 0.875rem; line-height: 1.6; }
-
-  .mc-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(10, 20, 35, 0.88);
-    border: 2px solid rgba(74,222,128,0.2);
-    border-radius: 0;
-    text-decoration: none;
-    font-family: 'Courier New', monospace;
-    box-shadow: 3px 3px 0 rgba(34,197,94,0.1);
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .mc-link:hover {
-    border-color: rgba(74,222,128,0.55);
-    box-shadow: 5px 5px 0 rgba(34,197,94,0.25);
-  }
-  .mc-link .arrow      { color: #4ade80; font-weight: 700; font-size: 0.875rem; margin-top: 0.125rem; flex-shrink: 0; }
-  .mc-link .link-title { color: #bbf7d0; font-weight: 600; }
-  .mc-link .link-desc  { color: rgba(187,247,208,0.6); font-size: 0.875rem; }
-
-  .mc-list-item { color: rgba(187,247,208,0.85); font-family: 'Courier New', monospace; }
-  .mc-list-item strong { color: #86efac; }
-
-  .breadcrumb-nav a { color: rgba(74,222,128,0.6); transition: color 0.2s; font-family: 'Courier New', monospace; }
-  .breadcrumb-nav a:hover { color: #86efac; }
-  .breadcrumb-nav .sep { color: rgba(74,222,128,0.35); }
-  .breadcrumb-nav .cur { color: rgba(187,247,208,0.9); }
 
   .mc-hero-title {
     color: #dcfce7;
@@ -320,7 +265,13 @@ const jsonLd = {
   }
   .mc-hero-sub   { color: rgba(187,247,208,0.8); font-family: 'Courier New', monospace; }
   .mc-hero-badge { color: rgba(74,222,128,0.65); font-family: 'Courier New', monospace; }
-  .mc-section-title { color: #86efac; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); font-family: 'Courier New', monospace; }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .mc-cloud,
+    .mc-block,
+    .mc-sun { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -331,18 +282,18 @@ const jsonLd = {
     { name: "Minecraft Challenge Wheel", url: "https://realwheelpicker.com/templates/minecraft-challenge-wheel" },
   ]} />
 
-  <div class="mc-page">
-    <div class="mc-sky"></div>
+  <div class="mc-page dark">
+    <div aria-hidden="true" class="mc-sky"></div>
 
-    <div class="mc-clouds">
+    <div aria-hidden="true" class="mc-clouds">
       <div class="mc-cloud mc-cloud-1"></div>
       <div class="mc-cloud mc-cloud-2"></div>
       <div class="mc-cloud mc-cloud-3"></div>
     </div>
 
-    <div class="mc-sun"></div>
+    <div aria-hidden="true" class="mc-sun"></div>
 
-    <div class="block-rain">
+    <div aria-hidden="true" class="block-rain">
       <div class="mc-block grass"></div>
       <div class="mc-block dirt"></div>
       <div class="mc-block stone"></div>
@@ -361,7 +312,7 @@ const jsonLd = {
       <div class="mc-block grass"></div>
     </div>
 
-    <div class="mc-ground">
+    <div aria-hidden="true" class="mc-ground">
       <div class="mc-ground-grass"></div>
       <div class="mc-ground-dirt"></div>
     </div>
@@ -370,16 +321,16 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="breadcrumb-nav text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Minecraft Challenge Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Minecraft Challenge Wheel</span>
         </nav>
 
         <div class="text-center space-y-4 py-2 md:py-6 mb-8">
-          <div class="flex flex-wrap justify-center gap-2 mb-3">
+          <div class="flex flex-wrap justify-center gap-2 mb-3" aria-hidden="true">
             <span style="background:rgba(74,222,128,0.15);border:2px solid rgba(74,222,128,0.4);color:#4ade80;padding:0.25rem 0.75rem;border-radius:0;font-size:0.75rem;font-family:'Courier New',monospace;">&#x1F7E9; Grass Block</span>
             <span style="background:rgba(133,77,14,0.2);border:2px solid rgba(133,77,14,0.5);color:#fbbf24;padding:0.25rem 0.75rem;border-radius:0;font-size:0.75rem;font-family:'Courier New',monospace;">&#x1F7EB; Dirt Block</span>
             <span style="background:rgba(107,114,128,0.15);border:2px solid rgba(107,114,128,0.4);color:#d1d5db;padding:0.25rem 0.75rem;border-radius:0;font-size:0.75rem;font-family:'Courier New',monospace;">&#x1F7EA; Stone</span>
@@ -402,78 +353,47 @@ const jsonLd = {
         />
       </div>
 
+      <div class="mc-underground">
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-8">
-          <div class="mc-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Why Challenge Runs Make Minecraft Fresh Again</h2>
-            <p class="leading-relaxed">
-              After hundreds of hours in Minecraft, the default survival loop gets predictable. You know the optimal path: punch tree, craft tools, mine for diamonds, build a base, defeat the Ender Dragon. The challenge wheel breaks that pattern by imposing random restrictions that force creative problem-solving.
-            </p>
-            <p class="leading-relaxed">
-              A no-armor run makes every cave terrifying again. A nether-only run completely changes your resource pool and base-building approach. A vegetarian challenge forces you to think about food sources you never touch in a normal playthrough. Each restriction transforms the game into something genuinely new.
-            </p>
-            <p class="leading-relaxed">
-              The wheel adds a second layer: you don't pick the challenge, fate does. This removes the temptation to choose the easiest option and forces you into territory you might not have selected yourself.
-            </p>
-          </div>
-
-          <div class="mc-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Challenge Difficulty Breakdown</h2>
-            <div class="space-y-3">
-              <div class="mc-diff-box">
-                <p class="label">[EASY] Beginner Challenges</p>
-                <p class="desc">Build a castle first, Peaceful difficulty only, One biome only — adds goals without extreme restrictions</p>
-              </div>
-              <div class="mc-diff-box">
-                <p class="label">[MEDIUM] Intermediate Challenges</p>
-                <p class="desc">No armor run, Vegetarian challenge, Underground base only, Speedrun — changes playstyle significantly</p>
-              </div>
-              <div class="mc-diff-box">
-                <p class="label">[HARD] Expert Challenges</p>
-                <p class="desc">Nether only, No crafting table, Hardcore mode — near-impossible without experience and strategy</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="mc-section-title text-xl md:text-2xl font-bold">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="mc-faq">
-                <p class="q">{question}</p>
-                <p class="a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="mc-section-title text-xl md:text-2xl font-bold">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/roblox-wheel", label: "Roblox Game Picker", desc: "Spin for a random Roblox game when Minecraft needs a break." },
-              { href: "/templates/video-game-picker", label: "Video Game Picker", desc: "Random game genre selector for all platforms." },
-              { href: "/templates/fortnite-drop-wheel", label: "Fortnite Drop Location Wheel", desc: "Random drop location picker for Fortnite matches." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="mc-link">
-                  <span class="arrow">→</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Why challenge runs make Minecraft fresh again"
+            paragraphs={[
+              "After hundreds of hours in Minecraft, the default survival loop gets predictable. You know the optimal path: punch a tree, craft tools, mine for diamonds, build a base, defeat the Ender Dragon. The challenge wheel breaks that pattern by imposing random restrictions that force creative problem-solving.",
+              "A no-armor run makes every cave terrifying again. A nether-only run completely changes your resource pool and base-building approach. A vegetarian challenge forces you to think about food sources you never touch in a normal playthrough. Each restriction transforms the game into something genuinely new.",
+              "The wheel adds a second layer: you don't pick the challenge, fate does. This removes the temptation to choose the easiest option and forces you into territory you might not have selected yourself.",
+            ]}
+          />
+          <BandFacts
+            title="Challenge difficulty breakdown"
+            tint="blue"
+            items={[
+              { title: "Easy: beginner challenges", text: "Build a castle first, Peaceful difficulty only, One biome only. They add goals without extreme restrictions." },
+              { title: "Medium: intermediate challenges", text: "No armor run, Vegetarian challenge, Underground base only, Speedrun to credits. They change your playstyle significantly." },
+              { title: "Hard: expert challenges", text: "Nether only, No crafting table, Hardcore mode. Near-impossible without experience and strategy." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for gamers"
+            tint="gold"
+            links={[
+              { href: "/templates/roblox-wheel", title: "Roblox Game Picker", desc: "A random Roblox game when Minecraft needs a break." },
+              { href: "/templates/fortnite-drop-wheel", title: "Fortnite Drop Location Wheel", desc: "A random landing spot for your next match." },
+              { href: "/templates/video-game-picker", title: "Video Game Picker", desc: "A random game genre for any platform." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "A fair turn order for any multiplayer session." },
+              { href: "/templates/dare-wheel", title: "Dare Wheel", desc: "Random challenges for party nights and sleepovers." },
+              { href: "/fantasy-wheel-spinner", title: "Fantasy Wheel Spinner", desc: "Creatures, classes and loot for RPG nights." },
+            ]}
+          />
+        </Bands>
       </main>
+      </div>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

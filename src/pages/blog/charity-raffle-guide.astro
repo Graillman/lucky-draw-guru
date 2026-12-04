@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertTriangle, FileText, DollarSign, Shield, Users, Globe } from 'lucide-react';
 
-const title = "How to Run a Charity Raffle Online: Legal Requirements + Free Tools 2026";
-const description = "Complete guide to running a legal charity raffle online. US state-by-state rules, UK Gambling Commission requirements, Canadian provincial laws, winner selection tools, and documentation checklist.";
+const title = "How to Run a Charity Raffle Online: Rules and Free Tools";
+const description = "How to run a legal charity raffle online: US state rules, UK Gambling Commission requirements, Canadian provincial laws, winner selection and a checklist.";
 const canonical = "/blog/charity-raffle-guide";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -88,7 +88,7 @@ const commonMistakes = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -380,7 +380,7 @@ const commonMistakes = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

@@ -3,31 +3,78 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
 const title = "Roleta com porcentagem: sorteio com chances diferentes";
 const description = "Crie uma roleta com uma porcentagem para cada opção, gire e confira a justiça do sorteio com 10.000 giros simulados. Grátis, sem cadastro.";
-const steps = [["Escreva as opções", "Uma por linha, ou cole uma lista do Excel ou do Google Sheets com o botão «Colar uma lista»."], ["Dê uma porcentagem a cada uma", "Se o total não der 100%, a roleta divide em proporção. Você também pode tocar em «Ajustar para 100%»."], ["Gire a roleta", "Escolha quantos ganhadores você quer. Com vários, ninguém sai duas vezes."]];
-const facts = [["30% é 30%", "Uma opção com 30% ganha, em média, 30 giros a cada 100. Cada giro é independente: a mesma opção pode sair duas vezes seguidas."], ["Porcentagem ou peso", "Com pesos (1, 2, 5…) você conta números da rifa: quem tem 2 tem o dobro da chance de quem tem 1. A roleta converte os pesos em porcentagens e mostra o resultado."], ["O acaso vem do navegador", "O ganhador é escolhido com crypto.getRandomValues(), o gerador criptográfico do navegador, e não com uma fórmula previsível."], ["A sua lista fica com você", "Ela é salva no seu navegador e só é compartilhada se você enviar o link."]];
-const examples = [["Roleta de prêmios para loja", "10% de desconto: 60%. Frete grátis: 25%. Brinde: 14%. Prêmio especial: 1%."], ["Rifa com vários números", "Quem comprou 3 números tem peso 3, quem comprou 1 tem peso 1. Mais números dão mais chance, nunca a certeza."], ["Divisão de tarefas", "Quem fez a tarefa na semana passada recebe um peso menor."], ["Jogos e desafios", "Desafios fáceis com frequência, desafios difíceis de vez em quando."]];
-const faqItems = [{"question": "Como faço uma roleta com porcentagem?", "answer": "Escreva as opções, coloque uma porcentagem ao lado de cada uma e gire. O tamanho de cada fatia segue a porcentagem, então dá para ver na hora qual opção tem mais chance."}, {"question": "E se as porcentagens não somarem 100%?", "answer": "A roleta divide em proporção: com 50 e 25, a primeira opção tem o dobro da chance da segunda. O botão «Ajustar para 100%» corrige os números para você."}, {"question": "Posso sortear vários ganhadores?", "answer": "Sim. Escolha o número de ganhadores: eles saem sem repetir, e cada giro respeita as chances das opções que sobraram."}, {"question": "O resultado pode ser manipulado?", "answer": "Não. O ganhador sai do gerador criptográfico do seu navegador, e o simulador permite conferir a distribuição em 10.000 giros."}, {"question": "Posso compartilhar a minha roleta?", "answer": "Sim: o botão «Compartilhar» cria um link com as opções e as porcentagens. Quem abrir verá a mesma roleta."}];
-const related = [["/sorteio-online", "Sorteio online", "Uma roleta clássica: todas as opções com a mesma chance."], ["/roleta-de-nomes", "Roleta de nomes", "Escreva nomes e gire para escolher um ao acaso."]];
+
+const STEPS = [
+  { title: "Escreva as opções", text: "Uma por linha da lista: “Adicionar” cria uma nova. Você também pode colar uma lista do Excel ou do Google Sheets com “Colar uma lista”." },
+  { title: "Dê uma porcentagem a cada uma", text: "Se o total não der 100%, a roleta divide em proporção. Você também pode tocar em “Ajustar para 100%”." },
+  { title: "Gire a roleta", text: "Escolha quantos ganhadores você quer e clique no centro da roleta ou em “Girar a roleta”. Com vários, ninguém sai duas vezes." },
+];
+const FACTS = [
+  { title: "30% é 30%", text: "Uma opção com 30% ganha, em média, 30 giros a cada 100. Cada giro é independente: a mesma opção pode sair duas vezes seguidas." },
+  { title: "Porcentagem ou peso", text: "No modo “Pesos” (1, 2, 5…) você conta números da rifa: quem tem 2 tem o dobro da chance de quem tem 1. A roleta converte os pesos em porcentagens e mostra o resultado." },
+  { title: "O acaso vem do navegador", text: "O ganhador é escolhido com crypto.getRandomValues(), o gerador criptográfico do navegador, e não com uma fórmula previsível." },
+  { title: "A sua lista fica com você", text: "Ela é salva no seu navegador e só é compartilhada se você enviar o link." },
+];
+const EXAMPLES = [
+  { title: "Roleta de prêmios para loja", text: "10% de desconto: 60%. Frete grátis: 25%. Brinde: 14%. Prêmio especial: 1%." },
+  { title: "Rifa com vários números", text: "Quem comprou 3 números tem peso 3, quem comprou 1 tem peso 1. Mais números dão mais chance, nunca a certeza." },
+  { title: "Divisão de tarefas", text: "Quem fez a tarefa na semana passada recebe um peso menor." },
+  { title: "Jogos e desafios", text: "Desafios fáceis com frequência, desafios difíceis de vez em quando." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Como faço uma roleta com porcentagem?", a: "Escreva as opções, coloque uma porcentagem ao lado de cada uma e gire. O tamanho de cada fatia segue a porcentagem, então dá para ver na hora qual opção tem mais chance." },
+  { q: "E se as porcentagens não somarem 100%?", a: "A roleta divide em proporção: com 50 e 25, a primeira opção tem o dobro da chance da segunda. O botão “Ajustar para 100%” corrige os números para você." },
+  { q: "Posso sortear vários ganhadores?", a: "Sim. Escolha o número de ganhadores: eles saem sem repetir, e cada giro respeita as chances das opções que sobraram." },
+  { q: "O resultado pode ser manipulado?", a: "Não. O ganhador sai do gerador criptográfico do seu navegador, e o simulador permite conferir a distribuição em 10.000 giros." },
+  { q: "Posso compartilhar a minha roleta?", a: "Sim: o botão “Compartilhar” copia um link com as opções e as porcentagens. Quem abrir verá a mesma roleta." },
+];
+
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Roleta com porcentagem",
-  "url": "https://realwheelpicker.com/roleta-com-porcentagem",
-  "description": description,
-  "inLanguage": "pt",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Roleta com porcentagem",
+      "url": "https://realwheelpicker.com/roleta-com-porcentagem",
+      "description": description,
+      "inLanguage": "pt",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://realwheelpicker.com/sorteio-online" },
+        { "@type": "ListItem", "position": 2, "name": "Roleta com porcentagem", "item": "https://realwheelpicker.com/roleta-com-porcentagem" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +94,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Início", url: "https://realwheelpicker.com/sorteio-online" },
-    { name: "Roleta com porcentagem", url: "https://realwheelpicker.com/roleta-com-porcentagem" },
-  ]} />
-
   <div class="min-h-screen scene-lab">
     <HeaderIsland client:load lang="pt" />
 
@@ -74,79 +115,34 @@ const jsonLd = {
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">O tamanho de cada fatia segue a sua porcentagem. A aba Simulador repete 10.000 sorteios para conferir se o acaso respeita as suas chances.</p>
       </div>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">Como fazer uma roleta com porcentagem</h2>
-        <ol class="steps" role="list">
-          {steps.map(([t, d]) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">Como funcionam as porcentagens</h2>
-          <p class="band-lede">O que a roleta faz com os números que você digita.</p>
-        </div>
-        <div class="facts">
-          {facts.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Exemplos de roleta com porcentagem</h2>
-        <div class="facts facts-cols">
-          {examples.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Confira você mesmo que o sorteio é justo</h2>
-        <p class="doc-p">Abra a aba Simulador e rode 10.000 sorteios: a tabela compara quantas vezes cada opção saiu com o esperado e calcula um teste qui-quadrado. Se as porcentagens estivessem manipuladas, daria para ver.</p>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Perguntas frequentes</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Outras roletas</h2>
-        <div class="link-list">
-          {related.map(([href, t, d]) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          Esta roleta em outros idiomas:{" "}
-          {otherLanguages.map(([href, name, code], i) => (
-            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
-          ))}
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="Como fazer uma roleta com porcentagem" steps={STEPS} />
+        <BandFacts
+          title="Como funcionam as porcentagens"
+          lede="O que a roleta faz com os números que você digita."
+          layout="list"
+          tint="blue"
+          items={FACTS}
+        />
+        <BandFacts title="Exemplos de roleta com porcentagem" items={EXAMPLES} />
+        <BandText
+          title="Confira você mesmo que o sorteio é justo"
+          tint="jade"
+          paragraphs={[
+            "Abra a aba Simulador e rode 10.000 sorteios: o simulador compara, opção por opção, quantas vezes cada uma saiu com o esperado e calcula um teste qui-quadrado. Se as porcentagens estivessem manipuladas, daria para ver.",
+          ]}
+        />
+        <BandFaq title="Perguntas frequentes" items={FAQ} />
+        <BandText title="Esta roleta em outros idiomas" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Outras roletas"
+          tint="gold"
+          links={[
+            { href: "/sorteio-online", title: "Sorteio online", desc: "Uma roleta clássica: todas as opções com a mesma chance." },
+            { href: "/roleta-de-nomes", title: "Roleta de nomes", desc: "Escreva nomes e gire para escolher um ao acaso." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="pt" />

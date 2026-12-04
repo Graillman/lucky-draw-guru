@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, Users, BookOpen, Lightbulb, Star } from 'lucide-react';
 
 const title = "10 Ways to Use a Random Name Picker in the Classroom";
@@ -28,7 +28,7 @@ const jsonLd = {
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       {/* Hero */}
       <section class="space-y-4">
@@ -251,7 +251,7 @@ const jsonLd = {
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/classroom-random-picker" client:idle />
+      <RelatedPosts currentSlug="/blog/classroom-random-picker" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

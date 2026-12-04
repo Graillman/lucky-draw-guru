@@ -3,6 +3,7 @@ import { cryptoRandom } from "@/lib/cryptoRandom";
 import { createAudio } from "@/lib/wheel/core";
 import { hapticWin } from "@/lib/haptics";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
+import { useToolKeys } from "@/hooks/useToolKeys";
 
 // Heads or tails, with a real coin: a brass coin tossed over a felt mat, that
 // spins in the air, lands, bounces and rings. The visitor can call it first;
@@ -34,9 +35,9 @@ const UI: Record<string, {
     key: "Space", empty: "Your flips will show here.", flipping: "In the air…",
   },
   fr: {
-    call: "Ton pari", noCall: "Sans pari", won: "Bien vu !", lost: "Raté cette fois", flips: (n) => `${n} ${n === 1 ? "lancer" : "lancers"}`,
+    call: "Votre pari", noCall: "Sans pari", won: "Bien vu !", lost: "Raté cette fois", flips: (n) => `${n} ${n === 1 ? "lancer" : "lancers"}`,
     streak: (n, side) => `${n} × ${side} d'affilée`, score: "Paris gagnés", history: "Derniers lancers", reset: "Recommencer", sound: "Son activé", soundOff: "Son coupé",
-    key: "Espace", empty: "Tes lancers s'afficheront ici.", flipping: "En l'air…",
+    key: "Espace", empty: "Vos lancers s'afficheront ici.", flipping: "En l'air…",
   },
 };
 
@@ -128,6 +129,7 @@ const CoinFlipperIsland = ({
   const [callsMade, setCallsMade] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
   const [confetti, setConfetti] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const coinRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const angleRef = useRef(0);
@@ -199,18 +201,9 @@ const CoinFlipperIsland = ({
     }, dur);
   }, [flipping, call, audio]);
 
-  // Space or Enter flips, except in a field or on a button.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== " " && e.key !== "Enter") return;
-      const el = e.target as HTMLElement | null;
-      if (el?.closest?.("button, a, input, textarea, select, [contenteditable]")) return;
-      e.preventDefault();
-      flip();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [flip]);
+  // Space or Enter flips while the visitor is on the tool (pointer over it,
+  // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
+  useToolKeys(rootRef, flip);
 
   const heads = history.filter((h) => h === "heads").length;
   const tails = history.length - heads;
@@ -233,7 +226,7 @@ const CoinFlipperIsland = ({
   return (
     <div className="ws-bleed">
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
-      <div className="ws">
+      <div className="ws" ref={rootRef}>
         <section className="ws-stage cf-stage">
           <p className="cf-prompt">{prompt}</p>
           <div className="cf-mat">

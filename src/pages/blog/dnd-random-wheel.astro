@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, Dice5, Star, Users, Shield, Sparkles, Scroll } from 'lucide-react';
 
-const title = "D&D Random Wheel: 40+ Tables for Encounters, NPCs, Weather & Wild Magic";
-const description = "Use a D&D random wheel for encounters, NPC names, wild magic surges, weather, loot tables, and more. 40+ curated tables for Dungeon Masters — all ready to paste into your wheel.";
+const title = "D&D Random Wheel: 40+ Tables for Encounters, NPCs and Loot";
+const description = "Use a D&D random wheel for encounters, NPC names, wild magic surges, weather and loot. 40+ curated tables for Dungeon Masters, ready to paste into a wheel.";
 const canonical = "/blog/dnd-random-wheel";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -164,7 +164,7 @@ const wheelUseCases = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -376,7 +376,7 @@ const wheelUseCases = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

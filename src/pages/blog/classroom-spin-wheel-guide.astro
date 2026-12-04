@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertCircle, Trophy, Clock, Star, Lightbulb, Users, BookOpen } from 'lucide-react';
 
-const title = "25 Creative Ways Teachers Use a Spin Wheel in the Classroom (K-12 Guide)";
-const description = "The spin wheel is one of the most versatile classroom management tools available — and most teachers use only 2-3 of its applications. This guide unlocks all 25.";
+const title = "25 Ways Teachers Use a Spin Wheel in the Classroom (K-12)";
+const description = "A spin wheel is one of the most versatile classroom tools, and most teachers use only two or three of its uses. This guide covers all 25.";
 const canonical = "/blog/classroom-spin-wheel-guide";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -184,7 +184,7 @@ const checklistItems = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <section class="space-y-4">
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -661,7 +661,7 @@ const checklistItems = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

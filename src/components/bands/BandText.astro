@@ -1,0 +1,24 @@
+---
+// A heading with a few paragraphs. Paragraphs may hold simple inline HTML
+// (strong, em, a, code) written in the page itself.
+import { bandClasses, type Tint } from "./bandClasses";
+interface Props {
+  title: string;
+  lede?: string;
+  paragraphs?: string[];
+  split?: boolean;
+  tint?: Tint;
+  id?: string;
+}
+const { title, lede, paragraphs = [], split = true, tint, id } = Astro.props;
+---
+<section class:list={bandClasses({ split, tint })} id={id}>
+  <div>
+    <h2 class="band-title">{title}</h2>
+    {lede && <p class="band-lede">{lede}</p>}
+  </div>
+  <div class="band-prose">
+    {paragraphs.map((p) => <p set:html={p} />)}
+    <slot />
+  </div>
+</section>

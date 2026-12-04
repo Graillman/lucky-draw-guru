@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import { hasListTool, LIST_TOOL_EVENT } from "@/hooks/useHeaderImport";
 import { ChevronDown, Sun, Moon, Maximize2, Minimize2, Share2, Upload, FileText, Table } from "lucide-react";
+import { readListFile } from "@/lib/importList";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 
@@ -19,64 +21,30 @@ const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: s
 };
 
 // Labels resolved at render-time from the active language so French visitors on
-// /tirage-au-sort don't see English entries in the dropdown. Each entry gets a
-// dot in one of the six wheel colours (no emoji in the interface chrome).
-import type { Translations } from '@/lib/i18n';
+// /tirage-au-sort don't see English entries in the dropdown. The list and the
+// address of each tool in each language live in i18n/nav.ts (shared with the
+// footer): every language falls back to its own home page (/ja, /pl…), never
+// to the English one.
 import { EXTRA_UI } from "@/i18n/extra";
-import { ToolIcon, type ToolIconName } from "@/components/ToolIcon";
-// The two newest wheels exist in English and in French only.
-const EXTRA_TOOLS: Record<string, { path: string; label: string; subtitle: string; icon: ToolIconName }[]> = {
-  en: [
-    { path: "/wheel-spinner-for-presentations", label: "Presentation Wheel", subtitle: "Full screen, verifiable draw", icon: "presentation" },
-    { path: "/fantasy-wheel-spinner", label: "Fantasy Wheel", subtitle: "Themed wheels for game nights", icon: "fantasy" },
-  ],
-  fr: [
-    { path: "/tirage-au-sort-professionnel", label: "Roue pro", subtitle: "Plein écran, tirage vérifiable", icon: "presentation" },
-    { path: "/roue-fantasy", label: "Roue fantasy", subtitle: "Roues à thème pour vos parties", icon: "fantasy" },
-  ],
-};
-// Same tool, page written in the visitor's language (the pairs declared in each
-// page's hreflang). Without this the French menu sent people to English pages.
-const LOCAL_PATHS: Record<string, Record<string, string>> = {
-  fr: { "/": "/tirage-au-sort", "/wheel-of-names": "/roue-des-noms", "/weighted-random-picker": "/tirage-au-sort-pondere", "/coin-flip": "/pile-ou-face", "/spin-the-bottle": "/jeu-de-la-bouteille" },
-  es: { "/": "/sorteo-online", "/wheel-of-names": "/rueda-de-la-suerte", "/weighted-random-picker": "/ruleta-con-porcentajes" },
-  pt: { "/": "/sorteio-online", "/wheel-of-names": "/roleta-de-nomes", "/weighted-random-picker": "/roleta-com-porcentagem" },
-  it: { "/": "/sorteggio-online", "/wheel-of-names": "/ruota-dei-nomi", "/weighted-random-picker": "/ruota-con-percentuali" },
-  de: { "/": "/zufallsgenerator", "/wheel-of-names": "/namenrad", "/weighted-random-picker": "/gluecksrad-mit-prozent" },
-};
-const buildToolLinks = (t: Translations): { path: string; label: string; subtitle?: string; icon: ToolIconName }[] => [
-  { path: "/", label: t.navSpinWheel, icon: "wheel" },
-  { path: "/wheel-of-names", label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle, icon: "names" },
-  { path: "/weighted-random-picker", label: t.navWeighted, subtitle: t.navWeightedSubtitle, icon: "weighted" },
-  { path: "/yes-no-wheel", label: t.navYesNo, icon: "yesno" },
-  { path: "/coin-flip", label: t.navCoinFlip, icon: "coin" },
-  { path: "/decision-wheel", label: t.navDecisionWheel, icon: "decision" },
-  { path: "/random-number-picker", label: t.navNumberPicker, icon: "number" },
-  { path: "/giveaway-picker", label: t.navGiveaway, subtitle: t.navGiveawaySubtitle, icon: "giveaway" },
-  { path: "/classroom-picker", label: t.navClassroom, icon: "classroom" },
-  { path: "/truth-or-dare-wheel", label: t.navTruthDare, icon: "truth" },
-  { path: "/party-wheel", label: t.navPartyWheel, icon: "party" },
-  { path: "/spin-the-bottle", label: t.navSpinBottle, icon: "bottle" },
-];
-
-function parseParticipantsFromText(text: string): { pseudo: string; weight: number }[] {
-  return text
-    .split(/[\r\n,;]+/)
-    .map(s => s.trim())
-    .filter(s => s.length > 0 && s.length <= 60)
-    .slice(0, 200)
-    .map(pseudo => ({ pseudo, weight: 1 }));
-}
+import { homePath, toolLinks as buildMenu } from "@/i18n/nav";
+import { ToolIcon } from "@/components/ToolIcon";
 
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
   const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
-  const localPaths = LOCAL_PATHS[language] ?? {};
-  const homeHref = localPaths["/"] ?? "/";
-  const baseLinks = buildToolLinks(t).map(l => ({ ...l, path: localPaths[l.path] ?? l.path }));
-  const toolLinks = [...baseLinks.slice(0, 3), ...(EXTRA_TOOLS[language] ?? []), ...baseLinks.slice(3)];
+  const homeHref = homePath(language);
+  const toolLinks = buildMenu(t, language);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  // Import only makes sense where a list tool can receive it: the menu stays
+  // invisible (its place kept, so nothing moves) until a tool says it is here.
+  const [listTool, setListTool] = useState(false);
+  useEffect(() => {
+    if (hasListTool()) setListTool(true);
+    const on = () => setListTool(true);
+    window.addEventListener(LIST_TOOL_EVENT, on);
+    return () => window.removeEventListener(LIST_TOOL_EVENT, on);
+  }, []);
   const [pathname, setPathname] = useState("");
   const [isDark, setIsDark] = useState(false);
   const [isFs, setIsFs] = useState(false);
@@ -84,6 +52,10 @@ const HeaderIsland = () => {
   const importRef = useRef<HTMLDivElement>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
   const txtInputRef = useRef<HTMLInputElement>(null);
+  const xlsxInputRef = useRef<HTMLInputElement>(null);
+  const [importNote, setImportNote] = useState<number | null>(null);
+  const noteTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
   useEffect(() => {
     setPathname(window.location.pathname);
@@ -131,20 +103,26 @@ const HeaderIsland = () => {
     } catch { /* cancelled */ }
   };
 
-  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      const participants = parseParticipantsFromText(text);
-      if (participants.length > 0) {
-        window.dispatchEvent(new CustomEvent("rwp:importParticipants", { detail: participants }));
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
+  // A list from a file: plain text, CSV or TSV (a table gives one entry per
+  // row: its name column, and its weights when a column holds them) or an
+  // Excel workbook. Read in the browser (lib/importList.ts): nothing is sent.
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
     setImportOpen(false);
+    if (!file) return;
+    let count = 0;
+    try {
+      // The list fields separate names with commas too: "Smith, John" stays one name.
+      const participants = (await readListFile(file)).map((p) => ({ ...p, pseudo: p.pseudo.replace(/\s*,\s*/g, " ") }));
+      count = participants.length;
+      if (count > 0) window.dispatchEvent(new CustomEvent("rwp:importParticipants", { detail: participants }));
+    } catch { /* not a file this page can read: the note says 0 */ }
+    input.value = "";
+    // How many entries came in, shown beside the button for a few seconds.
+    setImportNote(count);
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setImportNote(null), 4000);
   };
 
   return (
@@ -155,7 +133,7 @@ const HeaderIsland = () => {
           <span className="hidden sm:inline">Real Wheel Picker</span>
         </a>
 
-        <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
+        <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium min-w-0">
           <a
             href={homeHref}
             className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
@@ -166,20 +144,20 @@ const HeaderIsland = () => {
           </a>
 
           {/* Explorer dropdown */}
-          <div ref={dropdownRef} className="relative">
+          <div ref={dropdownRef} className="tools-wrap relative min-w-0">
             <button
               onClick={() => setToolsOpen(!toolsOpen)}
               aria-expanded={toolsOpen}
               aria-haspopup="true"
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors max-w-full ${
                 toolsOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span className="max-w-[40vw] truncate">{t.navExploreTools}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+              <span className="min-w-0 truncate">{t.navExploreTools}</span>
+              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
             </button>
             {toolsOpen && (
-              <div className="tools-menu absolute top-full left-0 mt-2 max-h-[min(76vh,620px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg p-1.5 z-50">
+              <div className="tools-menu absolute top-full start-0 mt-2 max-h-[min(76vh,620px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg p-1.5 z-50">
                 {toolLinks.map((tool) => (
                   <a
                     key={tool.path}
@@ -202,7 +180,7 @@ const HeaderIsland = () => {
           </div>
 
           {/* Import dropdown */}
-          <div ref={importRef} className="relative hidden md:block">
+          <div ref={importRef} className={`relative hidden md:block ${listTool ? "" : "invisible"}`} aria-hidden={!listTool}>
             <button
               onClick={() => setImportOpen(!importOpen)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors ${
@@ -213,8 +191,11 @@ const HeaderIsland = () => {
               <span>{t.navImport}</span>
               <ChevronDown className={`w-3 h-3 transition-transform ${importOpen ? "rotate-180" : ""}`} />
             </button>
+            <span className={`import-note ${importNote === 0 ? "is-empty" : ""}`} role="status" aria-live="polite">
+              {importNote === null ? "" : importNote > 0 ? `+${importNote}` : "0"}
+            </span>
             {importOpen && (
-              <div className="absolute top-full right-0 mt-2 w-44 bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
+              <div className="absolute top-full end-0 mt-2 w-44 bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
                 <button
                   onClick={() => { setImportOpen(false); csvInputRef.current?.click(); }}
                   className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
@@ -229,10 +210,19 @@ const HeaderIsland = () => {
                   <FileText className="w-4 h-4 text-muted-foreground" />
                   {t.navImportTxt}
                 </button>
+                <button
+                  onClick={() => { setImportOpen(false); xlsxInputRef.current?.click(); }}
+                  className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                >
+                  <Table className="w-4 h-4 text-muted-foreground" />
+                  {/* "Import CSV" in each language, with the other format's name */}
+                  {t.navImportCsv.replace(/CSV/i, "Excel")}
+                </button>
               </div>
             )}
-            <input ref={csvInputRef} type="file" accept=".csv" className="hidden" onChange={handleFileImport} />
-            <input ref={txtInputRef} type="file" accept=".txt" className="hidden" onChange={handleFileImport} />
+            <input ref={csvInputRef} type="file" accept=".csv,.tsv,text/csv" className="hidden" onChange={handleFileImport} />
+            <input ref={txtInputRef} type="file" accept=".txt,text/plain" className="hidden" onChange={handleFileImport} />
+            <input ref={xlsxInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={handleFileImport} />
           </div>
 
           <button

@@ -5,24 +5,42 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Icebreaker Wheel — Random Questions for Teams & Groups";
 const description = "Spin for icebreaker questions at meetings, team retreats, and classes. Break the awkward silence with random conversation starters.";
 const canonical = "/templates/icebreaker-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How many icebreaker questions should I use?",
-    answer: "10-20 is ideal. Fewer than 8 and you'll repeat questions quickly; more than 25 and you'll never use most of them.",
+    q: "How many icebreaker questions should I use?",
+    a: "10–20 is ideal. Fewer than 8 and you'll repeat questions quickly; more than 25 and you'll never use most of them.",
   },
   {
-    question: "Can I use this for recurring weekly meetings?",
-    answer: "Yes — the random spin means you'll rarely get the same question twice. Just add more questions over time.",
+    q: "Can I use this for recurring weekly meetings?",
+    a: "Yes, but a random spin can land on last week's question again. To avoid repeats, take each question off the wheel once it has been used (<em>Remove Winner &amp; Re-spin</em> does it in one click), or use the <a class=\"link-ink\" href=\"/random-picker-no-repeat\">no-repeat picker</a>, which draws every question once before any comes back. Add more questions over time.",
   },
   {
-    question: "What if someone doesn't want to answer?",
-    answer: "Always allow a pass. Forced sharing creates the opposite of psychological safety. Let people skip without comment.",
+    q: "What if someone doesn't want to answer?",
+    a: "Always allow a pass. Forced sharing creates the opposite of psychological safety. Let people skip without comment.",
   },
+];
+
+const SETTINGS = [
+  { title: "Perfect for remote teams", text: "Start every Zoom meeting with one wheel spin. Whoever answers spins next. 3 minutes of random conversation before the agenda starts makes the whole meeting more human and productive." },
+  { title: "For classroom settings", text: "Spin at the start of class to warm up discussions. Students who might never volunteer suddenly participate because the question is clearly random, not a test. Great for the first week of school or whenever a class needs energy." },
+];
+
+const CONTEXTS = [
+  { title: "Professional setting", text: "Keep it work-appropriate: favorite project, dream collaboration, best career lesson." },
+  { title: "Social setting", text: "Get personal: embarrassing story, bucket list item, irrational fear." },
+  { title: "Kids / students", text: "Keep it fun: favorite superhero, best school memory, dream job." },
+  { title: "Creative teams", text: "Add creative prompts: if you were a color, if your life was a movie genre." },
 ];
 
 const defaultParticipants = [
@@ -54,7 +72,7 @@ const jsonLd = {
 .ice-page {
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #0d1117;
 }
 
@@ -170,16 +188,6 @@ const jsonLd = {
   filter: drop-shadow(0 0 20px rgba(20,184,166,0.4));
 }
 
-.ice-card {
-  background: rgba(13, 17, 23, 0.8);
-  border: 1px solid rgba(139,92,246,0.25);
-  backdrop-filter: blur(12px);
-}
-
-.ice-card:hover {
-  border-color: rgba(236,72,153,0.4);
-}
-
 .ice-tag {
   padding: 4px 12px;
   border-radius: 9999px;
@@ -187,25 +195,15 @@ const jsonLd = {
   font-weight: 600;
 }
 
-.ice-link {
-  background: rgba(13, 17, 23, 0.8);
-  border: 1px solid rgba(139,92,246,0.2);
-  backdrop-filter: blur(8px);
-  transition: all 0.2s;
-}
-.ice-link:hover {
-  border-color: rgba(236,72,153,0.4);
-  box-shadow: 0 4px 20px rgba(139,92,246,0.15);
-}
-
-.ice-highlight {
-  backdrop-filter: blur(8px);
-}
-
-.ice-faq {
-  background: rgba(13, 17, 23, 0.75);
-  border: 1px solid rgba(139,92,246,0.15);
-  backdrop-filter: blur(8px);
+/* Decorations stay still for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ice-blob,
+  .speech-bubble,
+  .ice-confetti,
+  .social-emoji,
+  .connect-line {
+    animation: none !important;
+  }
 }
 </style>
 
@@ -215,68 +213,68 @@ const jsonLd = {
   canonical={canonical}
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Icebreaker Wheel", url: "https://realwheelpicker.com/templates/icebreaker-wheel" },
   ]} />
 
-  <div class="ice-page">
-    <div class="ice-sky"></div>
+  <div class="ice-page dark">
+    <div aria-hidden="true" class="ice-sky"></div>
 
     <!-- Éclats de couleur -->
-    <div class="ice-blob" style="width:400px;height:400px;background:#14b8a6;top:-100px;left:-100px;animation-delay:0s;"></div>
-    <div class="ice-blob" style="width:350px;height:350px;background:#ec4899;top:30%;right:-80px;animation-delay:2.5s;animation-duration:10s;"></div>
-    <div class="ice-blob" style="width:300px;height:300px;background:#8b5cf6;bottom:10%;left:10%;animation-delay:5s;animation-duration:12s;"></div>
-    <div class="ice-blob" style="width:250px;height:250px;background:#f97316;bottom:20%;right:5%;animation-delay:1.5s;animation-duration:9s;"></div>
+    <div aria-hidden="true" class="ice-blob" style="width:400px;height:400px;background:#14b8a6;top:-100px;left:-100px;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="ice-blob" style="width:350px;height:350px;background:#ec4899;top:30%;right:-80px;animation-delay:2.5s;animation-duration:10s;"></div>
+    <div aria-hidden="true" class="ice-blob" style="width:300px;height:300px;background:#8b5cf6;bottom:10%;left:10%;animation-delay:5s;animation-duration:12s;"></div>
+    <div aria-hidden="true" class="ice-blob" style="width:250px;height:250px;background:#f97316;bottom:20%;right:5%;animation-delay:1.5s;animation-duration:9s;"></div>
 
     <!-- Bulles de dialogue -->
-    <div class="speech-bubble" style="background:#14b8a6;border-top-color:#14b8a6;top:12%;left:5%;animation-duration:6s;animation-delay:0s;">&#128172;</div>
-    <div class="speech-bubble" style="background:#f97316;border-top-color:#f97316;top:20%;left:85%;animation-duration:7s;animation-delay:1s;">&#128173;</div>
-    <div class="speech-bubble" style="background:#ec4899;border-top-color:#ec4899;top:35%;left:3%;animation-duration:5.5s;animation-delay:2s;">&#128172;</div>
-    <div class="speech-bubble" style="background:#8b5cf6;border-top-color:#8b5cf6;top:50%;left:90%;animation-duration:8s;animation-delay:0.5s;">&#128173;</div>
-    <div class="speech-bubble" style="background:#eab308;border-top-color:#eab308;top:65%;left:6%;animation-duration:6.5s;animation-delay:3s;">&#128172;</div>
-    <div class="speech-bubble" style="background:#3b82f6;border-top-color:#3b82f6;top:75%;left:88%;animation-duration:7.5s;animation-delay:1.5s;">&#128173;</div>
-    <div class="speech-bubble" style="background:#22c55e;border-top-color:#22c55e;top:82%;left:4%;animation-duration:6s;animation-delay:4s;">&#128172;</div>
-    <div class="speech-bubble" style="background:#f43f5e;border-top-color:#f43f5e;top:28%;left:92%;animation-duration:5s;animation-delay:2.5s;">&#128173;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#14b8a6;border-top-color:#14b8a6;top:12%;left:5%;animation-duration:6s;animation-delay:0s;">&#128172;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#f97316;border-top-color:#f97316;top:20%;left:85%;animation-duration:7s;animation-delay:1s;">&#128173;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#ec4899;border-top-color:#ec4899;top:35%;left:3%;animation-duration:5.5s;animation-delay:2s;">&#128172;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#8b5cf6;border-top-color:#8b5cf6;top:50%;left:90%;animation-duration:8s;animation-delay:0.5s;">&#128173;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#eab308;border-top-color:#eab308;top:65%;left:6%;animation-duration:6.5s;animation-delay:3s;">&#128172;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#3b82f6;border-top-color:#3b82f6;top:75%;left:88%;animation-duration:7.5s;animation-delay:1.5s;">&#128173;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#22c55e;border-top-color:#22c55e;top:82%;left:4%;animation-duration:6s;animation-delay:4s;">&#128172;</div>
+    <div aria-hidden="true" class="speech-bubble" style="background:#f43f5e;border-top-color:#f43f5e;top:28%;left:92%;animation-duration:5s;animation-delay:2.5s;">&#128173;</div>
 
     <!-- Confettis -->
-    <div class="ice-confetti" style="left:10%;background:#14b8a6;animation-duration:6s;animation-delay:0s;"></div>
-    <div class="ice-confetti" style="left:20%;background:#f97316;animation-duration:8s;animation-delay:1s;border-radius:50%;"></div>
-    <div class="ice-confetti" style="left:35%;background:#ec4899;animation-duration:7s;animation-delay:2s;"></div>
-    <div class="ice-confetti" style="left:50%;background:#eab308;animation-duration:9s;animation-delay:0.5s;border-radius:50%;"></div>
-    <div class="ice-confetti" style="left:65%;background:#8b5cf6;animation-duration:6.5s;animation-delay:3s;"></div>
-    <div class="ice-confetti" style="left:75%;background:#3b82f6;animation-duration:7.5s;animation-delay:1.5s;border-radius:50%;"></div>
-    <div class="ice-confetti" style="left:85%;background:#22c55e;animation-duration:8.5s;animation-delay:4s;"></div>
-    <div class="ice-confetti" style="left:92%;background:#f43f5e;animation-duration:6s;animation-delay:2.5s;border-radius:50%;"></div>
-    <div class="ice-confetti" style="left:5%;background:#ec4899;animation-duration:9s;animation-delay:3.5s;"></div>
-    <div class="ice-confetti" style="left:45%;background:#14b8a6;animation-duration:7s;animation-delay:5s;border-radius:50%;"></div>
-    <div class="ice-confetti" style="left:58%;background:#f97316;animation-duration:8s;animation-delay:1.8s;"></div>
-    <div class="ice-confetti" style="left:30%;background:#eab308;animation-duration:6.5s;animation-delay:0.8s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:10%;background:#14b8a6;animation-duration:6s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:20%;background:#f97316;animation-duration:8s;animation-delay:1s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:35%;background:#ec4899;animation-duration:7s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:50%;background:#eab308;animation-duration:9s;animation-delay:0.5s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:65%;background:#8b5cf6;animation-duration:6.5s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:75%;background:#3b82f6;animation-duration:7.5s;animation-delay:1.5s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:85%;background:#22c55e;animation-duration:8.5s;animation-delay:4s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:92%;background:#f43f5e;animation-duration:6s;animation-delay:2.5s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:5%;background:#ec4899;animation-duration:9s;animation-delay:3.5s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:45%;background:#14b8a6;animation-duration:7s;animation-delay:5s;border-radius:50%;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:58%;background:#f97316;animation-duration:8s;animation-delay:1.8s;"></div>
+    <div aria-hidden="true" class="ice-confetti" style="left:30%;background:#eab308;animation-duration:6.5s;animation-delay:0.8s;border-radius:50%;"></div>
 
     <!-- Émojis sociaux -->
-    <div class="social-emoji" style="top:8%;left:45%;animation-duration:5s;animation-delay:0s;">&#128522;</div>
-    <div class="social-emoji" style="top:45%;left:2%;animation-duration:7s;animation-delay:2s;">&#129309;</div>
-    <div class="social-emoji" style="top:55%;left:95%;animation-duration:6s;animation-delay:1s;">&#128075;</div>
-    <div class="social-emoji" style="top:80%;left:50%;animation-duration:8s;animation-delay:3s;">&#128512;</div>
+    <div aria-hidden="true" class="social-emoji" style="top:8%;left:45%;animation-duration:5s;animation-delay:0s;">&#128522;</div>
+    <div aria-hidden="true" class="social-emoji" style="top:45%;left:2%;animation-duration:7s;animation-delay:2s;">&#129309;</div>
+    <div aria-hidden="true" class="social-emoji" style="top:55%;left:95%;animation-duration:6s;animation-delay:1s;">&#128075;</div>
+    <div aria-hidden="true" class="social-emoji" style="top:80%;left:50%;animation-duration:8s;animation-delay:3s;">&#128512;</div>
 
     <div class="ice-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs flex gap-1 mb-6" style="color:rgba(20,184,166,0.6)">
-          <a href="/" class="hover:text-teal-300 transition-colors" style="color:rgba(20,184,166,0.6)">Home</a>
-          <span style="color:rgba(20,184,166,0.3)">/</span>
-          <a href="/templates" class="hover:text-teal-300 transition-colors" style="color:rgba(20,184,166,0.6)">Templates</a>
-          <span style="color:rgba(20,184,166,0.3)">/</span>
-          <span style="color:#5eead4">Icebreaker Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Icebreaker Wheel</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-8">
-          <div class="flex justify-center gap-2 flex-wrap mb-3">
+          <div class="flex justify-center gap-2 flex-wrap mb-3" aria-hidden="true">
             <span class="ice-tag" style="background:rgba(20,184,166,0.15);border:1px solid rgba(20,184,166,0.35);color:#5eead4;">&#128172; Social</span>
             <span class="ice-tag" style="background:rgba(236,72,153,0.15);border:1px solid rgba(236,72,153,0.35);color:#f9a8d4;">&#128293; Vibrant</span>
             <span class="ice-tag" style="background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.35);color:#c4b5fd;">&#129309; Team</span>
@@ -295,93 +293,39 @@ const jsonLd = {
 
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="ice-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">Why Icebreakers Fail (And How the Wheel Fixes It)</h2>
-            <p class="leading-relaxed" style="color:rgba(167,243,208,0.75)">
-              Traditional icebreakers fail because they're predictable and awkward. "Tell us your name and one interesting fact" produces boring answers because people freeze under pressure. A random wheel removes the paralysis — there's no decision to make, just a question to answer.
-            </p>
-          </div>
-
-          <div class="ice-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">Perfect for Remote Teams</h2>
-            <p class="leading-relaxed" style="color:rgba(167,243,208,0.75)">
-              Start every Zoom meeting with one wheel spin. Whoever answers goes next. 3 minutes of random conversation before the agenda starts makes the whole meeting more human and productive.
-            </p>
-          </div>
-
-          <div class="ice-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">For Classroom Settings</h2>
-            <p class="leading-relaxed" style="color:rgba(167,243,208,0.75)">
-              Spin at the start of class to warm up discussions. Students who might never volunteer suddenly participate because the question is clearly random, not a test. Great for the first week of school or whenever a class needs energy.
-            </p>
-          </div>
-
-          <div class="ice-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">Customize by Context</h2>
-            <div class="space-y-3">
-              {[
-                { label: "Professional setting", color: "#14b8a6", text: "Keep it work-appropriate — favorite project, dream collaboration, best career lesson." },
-                { label: "Social setting", color: "#f97316", text: "Get personal — embarrassing story, bucket list item, irrational fear." },
-                { label: "Kids / students", color: "#ec4899", text: "Keep it fun — favorite superhero, best school memory, dream job." },
-                { label: "Creative teams", color: "#8b5cf6", text: "Add creative prompts — if you were a color, if your life was a movie genre." },
-              ].map(({ label, color, text }) => (
-                <div class="ice-highlight p-4 rounded-lg" style={`background:${color}18;border:1px solid ${color}30;`}>
-                  <p class="font-semibold text-sm mb-1" style={`color:${color}`}>{label}</p>
-                  <p class="text-sm" style="color:rgba(167,243,208,0.7)">{text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="ice-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">The Follow-Up Rule</h2>
-            <p class="leading-relaxed" style="color:rgba(167,243,208,0.75)">
-              The best icebreakers lead to conversations, not monologues. After each answer, allow one follow-up question from the group. This turns a 30-second answer into a 2-minute connection.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="ice-faq rounded-xl p-5">
-                <p class="font-semibold mb-2" style="color:#a7f3d0">{question}</p>
-                <p class="text-sm leading-relaxed" style="color:rgba(167,243,208,0.65)">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#5eead4">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "Pre-loaded with party game ideas for your next gathering." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="ice-link flex items-start gap-3 p-4 rounded-xl">
-                  <span class="font-bold text-sm mt-0.5" style="color:#14b8a6">&#8594;</span>
-                  <span>
-                    <span class="font-semibold" style="color:#a7f3d0">{label}</span>
-                    <span class="text-sm" style="color:rgba(167,243,208,0.6)"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Why icebreakers fail (and how the wheel fixes it)"
+            paragraphs={[
+              "Traditional icebreakers fail because they're predictable and awkward. “Tell us your name and one interesting fact” produces boring answers because people freeze under pressure. A random wheel removes the paralysis: there's no decision to make, just a question to answer.",
+            ]}
+          />
+          <BandFacts title="Remote teams and classrooms" layout="list" tint="blue" items={SETTINGS} />
+          <BandFacts title="Customize by context" items={CONTEXTS} />
+          <BandText
+            title="The follow-up rule"
+            tint="jade"
+            paragraphs={[
+              "The best icebreakers lead to conversations, not monologues. After each answer, allow one follow-up question from the group. This turns a 30-second answer into a 2-minute connection.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More wheels for teams and groups"
+            tint="gold"
+            links={[
+              { href: "/templates/meeting-icebreaker-wheel", title: "Meeting Icebreaker Spinner", desc: "Quick questions to warm up any meeting." },
+              { href: "/templates/team-building-wheel", title: "Team Building Wheel", desc: "A random activity for offsites and team events." },
+              { href: "/templates/would-you-rather-wheel", title: "Would You Rather Wheel", desc: "Dilemma questions for any group." },
+              { href: "/templates/standup-order-wheel", title: "Standup Order Wheel", desc: "A random speaking order for daily standups." },
+              { href: "/classroom-picker", title: "Classroom Picker", desc: "Call on students at random." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick who answers next." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

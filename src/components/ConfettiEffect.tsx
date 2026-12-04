@@ -69,6 +69,10 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
 export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>();
+  // The latest callback, read when the burst ends: parents pass a new inline
+  // function on every render, which must not start the confetti again.
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (!active) return;
@@ -76,7 +80,7 @@ export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
     // Honour reduced-motion — skip the animation, fire the completion callback
     // on the next frame so the parent can advance state.
     if (typeof window !== "undefined" && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      const id = requestAnimationFrame(() => onComplete?.());
+      const id = requestAnimationFrame(() => onCompleteRef.current?.());
       return () => cancelAnimationFrame(id);
     }
 
@@ -151,7 +155,7 @@ export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
 
       if (!anyAlive || elapsed > 4800) {
         ctx.clearRect(0, 0, W, H);
-        onComplete?.();
+        onCompleteRef.current?.();
         return;
       }
       animRef.current = requestAnimationFrame(animate);
@@ -161,7 +165,7 @@ export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [active, onComplete]);
+  }, [active]); // the callback is read from its ref: a new one never restarts the burst
 
   if (!active) return null;
 

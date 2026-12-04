@@ -1,0 +1,79 @@
+// The tools of the site and where each one lives in each language. The header
+// menu and the footer's Tools column are both built from here, so they send a
+// visitor to the page written in their language whenever there is one (the
+// pairs declared in each page's hreflang), and to the English page otherwise.
+import type { Translations } from '@/lib/i18n';
+import type { ToolIconName } from '@/components/ToolIcon';
+import { LANG_META, type LangMeta } from './langs';
+
+export interface ToolLink { path: string; label: string; subtitle?: string; icon: ToolIconName }
+
+/** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
+export const LOCAL_PATHS: Record<string, Record<string, string>> = {
+  fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/coin-flip': '/pile-ou-face', '/spin-the-bottle': '/jeu-de-la-bouteille' },
+  es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes' },
+  pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem' },
+  it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali' },
+  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent' },
+};
+
+/** Secret Santa has a page in seven languages, each under the name people search for. */
+const SANTA: Record<string, ToolLink> = {
+  en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'Draw names, one private link each', icon: 'santa' },
+  fr: { path: '/secret-santa-tirage-au-sort', label: 'Secret Santa', subtitle: 'Un lien privé par personne', icon: 'santa' },
+  es: { path: '/amigo-invisible', label: 'Amigo invisible', subtitle: 'Un enlace privado por persona', icon: 'santa' },
+  pt: { path: '/amigo-secreto', label: 'Amigo secreto', subtitle: 'Um link privado por pessoa', icon: 'santa' },
+  de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa' },
+  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa' },
+  nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
+};
+
+/** Tools that exist in some languages only (the presentation and fantasy wheels: English and French). */
+export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
+  en: [
+    SANTA.en,
+    { path: '/wheel-spinner-for-presentations', label: 'Presentation Wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
+    { path: '/fantasy-wheel-spinner', label: 'Fantasy Wheel', subtitle: 'Themed wheels for game nights', icon: 'fantasy' },
+  ],
+  fr: [
+    SANTA.fr,
+    { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
+    { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
+  ],
+  es: [SANTA.es],
+  pt: [SANTA.pt],
+  de: [SANTA.de],
+  it: [SANTA.it],
+  nl: [SANTA.nl],
+};
+
+/** The tools present in every language, with the address of their English page, ordered by search traffic. */
+export const buildToolLinks = (t: Translations): ToolLink[] => [
+  { path: '/', label: t.navSpinWheel, icon: 'wheel' },
+  { path: '/wheel-of-names', label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle, icon: 'names' },
+  { path: '/weighted-random-picker', label: t.navWeighted, subtitle: t.navWeightedSubtitle, icon: 'weighted' },
+  { path: '/yes-no-wheel', label: t.navYesNo, icon: 'yesno' },
+  { path: '/coin-flip', label: t.navCoinFlip, icon: 'coin' },
+  { path: '/decision-wheel', label: t.navDecisionWheel, icon: 'decision' },
+  { path: '/random-number-picker', label: t.navNumberPicker, icon: 'number' },
+  { path: '/giveaway-picker', label: t.navGiveaway, subtitle: t.navGiveawaySubtitle, icon: 'giveaway' },
+  { path: '/classroom-picker', label: t.navClassroom, icon: 'classroom' },
+  { path: '/truth-or-dare-wheel', label: t.navTruthDare, icon: 'truth' },
+  { path: '/party-wheel', label: t.navPartyWheel, icon: 'party' },
+  { path: '/spin-the-bottle', label: t.navSpinBottle, icon: 'bottle' },
+];
+
+const META = LANG_META as Record<string, LangMeta | undefined>;
+
+/** Home page of a language: the one written in it (/tirage-au-sort, /ja…), the English home otherwise. */
+export const homePath = (lang: string): string => LOCAL_PATHS[lang]?.['/'] ?? META[lang]?.home ?? '/';
+
+/** Address of a tool in a language, from the address of its English page. */
+export const localPath = (lang: string, path: string): string =>
+  path === '/' ? homePath(lang) : LOCAL_PATHS[lang]?.[path] ?? path;
+
+/** Every tool of the menu, labelled in the language of `t`, each pointing to its page in `lang`. */
+export const toolLinks = (t: Translations, lang: string): ToolLink[] => {
+  const base = buildToolLinks(t).map((l) => ({ ...l, path: localPath(lang, l.path) }));
+  return [...base.slice(0, 3), ...(EXTRA_TOOLS[lang] ?? []), ...base.slice(3)];
+};

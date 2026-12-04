@@ -4,11 +4,11 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertCircle, Clock, Star, Users, Lightbulb } from 'lucide-react';
 
-const title = "The Chore Wheel: How to Divide Household Tasks Fairly (30+ Ideas & Templates)";
-const description = "Stop arguing about chores. A chore wheel uses randomness to divide household tasks fairly — nobody can claim it's rigged. 30+ chore ideas, templates, and setup tips.";
+const title = "Chore Wheel: Divide Household Tasks Fairly (30+ Ideas)";
+const description = "Stop arguing about chores. A chore wheel divides household tasks at random, so nobody can call it rigged. 30+ chore ideas, templates and setup tips.";
 const canonical = "/blog/chore-wheel";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -89,7 +89,7 @@ const kidsChores = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       {/* Hero */}
       <section class="space-y-4">
@@ -387,7 +387,7 @@ const kidsChores = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

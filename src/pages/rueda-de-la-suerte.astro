@@ -3,32 +3,80 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/sorteo-online).
 const title = "Ruleta de nombres: elige un nombre al azar, gratis";
 const description = "Escribe los nombres, gira la ruleta y elige uno al azar. Para clase, reuniones y juegos. Gratis, sin registro, con historial de ganadores.";
 const defaultParticipants = [{"pseudo": "Lucía", "weight": 1}, {"pseudo": "Mateo", "weight": 1}, {"pseudo": "Sofía", "weight": 1}, {"pseudo": "Hugo", "weight": 1}, {"pseudo": "Valeria", "weight": 1}, {"pseudo": "Daniel", "weight": 1}, {"pseudo": "Martina", "weight": 1}, {"pseudo": "Leo", "weight": 1}];
-const steps = [["Escribe los nombres", "Uno por línea en «Personalizar entradas». Puedes pegar una lista entera: los nombres repetidos cuentan una sola vez."], ["Gira la ruleta", "Haz clic en el centro de la ruleta. Gira, frena y se detiene en un nombre."], ["Sigue con el siguiente", "«Eliminar ganador y volver a girar» saca el nombre elegido y vuelve a girar con los demás, hasta que hayan salido todos."]];
-const uses = [["En clase", "Quién responde a la pregunta, quién lee en voz alta, quién sale a la pizarra. El azar evita que participen siempre los mismos."], ["En el trabajo", "El orden de intervención en la reunión diaria, quién presenta el viernes, quién revisa el próximo informe."], ["En los juegos", "Quién empieza la partida, quién cuenta en el escondite, quién elige la próxima canción."], ["En casa", "A quién le toca fregar, sacar la basura o elegir la película del sábado."]];
-const tips = [["Comparte tu ruleta", "«Compartir ruleta» crea un enlace con tus nombres. Quien lo abra verá la misma ruleta, lista para girar."], ["Consulta el historial", "«Ganadores recientes» guarda los nombres que han salido, con la hora, para que nadie discuta quién fue elegido."], ["Proyecta la ruleta", "En la pizarra digital o en una videollamada, todos ven girar la ruleta y el resultado al mismo tiempo."], ["Silencio en clase", "El sonido de la ruleta se desactiva con un clic."]];
-const faqItems = [{"question": "¿Cómo elijo un nombre al azar?", "answer": "Escribe los nombres, uno por línea, y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar."}, {"question": "¿Es realmente aleatorio?", "answer": "Sí. Cada giro usa crypto.getRandomValues(), el generador criptográfico de tu navegador. Todos los nombres tienen la misma probabilidad."}, {"question": "¿Cómo evito que salga dos veces el mismo nombre?", "answer": "Después de cada giro, usa «Eliminar ganador y volver a girar»: el nombre sale de la ruleta y ya no puede volver a salir."}, {"question": "¿Cuántos nombres puedo poner?", "answer": "No hay un límite fijo. Por encima de unos cincuenta nombres las letras se hacen pequeñas, pero cada nombre conserva la misma probabilidad."}, {"question": "¿Se guardan mis nombres?", "answer": "Sí, en tu navegador, para que los encuentres al volver. No se envían a ningún servidor: el enlace para compartir lleva los nombres después del signo #, una parte de la dirección que no se transmite."}, {"question": "¿Puedo dar más probabilidades a un nombre?", "answer": "Sí, con la ruleta con porcentajes: das a cada nombre un porcentaje o un peso, y la ruleta lo respeta."}];
-const related = [["/sorteo-online", "Sorteo online", "La ruleta completa: varias ruletas a la vez, colores y ajustes."], ["/ruleta-con-porcentajes", "Ruleta con porcentajes", "Cuando un nombre debe tener más probabilidades que otro."]];
+
+const STEPS = [
+  { title: "Escribe los nombres", text: "Uno por línea en la pestaña «Entradas». Puedes pegar una lista entera: los nombres repetidos cuentan una sola vez." },
+  { title: "Gira la ruleta", text: "Haz clic en el centro de la ruleta o en «Girar la ruleta». Gira, frena y se detiene en un nombre." },
+  { title: "Sigue con el siguiente", text: "«Eliminar ganador y volver a girar» saca el nombre elegido y vuelve a girar con los demás: nadie sale dos veces." },
+];
+const USES = [
+  { title: "En clase", text: "Quién responde a la pregunta, quién lee en voz alta, quién sale a la pizarra. El azar evita que participen siempre los mismos." },
+  { title: "En el trabajo", text: "El orden de intervención en la reunión diaria, quién presenta el viernes, quién revisa el próximo informe." },
+  { title: "En los juegos", text: "Quién empieza la partida, quién cuenta en el escondite, quién elige la próxima canción." },
+  { title: "En casa", text: "A quién le toca fregar, sacar la basura o elegir la película del sábado." },
+];
+const TIPS = [
+  { title: "Comparte tu ruleta", text: "«Compartir ruleta» crea un enlace con tus nombres. Quien lo abra verá la misma ruleta, lista para girar." },
+  { title: "Consulta el historial", text: "La pestaña «Resultados» guarda en tu navegador los diez últimos ganadores, con el momento del giro, para que nadie discuta quién fue elegido." },
+  { title: "Proyecta la ruleta", text: "En la pizarra digital o en una videollamada, a pantalla completa, todos ven girar la ruleta y el resultado al mismo tiempo." },
+  { title: "Silencio en clase", text: "El sonido de la ruleta se desactiva con un clic." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "¿Cómo elijo un nombre al azar?", a: "Escribe los nombres, uno por línea, y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar." },
+  { q: "¿Es realmente aleatorio?", a: "Sí. Cada giro usa crypto.getRandomValues(), el generador criptográfico de tu navegador. Todos los nombres tienen la misma probabilidad." },
+  { q: "¿Cómo evito que salga dos veces el mismo nombre?", a: "Después de cada giro, usa «Eliminar ganador y volver a girar»: el nombre sale de la ruleta y ya no puede volver a salir." },
+  { q: "¿Cuántos nombres puedo poner?", a: "No hay un límite fijo. Por encima de unos cincuenta nombres las letras se hacen pequeñas, pero cada nombre conserva la misma probabilidad." },
+  { q: "¿Se guardan mis nombres?", a: "La lista no se envía a ningún servidor: se guarda solo en tu navegador y sigue ahí la próxima vez que abras esta página. Para abrirla en otro dispositivo o enviarla a alguien, usa «Compartir ruleta»: el enlace lleva los nombres después del signo #, una parte de la dirección que el navegador no envía al servidor. Los últimos ganadores sí se guardan en tu navegador, en la pestaña «Resultados»." },
+  { q: "¿Puedo dar más probabilidades a un nombre?", a: "No en esta ruleta, donde todos tienen la misma probabilidad. Para eso está la <a href=\"/ruleta-con-porcentajes\">ruleta con porcentajes</a>: das a cada nombre un porcentaje o un peso, y la ruleta lo respeta." },
+];
+
 const otherLanguages = [["/wheel-of-names", "English", "en"], ["/roue-des-noms", "Français", "fr"], ["/roleta-de-nomes", "Português", "pt"], ["/ruota-dei-nomi", "Italiano", "it"], ["/namenrad", "Deutsch", "de"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Ruleta de nombres",
-  "url": "https://realwheelpicker.com/rueda-de-la-suerte",
-  "description": description,
-  "inLanguage": "es",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Ruleta de nombres",
+      "url": "https://realwheelpicker.com/rueda-de-la-suerte",
+      "description": description,
+      "inLanguage": "es",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://realwheelpicker.com/sorteo-online" },
+        { "@type": "ListItem", "position": 2, "name": "Ruleta de nombres", "item": "https://realwheelpicker.com/rueda-de-la-suerte" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -48,12 +96,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-of-names' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Inicio", url: "https://realwheelpicker.com/sorteo-online" },
-    { name: "Ruleta de nombres", url: "https://realwheelpicker.com/rueda-de-la-suerte" },
-  ]} />
-
   <div class="min-h-screen scene-names">
     <HeaderIsland client:load lang="es" />
 
@@ -73,74 +115,28 @@ const jsonLd = {
         <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="es" />
       </div>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">Cómo usar la ruleta de nombres</h2>
-        <ol class="steps" role="list">
-          {steps.map(([t, d]) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">Para qué sirve una ruleta de nombres</h2>
-          <p class="band-lede">Cada vez que hay que elegir a alguien sin que parezca una preferencia.</p>
-        </div>
-        <div class="facts">
-          {uses.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Trucos para sacarle partido</h2>
-        <div class="facts facts-cols">
-          {tips.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Preguntas frecuentes</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Otras ruletas</h2>
-        <div class="link-list">
-          {related.map(([href, t, d]) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          Esta ruleta en otros idiomas:{" "}
-          {otherLanguages.map(([href, name, code], i) => (
-            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
-          ))}
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="Cómo usar la ruleta de nombres" steps={STEPS} />
+        <BandFacts
+          title="Para qué sirve una ruleta de nombres"
+          lede="Cada vez que hay que elegir a alguien sin que parezca una preferencia."
+          layout="list"
+          tint="blue"
+          items={USES}
+        />
+        <BandFacts title="Trucos para sacarle partido" items={TIPS} />
+        <BandFaq title="Preguntas frecuentes" tint="jade" items={FAQ} />
+        <BandText title="Esta ruleta en otros idiomas" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Otras ruletas"
+          tint="gold"
+          links={[
+            { href: "/sorteo-online", title: "Sorteo online", desc: "La ruleta completa: varias ruletas a la vez, colores y ajustes." },
+            { href: "/ruleta-con-porcentajes", title: "Ruleta con porcentajes", desc: "Cuando un nombre debe tener más probabilidades que otro." },
+            { href: "/generador-de-nombres", title: "Generador de nombres", desc: "Una lista de nombres y uno elegido al azar, en un clic." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="es" />

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticWin } from "@/lib/haptics";
-import { DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
+import { DEFAULT_COLORS, hubCharsStyle, sliceColor } from "@/components/SpinningWheel";
 
 // The roulette, for draws with several winners: one ivory ball per winner,
 // thrown on the track; each ball drops into the pocket of a winner. The
@@ -492,6 +492,10 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
   const palette = colors && colors.length > 0 ? colors : DEFAULT_COLORS;
   const paletteKey = palette.join(",");
 
+  // The pockets follow the list's content, not the array: a parent that hands
+  // over a new array with the same entries (a filtered list recomputed on each
+  // render…) must not clear the balls and winners left on the board.
+  const listKey = participants.map((p) => `${p.pseudo}\u0001${mode === "simple" ? 1 : p.weight}`).join("\u0002");
   const pockets = useMemo<Pocket[]>(() => {
     const w = (p: Participant) => (mode === "simple" ? 1 : Math.max(0, Number(p.weight) || 0));
     const total = participants.reduce((s, p) => s + w(p), 0) || 1;
@@ -504,7 +508,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
       return pocket;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [participants, mode, paletteKey]);
+  }, [listKey, mode, paletteKey]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -640,6 +644,73 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
     let finished = false;
     let raf = 0;
     setLanded(0);
+
+    // Reduced motion: no throw and no lap of honour. The balls glide into
+    // their pockets while the head turns half a turn, slowing down gently:
+    // about 1.2 s in all.
+    if (reduce) {
+      const GLIDE = 1200;
+      const rot0 = s.rot;
+      const paths = s.balls.map((b) => {
+        const a0 = Math.atan2(b.y - C, b.x - C);
+        const slot = slotPos(ps[b.target], rot0);
+        const way = Math.atan2(slot.y - C, slot.x - C) - a0;
+        // the short way round to its pocket
+        return { a0, r0: Math.hypot(b.x - C, b.y - C), da: ((((way + Math.PI) % TAU) + TAU) % TAU) - Math.PI };
+      });
+      const glide = (now: number) => {
+        const t = Math.min((now - t0) / GLIDE, 1);
+        const e = Math.sin((t * Math.PI) / 2);
+        s.rot = rot0 + Math.PI * e;
+        s.balls.forEach((b, i) => {
+          const { a0, r0, da } = paths[i];
+          // the pocket turns with the head: the ball follows it
+          const a = a0 + (da + (s.rot - rot0)) * e;
+          const r = r0 + (SLOT - r0) * e;
+          b.phase = "active";
+          b.x = C + Math.cos(a) * r;
+          b.y = C + Math.sin(a) * r;
+        });
+        if (t < 1) {
+          paintNow();
+          raf = requestAnimationFrame(glide);
+          return;
+        }
+        for (const b of s.balls) {
+          const slot = slotPos(ps[b.target], s.rot);
+          b.x = slot.x;
+          b.y = slot.y;
+          b.vx = 0;
+          b.vy = 0;
+          b.landed = true;
+          b.phase = "settling";
+        }
+        s.winners = winners;
+        s.glow = 0;
+        setLanded(k);
+        hapticWin();
+        paintNow();
+        finished = true;
+        running.current = false;
+        timers.current.push(
+          window.setTimeout(() => {
+            if (!running.current) setIdle(true);
+          }, 4500),
+        );
+        onCompleteRef.current(names, ps[winners[0]]?.color);
+      };
+      raf = requestAnimationFrame(glide);
+      return () => {
+        cancelAnimationFrame(raf);
+        if (!finished) {
+          running.current = false;
+          s.balls = [];
+          s.winners = null;
+          s.glow = 0;
+          paintNow();
+        }
+      };
+    }
 
     const frame = (now: number) => {
       const elapsed = now - t0;
@@ -809,12 +880,12 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
             aria-label={words.aria}
           >
             {isSpinning ? (
-              <span className="spin-label roulette-tally">
+              <span className="spin-label roulette-tally" style={hubCharsStyle(`${landed}/${balls}`)}>
                 {landed}/{balls}
               </span>
             ) : (
               <>
-                <span className="spin-label">{words.spin}</span>
+                <span className="spin-label" style={hubCharsStyle(words.spin)}>{words.spin}</span>
                 <span className="spin-sub">
                   {balls} {words.ball[balls > 1 ? 1 : 0]}
                 </span>

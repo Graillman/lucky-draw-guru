@@ -3,49 +3,153 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SocialGiveawayIsland from '@/components/SocialGiveawayIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Giveaway Picker Wheel — Free Random Winner Generator";
-const description = "Pick giveaway winners fairly. Paste comments from Instagram, TikTok, YouTube or any platform. Filter by keywords, tags, duplicates. Spin the wheel live. Free, no signup.";
+const description = "Pick giveaway winners fairly. Paste comments from Instagram, TikTok, YouTube or any platform, filter keywords, tags and duplicates, then spin. Free.";
 const canonical = "/giveaway-picker";
 
-const faqItems = [
+const STEPS = [
   {
-    question: "Can I paste comments from Instagram or TikTok directly?",
-    answer: "Yes. Copy your comments directly from your phone or browser, paste them into the text area. The tool automatically extracts usernames from formats like '@user: comment text' as well as plain usernames one per line.",
+    title: "Paste your participants",
+    text: "Copy comments from your post, or a column from Google Sheets, Excel or Word, and paste them into the box: one entrant per line, as “username: comment” or a plain username.",
   },
   {
-    question: "How do I filter by 'must tag 2 friends'?",
-    answer: "Use the 'Minimum @ tags in comment' filter. Set it to 2 and only participants whose comments contain at least 2 @mentions will be kept. This is the standard giveaway rule 'tag 2 friends to enter'.",
+    title: "Add the post link, if you want",
+    text: "Optional: paste the link to your post or live stream. The picker recognises Instagram, TikTok, YouTube, X, Facebook, Twitch and Discord links and shows how to copy the comments from that platform; it does not fetch them.",
   },
   {
-    question: "Can I paste from Google Sheets or Excel?",
-    answer: "Yes. Copy your column of names from Google Sheets, Excel or Word and paste directly. The tool handles one name per line, tab-separated columns (it uses the first column), and @username formats.",
+    title: "Set your rules",
+    text: "Open Entry rules &amp; filters: required keyword, minimum friends tagged, duplicates, suspected bots, several entries per person, a Story share whitelist.",
   },
   {
-    question: "How do I pick multiple winners at once?",
-    answer: "Use the 'Number of winners' selector in the wheel section. Set it to 2, 3, or more and each spin selects that many unique winners from your list.",
+    title: "Load and spin",
+    text: "Choose the number of winners and click Load into wheel &amp; spin: your list goes onto the wheel. Spin it, and screen-record the draw to post as proof.",
+  },
+];
+
+const RULES = [
+  {
+    title: "Tag 1, 2, 3 or 5 friends",
+    text: "Set Minimum friends tagged (@mentions): only entries whose comment has at least that many @mentions stay. Paste each comment with its author (“username: comment”) so there is a comment to count them in.",
   },
   {
-    question: "Can I use this as proof that my giveaway was fair?",
-    answer: "Yes. Screen-record the spin (with your participant list visible) and post the video. The visual wheel animation shows all participants in real time — there is nothing to hide and the result cannot be manipulated after the fact.",
+    title: "Comment a specific word",
+    text: "Required keyword in comment keeps only the entries that contain it, such as “ENTER”, “#contest” or an emoji. Capitals do not matter.",
   },
+  {
+    title: "One entry per person",
+    text: "Remove duplicate usernames is on by default: someone who commented five times is in the draw once.",
+  },
+  {
+    title: "Several entries per person",
+    text: "Turn on Allow multiple entries per user and choose a maximum (2, 3, 5, 10 or unlimited): each counted comment becomes a slice. One person can then come up twice in a draw of several winners, so draw one winner at a time. For odds you set yourself, use the <a href=\"/weighted-random-picker\">weighted random picker</a>.",
+  },
+  {
+    title: "No obvious bots",
+    text: "Exclude suspected bot accounts, on by default, removes usernames that are mostly digits or have no vowels. It can catch a real name, one written in another alphabet for example: check how many entries were removed.",
+  },
+  {
+    title: "Only those who shared your Story",
+    text: "Paste the usernames of the people who shared it into Story share whitelist: only participants also on that list stay in.",
+  },
+];
+
+const PASTE = [
+  "The box reads each line in one of three ways, and you can mix them in the same paste:",
+];
+
+const FORMATS = [
+  "<strong>A comment with its author:</strong> <code>@alice: I love this! @bob @carol</code>. The name before the colon is the entrant; the rest is the comment that the keyword and tag rules read. Comments typed or exported as <code>alice: Great video!</code>, without the @, work the same way.",
+  "<strong>A plain username:</strong> <code>alice</code> or <code>@alice</code>, one per line.",
+  "<strong>A spreadsheet row:</strong> a column copied from Google Sheets or Excel. With several columns, the first one is the entrant and the others count as the comment.",
+];
+
+const PASTE_NOTE = "A copy of a whole post page also brings dates, like counts and Reply buttons, and most of those lines would become entries. For such copies, use the <a href=\"/instagram-giveaway-picker\">Instagram giveaway picker</a>, which reads the post page itself, or the <a href=\"/twitter-giveaway-picker\">X</a> and <a href=\"/youtube-giveaway-picker\">YouTube</a> pickers, which pick the @usernames out of a page copy.";
+
+const AFTER = [
+  "Each winner appears with the comment they wrote, so you can quote it in your announcement. Disqualify a winner who does not answer or broke the rules: they leave the wheel and it spins again for a replacement.",
+  "Copy announcement post gives you a ready-made text that tags the winners. Under the result, the draw is stamped with its date and time and the number of entries on the wheel, including how many your rules filtered out: screenshot it with the winner.",
+  "For a prize of real value, the <a href=\"/wheel-spinner-for-presentations\">official draw</a> seals the result before the spin and gives you a certificate anyone can check.",
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Can I paste comments from Instagram or TikTok directly?",
+    a: "Yes, when each line is a comment with its author (“@user: comment text”) or a plain username: the picker reads both, and you can mix them. A copy of a whole post page also brings dates, like counts and Reply buttons, which would become entries. For Instagram, the Instagram giveaway picker reads the post page itself and keeps only the commenters.",
+  },
+  {
+    q: "How do I filter by “must tag 2 friends”?",
+    a: "Open Entry rules & filters and set Minimum friends tagged (@mentions) to “At least 2 friends tagged”. Only entries whose comment contains at least 2 @mentions are kept: the standard “tag 2 friends to enter” rule.",
+  },
+  {
+    q: "Can I paste from Google Sheets or Excel?",
+    a: "Yes. Copy your column of names from Google Sheets, Excel or Word and paste it directly. The tool reads one name per line, “username: comment” lines and tab-separated columns (the first column is the username).",
+  },
+  {
+    q: "How do I pick multiple winners at once?",
+    a: "Choose the number of winners (1 to 5, or 10) next to Load into wheel & spin, then spin: the wheel draws that many different entries. If you allow several entries per person, one person can come up twice, so in that case draw one winner per spin.",
+  },
+  {
+    q: "Can I use this as proof that my giveaway was fair?",
+    a: "Yes. Screen-record the spin with your participant list visible and post the video. The result is stamped with the date, the time and the number of entries, and the draw uses your browser's cryptographic random generator.",
+  },
+];
+
+const RELATED = [
+  { href: "/instagram-giveaway-picker", title: "Instagram giveaway picker", desc: "Every comment of a post in one click, with tag rules." },
+  { href: "/tiktok-giveaway-picker", title: "TikTok giveaway picker", desc: "Draw among the commenters of a video." },
+  { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
+  { href: "/twitter-giveaway-picker", title: "X (Twitter) giveaway picker", desc: "Reposts or replies, pasted as they are." },
+  { href: "/facebook-giveaway-picker", title: "Facebook giveaway picker", desc: "Comments of a Page, Group or Event post." },
+  { href: "/twitch-giveaway-picker", title: "Twitch giveaway picker", desc: "Live draws from your chat, with an overlay for OBS." },
+  { href: "/discord-giveaway-picker", title: "Discord giveaway picker", desc: "Reactions, roles or messages, without adding a bot." },
+  { href: "/reddit-giveaway-picker", title: "Reddit giveaway picker", desc: "Draw among the commenters of a thread." },
+  { href: "/linkedin-giveaway-picker", title: "LinkedIn giveaway picker", desc: "Comment draws for a professional audience." },
+  { href: "/snapchat-giveaway-picker", title: "Snapchat giveaway picker", desc: "Story replies and snaps, drawn on screen." },
+  { href: "/sweepstakes-picker", title: "Sweepstakes picker", desc: "A list of sweepstakes entrants, drawn on the wheel." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/giveaway-picker#app",
-  name: title,
-  url: "https://realwheelpicker.com/giveaway-picker",
-  description,
-  applicationCategory: "UtilitiesApplication",
-  operatingSystem: "All",
-  isAccessibleForFree: true,
-  publisher: { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/giveaway-picker#app",
+      name: title,
+      url: "https://realwheelpicker.com/giveaway-picker",
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "All",
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      publisher: { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Giveaway Picker", "item": "https://realwheelpicker.com/giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -55,12 +159,6 @@ const jsonLd = {
   canonical={canonical}
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Giveaway Picker", url: "https://realwheelpicker.com/giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #e1306c">
     <HeaderIsland client:load />
 
@@ -84,103 +182,30 @@ const jsonLd = {
 
       <AdPlaceholder position="bottom" client:visible />
 
-      <!-- How it works -->
-      <section class="space-y-6">
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">How to Use the Giveaway Picker</h2>
-          <ol class="space-y-3 text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">1.</span>
-              <span><strong class="text-foreground">Choose your platform</strong> — Instagram, TikTok, YouTube, Facebook, Twitch, Discord, and more.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">2.</span>
-              <span><strong class="text-foreground">Paste your participants</strong> — Copy comments directly from your post, or paste a list from Google Sheets, Excel, or Word. One name per line, or "username: comment" format. Tab-separated spreadsheet columns also work.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">3.</span>
-              <span><strong class="text-foreground">Set your rules</strong> — Filter by required keywords (e.g. "#giveaway"), minimum friend tags (@mentions), remove duplicates, and exclude suspected bots.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">4.</span>
-              <span><strong class="text-foreground">Spin the wheel</strong> — Click "Load into wheel & spin" to launch the draw. Screen-record the spin to post as transparent proof.</span>
-            </li>
-          </ol>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Giveaway Rules You Can Enforce</h2>
-          <ul class="space-y-3 text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Tag 1 / 2 / 3 friends:</strong> Use the "Minimum @ tags" filter. Only entries with at least N @mentions are kept.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Must comment a specific word:</strong> Use "Required keyword" (e.g. "ENTER", "#contest", "✅") — only matching comments stay.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">One entry per person:</strong> "Remove duplicate usernames" is on by default.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Multiple entries per person:</strong> Toggle "Allow multiple entries" and set a max (e.g. 3) — useful when you give bonus entries for sharing.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">No bots:</strong> "Exclude suspected bots" removes accounts with suspicious patterns (all numbers, no vowels, etc.).</span></li>
+      <Bands>
+        <BandSteps title="How to use the giveaway picker" steps={STEPS} />
+        <BandFacts
+          title="Giveaway rules you can enforce"
+          lede="All in Entry rules & filters, applied before the names go onto the wheel."
+          items={RULES}
+          layout="list"
+          tint="blue"
+        />
+        <BandText title="What you can paste" paragraphs={PASTE}>
+          <ul>
+            {FORMATS.map((format) => <li set:html={format} />)}
           </ul>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Paste Formats Supported</h2>
-          <div class="grid sm:grid-cols-2 gap-4 text-sm text-muted-foreground">
-            <div class="p-3 rounded-lg bg-secondary/30 font-mono text-xs">
-              <p class="font-semibold text-foreground mb-1 font-sans">Instagram / TikTok format</p>
-              @alice: I love this! @bob @carol<br/>
-              @bob: Count me in! @alice<br/>
-              @carol: Amazing ❤️
-            </div>
-            <div class="p-3 rounded-lg bg-secondary/30 font-mono text-xs">
-              <p class="font-semibold text-foreground mb-1 font-sans">Plain usernames</p>
-              alice<br/>bob<br/>carol<br/>david
-            </div>
-            <div class="p-3 rounded-lg bg-secondary/30 font-mono text-xs">
-              <p class="font-semibold text-foreground mb-1 font-sans">Google Sheets / Excel (copy column)</p>
-              alice<br/>bob<br/>carol
-            </div>
-            <div class="p-3 rounded-lg bg-secondary/30 font-mono text-xs">
-              <p class="font-semibold text-foreground mb-1 font-sans">YouTube comments</p>
-              alice: Great video! 🎉<br/>bob: Entered! #giveaway
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <details class="ruled group">
-              <summary class="font-semibold text-foreground cursor-pointer list-none flex items-center justify-between gap-2">
-                {question}
-                <span class="text-muted-foreground shrink-0 group-open:rotate-180 transition-transform">▾</span>
-              </summary>
-              <p class="text-muted-foreground text-sm leading-relaxed mt-3">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <!-- Related tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="grid sm:grid-cols-2 gap-3">
-          {[
-            { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Dedicated picker for Instagram contests." },
-            { href: "/tiktok-giveaway-picker", label: "TikTok Giveaway Picker", desc: "Pick winners from TikTok comments." },
-            { href: "/youtube-giveaway-picker", label: "YouTube Giveaway Picker", desc: "Select from subscribers or commenters." },
-            { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Assign different odds per participant." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <p set:html={PASTE_NOTE} />
+        </BandText>
+        <BandText title="After the draw" paragraphs={AFTER} tint="jade" />
+        <BandFaq title="Giveaway picker questions" items={FAQ} />
+        <BandLinks
+          title="A picker for each platform"
+          lede="Each page explains how to collect the entries on its platform."
+          links={RELATED}
+          tint="gold"
+        />
+      </Bands>
 
     </main>
 

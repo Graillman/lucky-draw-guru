@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo, type CSSProperties, type RefObject } from "react";
+import { RotateCcw } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
 import DrawModes from "@/components/DrawModes";
@@ -12,8 +13,10 @@ import { DrawTitleInput } from "@/components/DrawTitleInput";
 import { WinnersCountInput } from "@/components/WinnersCountInput";
 import AdvancedModeExplainer from "@/components/AdvancedModeExplainer";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
-import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
+import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
+import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ParticipantEntry } from "@/components/ParticipantInput";
+import { EXTRA_UI } from "@/i18n/extra";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
@@ -23,6 +26,16 @@ const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "David", weight: 1 },
   { pseudo: "Emma", weight: 1 },
   { pseudo: "Fatima", weight: 1 },
+];
+
+// Same entries, in the same order, with the same weights.
+const sameList = (a: ParticipantEntry[], b: ParticipantEntry[]) =>
+  a.length === b.length && a.every((p, i) => p.pseudo === b[i].pseudo && (p.weight ?? 1) === (b[i].weight ?? 1));
+
+// The example names of every language: a list that is still one of them was never edited.
+const EXAMPLE_LISTS: ParticipantEntry[][] = [
+  DEFAULT_NAMES,
+  ...Object.values(EXTRA_UI).map((u) => (u?.names ?? []).map((pseudo: string) => ({ pseudo, weight: 1 }))),
 ];
 
 
@@ -53,6 +66,8 @@ interface SEOPageIslandProps {
    *  French h1 from this island, stacked one on top of the other).
    */
   hideHero?: boolean;
+  /** The page writes its own sections under the tool: the island draws only the tool and the recent draws. */
+  hideSections?: boolean;
 }
 
 // Pages where the "Tirage Personnalisé" (advanced/weighted) mode is relevant
@@ -62,6 +77,7 @@ const SOCIAL_SLUGS = new Set([
   'twitter-giveaway-picker', 'instagram-giveaway-picker', 'tiktok-giveaway-picker',
   'youtube-giveaway-picker', 'discord-giveaway-picker', 'facebook-giveaway-picker',
   'twitch-giveaway-picker', 'reddit-giveaway-picker', 'linkedin-giveaway-picker',
+  'snapchat-giveaway-picker',
 ]);
 
 const normAccount = (name: string) => name.trim().replace(/^@+/, '').toLowerCase();
@@ -78,7 +94,15 @@ const ADVANCED_ALLOWED_SLUGS = new Set([
   'reddit-giveaway-picker',
   'linkedin-giveaway-picker',
   'discord-giveaway-picker',
+  'snapchat-giveaway-picker',
 ]);
+
+// Pages where each winner leaves the wheel until the visitor turns it off.
+// (Never on giveaway pages: there, "Remove winner & re-spin" draws the next prize.)
+const NO_REPEAT_SLUGS = new Set(['random-picker-no-repeat', 'classroom-picker']);
+// The page whose wheel can be filled with a range of whole numbers.
+const NUMBER_RANGE_SLUG = 'random-number-picker';
+const MAX_RANGE = 1000;
 
 // Several winners can be drawn with the roulette (one ball per winner) or with
 // the wheel. Labels of the switch, by language.
@@ -91,9 +115,138 @@ const ANIM_UI: Record<string, { label: string; wheel: string; roulette: string; 
   it: { label: "Animazione", wheel: "Ruota", roulette: "Roulette", launch: "Gira la roulette", again: "Gira di nuovo" },
 };
 
-const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero }: SEOPageIslandProps) => {
-  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
+// "Remove each winner from the wheel": the switch, the way back, the end of a round.
+const NO_REPEAT_UI: Record<string, { label: string; hint: string; putBack: (n: number) => string; allDrawn: string }> = {
+  en: { label: "Remove each winner from the wheel", hint: "Each winner leaves the wheel, so nobody is drawn twice until you put everyone back.", putBack: (n) => `Put everyone back (${n})`, allDrawn: "Everyone has been drawn. Put everyone back to start again." },
+  fr: { label: "Retirer chaque gagnant de la roue", hint: "Chaque gagnant quitte la roue : personne n'est tiré deux fois tant que vous ne remettez pas tout le monde.", putBack: (n) => `Remettre tout le monde (${n})`, allDrawn: "Tout le monde a été tiré. Remettez tout le monde pour recommencer." },
+  es: { label: "Quitar a cada ganador de la ruleta", hint: "Cada ganador sale de la ruleta: nadie sale dos veces hasta que vuelvas a poner a todos.", putBack: (n) => `Volver a poner a todos (${n})`, allDrawn: "Ya han salido todos. Vuelve a poner a todos para empezar de nuevo." },
+  de: { label: "Jeden Gewinner vom Rad nehmen", hint: "Jeder Gewinner verlässt das Rad: Niemand wird zweimal gezogen, bis alle zurück aufs Rad kommen.", putBack: (n) => `Alle zurück aufs Rad (${n})`, allDrawn: "Alle wurden gezogen. Alle zurück aufs Rad holen, um neu zu beginnen." },
+  pt: { label: "Remover cada vencedor da roleta", hint: "Cada vencedor sai da roleta: ninguém é sorteado duas vezes até você colocar todos de volta.", putBack: (n) => `Colocar todos de volta (${n})`, allDrawn: "Todos já foram sorteados. Coloque todos de volta para recomeçar." },
+  it: { label: "Togli ogni vincitore dalla ruota", hint: "Ogni vincitore lascia la ruota: nessuno viene estratto due volte finché non rimetti tutti.", putBack: (n) => `Rimetti tutti sulla ruota (${n})`, allDrawn: "Sono stati estratti tutti. Rimetti tutti sulla ruota per ricominciare." },
+};
+
+// The number picker's range: two fields, a button, and what is wrong with the range.
+const RANGE_UI: Record<string, { group: string; from: string; to: string; fill: string; whole: string; order: string; tooMany: (max: string) => string }> = {
+  en: { group: "Range of numbers", from: "From", to: "To", fill: "Fill the wheel", whole: "Enter whole numbers in From and To.", order: "From must not be greater than To.", tooMany: (m) => `At most ${m} numbers at a time.` },
+  fr: { group: "Plage de nombres", from: "De", to: "À", fill: "Remplir la roue", whole: "Saisissez des nombres entiers dans De et À.", order: "De ne doit pas dépasser À.", tooMany: (m) => `${m} nombres au maximum à la fois.` },
+  es: { group: "Rango de números", from: "Desde", to: "Hasta", fill: "Llenar la ruleta", whole: "Escribe números enteros en Desde y Hasta.", order: "Desde no puede ser mayor que Hasta.", tooMany: (m) => `Como máximo ${m} números a la vez.` },
+  de: { group: "Zahlenbereich", from: "Von", to: "Bis", fill: "Rad füllen", whole: "Bei Von und Bis ganze Zahlen eingeben.", order: "Von darf nicht größer als Bis sein.", tooMany: (m) => `Höchstens ${m} Zahlen auf einmal.` },
+  pt: { group: "Intervalo de números", from: "De", to: "Até", fill: "Preencher a roleta", whole: "Digite números inteiros em De e Até.", order: "De não pode ser maior que Até.", tooMany: (m) => `No máximo ${m} números de cada vez.` },
+  it: { group: "Intervallo di numeri", from: "Da", to: "A", fill: "Riempi la ruota", whole: "Inserisci numeri interi in Da e A.", order: "Da non può essere maggiore di A.", tooMany: (m) => `Al massimo ${m} numeri alla volta.` },
+};
+
+// The recent draws under the tool.
+const HISTORY_UI: Record<string, { title: string; clear: string; now: string; min: (n: number) => string; hours: (n: number) => string }> = {
+  en: { title: "Recent draws", clear: "Clear", now: "just now", min: (n) => `${n} min ago`, hours: (n) => `${n} h ago` },
+  fr: { title: "Derniers tirages", clear: "Effacer", now: "à l'instant", min: (n) => `il y a ${n} min`, hours: (n) => `il y a ${n} h` },
+  es: { title: "Sorteos recientes", clear: "Borrar", now: "ahora mismo", min: (n) => `hace ${n} min`, hours: (n) => `hace ${n} h` },
+  de: { title: "Letzte Ziehungen", clear: "Löschen", now: "gerade eben", min: (n) => `vor ${n} Min.`, hours: (n) => `vor ${n} Std.` },
+  pt: { title: "Sorteios recentes", clear: "Limpar", now: "agora mesmo", min: (n) => `há ${n} min`, hours: (n) => `há ${n} h` },
+  it: { title: "Estrazioni recenti", clear: "Cancella", now: "proprio ora", min: (n) => `${n} min fa`, hours: (n) => `${n} ${n === 1 ? "ora" : "ore"} fa` },
+};
+
+/** An entry taken off the wheel by "Remove each winner from the wheel", with
+ *  where it stood, so "Put everyone back" returns it to its place. */
+interface DrawnOut {
+  pseudo: string;
+  weight: number;
+  /** The entry that followed it when it was taken off; null: it was the last. */
+  before: string | null;
+  /** Its position at that time. */
+  at: number;
+}
+
+const isDrawnOut = (e: unknown): e is DrawnOut => {
+  const d = e as DrawnOut;
+  return !!d && typeof d.pseudo === "string" && d.pseudo !== "" && Number.isFinite(d.weight)
+    && (d.before === null || typeof d.before === "string") && Number.isInteger(d.at);
+};
+
+/** Takes every entry named in `names` out of `list`, one at a time, noting where each stood. */
+function takeOut(list: ParticipantEntry[], names: string[]): { next: ParticipantEntry[]; taken: DrawnOut[] } {
+  const next = [...list];
+  const taken: DrawnOut[] = [];
+  for (const name of names) {
+    for (let i = next.findIndex((p) => p.pseudo === name); i >= 0; i = next.findIndex((p) => p.pseudo === name)) {
+      taken.push({ pseudo: name, weight: next[i].weight ?? 1, before: next[i + 1]?.pseudo ?? null, at: i });
+      next.splice(i, 1);
+    }
+  }
+  return { next, taken };
+}
+
+/** Puts the entries back where they stood, the last one taken out first, so
+ *  the list gets its order back. One already back in the list is skipped. */
+function putBack(list: ParticipantEntry[], out: DrawnOut[]): ParticipantEntry[] {
+  const next = [...list];
+  const here = new Set(next.map((p) => p.pseudo));
+  for (let k = out.length - 1; k >= 0; k--) {
+    const e = out[k];
+    if (here.has(e.pseudo)) continue;
+    let i = e.before === null ? -1 : next.findIndex((p) => p.pseudo === e.before);
+    if (i < 0) i = Math.min(Math.max(0, e.at), next.length);
+    next.splice(i, 0, { pseudo: e.pseudo, weight: e.weight });
+    here.add(e.pseudo);
+  }
+  return next;
+}
+
+/** A whole number typed in a field ("12", "+3", "-3", "−3"), or NaN. */
+function parseWhole(text: string): number {
+  const s = text.trim().replace(/^[−–]/, "-");
+  return /^[+-]?\d+$/.test(s) ? Number(s) : NaN;
+}
+
+/** The bounds of a list of consecutive whole numbers ("5", "6", "7"), or null. */
+function rangeOf(list: ParticipantEntry[]): [number, number] | null {
+  if (list.length === 0) return null;
+  const first = parseWhole(list[0].pseudo);
+  if (!Number.isSafeInteger(first)) return null;
+  return list.every((p, i) => p.pseudo === String(first + i)) ? [first, first + list.length - 1] : null;
+}
+
+// Once every entry has been drawn the wheel is left blank (one plain slice):
+// the example names would look like entries still waiting.
+const BLANK_WHEEL: ParticipantEntry[] = [{ pseudo: "", weight: 1 }];
+const BLANK_COLORS = ["#e7e3da"];
+// During the spin the launch button is out of sight, as it always was, but it
+// stays in place: the focus and the layout do not move.
+const HIDDEN: CSSProperties = { visibility: "hidden" };
+// A fieldset that only locks its controls while a draw runs: it takes the place of a div.
+const LOCK: CSSProperties = { minWidth: 0 };
+const RANGE_ROW: CSSProperties = { flexWrap: "wrap", rowGap: "0.5rem", paddingBlock: "0.4375rem" };
+const RANGE_FIELDS: CSSProperties = { display: "flex", alignItems: "center", gap: "0.5rem" };
+const RANGE_FIELD: CSSProperties = { flex: "none", width: "4.25rem" };
+
+/** One draw: what the wheel showed and how, fixed from the countdown until the ticket closes. */
+interface DrawSnapshot {
+  list: ParticipantEntry[];
+  winners: number;
+  backups: number;
+  mode: "simple" | "advanced";
+  anim: "wheel" | "roulette";
+  /** The winners leave the list once the draw is done. */
+  noRepeat: boolean;
+}
+
+const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections }: SEOPageIslandProps) => {
   const { t, language } = useLanguage();
+  const isSocial = SOCIAL_SLUGS.has(slug);
+  const isNumberPicker = slug === NUMBER_RANGE_SLUG;
+  // The page's example: its own entries (1 to 10 on the number picker), or
+  // example names in the language of the page.
+  const pageDefaults = useMemo<ParticipantEntry[]>(
+    () => propDefaults ?? EXTRA_UI[language]?.names?.map((pseudo: string) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES,
+    [propDefaults, language],
+  );
+  const isExampleList = useCallback(
+    (list: ParticipantEntry[]) => (propDefaults ? sameList(list, propDefaults) : EXAMPLE_LISTS.some((ex) => sameList(list, ex))),
+    [propDefaults],
+  );
+  // Each tool page keeps its own list (a class roster typed on one page never
+  // shows up as the numbers of the number picker). An untouched example is not
+  // saved, so the page shows its own example until the visitor writes a list.
+  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants(listKey(slug), { isExample: isExampleList });
   const allowAdvanced = ADVANCED_ALLOWED_SLUGS.has(slug);
   const [mode, setMode] = useState<"simple" | "advanced">(
     slug === "weighted-random-picker" ? "advanced" : "simple"
@@ -104,23 +257,76 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [winnersCount, setWinnersCount] = useState(1);
   const wheelSectionRef = useRef<HTMLDivElement>(null);
 
-  const pageDefaults = propDefaults ?? DEFAULT_NAMES;
+  // Between a click on launch and the start of the countdown or of the spin
+  // (the wheel may first be scrolled into view).
+  const [starting, setStarting] = useState(false);
+  // Countdown timer (null = off)
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [countdownEnabled, setCountdownEnabled] = useState(false);
+  // While a draw runs, nothing that could change it can be touched: the list,
+  // the options, the launch button.
+  const busy = starting || countdown !== null || isSpinning;
+
+  // Entries taken off the wheel by "Remove each winner from the wheel". Kept on
+  // this device with the list, so "Put everyone back" still works after a reload.
+  const drawnKey = `rwp:drawnOut:${slug}`;
+  const [drawnOut, setDrawnOut] = useState<DrawnOut[]>([]);
+  const [drawnLoaded, setDrawnLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(drawnKey) ?? "null");
+      if (Array.isArray(saved)) setDrawnOut(saved.filter(isDrawnOut));
+    } catch { /* nothing kept */ }
+    setDrawnLoaded(true);
+  }, [drawnKey]);
+  useEffect(() => {
+    if (!drawnLoaded) return;
+    try {
+      if (drawnOut.length > 0) localStorage.setItem(drawnKey, JSON.stringify(drawnOut));
+      else localStorage.removeItem(drawnKey);
+    } catch { /* private mode, storage full */ }
+  }, [drawnOut, drawnLoaded, drawnKey]);
+
   // Until the visitor edits the list, the example names are shown in the box as
   // well as on the wheel (the box used to say "0 participants" under a wheel
   // full of names). They are only saved once the visitor changes something.
+  // A list emptied by the draws stays empty.
   const [touched, setTouched] = useState(false);
-  const editableList = !touched && participants.length === 0 ? pageDefaults : participants;
-  const handleListChange = useCallback((next: ParticipantEntry[]) => {
+  const editableList = !touched && participants.length === 0 && drawnOut.length === 0 ? pageDefaults : participants;
+  // Every change of the list: from now on it is the visitor's own.
+  const commitList = useCallback((next: ParticipantEntry[]) => {
     setTouched(true);
     setParticipants(next);
   }, [setParticipants]);
-  const isSocial = SOCIAL_SLUGS.has(slug);
+  // A new list (a file, a range of numbers): what was drawn out of the old one is forgotten.
+  const replaceList = useCallback((next: ParticipantEntry[]) => {
+    commitList(next);
+    setDrawnOut([]);
+  }, [commitList]);
+  // Read by the stable callbacks below (a new function on each render would
+  // make the Instagram rules rebuild the list).
+  const drawnOutRef = useRef(drawnOut);
+  drawnOutRef.current = drawnOut;
+  const lastListRef = useRef<ParticipantEntry[]>([]);
+  // Edits in the box. Typing or pasting over the whole list starts a new list:
+  // the entries drawn out of the old one are not offered back any more.
+  const handleListChange = useCallback((next: ParticipantEntry[]) => {
+    const out = drawnOutRef.current;
+    if (next.length > 0 && out.length > 0) {
+      const known = new Set([...out.map((e) => e.pseudo), ...lastListRef.current.map((p) => p.pseudo)]);
+      if (!next.some((p) => known.has(p.pseudo))) setDrawnOut([]);
+    }
+    commitList(next);
+  }, [commitList]);
+  if (editableList.length > 0) lastListRef.current = editableList;
   // Accounts that may not win (the host, the team): kept in the list, left out of the draw.
   const [excludeText, setExcludeText] = useState("");
-  const excluded = new Set(excludeText.split(/[\s,;]+/).map(normAccount).filter(Boolean));
-  const eligible = excluded.size ? editableList.filter(p => !excluded.has(normAccount(p.pseudo))) : editableList;
+  const excluded = useMemo(() => new Set(excludeText.split(/[\s,;]+/).map(normAccount).filter(Boolean)), [excludeText]);
+  const eligible = useMemo(
+    () => (excluded.size ? editableList.filter((p) => !excluded.has(normAccount(p.pseudo))) : editableList),
+    [editableList, excluded],
+  );
   const excludedCount = editableList.length - eligible.length;
-  const displayParticipants = eligible.length >= 2 ? eligible : pageDefaults;
   // The official draw page (ProDraw) takes the list in its address, after the #:
   // one line per entry, so "each comment is an entry" keeps its extra chances.
   const openOfficialDraw = () => {
@@ -225,7 +431,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const wheelMode = ig && eachComment ? "advanced" : mode;
   // Backup winners, drawn after the winners, in case a winner does not answer.
   const [backups, setBackups] = useState(0);
-  const maxBackups = Math.max(0, Math.min(5, displayParticipants.length - 1 - winnersCount));
+  const maxBackups = Math.max(0, Math.min(5, eligible.length - 1 - winnersCount));
   const backupsUsed = isSocial ? Math.min(backups, maxBackups) : 0;
   const totalWinners = winnersCount + backupsUsed;
 
@@ -244,15 +450,48 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     try { localStorage.setItem("rwp:anim", v); } catch {}
   };
   const animUi = ANIM_UI[language] ?? ANIM_UI.en;
+  const nrUi = NO_REPEAT_UI[language] ?? NO_REPEAT_UI.en;
+  const rangeLang = RANGE_UI[language] ? language : "en";
+  const rangeUi = RANGE_UI[rangeLang];
+  const historyUi = HISTORY_UI[language] ?? HISTORY_UI.en;
   const [showConfetti, setShowConfetti] = useState(false);
+
+  // "Remove each winner from the wheel": on by default on the pages made for
+  // it, the visitor's choice kept per page on this device. Not on giveaways.
+  const noRepeatKey = `rwp:noRepeat:${slug}`;
+  const [noRepeat, setNoRepeat] = useState(() => NO_REPEAT_SLUGS.has(slug));
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(noRepeatKey);
+      if (v === "1" || v === "0") setNoRepeat(v === "1");
+    } catch {}
+  }, [noRepeatKey]);
+  const chooseNoRepeat = (on: boolean) => {
+    setNoRepeat(on);
+    try { localStorage.setItem(noRepeatKey, on ? "1" : "0"); } catch {}
+  };
+  const noRepeatOn = noRepeat && !isSocial;
+  // Entries drawn out and not back in the list (one typed in again is back).
+  const outCount = useMemo(() => {
+    if (drawnOut.length === 0) return 0;
+    const here = new Set(editableList.map((p) => p.pseudo));
+    return new Set(drawnOut.filter((e) => !here.has(e.pseudo)).map((e) => e.pseudo)).size;
+  }, [drawnOut, editableList]);
+
+  // What can be drawn. Never anything that is not in the visitor's list: with
+  // fewer than 2 entries the launch waits (the wheel used to fall back on the
+  // example names, and an example name could win). Once a round of
+  // "Remove each winner" is under way, the last entries may be drawn one by
+  // one, so that everyone gets exactly one turn.
+  const roundUnderWay = noRepeatOn && outCount > 0;
+  const canDraw = roundUnderWay ? eligible.length >= Math.max(1, winnersCount) : eligible.length >= 2;
+  const allDrawn = roundUnderWay && !canDraw;
+  const launchHint = busy || canDraw ? null : allDrawn ? nrUi.allDrawn : t.addAtLeast2;
 
   // Social proof counter
   const { globalCount, increment } = useSpinCounter({ withCount: true });
   // Draw history: last 5 results with timestamps
   const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number }>>([]);
-  // Countdown timer (null = off)
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [countdownEnabled, setCountdownEnabled] = useState(false);
 
   // Resolve page content from translations or fall back to English config props
   const pageT = t.seoPages?.[slug];
@@ -274,6 +513,24 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       if (saved) setDrawHistory(JSON.parse(saved));
     } catch {}
   }, [slug]);
+
+  // The draw in progress, or the last one while its ticket is open. The wheel
+  // shows it whatever happens to the list and the options meanwhile: a list
+  // that changed under a spinning wheel stopped it for good, and the winners
+  // taken out by "Remove each winner" must stay on it behind their ticket.
+  const [draw, setDraw] = useState<DrawSnapshot | null>(null);
+  const ticketOpen = winners.length > 0 && !isSpinning;
+  const shown = draw && (isSpinning || countdown !== null || ticketOpen) ? draw : null;
+  const liveWheel = eligible.length > 0 ? eligible : outCount > 0 ? BLANK_WHEEL : pageDefaults;
+  const wheelList = shown ? shown.list : liveWheel;
+  const wheelAnim = shown ? shown.anim : anim;
+  const wheelModeShown = shown ? shown.mode : wheelMode;
+  const wheelWinners = shown ? shown.winners + shown.backups : totalWinners;
+  const wheelColors = wheelList === BLANK_WHEEL ? BLANK_COLORS : undefined;
+
+  // The latest values, for callbacks that run later (a timer, the end of the spin).
+  const latest = useRef({ busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw });
+  latest.current = { busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw };
 
   // Countdown: tick down every second, spin at 0
   useEffect(() => {
@@ -297,56 +554,170 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     return 300;
   }, []);
 
+  // Every launch comes here: the button, the hub of the wheel, "spin again",
+  // "remove winners & re-spin". The list and the options are read when the
+  // countdown or the spin starts, so a list changed by the same click counts.
   const handleDraw = useCallback(() => {
-    if (isSpinning || countdown !== null || displayParticipants.length < 2) return;
+    const now = latest.current;
+    if (now.busy || !now.canDraw) return;
+    now.busy = true;
+    setStarting(true);
     setWinners([]);
     const wait = scrollToWheel();
-    if (countdownEnabled) {
-      setTimeout(() => setCountdown(3), wait);
-    } else {
-      setTimeout(() => setIsSpinning(true), wait);
-    }
-  }, [isSpinning, countdown, countdownEnabled, displayParticipants.length, scrollToWheel]);
+    window.setTimeout(() => {
+      const at = latest.current;
+      setStarting(false);
+      if (!at.canDraw) return;
+      setDraw({ list: at.eligible, winners: at.winnersCount, backups: at.backupsUsed, mode: at.wheelMode, anim: at.anim, noRepeat: at.noRepeatOn });
+      if (at.countdownEnabled) setCountdown(3);
+      else setIsSpinning(true);
+    }, wait);
+  }, [scrollToWheel]);
 
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
   const handleWheelComplete = useCallback((selectedWinners: string[], color?: string) => {
+    const now = latest.current;
+    const d = now.draw;
     if (selectedWinners.length > 0) setShowConfetti(true);
     setWinColor(color);
     setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
     setIsSpinning(false);
     increment();
-    const entry = { winners: selectedWinners.slice(0, winnersCount), time: Date.now() };
+    // The winners, without the backups drawn after them.
+    const main = selectedWinners.slice(0, d?.winners ?? now.winnersCount);
+    if (main.length === 0) return;
+    const entry = { winners: main, time: Date.now() };
     setDrawHistory(prev => {
       const updated = [entry, ...prev].slice(0, 5);
       try { localStorage.setItem(`rw_hist_${slug}`, JSON.stringify(updated)); } catch {}
       return updated;
     });
-  }, [slug, increment, winnersCount]);
+    // "Remove each winner from the wheel": the winners leave the list (and the
+    // saved list) now; the ticket names them, and the wheel keeps showing this
+    // draw until the ticket is closed.
+    if (d?.noRepeat) {
+      const { next, taken } = takeOut(now.editableList, main);
+      if (taken.length > 0) {
+        commitList(next);
+        setDrawnOut((out) => [...out, ...taken]);
+      }
+    }
+  }, [slug, increment, commitList]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
+  const closeTicket = useCallback(() => setWinners([]), []);
 
+  // Takes the winners off the list (not the backups drawn after them) and
+  // spins again, with the countdown when it is on, like any launch.
   const handleRemoveWinnersAndRespin = useCallback(() => {
-    if (winners.length > 0) {
-      const updatedParticipants = editableList.filter(p => !winners.includes(p.pseudo));
-      handleListChange(updatedParticipants);
-      setWinners([]);
-      if (updatedParticipants.length >= 2) setTimeout(() => setIsSpinning(true), 100);
+    const now = latest.current;
+    if (winners.length === 0 || now.busy) return;
+    const main = new Set(winners.slice(0, now.draw?.winners ?? now.winnersCount));
+    commitList(now.editableList.filter((p) => !main.has(p.pseudo)));
+    setWinners([]);
+    handleDraw();
+  }, [winners, commitList, handleDraw]);
+  const ticketMain = draw ? winners.slice(0, draw.winners) : winners;
+  const canRemoveWinners = !!draw && !draw.noRepeat && eligible.filter((p) => !ticketMain.includes(p.pseudo)).length >= 2;
+
+  // The launch button stays in the page during the spin; when the ticket
+  // closes, the focus goes back to it (or, when nothing is left to draw, to
+  // "Put everyone back").
+  const launchMobileRef = useRef<HTMLButtonElement>(null);
+  const launchDeskRef = useRef<HTMLButtonElement>(null);
+  const restoreRef = useRef<HTMLButtonElement>(null);
+  const focusLaunch = useCallback(() => {
+    for (const el of [launchDeskRef.current, launchMobileRef.current, restoreRef.current]) {
+      if (!el || el.matches(":disabled") || el.getClientRects().length === 0) continue;
+      el.focus({ preventScroll: true });
+      if (document.activeElement === el) return;
     }
-  }, [winners, editableList, handleListChange]);
+  }, []);
+  const ticketWasOpen = useRef(false);
+  useEffect(() => {
+    const was = ticketWasOpen.current;
+    ticketWasOpen.current = ticketOpen;
+    // Not when "spin again" started a new draw (its ticket takes the focus),
+    // nor when the visitor is busy elsewhere (Escape while typing in the list).
+    if (!was || ticketOpen || busy) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && !wheelSectionRef.current?.contains(active)) return;
+    focusLaunch();
+  }, [ticketOpen, busy, focusLaunch]);
+
+  const putEveryoneBack = () => {
+    if (busy || drawnOut.length === 0) return;
+    commitList(putBack(editableList, drawnOut));
+    setDrawnOut([]);
+    // The button goes away with the entries it brought back.
+    window.setTimeout(focusLaunch, 0);
+  };
+
+  // The header's Import (CSV/TXT): the file's entries replace the list (not
+  // while a draw runs).
+  useHeaderImport((list) => {
+    if (latest.current.busy) return;
+    const seen = new Set<string>();
+    const next: ParticipantEntry[] = [];
+    for (const p of list) {
+      const pseudo = String(p?.pseudo ?? "").trim();
+      if (!pseudo || seen.has(pseudo)) continue;
+      seen.add(pseudo);
+      const weight = Number(p.weight);
+      next.push({ pseudo, weight: Number.isFinite(weight) && weight > 0 ? weight : 1 });
+    }
+    if (next.length === 0) return;
+    setIg(null);
+    replaceList(next);
+  });
+
+  // The number picker: From and To put every whole number of the range on the wheel.
+  const [rangeFrom, setRangeFrom] = useState("1");
+  const [rangeTo, setRangeTo] = useState("10");
+  const [rangeError, setRangeError] = useState<string | null>(null);
+  // The fields start from the saved range, when the saved list is one.
+  useEffect(() => {
+    if (!isNumberPicker || !isLoaded) return;
+    const r = rangeOf(participants);
+    if (r) {
+      setRangeFrom(String(r[0]));
+      setRangeTo(String(r[1]));
+    }
+  }, [isNumberPicker, isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fillRange = () => {
+    if (busy) return;
+    const from = parseWhole(rangeFrom);
+    const to = parseWhole(rangeTo);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) return setRangeError(rangeUi.whole);
+    if (from > to) return setRangeError(rangeUi.order);
+    if (to - from + 1 > MAX_RANGE) return setRangeError(rangeUi.tooMany(MAX_RANGE.toLocaleString(rangeLang)));
+    setRangeError(null);
+    const list: ParticipantEntry[] = [];
+    for (let n = from; n <= to; n++) list.push({ pseudo: String(n), weight: 1 });
+    replaceList(list);
+  };
+  const rangeKeyDown = (e: { key: string; preventDefault: () => void }) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    fillRange();
+  };
 
   // The whole page is rendered on the server (it used to send only a grey
   // placeholder until the saved list was read, so none of the text below was in
   // the HTML). Until the saved list is known the wheel shows the example names.
-  const launch = (
+  const launch = (ref: RefObject<HTMLButtonElement>) => (
     <DrawButton
       onDraw={handleDraw}
-      isSpinning={isSpinning}
-      disabled={displayParticipants.length < 2}
-      participantCount={displayParticipants.length}
+      // Out of sight while the wheel spins (see HIDDEN): keeping its label keeps its size.
+      isSpinning={false}
+      disabled={busy || !canDraw}
+      participantCount={eligible.length}
       mode={mode}
       label={anim === "roulette" ? animUi.launch : undefined}
+      hint={launchHint}
+      buttonRef={ref}
     />
   );
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
@@ -372,49 +743,55 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             {drawTitle && <h2 className="tool-title">{drawTitle}</h2>}
             {/* The roulette throws one ball per winner. The wheel lands on the first
                 winner and draws the others without repeats; the ticket lists them all. */}
-            {anim === "roulette" ? (
+            {wheelAnim === "roulette" ? (
               <Roulette
-                participants={displayParticipants}
+                participants={wheelList}
                 isSpinning={isSpinning}
                 onComplete={handleWheelComplete}
                 onSpin={handleDraw}
-                mode={wheelMode}
-                winnersCount={totalWinners}
+                mode={wheelModeShown}
+                winnersCount={wheelWinners}
+                colors={wheelColors}
               />
             ) : (
               <SpinningWheel
-                participants={displayParticipants}
+                participants={wheelList}
                 isSpinning={isSpinning}
                 onComplete={handleWheelComplete}
                 onSpin={handleDraw}
-                mode={wheelMode}
-                winnersCount={totalWinners}
+                mode={wheelModeShown}
+                winnersCount={wheelWinners}
+                colors={wheelColors}
                 clickToSpinLabel="Click to spin"
               />
             )}
-            <div className="ws-launch-mobile">{!isSpinning && launch}</div>
-            {winners.length > 0 && !isSpinning && (
+            <div className="ws-launch-mobile" style={isSpinning ? HIDDEN : undefined}>{launch(launchMobileRef)}</div>
+            {ticketOpen && (
               <WinnerResult
                 overlay
-                onClose={() => setWinners([])}
+                onClose={closeTicket}
                 winners={winners}
                 onRelaunch={handleRelaunch}
                 onRemoveWinnersAndRespin={handleRemoveWinnersAndRespin}
-                canRemoveWinners={editableList.length > winners.length + 1}
-                backups={backupsUsed}
-                entries={displayParticipants.length}
+                canRemoveWinners={canRemoveWinners}
+                backups={draw?.backups ?? backupsUsed}
+                entries={draw?.list.length ?? eligible.length}
                 drawTitle={drawTitle}
                 mode={mode}
                 accent={winColor}
                 drawNumber={drawCount}
-                againLabel={anim === "roulette" ? animUi.again : undefined}
+                againLabel={wheelAnim === "roulette" ? animUi.again : undefined}
               />
             )}
           </section>
 
           <aside className="ws-panel">
             <div className="ws-panel-body">
-          {allowAdvanced && <DrawModes mode={mode} onModeChange={setMode} />}
+          {allowAdvanced && (
+            <fieldset disabled={busy} style={LOCK}>
+              <DrawModes mode={mode} onModeChange={setMode} />
+            </fieldset>
+          )}
           {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
           <ParticipantInput
             fill={mode !== "advanced"}
@@ -422,8 +799,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             participants={editableList}
             onParticipantsChange={handleListChange}
             smartPaste={isSocial}
-            exampleList={!touched && participants.length === 0}
+            exampleList={isExampleList(editableList)}
             onInstagramPaste={isSocial ? handleInstagramPaste : undefined}
+            disabled={busy}
           />
           {igWaiting && !ig && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
@@ -446,22 +824,72 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               </p>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && (
-                  <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setKeepPostAuthor(true)}>Put it back</button>
+                  <button type="button" className="font-semibold underline underline-offset-2 disabled:opacity-50" disabled={busy} onClick={() => setKeepPostAuthor(true)}>Put it back</button>
                 )}
                 {ig.asPasted && (
-                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
+                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={busy} onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
                 )}
                 <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>Close</button>
               </div>
             </div>
           )}
-          {isLoaded && participants.length > 0 && <LocalStorageNotice mode="simple" />}
-          <div className="opt-list">
+          {/* Only when this page really has a list saved (an untouched example is not saved). */}
+          {isLoaded && participants.length > 0 && !isExampleList(participants) && <LocalStorageNotice mode="simple" />}
+          {/* One fieldset locks every option while a draw runs: changing one could swap
+              the wheel for the roulette or change the result. */}
+          <fieldset className="opt-list" disabled={busy} style={LOCK}>
+            {isNumberPicker && (
+              <>
+                <div className="opt-row" role="group" aria-label={rangeUi.group} style={RANGE_ROW}>
+                  <div style={RANGE_FIELDS}>
+                    <label htmlFor="range-from" className="opt-label">{rangeUi.from}</label>
+                    <input
+                      id="range-from"
+                      value={rangeFrom}
+                      onChange={(e) => { setRangeFrom(e.target.value); setRangeError(null); }}
+                      onKeyDown={rangeKeyDown}
+                      inputMode="numeric"
+                      enterKeyHint="go"
+                      autoComplete="off"
+                      maxLength={12}
+                      className="opt-input"
+                      style={RANGE_FIELD}
+                      aria-invalid={rangeError ? true : undefined}
+                      aria-describedby={rangeError ? "range-error" : undefined}
+                    />
+                    <label htmlFor="range-to" className="opt-label">{rangeUi.to}</label>
+                    <input
+                      id="range-to"
+                      value={rangeTo}
+                      onChange={(e) => { setRangeTo(e.target.value); setRangeError(null); }}
+                      onKeyDown={rangeKeyDown}
+                      inputMode="numeric"
+                      enterKeyHint="go"
+                      autoComplete="off"
+                      maxLength={12}
+                      className="opt-input"
+                      style={RANGE_FIELD}
+                      aria-invalid={rangeError ? true : undefined}
+                      aria-describedby={rangeError ? "range-error" : undefined}
+                    />
+                  </div>
+                  <div className="seg is-inline" style={{ marginLeft: "auto" }}>
+                    <button type="button" className="seg-item is-active" onClick={fillRange}>{rangeUi.fill}</button>
+                  </div>
+                </div>
+                {rangeError && (
+                  <p id="range-error" role="alert" className="text-xs text-destructive" style={{ marginTop: "0.375rem", marginBottom: "0.375rem" }}>
+                    {rangeError}
+                  </p>
+                )}
+              </>
+            )}
             <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} />
             <WinnersCountInput
               count={winnersCount}
               onCountChange={setWinnersCount}
-              maxWinners={Math.max(1, displayParticipants.length - 1)}
+              maxWinners={Math.max(1, eligible.length - 1)}
+              disabled={busy}
             />
             <div className="opt-row">
               <span className="opt-label" id="anim-label">{animUi.label}</span>
@@ -472,7 +900,6 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                     type="button"
                     role="radio"
                     aria-checked={anim === v}
-                    disabled={isSpinning}
                     className={`seg-item${anim === v ? " is-active" : ""}`}
                     onClick={() => chooseAnim(v)}
                   >
@@ -481,6 +908,32 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 ))}
               </div>
             </div>
+            {!isSocial && (
+              <>
+                <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={nrUi.hint}>
+                  <span className="opt-label" style={{ flexShrink: 1 }}>{nrUi.label}</span>
+                  <input
+                    type="checkbox"
+                    className="switch"
+                    checked={noRepeat}
+                    onChange={(e) => chooseNoRepeat(e.target.checked)}
+                  />
+                </label>
+                {outCount > 0 && (
+                  <p className="text-sm" style={{ marginTop: "0.625rem", marginBottom: "0.625rem" }}>
+                    <button
+                      ref={restoreRef}
+                      type="button"
+                      className="link-ink inline-flex items-center gap-1.5 disabled:opacity-50 disabled:no-underline"
+                      onClick={putEveryoneBack}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      {nrUi.putBack(outCount)}
+                    </button>
+                  </p>
+                )}
+              </>
+            )}
             {isSocial && (
               <>
                 <div className="opt-row">
@@ -512,7 +965,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                         className="opt-input"
                       />
                     </div>
-                    <label className="opt-row" style={{ cursor: "pointer" }} title="Someone who commented three times gets three times the chances. Off: one entry per account.">
+                    <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title="Someone who commented three times gets three times the chances. Off: one entry per account.">
                       <span className="opt-label">Each comment is an entry</span>
                       <input
                         type="checkbox"
@@ -541,7 +994,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 )}
               </>
             )}
-            <label className="opt-row" style={{ cursor: "pointer" }} title="Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.">
+            <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title="Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.">
               <span className="opt-label">3-2-1 countdown</span>
               <input
                 type="checkbox"
@@ -550,16 +1003,16 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 onChange={(e) => setCountdownEnabled(e.target.checked)}
               />
             </label>
-          </div>
+          </fieldset>
           {isSocial && (
             <p className="text-sm" style={{ marginTop: "0.875rem" }}>
-              <button type="button" className="link-ink font-semibold" onClick={openOfficialDraw}>Run it as an official draw, with a certificate</button>
+              <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw}>Run it as an official draw, with a certificate</button>
               <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>Same list, equal chances, a result sealed before the spin and a link anyone can check.</span>
             </p>
           )}
             </div>
             <div className="ws-panel-foot">
-              <div className="ws-launch-desk">{!isSpinning && launch}</div>
+              <div className="ws-launch-desk" style={isSpinning ? HIDDEN : undefined}>{launch(launchDeskRef)}</div>
             </div>
           </aside>
         </div>
@@ -569,7 +1022,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       {drawHistory.length > 0 && (
         <div className="draw-log" style={{ marginTop: "2.5rem" }}>
           <div className="draw-log-head">
-            <span>Recent draws</span>
+            <span>{historyUi.title}</span>
             <button
               type="button"
               onClick={() => {
@@ -578,12 +1031,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               }}
               className="font-medium text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
-              Clear
+              {historyUi.clear}
             </button>
           </div>
           {drawHistory.map((entry, i) => {
             const diff = Math.floor((Date.now() - entry.time) / 1000);
-            const rel = diff < 60 ? "just now" : diff < 3600 ? `${Math.floor(diff / 60)} min ago` : `${Math.floor(diff / 3600)} h ago`;
+            const rel = diff < 60 ? historyUi.now : diff < 3600 ? historyUi.min(Math.floor(diff / 60)) : historyUi.hours(Math.floor(diff / 3600));
             return (
               <div key={i} className="draw-log-row">
                 <span className="font-medium text-foreground">{entry.winners.join(", ")}</span>
@@ -601,7 +1054,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       )}
 
       {/* How it works */}
-      {(displayHowItWorksTitle || displayHowItWorksText) && (
+      {!hideSections && (displayHowItWorksTitle || displayHowItWorksText) && (
         <section className="band band-ruled band-split">
           {displayHowItWorksTitle && <h2 className="band-title">{displayHowItWorksTitle}</h2>}
           {displayHowItWorksText && <p className="doc-p">{displayHowItWorksText}</p>}
@@ -609,7 +1062,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       )}
 
       {/* When to use it */}
-      {displayWhenToUseTitle && displayUseCases && displayUseCases.length > 0 && (
+      {!hideSections && displayWhenToUseTitle && displayUseCases && displayUseCases.length > 0 && (
         <section className="band band-ruled">
           <h2 className="band-title">{displayWhenToUseTitle}</h2>
           <div className={useCaseCols}>
@@ -623,12 +1076,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         </section>
       )}
 
-      {/* Longer explanation */}
-      {(displaySeoTitle || displaySeoText) && (
+      {/* Longer explanation (a div: the text may hold its own paragraphs and lists) */}
+      {!hideSections && (displaySeoTitle || displaySeoText) && (
         <section className="band band-ruled band-split">
           {displaySeoTitle && <h2 className="band-title">{displaySeoTitle}</h2>}
           <div>
-            {displaySeoText && <p className="doc-p" dangerouslySetInnerHTML={{ __html: displaySeoText }} />}
+            {displaySeoText && <div className="doc-p" dangerouslySetInnerHTML={{ __html: displaySeoText }} />}
             {relatedBlogPost && (
               <p className="doc-p" style={{ marginTop: "1rem" }}>
                 {t.relatedBlogPostLabel} <a href={relatedBlogPost.slug}>{relatedBlogPost.title}</a>
@@ -639,7 +1092,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       )}
 
       {/* Questions */}
-      {displayFaqs && displayFaqs.length > 0 && (
+      {!hideSections && displayFaqs && displayFaqs.length > 0 && (
         <section className="band band-ruled band-split">
           <h2 className="band-title">{t.faqsTitle}</h2>
           <div className="faq">

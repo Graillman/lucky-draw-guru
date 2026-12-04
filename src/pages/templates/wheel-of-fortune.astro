@@ -5,19 +5,25 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Wheel of Fortune Game Online — Free Spinning Prize Wheel";
-const description = "Play Wheel of Fortune online free — customize prizes, Bankrupt, Free Spin, and Jackpot. Perfect for classrooms, game nights, and office parties. No download, instant.";
+const description = "Play Wheel of Fortune online free: customize prizes, Bankrupt, Free Spin and Jackpot. Perfect for classrooms, game nights and office parties. No download.";
 const canonical = "/templates/wheel-of-fortune";
 
 const faqItems = [
   {
     question: "Is this the real Wheel of Fortune game?",
-    answer: "No — this is a free prize spinner inspired by the classic TV format. You provide the puzzle and the prizes. Our wheel handles the spin. It's perfect for classroom games, family nights, and custom prize drawings where you want the visual drama of a wheel.",
+    answer: "No. This is a free prize spinner inspired by the classic TV format. You provide the puzzle and the prizes. Our wheel handles the spin. It's perfect for classroom games, family nights, and custom prize drawings where you want the visual drama of a wheel.",
   },
   {
     question: "Can I add my own prize amounts?",
-    answer: "Yes. Click any segment label to rename it. Replace $100 with any prize, dare, activity, or challenge. The wheel adapts to whatever you put in it — office raffle prizes, birthday dares, or custom game show prizes.",
+    answer: "Yes. Edit the Entries list beside the wheel, one prize per line, and replace $100 with any prize, dare, activity, or challenge. The wheel adapts to whatever you put in it: office raffle prizes, birthday dares, or custom game show prizes.",
   },
   {
     question: "How do I play in teams?",
@@ -25,19 +31,19 @@ const faqItems = [
   },
   {
     question: "Can I use this for a school or classroom game?",
-    answer: "Absolutely. Replace the dollar amounts with vocabulary words, math problems, history questions, or bonus points. Teachers use it for review games, spelling bees, and reward drawings. The spinning animation builds genuine anticipation — better than any flashcard.",
+    answer: "Yes. Replace the dollar amounts with vocabulary words, math problems, history questions, or bonus points. Teachers use it for review games, spelling bees, and reward drawings. The spinning animation builds genuine anticipation, more than any flashcard.",
   },
   {
     question: "How many prize options can I add?",
-    answer: "Up to dozens of segments. The wheel scales automatically to fit your entries. For the classic Wheel of Fortune feel, 8 to 12 segments works best — enough variety without making the segments too small to read.",
+    answer: "Dozens of segments. The wheel scales automatically to fit your entries. For the classic Wheel of Fortune feel, 8 to 12 segments work best: enough variety without making the segments too small to read.",
   },
   {
     question: "Can I save my custom wheel for next time?",
-    answer: "Yes. Your custom prize configuration can be saved to your browser's local storage. It will reload automatically the next time you visit. Nothing is sent to a server — all data stays on your device.",
+    answer: "Yes. Your prize list is saved in this browser, so the wheel comes back as you set it up when you return to this page. To open it on another device, press “Share wheel”: the link holds your whole list. Your list is not stored on our servers.",
   },
   {
     question: "Is the spin result random?",
-    answer: "Yes. The wheel uses crypto.getRandomValues() — cryptographic hardware randomness, not Math.random(). Each spin is completely independent and impossible to predict or manipulate.",
+    answer: "Yes. The wheel uses crypto.getRandomValues(), seeded by your operating system, not Math.random(). Each spin is independent and cannot be predicted or steered.",
   },
 ];
 
@@ -70,14 +76,6 @@ const jsonLd = {
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
     },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Templates", "item": "https://realwheelpicker.com/templates" },
-        { "@type": "ListItem", "position": 3, "name": "Wheel of Fortune" },
-      ],
-    },
   ],
 };
 ---
@@ -89,7 +87,7 @@ const jsonLd = {
     min-height: 100vh;
     background: #050510;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond scène de télévision */
@@ -173,69 +171,11 @@ const jsonLd = {
     100% { opacity: 0.7;  transform: scale(1.25); }
   }
 
-  /* Logo WOF en haut */
-  .wof-logo {
-    text-align: center;
-    font-size: 0.85rem;
-    font-weight: 900;
-    letter-spacing: 0.25em;
-    color: #ffd700;
-    text-shadow:
-      0 0 10px rgba(255,215,0,0.9),
-      0 0 20px rgba(255,165,0,0.6),
-      0 0 40px rgba(255,100,0,0.3);
-    padding: 0.3rem 1.5rem;
-    border: 2px solid rgba(255,215,0,0.5);
-    border-radius: 4px;
-    display: inline-block;
-    margin-bottom: 0.5rem;
-    background: rgba(255,215,0,0.05);
-    animation: logoShimmer 3s ease-in-out infinite alternate;
-  }
-  @keyframes logoShimmer {
-    0%   { text-shadow: 0 0 10px rgba(255,215,0,0.9), 0 0 20px rgba(255,165,0,0.6); }
-    100% { text-shadow: 0 0 20px rgba(255,215,0,1), 0 0 40px rgba(255,165,0,0.8), 0 0 60px rgba(255,100,0,0.4); }
-  }
 
-  /* Barre de lumières en bas */
-  .wof-lights-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 16px;
-    display: flex;
-    z-index: 100;
-    pointer-events: none;
-  }
-  .wof-bulb {
-    flex: 1;
-    border-radius: 50% 50% 0 0;
-    animation: bulbFlash ease-in-out infinite alternate;
-  }
-  @keyframes bulbFlash {
-    0%   { opacity: 0.3; }
-    100% { opacity: 1; box-shadow: 0 0 8px currentColor; }
-  }
 
   /* Contenu */
   .wof-content { position: relative; z-index: 10; }
 
-  /* Cards */
-  .wof-card {
-    background: rgba(4,4,18,0.85);
-    border: 1px solid rgba(255,215,0,0.25);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    box-shadow: 0 0 30px rgba(255,215,0,0.06), inset 0 1px 0 rgba(255,255,255,0.04);
-    backdrop-filter: blur(12px);
-  }
-  .wof-inner-card {
-    background: rgba(255,215,0,0.04);
-    border: 1px solid rgba(255,215,0,0.18);
-    border-radius: 0.75rem;
-    padding: 0.875rem;
-  }
   .wof-tag {
     display: inline-block;
     padding: 0.25rem 0.75rem;
@@ -243,30 +183,6 @@ const jsonLd = {
     font-size: 0.75rem;
     font-weight: 700;
     border: 1px solid;
-  }
-  .faq-card {
-    background: rgba(4,4,18,0.8);
-    border: 1px solid rgba(100,100,255,0.2);
-    border-radius: 1rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .related-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(4,4,18,0.78);
-    border: 1px solid rgba(255,215,0,0.2);
-    border-radius: 1rem;
-    text-decoration: none;
-    transition: all 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .related-card:hover {
-    border-color: rgba(255,215,0,0.7);
-    box-shadow: 0 0 20px rgba(255,215,0,0.15);
-    transform: translateY(-2px);
   }
 
   h1 {
@@ -278,11 +194,15 @@ const jsonLd = {
     font-style: italic;
     letter-spacing: -0.02em;
   }
-  h2 { color: #ffe680; }
   .body-text  { color: #c8c0e8; }
-  .muted-text { color: #8880aa; }
-  .bc-link { color: #8880aa; text-decoration: none; transition: color 0.2s; }
-  .bc-link:hover { color: #ffd700; }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .wof-spot,
+    .wof-sequin,
+    .wof-confetti,
+    .wof-glow { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -293,14 +213,14 @@ const jsonLd = {
     { name: "Wheel of Fortune", url: "https://realwheelpicker.com/templates/wheel-of-fortune" },
   ]} />
 
-  <div class="wof-page">
-    <div class="wof-bg"></div>
+  <div class="wof-page dark">
+    <div aria-hidden="true" class="wof-bg"></div>
 
     <!-- Lueurs ambiantes -->
-    <div class="wof-glow" style="top:-120px; left:-80px; width:500px; height:500px; background:rgba(255,215,0,0.2); animation-duration:8s;"></div>
-    <div class="wof-glow" style="top:-80px; right:-80px; width:400px; height:400px; background:rgba(220,38,38,0.2); animation-duration:6s;"></div>
-    <div class="wof-glow" style="bottom:-80px; left:35%; width:500px; height:300px; background:rgba(124,58,237,0.2); animation-duration:9s;"></div>
-    <div class="wof-glow" style="top:40%; left:-60px; width:300px; height:300px; background:rgba(34,197,94,0.15); animation-duration:7s;"></div>
+    <div aria-hidden="true" class="wof-glow" style="top:-120px; left:-80px; width:500px; height:500px; background:rgba(255,215,0,0.2); animation-duration:8s;"></div>
+    <div aria-hidden="true" class="wof-glow" style="top:-80px; right:-80px; width:400px; height:400px; background:rgba(220,38,38,0.2); animation-duration:6s;"></div>
+    <div aria-hidden="true" class="wof-glow" style="bottom:-80px; left:35%; width:500px; height:300px; background:rgba(124,58,237,0.2); animation-duration:9s;"></div>
+    <div aria-hidden="true" class="wof-glow" style="top:40%; left:-60px; width:300px; height:300px; background:rgba(34,197,94,0.15); animation-duration:7s;"></div>
 
     <!-- 8 spotlights de scène -->
     {[
@@ -308,7 +228,7 @@ const jsonLd = {
       {l:"38%",dur:"12s",del:"-1s"},{l:"52%",dur:"10s",del:"-6s"},{l:"64%",dur:"13s",del:"-3s"},
       {l:"76%",dur:"9s",del:"-5s"},{l:"88%",dur:"11s",del:"-7s"},
     ].map(({l,dur,del}) => (
-      <div class="wof-spot" style={`left:${l}; animation-duration:${dur}; animation-delay:${del};`}></div>
+      <div aria-hidden="true" class="wof-spot" style={`left:${l}; animation-duration:${dur}; animation-delay:${del};`}></div>
     ))}
 
     <!-- Sequins colorés tombants -->
@@ -322,7 +242,7 @@ const jsonLd = {
       {l:"16%",w:"5px",h:"9px",c:"#3b82f6",dur:"13s",del:"-8s"},{l:"70%",w:"9px",h:"5px",c:"#f97316",dur:"7s",del:"-3s"},
       {l:"40%",w:"6px",h:"6px",c:"#ffd700",dur:"15s",del:"-9s"},
     ].map(({l,w,h,c,dur,del}) => (
-      <div class="wof-sequin" style={`left:${l}; width:${w}; height:${h}; background:${c}; animation-duration:${dur}; animation-delay:${del}; box-shadow:0 0 4px ${c};`}></div>
+      <div aria-hidden="true" class="wof-sequin" style={`left:${l}; width:${w}; height:${h}; background:${c}; animation-duration:${dur}; animation-delay:${del}; box-shadow:0 0 4px ${c};`}></div>
     ))}
 
     <!-- Confettis permanents -->
@@ -331,33 +251,25 @@ const jsonLd = {
       {l:"42%",c:"#3b82f6",dur:"18s",del:"-10s"},{l:"58%",c:"#22c55e",dur:"22s",del:"-3s"},
       {l:"75%",c:"#ec4899",dur:"17s",del:"-8s"},{l:"90%",c:"#7c3aed",dur:"21s",del:"-12s"},
     ].map(({l,c,dur,del}) => (
-      <div class="wof-confetti" style={`left:${l}; background:${c}; animation-duration:${dur}; animation-delay:${del}; border-radius:2px;`}></div>
+      <div aria-hidden="true" class="wof-confetti" style={`left:${l}; background:${c}; animation-duration:${dur}; animation-delay:${del}; border-radius:2px;`}></div>
     ))}
-
-    <!-- Barre de lumières en bas -->
-    <div class="wof-lights-bar">
-      {["#ffd700","#dc2626","#3b82f6","#22c55e","#ec4899","#f97316","#7c3aed","#ffd700","#dc2626","#3b82f6","#22c55e","#ec4899","#f97316","#7c3aed","#ffd700","#dc2626","#3b82f6","#22c55e","#ec4899","#f97316"].map((c, i) => (
-        <div class="wof-bulb" style={`background:${c}; color:${c}; animation-delay:${i * 0.12}s;`}></div>
-      ))}
-    </div>
 
     <div class="wof-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-6 pb-16">
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs flex gap-1 mb-6 muted-text">
-          <a href="/" class="bc-link">Home</a>
-          <span>/</span>
-          <a href="/templates" class="bc-link">Templates</a>
-          <span>/</span>
-          <span style="color:#ffe680;">Wheel of Fortune</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Wheel of Fortune</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-6">
-          <div class="wof-logo">WHEEL OF FORTUNE</div>
-          <div class="text-5xl mb-2">🎡</div>
+          <div class="text-5xl mb-2" aria-hidden="true">🎡</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight">
             Wheel of Fortune — Free Online Prize Spinner
           </h1>
@@ -382,97 +294,52 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="wof-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">How to Play Wheel of Fortune Online</h2>
-            <p class="body-text leading-relaxed">
-              The classic TV format in your browser. The default wheel includes prize amounts ($100, $200, $500, $1000), Bankrupt, Lose a Turn, Free Spin, and Jackpot — exactly the structure of the original game show. Customize any segment by clicking it.
-            </p>
-            <ol class="space-y-3 text-sm body-text">
-              {[
-                { step: "Set up your puzzle", desc: "Write a word, phrase, or category on paper or a whiteboard. Keep it hidden from other players." },
-                { step: "Take turns spinning", desc: "Each player spins and calls out a consonant if they land on money. Vowels cost $250." },
-                { step: "Guess correctly to earn", desc: "Every time the letter appears in the puzzle, add the spin amount to your total score." },
-                { step: "Bankrupt = lose everything", desc: "Landing on Bankrupt wipes your current round earnings. All previously banked amounts are safe." },
-                { step: "Solve to win the round", desc: "The first player to solve the puzzle wins all their accumulated earnings from that round." },
-              ].map((item, i) => (
-                <li class="flex gap-3">
-                  <span class="flex-shrink-0 w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center mt-0.5" style="background:rgba(255,215,0,0.15); color:#ffd700;">{i + 1}</span>
-                  <div>
-                    <span class="font-semibold" style="color:#ffe680;">{item.step} — </span>
-                    {item.desc}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div class="wof-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Custom Prize Wheel Ideas</h2>
-            <p class="body-text leading-relaxed">
-              Replace the default dollar amounts with anything you want. Click any segment to rename it:
-            </p>
-            <div class="grid sm:grid-cols-2 gap-3 text-sm">
-              {[
-                { title: "Office party", prizes: "Extra PTO, Gift card, Coffee on the boss, Work from home day, Bonus spin" },
-                { title: "Birthday party", prizes: "Pick the movie, Choose the restaurant, Skip a chore, Double dessert, Mystery prize" },
-                { title: "Classroom review", prizes: "5 bonus points, Extra time, Skip homework, Class choice, Brain teaser question" },
-                { title: "Family game night", prizes: "Pick the next game, Choose snacks, Skip a turn, Wild card, Double points" },
-              ].map((item) => (
-                <div class="wof-inner-card">
-                  <p class="font-semibold text-sm mb-1" style="color:#ffe680;">{item.title}</p>
-                  <p class="muted-text text-xs">{item.prizes}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="wof-card space-y-3">
-            <h2 class="text-xl md:text-2xl font-bold">Why the Wheel Format Works</h2>
-            <p class="body-text leading-relaxed">
-              The visual drama of a spinning wheel slowing down — the pointer clicking through each segment — creates anticipation that no app, card, or static random number can replicate. That uncertain moment before the wheel stops is why Wheel of Fortune has been the most-watched game show in US history for over 40 years.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#ffe680;">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="faq-card">
-                <p class="font-semibold mb-2" style="color:#ffd700;">{question}</p>
-                <p class="muted-text text-sm leading-relaxed">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#ffe680;">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Give different odds to each prize — like bigger prize amounts having lower probability." },
-              { href: "/templates/dice-roller-wheel", label: "Dice Roller Wheel", desc: "Virtual 6-sided die with equal 1-in-6 odds." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "Pre-loaded with party games, dares, and activities." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="related-card">
-                  <span style="color:#ffd700; font-weight:700; font-size:0.875rem; margin-top:2px;">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#ffe680;">{label}</span>
-                    <span class="muted-text text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandSteps
+            title="How to play Wheel of Fortune online"
+            lede="The classic TV format in your browser. The default wheel includes prize amounts ($100 to $1000), Bankrupt, Lose a Turn, Free Spin and Jackpot, the structure of the original game show. Change any segment in the Entries list."
+            steps={[
+              { title: "Set up your puzzle", text: "Write a word, phrase, or category on paper or a whiteboard. Keep it hidden from other players." },
+              { title: "Take turns spinning", text: "Each player spins and calls out a consonant if they land on money. Vowels cost $250." },
+              { title: "Guess correctly to earn", text: "Every time the letter appears in the puzzle, add the spin amount to your total score." },
+              { title: "Bankrupt means losing everything", text: "Landing on Bankrupt wipes your current round earnings. All previously banked amounts are safe." },
+              { title: "Solve to win the round", text: "The first player to solve the puzzle wins all their accumulated earnings from that round." },
+            ]}
+          />
+          <BandFacts
+            title="Custom prize wheel ideas"
+            lede="Replace the default dollar amounts with anything you want. Paste one of these lines into the Entries list: the commas split it into separate segments."
+            tint="blue"
+            items={[
+              { title: "Office party", text: "Extra PTO, Gift card, Coffee on the boss, Work from home day, Bonus spin" },
+              { title: "Birthday party", text: "Pick the movie, Choose the restaurant, Skip a chore, Double dessert, Mystery prize" },
+              { title: "Classroom review", text: "5 bonus points, Extra time, Skip homework, Class choice, Brain teaser question" },
+              { title: "Family game night", text: "Pick the next game, Choose snacks, Skip a turn, Wild card, Double points" },
+            ]}
+          />
+          <BandText
+            title="Why the wheel format works"
+            paragraphs={[
+              "The visual drama of a spinning wheel slowing down, the pointer clicking through each segment, creates anticipation that no app, card, or static random number can replicate. That uncertain moment before the wheel stops is a big part of why the TV show has stayed on the air for more than 40 years.",
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for game night"
+            tint="gold"
+            links={[
+              { href: "/weighted-random-picker", title: "Weighted Random Picker", desc: "Give each prize its own odds, like a rarer jackpot." },
+              { href: "/giveaway-picker", title: "Giveaway Picker Wheel", desc: "Draw prize winners from a list of entrants." },
+              { href: "/party-wheel", title: "Party Wheel", desc: "Party games, dares and activities." },
+              { href: "/truth-or-dare-wheel", title: "Truth or Dare Wheel", desc: "Truth or dare for the next player." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "Decide which player spins first." },
+              { href: "/templates/dice-roller-wheel", title: "Dice Roller Wheel", desc: "A virtual 6-sided die with equal odds." },
+            ]}
+          />
+        </Bands>
       </main>
       <GlobalFooterIsland client:idle />
     </div>

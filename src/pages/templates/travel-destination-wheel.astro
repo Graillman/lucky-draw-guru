@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Travel Destination Spinner — Where Should I Go?";
 const description = "Can't decide where to travel next? Spin the destination wheel. Pre-loaded with 12 popular spots or add your bucket list. Free, instant.";
@@ -13,11 +18,11 @@ const canonical = "/templates/travel-destination-wheel";
 const faqItems = [
   {
     question: "How do I use this for trip planning?",
-    answer: "Add the destinations you're genuinely considering — places you'd be happy visiting. Remove any you can't afford or reach. Spin, then commit. The wheel eliminates endless back-and-forth research paralysis.",
+    answer: "Add the destinations you're genuinely considering, places you'd be happy visiting. Remove any you can't afford or reach. Spin, then commit. The wheel eliminates endless back-and-forth research paralysis.",
   },
   {
     question: "Can I add cities within a country instead of countries?",
-    answer: "Yes. Replace country names with specific cities, regions, or even neighborhoods. 'Southeast Asia' or 'Tuscany, Italy' work just as well as country names.",
+    answer: "Yes. Replace the list with specific cities, regions, or even neighborhoods, one per line: “Southeast Asia” or “Tuscany (Italy)” work just as well as country names. Avoid commas inside an entry: a comma splits it in two.",
   },
   {
     question: "What if I'm on a tight budget?",
@@ -26,18 +31,18 @@ const faqItems = [
 ];
 
 const defaultParticipants = [
-  { pseudo: "Tokyo, Japan", weight: 1 },
-  { pseudo: "Paris, France", weight: 1 },
-  { pseudo: "New York, USA", weight: 1 },
-  { pseudo: "Bali, Indonesia", weight: 1 },
-  { pseudo: "Barcelona, Spain", weight: 1 },
+  { pseudo: "Tokyo (Japan)", weight: 1 },
+  { pseudo: "Paris (France)", weight: 1 },
+  { pseudo: "New York (USA)", weight: 1 },
+  { pseudo: "Bali (Indonesia)", weight: 1 },
+  { pseudo: "Barcelona (Spain)", weight: 1 },
   { pseudo: "Iceland", weight: 1 },
-  { pseudo: "Marrakech, Morocco", weight: 1 },
+  { pseudo: "Marrakech (Morocco)", weight: 1 },
   { pseudo: "New Zealand", weight: 1 },
-  { pseudo: "Rome, Italy", weight: 1 },
+  { pseudo: "Rome (Italy)", weight: 1 },
   { pseudo: "Thailand", weight: 1 },
   { pseudo: "Peru", weight: 1 },
-  { pseudo: "Santorini, Greece", weight: 1 },
+  { pseudo: "Santorini (Greece)", weight: 1 },
 ];
 
 const myColors = ['#0ea5e9','#f97316','#14b8a6','#f59e0b','#06b6d4','#fb923c','#22d3ee','#fbbf24'];
@@ -56,7 +61,7 @@ const jsonLd = {
 .travel-page {
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #0a0020;
 }
 
@@ -202,15 +207,6 @@ const jsonLd = {
   filter: drop-shadow(0 0 20px rgba(249,115,22,0.5));
 }
 
-.travel-card {
-  background: rgba(10, 0, 32, 0.75);
-  border: 1px solid rgba(251,191,36,0.2);
-  backdrop-filter: blur(12px);
-}
-
-.travel-card:hover {
-  border-color: rgba(249,115,22,0.4);
-}
 
 .travel-tag {
   background: rgba(249,115,22,0.15);
@@ -221,27 +217,22 @@ const jsonLd = {
   font-size: 0.75rem;
 }
 
-.travel-link {
-  background: rgba(10, 0, 32, 0.75);
-  border: 1px solid rgba(251,191,36,0.2);
-  backdrop-filter: blur(8px);
-  transition: all 0.2s;
-}
-.travel-link:hover {
-  border-color: rgba(249,115,22,0.5);
-  box-shadow: 0 4px 20px rgba(249,115,22,0.15);
+/* Under the tool night falls: a dark sky behind the text, whatever part
+   of the sunset is on screen. */
+.travel-night {
+  position: relative;
+  background: linear-gradient(180deg, rgba(10,0,32,0) 0, rgba(10,0,32,0.94) 2.5rem, #0a0020 100%);
 }
 
-.travel-highlight {
-  background: rgba(249,115,22,0.1);
-  border: 1px solid rgba(249,115,22,0.2);
-}
-
-.travel-faq {
-  background: rgba(10, 0, 32, 0.7);
-  border: 1px solid rgba(251,191,36,0.15);
-  backdrop-filter: blur(8px);
-}
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .travel-sun,
+    .sun-reflection,
+    .travel-plane,
+    .travel-trail,
+    .travel-cloud,
+    .postcard { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -252,47 +243,47 @@ const jsonLd = {
     { name: "Travel Destination Spinner", url: "https://realwheelpicker.com/templates/travel-destination-wheel" },
   ]} />
 
-  <div class="travel-page">
-    <div class="travel-sky"></div>
+  <div class="travel-page dark">
+    <div aria-hidden="true" class="travel-sky"></div>
 
     <!-- Soleil couchant -->
-    <div class="travel-sun"></div>
-    <div class="sun-reflection"></div>
+    <div aria-hidden="true" class="travel-sun"></div>
+    <div aria-hidden="true" class="sun-reflection"></div>
 
     <!-- Nuages -->
-    <div class="travel-cloud" style="width:200px;height:60px;top:22%;left:5%;animation-delay:0s;"></div>
-    <div class="travel-cloud" style="width:150px;height:45px;top:30%;left:72%;animation-delay:4s;animation-duration:25s;"></div>
-    <div class="travel-cloud" style="width:250px;height:70px;top:18%;left:40%;animation-delay:8s;animation-duration:28s;"></div>
-    <div class="travel-cloud" style="width:120px;height:40px;top:42%;left:85%;animation-delay:2s;animation-duration:22s;"></div>
+    <div aria-hidden="true" class="travel-cloud" style="width:200px;height:60px;top:22%;left:5%;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="travel-cloud" style="width:150px;height:45px;top:30%;left:72%;animation-delay:4s;animation-duration:25s;"></div>
+    <div aria-hidden="true" class="travel-cloud" style="width:250px;height:70px;top:18%;left:40%;animation-delay:8s;animation-duration:28s;"></div>
+    <div aria-hidden="true" class="travel-cloud" style="width:120px;height:40px;top:42%;left:85%;animation-delay:2s;animation-duration:22s;"></div>
 
     <!-- Avions -->
-    <div class="travel-plane" style="top:20%;">&#9992;</div>
-    <div class="travel-plane" style="top:38%;">&#9992;</div>
-    <div class="travel-trail" style="top:21%;"></div>
+    <div aria-hidden="true" class="travel-plane" style="top:20%;">&#9992;</div>
+    <div aria-hidden="true" class="travel-plane" style="top:38%;">&#9992;</div>
+    <div aria-hidden="true" class="travel-trail" style="top:21%;"></div>
 
     <!-- Cartes postales -->
-    <div class="postcard" style="left:8%;animation-duration:12s;animation-delay:0s;">&#128205;</div>
-    <div class="postcard" style="left:25%;animation-duration:15s;animation-delay:4s;">&#9992;</div>
-    <div class="postcard" style="left:60%;animation-duration:18s;animation-delay:2s;">&#127963;</div>
-    <div class="postcard" style="left:80%;animation-duration:14s;animation-delay:7s;">&#127754;</div>
-    <div class="postcard" style="left:45%;animation-duration:20s;animation-delay:9s;">&#128247;</div>
+    <div aria-hidden="true" class="postcard" style="left:8%;animation-duration:12s;animation-delay:0s;">&#128205;</div>
+    <div aria-hidden="true" class="postcard" style="left:25%;animation-duration:15s;animation-delay:4s;">&#9992;</div>
+    <div aria-hidden="true" class="postcard" style="left:60%;animation-duration:18s;animation-delay:2s;">&#127963;</div>
+    <div aria-hidden="true" class="postcard" style="left:80%;animation-duration:14s;animation-delay:7s;">&#127754;</div>
+    <div aria-hidden="true" class="postcard" style="left:45%;animation-duration:20s;animation-delay:9s;">&#128247;</div>
 
     <div class="travel-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs flex gap-1 mb-6" style="color:rgba(251,191,36,0.6)">
-          <a href="/" class="hover:text-yellow-300 transition-colors" style="color:rgba(251,191,36,0.6)">Home</a>
-          <span style="color:rgba(251,191,36,0.3)">/</span>
-          <a href="/templates" class="hover:text-yellow-300 transition-colors" style="color:rgba(251,191,36,0.6)">Templates</a>
-          <span style="color:rgba(251,191,36,0.3)">/</span>
-          <span style="color:#fbbf24">Travel Destination Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Travel Destination Spinner</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-8">
-          <div class="flex justify-center gap-2 flex-wrap mb-3">
+          <div class="flex justify-center gap-2 flex-wrap mb-3" aria-hidden="true">
             <span class="travel-tag">&#9992; Adventure</span>
             <span class="travel-tag">&#127963; Destinations</span>
             <span class="travel-tag">&#127758; World</span>
@@ -311,68 +302,46 @@ const jsonLd = {
 
       </div>
 
+      <div class="travel-night">
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="travel-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">Stop Researching, Start Going</h2>
-            <p class="leading-relaxed" style="color:rgba(253,186,116,0.8)">
-              Travel research is the enemy of travel. You open 40 tabs comparing hotels in Tokyo vs. Bali vs. Barcelona. Weeks pass. You still haven't booked. The problem isn't information — it's too much information with no forcing function to decide.
-            </p>
-            <p class="leading-relaxed" style="color:rgba(253,186,116,0.8)">
-              The travel destination wheel is that forcing function. You pre-filter your list to destinations you'd genuinely love to visit. The wheel removes the paradox of choice by picking for you. Once the wheel lands, you stop comparing and start planning that specific trip.
-            </p>
-          </div>
-
-          <div class="travel-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">How to Build Your Destination Wheel</h2>
-            <ul class="space-y-2" style="color:rgba(253,186,116,0.8)">
-              <li class="flex gap-3"><span class="font-bold" style="color:#f97316">&#8594;</span><span><strong style="color:#fef08a">Set a budget filter first.</strong> Only add destinations your budget can realistically cover.</span></li>
-              <li class="flex gap-3"><span class="font-bold" style="color:#f97316">&#8594;</span><span><strong style="color:#fef08a">Consider the season.</strong> Remove destinations that are rainy or peak-price during your travel window.</span></li>
-              <li class="flex gap-3"><span class="font-bold" style="color:#f97316">&#8594;</span><span><strong style="color:#fef08a">Add continents or regions</strong> for a high-level pick, then do a second spin for the specific city.</span></li>
-              <li class="flex gap-3"><span class="font-bold" style="color:#f97316">&#8594;</span><span><strong style="color:#fef08a">Commit before spinning.</strong> The rule: whatever the wheel picks, you look up flights within 24 hours.</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="travel-faq rounded-xl p-5">
-                <p class="font-semibold mb-2" style="color:#fef08a">{question}</p>
-                <p class="text-sm leading-relaxed" style="color:rgba(253,186,116,0.7)">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/weekend-activity-wheel", label: "Weekend Activity Spinner", desc: "Closer to home — spin for a fun local activity this weekend." },
-              { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-              { href: "/yes-no-wheel", label: "Yes or No Wheel", desc: "Stuck on go vs. stay? Flip the coin wheel." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="travel-link flex items-start gap-3 p-4 rounded-xl">
-                  <span class="font-bold text-sm mt-0.5" style="color:#f97316">&#8594;</span>
-                  <span>
-                    <span class="font-semibold" style="color:#fef08a">{label}</span>
-                    <span class="text-sm" style="color:rgba(253,186,116,0.6)"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Stop researching, start going"
+            paragraphs={[
+              "Travel research is the enemy of travel. You open 40 tabs comparing hotels in Tokyo vs. Bali vs. Barcelona. Weeks pass. You still haven't booked. The problem isn't information: it's too much information with no forcing function to decide.",
+              "The travel destination wheel is that forcing function. You filter your list down to destinations you'd genuinely love to visit. The wheel removes the paradox of choice by picking for you. Once the wheel lands, you stop comparing and start planning that specific trip.",
+            ]}
+          />
+          <BandFacts
+            title="How to build your destination wheel"
+            tint="blue"
+            items={[
+              { title: "Set a budget filter first", text: "Only add destinations your budget can realistically cover." },
+              { title: "Consider the season", text: "Remove destinations that are rainy or peak-price during your travel window." },
+              { title: "Add continents or regions", text: "Spin for a high-level pick, then do a second spin for the specific city." },
+              { title: "Commit before spinning", text: "The rule: whatever the wheel picks, you look up flights within 24 hours." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for travelers"
+            tint="gold"
+            links={[
+              { href: "/templates/random-country-wheel", title: "Random Country Generator", desc: "Spin the world for a random country." },
+              { href: "/random-country-picker", title: "Random Country Picker", desc: "Countries with their flags, ready to spin." },
+              { href: "/random-state-picker", title: "Random US State Picker", desc: "Planning a road trip? Spin for the state." },
+              { href: "/templates/weekend-activity-wheel", title: "Weekend Activity Spinner", desc: "Closer to home: a fun local activity this weekend." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker Wheel", desc: "12 cuisines: let the wheel choose where to eat." },
+              { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "Go or stay? Let the wheel answer." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      </div>
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

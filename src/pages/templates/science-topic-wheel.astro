@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Science Topic Spinner — Random Subject Picker";
 const description = "Spin for a random science topic. Pre-loaded with 12 subjects. Perfect for class presentations, study sessions, and science projects.";
@@ -17,11 +22,11 @@ const faqItems = [
   },
   {
     question: "How do teachers use this in class?",
-    answer: "Spin to assign random science topics for group projects or presentations. Every student gets a different subject without the teacher having to manually assign them, and the randomness feels fair to everyone.",
+    answer: "Spin to assign random science topics for group projects or presentations. Click “Remove Winner & Re-spin” after each pick and every student or group gets a different subject, without the teacher having to assign them by hand. The randomness feels fair to everyone.",
   },
   {
     question: "Can I add my own science topics?",
-    answer: "Absolutely. Clear the default list and type in the exact topics from your curriculum — chapter names, unit titles, or specific concepts. The wheel works with any text you add.",
+    answer: "Yes. Clear the default list and type in the exact topics from your curriculum, one per line: chapter names, unit titles, or specific concepts. The wheel works with any text you add.",
   },
 ];
 
@@ -204,40 +209,9 @@ const jsonLd = {
       z-index: 10;
     }
 
-    /* Lab cards */
-    .lab-card {
-      background: rgba(0, 8, 0, 0.75);
-      border: 1px solid rgba(0, 255, 65, 0.2);
-      border-radius: 12px;
-      padding: 1.5rem;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 0 20px rgba(0, 255, 65, 0.05), inset 0 0 30px rgba(0, 255, 65, 0.02);
-      transition: border-color 0.3s, box-shadow 0.3s;
-    }
-    .lab-card:hover {
-      border-color: rgba(0, 255, 65, 0.4);
-      box-shadow: 0 0 30px rgba(0, 255, 65, 0.1), inset 0 0 30px rgba(0, 255, 65, 0.04);
-    }
-
     .lab-heading { color: #00ff41; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
     .lab-text { color: rgba(180, 220, 190, 0.85); }
     .lab-muted { color: rgba(120, 180, 130, 0.7); }
-    .lab-accent { color: #00ccff; }
-    .lab-link {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 1rem;
-      background: rgba(0, 8, 0, 0.7);
-      border: 1px solid rgba(0, 255, 65, 0.15);
-      border-radius: 12px;
-      transition: all 0.3s;
-      text-decoration: none;
-    }
-    .lab-link:hover {
-      border-color: rgba(0, 255, 65, 0.4);
-      box-shadow: 0 0 15px rgba(0, 255, 65, 0.08);
-    }
 
     /* Scanline overlay */
     .scanlines {
@@ -252,6 +226,17 @@ const jsonLd = {
         rgba(0, 0, 0, 0.08) 4px
       );
       pointer-events: none;
+    }
+
+    /* Decorations stand still for people who ask for less motion. */
+    @media (prefers-reduced-motion: reduce) {
+      .lab-grid,
+      .dna-helix,
+      .dna-helix::before,
+      .dna-helix::after,
+      .bubble,
+      .spark,
+      .lab-glow { animation: none !important; }
     }
   </style>
 
@@ -288,17 +273,17 @@ const jsonLd = {
   <div class="spark" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
 
-  <div class="lab-content min-h-screen">
+  <div class="lab-content min-h-screen dark">
     <HeaderIsland client:load />
 
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
 
-      <nav aria-label="breadcrumb" class="text-xs lab-muted flex gap-1">
-        <a href="/" class="hover:text-green-400 transition-colors">Home</a>
-        <span>/</span>
-        <a href="/templates" class="hover:text-green-400 transition-colors">Templates</a>
-        <span>/</span>
-        <span class="lab-text">Science Topic Spinner</span>
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/" class="hover:text-foreground transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-foreground" aria-current="page">Science Topic Spinner</span>
       </nav>
 
       <section class="text-center space-y-4 py-2 md:py-6">
@@ -321,64 +306,44 @@ const jsonLd = {
         />
       </section>
 
-      <section class="space-y-8">
-        <div class="lab-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold lab-heading">Random Science Topic Assignment — Fair and Fast</h2>
-          <p class="lab-text leading-relaxed">
-            Assigning science topics manually is tedious. Students always have opinions about what's "easier" or "better," and manual assignment feels arbitrary to them even when it isn't. A spinning wheel removes the perception of bias entirely — the result is obviously random, and every student can see the process was fair.
-          </p>
-          <p class="lab-text leading-relaxed">
-            The default topics cover the core areas of a standard science curriculum: physics (gravity, electricity, sound), biology (photosynthesis, DNA, ecosystems, evolution), earth science (volcanoes, weather, the water cycle), chemistry (chemical reactions), and space science (the solar system). Replace any of them with your exact unit topics.
-          </p>
-        </div>
-
-        <div class="lab-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold lab-heading">How to Use This in Your Classroom</h2>
-          <ul class="space-y-2 lab-text">
-            <li class="flex gap-3"><span class="lab-accent font-bold">→</span><span><strong class="lab-heading">Group projects:</strong> Each group spins once. No topic repeats until all groups have a unique assignment.</span></li>
-            <li class="flex gap-3"><span class="lab-accent font-bold">→</span><span><strong class="lab-heading">Class warm-up:</strong> Spin at the start of class to pick the first discussion topic or review question area.</span></li>
-            <li class="flex gap-3"><span class="lab-accent font-bold">→</span><span><strong class="lab-heading">Study sessions:</strong> Students spin to pick which topic they review next, adding unpredictability to solo study.</span></li>
-            <li class="flex gap-3"><span class="lab-accent font-bold">→</span><span><strong class="lab-heading">Science fair:</strong> Use the wheel to randomly assign research categories, ensuring variety across projects.</span></li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold lab-heading">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="lab-card">
-              <p class="font-semibold lab-heading mb-2">{question}</p>
-              <p class="lab-muted text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="text-xl md:text-2xl font-bold lab-heading">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/classroom-picker", label: "Classroom Picker", desc: "Pick a random student for questions, presentations, or activities." },
-            { href: "/templates/math-problem-wheel", label: "Math Problem Spinner", desc: "Spin for random math topics — addition to algebra." },
-            { href: "/templates/writing-prompt-wheel", label: "Writing Prompt Spinner", desc: "Random creative writing prompts for English class." },
-            { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="lab-link">
-                <span class="lab-accent font-bold text-sm mt-0.5">→</span>
-                <span>
-                  <span class="font-semibold lab-heading">{label}</span>
-                  <span class="lab-muted text-sm"> — {desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandText
+          title="Random science topic assignment, fair and fast"
+          paragraphs={[
+            "Assigning science topics manually is tedious. Students always have opinions about what's “easier” or “better”, and manual assignment feels arbitrary to them even when it isn't. A spinning wheel removes the perception of bias entirely: the result is obviously random, and every student can see the process was fair.",
+            "The default topics cover the core areas of a standard science curriculum: physics (gravity, electricity, sound), biology (photosynthesis, DNA, ecosystems, evolution), earth science (volcanoes, weather, the water cycle), chemistry (chemical reactions) and space science (the solar system). Replace any of them with your exact unit topics, one per line.",
+          ]}
+        />
+        <BandFacts
+          title="How to use this in your classroom"
+          tint="blue"
+          items={[
+            { title: "Group projects", text: "Each group spins once. Click “Remove Winner & Re-spin” after each pick so no two groups get the same topic." },
+            { title: "Class warm-up", text: "Spin at the start of class to pick the first discussion topic or review question area." },
+            { title: "Study sessions", text: "Students spin to pick which topic they review next, adding unpredictability to solo study." },
+            { title: "Science fair", text: "Use the wheel to assign research categories at random, for variety across projects." },
+          ]}
+        />
+        <BandFaq
+          title="Frequently asked questions"
+          items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+        />
+        <BandLinks
+          title="More wheels for the classroom"
+          tint="gold"
+          links={[
+            { href: "/classroom-picker", title: "Classroom Picker", desc: "Call on a random student for questions or presentations." },
+            { href: "/random-picker-no-repeat", title: "Random Picker No Repeat", desc: "Every topic once before any repeats." },
+            { href: "/templates/math-problem-wheel", title: "Math Problem Spinner", desc: "A random math topic, from addition to algebra." },
+            { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "A random word to define or use in a sentence." },
+            { href: "/templates/writing-prompt-wheel", title: "Writing Prompt Spinner", desc: "Random story starters for English class." },
+            { href: "/templates/back-to-school-wheel", title: "Back to School Wheel", desc: "A random subject or study activity." },
+          ]}
+        />
+      </Bands>
 
     </main>
 
-    <GlobalFooterIsland client:load />
+    <GlobalFooterIsland client:idle />
   </div>
 </Layout>

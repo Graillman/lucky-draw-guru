@@ -7,7 +7,7 @@ const title = "Privacy Policy — Real Wheel Picker";
 const description = "Read the privacy policy for Real Wheel Picker. Learn how we handle your data — no participant names or results are ever sent to our servers. GDPR compliant.";
 const canonical = "/privacy-policy";
 
-const lastUpdated = "March 2026";
+const lastUpdated = "December 2026";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -25,7 +25,7 @@ const jsonLd = {
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-12">
+    <main id="main" class="legal max-w-3xl mx-auto px-4 py-12">
       <article class="bg-card border border-border rounded-xl p-6 md:p-10 prose prose-sm max-w-none text-muted-foreground space-y-6">
         <h1 class="text-3xl font-bold text-foreground">Privacy Policy</h1>
         <p class="text-sm">Last updated: {lastUpdated}</p>
@@ -37,8 +37,10 @@ const jsonLd = {
         <p>Real Wheel Picker is designed with a privacy-first approach. We do not require account creation, and we do not collect personally identifiable information (PII). Here's what happens with your data:</p>
         <ul class="list-disc pl-5 space-y-1">
           <li><strong>Participant names and draw data:</strong> All participant names, draw configurations, and results are processed entirely in your browser using JavaScript. No data is sent to our servers. Your participant lists may be saved in your browser's local storage for convenience — you can clear this at any time through your browser settings.</li>
-          <li><strong>Usage analytics:</strong> We may use anonymous, aggregated analytics to understand general usage patterns (e.g., page views, feature usage). These analytics do not identify individual users.</li>
-          <li><strong>Cookies:</strong> We use essential cookies for basic site functionality. Third-party cookies may be set by our advertising partner, Google AdSense (see Section 4).</li>
+          <li><strong>Secret Santa draws:</strong> the names, the rules and the draw are kept in your browser's local storage, like any other list. Each private link you send carries, after its <code>#</code>, the one name its owner drew: that part of an address is not sent to our servers, and the page removes it from the address bar as soon as it opens. Anyone who opens a link sees the name it carries, so send each link to its owner only.</li>
+          <li><strong>Spin counts:</strong> we count how many times the wheels are spun, as one anonymous total. The count contains nothing about you or your entries.</li>
+          <li><strong>Hosting:</strong> the site is served by Cloudflare, which processes technical data such as your IP address and browser type to deliver the pages and protect the site from abuse.</li>
+          <li><strong>Cookies:</strong> our tools need no cookies. Our advertising partner, Google AdSense, sets cookies (see Section 4).</li>
         </ul>
 
         <h2 class="text-xl font-bold text-foreground">3. How We Use Information</h2>
@@ -51,6 +53,7 @@ const jsonLd = {
 
         <h2 class="text-xl font-bold text-foreground">4. Advertising — Google AdSense</h2>
         <p>This website uses Google AdSense, a web advertising service provided by Google LLC ("Google"), to display advertisements. Google AdSense uses cookies to serve ads based on your prior visits to this website and other websites on the Internet.</p>
+        <p>On your first visit, a banner asks whether you accept personalised ads. If you accept, Google may use cookies to show ads based on your interests. If you decline, Google shows non-personalised ads, which do not depend on your browsing history (Google may still use cookies to limit how often an ad is shown and to prevent fraud). You can change your choice at any time from the link in the footer.</p>
         <p>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</p>
         <p>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website and other websites. You may opt out of a third-party vendor's use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/choices/" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">www.aboutads.info/choices</a>.</p>
         <p>For more information about how Google collects and processes data, please review <a href="https://policies.google.com/technologies/partner-sites" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Google's Privacy &amp; Terms</a> and <a href="https://policies.google.com/technologies/ads" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Google's advertising policies</a>.</p>
@@ -59,7 +62,7 @@ const jsonLd = {
         <p>Cookies are small text files placed on your device by websites you visit. This site uses cookies for the following purposes:</p>
         <ul class="list-disc pl-5 space-y-1">
           <li><strong>Advertising cookies:</strong> Used by Google AdSense to serve relevant ads and measure ad performance. These are third-party cookies set by Google.</li>
-          <li><strong>Functional cookies:</strong> Used to remember your preferences (such as theme or language) stored in your browser's local storage.</li>
+          <li><strong>Your settings and lists (not cookies):</strong> your theme, sound setting, cookie choice and the lists you type are kept in your browser's local storage, on your device only. Clearing your browser data removes them.</li>
         </ul>
         <p>You can control and manage cookies through your browser settings. Most browsers allow you to refuse cookies or delete cookies that have already been set. Note that disabling advertising cookies may affect the relevance of ads shown, but will not affect the functionality of our tools.</p>
 

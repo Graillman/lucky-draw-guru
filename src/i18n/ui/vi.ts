@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Đã chép liên kết', toastLinkCopiedDesc: 'Liên kết này mở đúng vòng quay này.', toastSaveFailed: 'Không lưu được vòng quay. Hãy thử lại.',
     toastWheelSaved: 'Đã đăng vòng quay lên thư viện.', toolbarAddImage: 'Thêm ảnh', toolbarChangeImage: 'Đổi ảnh', toolbarSave: 'Đăng', toolbarSaving: 'Đang lưu…',
     weight: 'Trọng số', wheelPrefix: 'Vòng quay', winnerModalClose: 'Đóng', winnerModalRemove: 'Loại', winnerModalTitle: 'Đã có người thắng!',
+    footerSweepstakes: 'Rút thăm trúng thưởng', footerUniversal: 'Bốc thăm đa năng', languageMenu: 'Đổi ngôn ngữ',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'Mỗi dòng một mục. Thay đổi hiện ngay trên vòng quay.', resetToDefaults: 'Khôi phục mặc định',
+    shareWheel: 'Chia sẻ vòng quay', shareWheelCopied: 'Đã chép liên kết!',
+    shareWheelHint: 'Ai mở liên kết cũng thấy đúng vòng quay này, không cần đăng ký.',
+    soundOn: 'Âm thanh: bật', soundOff: 'Âm thanh: tắt', noRecentWinners: 'Chưa có kết quả nào — hãy quay thử!',
+    clearHistory: 'Xóa lịch sử', loadedFromLink: 'Đã tải vòng quay từ liên kết chia sẻ',
   },
   home: {
     addTitle: 'Thêm tiêu đề', titlePh: 'Tên lượt quay',

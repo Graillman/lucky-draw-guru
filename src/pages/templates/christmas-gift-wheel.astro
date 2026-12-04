@@ -5,24 +5,36 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Christmas Gift Idea Wheel — Random Present Picker";
 const description = "Stuck on what to buy? Spin for a random Christmas gift idea. Pre-loaded with 10 universally appreciated gift categories. Works for Secret Santa too.";
 const canonical = "/templates/christmas-gift-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How do I use this for Secret Santa?",
-    answer: "Load the wheel with gift ideas within your Secret Santa budget. Spin to get a starting point, then personalize based on what you know about your recipient. Or load it with specific gift options and let the wheel make the final call.",
+    q: "How do I use this for Secret Santa?",
+    a: "Load the wheel with gift ideas within your Secret Santa budget. Spin to get a starting point, then personalize based on what you know about your recipient. Or load it with specific gift options and let the wheel make the final call.",
   },
   {
-    question: "What's a good budget for Christmas gifts?",
-    answer: "For close family: $30-100+. For friends and coworkers: $15-30. For Secret Santa: whatever the agreed limit is (usually $20-25). The wheel works at any budget — just add category options that fit your spend.",
+    q: "What's a good budget for Christmas gifts?",
+    a: "For close family: $30–100+. For friends and coworkers: $15–30. For Secret Santa: whatever the agreed limit is (usually $20–25). The wheel works at any budget: just add category options that fit your spend.",
   },
   {
-    question: "Can I use this to decide gift categories for multiple people?",
-    answer: "Yes. Spin once per person on your list. You'll end up with a diverse set of gift directions rather than buying the same type of thing for everyone. Great for getting out of the 'gift card for everyone' rut.",
+    q: "Can I use this to decide gift categories for multiple people?",
+    a: "Yes. Spin once per person on your list. You'll end up with a diverse set of gift directions rather than buying the same type of thing for everyone. Great for getting out of the “gift card for everyone” rut.",
   },
+];
+
+const BUDGETS = [
+  { title: "Under $25", text: "Candles, books, nice chocolates, cozy socks, card game, plant." },
+  { title: "$25–$75", text: "Board game, skincare kit, cooking gadget, experience voucher." },
+  { title: "$75+", text: "Weekend experience, tech accessory, subscription box set, personalized item." },
 ];
 
 const defaultParticipants = [
@@ -53,7 +65,7 @@ const jsonLd = {
     background: #020805;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Ciel de nuit de Noël */
@@ -292,93 +304,89 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .xg-card {
-    background: rgba(2,12,5,0.85);
-    border: 1px solid rgba(45,106,79,0.28);
-    border-radius: 1rem;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .xg-card:hover {
-    border-color: rgba(255,215,0,0.45);
-    background: rgba(3,18,8,0.90);
-  }
-
-  details.xg-faq {
-    background: rgba(1,8,3,0.85);
-    border: 1px solid rgba(40,100,60,0.25);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .xg-halo-red,
+    .xg-halo-green,
+    .xg-halo-gold,
+    .xg-bulb,
+    .xg-snowflake,
+    .xg-gold-star,
+    .xg-gift,
+    .xg-tree,
+    .xg-shooting-star,
+    .xg-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Christmas Gift Idea Wheel", url: "https://realwheelpicker.com/templates/christmas-gift-wheel" },
   ]} />
 
-  <div class="xg-page">
-    <div class="xg-sky"></div>
-    <div class="xg-halo-red"></div>
-    <div class="xg-halo-green"></div>
-    <div class="xg-halo-gold"></div>
-    <div class="xg-forest"></div>
+  <div class="xg-page dark">
+    <div aria-hidden="true" class="xg-sky"></div>
+    <div aria-hidden="true" class="xg-halo-red"></div>
+    <div aria-hidden="true" class="xg-halo-green"></div>
+    <div aria-hidden="true" class="xg-halo-gold"></div>
+    <div aria-hidden="true" class="xg-forest"></div>
 
     <!-- Guirlande lumineuse — 24 ampoules -->
-    <div class="xg-lights-string"></div>
+    <div aria-hidden="true" class="xg-lights-string"></div>
     {Array.from({length: 24}).map((_, i) => {
       const colors = ["#ff3d00","#ffd700","#2d6a4f","#3a86ff","#ff006e","#ffffff"];
       const color = colors[i % colors.length];
       return (
-        <div class="xg-bulb" style={`--bgleft:${(i/24)*100 + 2}%;--bgcolor:${color};--bgdur:${1.5+(i%3)*0.5}s;--bgdelay:${(i%6)*0.3}s`}></div>
+        <div aria-hidden="true" class="xg-bulb" style={`--bgleft:${(i/24)*100 + 2}%;--bgcolor:${color};--bgdur:${1.5+(i%3)*0.5}s;--bgdelay:${(i%6)*0.3}s`}></div>
       );
     })}
 
     <!-- 30 flocons de neige -->
     {Array.from({length: 30}).map((_, i) => (
-      <div class="xg-snowflake" style={`--sfleft:${(i*3.4)%100}%;--sfdur:${5+((i*2)%7)}s;--sfdelay:-${(i*0.4)%9}s;--sfsize:${10+((i*3)%12)}px`}>
+      <div aria-hidden="true" class="xg-snowflake" style={`--sfleft:${(i*3.4)%100}%;--sfdur:${5+((i*2)%7)}s;--sfdelay:-${(i*0.4)%9}s;--sfsize:${10+((i*3)%12)}px`}>
         {i%3===0?'❄':'❅'}
       </div>
     ))}
 
     <!-- 20 étoiles dorées -->
     {Array.from({length: 20}).map((_, i) => (
-      <div class="xg-gold-star" style={`--gsleft:${(i*53+9)%100}%;--gstop:${(i*19+5)%75}%;--gsdur:${2+((i*4)%4)}s;--gsdelay:-${(i*1.7)%7}s;--gssize:${10+((i*3)%10)}px;--gscolor:${i%3===0?'#ffd700':i%3===1?'#ffcc44':'#ffe066'}`}>★</div>
+      <div aria-hidden="true" class="xg-gold-star" style={`--gsleft:${(i*53+9)%100}%;--gstop:${(i*19+5)%75}%;--gsdur:${2+((i*4)%4)}s;--gsdelay:-${(i*1.7)%7}s;--gssize:${10+((i*3)%10)}px;--gscolor:${i%3===0?'#ffd700':i%3===1?'#ffcc44':'#ffe066'}`}>★</div>
     ))}
 
     <!-- 10 cadeaux tombants -->
     {Array.from({length: 10}).map((_, i) => (
-      <div class="xg-gift" style={`--gleft:${(i*97+7)%95}%;--gdur:${10+((i*4)%8)}s;--gdelay:-${(i*2.3)%12}s;--gsize:${18+((i*4)%12)}px`}>🎁</div>
+      <div aria-hidden="true" class="xg-gift" style={`--gleft:${(i*97+7)%95}%;--gdur:${10+((i*4)%8)}s;--gdelay:-${(i*2.3)%12}s;--gsize:${18+((i*4)%12)}px`}>🎁</div>
     ))}
 
     <!-- 8 sapins flottants -->
     {Array.from({length: 8}).map((_, i) => (
-      <div class="xg-tree" style={`--tleft:${(i*127+11)%95}%;--ttop:${(i*23+8)%70}%;--tdur:${8+((i*3)%6)}s;--tdelay:-${(i*2.1)%10}s;--tsize:${16+((i*4)%14)}px`}>🎄</div>
+      <div aria-hidden="true" class="xg-tree" style={`--tleft:${(i*127+11)%95}%;--ttop:${(i*23+8)%70}%;--tdur:${8+((i*3)%6)}s;--tdelay:-${(i*2.1)%10}s;--tsize:${16+((i*4)%14)}px`}>🎄</div>
     ))}
 
     <!-- 3 étoiles filantes -->
-    <div class="xg-shooting-star" style="--xstop:8%;--xsl:160px;--xsdur:7s;--xsdelay:0s;"></div>
-    <div class="xg-shooting-star" style="--xstop:20%;--xsl:120px;--xsdur:9s;--xsdelay:3.5s;"></div>
-    <div class="xg-shooting-star" style="--xstop:5%;--xsl:200px;--xsdur:11s;--xsdelay:7s;"></div>
+    <div aria-hidden="true" class="xg-shooting-star" style="--xstop:8%;--xsl:160px;--xsdur:7s;--xsdelay:0s;"></div>
+    <div aria-hidden="true" class="xg-shooting-star" style="--xstop:20%;--xsl:120px;--xsdur:9s;--xsdelay:3.5s;"></div>
+    <div aria-hidden="true" class="xg-shooting-star" style="--xstop:5%;--xsl:200px;--xsdur:11s;--xsdelay:7s;"></div>
 
     <div class="xg-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-8 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Christmas Gift Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Christmas Gift Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🎄</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🎄</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight xg-title mb-3">
             Christmas Gift Wheel
           </h1>
@@ -402,81 +410,44 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="xg-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Stop Overthinking, Start Gifting</h2>
-          <p class="text-white/60 leading-relaxed">
-            The Christmas gift spiral: you start with a great idea, then second-guess it, spend a week researching alternatives, end up with five equally good options, and still can't decide. The wheel cuts through it. Load it with your finalists and commit to whatever it lands on.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            Works equally well for Secret Santa budgets — add specific options in your price range and spin. Or use it as a category picker across your entire gift list: spin once per person, get a different direction for each, and avoid buying the same type of gift for everyone.
-          </p>
-        </div>
-
-        <div class="xg-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Gift Categories by Budget</h2>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <div class="xg-card p-4">
-              <p class="text-green-400 font-semibold text-sm mb-1">Under $25</p>
-              <p class="text-white/55 text-sm">Candles, books, nice chocolates, cozy socks, card game, plant.</p>
-            </div>
-            <div class="xg-card p-4">
-              <p class="text-yellow-400 font-semibold text-sm mb-1">$25 — $75</p>
-              <p class="text-white/55 text-sm">Board game, skincare kit, cooking gadget, experience voucher.</p>
-            </div>
-            <div class="xg-card p-4">
-              <p class="text-red-400 font-semibold text-sm mb-1">$75+</p>
-              <p class="text-white/55 text-sm">Weekend experience, tech accessory, subscription box set, personalized item.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="xg-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Making Secret Santa Work</h2>
-          <p class="text-white/60 leading-relaxed">
-            The common Secret Santa failure mode: everyone buys the safest, most generic gift possible to avoid judgment. Break this pattern by using the wheel to pick a category, then personalizing within it. "Food hamper" becomes a box of snacks from their favorite country or cuisine. "Cozy kit" becomes items specific to their hobbies. The category gives you direction; the personalization makes it memorable.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="xg-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/gift-idea-wheel", label: "Gift Idea Wheel", desc: "General random gift ideas year-round." },
-              { href: "/templates/new-year-party-wheel", label: "New Year Party Wheel", desc: "NYE activities and party games." },
-              { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Draw one or several winners from a list of entrants." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="xg-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Stop overthinking, start gifting"
+            paragraphs={[
+              "The Christmas gift spiral: you start with a great idea, then second-guess it, spend a week researching alternatives, end up with five equally good options, and still can't decide. The wheel cuts through it. Load it with your finalists and commit to whatever it lands on.",
+              "Works equally well for Secret Santa budgets: add specific options in your price range and spin. Or use it as a category picker across your entire gift list: spin once per person, get a different direction for each, and avoid buying the same type of gift for everyone.",
+            ]}
+          />
+          <BandFacts
+            title="Gift categories by budget"
+            lede="Replace the wheel's categories with the ideas in your price range, one per line."
+            tint="blue"
+            items={BUDGETS}
+          />
+          <BandText
+            title="Making Secret Santa work"
+            paragraphs={[
+              "The common Secret Santa failure mode: everyone buys the safest, most generic gift possible to avoid judgment. Break this pattern by using the wheel to pick a category, then personalizing within it. “Food hamper” becomes a box of snacks from their favorite country or cuisine. “Cozy kit” becomes items specific to their hobbies. The category gives you direction; the personalization makes it memorable.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More for the holidays"
+            tint="gold"
+            links={[
+              { href: "/templates/gift-idea-wheel", title: "Gift Idea Wheel", desc: "Random gift ideas, year-round." },
+              { href: "/secret-santa-generator", title: "Secret Santa generator", desc: "Draw names, one private link per person." },
+              { href: "/blog/secret-santa-guide", title: "Secret Santa guide", desc: "How to run a Secret Santa online." },
+              { href: "/templates/new-year-party-wheel", title: "New Year Party Wheel", desc: "NYE activities and party games." },
+              { href: "/templates/valentines-day-wheel", title: "Valentine's Day Idea Wheel", desc: "Date night and gift ideas for couples." },
+              { href: "/templates/board-game-picker", title: "Board Game Picker", desc: "Pick the family game for after Christmas dinner." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

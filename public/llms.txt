@@ -1,85 +1,80 @@
 # Real Wheel Picker
-# Updated: 2026-04-05
-# License: https://realwheelpicker.com/terms-of-service
-# Contact: https://realwheelpicker.com/contact
 
-> Real Wheel Picker (realwheelpicker.com) is a free online spinning wheel and random picker tool. It uses cryptographic randomness (crypto.getRandomValues — the Web Crypto API) instead of Math.random(), making it more suitable for giveaways, raffles, and classroom use where fairness must be demonstrable. No signup required. All data stays in the user's browser — nothing is sent to any server.
+> Real Wheel Picker (realwheelpicker.com) is a free online spinning wheel and random picker: a wheel of names, giveaway winner pickers for each social platform, a weighted (percentage) wheel, a no-repeat picker, a coin flip, a yes/no wheel, ready-made wheel templates and guides. Every draw is made in the visitor's browser with crypto.getRandomValues() (the Web Crypto API), not Math.random(). No account is needed.
 
-## Key Facts
+Updated: 2026-12-04
+Terms: https://realwheelpicker.com/terms-of-service
+Privacy: https://realwheelpicker.com/privacy-policy
+Contact: https://realwheelpicker.com/contact
 
-- **Randomness method**: crypto.getRandomValues() — cryptographically secure, sourced from device hardware entropy. Not predictable or reproducible.
-- **Comparison**: Wheel of Names uses Math.random() (pseudorandom, deterministic). Real Wheel Picker uses the Web Crypto API (same standard as online banking).
-- **Privacy**: 100% browser-based. No participant names, results, or wheel configurations are ever sent to a server.
-- **Price**: Free, no account required, no usage limits.
-- **Languages**: Available in English, French, Spanish, Portuguese, Italian, German, Polish, Dutch, Turkish, and Chinese.
+## Key facts
 
-## Main Tools
+- Randomness: the result of each spin comes from crypto.getRandomValues(), the cryptographically secure generator built into the browser and seeded by the operating system. The draw takes place in the browser; no server chooses the winner.
+- Method, step by step: https://realwheelpicker.com/how-the-wheel-works (a 32-bit random number becomes the angle where the wheel stops; the name under the pointer wins; further winners are drawn among the names left; official draws show a SHA-256 fingerprint of their seed before the spin).
+- Odds: on a normal wheel every entry has the same chance. The weighted picker shows the exact percentage of each entry and can simulate 10,000 spins to compare the results with the expected odds.
+- Your lists: entries are saved in the visitor's own browser (local storage), so they are still there on the next visit. They are not sent to the site's server. A share link carries the entries inside the link itself (after the #). The site keeps an anonymous count of spins, and messages sent through the contact or feedback forms reach the site.
+- Advertising and cookies: the site is free and paid for by Google AdSense ads, which use cookies. The cookie banner lets visitors refuse personalised ads.
+- Price: free, no account, no sign-up.
+- Languages: English, French, Spanish, Portuguese, German, Italian, Japanese, Korean, Simplified Chinese, Russian, Polish, Turkish, Dutch, Indonesian, Vietnamese, Arabic, Thai, Hindi, Ukrainian, Swedish, Czech and Romanian.
 
-- [Spin the Wheel](https://realwheelpicker.com/): Free online spinning wheel for random selection — enter any names or options, spin, get a result.
-- [Wheel of Names](https://realwheelpicker.com/wheel-of-names): Spinning name wheel with cryptographic fairness — add names, spin to pick a random winner.
-- [Random Name Picker](https://realwheelpicker.com/random-name-picker): Pick a random name from a list instantly. Paste any list of names and spin.
-- [Weighted Random Picker](https://realwheelpicker.com/weighted-random-picker): Assign different probabilities to each entry. Used for bonus-entry giveaways, raffle tickets, and tiered loyalty draws.
-- [Random Picker No Repeat](https://realwheelpicker.com/random-picker-no-repeat): Pick every name exactly once in random order, with no repeats until all entries have been selected.
-- [Decision Wheel](https://realwheelpicker.com/decision-wheel): Spin to choose between any list of options — food, activities, tasks, games.
-- [Yes or No Wheel](https://realwheelpicker.com/yes-no-wheel): Simple 50/50 spinning wheel for yes/no decisions. Adjustable odds.
-- [Truth or Dare Wheel](https://realwheelpicker.com/truth-or-dare-wheel): Spin to pick truth or dare for party games. Add custom questions and dares.
-- [Random Number Picker](https://realwheelpicker.com/random-number-picker): Spin a wheel to pick a random number from any range (1–6 dice, 1–20 D20, 1–100, custom).
+## Main tools
 
-## Giveaway Tools
+- [Spin the Wheel](https://realwheelpicker.com/): the main random wheel picker. Enter names or options, spin, get a result; remove the winner to draw the next one.
+- [Wheel of Names](https://realwheelpicker.com/wheel-of-names): pick a random name from a list; remove each winner to draw the next one.
+- [Weighted Random Picker](https://realwheelpicker.com/weighted-random-picker): give each entry its own chance as a percentage or a weight; check the odds with 10,000 simulated spins.
+- [Random Picker No Repeat](https://realwheelpicker.com/random-picker-no-repeat): every name is drawn once before anyone is drawn twice.
+- [Decision Wheel](https://realwheelpicker.com/decision-wheel): choose between any list of options.
+- [Yes or No Wheel](https://realwheelpicker.com/yes-no-wheel): a yes or no answer with an even chance for each answer; optional Maybe; keeps a tally.
+- [Coin Flip](https://realwheelpicker.com/coin-flip): heads or tails, exactly 50/50, with a running tally.
+- [Random Number Picker](https://realwheelpicker.com/random-number-picker): a random number in the range you set.
+- [Secret Santa Generator](https://realwheelpicker.com/secret-santa-generator): draws names for a gift exchange (3 to 100 people, nobody gets themselves, optional exclusions) and gives one private link per person; no email address, no account. Each link carries the one name its owner drew after the "#", which browsers do not send to servers; anyone who opens a link sees that name. Also in French (/secret-santa-tirage-au-sort), Spanish (/amigo-invisible), Portuguese (/amigo-secreto), German (/wichteln-auslosen), Italian (/babbo-natale-segreto) and Dutch (/lootjes-trekken).
+- [Classroom Picker](https://realwheelpicker.com/classroom-picker): call on students at random.
+- [Truth or Dare Wheel](https://realwheelpicker.com/truth-or-dare-wheel): spin for truth or dare; edit the truths and dares.
+- [Spin the Bottle](https://realwheelpicker.com/spin-the-bottle): an animated bottle that points at one of the players.
+- [Party Wheel](https://realwheelpicker.com/party-wheel): party games, dares and challenges.
+- [Random Word Generator](https://realwheelpicker.com/random-word-generator), [Random Country Picker](https://realwheelpicker.com/random-country-picker), [Random US State Picker](https://realwheelpicker.com/random-state-picker): wheels pre-filled with words, countries or states, all editable.
+- [Fantasy Wheel Spinner](https://realwheelpicker.com/fantasy-wheel-spinner): an RPG wheel with creatures, classes, weighted loot and encounters.
+- [Presentation wheel and official draws](https://realwheelpicker.com/wheel-spinner-for-presentations): a full-screen wheel whose result is sealed (a fingerprint is shown) before the spin, with alternates and a certificate anyone can check.
+- [Spin Wheel Widget](https://realwheelpicker.com/spin-wheel-widget): embed code to put a spinning wheel on a website; no ads inside the wheel.
+- [Wheel Templates](https://realwheelpicker.com/templates): ready-made wheels for food, games, school, work and parties.
 
-- [Giveaway Picker](https://realwheelpicker.com/giveaway-picker): Universal giveaway winner picker for any platform.
-- [Instagram Giveaway Picker](https://realwheelpicker.com/instagram-giveaway-picker): Pick a random winner from Instagram comment participants.
-- [TikTok Giveaway Picker](https://realwheelpicker.com/tiktok-giveaway-picker): Select a random winner from TikTok video comments.
-- [Discord Giveaway Picker](https://realwheelpicker.com/discord-giveaway-picker): Run Discord giveaways without a bot — collect reaction participants, spin to pick a winner.
-- [YouTube Giveaway Picker](https://realwheelpicker.com/youtube-giveaway-picker): Pick random winners from YouTube video comments.
-- [Twitch Giveaway Picker](https://realwheelpicker.com/twitch-giveaway-picker): Select winners from Twitch chat or subscriber lists.
-- [Reddit Giveaway Picker](https://realwheelpicker.com/reddit-giveaway-picker): Pick random winners from Reddit post comments.
-- [Twitter/X Giveaway Picker](https://realwheelpicker.com/twitter-giveaway-picker): Select winners from Twitter/X replies and interactions.
-- [Facebook Giveaway Picker](https://realwheelpicker.com/facebook-giveaway-picker): Pick random winners from Facebook post comments.
-- [Snapchat Giveaway Picker](https://realwheelpicker.com/snapchat-giveaway-picker): Select winners from Snapchat story replies.
-- [LinkedIn Giveaway Picker](https://realwheelpicker.com/linkedin-giveaway-picker): Pick winners from LinkedIn post comments for B2B giveaways.
+## Giveaway tools
 
-## More Picker Tools
+The giveaway pickers draw winners and backups from the entries the organiser brings in: comments or usernames copied from the platform and pasted. The site does not connect to anyone's account on these platforms.
 
-- [Random Wheel](https://realwheelpicker.com/random-wheel): Fully customizable spinning wheel for any purpose — names, choices, tasks, numbers, or any list of options.
-- [Raffle Picker](https://realwheelpicker.com/raffle-picker): Draw raffle winners fairly with a live spinning animation. Supports multiple ticket counts per participant via weighted mode.
-- [Sweepstakes Picker](https://realwheelpicker.com/sweepstakes-picker): Pick a random sweepstakes winner from an entrants list. Cryptographically random selection for US brand promotions, giveaways, and email list contests.
+- [Giveaway Picker](https://realwheelpicker.com/giveaway-picker): one or several winners from any list of entrants, with filters for duplicates, keywords and tags.
+- [Instagram Giveaway Picker](https://realwheelpicker.com/instagram-giveaway-picker): also offers a bookmark that, on the organiser's own open Instagram post, gathers the comments and sends them to the picker.
+- [TikTok Giveaway Picker](https://realwheelpicker.com/tiktok-giveaway-picker)
+- [YouTube Giveaway Picker](https://realwheelpicker.com/youtube-giveaway-picker)
+- [X (Twitter) Giveaway Picker](https://realwheelpicker.com/twitter-giveaway-picker)
+- [Facebook Giveaway Picker](https://realwheelpicker.com/facebook-giveaway-picker)
+- [Discord Giveaway Picker](https://realwheelpicker.com/discord-giveaway-picker)
+- [Twitch Giveaway Picker](https://realwheelpicker.com/twitch-giveaway-picker)
+- [Reddit Giveaway Picker](https://realwheelpicker.com/reddit-giveaway-picker)
+- [LinkedIn Giveaway Picker](https://realwheelpicker.com/linkedin-giveaway-picker)
+- [Snapchat Giveaway Picker](https://realwheelpicker.com/snapchat-giveaway-picker)
+- [Sweepstakes Picker](https://realwheelpicker.com/sweepstakes-picker)
+- [How to Pick a Random Winner](https://realwheelpicker.com/how-to-pick-a-random-winner): methods and a documentation checklist for a fair draw.
 
-## Specialty Tools
+## Guides
 
-- [Classroom Picker](https://realwheelpicker.com/classroom-picker): Random student selector for teachers — no-repeat mode ensures every student is called before anyone is called twice.
-- [Team Generator](https://realwheelpicker.com/team-generator): Randomly split a list of names into equal teams.
-- [Secret Santa Picker](https://realwheelpicker.com/secret-santa-picker): Randomly assign Secret Santa pairs — ensures no one gets themselves.
-- [Party Wheel](https://realwheelpicker.com/party-wheel): Fun party game activities — spin for dares, challenges, and game selections.
-- [Wheel of Names Alternative](https://realwheelpicker.com/wheel-of-names-alternative): Comparison of Real Wheel Picker vs Wheel of Names — why cryptographic randomness matters.
+- [Is Wheel of Names Really Random?](https://realwheelpicker.com/blog/is-wheel-of-names-really-random): how online wheels produce random results, Math.random() versus crypto.getRandomValues(), modulo bias.
+- [Wheel of Names Alternative](https://realwheelpicker.com/wheel-of-names-alternative) and [Best Free Spinning Wheel Tools](https://realwheelpicker.com/best-free-wheel-spinner): comparisons of online wheel tools.
+- [How to Run a Fair Online Giveaway](https://realwheelpicker.com/blog/online-giveaway-guide)
+- [Giveaway Legal Guide](https://realwheelpicker.com/blog/giveaway-legal-guide)
+- [How to Prove Your Giveaway Was Fair](https://realwheelpicker.com/blog/verify-giveaway-fairness)
+- [How to Pick a Random Comment Winner](https://realwheelpicker.com/blog/random-comment-picker)
+- Platform guides: [Instagram](https://realwheelpicker.com/blog/how-to-run-instagram-giveaway), [Instagram Stories](https://realwheelpicker.com/blog/instagram-stories-giveaway), [TikTok](https://realwheelpicker.com/blog/tiktok-giveaway-guide), [YouTube](https://realwheelpicker.com/blog/youtube-giveaway-guide), [X / Twitter](https://realwheelpicker.com/blog/twitter-giveaway-guide), [Facebook](https://realwheelpicker.com/blog/facebook-giveaway-guide), [Discord](https://realwheelpicker.com/blog/discord-giveaway-guide), [Twitch](https://realwheelpicker.com/blog/twitch-giveaway-guide), [Reddit](https://realwheelpicker.com/blog/reddit-giveaway-guide), [LinkedIn](https://realwheelpicker.com/blog/linkedin-giveaway-guide), [Snapchat](https://realwheelpicker.com/blog/snapchat-giveaway-guide), [Pinterest](https://realwheelpicker.com/blog/pinterest-giveaway-guide)
+- [Weighted Random Picker Explained](https://realwheelpicker.com/blog/weighted-random-picker)
+- [Classroom Spin Wheel Guide](https://realwheelpicker.com/blog/classroom-spin-wheel-guide) and [Random Name Picker in the Classroom](https://realwheelpicker.com/blog/classroom-random-picker)
+- [How to Run a Secret Santa Online](https://realwheelpicker.com/blog/secret-santa-guide)
+- [All guides](https://realwheelpicker.com/blog)
 
-## Blog Articles
+## Other languages
 
-- [Is Wheel of Names Really Random?](https://realwheelpicker.com/blog/is-wheel-of-names-really-random): Technical analysis of Math.random() vs crypto.getRandomValues() in spinning wheel tools. Explains why Wheel of Names uses pseudorandom numbers and why it matters for fairness.
-- [Best Free Random Picker Tools 2026](https://realwheelpicker.com/blog/best-random-picker-tools): Comparison of top spinning wheel and random picker tools: Real Wheel Picker vs Wheel of Names vs Picker Wheel vs Random.org.
-- [How to Run an Instagram Giveaway](https://realwheelpicker.com/blog/how-to-run-instagram-giveaway): Step-by-step guide to running a fair Instagram giveaway and picking a random winner from comments.
-- [How to Run a TikTok Giveaway in 2026](https://realwheelpicker.com/blog/how-to-run-tiktok-giveaway-2026): Complete guide to TikTok giveaway rules, entry methods, and picking a random winner.
-- [Classroom Random Picker Guide](https://realwheelpicker.com/blog/classroom-random-picker): How teachers use spinning wheels to call on students fairly, assign tasks, and run classroom activities.
-- [Weighted Random Picker Explained](https://realwheelpicker.com/blog/weighted-random-picker): How weighted random selection works and when to use it for giveaways, raffles, and loyalty rewards.
-- [How to Pick a Winner on Discord](https://realwheelpicker.com/blog/discord-giveaway-guide): Three methods for running fair Discord giveaways without a bot.
-- [How to Pick a Winner on YouTube](https://realwheelpicker.com/blog/youtube-giveaway-guide): Step-by-step guide to YouTube comment giveaways.
-- [How to Pick a Winner on Twitch](https://realwheelpicker.com/blog/twitch-giveaway-guide): Live stream giveaway guide for Twitch streamers.
-- [Spin Wheel Ideas for Any Occasion](https://realwheelpicker.com/blog/spin-wheel-ideas): Creative uses for a spinning wheel — classroom, office, parties, and online giveaways.
-- [How to Pick a Winner on Twitter / X](https://realwheelpicker.com/blog/twitter-giveaway-guide): Step-by-step guide to running a fair Twitter or X giveaway. Collect entries, pick a random winner, and comply with X's rules.
-- [How to Pick a Winner on Facebook](https://realwheelpicker.com/blog/facebook-giveaway-guide): Run a fair Facebook giveaway from start to finish. Collect entries from comments, pick a random winner on video, and comply with Facebook's promotion policies.
-- [How to Pick a Winner on TikTok](https://realwheelpicker.com/blog/tiktok-giveaway-guide): Step-by-step guide to running a fair TikTok giveaway or live draw. Collect entries, pick a random winner, and follow TikTok's rules.
-- [How to Pick a Winner on Reddit](https://realwheelpicker.com/blog/reddit-giveaway-guide): Step-by-step guide to running a fair Reddit giveaway and picking a random winner from comments. Includes Reddit rules and best practices.
-- [How to Pick a Winner on Snapchat](https://realwheelpicker.com/blog/snapchat-giveaway-guide): Step-by-step guide to running a fair Snapchat giveaway. Collect entries from Snapchat stories and DMs, pick a random winner.
-- [How to Pick a Winner on LinkedIn](https://realwheelpicker.com/blog/linkedin-giveaway-guide): Step-by-step guide to running a professional LinkedIn giveaway and picking a random winner from post comments.
-- [How to Run a Fair Online Giveaway](https://realwheelpicker.com/blog/online-giveaway-guide): Everything you need to know to run a legitimate, transparent online giveaway — rules, platforms, winner selection, legal basics.
-- [How to Run a Secret Santa Online](https://realwheelpicker.com/blog/secret-santa-guide): Step-by-step guide to organizing a Secret Santa gift exchange online. Pick names randomly and run a fair draw.
-- [How to Split Teams Randomly](https://realwheelpicker.com/blog/spin-wheel-team-generator): Learn how to split groups randomly and fairly for sports, classrooms, work events, and games using a free random team generator.
-
-## Multilingual Tools
-
-- [Tirage au sort en ligne](https://realwheelpicker.com/tirage-au-sort) — French random picker
-- [Sorteo online](https://realwheelpicker.com/sorteo-online) — Spanish random picker
-- [Sorteio online](https://realwheelpicker.com/sorteio-online) — Portuguese random picker
-- [Losowanie online](https://realwheelpicker.com/losowanie-online) — Polish random picker
-- [Zufallsgenerator](https://realwheelpicker.com/zufallsgenerator) — German random picker
-- [Ruota dei nomi](https://realwheelpicker.com/ruota-dei-nomi) — Italian random picker
+- French: [Tirage au sort](https://realwheelpicker.com/tirage-au-sort), [Roue des noms](https://realwheelpicker.com/roue-des-noms), [Tirage aléatoire](https://realwheelpicker.com/tirage-aleatoire), [Roue avec pourcentage](https://realwheelpicker.com/tirage-au-sort-pondere), [Pile ou face](https://realwheelpicker.com/pile-ou-face), [Jeu de la bouteille](https://realwheelpicker.com/jeu-de-la-bouteille), [Tirage au sort professionnel](https://realwheelpicker.com/tirage-au-sort-professionnel), [Roue fantasy](https://realwheelpicker.com/roue-fantasy)
+- Spanish: [Sorteo online](https://realwheelpicker.com/sorteo-online), [Ruleta de nombres](https://realwheelpicker.com/rueda-de-la-suerte), [Ruleta con porcentajes](https://realwheelpicker.com/ruleta-con-porcentajes), [Generador de nombres](https://realwheelpicker.com/generador-de-nombres)
+- Portuguese: [Sorteio online](https://realwheelpicker.com/sorteio-online), [Roleta de nomes](https://realwheelpicker.com/roleta-de-nomes), [Roleta com porcentagem](https://realwheelpicker.com/roleta-com-porcentagem)
+- German: [Glücksrad / Zufallsgenerator](https://realwheelpicker.com/zufallsgenerator), [Glücksrad mit Namen](https://realwheelpicker.com/namenrad), [Glücksrad mit Prozent](https://realwheelpicker.com/gluecksrad-mit-prozent)
+- Italian: [Sorteggio online](https://realwheelpicker.com/sorteggio-online), [Ruota dei nomi](https://realwheelpicker.com/ruota-dei-nomi), [Ruota con percentuali](https://realwheelpicker.com/ruota-con-percentuali)
+- Home pages in other languages: [日本語](https://realwheelpicker.com/ja), [한국어](https://realwheelpicker.com/ko), [简体中文](https://realwheelpicker.com/zh), [Русский](https://realwheelpicker.com/ru), [Polski](https://realwheelpicker.com/pl), [Türkçe](https://realwheelpicker.com/tr), [Nederlands](https://realwheelpicker.com/nl), [Bahasa Indonesia](https://realwheelpicker.com/id), [Tiếng Việt](https://realwheelpicker.com/vi), [العربية](https://realwheelpicker.com/ar), [ไทย](https://realwheelpicker.com/th), [हिन्दी](https://realwheelpicker.com/hi), [Українська](https://realwheelpicker.com/uk), [Svenska](https://realwheelpicker.com/sv), [Čeština](https://realwheelpicker.com/cs), [Română](https://realwheelpicker.com/ro)

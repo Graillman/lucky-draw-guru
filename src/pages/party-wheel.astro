@@ -3,8 +3,11 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Party Wheel — Random Decision Maker for Games & Fun";
 const description = "Spin the party wheel to pick dares, games, challenges, or random decisions. Add your own options, spin, and let the wheel decide. Free, instant, no signup.";
@@ -22,41 +25,76 @@ const defaultParticipants = [
   { pseudo: "⏭️ Skip",            weight: 1 },
 ];
 
-const faqItems = [
+const STEPS = [
+  { title: "Pick your options", text: "The wheel comes with ten party options: Truth, Dare, Sing a Song, Dance Move and more. In the Entries box, write one option per line to add your own, delete the ones you don't want, or build a completely new list. <em>Reset to defaults</em> brings the ten back." },
+  { title: "Spin", text: "Click the wheel or the Spin the Wheel button. On a phone, tap or swipe the wheel." },
+  { title: "Do what it says", text: "The result appears on a ticket. <em>Spin Again</em> for the next player, or <em>Remove Winner &amp; Re-spin</em> to take that option off the wheel." },
+];
+
+const IDEAS = [
+  { title: "Truth or dare", text: "Add truths, dares, or player names and spin." },
+  { title: "Game selector", text: "Can't agree on what to play? Spin." },
+  { title: "Food chooser", text: "Pizza, tacos, burgers: let fate decide." },
+  { title: "Song challenge", text: "Spin for a song to sing, rap or hum." },
+  { title: "Dance dare", text: "Random dance moves or TikTok challenges." },
+  { title: "Drinking rules", text: "Add game rules and spin for who drinks." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What can I put on the party wheel?",
-    answer: "Anything. Dares, truths, challenges, drinking rules, game choices, activity ideas, or player names. The wheel works for any party decision — just edit the entries.",
+    q: "What can I put on the party wheel?",
+    a: "Anything. Dares, truths, challenges, drinking rules, game choices, activity ideas, or player names. The wheel works for any party decision: just edit the entries, one per line.",
   },
   {
-    question: "Can I save my party wheel for next time?",
-    answer: "Your customized list is saved as long as you don't clear it. Click ✏️ Customize entries and your changes persist in the session.",
+    q: "Can I save my party wheel for next time?",
+    a: "Your list is saved in this browser, so it is still there when you come back to this page. To send it to your friends or open it on another phone, click Share wheel: you get a link that holds your list, and opening it brings the same wheel back.",
   },
   {
-    question: "Does it work on a phone at a party?",
-    answer: "Yes. The wheel is fully touch-optimized. Swipe or tap to spin on any smartphone or tablet. Pass the phone around the table.",
+    q: "Does it work on a phone at a party?",
+    a: "Yes. Tap or swipe the wheel to spin it on any smartphone or tablet, then pass the phone around the table.",
   },
   {
-    question: "Can I add funny options or emojis?",
-    answer: "Yes, the wheel displays emojis and any text. Already included by default — just edit to add your own.",
+    q: "Can I add funny options or emojis?",
+    a: "Yes. The wheel shows emojis and any text, and the default options already have some: edit the list to add your own.",
   },
   {
-    question: "How many options can I add?",
-    answer: "As many as you want. The wheel adjusts segment sizes automatically. For large lists the text gets smaller but stays readable.",
+    q: "How many options can I add?",
+    a: "As many as you want. The wheel adjusts the slices automatically: with a long list they get narrower and the text gets smaller.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/party-wheel#app",
-  "name": "Party Wheel — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/party-wheel",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/party-wheel#app",
+      "name": "Party Wheel — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/party-wheel",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Party Wheel", "item": "https://realwheelpicker.com/party-wheel" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -68,7 +106,7 @@ const jsonLd = {
     background: #04000c;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* ── Laser beams ── */
@@ -254,49 +292,16 @@ const jsonLd = {
     text-shadow: 0 0 8px currentColor;
   }
 
-  /* ── Content section cards stay dark ── */
-  .party-section {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 1rem;
-    backdrop-filter: blur(8px);
-  }
-  .party-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 0.75rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .party-card:hover {
-    border-color: rgba(255, 0, 110, 0.5);
-    background: rgba(255,0,110,0.08);
-  }
-  .party-link {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 0.75rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .party-link:hover {
-    border-color: rgba(58,134,255,0.5);
-    box-shadow: 0 4px 20px rgba(58,134,255,0.2);
-  }
-  details.party-faq {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+  /* ── Less motion asked for: the lights stand still, no strobe, no confetti ──
+     (!important: the disco dots set their animation inline) */
+  @media (prefers-reduced-motion: reduce) {
+    .laser, .disco-dot, .glow-pool, .confetti, .strobe { animation: none !important; }
+    .confetti, .strobe { display: none; }
   }
 </style>
 
 <Layout title={title} description={description} canonical="/party-wheel" jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Party Wheel", url: "https://realwheelpicker.com/party-wheel" },
-  ]} />
-
-  <div class="party-page">
+  <div class="party-page dark">
 
     <!-- Fixed atmospheric layers (behind everything) -->
     <div class="glow-1 glow-pool"></div>
@@ -359,10 +364,10 @@ const jsonLd = {
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
+        <nav aria-label="breadcrumb" class="text-xs text-white/70 flex gap-1 mb-6">
+          <a href="/" class="hover:text-white transition-colors">Home</a>
           <span>/</span>
-          <span class="text-white/50">Party Wheel</span>
+          <span class="text-white/90">Party Wheel</span>
         </nav>
 
         <!-- Hero title -->
@@ -387,75 +392,28 @@ const jsonLd = {
       </div>
 
       <!-- ═══════════════ CONTENT (same dark party bg) ═══════════════ -->
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <!-- Party Wheel Ideas grid -->
-        <section class="space-y-6">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Party Wheel Ideas</h2>
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { emoji: "😈", title: "Truth or Dare", desc: "Add truths, dares, or player names and spin" },
-              { emoji: "🎮", title: "Game Selector", desc: "Can't agree on what to play? Spin." },
-              { emoji: "🍕", title: "Food Chooser", desc: "Pizza, tacos, burgers — let fate decide" },
-              { emoji: "🎵", title: "Song Challenge", desc: "Spin for a song to sing, rap or hum" },
-              { emoji: "💃", title: "Dance Dare", desc: "Random dance moves or TikTok challenges" },
-              { emoji: "🎲", title: "Drinking Rules", desc: "Add game rules and spin for who drinks" },
-            ].map((c) => (
-              <div class="party-card p-4 text-center">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 text-2xl" style="background:rgba(255,0,110,0.15);">{c.emoji}</div>
-                <h3 class="font-semibold text-white text-sm mb-1">{c.title}</h3>
-                <p class="text-xs text-white/50">{c.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- How it works -->
-        <section class="party-section p-6 space-y-3">
-          <h2 class="text-lg font-bold text-white">How it works</h2>
-          <p class="text-sm text-white/60 leading-relaxed">
-            The party wheel comes pre-loaded with 10 fun options — Truth, Dare, Sing a Song, Dance Move and more. Click <strong class="text-white">✏️ Customize entries</strong> to add your own, remove ones you don't want, or build a completely custom list for your party. Pass your phone around, everyone watches the spin, nobody argues about what happens next.
-          </p>
-        </section>
-
-        <!-- FAQs -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="party-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/spin-the-bottle", label: "Spin the Bottle", desc: "The classic party game, online." },
-              { href: "/yes-no-wheel", label: "Yes or No Wheel", desc: "Quick yes/no decisions with a spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="party-link flex items-start gap-3 p-4">
-                  <span class="text-pink-400 font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold text-white">{label}</span>
-                    <span class="text-white/50 text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands class="on-dark">
+          <BandSteps
+            title="How it works"
+            lede="Pass your phone around: everyone watches the spin, nobody argues about what happens next."
+            steps={STEPS}
+          />
+          <BandFacts title="Party wheel ideas" tint="blue" items={IDEAS} />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="Related tools"
+            tint="gold"
+            links={[
+              { href: "/spin-the-bottle", title: "Spin the bottle", desc: "The classic party game, online." },
+              { href: "/truth-or-dare-wheel", title: "Truth or dare wheel", desc: "Spin to pick truth or dare for the next player." },
+              { href: "/templates/never-have-i-ever-wheel", title: "Never have I ever wheel", desc: "Classic party questions for any group size." },
+              { href: "/templates/would-you-rather-wheel", title: "Would you rather wheel", desc: "Fun dilemmas for parties, teams and games." },
+              { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "Quick yes/no decisions with a spin." },
+              { href: "/wheel-of-names", title: "Wheel of names", desc: "Add names and spin to pick one at random." },
+            ]}
+          />
+        </Bands>
       </main>
 
       <GlobalFooterIsland client:idle />

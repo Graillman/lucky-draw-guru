@@ -1,7 +1,9 @@
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
-import { Language } from "@/lib/i18n";
+import type { Translations } from "@/lib/i18n";
 import FeedbackBox from "@/components/FeedbackBox";
 import { EXTRA_UI } from "@/i18n/extra";
+import { LANG_META, type LangMeta } from "@/i18n/langs";
+import { toolLinks } from "@/i18n/nav";
 
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
@@ -37,10 +39,11 @@ function reopenConsent() {
 
 const WheelLogoSmall = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
-// Localized pages column per language. NL/PL/TR/ZH had no entries — falls back
-// to FR as a sensible default (FR has the deepest localized catalog).
-const LOCAL_LINKS: Partial<Record<Language, { title: string; links: { href: string; label: string }[] }>> & Record<'en', { title: string; links: { href: string; label: string }[] }> = {
-  en: { title: 'En Français', links: [
+// Pages written in a language, for the last column. English shows the French
+// catalog (the deepest one); the six first languages list their own pages.
+type LinkColumn = { title: string; links: { href: string; label: string }[] };
+const LOCAL_LINKS: Record<string, LinkColumn> = {
+  en: { title: 'En français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
@@ -48,8 +51,9 @@ const LOCAL_LINKS: Partial<Record<Language, { title: string; links: { href: stri
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
   ]},
-  fr: { title: 'En Français', links: [
+  fr: { title: 'En français', links: [
     { href: '/tirage-au-sort', label: 'Tirage au sort' },
+    { href: '/tirage-aleatoire', label: 'Tirage aléatoire' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
@@ -62,38 +66,36 @@ const LOCAL_LINKS: Partial<Record<Language, { title: string; links: { href: stri
     { href: '/namenrad', label: 'Glücksrad mit Namen' },
     { href: '/gluecksrad-mit-prozent', label: 'Glücksrad mit Prozent' },
   ]},
-  es: { title: 'En Español', links: [
+  es: { title: 'En español', links: [
     { href: '/sorteo-online', label: 'Sorteo online' },
     { href: '/rueda-de-la-suerte', label: 'Ruleta de nombres' },
     { href: '/ruleta-con-porcentajes', label: 'Ruleta con porcentajes' },
     { href: '/generador-de-nombres', label: 'Generador de nombres' },
   ]},
-  pt: { title: 'Em Português', links: [
+  pt: { title: 'Em português', links: [
     { href: '/sorteio-online', label: 'Sorteio online' },
     { href: '/roleta-de-nomes', label: 'Roleta de nomes' },
     { href: '/roleta-com-porcentagem', label: 'Roleta com porcentagem' },
   ]},
-  it: { title: 'In Italiano', links: [
+  it: { title: 'In italiano', links: [
     { href: '/sorteggio-online', label: 'Sorteggio online' },
     { href: '/ruota-dei-nomi', label: 'Ruota dei nomi' },
     { href: '/ruota-con-percentuali', label: 'Ruota con percentuali' },
   ]},
-  // Fallbacks — Language type includes nl/pl/tr/zh per i18n.ts but the
-  // footer originally had no entries for them, causing a runtime crash
-  // (Cannot read properties of undefined). Point to the localized landing
-  // page for that language plus the EN home as a safety net.
-  nl: { title: 'In het Nederlands', links: [
-    { href: '/rad-van-fortuin', label: 'Rad van fortuin' },
-  ]},
-  pl: { title: 'Po polsku', links: [
-    { href: '/losowanie-online', label: 'Losowanie online' },
-  ]},
-  tr: { title: 'Türkçe', links: [
-    { href: '/sans-carki', label: 'Şans çarkı' },
-  ]},
-  zh: { title: '中文', links: [
-    { href: '/zhuanpan', label: '转盘' },
-  ]},
+};
+// Added languages (i18n/langs.ts): their name, their home page, and the
+// simple wheel some of them also have.
+const MORE_PAGES: Record<string, { href: string; label: string }[]> = {
+  nl: [{ href: '/rad-van-fortuin', label: 'Rad van fortuin' }],
+  pl: [{ href: '/losowanie-online', label: 'Losowanie online' }],
+  tr: [{ href: '/sans-carki', label: 'Şans çarkı' }],
+  zh: [{ href: '/zhuanpan', label: '转盘' }],
+};
+const localColumn = (lang: string, t: Translations): LinkColumn => {
+  if (LOCAL_LINKS[lang]) return LOCAL_LINKS[lang];
+  const meta = (LANG_META as Record<string, LangMeta | undefined>)[lang];
+  if (!meta) return LOCAL_LINKS.en;
+  return { title: meta.name, links: [{ href: meta.home, label: t.navHome }, ...(MORE_PAGES[lang] ?? [])] };
 };
 
 // The page that writes the code to put a wheel on another site.
@@ -117,9 +119,10 @@ const TERMS_LINK: Record<string, string> = {
 
 const GlobalFooterInner = () => {
   const { t, language } = useLanguage();
-  // Defensive fallback: if a future Language member has no LOCAL_LINKS entry,
-  // fall back to the EN column instead of crashing on `localCol.title`.
-  const localCol = LOCAL_LINKS[language] ?? LOCAL_LINKS.en;
+  const localCol = localColumn(language, t);
+  // The tools of the header menu, in the page's language and pointing to the
+  // pages written in it. The giveaway picker is in the next column.
+  const tools = toolLinks(t, language).filter((l) => l.icon !== "giveaway");
 
   return (
     <footer className="border-t border-border bg-card/50 mt-12">
@@ -136,16 +139,9 @@ const GlobalFooterInner = () => {
           <div className="space-y-3">
             <h4 className="font-semibold text-sm text-foreground">{t.footerTools}</h4>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              <a href="/" className="footer-link">Spin the Wheel</a>
-              <a href="/wheel-of-names" className="footer-link">Wheel of Names</a>
-              <a href="/weighted-random-picker" className="footer-link">Weighted Picker</a>
-              <a href="/yes-no-wheel" className="footer-link">Yes or No Wheel</a>
-              <a href="/coin-flip" className="footer-link">Coin Flip</a>
-              <a href="/fantasy-wheel-spinner" className="footer-link">Fantasy Wheel</a>
-              <a href="/wheel-spinner-for-presentations" className="footer-link">Wheel for Presentations</a>
-              <a href="/random-number-picker" className="footer-link">Number Picker</a>
-              <a href="/classroom-picker" className="footer-link">Classroom Picker</a>
-              <a href="/party-wheel" className="footer-link">Party Wheel</a>
+              {tools.map(({ path, label }) => (
+                <a key={path} href={path} className="footer-link">{label}</a>
+              ))}
               <a href="/spin-wheel-widget" className="footer-link">{WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en}</a>
             </nav>
           </div>
@@ -166,8 +162,8 @@ const GlobalFooterInner = () => {
               <a href="/reddit-giveaway-picker" className="footer-link">Reddit</a>
               <a href="/linkedin-giveaway-picker" className="footer-link">LinkedIn</a>
               <a href="/snapchat-giveaway-picker" className="footer-link">Snapchat</a>
-              <a href="/giveaway-picker" className="footer-link">Universal picker</a>
-              <a href="/sweepstakes-picker" className="footer-link">Sweepstakes</a>
+              <a href="/giveaway-picker" className="footer-link">{t.footerUniversal}</a>
+              <a href="/sweepstakes-picker" className="footer-link">{t.footerSweepstakes}</a>
             </nav>
           </div>
 
@@ -177,9 +173,9 @@ const GlobalFooterInner = () => {
               <a href="/blog" className="footer-link">{t.navBlog}</a>
               <a href="/about" className="footer-link">{t.navAbout}</a>
               <a href="/contact" className="footer-link">{t.contact}</a>
-              <a href="/faq" className="footer-link">FAQ</a>
+              <a href="/faq" className="footer-link">{t.navFaq}</a>
               <a href="/privacy-policy" className="footer-link">{t.privacy}</a>
-              <button type="button" onClick={reopenConsent} className="footer-link text-left">{COOKIE_LINK[language] ?? EXTRA_UI[language]?.footer.cookies ?? COOKIE_LINK.en}</button>
+              <button type="button" onClick={reopenConsent} className="footer-link text-start">{COOKIE_LINK[language] ?? EXTRA_UI[language]?.footer.cookies ?? COOKIE_LINK.en}</button>
               <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? EXTRA_UI[language]?.footer.terms ?? TERMS_LINK.en}</a>
             </nav>
           </div>

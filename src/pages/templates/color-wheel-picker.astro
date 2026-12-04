@@ -5,24 +5,42 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Color Wheel — Spin to Pick a Random Color";
 const description = "Spin the color wheel for design decisions, art projects, and games. Random color selection made visual and instant.";
 const canonical = "/templates/color-wheel-picker";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Can I add specific hex colors or Pantone shades?",
-    answer: "Add any color name you want — specific shades like 'Cobalt Blue' or 'Burnt Sienna' work perfectly.",
+    q: "Can I add specific hex colors or Pantone shades?",
+    a: "Yes. Add any color name or code, one per line: specific shades like “Cobalt Blue” or “Burnt Sienna”, or a hex code like #1E90FF. The default list is painted to match, each color on its own shade; an entry you add takes one of the wheel's paints, not the shade you typed, and shuffling, sorting or removing entries repaints the slices in order.",
   },
   {
-    question: "Is this useful for interior design?",
-    answer: "Yes — put your shortlisted paint colors on the wheel. Spin to pick which room to test each color in first.",
+    q: "Is this useful for interior design?",
+    a: "Yes. Put your shortlisted paint colors on the wheel and spin to pick which room to test each color in first.",
   },
   {
-    question: "Can I use this for fashion?",
-    answer: "Absolutely. Spin to pick the accent color for your outfit. Great for building capsule wardrobe variety.",
+    q: "Can I use this for fashion?",
+    a: "Absolutely. Spin to pick the accent color for your outfit. Great for building capsule wardrobe variety.",
   },
+];
+
+const CREATIVE = [
+  { title: "Art challenge", text: "Spin to pick your primary color for today's painting or drawing. Constraint breeds creativity: working with a color you wouldn't normally choose produces surprising results." },
+  { title: "Design decisions", text: "Can't choose between several brand color options? Put them all on the wheel. Spin. Commit to prototyping with that color first." },
+  { title: "Teaching color theory", text: "Teachers use random color selection to give students the same constraint: paint with this color using only tints and shades." },
+];
+
+const GAME_NIGHT = [
+  { title: "Charades variant", text: "Spin for a color, act out or describe something that matches. Your team guesses the color you were given." },
+  { title: "Drawing challenge", text: "Everyone gets the same random color. Draw something beautiful using only variations of that color." },
+  { title: "Fashion spin", text: "Spin to pick the accent color for tomorrow's outfit. Escape your comfort zone one spin at a time." },
 ];
 
 const defaultParticipants = [
@@ -48,7 +66,8 @@ const jsonLd = {
   "url": "https://realwheelpicker.com/templates/color-wheel-picker",
 };
 
-const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#a855f7'];
+// One paint per default entry, in the same order: Red is red, Blue is blue…
+const themeColors = ['#e53935','#1e63d6','#2e9e4f','#fdd835','#7e3fbf','#f57c00','#f48fb1','#0f9d8f','#d4af37','#1a1a1a','#ffffff','#ff7f50'];
 ---
 
 <style>
@@ -57,7 +76,7 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
     background: #000000;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .cw-sky {
@@ -196,49 +215,39 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
     font-weight: 600;
   }
 
-  .cw-card {
-    background: rgba(5,0,12,0.82);
-    border: 1px solid rgba(139,92,246,0.2);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .cw-card:hover {
-    border-color: rgba(139,92,246,0.5);
-    background: rgba(8,0,18,0.9);
-  }
-
-  details.cw-faq {
-    background: rgba(5,0,12,0.82);
-    border: 1px solid rgba(139,92,246,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  details.cw-faq[open] {
-    border-color: rgba(139,92,246,0.45);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .cw-ray,
+    .cw-particle,
+    .cw-prism,
+    .cw-corner-halo,
+    .cw-spark,
+    .cw-streak,
+    .cw-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Color Wheel Picker", url: "https://realwheelpicker.com/templates/color-wheel-picker" },
   ]} />
 
-  <div class="cw-page">
-    <div class="cw-sky"></div>
+  <div class="cw-page dark">
+    <div aria-hidden="true" class="cw-sky"></div>
 
     <!-- Central prism rotation -->
-    <div class="cw-prism"></div>
+    <div aria-hidden="true" class="cw-prism"></div>
 
     <!-- 4 corner halos -->
-    <div class="cw-corner-halo" style="width:300px;height:300px;background:rgba(239,68,68,0.3);top:-80px;left:-80px;animation-duration:5s;"></div>
-    <div class="cw-corner-halo" style="width:300px;height:300px;background:rgba(59,130,246,0.3);top:-80px;right:-80px;animation-duration:7s;animation-delay:1.5s;"></div>
-    <div class="cw-corner-halo" style="width:280px;height:280px;background:rgba(34,197,94,0.25);bottom:-60px;left:-60px;animation-duration:6s;animation-delay:3s;"></div>
-    <div class="cw-corner-halo" style="width:280px;height:280px;background:rgba(168,85,247,0.3);bottom:-60px;right:-60px;animation-duration:8s;animation-delay:0.8s;"></div>
+    <div aria-hidden="true" class="cw-corner-halo" style="width:300px;height:300px;background:rgba(239,68,68,0.3);top:-80px;left:-80px;animation-duration:5s;"></div>
+    <div aria-hidden="true" class="cw-corner-halo" style="width:300px;height:300px;background:rgba(59,130,246,0.3);top:-80px;right:-80px;animation-duration:7s;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="cw-corner-halo" style="width:280px;height:280px;background:rgba(34,197,94,0.25);bottom:-60px;left:-60px;animation-duration:6s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="cw-corner-halo" style="width:280px;height:280px;background:rgba(168,85,247,0.3);bottom:-60px;right:-60px;animation-duration:8s;animation-delay:0.8s;"></div>
 
     <!-- 8 colored rays from center -->
     {[
@@ -251,7 +260,7 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
       { color: '#ec4899', deg: 270 },
       { color: '#06b6d4', deg: 315 },
     ].map(({ color, deg }, i) => (
-      <div class="cw-ray" style={`background:linear-gradient(180deg, transparent 0%, ${color} 50%, transparent 100%);--deg:${deg}deg;animation-duration:${3 + i * 0.5}s;animation-delay:${i * 0.3}s;`}></div>
+      <div aria-hidden="true" class="cw-ray" style={`background:linear-gradient(180deg, transparent 0%, ${color} 50%, transparent 100%);--deg:${deg}deg;animation-duration:${3 + i * 0.5}s;animation-delay:${i * 0.3}s;`}></div>
     ))}
 
     <!-- 35 rainbow particles -->
@@ -261,7 +270,7 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
       const size = 3 + (i % 6);
       const drift = ((i % 3) - 1) * 30;
       return (
-        <div class="cw-particle" style={`width:${size}px;height:${size}px;left:${(i * 2.8 + 1) % 98}%;bottom:-10px;background:${c};box-shadow:0 0 6px ${c};animation-duration:${5 + i % 5}s;animation-delay:${i * 0.22}s;--drift:${drift}px;`}></div>
+        <div aria-hidden="true" class="cw-particle" style={`width:${size}px;height:${size}px;left:${(i * 2.8 + 1) % 98}%;bottom:-10px;background:${c};box-shadow:0 0 6px ${c};animation-duration:${5 + i % 5}s;animation-delay:${i * 0.22}s;--drift:${drift}px;`}></div>
       );
     })}
 
@@ -269,7 +278,7 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
     {Array.from({ length: 20 }, (_, i) => {
       const colors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#06b6d4'];
       return (
-        <div class="cw-spark" style={`left:${(i * 4.9 + 2) % 97}%;top:${(i * 8 + 5) % 90}%;background:${colors[i % colors.length]};box-shadow:0 0 8px ${colors[i % colors.length]};animation-duration:${2 + i * 0.25}s;animation-delay:${i * 0.2}s;`}></div>
+        <div aria-hidden="true" class="cw-spark" style={`left:${(i * 4.9 + 2) % 97}%;top:${(i * 8 + 5) % 90}%;background:${colors[i % colors.length]};box-shadow:0 0 8px ${colors[i % colors.length]};animation-duration:${2 + i * 0.25}s;animation-delay:${i * 0.2}s;`}></div>
       );
     })}
 
@@ -277,22 +286,22 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
     {Array.from({ length: 10 }, (_, i) => {
       const colors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#a855f7'];
       return (
-        <div class="cw-streak" style={`width:${60 + i * 15}px;background:${colors[i]};left:${(i * 9 + 3) % 80}%;top:${(i * 11 + 8) % 85}%;animation-duration:${4 + i * 0.6}s;animation-delay:${i * 0.5}s;opacity:0.6;`}></div>
+        <div aria-hidden="true" class="cw-streak" style={`width:${60 + i * 15}px;background:${colors[i]};left:${(i * 9 + 3) % 80}%;top:${(i * 11 + 8) % 85}%;animation-duration:${4 + i * 0.6}s;animation-delay:${i * 0.5}s;opacity:0.6;`}></div>
       );
     })}
 
     <div class="cw-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Color Wheel Picker</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Color Wheel Picker</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🌈</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🌈</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight cw-title mb-3">Random Color Wheel</h1>
           <p class="text-lg text-white/55 max-w-xl mx-auto mb-5">Spin the prism and let the spectrum decide. Random color selection for design, art, and games — made visual and instant.</p>
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -304,77 +313,35 @@ const themeColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={themeColors} wheelShape="hexagon" hubTheme="cosmic" client:load />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="cw-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Creative Uses for the Random Color Wheel</h2>
-          <p class="text-white/60 leading-relaxed"><span class="font-semibold text-white">Art challenge:</span> Spin to pick your primary color for today's painting or drawing. Constraint breeds creativity — working with a color you wouldn't normally choose produces surprising results.</p>
-          <p class="text-white/60 leading-relaxed"><span class="font-semibold text-white">Design decisions:</span> Can't choose between several brand color options? Put them all on the wheel. Spin. Commit to prototyping with that color first.</p>
-          <p class="text-white/60 leading-relaxed"><span class="font-semibold text-white">Teaching color theory:</span> Teachers use random color selection to give students the same constraint — paint with this color using only tints and shades.</p>
-        </div>
-
-        <div class="cw-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Color Mixing Challenge</h2>
-          <p class="text-white/60 leading-relaxed">Spin twice. Mix the two colors you land on. Challenge: create three variations (light, medium, dark) using only those colors plus white and black.</p>
-          <p class="text-white/60 leading-relaxed">This constraint forces creative exploration. Landing on two colors you wouldn't normally pair — say, Gold and Teal — produces unexpected combinations that often turn out stronger than your first instinct would suggest.</p>
-        </div>
-
-        <div class="cw-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Game Night Uses</h2>
-          <div class="space-y-3">
-            <div class="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-              <p class="font-semibold text-white text-sm mb-1">Charades variant</p>
-              <p class="text-white/60 text-sm">Spin for a color, act out or describe something that matches. Team guesses the color you were given.</p>
-            </div>
-            <div class="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-              <p class="font-semibold text-white text-sm mb-1">Drawing challenge</p>
-              <p class="text-white/60 text-sm">Everyone gets the same random color. Draw something beautiful using only variations of that color.</p>
-            </div>
-            <div class="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-              <p class="font-semibold text-white text-sm mb-1">Fashion spin</p>
-              <p class="text-white/60 text-sm">Spin to pick the accent color for tomorrow's outfit. Escape your comfort zone one spin at a time.</p>
-            </div>
-          </div>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="cw-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/weighted-random-picker", label: "Weighted Picker", desc: "Assign different probabilities to each option." },
-              { href: "/templates/wheel-of-fortune", label: "Wheel of Fortune", desc: "Prize wheel game for parties and game nights." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="cw-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandFacts title="Creative uses for the random color wheel" items={CREATIVE} />
+          <BandText
+            title="Color mixing challenge"
+            tint="blue"
+            paragraphs={[
+              "Spin twice (<em>Remove Winner &amp; Re-spin</em> makes sure the second color is a different one). Mix the two colors you land on. Challenge: create three variations (light, medium, dark) using only those colors plus white and black.",
+              "This constraint forces creative exploration. Landing on two colors you wouldn't normally pair, say Gold and Teal, produces unexpected combinations that often turn out stronger than your first instinct would suggest.",
+            ]}
+          />
+          <BandFacts title="Game night uses" layout="list" items={GAME_NIGHT} />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="Related wheels and tools"
+            tint="gold"
+            links={[
+              { href: "/templates/alphabet-wheel", title: "Alphabet Wheel", desc: "A random letter from A to Z." },
+              { href: "/templates/number-wheel-1-10", title: "Number Wheel 1–10", desc: "Spin to pick a random number from 1 to 10." },
+              { href: "/templates/outfit-picker-wheel", title: "Outfit Picker Wheel", desc: "A random outfit idea for any occasion." },
+              { href: "/random-word-generator", title: "Random Word Generator", desc: "Spin a list of subjects to draw or paint." },
+              { href: "/weighted-random-picker", title: "Weighted Random Picker", desc: "Give each color its own odds." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

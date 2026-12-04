@@ -17,6 +17,8 @@ import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
+import { ConfettiEffect } from '@/components/ConfettiEffect';
+import { useHeaderImport } from '@/hooks/useHeaderImport';
 
 // ───── Types ────────────────────────────────────────────────────────────────
 interface Item {
@@ -51,19 +53,32 @@ const DEFAULTS: Item[] = [
 ];
 
 const sumsTo100 = (list: Item[]) => Math.abs(list.reduce((sum, i) => sum + i.weight, 0) - 100) < 0.05;
-const isUntouchedExample = (list: Item[]) =>
-  list.length === DEFAULTS.length && list.every((it, i) => it.name === DEFAULTS[i].name && it.weight === DEFAULTS[i].weight);
-
-// Entries used when the tool opens in percent mode: they add up to 100.
-const DEFAULTS_PCT: Item[] = [
-  { id: 'a', name: 'Alice',   weight: 40 },
-  { id: 'b', name: 'Bastien', weight: 30 },
-  { id: 'c', name: 'Chloé',   weight: 20 },
-  { id: 'd', name: 'David',   weight: 10 },
-];
 
 // ───── Interface text (English and French) ─────────────────────────────
 type WLang = 'en' | 'fr' | 'es' | 'pt' | 'de' | 'it';
+
+// Entries used when the tool opens in percent mode: they add up to 100, with
+// first names of the page's language.
+const PCT_NAMES: Record<WLang, [string, string, string, string]> = {
+  en: ['Alice', 'Bob', 'Carol', 'David'],
+  fr: ['Alice', 'Bastien', 'Chloé', 'David'],
+  es: ['Ana', 'Bruno', 'Carmen', 'Diego'],
+  pt: ['Ana', 'Bruno', 'Camila', 'Daniel'],
+  de: ['Anna', 'Ben', 'Clara', 'David'],
+  it: ['Alessia', 'Bruno', 'Chiara', 'Davide'],
+};
+const DEFAULTS_PCT = Object.fromEntries(
+  (Object.keys(PCT_NAMES) as WLang[]).map(l => [l, PCT_NAMES[l].map((name, i) => ({ id: 'abcd'[i], name, weight: [40, 30, 20, 10][i] }))]),
+) as Record<WLang, Item[]>;
+
+/** One of the examples, never edited (any language: the saved list is shared by the pages). */
+const isUntouchedExample = (list: Item[]) =>
+  [DEFAULTS, ...Object.values(DEFAULTS_PCT)].some(ex =>
+    list.length === ex.length && list.every((it, i) => it.name === ex[i].name && it.weight === ex[i].weight));
+
+// Field separator of the CSV export: Excel in French, German, Spanish,
+// Italian and Portuguese reads ";" (the comma is their decimal mark).
+const CSV_SEMICOLON: ReadonlySet<WLang> = new Set<WLang>(['fr', 'de', 'es', 'it', 'pt']);
 const WP_TEXT = {
   en: {
     locale: 'en-US', pctSign: '%',
@@ -351,11 +366,10 @@ function PieChartCanvas({ items, total, label }: { items: Item[]; total: number;
     const canvas = canvasRef.current;
     if (!canvas || total <= 0) return;
     const dpr = window.devicePixelRatio || 1;
+    // Drawn at 360 px; on screen it takes the width available, up to 360 px.
     const size = 360;
     canvas.width = size * dpr;
     canvas.height = size * dpr;
-    canvas.style.width = `${size}px`;
-    canvas.style.height = `${size}px`;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(dpr, dpr);
@@ -411,12 +425,20 @@ function PieChartCanvas({ items, total, label }: { items: Item[]; total: number;
     ctx.fillText(`Σ = ${total.toFixed(total % 1 === 0 ? 0 : 1)}`, cx, cy);
   }, [items, total]);
 
-  return <canvas ref={canvasRef} className="block mx-auto" aria-label={label} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="block mx-auto"
+      style={{ width: '100%', maxWidth: 360, height: 'auto', aspectRatio: '1 / 1' }}
+      role="img"
+      aria-label={label}
+    />
+  );
 }
 
 /** Number box that keeps what the user is typing (including "0," or "12.") and
  *  only reports valid positive numbers. Accepts a decimal comma. */
-function NumField({ value, onCommit, ariaLabel, locale }: { value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string }) {
+function NumField({ value, onCommit, ariaLabel, locale, disabled = false }: { value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string; disabled?: boolean }) {
   const show = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false });
   const [text, setText] = useState(show(value));
   const focused = useRef(false);
@@ -435,7 +457,8 @@ function NumField({ value, onCommit, ariaLabel, locale }: { value: number; onCom
         const n = parseFloat(raw);
         if (Number.isFinite(n) && n > 0) onCommit(n);
       }}
-      className="w-16 text-center text-xs border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums"
+      disabled={disabled}
+      className="w-16 text-center text-xs border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums disabled:opacity-60 disabled:cursor-not-allowed"
       aria-label={ariaLabel}
     />
   );
@@ -444,10 +467,13 @@ function NumField({ value, onCommit, ariaLabel, locale }: { value: number; onCom
 // ───── Main component ──────────────────────────────────────────────────────
 const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percentDefault: boolean }) => {
   const ctx = useLanguage();
-  const L = WP_TEXT[lang ?? ((ctx.language in WP_TEXT ? ctx.language : 'en') as WLang)];
+  const wlang: WLang = lang ?? ((ctx.language in WP_TEXT ? ctx.language : 'en') as WLang);
+  const L = WP_TEXT[wlang];
   const locale = L.locale;
   const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
-  const [items, setItems] = useState<Item[]>(percentDefault ? DEFAULTS_PCT : DEFAULTS);
+  // The example this page opens with (kept as is, by identity: see the save below).
+  const [example] = useState<Item[]>(() => percentDefault ? DEFAULTS_PCT[wlang] : DEFAULTS);
+  const [items, setItems] = useState<Item[]>(example);
   // Percent mode: the number typed next to each entry is read as a percentage.
   const [pctMode, setPctMode] = useState(percentDefault);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -459,7 +485,14 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   const [simResult, setSimResult] = useState<SimResult | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
+  // Winners of the last draw: they stay marked in the CSV after the ticket is closed.
+  const [lastWinners, setLastWinners] = useState<string[]>([]);
   const wheelRef = useRef<HTMLDivElement>(null);
+  const launchMobileRef = useRef<HTMLDivElement>(null);
+  const launchDeskRef = useRef<HTMLDivElement>(null);
+  const spinningRef = useRef(isSpinning);
+  spinningRef.current = isSpinning;
 
   // ── Load from URL share param or localStorage on mount ─────────
   useEffect(() => {
@@ -505,15 +538,34 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     if (typeof window === 'undefined') return;
     // The untouched example is not the visitor's work: saving it would carry one
     // page's example over to the other language's page (they share this key).
-    const untouched = (items === DEFAULTS || items === DEFAULTS_PCT) && winnersCount === 1 && pctMode === percentDefault;
+    const untouched = items === example && winnersCount === 1 && pctMode === percentDefault;
     if (untouched) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, winnersCount, pctMode }));
     } catch { /* quota exceeded — ignore */ }
-  }, [items, winnersCount, pctMode, percentDefault]);
+  }, [items, winnersCount, pctMode, percentDefault, example]);
+
+  // The header's Import (CSV/TXT) replaces the list, each entry with weight 1
+  // (not during a spin: the list is locked until the wheel stops).
+  useHeaderImport((list) => {
+    if (spinningRef.current) return;
+    const imported = list
+      .map(p => ({ id: uid(), name: p.pseudo.trim().slice(0, 60), weight: 1 }))
+      .filter(i => i.name.length > 0)
+      .slice(0, MAX_ENTRIES);
+    if (imported.length === 0) return;
+    setItems(imported);
+    setWinnersCount(c => Math.min(c, imported.length));
+    setWinners([]);
+    setLastWinners([]);
+    setSimResult(null);
+  });
 
   const totalWeight = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const participants = useMemo(() => items.map(i => ({ pseudo: i.name, weight: i.weight })), [items]);
+  // Nothing is drawn from fewer than 2 entries that have a chance.
+  const drawableCount = useMemo(() => items.filter(i => i.weight > 0).length, [items]);
+  const canDraw = drawableCount >= 2;
 
   const totalIs100 = Math.abs(totalWeight - 100) < 0.05;
 
@@ -558,6 +610,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   const applyPreset = useCallback((preset: 'equal' | 'geometric' | 'tier' | 'draft' | 'clear') => {
     if (preset === 'clear') {
       setItems([{ id: uid(), name: L.entry(1), weight: 1 }, { id: uid(), name: L.entry(2), weight: 1 }]);
+      setLastWinners([]);
       return;
     }
     setItems(prev => prev.map((item, i) => {
@@ -575,17 +628,19 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
 
   // ── Bulk paste ─────────────────────────────────────────────────
   const handleBulkPaste = useCallback(() => {
+    if (isSpinning) return;
     const parsed = parseBulk(bulkText);
     if (parsed.length > 0) {
       setItems(parsed);
+      setLastWinners([]);
       setBulkOpen(false);
       setBulkText('');
     }
-  }, [bulkText]);
+  }, [bulkText, isSpinning]);
 
   // ── Simulator ──────────────────────────────────────────────────
   const handleRunSimulation = useCallback(() => {
-    if (isSimulating || items.length < 2) return;
+    if (isSimulating || !canDraw) return;
     setIsSimulating(true);
     // Yield to the event loop so the spinner renders before the heavy compute
     setTimeout(() => {
@@ -593,11 +648,11 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
       setSimResult(result);
       setIsSimulating(false);
     }, 16);
-  }, [isSimulating, items]);
+  }, [isSimulating, items, canDraw]);
 
   // ── Spin ───────────────────────────────────────────────────────
   const handleDraw = useCallback(() => {
-    if (isSpinning || items.length < 2) return;
+    if (isSpinning || !canDraw) return;
     setActiveTab('wheel');
     setIsSpinning(true);
     setWinners([]);
@@ -606,7 +661,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     if (box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
       setTimeout(() => wheelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     }
-  }, [isSpinning, items.length]);
+  }, [isSpinning, canDraw]);
 
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
@@ -614,35 +669,80 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     setWinColor(color);
     setDrawCount((n) => n + 1);
     setWinners(w);
+    setLastWinners(w);
     setIsSpinning(false);
+    if (w.length > 0) setShowConfetti(true);
   }, []);
+
+  // When the ticket is closed, the focus goes back to the launch button on screen.
+  const focusLaunch = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      for (const box of [launchDeskRef.current, launchMobileRef.current]) {
+        const btn = box?.querySelector<HTMLButtonElement>('button.btn-launch');
+        if (btn && !btn.disabled && btn.getClientRects().length > 0) {
+          btn.focus({ preventScroll: true });
+          return;
+        }
+      }
+    });
+  }, []);
+
+  const handleCloseResult = useCallback(() => {
+    setWinners([]);
+    focusLaunch();
+  }, [focusLaunch]);
 
   const handleRelaunch = useCallback(() => {
     setWinners([]);
+    // the list can be edited while the ticket is open
+    if (!canDraw) return;
     setTimeout(() => setIsSpinning(true), 100);
-  }, []);
+  }, [canDraw]);
+
+  // Take the winners off the list and spin again (a draft: each pick leaves the draw).
+  const remainingAfterWinners = useMemo(() => items.filter(i => !winners.includes(i.name)), [items, winners]);
+  const canRemoveWinners = winners.length > 0 && remainingAfterWinners.filter(i => i.weight > 0).length >= 2;
+  const handleRemoveAndRespin = useCallback(() => {
+    if (isSpinning || !canRemoveWinners) return;
+    setItems(remainingAfterWinners);
+    setWinnersCount(c => Math.min(c, remainingAfterWinners.length));
+    setWinners([]);
+    setTimeout(() => setIsSpinning(true), 100);
+  }, [isSpinning, canRemoveWinners, remainingAfterWinners]);
 
   // ── Export / Share ─────────────────────────────────────────────
+  // UTF-8 with a BOM (Excel reads accents right), ";" and decimal commas where
+  // Excel expects them (fr, de, es, it, pt), "," and decimal points in English.
   const handleExportCSV = useCallback(() => {
+    const sep = CSV_SEMICOLON.has(wlang) ? ';' : ',';
+    const num = (n: string) => (sep === ';' ? n.replace('.', ',') : n);
+    const cell = (s: string, quote = false) =>
+      quote || s.includes(sep) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    // A name starting like a formula would be run by the spreadsheet: shown as text.
+    const text = (s: string) => cell(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s, true);
     const ts = new Date().toISOString();
     const rows = [
-      L.csvHead.join(','),
+      L.csvHead.map(h => cell(h)).join(sep),
       ...items.map(i => [
         ts,
-        `"${i.name.replace(/"/g, '""')}"`,
-        i.weight.toString(),
-        getPct(i.weight),
-        winners.includes(i.name) ? L.yes : L.no,
-      ].join(',')),
-    ].join('\n');
-    const blob = new Blob([rows], { type: 'text/csv;charset=utf-8' });
+        text(i.name),
+        num(String(i.weight)),
+        num(getPct(i.weight)),
+        lastWinners.includes(i.name) ? L.yes : L.no,
+      ].join(sep)),
+    ];
+    const blob = new Blob(['﻿' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `${L.csvFile}-${ts.replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-  }, [items, winners, getPct, L]);
+    a.remove();
+    // Revoked once the download has started (at once, some browsers cancel it).
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }, [items, lastWinners, getPct, L, wlang]);
 
   const handleShareConfig = useCallback(async () => {
     const param = encodeShare(items, winnersCount);
@@ -657,11 +757,16 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   }, [items, winnersCount, L]);
 
   // ── Render ─────────────────────────────────────────────────────
+  // The button stays in place during the spin (disabled, "Spinning…"); under 2
+  // entries with a chance it is disabled and says to add at least 2.
   const launch = (
-    <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={items.length < 2} participantCount={items.length} mode="advanced" />
+    <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={!canDraw} participantCount={canDraw ? drawableCount : 0} mode="advanced" />
   );
+  // Screen-reader text of the pie: every entry and its share.
+  const pieLabel = `${L.pieAria}: ${items.map(i => `${i.name || '—'} ${fmt(parseFloat(getPct(i.weight)))}${L.pctSign}`).join(', ')}`;
   return (
     <div className="ws-bleed">
+      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
       <div className="ws">
 
         {/* The wheel, the pie or the simulation, as large as the screen allows */}
@@ -675,10 +780,13 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             ]).map(({ id, label, Icon }) => (
               <button
                 key={id}
+                type="button"
                 role="tab"
                 aria-selected={activeTab === id}
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-md transition-all ${activeTab === id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                // Leaving the wheel tab would take the turning wheel off the page.
+                disabled={isSpinning && id !== 'wheel'}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed ${activeTab === id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground enabled:hover:text-foreground'}`}
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {label}
               </button>
@@ -697,9 +805,19 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   onSpin={handleDraw}
                   showPercent
                 />
-                <div className="ws-launch-mobile">{!isSpinning && launch}</div>
+                <div ref={launchMobileRef} className="ws-launch-mobile">{launch}</div>
                 {winners.length > 0 && !isSpinning && (
-                  <WinnerResult overlay onClose={() => setWinners([])} winners={winners} onRelaunch={handleRelaunch} mode="advanced" accent={winColor} drawNumber={drawCount} />
+                  <WinnerResult
+                    overlay
+                    onClose={handleCloseResult}
+                    winners={winners}
+                    onRelaunch={handleRelaunch}
+                    onRemoveWinnersAndRespin={handleRemoveAndRespin}
+                    canRemoveWinners={canRemoveWinners}
+                    mode="advanced"
+                    accent={winColor}
+                    drawNumber={drawCount}
+                  />
                 )}
               </>
             )}
@@ -707,7 +825,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             <div className="w-full max-w-2xl">
             {activeTab === 'pie' && (
               <div className="space-y-3 w-full">
-                <PieChartCanvas items={items} total={totalWeight} label={L.pieAria} />
+                <PieChartCanvas items={items} total={totalWeight} label={pieLabel} />
                 <p className="text-xs text-muted-foreground text-center">{L.pieNote}</p>
               </div>
             )}
@@ -722,7 +840,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   </p>
                   <button
                     onClick={handleRunSimulation}
-                    disabled={isSimulating || items.length < 2}
+                    disabled={isSimulating || !canDraw}
                     className="px-4 py-2 rounded-md text-sm font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
                   >
                     {isSimulating ? L.simRunning : L.simRun(SIM_RUNS.toLocaleString(locale))}
@@ -782,8 +900,11 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
         <aside className="ws-panel">
           <div className="ws-panel-body">
             <p className="text-xs text-muted-foreground tabular-nums">{L.entriesCount(items.length, MAX_ENTRIES)} · Σ {fmt(totalWeight)}</p>
+      {/* Read out by screen readers ("Link copied…"): a live region that is
+          always there, out of the layout (absolute, so no gap in the column). */}
+      <div className="sr-only" role="status" aria-live="polite">{shareToast ?? ''}</div>
       {shareToast && (
-        <div className="text-xs text-center py-2 px-3 bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/30 rounded-md break-all">
+        <div className="text-xs text-center py-2 px-3 bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/30 rounded-md break-all" aria-hidden="true">
           {shareToast}
         </div>
       )}
@@ -804,7 +925,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           />
           <div className="flex gap-2 justify-end">
             <button onClick={() => { setBulkOpen(false); setBulkText(''); }} className="px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/70 text-muted-foreground">{L.cancel}</button>
-            <button onClick={handleBulkPaste} disabled={!bulkText.trim()} className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold">
+            <button onClick={handleBulkPaste} disabled={!bulkText.trim() || isSpinning} className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold">
               {L.replace(parseBulk(bulkText).length)}
             </button>
           </div>
@@ -815,13 +936,13 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
               <h3 className="text-sm font-bold text-foreground">{L.listTitle}</h3>
               <div role="group" aria-label={L.modeAria} className="inline-flex rounded-md border border-border bg-muted/30 p-0.5 text-[11px] font-medium">
-                <button type="button" aria-pressed={!pctMode} onClick={() => setPctMode(false)} className={`px-2 py-0.5 rounded ${!pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{L.modeWeights}</button>
-                <button type="button" aria-pressed={pctMode} onClick={() => setPctMode(true)} className={`px-2 py-0.5 rounded ${pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{L.modePercent}</button>
+                <button type="button" aria-pressed={!pctMode} onClick={() => setPctMode(false)} disabled={isSpinning} className={`px-2 py-0.5 rounded disabled:cursor-not-allowed ${!pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground enabled:hover:text-foreground'}`}>{L.modeWeights}</button>
+                <button type="button" aria-pressed={pctMode} onClick={() => setPctMode(true)} disabled={isSpinning} className={`px-2 py-0.5 rounded disabled:cursor-not-allowed ${pctMode ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground enabled:hover:text-foreground'}`}>{L.modePercent}</button>
               </div>
             </div>
             <button
               onClick={addItem}
-              disabled={items.length >= MAX_ENTRIES}
+              disabled={items.length >= MAX_ENTRIES || isSpinning}
               className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label={L.addAria}
             >
@@ -840,7 +961,8 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                     type="text"
                     value={item.name}
                     onChange={e => updateName(item.id, e.target.value)}
-                    className="flex-1 min-w-0 text-sm bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground"
+                    disabled={isSpinning}
+                    className="flex-1 min-w-0 text-sm bg-transparent border-none outline-none rounded-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 disabled:cursor-not-allowed"
                     placeholder={L.namePh}
                     maxLength={60}
                     aria-label={L.nameAria(idx + 1)}
@@ -850,6 +972,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                     onCommit={n => updateWeight(item.id, pctMode ? Math.min(100, n) : n)}
                     ariaLabel={pctMode ? L.pctAria(item.name) : L.weightAria(item.name)}
                     locale={locale}
+                    disabled={isSpinning}
                   />
                   {pctMode && <span className="text-xs text-muted-foreground -ml-1" aria-hidden="true">%</span>}
                   {(!pctMode || !totalIs100) && (
@@ -858,7 +981,8 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   {items.length > 2 && (
                     <button
                       onClick={() => removeItem(item.id)}
-                      className="text-muted-foreground/40 hover:text-destructive transition-colors p-1"
+                      disabled={isSpinning}
+                      className="text-muted-foreground/40 enabled:hover:text-destructive transition-colors p-1 disabled:cursor-not-allowed"
                       aria-label={L.removeAria(item.name)}
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -875,7 +999,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2">
               <p className="text-xs text-amber-700 dark:text-amber-300">{L.pctOff(fmt(totalWeight))}</p>
-              <button type="button" onClick={normalizeTo100} className="px-2.5 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90">{L.pctFix}</button>
+              <button type="button" onClick={normalizeTo100} disabled={isSpinning} className="px-2.5 py-1 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">{L.pctFix}</button>
             </div>
           ))}
 
@@ -892,8 +1016,9 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
               <button
                 key={p.id}
                 onClick={() => { applyPreset(p.id); if (pctMode) normalizeTo100(); }}
+                disabled={isSpinning}
                 title={p.desc}
-                className="px-2.5 py-1 rounded-md text-xs font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border transition-colors"
+                className="px-2.5 py-1 rounded-md text-xs font-medium bg-secondary enabled:hover:bg-secondary/80 text-secondary-foreground border border-border transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {p.label}
               </button>
@@ -911,7 +1036,8 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
               max={Math.max(1, items.length)}
               value={winnersCount}
               onChange={e => setWinnersCount(Math.max(1, Math.min(items.length, Number(e.target.value) || 1)))}
-              className="w-16 text-center text-sm border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums"
+              disabled={isSpinning}
+              className="w-16 text-center text-sm border border-border rounded-md bg-card text-foreground outline-none focus:ring-1 focus:ring-primary py-1 tabular-nums disabled:opacity-60 disabled:cursor-not-allowed"
             />
             <span className="text-xs text-muted-foreground">{L.of(items.length)}</span>
             {winnersCount > 1 && <span className="text-xs text-muted-foreground italic ml-auto">{L.noReplace}</span>}
@@ -921,14 +1047,14 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           <button
             type="button"
             onClick={handleDraw}
-            disabled={isSpinning || items.length < 2}
+            disabled={isSpinning || !canDraw}
             className="lg:hidden w-full flex items-center justify-center gap-2 rounded-[11px] bg-accent text-accent-foreground font-bold text-sm py-3 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Play className="w-4 h-4" aria-hidden="true" /> {L.spinFromList}
           </button>
           </div>
           <div className="ws-panel-foot">
-            <div className="ws-launch-desk">{!isSpinning && launch}</div>
+            <div ref={launchDeskRef} className="ws-launch-desk">{launch}</div>
             <div className="ws-tools">
           <button onClick={handleShareConfig} className="ws-tool" aria-label={L.shareAria}>
             <Share2 aria-hidden="true" /> {L.share}

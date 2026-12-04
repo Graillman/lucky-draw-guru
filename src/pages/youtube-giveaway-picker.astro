@@ -3,41 +3,114 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "YouTube Giveaway Picker: Pick a Winner from Comments";
 const description = "Copy the comments of your video and paste them as they are: every @username is found, repeats removed. Draw winners and backups. Free, no login.";
 
-const faqItems = [
+const HOW = [
+  "Copy the comments of your video and paste them into the box as they are: the picker keeps the @username of each commenter, drops the comment text and dates, and merges repeats. Then spin to pick a random winner, with backups if you want them.",
+  "YouTube audiences are skeptical by default: they have seen too many fake giveaways. The draw is cryptographically random and fully visible, so a screen recording of the spin gives them proof it was legitimate, and the clip goes straight into your announcement video.",
+];
+
+const STEPS = [
   {
-    question: "How do I export YouTube comments?",
-    answer: "Use browser extensions like YT Comment Export, web tools like Exportcomments.com, or Google Takeout. For smaller videos (under 200 comments), copying manually works too.",
+    title: "Announce the giveaway",
+    text: "Make a dedicated video or a segment in your regular upload and show the prize on camera. Ask viewers to leave a comment to enter, set a deadline and pin a comment with the full rules. YouTube's contest policies require entry to be free and your rules to say that YouTube is not a sponsor.",
   },
   {
-    question: "Can I use this during a YouTube Live stream?",
-    answer: "Yes. Open Real Wheel Picker in a browser tab, paste the names from chat, and spin live. Your audience watches the draw in real-time. Use OBS or Streamlabs to show the wheel as an overlay.",
+    title: "Copy the comments",
+    text: "Open the video on youtube.com on a computer and scroll until the comments have loaded. Select the page (Ctrl+A, or Cmd+A on a Mac), copy and paste it into the box: each @username is kept once. Long comment section? Scroll further, copy and paste again.",
   },
   {
-    question: "Should I require subscribers to enter?",
-    answer: "You can ask, but there's no reliable way to verify subscriber status for each commenter. Most creators use the honor system and spot-check the winner before announcing.",
+    title: "Draw on camera",
+    text: "Put your own channel under Exclude, set the winners and backups, start recording and show the loaded wheel so viewers can see the entries. Then spin and react to the result.",
+  },
+];
+
+const ANNOUNCE = [
+  "YouTube has had no private messages since 2019, so the winner first hears it in public: reply to their comment (“You won! Get in touch within 72 hours”), pin that reply, and say how to reach you, for example the email address shown on your channel. Include the clip of the draw in your next upload or in a Community post.",
+  "If no answer comes before the deadline, go to the first backup and announce it the same way. The result ticket keeps the date, the time and the number of entries: a screenshot of it is the proof to show if anyone asks.",
+  "Prizes, rules and timing in more detail: our <a href=\"/blog/youtube-giveaway-guide\">YouTube giveaway guide</a>.",
+];
+
+const USES = [
+  { title: "Subscriber milestones", text: "Celebrate 1K, 10K or 100K subscribers with the viewers who got you there." },
+  { title: "Comment-to-enter videos", text: "The most common YouTube format: a comment is the entry, and the wheel draws among the commenters." },
+  { title: "Channel members", text: "A prize just for your members: paste their names from your list of members." },
+  { title: "Live streams", text: "Paste the names from the live chat and spin while viewers watch. For an overlay, use the <a href=\"/spin-wheel-widget\">embeddable wheel</a>." },
+  { title: "YouTube Shorts", text: "Shorts comments are copied and pasted the same way as those of a long video." },
+  { title: "Collaborations", text: "Two channels, one prize: paste both comment sections into the same box, repeats are merged." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "How do I get the comments of my video into the picker?",
+    a: "Open the video on youtube.com on a computer, scroll until the comments have loaded, then select the page, copy it and paste it into the box: each @username is kept once and the rest of the text is dropped. For a long comment section, scroll further and paste again. A list from a comment-export tool works too: paste its username column.",
   },
   {
-    question: "Can I include YouTube Shorts comments?",
-    answer: "Yes. Shorts comments work the same way. Export or copy them and paste into the picker. Shorts giveaways tend to get higher entry counts due to the format's wider reach.",
+    q: "Can I use this during a YouTube Live stream?",
+    a: "Yes. Paste the names from your live chat and spin while your audience watches. To show the wheel as an overlay in OBS or Streamlabs, make it on the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page and add its link as a browser source; or capture your browser window.",
   },
+  {
+    q: "Can I require viewers to subscribe to enter?",
+    a: "You can ask, but you cannot check it: subscriptions can be private, and the picker does not connect to YouTube. YouTube lets creators encourage viewers to subscribe, but its policies forbid content made only to reward likes, comments and other engagement. Most creators make a comment the entry and treat subscribing as a request, not a condition.",
+  },
+  {
+    q: "Can I include YouTube Shorts comments?",
+    a: "Yes. Shorts comments are copied and pasted the same way, and you can combine them with the comments of a long video in one list: repeats are merged.",
+  },
+  {
+    q: "Does YouTube have rules for giveaways?",
+    a: "Yes, its contest policies. Entry must be free, your official rules must say that YouTube is not a sponsor and release YouTube from liability, you cannot ask for the rights to the entries, and nobody may manipulate views, likes or subscribers. You are also responsible for following the laws where you run the contest.",
+  },
+];
+
+const RELATED = [
+  { href: "/twitch-giveaway-picker", title: "Twitch giveaway picker", desc: "Live draws from your chat, with an overlay for OBS." },
+  { href: "/tiktok-giveaway-picker", title: "TikTok giveaway picker", desc: "Draw among the commenters of a video." },
+  { href: "/instagram-giveaway-picker", title: "Instagram giveaway picker", desc: "Every comment of a post in one click." },
+  { href: "/twitter-giveaway-picker", title: "X (Twitter) giveaway picker", desc: "Reposts or replies, pasted as they are." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "YouTube Giveaway Picker — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/youtube-giveaway-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "YouTube Giveaway Picker — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/youtube-giveaway-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "YouTube Giveaway Picker", "item": "https://realwheelpicker.com/youtube-giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +120,6 @@ const jsonLd = {
   canonical="/youtube-giveaway-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "YouTube Giveaway Picker", url: "https://realwheelpicker.com/youtube-giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #ff0000">
     <HeaderIsland client:load />
 
@@ -71,118 +138,22 @@ const jsonLd = {
           YouTube Giveaway Picker — Draw Winners on Camera
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Export YouTube comments, spin the wheel on screen, and include the draw in your next upload.
+          Copy your video's comments, spin the wheel on screen, and include the draw in your next upload.
         </p>
         <p class="text-sm text-muted-foreground">Free • No account • Instant result</p>
       </section>
 
       <!-- Tool above the fold -->
-      <SEOPageIsland slug="youtube-giveaway-picker" hideHero client:load />
+      <SEOPageIsland slug="youtube-giveaway-picker" hideHero hideSections client:load />
 
-      <!-- How it works -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How Does the YouTube Giveaway Picker Work?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Export the comments from your YouTube video, paste the commenter names into the wheel, and spin to pick a random winner. The selection is cryptographically random and fully transparent — ideal for screen-recording and showing in your next video.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          YouTube audiences are skeptical by default. They've seen too many fake giveaways. The visual wheel spin gives them proof the draw was legitimate, and screen-recording the process lets you include it directly in your announcement video.
-        </p>
-      </section>
-
-      <!-- Step-by-step guide -->
-      <section class="space-y-6">
-        <h2 class="doc-title">How to Run a YouTube Giveaway</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 1: Announce the Giveaway</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">Create a dedicated video or add a segment to your regular upload. Show the prize on camera. State rules clearly: 'Subscribe, like this video, and leave a comment to enter.' Set a deadline. Pin a comment with the full rules.</p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 2: Export YouTube Comments</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">Use YT Comment Export (browser extension), Exportcomments.com (web-based), or Google Takeout. Extract unique commenter display names. Remove your own replies and obvious spam.</p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 3: Draw on Camera</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">Open Real Wheel Picker with the name list loaded. Start recording. Show the loaded wheel so viewers can see all names. Spin and react to the result. Include this clip in your next upload or as a Community post.</p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 4: Notify the Winner</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">Reply to their comment: 'You won! Check your DMs'. Send a message through YouTube messaging. Set a claim deadline of 72 hours. If no response, draw again on camera and document it.</p>
-        </div>
-      </section>
-
-      <!-- Use Cases -->
-      <section class="space-y-6">
-        <h2 class="doc-title text-center">YouTube Giveaway Use Cases</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {[
-            { emoji: "🎥", title: "Subscriber Milestones", desc: "Celebrate growth with a giveaway" },
-            { emoji: "🎁", title: "Comment Giveaways", desc: "Pick winners from video comments" },
-            { emoji: "👥", title: "Member Rewards", desc: "Draw prizes for channel members" },
-            { emoji: "🏆", title: "Live Stream Draws", desc: "Pick winners during YouTube Live" },
-            { emoji: "✨", title: "Channel Growth", desc: "Boost engagement with contests" },
-            { emoji: "📱", title: "YouTube Shorts", desc: "Draw from Shorts comment entries" },
-          ].map((c) => (
-            <div class="ruled text-center">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
-              <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
-              <p class="text-xs text-muted-foreground">{c.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- SEO bottom -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Free YouTube Giveaway Picker — Draw Winners on Camera</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Our YouTube giveaway picker selects random winners from your comment section with cryptographic fairness. Record the wheel spin, include it in your next upload, and give your audience visual proof the draw was real. For live stream giveaways, open the picker alongside OBS.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For giveaways on other platforms, see our <a href="/instagram-giveaway-picker" class="text-primary hover:underline">Instagram (/instagram-giveaway-picker)</a> and <a href="/tiktok-giveaway-picker" class="text-primary hover:underline">TikTok (/tiktok-giveaway-picker)</a> pickers.
-        </p>
-      </section>
-
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick random winners from Instagram comments and post the draw to your Story." },
-            { href: "/tiktok-giveaway-picker", label: "TikTok Giveaway Picker", desc: "Export TikTok comments and turn the wheel spin into your next viral video." },
-            { href: "/twitch-giveaway-picker", label: "Twitch Giveaway Picker", desc: "Draw winners live from Twitch chat with cryptographic fairness." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a
-                href={href}
-                class="ruled ruled-link items-start gap-3"
-              >
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandText title="Your comment section, ready for the wheel" paragraphs={HOW} />
+        <BandSteps title="How to run a YouTube giveaway" steps={STEPS} tint="blue" />
+        <BandText title="Reaching the winner without private messages" paragraphs={ANNOUNCE} />
+        <BandFacts title="Giveaways that suit a channel" items={USES} tint="jade" />
+        <BandFaq title="What YouTubers ask before a giveaway" items={FAQ} />
+        <BandLinks title="Pickers for your other channels" links={RELATED} tint="gold" />
+      </Bands>
 
     </main>
 
