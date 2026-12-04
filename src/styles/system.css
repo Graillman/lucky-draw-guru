@@ -3494,8 +3494,10 @@ body { overflow-x: clip; }
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
+/* The heading row: the thead, or the first row of a table written without
+   one. (With a thead, the first body row is a row like the others.) */
 .article thead th,
-.article table tr:first-child th {
+.article table:not(:has(thead)) tr:first-child th {
   padding: 0.625rem 0.875rem;
   border-bottom: 2px solid var(--ink);
   font-weight: 700;
