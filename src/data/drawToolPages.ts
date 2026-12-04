@@ -178,9 +178,9 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "desc": "Tirez un prénom à la fois, devant la classe."
       },
       {
-        "href": "/tirage-au-sort-pondere",
-        "title": "Roue avec pourcentage",
-        "desc": "Quand une entrée doit avoir plus de chances qu'une autre."
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
       },
       {
         "href": "/tirage-au-sort-professionnel",
@@ -315,9 +315,9 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "desc": "Une liste, un nom, en un clic."
       },
       {
-        "href": "/secret-santa-tirage-au-sort",
-        "title": "Tirage au sort Secret Santa",
-        "desc": "Qui offre à qui\u202F: un lien privé par personne."
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
       }
     ]
   },
@@ -442,9 +442,9 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "desc": "Une pièce qui tourne en l'air, exactement 50/50."
       },
       {
-        "href": "/tirage-au-sort-pondere",
-        "title": "Roue avec pourcentage",
-        "desc": "Quand une entrée doit avoir plus de chances qu'une autre."
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
       },
       {
         "href": "/roue-oui-ou-non",

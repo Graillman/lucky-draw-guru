@@ -1,0 +1,232 @@
+---
+// Guide in French: how to run a fair draw, from the rule to the proof. It is
+// the editorial side of the French draw tools (hub: /tirage-au-sort) and links
+// to each of them. The legal paragraph says what the DGCCRF page and the
+// Instagram help page state, with the links; it is not legal advice.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+
+const title = "Comment faire un tirage au sort : méthode, preuve, règles";
+const description = "Faire un tirage au sort équitable en cinq étapes : la règle, la liste, le bon tirage, les témoins, la trace. Avec les règles françaises des jeux-concours.";
+const canonical = "/comment-faire-un-tirage-au-sort";
+const UPDATED = "décembre 2026";
+const DGCCRF = "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/loterie-des-pratiques-commerciales-reglementees";
+const INSTAGRAM = "https://help.instagram.com/179379842258600";
+
+const STEPS = [
+  { t: "Écrivez la règle avant de commencer", d: "Qui peut participer, jusqu'à quand, combien de gagnants, quelle méthode, et ce qui se passe si un gagnant ne répond pas. Une règle écrite avant le tirage ne peut pas être accusée d'avoir été ajustée après." },
+  { t: "Arrêtez la liste", d: "À la clôture, relevez les participants qui remplissent les conditions. Retirez les doublons si chacun n'a droit qu'à une chance, puis ne touchez plus à la liste : c'est elle qui sera tirée." },
+  { t: "Choisissez le tirage qui correspond", d: "Un gagnant, plusieurs, des équipes, un ordre de passage ou un numéro : chaque besoin a son outil, présenté dans le tableau plus bas. Tous utilisent le même générateur de hasard." },
+  { t: "Tirez devant témoins, une seule fois", d: "En classe, sur l'écran ; pour un concours, en direct ou en vidéo. Un tirage que l'on refait jusqu'à obtenir le « bon » gagnant n'est plus un tirage au sort." },
+  { t: "Gardez une trace", d: "La liste, la date et le résultat : une capture, le texte copié, le lien du résultat ou, pour un tirage à enjeu, le certificat du tirage professionnel." },
+];
+
+// Each need and the tool that answers it.
+const ROWS = [
+  { need: "Un gagnant parmi des noms", href: "/tirage-au-sort", tool: "Roue de tirage au sort", what: "Tire un nom ; « Retirer le gagnant et relancer » tire le suivant sans doublon." },
+  { need: "Plusieurs gagnants et des suppléants", href: "/tirage-au-sort-professionnel", tool: "Tirage au sort professionnel", what: "Tire gagnants et suppléants, scelle le résultat avant le lancer et donne un certificat." },
+  { need: "Des équipes ou des groupes", href: "/tirage-au-sort-equipes", tool: "Tirage au sort d'équipes", what: "Répartit la liste en équipes de taille égale." },
+  { need: "Un ordre de passage", href: "/ordre-de-passage-aleatoire", tool: "Ordre de passage aléatoire", what: "Mélange toute la liste et la numérote." },
+  { need: "Un numéro de billet ou de tombola", href: "/tirage-au-sort-nombres", tool: "Tirage au sort de nombres", what: "Tire un ou plusieurs nombres entre deux bornes, avec ou sans doublon." },
+  { need: "Des chances inégales", href: "/tirage-au-sort-pondere", tool: "Roue avec pourcentage", what: "Un pourcentage ou un poids par entrée, à vérifier sur 10 000 tirages." },
+  { need: "Qui offre à qui", href: "/secret-santa-tirage-au-sort", tool: "Tirage au sort Secret Santa", what: "Personne ne tire son propre nom ; chacun reçoit un lien privé." },
+];
+
+const ERRORS = [
+  "Changer la règle après la clôture, même pour une bonne raison.",
+  "Refaire le tirage parce que le gagnant « ne convient pas ».",
+  "Tirer dans une liste incomplète, ou qui continue de changer.",
+  "Oublier les suppléants, puis improviser quand le gagnant ne répond pas.",
+  "Annoncer le gagnant sans montrer le tirage ni dire comment il a été fait.",
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Comment faire un tirage au sort gratuitement ?", a: "Collez un nom par ligne dans la <a href=\"/tirage-au-sort\">roue de tirage au sort</a> et lancez-la : elle désigne un gagnant au hasard, sans inscription. Pour des équipes, un ordre de passage ou des nombres, chaque tirage a son outil, gratuit lui aussi." },
+  { q: "Quel est le moyen le plus équitable de tirer au sort ?", a: "Une ligne par participant, un générateur de hasard cryptographique, un seul tirage, fait devant témoins. L'équité tient autant à la façon de faire qu'à l'outil : une règle annoncée avant et une liste que l'on ne modifie plus." },
+  { q: "Faut-il un huissier pour un tirage au sort ?", a: "Non. Pour un jeu-concours promotionnel, déposer le règlement chez un huissier (aujourd'hui commissaire de justice) n'est plus obligatoire depuis la loi du 20 décembre 2014. Y recourir reste possible pour une opération importante." },
+  { q: "Comment tirer au sort le gagnant d'un concours Instagram ?", a: "Relevez les comptes qui ont commenté et rempli les conditions, collez la liste dans le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a>, tirez gagnants et suppléants, puis publiez le résultat et son certificat. Pour relever tous les commentaires d'une publication depuis un ordinateur, notre <a href=\"/instagram-giveaway-picker\" hreflang=\"en\">outil pour Instagram</a> (en anglais) les lit sur la page, sans connexion à votre compte." },
+  { q: "Peut-on refaire un tirage au sort ?", a: "Seulement si la règle l'a prévu : un gagnant injoignable ou qui ne remplit pas les conditions est remplacé par un suppléant. Refaire le tirage pour changer de gagnant lui retire toute valeur." },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": title,
+      "description": description,
+      "inLanguage": "fr",
+      "author": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/comment-faire-un-tirage-au-sort" },
+      "image": "https://realwheelpicker.com/og-default.png",
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Tirage au sort", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Comment faire un tirage au sort", "item": "https://realwheelpicker.com/comment-faire-un-tirage-au-sort" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout ogType="article" title={title} description={description} canonical={canonical} locale="fr_FR" jsonLd={jsonLd}>
+  <div style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="fr" />
+
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+      <nav aria-label="Fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Tirage au sort</a>
+        <span>/</span>
+        <span class="text-foreground">Comment faire un tirage au sort</span>
+      </nav>
+
+      <section class="space-y-4">
+        <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
+          Comment faire un tirage au sort équitable
+        </h1>
+        <p class="text-lg text-muted-foreground leading-relaxed">
+          Un tirage au sort est équitable quand chacun a la même chance et que personne ne peut douter du résultat. La méthode tient en cinq étapes, que vous tiriez un gagnant, des équipes ou un ordre de passage.
+        </p>
+        <p class="text-sm text-muted-foreground">Mis à jour en {UPDATED} · 6 min de lecture</p>
+      </section>
+
+      <aside class="callout">
+        <p>
+          <strong>En bref.</strong> Annoncez la règle avant, arrêtez la liste, tirez avec un outil qui dit comment il tire, devant témoins et une seule fois, puis gardez une trace. Le reste de cette page détaille chaque point.
+        </p>
+      </aside>
+
+      <section class="space-y-6">
+        <h2 class="text-2xl font-bold text-foreground">Les cinq étapes d'un tirage au sort</h2>
+        <ol class="check-list">
+          {STEPS.map(({ t, d }) => (
+            <li>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Quel tirage au sort pour quel besoin</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Tous ces outils sont gratuits et sans inscription. Ils tirent dans votre navigateur avec <code>crypto.getRandomValues()</code>, son générateur cryptographique : votre liste ne quitte pas votre appareil.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Vous voulez</th>
+                <th scope="col">L'outil</th>
+                <th scope="col">Ce qu'il fait</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map((r) => (
+                <tr>
+                  <th scope="row" class="is-wrap">{r.need}</th>
+                  <td><a href={r.href}>{r.tool}</a></td>
+                  <td>{r.what}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Papiers dans un chapeau ou tirage en ligne ?</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Des papiers pliés dans un chapeau suffisent quand tout le monde est dans la pièce. Leurs faiblesses sont connues : des papiers pliés différemment ou mal mélangés, un tirage impossible à montrer à distance, et aucune trace une fois les papiers jetés.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Un tirage en ligne règle ces trois points, à condition que l'outil dise comment il tire. Le hasard d'un navigateur moderne n'est pas moins sûr qu'un chapeau : il est plus facile à montrer, à refaire devant témoins et à garder.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Avec ou sans remise : peut‑on être tiré deux fois ?</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Dans un tirage sans remise, chaque gagnant sort de la liste : personne n'est tiré deux fois. C'est la règle d'un concours, d'une tombola ou d'un ordre de passage. Dans un tirage avec remise, le gagnant reste dans la liste et peut sortir à nouveau, avec la même chance qu'avant : c'est le cas quand chaque tirage est indépendant, comme un dé qu'on relance. Dites laquelle des deux règles s'applique avant de tirer.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Prouver que le tirage est honnête</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Trois niveaux de preuve, du plus simple au plus solide. Devant témoins : tout le monde voit le tirage au moment où il a lieu. En vidéo ou en direct : le tirage peut être revu. Scellé à l'avance : le <a href="/tirage-au-sort-professionnel">tirage au sort professionnel</a> affiche une empreinte du résultat avant le lancer, puis un certificat avec lequel chacun refait le calcul dans son navigateur.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Une capture d'écran ou un lien de résultat montre un résultat ; ils ne disent pas combien de tirages ont eu lieu avant. Seuls les témoins, ou une empreinte publiée avant le lancer, répondent à cette question.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Jeux‑concours : ce que disent les règles en France</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Un jeu-concours avec tirage au sort organisé par un professionnel pour sa promotion est une « loterie publicitaire ». Elle est licite dès lors qu'elle n'est pas déloyale (article L. 121-20 du Code de la consommation) : la règle doit être claire et le gain annoncé réellement attribué.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Depuis la loi du 20 décembre 2014, déposer un règlement chez un huissier n'est plus obligatoire. En rédiger un reste le meilleur moyen d'éviter un litige : il fixe les dates, les conditions, les lots et la méthode de tirage.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Les tombolas et lotos à participation payante suivent d'autres règles : les jeux d'argent et de hasard sont interdits par principe, avec des exceptions encadrées. Vérifiez-les avant d'en organiser un, sur la fiche de la <a href={DGCCRF} rel="noopener">DGCCRF, « Loterie : des pratiques commerciales réglementées »</a>.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Les réseaux sociaux ajoutent leurs propres règles. Sur Instagram, l'organisateur est responsable de la conformité de son concours, règlement compris, et doit indiquer que l'opération n'est ni parrainée ni gérée par Instagram : <a href={INSTAGRAM} rel="noopener">règles d'Instagram sur les promotions</a>.
+        </p>
+        <p class="text-sm text-muted-foreground">Cette page est une information générale. Elle ne remplace pas un conseil juridique.</p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Les erreurs qui font contester un tirage</h2>
+        <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+          {ERRORS.map((e) => <li>{e}</li>)}
+        </ul>
+      </section>
+
+      <section class="space-y-4" id="faq">
+        <h2 class="text-2xl font-bold text-foreground">Questions sur le tirage au sort</h2>
+        <div class="faq">
+          {FAQ.map(({ q, a }) => (
+            <details>
+              <summary>{q}</summary>
+              <p set:html={a} />
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="cta-band space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Faire un tirage au sort</h2>
+        <p class="text-muted-foreground">Collez votre liste et lancez la roue. Gratuit, sans inscription.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/tirage-au-sort" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+            Tirage au sort en ligne
+          </a>
+          <a href="/tirage-au-sort-professionnel" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+            Tirage avec certificat
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <GlobalFooterIsland client:idle lang="fr" />
+  </div>
+</Layout>

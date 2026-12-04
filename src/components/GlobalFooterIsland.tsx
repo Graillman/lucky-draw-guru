@@ -52,7 +52,7 @@ const LOCAL_LINKS: Record<string, LinkColumn> = {
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
   ]},
   fr: { title: 'En français', links: [
-    { href: '/tirage-au-sort', label: 'Tirage au sort' },
+    { href: '/comment-faire-un-tirage-au-sort', label: 'Comment faire un tirage au sort' },
     { href: '/tirage-aleatoire', label: 'Tirage aléatoire' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },

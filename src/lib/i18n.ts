@@ -1708,7 +1708,7 @@ const baseTranslations: Record<BaseLang, Translations> = {
     navGiveawaySubtitle: 'Pour les influenceurs et créateurs de contenu',
     navFullscreen: 'Plein écran',
     languageMenu: 'Changer de langue',
-    navSpinWheel: 'Roue aléatoire',
+    navSpinWheel: 'Tirage au sort',
     navYesNo: 'Roue oui ou non',
     navCoinFlip: 'Pile ou face',
     navDecisionWheel: 'Roue de décision',

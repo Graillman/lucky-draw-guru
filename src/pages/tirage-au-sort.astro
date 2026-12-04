@@ -90,7 +90,7 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') } })),
     },
     {
       "@type": "ItemList",
@@ -202,15 +202,15 @@ const jsonLd = {
       </section>
 
       <section class="band band-split">
-        <h2 class="band-title">Avec ou sans remise : peut-on être tiré deux fois ?</h2>
+        <h2 class="band-title">Avec ou sans remise : peut‑on être tiré deux fois ?</h2>
         <div class="band-prose">
           {replacement.map((p) => <p>{p}</p>)}
         </div>
       </section>
 
       <section class="band is-tinted">
-        <h2 class="band-title">Tirer au sort le gagnant d'un jeu-concours</h2>
-        <ol class="steps" role="list">
+        <h2 class="band-title">Tirer au sort le gagnant d'un jeu‑concours</h2>
+        <ol class="steps is-four" role="list">
           {contest.map(({ t, d }) => (
             <li>
               <h3>{t}</h3>
@@ -218,6 +218,7 @@ const jsonLd = {
             </li>
           ))}
         </ol>
+        <p><a href="/comment-faire-un-tirage-au-sort" class="link-ink">Comment faire un tirage au sort équitable : la méthode complète</a></p>
         <p class="band-note">
           En France, un jeu-concours avec tirage au sort organisé par un professionnel pour sa promotion est une « loterie publicitaire » : elle est licite dès lors qu'elle n'est pas déloyale (article L. 121-20 du Code de la consommation). Depuis la loi du 20 décembre 2014, déposer un règlement chez un huissier n'est plus obligatoire ; en rédiger un reste le meilleur moyen d'éviter un litige. Les tombolas et lotos à participation payante suivent d'autres règles. Source :
           <a href={DGCCRF} rel="noopener" class="link-ink">DGCCRF, « Loterie : des pratiques commerciales réglementées »</a>. Cette page ne remplace pas un conseil juridique.
