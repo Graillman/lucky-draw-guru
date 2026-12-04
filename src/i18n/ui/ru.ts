@@ -19,7 +19,7 @@ const ui: ExtraUI = {
     indexClearResults: 'Очистить результаты', indexNoResults: 'Крутите колесо — результаты появятся здесь', indexResultsTab: 'Результаты',
     launchDraw: 'Крутить колесо', localStorageSaved: 'Список хранится только в вашем браузере.', moreParticipants: 'участников ещё',
     navAbout: 'О нас', navBlog: 'Блог', navClassroom: 'Кого спросить на уроке', navCoinFlip: 'Орёл или решка', navDecisionWheel: 'Колесо решений',
-    navExploreTools: 'Другие инструменты', navFullscreen: 'Во весь экран', navGiveaway: 'Розыгрыш', navGiveawaySubtitle: 'Для блогеров и авторов',
+    navExploreTools: 'Инструменты', navFullscreen: 'Во весь экран', navGiveaway: 'Розыгрыш', navGiveawaySubtitle: 'Для блогеров и авторов',
     navHome: 'Главная', navImport: 'Импорт', navImportCsv: 'Импорт CSV', navImportTxt: 'Импорт TXT', navNumberPicker: 'Случайное число',
     navPartyWheel: 'Колесо для вечеринки', navSpinBottle: 'Бутылочка', navSpinWheel: 'Колесо фортуны', navTruthDare: 'Правда или действие',
     navWeighted: 'Колесо с процентами', navWeightedSubtitle: 'Свой шанс у каждого варианта', navWheelOfNames: 'Колесо имён', navWheelOfNamesSubtitle: 'классический выбор имени',

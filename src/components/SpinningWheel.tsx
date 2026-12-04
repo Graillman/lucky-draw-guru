@@ -127,6 +127,14 @@ interface SpinningWheelProps {
   showPercent?: boolean;
   /** Called with the colour of the slice under the pointer each time it changes. */
   onPointerColor?: (color: string) => void;
+  /**
+   * Index of the slice the next spin must stop on, for a result that was drawn
+   * before the wheel turns (a Secret Santa name already sealed in a link).
+   * Without it the wheel draws its own winner, as everywhere else.
+   */
+  landOnIndex?: number;
+  /** Words on the hub button instead of the language's "SPIN": [word, line under it, label read aloud]. */
+  hubLabel?: [string, string, string];
 }
 
 // Paint, not neon: eight enamel colours of a painted fairground wheel. Dark and
@@ -277,10 +285,13 @@ export function SpinningWheel({
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
   size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
-  const hubText = HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
+  const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
+  // Read when a spin starts, like the callbacks below.
+  const landOnRef = useRef(landOnIndex);
+  landOnRef.current = landOnIndex;
   // Editorial overlay: when a spin handler is provided, swap the canvas-drawn
   // hub + "Click to spin" arc text for a React `.btn-spin-center` button (with
   // animated conic-gradient halo, defined in editorial.css). Pass
@@ -981,7 +992,19 @@ export function SpinningWheel({
     const reduce = reducedMotion();
     const currentRotation = rotationRef.current;
     const spins = reduce ? REDUCED_SPIN_TURNS : 10 + cryptoRandom() * 5;
-    const randomAngle = cryptoRandom() * Math.PI * 2;
+    let randomAngle = cryptoRandom() * Math.PI * 2;
+    // A result drawn beforehand: stop somewhere inside its slice (never on an
+    // edge), after the same number of turns as any other spin.
+    const landOn = landOnRef.current;
+    const target = landOn !== undefined && Number.isInteger(landOn) ? segs[landOn] : undefined;
+    if (target) {
+      const TWO_PI = Math.PI * 2;
+      const inSlice = target.startAngle + (0.14 + cryptoRandom() * 0.72) * (target.endAngle - target.startAngle);
+      // Pointer on the right: the slice under it is at π/2 − rotation.
+      const wantedMod = (((Math.PI / 2 - inSlice) % TWO_PI) + TWO_PI) % TWO_PI;
+      const afterTurns = (((currentRotation + spins * TWO_PI) % TWO_PI) + TWO_PI) % TWO_PI;
+      randomAngle = (((wantedMod - afterTurns) % TWO_PI) + TWO_PI) % TWO_PI;
+    }
     const totalRotation = spins * Math.PI * 2 + randomAngle;
     const finalRotation = currentRotation + totalRotation;
 

@@ -126,6 +126,8 @@ const url = 'https://realwheelpicker.com' + p.canonical;
   --paper: #eef0ea; --sheet: #f8f9f5; --ink: #10262b; --ink-2: #4a5e61; --line: #cdd5cf; --brass: #a9874a; --seal: #b3261e;
   --serif: "RWP Bitter", "Rockwell", Georgia, serif;
   min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--serif);
+  /* The rosette behind the title runs past the right edge: it must not widen the page. */
+  overflow-x: clip;
 }
 .pp-main { max-width: 1240px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 32px) 72px; display: grid; gap: clamp(28px, 4vw, 48px); }
 .pp-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--ink-2); }

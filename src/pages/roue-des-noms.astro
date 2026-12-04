@@ -132,7 +132,13 @@ const USES = [
         <Bands>
           <BandFacts
             title={"Pourquoi utiliser une roue des noms\u202f?"}
-            items={USES.map((use) => ({ title: use }))}
+            items={USES.map((use) => ({
+              title: use,
+              // The Secret Santa has its own tool: one private link per person.
+              text: use.includes("Secret Santa")
+                ? "Pour que personne ne sache qui offre à qui, organisateur compris, utilisez le <a href=\"/secret-santa-tirage-au-sort\">tirage au sort Secret Santa</a>."
+                : undefined,
+            }))}
           />
           <BandText
             title="La roue des noms : l'outil des enseignants et animateurs"

@@ -17,16 +17,34 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent' },
 };
 
-/** The two newest wheels exist in English and in French only. */
+/** Secret Santa has a page in seven languages, each under the name people search for. */
+const SANTA: Record<string, ToolLink> = {
+  en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'Draw names, one private link each', icon: 'santa' },
+  fr: { path: '/secret-santa-tirage-au-sort', label: 'Secret Santa', subtitle: 'Un lien privé par personne', icon: 'santa' },
+  es: { path: '/amigo-invisible', label: 'Amigo invisible', subtitle: 'Un enlace privado por persona', icon: 'santa' },
+  pt: { path: '/amigo-secreto', label: 'Amigo secreto', subtitle: 'Um link privado por pessoa', icon: 'santa' },
+  de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa' },
+  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa' },
+  nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
+};
+
+/** Tools that exist in some languages only (the presentation and fantasy wheels: English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
+    SANTA.en,
     { path: '/wheel-spinner-for-presentations', label: 'Presentation Wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
     { path: '/fantasy-wheel-spinner', label: 'Fantasy Wheel', subtitle: 'Themed wheels for game nights', icon: 'fantasy' },
   ],
   fr: [
+    SANTA.fr,
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
   ],
+  es: [SANTA.es],
+  pt: [SANTA.pt],
+  de: [SANTA.de],
+  it: [SANTA.it],
+  nl: [SANTA.nl],
 };
 
 /** The tools present in every language, with the address of their English page, ordered by search traffic. */

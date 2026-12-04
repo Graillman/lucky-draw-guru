@@ -894,7 +894,13 @@ main:focus {
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
+/* A long expression in a narrow column breaks instead of widening the page. */
+.page-body code,
+.steps code {
+  overflow-wrap: anywhere;
+}
 .facts code,
+.steps code,
 .faq code {
   font-size: 0.875em;
   padding: 0.1em 0.35em;
@@ -2579,7 +2585,9 @@ body { overflow-x: clip; }
 @keyframes win-rays { to { --rays-a: 360deg; } }
 .ws-result .ticket { z-index: 1; margin-block: auto; flex-shrink: 0; }
 
-.win-ticket .ticket-main { padding-top: 0; }
+/* overflow: the glint that crosses the name starts and ends outside the
+   ticket; unclipped, it stayed visible on the veil as a pale band. */
+.win-ticket .ticket-main { padding-top: 0; overflow: hidden; }
 .win-banner {
   display: flex;
   align-items: center;
@@ -3683,3 +3691,313 @@ body { overflow-x: clip; }
 @media (min-width: 1100px) {
   .tool-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ===========================================================================
+ * Secret Santa (components/SecretSantaIsland.tsx)
+ * The organiser: names and rules in the panel, the wheel shows the group.
+ * A participant (private link): one column, the wheel, one name.
+ * ========================================================================= */
+
+/* A private link is open: the organiser's side and the page's own text make
+   way before anything is drawn (the class is set by a script in <head>). */
+html.santa-reveal .santa-organizer,
+html.santa-reveal .santa-hero,
+html.santa-reveal .santa-page-body { display: none !important; }
+/* …and the footer stays under the screen while the participant's wheel loads. */
+html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
+
+.santa-organizer .ws-launch-desk { display: flex; }
+.santa-organizer .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
+@media (max-width: 1023.98px) {
+  /* On a phone the names come first; the wheel, under them, shows the group.
+     The "draw done" ticket would open out of sight on that wheel: the list of
+     links, which replaces the names in the panel, says it instead. */
+  .santa-organizer .ws-panel { order: -1; }
+  .santa-organizer .ws-stage { --wheel-cap: 320px; padding-bottom: 0.5rem; }
+  .santa-organizer .ws-stage > .santa-veil { display: none; }
+}
+
+.santa-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
+.santa-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.santa-label { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
+.santa-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
+.santa-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--background));
+  /* 16px: an iPhone does not zoom into the field */
+  font-size: 1rem;
+  line-height: 1.4;
+  color: hsl(var(--foreground));
+}
+.santa-input::placeholder { color: hsl(var(--muted-foreground) / 0.75); }
+.santa-input:focus-visible {
+  outline: 3px solid hsl(var(--primary) / 0.35);
+  outline-offset: 1px;
+  border-color: hsl(var(--foreground) / 0.5);
+}
+textarea.santa-input { resize: vertical; line-height: 1.5; }
+.santa-names { min-height: 11rem; }
+select.santa-input { appearance: auto; padding-right: 0.4rem; }
+.santa-two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0.625rem; }
+
+.santa-error {
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid #b3261e;
+  border-radius: 0 8px 8px 0;
+  background: rgb(179 38 30 / 0.08);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #8f1d17;
+}
+.dark .santa-error { color: #ffb4a8; background: rgb(255 138 120 / 0.12); border-left-color: #ff8a78; }
+
+.santa-more { border-top: 1px solid hsl(var(--border)); }
+.santa-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  list-style: none;
+}
+.santa-more > summary::-webkit-details-marker { display: none; }
+.santa-more > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  margin-right: 0.25rem;
+  border-right: 2px solid hsl(var(--muted-foreground));
+  border-bottom: 2px solid hsl(var(--muted-foreground));
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease;
+}
+.santa-more[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.santa-more > summary:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 6px; }
+.santa-more-body { display: grid; gap: 0.625rem; padding-bottom: 0.875rem; }
+.santa-sub { font-size: 0.8125rem; font-weight: 600; color: hsl(var(--foreground)); }
+.santa-fine { font-size: 0.75rem; line-height: 1.45; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+.santa-empty { padding: 1.75rem 0.5rem; font-size: 0.875rem; text-align: center; color: hsl(var(--muted-foreground)); }
+
+.santa-rules { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.santa-rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.2rem 0.2rem 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+.santa-rules li > span { overflow-wrap: anywhere; }
+.santa-rules i { font-style: normal; color: hsl(var(--muted-foreground)); }
+.santa-rules button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.santa-rules button:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.1); }
+.santa-rules button:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 1px; }
+.santa-rule-add {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+}
+.santa-rule-add > select:first-child { grid-column: 1 / -1; }
+.santa-rule-mid { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.santa-check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; color: hsl(var(--foreground)); cursor: pointer; }
+.santa-check input { width: 1rem; height: 1rem; accent-color: hsl(var(--foreground)); }
+.santa-rule-add > .santa-btn { justify-self: end; }
+.santa-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed hsl(var(--border));
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+.santa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.125rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 9px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.santa-btn:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.55); }
+.santa-btn:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.santa-btn:disabled { opacity: 0.45; cursor: default; }
+.santa-btn.is-main { border-color: hsl(var(--foreground)); background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.santa-btn.is-main:hover:not(:disabled) { background: hsl(var(--foreground) / 0.86); }
+.santa-link {
+  justify-self: center;
+  align-self: center;
+  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.santa-link:hover:not(:disabled) { color: hsl(var(--foreground)); }
+.santa-link:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 4px; }
+.santa-link:disabled { opacity: 0.5; cursor: default; }
+
+.santa-links-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 0.75rem; }
+.santa-links-head .santa-count { white-space: nowrap; }
+.santa-stale {
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--amber-2, #f08a2a);
+  border-radius: 0 8px 8px 0;
+  background: rgb(244 183 47 / 0.16);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.santa-links > li {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid hsl(var(--border));
+}
+.santa-links > li:last-child { border-bottom: 1px solid hsl(var(--border)); }
+.santa-row-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; }
+.santa-who { display: flex; flex: 1 1 auto; align-items: center; gap: 0.55rem; min-width: 0; cursor: pointer; }
+.santa-who input { flex: none; width: 1.125rem; height: 1.125rem; accent-color: var(--emerald, #178f66); }
+.santa-who-name { min-width: 0; font-size: 0.9375rem; font-weight: 600; color: hsl(var(--foreground)); overflow-wrap: anywhere; }
+.santa-sent {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(23 143 102 / 0.14);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #0e6a4a;
+}
+.dark .santa-sent { color: #7ddcb6; background: rgb(23 143 102 / 0.28); }
+.santa-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.santa-acts .santa-btn { padding-inline: 0.65rem; }
+/* "Copied" must not push the row onto two lines */
+.santa-copy { min-width: 4.5rem; }
+.santa-here { flex: none; white-space: nowrap; }
+.santa-after { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.santa-pairs { display: grid; gap: 0.3rem; font-size: 0.875rem; color: hsl(var(--foreground)); }
+.santa-pairs span { color: hsl(var(--muted-foreground)); }
+.santa-pairs b { font-weight: 600; overflow-wrap: anywhere; }
+.santa-ask {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.8rem;
+  border: 1.5px solid hsl(var(--foreground));
+  border-radius: 12px;
+  background: hsl(var(--background));
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.santa-ask > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* The veil over the wheel: the organiser's "draw done", a participant's name. */
+.santa-banner { letter-spacing: 0.06em; font-size: clamp(15px, 0.7rem + 2vw, 22px); }
+.santa-ticket .ticket-facts { flex-wrap: wrap; gap: 8px 30px; margin-bottom: 14px; }
+.santa-ticket .win-again { animation: none; }
+.win-ticket .santa-done-count { font-size: clamp(30px, 1.3rem + 2vw, 50px); }
+.santa-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5f2ea;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  color: #1d1b22;
+  overflow-wrap: anywhere;
+}
+.santa-note span { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: #6a6a75; }
+.santa-secret { margin: 0; font-size: 14px; line-height: 1.45; text-align: center; color: #5b5b66; text-wrap: balance; }
+
+/* A participant's page. */
+.santa-rv {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1rem 1rem 2.5rem;
+  text-align: center;
+}
+.santa-rv-head { display: grid; gap: 0.3rem; }
+.santa-kicker { font-size: 0.8125rem; font-weight: 600; color: hsl(var(--muted-foreground)); overflow-wrap: anywhere; }
+.santa-rv-title {
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.05rem + 2.4vw, 2.375rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.santa-rv-lead { max-width: 36ch; margin-inline: auto; font-size: 1rem; line-height: 1.45; color: hsl(var(--muted-foreground)); text-wrap: balance; }
+.santa-rv .santa-rv-stage {
+  position: relative;
+  top: auto;
+  align-self: auto;
+  width: 100%;
+  max-width: 620px;
+  /* header, title, button and the lines under it stay on the screen with the wheel */
+  --wheel-headroom: 400px;
+  --wheel-cap: 540px;
+}
+.santa-rv-foot { display: grid; justify-items: center; gap: 0.55rem; width: min(100%, 27rem); }
+.santa-rv-foot .btn-launch { width: 100%; min-width: 0; }
+.santa-hidden { font-size: 0.9375rem; font-weight: 600; color: hsl(var(--foreground)); }
+.santa-hidden:empty { display: none; }
+/* the veil of a participant's page lies on the whole column */
+.santa-rv > .santa-veil { border-radius: 22px; }
+.santa-own {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.875rem;
+}
+.santa-own a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+.santa-own span { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.santa-bad { display: grid; gap: 0.75rem; max-width: 34rem; margin: 3rem auto 4rem; padding: 0 1rem; text-align: center; }

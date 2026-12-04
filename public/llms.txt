@@ -26,6 +26,7 @@ Contact: https://realwheelpicker.com/contact
 - [Yes or No Wheel](https://realwheelpicker.com/yes-no-wheel): a yes or no answer with an even chance for each answer; optional Maybe; keeps a tally.
 - [Coin Flip](https://realwheelpicker.com/coin-flip): heads or tails, exactly 50/50, with a running tally.
 - [Random Number Picker](https://realwheelpicker.com/random-number-picker): a random number in the range you set.
+- [Secret Santa Generator](https://realwheelpicker.com/secret-santa-generator): draws names for a gift exchange (3 to 100 people, nobody gets themselves, optional exclusions) and gives one private link per person; no email address, no account. Each link carries the one name its owner drew after the "#", which browsers do not send to servers; anyone who opens a link sees that name. Also in French (/secret-santa-tirage-au-sort), Spanish (/amigo-invisible), Portuguese (/amigo-secreto), German (/wichteln-auslosen), Italian (/babbo-natale-segreto) and Dutch (/lootjes-trekken).
 - [Classroom Picker](https://realwheelpicker.com/classroom-picker): call on students at random.
 - [Truth or Dare Wheel](https://realwheelpicker.com/truth-or-dare-wheel): spin for truth or dare; edit the truths and dares.
 - [Spin the Bottle](https://realwheelpicker.com/spin-the-bottle): an animated bottle that points at one of the players.

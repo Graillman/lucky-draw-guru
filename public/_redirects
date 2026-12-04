@@ -22,8 +22,8 @@
 /team-generator/                 /classroom-picker               301
 /raffle-picker                   /giveaway-picker                301
 /raffle-picker/                  /giveaway-picker                301
-/secret-santa-picker             /giveaway-picker                301
-/secret-santa-picker/            /giveaway-picker                301
+/secret-santa-picker             /secret-santa-generator         301
+/secret-santa-picker/            /secret-santa-generator         301
 
 # Legacy short slugs
 /random-team-selector            /classroom-picker               301

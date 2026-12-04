@@ -168,7 +168,7 @@ export const POSTS: Post[] = [
     tag: "Ideas",
     minutes: 7,
     published: "2026-03-02",
-    modified: "2026-03-02",
+    modified: "2026-12-04",
   },
   {
     slug: "/blog/best-random-picker-tools",

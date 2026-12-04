@@ -131,7 +131,7 @@ const HeaderIsland = () => {
           <span className="hidden sm:inline">Real Wheel Picker</span>
         </a>
 
-        <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium">
+        <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium min-w-0">
           <a
             href={homeHref}
             className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
@@ -142,17 +142,17 @@ const HeaderIsland = () => {
           </a>
 
           {/* Explorer dropdown */}
-          <div ref={dropdownRef} className="relative">
+          <div ref={dropdownRef} className="relative min-w-0">
             <button
               onClick={() => setToolsOpen(!toolsOpen)}
               aria-expanded={toolsOpen}
               aria-haspopup="true"
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors max-w-full ${
                 toolsOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span className="max-w-[40vw] truncate">{t.navExploreTools}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+              <span className="min-w-0 truncate">{t.navExploreTools}</span>
+              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
             </button>
             {toolsOpen && (
               <div className="tools-menu absolute top-full start-0 mt-2 max-h-[min(76vh,620px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg p-1.5 z-50">
