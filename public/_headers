@@ -39,6 +39,14 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googlesyndication.com https://*.googleadservices.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.adtrafficquality.google https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googleadservices.com https://cloudflareinsights.com; object-src 'none'
 
+# The project's own pages.dev address serves a copy of the whole site, and a
+# search engine had indexed it. Only realwheelpicker.com is to be indexed.
+# (Preview addresses, <branch>.lucky-draw-guru.pages.dev, already get this
+# header from Cloudflare.) The rule names the host, so it never applies to
+# the real domain.
+https://lucky-draw-guru.pages.dev/*
+  X-Robots-Tag: noindex
+
 # The wheel other sites show in a frame (/embed): any site may frame it.
 # Must stay after /* : "! " only removes what earlier rules added.
 /embed

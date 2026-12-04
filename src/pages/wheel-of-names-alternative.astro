@@ -10,13 +10,13 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Best Wheel of Names Alternative — Free Spinning Wheel Picker";
-const description = "Looking for a Wheel of Names alternative? Real Wheel Picker uses cryptographic randomness, has no ads on the wheel, and works on every device. Free, no signup.";
+const description = "Looking for a Wheel of Names alternative? Real Wheel Picker adds weighted odds, giveaway pickers, a classroom mode and verifiable draws. Free, no signup.";
 
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
   {
     q: "What is the best free alternative to Wheel of Names?",
-    a: "Real Wheel Picker (realwheelpicker.com) is a free alternative that draws with cryptographic randomness (crypto.getRandomValues), keeps ads away from the wheel, supports weighted entries and several winners per spin, and works on mobile and desktop without any login.",
+    a: "Real Wheel Picker (realwheelpicker.com) is a free alternative that draws with cryptographic randomness (crypto.getRandomValues), supports weighted entries and several winners per spin, has a picker for each giveaway platform and official draws with a certificate, and works on mobile and desktop without any login.",
   },
   {
     q: "Is Real Wheel Picker really free?",
@@ -106,7 +106,7 @@ const FEATURES = [
   },
   {
     title: "Privacy",
-    text: "The draw runs in your browser, and your list is never sent to a server.",
+    text: "The draw runs in your browser, and your list stays there unless you choose to publish a wheel to the gallery.",
   },
   {
     title: "Price",
@@ -162,7 +162,7 @@ const SWITCH = [
           Best Free Wheel of Names Alternative
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Real Wheel Picker gives you a genuinely random spinning wheel — no ads on the wheel, no login, and cryptographic fairness that Math.random can't match.
+          Real Wheel Picker is another free wheel for picking a name: no login, every draw made with your browser's cryptographic generator, and tools the classic name wheel does not have.
         </p>
         <p class="text-sm text-muted-foreground">Free • No signup • Cryptographically fair</p>
       </section>
@@ -182,6 +182,7 @@ const SWITCH = [
           paragraphs={[
             "JavaScript has two ways to make random numbers. <code>Math.random()</code> is a pseudo-random number generator: it produces numbers that look random but come from a deterministic formula, and it is not designed for security.",
             "<code>crypto.getRandomValues()</code> is the standard used in cryptographic applications, password managers and secure key generation. It draws on the entropy your operating system collects from the hardware, so results cannot be predicted or reproduced. Real Wheel Picker uses it for every draw.",
+            "Wheel of Names states on its own site that its wheel is driven by <code>crypto.getRandomValues()</code> too: on this point the two wheels are equals, and the differences are in the tools around the wheel.",
             "For most casual uses, the difference is philosophical. For giveaways where real prizes are at stake — and where losers might claim the draw was rigged — being able to say “the draw used cryptographic randomness” is meaningful. To go one step further, an <a class=\"link-ink\" href=\"/wheel-spinner-for-presentations\">official draw</a> seals the result before the spin and gives a certificate anyone can check: the difference between “fair enough” and “provably fair”.",
           ]}
         />

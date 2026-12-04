@@ -2512,6 +2512,13 @@ body { overflow-x: clip; }
 /* "More tools": each tool with a small picture of its object. */
 .tools-menu { width: min(92vw, 30rem); display: grid; grid-template-columns: 1fr; gap: 2px; }
 @media (min-width: 640px) { .tools-menu { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 639.98px) {
+  /* On a phone the menu takes the width of the screen, whatever the place of
+     its button in the header: placed from the button, its right side was cut
+     off and the page could be dragged sideways. */
+  .tools-wrap { position: static; }
+  .tools-menu { inset-inline: 0.75rem; width: auto; }
+}
 .tools-menu-item {
   display: flex;
   align-items: center;
@@ -3140,6 +3147,56 @@ body { overflow-x: clip; }
   vertical-align: top;
 }
 .article tbody tr:hover td { background: hsl(var(--foreground) / 0.03); }
+/* A table that names its rows (comparisons): the row's name in ink, its source under it. */
+.article .table-wrap { overflow-x: auto; }
+.article .table-wrap table { width: 100%; min-width: 34rem; }
+.article tbody th[scope="row"] {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-weight: 700;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+}
+.article .table-source { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; }
+
+/* A checklist: each point, then what this site does about it. */
+.article .check-list { display: grid; gap: 1.5rem; counter-reset: check; }
+.article .check-list > li { counter-increment: check; display: grid; gap: 0.5rem; }
+.article .check-list h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  font-family: var(--wheel-font);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article .check-list h3::before {
+  content: counter(check);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--ink);
+  font-family: var(--sans, inherit);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: hsl(var(--background));
+  transform: translateY(-0.0625rem);
+}
+.article .check-list p { color: var(--read); line-height: 1.65; }
+.article .check-list .check-here {
+  padding: 0.125rem 0 0.125rem 0.875rem;
+  border-left: 3px solid var(--emerald);
+  font-size: 0.9375rem;
+}
+.article .check-list .check-here strong { color: var(--ink); }
 
 /* Appel à l'action en fin d'article : le panneau d'encre, une roue qui tourne
    doucement sur le bord, le bouton doré de la roue. */

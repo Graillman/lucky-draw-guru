@@ -142,7 +142,7 @@ const HeaderIsland = () => {
           </a>
 
           {/* Explorer dropdown */}
-          <div ref={dropdownRef} className="relative min-w-0">
+          <div ref={dropdownRef} className="tools-wrap relative min-w-0">
             <button
               onClick={() => setToolsOpen(!toolsOpen)}
               aria-expanded={toolsOpen}

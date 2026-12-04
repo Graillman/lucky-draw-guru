@@ -22,6 +22,9 @@
 /team-generator/                 /classroom-picker               301
 /raffle-picker                   /giveaway-picker                301
 /raffle-picker/                  /giveaway-picker                301
+# One comparison page, not two (the blog article scored tools we do not run).
+/blog/best-random-picker-tools   /best-free-wheel-spinner        301
+/blog/best-random-picker-tools/  /best-free-wheel-spinner        301
 /secret-santa-picker             /secret-santa-generator         301
 /secret-santa-picker/            /secret-santa-generator         301
 

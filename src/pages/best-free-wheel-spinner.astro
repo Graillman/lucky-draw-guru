@@ -2,34 +2,99 @@
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import { CheckCircle, XCircle, ArrowRight } from 'lucide-react';
 
-const title = "Best Free Spinning Wheel Tools 2026 — Top 5 Compared";
-const description = "Comparing the 5 best free online spinning wheel tools: Real Wheel Picker, Wheel of Names, Picker Wheel, Wheel Decide, and Miniwebtool. Which is fairest for giveaways?";
+// A buyer's checklist, not a ranking: we make one of the wheels named here.
+// Everything said about another tool is what its own website states, checked
+// on the date below, with the link. Nothing is said that we could not verify
+// (no scores, no "pros and cons" of tools we do not run).
+const CHECKED = "December 2026";
+
+const title = "Best Free Spinning Wheels: What to Check Before You Spin";
+const description = "How to choose a free online spinning wheel: the random generator, weights, no-repeat draws, privacy and proof, with what three popular wheels say about themselves.";
 const canonical = "/best-free-wheel-spinner";
 
-const faqItems = [
+const CHECKS = [
   {
-    question: "What is the most random spinning wheel tool?",
-    answer: "Real Wheel Picker uses crypto.getRandomValues(), the cryptographic generator provided by your operating system. Wheel of Names documents the same API in its FAQ. Other tools do not always say which generator they use; Math.random(), the JavaScript default, is pseudorandom and not designed for security. When a giveaway may be scrutinized, pick a tool that states its generator and lets you test the distribution yourself.",
+    title: "Does it say how the result is drawn?",
+    text: "A wheel can draw with <code>Math.random()</code>, the everyday generator of JavaScript, fine for games but not designed to be unpredictable, or with <code>crypto.getRandomValues()</code>, the cryptographic generator of the browser. Watching the wheel will not tell you which: the tool has to say it.",
+    here: "Every draw uses <code>crypto.getRandomValues()</code>, and each tool page says so.",
   },
   {
-    question: "Which wheel spinner is best for classroom use?",
-    answer: "Real Wheel Picker's no-repeat mode ensures every student is called before anyone is called twice — ideal for teachers. Wheel of Names has a similar feature. Both are free and work on mobile. Real Wheel Picker has no ads on the main wheel area, which is better for classroom display.",
+    title: "Does each entry get the chance it shows?",
+    text: "On a plain wheel every slice is the same size and every entry has the same chance. As soon as weights come in, look for a tool that shows each entry’s exact percentage instead of asking you to trust the picture.",
+    here: "The <a href=\"/weighted-random-picker\">weighted picker</a> shows the percentage of every entry and can replay 10,000 draws to compare the results with the odds.",
   },
   {
-    question: "Which spinning wheel is best for giveaways?",
-    answer: "Real Wheel Picker — for three reasons: (1) cryptographic randomness is harder to dispute, (2) platform-specific giveaway pickers for Instagram, TikTok, Discord, YouTube, Twitch, Reddit, and others, (3) weighted mode for bonus-entry giveaways. Wheel of Names is the second-best option for visual spinning wheels.",
+    title: "Can it draw without repeats?",
+    text: "For a class, a prize list or a speaking order, a name that has been drawn must not come up again. The wheel should take each winner out, and bring everyone back when you ask.",
+    here: "<em>Remove each winner from the wheel</em> is on every list tool, and on from the start on the <a href=\"/random-picker-no-repeat\">no-repeat picker</a> and the <a href=\"/classroom-picker\">classroom picker</a>.",
   },
   {
-    question: "Do free spinning wheel tools store my data?",
-    answer: "Most do not, but policies vary. Real Wheel Picker runs 100% in your browser — no participant names or results are sent to any server, guaranteed. Wheel of Names and Picker Wheel offer cloud saving of wheels, which means data is stored on their servers if you use that feature.",
+    title: "Where does your list go?",
+    text: "Some wheels keep your list in your browser, others in an account on their servers. Before you paste the names of students, colleagues or customers, read the tool’s privacy page.",
+    here: "Lists stay in your browser’s storage and are not sent to our server. The <a href=\"/privacy-policy\">privacy policy</a> says what the site does collect: an anonymous count of spins, and the cookies of the ads.",
   },
   {
-    question: "Are any spinning wheel tools truly offline?",
-    answer: "Real Wheel Picker works offline after the initial page load (it's a Progressive Web App). The wheel itself runs in your browser without requiring an active connection. Most competitors require online access for every spin.",
+    title: "What can you show afterwards?",
+    text: "When a prize is at stake, someone may doubt the result. A screen recording of the spin is the minimum. Stronger: a result sealed before the wheel turns, which anyone can check afterwards.",
+    here: "An <a href=\"/wheel-spinner-for-presentations\">official draw</a> shows a fingerprint of the result before the spin and gives a certificate to check it against.",
+  },
+  {
+    title: "How is it paid for?",
+    text: "A free wheel is paid for by advertising, by a paid plan, or by both. Check what the free version includes before you build an event around it.",
+    here: "Free, with no paid plan and no account. The site is paid for by ads.",
+  },
+];
+
+// What each maker states on its own site. `source` is where it was read.
+const WHEELS = [
+  {
+    name: "Real Wheel Picker",
+    url: "https://realwheelpicker.com/",
+    host: "realwheelpicker.com",
+    draw: "<code>crypto.getRandomValues()</code>, stated on each tool page.",
+    states: "Weights with the exact percentage of each entry; draws without repeats; a picker for each giveaway platform; official draws with a certificate.",
+    own: true,
+  },
+  {
+    name: "Wheel of Names",
+    url: "https://wheelofnames.com/",
+    host: "wheelofnames.com",
+    draw: "<code>crypto.getRandomValues()</code>, stated on its home page.",
+    states: "Weights that set the size of each segment; a short link to share a wheel.",
+    own: false,
+  },
+  {
+    name: "Picker Wheel",
+    url: "https://pickerwheel.com/",
+    host: "pickerwheel.com",
+    draw: "“An advanced algorithm”: its home page does not name the generator.",
+    states: "Three modes: normal, elimination and accumulation; separate wheels for numbers, teams, yes or no, letters, countries and more.",
+    own: false,
+  },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "What is the most random spinning wheel?",
+    a: "One that draws with a cryptographic generator such as crypto.getRandomValues() and says so. Real Wheel Picker does, and Wheel of Names states the same on its home page. When a tool does not say which generator it uses, you cannot tell from the outside.",
+  },
+  {
+    q: "Can a spinning wheel be rigged?",
+    a: "Any software could be. That is why the method matters: when the result comes from crypto.getRandomValues() in your own browser, nobody chooses it, the site included. Weights change the odds on purpose, so a fair tool shows them on the wheel and in the list.",
+  },
+  {
+    q: "Which spinning wheel is best for a classroom?",
+    a: "One that draws without repeats, so that every student is called once before anyone is called twice. On Real Wheel Picker the classroom picker removes each name once it is drawn and brings everyone back for the next round. Picker Wheel describes an elimination mode for the same purpose.",
+  },
+  {
+    q: "Which spinning wheel is best for a giveaway?",
+    a: "One that states its generator, handles weights if some entrants have bonus entries, and leaves you something to show afterwards. On Real Wheel Picker, the giveaway pickers draw winners and backups from a pasted list, and an official draw seals the result before the spin.",
+  },
+  {
+    q: "Do free spinning wheels store my lists?",
+    a: "It depends on the tool: some keep lists in your browser, others in an account on their servers, so read the privacy page first. On Real Wheel Picker, lists stay in your browser's storage and are not sent to our server.",
   },
 ];
 
@@ -38,299 +103,101 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Article",
-      "headline": "Best Free Spinning Wheel Tools 2026 — Top 5 Compared",
+      "headline": title,
       "description": description,
       "author": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
       "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
       "datePublished": "2026-01-01",
-      "dateModified": "2026-03-28",
+      "dateModified": "2026-12-04",
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/best-free-wheel-spinner" },
       "image": "https://realwheelpicker.com/og-default.png",
     },
     {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Best Free Wheel Spinner" },
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Best Free Spinning Wheels", "item": "https://realwheelpicker.com/best-free-wheel-spinner" },
       ],
     },
   ],
 };
-
-const tools = [
-  {
-    rank: 1,
-    name: "Real Wheel Picker",
-    url: "https://realwheelpicker.com",
-    tagline: "Best for giveaways, classrooms, and high-stakes draws",
-    randomness: "crypto.getRandomValues() ★★★★★",
-    randomnessOk: true,
-    privacy: "100% browser — no data stored",
-    privacyOk: true,
-    weighted: true,
-    noRepeat: true,
-    giveawayTools: true,
-    mobile: true,
-    ads: "Ads outside wheel area",
-    signup: false,
-    pros: ["Cryptographic randomness (not Math.random)", "No ads on the wheel itself", "Dedicated giveaway pickers for 10 platforms", "Weighted entries for bonus-entry giveaways", "No signup required — ever", "Works offline"],
-    cons: ["Newer tool — smaller brand recognition than Wheel of Names"],
-    verdict: "Best overall. The only tool with cryptographic randomness by default. Built-in giveaway pickers for every major platform.",
-  },
-  {
-    rank: 2,
-    name: "Wheel of Names",
-    url: "https://wheelofnames.com",
-    tagline: "Most popular — best for simple name picks",
-    randomness: "Math.random() ★★★☆☆",
-    randomnessOk: false,
-    privacy: "Cloud save = data stored",
-    privacyOk: false,
-    weighted: false,
-    noRepeat: true,
-    giveawayTools: false,
-    mobile: true,
-    ads: "Ads visible around wheel",
-    signup: false,
-    pros: ["25M+ monthly users — trusted brand", "Simple interface", "Shareable URLs for saved wheels", "Good mobile experience"],
-    cons: ["Uses Math.random() — not cryptographic", "No weighted entries", "No platform-specific giveaway tools", "Saving wheels requires data to leave browser"],
-    verdict: "Best for casual use where fairness isn't scrutinized. Not recommended for giveaways where 'rigged' accusations are a concern.",
-  },
-  {
-    rank: 3,
-    name: "Picker Wheel",
-    url: "https://pickerwheel.com",
-    tagline: "Good visual design, decent features",
-    randomness: "Math.random() ★★★☆☆",
-    randomnessOk: false,
-    privacy: "Account required for saving",
-    privacyOk: false,
-    weighted: true,
-    noRepeat: true,
-    giveawayTools: false,
-    mobile: true,
-    ads: "Significant ad presence",
-    signup: false,
-    pros: ["Weighted entries supported", "Good visual design", "Several spin modes (elimination, no-repeat)"],
-    cons: ["Math.random() for randomness", "Heavy ad presence", "No giveaway platform tools", "Slower load time"],
-    verdict: "Decent for weighted draws if you don't need giveaway tools. Loses to Real Wheel Picker on randomness quality and platform-specific features.",
-  },
-  {
-    rank: 4,
-    name: "Wheel Decide",
-    url: "https://wheeldecide.com",
-    tagline: "Simple and fast — nothing more",
-    randomness: "Math.random() ★★☆☆☆",
-    randomnessOk: false,
-    privacy: "Basic — no server storage claimed",
-    privacyOk: true,
-    weighted: false,
-    noRepeat: false,
-    giveawayTools: false,
-    mobile: true,
-    ads: "Moderate",
-    signup: false,
-    pros: ["Extremely simple interface", "Fast load", "No signup"],
-    cons: ["No weighted entries", "No no-repeat mode", "No giveaway tools", "Older design", "Math.random()"],
-    verdict: "Fine for very simple decisions. Lacks the features needed for giveaways, classrooms, or anything requiring fairness proof.",
-  },
-  {
-    rank: 5,
-    name: "Miniwebtool Spinner",
-    url: "https://miniwebtool.com/spinner",
-    tagline: "Basic random spinner for simple use cases",
-    randomness: "Math.random() ★★☆☆☆",
-    randomnessOk: false,
-    privacy: "Minimal",
-    privacyOk: true,
-    weighted: false,
-    noRepeat: false,
-    giveawayTools: false,
-    mobile: false,
-    ads: "Heavy",
-    signup: false,
-    pros: ["Simple to use", "No account required"],
-    cons: ["No weighted entries", "No no-repeat mode", "No giveaway tools", "Poor mobile experience", "Heavy ads", "Math.random()"],
-    verdict: "Last resort for extremely simple decisions. Not suitable for giveaways, classrooms, or any situation requiring proven fairness.",
-  },
-];
-
-const features = [
-  { label: "Randomness", key: "randomness" },
-  { label: "Weighted entries", key: "weighted" },
-  { label: "No-repeat mode", key: "noRepeat" },
-  { label: "Giveaway tools", key: "giveawayTools" },
-  { label: "Mobile", key: "mobile" },
-  { label: "Signup required", key: "signup" },
-];
 ---
 
 <Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Best Free Wheel Spinner", url: "https://realwheelpicker.com/best-free-wheel-spinner" },
-  ]} />
-
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
       <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
         <a href="/" class="hover:text-primary transition-colors">Home</a>
         <span>/</span>
-        <span class="text-foreground">Best Free Wheel Spinner</span>
+        <span class="text-foreground">Best Free Spinning Wheels</span>
       </nav>
 
       <section class="space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-blue-500/10 text-blue-700 dark:text-blue-300">Comparison</span>
-          <span class="text-xs text-muted-foreground">March 2026 • 6 min read</span>
-        </div>
         <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
-          Best Free Spinning Wheel Tools 2026 — Top 5 Compared
+          Best free spinning wheels: what to check before you spin
         </h1>
         <p class="text-lg text-muted-foreground leading-relaxed">
-          Spinning wheel tools are not all equal. Some state exactly how they generate randomness and let you test it; others just say “fair” and ask you to trust them. If you're picking winners for a giveaway, classroom, or raffle, the difference matters. Here's an honest comparison.
+          A wheel that picks a name looks the same everywhere. What differs is underneath: how the result is drawn, where your list goes, and what you can show when someone doubts the result. Here is what to check, and what three popular wheels say about themselves.
         </p>
+        <p class="text-sm text-muted-foreground">Updated {CHECKED} · 5 min read</p>
       </section>
 
-      <!-- Quick verdict -->
-      <section class="doc-section space-y-3">
-        <h2 class="font-bold text-foreground">Quick verdict</h2>
-        <ul class="space-y-2 text-sm text-muted-foreground">
-          <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0 mt-0.5" /> <span><strong class="text-foreground">Best overall:</strong> Real Wheel Picker — cryptographic randomness, giveaway tools, weighted draws, no ads on wheel</span></li>
-          <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> <span><strong class="text-foreground">Best for casual use:</strong> Wheel of Names — biggest brand, simple, shareable links</span></li>
-          <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> <span><strong class="text-foreground">Best for weighted draws (alternative):</strong> Picker Wheel — supports weighted entries</span></li>
-          <li class="flex items-start gap-2"><XCircle className="w-4 h-4 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" /> <span><strong class="text-foreground">Avoid for giveaways:</strong> Wheel Decide, Miniwebtool — no weighted mode, Math.random() only</span></li>
-        </ul>
+      <aside class="callout">
+        <p>
+          <strong>Who is writing.</strong> We make Real Wheel Picker, one of the wheels named below. So this is a checklist, not a ranking. What we say about the other tools is what their own websites state, read in {CHECKED}, with the link: check it before you rely on it.
+        </p>
+      </aside>
+
+      <section class="space-y-6">
+        <h2 class="text-2xl font-bold text-foreground">Six things to check</h2>
+        <ol class="check-list">
+          {CHECKS.map((c) => (
+            <li>
+              <h3>{c.title}</h3>
+              <p set:html={c.text} />
+              <p class="check-here"><strong>On Real Wheel Picker.</strong> <Fragment set:html={c.here} /></p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <!-- Why randomness method matters -->
       <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why the Randomness Method Matters</h2>
+        <h2 class="text-2xl font-bold text-foreground">What three popular wheels say about themselves</h2>
         <p class="text-muted-foreground leading-relaxed">
-          JavaScript's default generator, <code>Math.random()</code>, is pseudorandom: fast and fine for games, but not designed for security, and browsers make no promise about its unpredictability. Tools built for scrutiny use the Web Crypto API instead, and say so.
+          Each line is what the maker states on its own site, read in {CHECKED}. A feature that is not listed may still exist: we only list what we read there.
         </p>
-        <p class="text-muted-foreground leading-relaxed">
-          <strong class="text-foreground">Real Wheel Picker uses <code>crypto.getRandomValues()</code></strong> — the Web Crypto API, which pulls entropy directly from hardware random number generators built into modern CPUs. The output is not predictable, not reproducible, and meets the same standard used in SSL encryption, password generation, and online banking.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For casual use (deciding what to eat, classroom warm-ups), Math.random() is fine. For giveaways, raffles, and situations where "rigged" accusations are a real risk — cryptographic randomness is the only defensible standard.
-        </p>
-      </section>
-
-      <!-- Detailed tool reviews -->
-      <section class="space-y-8">
-        <h2 class="text-2xl font-bold text-foreground">The 5 Best Free Spinning Wheel Tools</h2>
-        {tools.map((tool) => (
-          <div class="ruled space-y-4">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-xs font-bold bg-primary/20 text-primary px-2 py-0.5 rounded-full">#{tool.rank}</span>
-                  <h3 class="text-xl font-bold text-foreground">{tool.name}</h3>
-                </div>
-                <p class="text-sm text-muted-foreground">{tool.tagline}</p>
-              </div>
-              {tool.rank === 1 && (
-                <span class="text-xs font-bold bg-green-500/20 text-green-700 dark:text-green-400 px-3 py-1 rounded-full">Our Pick</span>
-              )}
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-3 text-sm">
-              <div class="space-y-1.5">
-                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Randomness</p>
-                <p class={`font-medium ${tool.randomnessOk ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-300'}`}>{tool.randomness}</p>
-              </div>
-              <div class="space-y-1.5">
-                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Privacy</p>
-                <p class={`text-sm ${tool.privacyOk ? 'text-green-700 dark:text-green-400' : 'text-muted-foreground'}`}>{tool.privacy}</p>
-              </div>
-              <div class="space-y-1.5">
-                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Ads</p>
-                <p class="text-sm text-muted-foreground">{tool.ads}</p>
-              </div>
-              <div class="space-y-1.5">
-                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Account required</p>
-                <p class={`text-sm ${!tool.signup ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-300'}`}>{tool.signup ? "Required to save" : "Never"}</p>
-              </div>
-            </div>
-
-            <div class="grid sm:grid-cols-3 gap-2">
-              {[
-                { label: "Weighted draws", ok: tool.weighted },
-                { label: "No-repeat mode", ok: tool.noRepeat },
-                { label: "Giveaway tools", ok: tool.giveawayTools },
-              ].map((f) => (
-                <div class={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg ${f.ok ? 'bg-green-500/5 border border-green-500/20' : 'bg-muted/30 border border-border'}`}>
-                  {f.ok
-                    ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0" />
-                    : <XCircle className="w-4 h-4 text-muted-foreground/50 flex-shrink-0" />}
-                  <span class={f.ok ? 'text-foreground' : 'text-muted-foreground'}>{f.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-4 text-sm">
-              <div>
-                <p class="font-semibold text-green-700 dark:text-green-400 mb-1.5">Pros</p>
-                <ul class="space-y-1">
-                  {tool.pros.map((p) => (
-                    <li class="text-muted-foreground flex items-start gap-1.5">
-                      <span class="text-green-700 dark:text-green-400 mt-0.5">+</span> {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p class="font-semibold text-red-700 dark:text-red-400 mb-1.5">Cons</p>
-                <ul class="space-y-1">
-                  {tool.cons.map((c) => (
-                    <li class="text-muted-foreground flex items-start gap-1.5">
-                      <span class="text-red-700 dark:text-red-400 mt-0.5">−</span> {c}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div class="bg-muted/40 rounded-lg p-3 text-sm">
-              <span class="font-semibold text-foreground">Verdict: </span>
-              <span class="text-muted-foreground">{tool.verdict}</span>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <!-- Feature matrix -->
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Quick Comparison Table</h2>
-        <div class="overflow-x-auto rounded-xl border border-border">
-          <table class="w-full text-sm border-collapse">
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="border-b border-border bg-primary/5">
-                <th class="text-left p-3 font-semibold text-foreground">Tool</th>
-                <th class="text-center p-3 font-semibold text-foreground">Randomness</th>
-                <th class="text-center p-3 font-semibold text-foreground">Weighted</th>
-                <th class="text-center p-3 font-semibold text-foreground">No-repeat</th>
-                <th class="text-center p-3 font-semibold text-foreground">Giveaway tools</th>
-                <th class="text-center p-3 font-semibold text-foreground">Signup</th>
+              <tr>
+                <th scope="col">Wheel</th>
+                <th scope="col">How the result is drawn</th>
+                <th scope="col">What its site states</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
-              {tools.map((t) => (
-                <tr class={t.rank === 1 ? "bg-primary/5" : ""}>
-                  <td class="p-3 font-medium text-foreground">{t.rank === 1 ? "★ " : ""}{t.name}</td>
-                  <td class="p-3 text-center">
-                    <span class={t.randomnessOk ? "text-green-700 dark:text-green-400 font-semibold" : "text-muted-foreground"}>
-                      {t.randomnessOk ? "Crypto" : "Math.random"}
+            <tbody>
+              {WHEELS.map((w) => (
+                <tr>
+                  <th scope="row">
+                    {w.name}
+                    <span class="table-source">
+                      {w.own
+                        ? <a href={w.url}>{w.host}</a>
+                        : <a href={w.url} rel="nofollow noopener" target="_blank">{w.host}</a>}
                     </span>
-                  </td>
-                  <td class="p-3 text-center">{t.weighted ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 mx-auto" /> : <XCircle className="w-4 h-4 text-muted-foreground/40 mx-auto" />}</td>
-                  <td class="p-3 text-center">{t.noRepeat ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 mx-auto" /> : <XCircle className="w-4 h-4 text-muted-foreground/40 mx-auto" />}</td>
-                  <td class="p-3 text-center">{t.giveawayTools ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 mx-auto" /> : <XCircle className="w-4 h-4 text-muted-foreground/40 mx-auto" />}</td>
-                  <td class="p-3 text-center">{t.signup ? <XCircle className="w-4 h-4 text-red-700 dark:text-red-400 mx-auto" /> : <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 mx-auto" />}</td>
+                  </th>
+                  <td set:html={w.draw} />
+                  <td>{w.states}</td>
                 </tr>
               ))}
             </tbody>
@@ -338,34 +205,48 @@ const features = [
         </div>
       </section>
 
-      <!-- FAQ -->
       <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
+        <h2 class="text-2xl font-bold text-foreground">Which wheel for which job</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          <strong class="text-foreground">A quick decision between friends.</strong> Any of the three does the job: write the options, spin, done.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          <strong class="text-foreground">A draw that may be disputed.</strong> Pick a wheel that states its generator: Real Wheel Picker and Wheel of Names both name <code>crypto.getRandomValues()</code>. If a prize is at stake, add proof: record the screen, or use an <a href="/wheel-spinner-for-presentations">official draw</a>, whose result is sealed before the spin.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          <strong class="text-foreground">A class or a list of prizes.</strong> You need a draw without repeats: <em>Remove each winner from the wheel</em> on this site, the elimination mode that Picker Wheel describes.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          <strong class="text-foreground">Entries that do not weigh the same.</strong> Bonus entries, raffle tickets, tiered prizes: use a wheel with weights, and prefer one that prints the percentage of each entry, like the <a href="/weighted-random-picker">weighted picker</a>.
+        </p>
+      </section>
+
+      <section class="space-y-4" id="faq">
+        <h2 class="text-2xl font-bold text-foreground">Questions about free spinning wheels</h2>
+        <div class="faq">
+          {FAQ.map(({ q, a }) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      <!-- CTA -->
       <section class="cta-band space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Try the best free spinning wheel</h2>
-        <p class="text-muted-foreground">Real Wheel Picker — cryptographic randomness, weighted draws, no ads on the wheel, no signup.</p>
-        <div class="flex flex-wrap justify-center gap-3">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity">
-            Spin the Wheel <ArrowRight className="w-5 h-5" />
+        <h2 class="text-2xl font-bold text-foreground">Try the wheel</h2>
+        <p class="text-muted-foreground">Write your list, spin, and see for yourself. Free, no account.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+            Spin the wheel
           </a>
-          <a href="/wheel-of-names-alternative" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:border-primary/50 transition-colors">
-            Wheel of Names vs RWP <ArrowRight className="w-5 h-5" />
+          <a href="/weighted-random-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+            Check the odds yourself
           </a>
         </div>
       </section>
-
     </main>
+
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>

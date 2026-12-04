@@ -171,15 +171,6 @@ export const POSTS: Post[] = [
     modified: "2026-12-04",
   },
   {
-    slug: "/blog/best-random-picker-tools",
-    title: "Best Free Random Picker Tools in 2026: Full Comparison",
-    excerpt: "Unbiased comparison of the top spinning wheel tools: Real Wheel Picker vs Wheel of Names vs Picker Wheel vs Random.org. Features, randomness, and verdict.",
-    tag: "Tools",
-    minutes: 9,
-    published: "2026-03-02",
-    modified: "2026-03-02",
-  },
-  {
     slug: "/blog/is-wheel-of-names-really-random",
     title: "Is Wheel of Names Really Random? The Math Behind Spinner Wheels",
     excerpt: "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and how to check that a wheel is fair.",
