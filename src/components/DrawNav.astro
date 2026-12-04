@@ -36,3 +36,13 @@ const nav = NAV[lang];
     <a href={href} aria-current={href === current ? 'page' : undefined}>{text}</a>
   ))}
 </nav>
+<script is:inline>
+  // On a phone the row scrolls sideways: start it with the current page's
+  // link in view (the last ones would otherwise be off screen).
+  document.querySelectorAll('nav.draw-nav').forEach(function (nav) {
+    var cur = nav.querySelector('[aria-current="page"]');
+    if (!cur || nav.scrollWidth <= nav.clientWidth) return;
+    var a = cur.getBoundingClientRect(), b = nav.getBoundingClientRect();
+    nav.scrollLeft += a.left - b.left - (nav.clientWidth - a.width) / 2;
+  });
+</script>
