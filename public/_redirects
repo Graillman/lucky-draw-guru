@@ -18,8 +18,8 @@
 /random-wheel/                   /wheel-of-names                 301
 /random-name-picker              /wheel-of-names                 301
 /random-name-picker/             /wheel-of-names                 301
-/team-generator                  /classroom-picker               301
-/team-generator/                 /classroom-picker               301
+/team-generator                  /random-team-generator          301
+/team-generator/                 /random-team-generator          301
 /raffle-picker                   /giveaway-picker                301
 /raffle-picker/                  /giveaway-picker                301
 # One comparison page, not two (the blog article scored tools we do not run).
@@ -29,12 +29,10 @@
 /secret-santa-picker/            /secret-santa-generator         301
 
 # Legacy short slugs
-/random-team-selector            /classroom-picker               301
-/random-team-selector/           /classroom-picker               301
+/random-team-selector            /random-team-generator          301
+/random-team-selector/           /random-team-generator          301
 /yes-or-no-wheel                 /yes-no-wheel                   301
 /yes-or-no-wheel/                /yes-no-wheel                   301
-/random-number-generator         /random-number-picker           301
-/random-number-generator/        /random-number-picker           301
 /random-decision-maker           /decision-wheel                 301
 /random-decision-maker/          /decision-wheel                 301
 /random-winner-picker            /giveaway-picker                301
