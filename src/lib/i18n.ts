@@ -1685,11 +1685,11 @@ const baseTranslations: Record<BaseLang, Translations> = {
     
     // Navigation
     navExploreTools: 'Plus d\'outils',
-    navHome: 'Accueil',
+    navHome: 'Tirage au sort',
     navRandomWheel: 'Roue aléatoire',
     navWheelOfNames: 'Roue des noms',
     navNamePicker: 'Sélecteur de noms',
-    navGiveaway: 'Jeu-concours',
+    navGiveaway: 'Concours Instagram',
     navWeighted: 'Roue avec pourcentage',
     navInstagram: 'Instagram',
     navTeams: 'Équipes',
@@ -1705,7 +1705,7 @@ const baseTranslations: Record<BaseLang, Translations> = {
     navImportCsv: 'Importer CSV',
     navImportTxt: 'Importer TXT',
     drawTitleDefault: 'Roue des choix',
-    navGiveawaySubtitle: 'Pour les influenceurs et créateurs de contenu',
+    navGiveawaySubtitle: 'Un gagnant parmi les commentaires',
     navFullscreen: 'Plein écran',
     languageMenu: 'Changer de langue',
     navSpinWheel: 'Tirage au sort',

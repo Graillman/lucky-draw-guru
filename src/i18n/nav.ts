@@ -10,7 +10,7 @@ export interface ToolLink { path: string; label: string; subtitle?: string; icon
 
 /** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
 export const LOCAL_PATHS: Record<string, Record<string, string>> = {
-  fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
+  fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/giveaway-picker': '/tirage-au-sort-instagram', '/instagram-giveaway-picker': '/tirage-au-sort-instagram', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
   es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce' },
