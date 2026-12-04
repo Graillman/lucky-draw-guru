@@ -1,0 +1,163 @@
+---
+// "Tirage au sort Instagram": the French page of the Instagram comment picker.
+// Same tool as /instagram-giveaway-picker (SEOPageIsland, in French), and the
+// bookmark in French, which opens this page with the comments.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import SEOPageIsland from '@/components/SEOPageIsland';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import { igBookmarklet, IG_HREFLANG } from '@/lib/igBookmarklet';
+
+// Searches: "tirage au sort instagram", "tirage au sort commentaire instagram",
+// "tirage au sort concours instagram gratuit".
+const title = "Tirage au sort Instagram gratuit, parmi les commentaires";
+const description = "Tous les commentaires de votre publication en un clic : doublons et votre compte retirés, vos règles appliquées. Gratuit, sans connexion à Instagram.";
+const bookmark = igBookmarklet("fr");
+
+const STEPS = [
+  { title: "Installez le favori, une seule fois", text: "Faites glisser le bouton « Commentaires Instagram » ci-dessus dans la barre de favoris de votre navigateur. Il y reste pour vos prochains concours." },
+  { title: "Cliquez dessus sur votre publication", text: "Ouvrez la publication du concours sur instagram.com, sur un ordinateur, et cliquez sur le favori. Il charge tous les commentaires, puis ouvre cette page avec tous les comptes." },
+  { title: "Réglez vos règles et lancez", text: "Amis à identifier, mot obligatoire, une chance par compte ou par commentaire, comptes à exclure, gagnants et suppléants. Lancez ensuite la roue, et filmez votre écran si vous voulez publier le tirage." },
+];
+
+const RULES = [
+  { title: "Un compte, une chance", text: "Une personne qui a commenté cinq fois est dans le tirage une seule fois. Si votre règlement donne une chance par commentaire, activez « Une chance par commentaire » : ce compte obtient une part plus grande de la roue." },
+  { title: "Les amis identifiés, comptés pour vous", text: "Réglez « Amis à identifier » sur le nombre prévu par votre règlement : les commentaires qui identifient moins de comptes sont mis de côté. S'identifier soi-même ou identifier le compte qui a publié ne compte pas." },
+  { title: "Votre propre publication n'est pas une participation", text: "Le compte qui a publié est laissé de côté automatiquement. Vous pouvez le remettre en un clic." },
+  { title: "Abonnements et mentions J'aime : à vérifier vous-même", text: "Les commentaires ne disent pas qui vous suit ni qui a aimé la publication. Vérifiez ces conditions pour le gagnant avant de l'annoncer, et passez au premier suppléant si besoin." },
+];
+
+const ANNOUNCE = [
+  "Publiez l'enregistrement d'écran du tirage en story ou en Reel, avec une capture du résultat : elle montre la date, l'heure et le nombre de comptes dans le tirage. Envoyez un message au gagnant avec un délai de réponse. Passé ce délai, annoncez le premier suppléant de la même façon.",
+  "Indiquez les règles dans la légende : qui peut participer, ce qu'il faut faire (commenter, identifier des amis, s'abonner), la date de fin et la date du tirage. Les <a href=\"https://help.instagram.com/179379842258600\" rel=\"noopener\">règles d'Instagram sur les promotions</a> demandent aussi que chaque participant dégage Instagram de toute responsabilité, et une mention précisant qu'Instagram ne parraine ni ne gère votre concours.",
+  "Pour un lot de valeur, utilisez <em>En faire un tirage officiel, avec certificat</em> sous les options : la même liste part vers un tirage dont le résultat est scellé avant le lancer, avec un certificat que chacun peut vérifier. Règlement, preuve et règles françaises des jeux-concours sont détaillés dans <a href=\"/comment-faire-un-tirage-au-sort\">comment faire un tirage au sort</a>.",
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Comment faire un tirage au sort Instagram gratuit ?", a: "Faites glisser le bouton « Commentaires Instagram » dans votre barre de favoris, ouvrez votre publication sur instagram.com sur un ordinateur et cliquez sur le favori : il charge tous les commentaires et ouvre cette page avec eux. Réglez vos règles, puis lancez la roue. C'est gratuit et sans inscription." },
+  { q: "Faut-il connecter son compte Instagram ?", a: "Non. Vous ne vous connectez nulle part et rien n'est envoyé à Instagram. Le favori lit la page de la publication que vous avez déjà ouverte, et les commentaires restent dans votre navigateur." },
+  { q: "Peut-on exiger que les participants identifient des amis ?", a: "Oui. Réglez « Amis à identifier » sur le nombre prévu par votre règlement. Les commentaires qui identifient moins d'autres comptes sont mis de côté, et le résumé sous la liste indique combien." },
+  { q: "Chaque commentaire peut-il compter comme une chance ?", a: "Oui, activez « Une chance par commentaire ». Une personne qui a commenté trois fois a alors trois fois plus de chances qu'une personne qui a commenté une fois, et la roue le montre par une part plus grande." },
+  { q: "Ma publication a des centaines de commentaires. Sont-ils tous pris en compte ?", a: "Le favori fait défiler les commentaires et charge les suivants jusqu'à ce qu'aucun nouveau n'apparaisse, pendant environ une minute et demie au plus, en affichant le compte. Cliquez de nouveau dessus si votre publication en a davantage : les commentaires déjà reçus sont ignorés." },
+  { q: "Peut-on faire le tirage depuis un téléphone ?", a: "Le favori qui relève les commentaires s'utilise sur un ordinateur. Sur téléphone, vous pouvez coller votre liste de participants dans la case et lancer le tirage de la même façon." },
+  { q: "L'outil fonctionne-t-il quelle que soit la langue d'Instagram ?", a: "Oui. Il lit la structure de la page, pas ses mots : il fonctionne avec Instagram en français, en anglais ou dans toute autre langue." },
+  { q: "Comment prouver que le tirage est honnête ?", a: "Filmez votre écran pendant que la roue tourne et publiez la vidéo en story ou en Reel. Le résultat affiche la date, l'heure et le nombre de participants. Pour un lot important, le tirage officiel ajoute un certificat que chacun peut vérifier." },
+];
+
+const RELATED = [
+  { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Un résultat scellé avant le lancer et un certificat que chacun peut vérifier." },
+  { href: "/comment-faire-un-tirage-au-sort", title: "Comment faire un tirage au sort", desc: "La méthode en cinq étapes, du règlement à la preuve." },
+  { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "La roue : un gagnant tiré au hasard dans n'importe quelle liste." },
+  { href: "/tirage-au-sort-nombres", title: "Tirage au sort de nombres", desc: "Pour une tombola ou des billets numérotés." },
+  { href: "/tiktok-giveaway-picker", title: "Tirage au sort TikTok (en anglais)", desc: "Un gagnant parmi les commentaires d'une vidéo." },
+  { href: "/youtube-giveaway-picker", title: "Tirage au sort YouTube (en anglais)", desc: "Collez les commentaires d'une vidéo, les comptes sont relevés." },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Tirage au sort Instagram",
+      "url": "https://realwheelpicker.com/tirage-au-sort-instagram",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "fr",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Tirage au sort", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Tirage au sort Instagram", "item": "https://realwheelpicker.com/tirage-au-sort-instagram" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="/tirage-au-sort-instagram"
+  locale="fr_FR"
+  jsonLd={jsonLd}
+  hreflangLinks={IG_HREFLANG}
+>
+  <div class="min-h-screen scene-giveaway" style="--brand: #e1306c">
+    <HeaderIsland client:load lang="fr" />
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+
+      <nav aria-label="Fil d'Ariane" class="text-xs text-muted-foreground flex gap-1 mb-6">
+        <a href="/tirage-au-sort" class="hover:text-foreground transition-colors">Tirage au sort</a>
+        <span>/</span>
+        <span class="text-foreground">Tirage au sort Instagram</span>
+      </nav>
+
+      <section class="page-hero" style="margin-bottom: 1.5rem">
+        <h1>Tirage au sort Instagram</h1>
+        <p>Récupérez tous les commentaires de votre publication en un clic. Les comptes sont relevés, les doublons et votre propre compte retirés, vos règles sur les amis identifiés et les mots appliquées, puis la roue tire gagnants et suppléants.</p>
+      </section>
+
+      <SEOPageIsland slug="instagram-giveaway-picker" lang="fr" hideHero hideSections client:load />
+
+      <!-- The bookmark that brings the comments: right below the tool, so the
+           wheel is whole on arrival. -->
+      <section class="ig-grab" aria-labelledby="ig-grab-title">
+        <div class="ig-grab-intro">
+          <h2 id="ig-grab-title" class="ig-grab-title">Tous les commentaires, en un clic</h2>
+          <p>Quand vous êtes connecté, Instagram retire les noms de compte d'une publication copiée. Ce favori les lit sur la page de la publication, puis ouvre l'outil ci-dessus avec tous les commentaires.</p>
+        </div>
+        <ol class="ig-grab-steps" role="list">
+          <li>
+            <span class="ig-grab-step">Faites glisser ce bouton dans votre barre de favoris</span>
+            <a class="ig-bookmark" href={bookmark.href} draggable="true" onclick="event.preventDefault(); this.nextElementSibling.hidden = false;">Commentaires Instagram → roue</a>
+            <span class="ig-grab-hint" hidden>Faites-le glisser dans la barre de favoris, puis cliquez dessus sur votre publication Instagram. Barre masquée ? Ctrl+Maj+B, ou Cmd+Maj+B sur Mac.</span>
+          </li>
+          <li><span class="ig-grab-step">Ouvrez la publication de votre concours sur instagram.com, sur un ordinateur</span></li>
+          <li><span class="ig-grab-step">Cliquez sur le favori : les commentaires se chargent, puis arrivent ici dans un nouvel onglet</span></li>
+        </ol>
+        <details class="ig-grab-code">
+          <summary>Ce que fait le favori, et son code</summary>
+          <p>Il ne s'exécute que lorsque vous cliquez dessus, sur la page Instagram que vous avez ouverte. Il fait défiler les commentaires jusqu'à ce qu'ils soient tous chargés, lit l'auteur de chacun, les comptes identifiés et le début du commentaire, puis les envoie à cette page et nulle part ailleurs. Il ne voit pas votre mot de passe, ne publie rien, n'aime rien et ne garde rien.</p>
+          <pre>{bookmark.code}</pre>
+        </details>
+      </section>
+
+      <Bands class="mt-10">
+        <BandSteps title="Relever les commentaires en une minute" steps={STEPS} />
+        <BandFacts
+          title="Ce qui compte comme une participation"
+          lede="Les règles que l'outil applique, à reprendre dans la légende de votre concours."
+          items={RULES}
+          layout="list"
+          tint="blue"
+        />
+        <BandText title="Annoncer le gagnant" paragraphs={ANNOUNCE} />
+        <BandFaq title="Questions sur le tirage au sort Instagram" items={FAQ} />
+        <BandLinks title="D'autres tirages au sort" links={RELATED} tint="gold" />
+      </Bands>
+
+    </main>
+
+    <GlobalFooterIsland client:idle lang="fr" />
+  </div>
+</Layout>

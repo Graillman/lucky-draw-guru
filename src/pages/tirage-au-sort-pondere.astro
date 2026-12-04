@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
+import DrawNav from '@/components/DrawNav.astro';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -249,6 +250,8 @@ const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${hre
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
           La taille de chaque part suit son pourcentage. L'onglet Simulateur rejoue 10&#8239;000 tirages pour vérifier que le hasard respecte vos chances.
         </p>
+
+        <DrawNav lang="fr" current="/tirage-au-sort-pondere" />
       </div>
 
       <Bands>

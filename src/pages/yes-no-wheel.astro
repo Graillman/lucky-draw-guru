@@ -9,6 +9,7 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { YESNO_HREFLANG } from '@/data/yesNoPages';
 
 // Search Console: "yes or no", "yes or no wheel", "spin the wheel yes or no",
 // "yes or no generator", "yes no coin flip", "yes or no dice" bring this page
@@ -99,7 +100,7 @@ const USES = [
 ];
 ---
 
-<Layout title={title} description={description} canonical="/yes-no-wheel" jsonLd={jsonLd}>
+<Layout title={title} description={description} canonical="/yes-no-wheel" jsonLd={jsonLd} hreflangLinks={YESNO_HREFLANG}>
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 

@@ -1,0 +1,93 @@
+---
+// A draw that is not a wheel (teams, order of passage, numbers) in one
+// language. Texts: data/drawToolPages.ts. Tool: components/DrawToolsIsland.tsx.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import DrawToolsIsland from '@/components/DrawToolsIsland';
+import DrawNav from '@/components/DrawNav.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import { DRAW_PAGES, drawHreflang, type DrawSlug } from '@/data/drawToolPages';
+import { homePath } from '@/i18n/nav';
+
+interface Props { slug: DrawSlug }
+const page = DRAW_PAGES[Astro.props.slug];
+const url = `https://realwheelpicker.com${page.path}`;
+const homeUrl = `https://realwheelpicker.com${homePath(page.lang)}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": `${url}#app`,
+      "name": page.h1,
+      "url": url,
+      "description": page.description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": page.locale.replace('_', '-'),
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": page.lang === 'fr' ? "EUR" : "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": page.faq.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": page.homeLabel, "item": homeUrl },
+        { "@type": "ListItem", "position": 2, "name": page.crumb, "item": url },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={page.title}
+  description={page.description}
+  canonical={page.path}
+  locale={page.locale}
+  jsonLd={jsonLd}
+  hreflangLinks={drawHreflang(page)}
+>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang={page.lang} />
+
+    <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
+      <div class="text-center pb-3">
+        <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+          {page.h1}
+          <span class="block md:inline md:ml-2 text-sm md:text-lg font-normal tracking-normal text-muted-foreground">{page.sub}</span>
+        </h1>
+      </div>
+
+      <DrawNav lang={page.lang} current={page.path} />
+
+      <DrawToolsIsland client:load tool={page.tool} lang={page.lang} />
+
+      <Bands>
+        <BandSteps title={page.stepsTitle} steps={page.steps} />
+        <BandFacts title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
+        <BandFacts title={page.usesTitle} items={page.uses} />
+        <BandText title={page.textTitle} tint="jade" paragraphs={page.text} />
+        <BandFaq title={page.faqTitle} items={page.faq} />
+        <BandLinks title={page.linksTitle} tint="gold" links={page.links} />
+      </Bands>
+    </main>
+
+    <GlobalFooterIsland client:idle lang={page.lang} />
+  </div>
+</Layout>

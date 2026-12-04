@@ -18,10 +18,12 @@ const principles = [{"t": "Zufall in kryptografischer Qualität", "d": "Jede Aus
 const uses = [{"t": "Gewinnspiele auf Instagram und TikTok", "d": "Füg die Liste der Teilnehmer ein, ein Name pro Zeile, und dreh das Rad bei laufender Bildschirmaufnahme: Deine Follower sehen, dass der Gewinner per Zufall gezogen wird."}, {"t": "Im Unterricht", "d": "Wer antwortet, wer an die Tafel kommt, in welcher Reihenfolge die Referate gehalten werden, ohne dass jemand Bevorzugung vermutet."}, {"t": "Reihenfolge und Dienste", "d": "Wer das Spiel beginnt, wer im Meeting zuerst spricht, wer diese Woche den Abwasch macht."}, {"t": "Alltagsentscheidungen", "d": "Was es heute zu essen gibt, welcher Film läuft, wohin es am Wochenende geht: Das Rad entscheidet, und keiner diskutiert."}];
 
 // Each tool is shown by its small wheel: unequal slices for the weighted draw.
-const tools = [
+const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }[] = [
   { href: "/gluecksrad-mit-prozent", t: "Glücksrad mit Prozent", d: "Gib jeder Option ihre eigene Chance, in Prozent oder als Gewicht, und lose mehrere Gewinner ohne Wiederholung aus.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
   { href: "/namenrad", t: "Glücksrad mit Namen", d: "Füge eine Namensliste ein und lose einen Namen aus: Abfrage im Unterricht, Reihenfolge, Freiwillige." },
   { href: "/wichteln-auslosen", t: "Wichteln auslosen", d: "Niemand zieht sich selbst, und jede Person bekommt einen privaten Link: ohne E-Mail und Anmeldung.", mw: "conic-gradient(from -90deg, var(--rose) 0 90deg, var(--emerald) 0 180deg, var(--rose) 0 270deg, var(--emerald) 0)" },
+  { href: "/ja-oder-nein", t: "Ja-oder-Nein-Rad", d: "Stell eine Frage und dreh: Ja oder Nein mit gleicher Chance, auf Wunsch mit „Vielleicht“.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
+  { href: "/kopf-oder-zahl", t: "Kopf oder Zahl", d: "Wirf online eine Münze, um zwischen zwei Optionen zu entscheiden, exakt 50/50.", mw: "var(--amber)", glyph: "coin" },
 ];
 
 const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen & neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nein. Die Liste bleibt in deinem Browser. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
@@ -116,9 +118,16 @@ const jsonLd = {
       <section class="band is-tinted">
         <h2 class="band-title">Ein Glücksrad für jede Situation</h2>
         <div class="tool-list">
-          {tools.map(({ href, t, d, mw }) => (
+          {tools.map(({ href, t, d, mw, glyph }) => (
             <a href={href} class="tool">
-              <span class="mini-wheel" style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true"></span>
+              <span class:list={["mini-wheel", glyph && "is-plain"]} style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true">
+                {glyph === "coin" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <polygon fill="currentColor" points="20,13 21.76,17.57 26.66,17.84 22.85,20.93 24.11,25.66 20,23 15.89,25.66 17.15,20.93 13.34,17.84 18.24,17.57" />
+                  </svg>
+                )}
+              </span>
               <div>
                 <h3 class="tool-name">{t}</h3>
                 <p class="tool-desc">{d}</p>

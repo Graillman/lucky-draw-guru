@@ -4,7 +4,8 @@
 
 export type ToolIconName =
   | "wheel" | "names" | "weighted" | "yesno" | "coin" | "decision" | "number"
-  | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy" | "santa";
+  | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy" | "santa"
+  | "teams" | "order";
 
 const P = {
   red: "#e0452f", gold: "#f4b72f", blue: "#2d5cc8", rose: "#f28c9b", jade: "#178f66",
@@ -16,6 +17,7 @@ const TILE: Record<ToolIconName, string> = {
   wheel: "#fde9e5", names: "#fde9e5", weighted: "#e7edfb", yesno: "#e3f3ec", coin: "#fdf3dc",
   decision: "#e7edfb", number: "#efecf8", giveaway: "#fdf3dc", classroom: "#fde9e5", truth: "#fdebef",
   party: "#fdf3dc", bottle: "#e3f3ec", presentation: "#e7edfb", fantasy: "#efecf8", santa: "#e3f3ec",
+  teams: "#e7edfb", order: "#fdf3dc",
 };
 
 function Glyph({ name }: { name: ToolIconName }) {
@@ -144,6 +146,28 @@ function Glyph({ name }: { name: ToolIconName }) {
           <path d="M12 10v3.4A3.4 3.4 0 0 1 8.6 10Z" fill={P.blue} />
           <path d="M12 10H8.6A3.4 3.4 0 0 1 12 6.6Z" fill={P.jade} />
           <path d="M12 16v3.4M8.5 20h7" stroke={P.ink} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      );
+    case "teams":
+      // two team sheets, each with its coloured band
+      return (
+        <>
+          <rect x="2.5" y="5.5" width="8.6" height="13" rx="1.7" fill={P.cream} stroke={P.ink} strokeWidth="1.1" />
+          <path d="M2.5 7.2a1.7 1.7 0 0 1 1.7-1.7h5.2a1.7 1.7 0 0 1 1.7 1.7v2.1H2.5Z" fill={P.red} />
+          <path d="M4.6 12.3h4.4M4.6 15h3" stroke={P.ink} strokeWidth="1.2" strokeLinecap="round" />
+          <rect x="12.9" y="5.5" width="8.6" height="13" rx="1.7" fill={P.cream} stroke={P.ink} strokeWidth="1.1" />
+          <path d="M12.9 7.2a1.7 1.7 0 0 1 1.7-1.7h5.2a1.7 1.7 0 0 1 1.7 1.7v2.1h-8.6Z" fill={P.blue} />
+          <path d="M15 12.3h4.4M15 15h3" stroke={P.ink} strokeWidth="1.2" strokeLinecap="round" />
+        </>
+      );
+    case "order":
+      // a numbered running order: three ranks, three lines
+      return (
+        <>
+          <circle cx="6" cy="6.2" r="2.5" fill={P.red} />
+          <circle cx="6" cy="12" r="2.5" fill={P.blue} />
+          <circle cx="6" cy="17.8" r="2.5" fill={P.gold} />
+          <path d="M11.2 6.2h9M11.2 12h9M11.2 17.8h6" stroke={P.ink} strokeWidth="1.6" strokeLinecap="round" />
         </>
       );
     case "fantasy":

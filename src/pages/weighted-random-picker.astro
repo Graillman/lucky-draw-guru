@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
+import DrawNav from '@/components/DrawNav.astro';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -257,6 +258,8 @@ const ALGORITHM = [
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
           Each slice is as large as its odds. The Simulator tab replays 10,000 draws so you can check that chance follows your weights.
         </p>
+
+        <DrawNav lang="en" current="/weighted-random-picker" />
       </div>
 
       <Bands>

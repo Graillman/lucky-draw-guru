@@ -3,7 +3,7 @@ import type { Translations } from "@/lib/i18n";
 import FeedbackBox from "@/components/FeedbackBox";
 import { EXTRA_UI } from "@/i18n/extra";
 import { LANG_META, type LangMeta } from "@/i18n/langs";
-import { toolLinks } from "@/i18n/nav";
+import { localPath, toolLinks } from "@/i18n/nav";
 
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
@@ -52,13 +52,14 @@ const LOCAL_LINKS: Record<string, LinkColumn> = {
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
   ]},
   fr: { title: 'En français', links: [
-    { href: '/tirage-au-sort', label: 'Tirage au sort' },
+    { href: '/comment-faire-un-tirage-au-sort', label: 'Comment faire un tirage au sort' },
     { href: '/tirage-aleatoire', label: 'Tirage aléatoire' },
     { href: '/roue-des-noms', label: 'Roue des noms' },
     { href: '/tirage-au-sort-pondere', label: 'Roue de la chance avec pourcentage' },
     { href: '/pile-ou-face', label: 'Pile ou face' },
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
+    { href: '/tirage-au-sort-instagram', label: 'Tirage au sort Instagram' },
     { href: '/mentions-legales', label: 'Mentions légales' },
   ]},
   de: { title: 'Auf Deutsch', links: [
@@ -152,7 +153,7 @@ const GlobalFooterInner = () => {
               {/* BUG FIX: this link previously pointed at /giveaway-picker
                   (the generic tool) instead of the dedicated Instagram page.
                   Multiplied by every page on the site = massive SEO leak. */}
-              <a href="/instagram-giveaway-picker" className="footer-link">Instagram</a>
+              <a href={localPath(language, "/instagram-giveaway-picker")} className="footer-link">Instagram</a>
               <a href="/tiktok-giveaway-picker" className="footer-link">TikTok</a>
               <a href="/youtube-giveaway-picker" className="footer-link">YouTube</a>
               <a href="/discord-giveaway-picker" className="footer-link">Discord</a>

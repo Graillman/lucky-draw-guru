@@ -39,6 +39,26 @@ const UI: Record<string, {
     streak: (n, side) => `${n} × ${side} d'affilée`, score: "Paris gagnés", history: "Derniers lancers", reset: "Recommencer", sound: "Son activé", soundOff: "Son coupé",
     key: "Espace", empty: "Vos lancers s'afficheront ici.", flipping: "En l'air…",
   },
+  es: {
+    call: "Tu apuesta", noCall: "Sin apuesta", won: "¡Acertaste!", lost: "Esta vez no", flips: (n) => `${n} ${n === 1 ? "lanzamiento" : "lanzamientos"}`,
+    streak: (n, side) => `${side} ${n} veces seguidas`, score: "Apuestas ganadas", history: "Últimos lanzamientos", reset: "Empezar de nuevo", sound: "Sonido activado", soundOff: "Sonido desactivado",
+    key: "Espacio", empty: "Tus lanzamientos aparecerán aquí.", flipping: "En el aire…",
+  },
+  pt: {
+    call: "Sua aposta", noCall: "Sem aposta", won: "Acertou!", lost: "Não foi dessa vez", flips: (n) => `${n} ${n === 1 ? "lançamento" : "lançamentos"}`,
+    streak: (n, side) => `${side} ${n} vezes seguidas`, score: "Apostas ganhas", history: "Últimos lançamentos", reset: "Recomeçar", sound: "Som ligado", soundOff: "Som desligado",
+    key: "Espaço", empty: "Seus lançamentos aparecem aqui.", flipping: "No ar…",
+  },
+  de: {
+    call: "Dein Tipp", noCall: "Kein Tipp", won: "Richtig getippt!", lost: "Diesmal nicht", flips: (n) => `${n} ${n === 1 ? "Wurf" : "Würfe"}`,
+    streak: (n, side) => `${n}-mal ${side} in Folge`, score: "Richtige Tipps", history: "Letzte Würfe", reset: "Neu starten", sound: "Ton an", soundOff: "Ton aus",
+    key: "Leertaste", empty: "Deine Würfe erscheinen hier.", flipping: "In der Luft …",
+  },
+  it: {
+    call: "La tua scelta", noCall: "Nessuna scelta", won: "Indovinato!", lost: "Stavolta no", flips: (n) => `${n} ${n === 1 ? "lancio" : "lanci"}`,
+    streak: (n, side) => `${side} ${n} volte di fila`, score: "Scelte indovinate", history: "Ultimi lanci", reset: "Ricomincia", sound: "Audio attivo", soundOff: "Audio disattivato",
+    key: "Spazio", empty: "I tuoi lanci appariranno qui.", flipping: "In aria…",
+  },
 };
 
 const SOUND_PREF_KEY = "rwp:sound-on";
@@ -118,6 +138,10 @@ const CoinFlipperIsland = ({
   const ui = UI[lang] ?? UI.en;
   const nice = (s: Side) => (s === "heads" ? labelHeads : labelTails);
   const title = (s: Side) => { const w = nice(s).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
+  // Letter on a chip of the history. Where both sides start with the same
+  // letter (cara / cruz, cara / coroa), two letters tell them apart.
+  const sameInitial = labelHeads.charAt(0).toUpperCase() === labelTails.charAt(0).toUpperCase();
+  const chip = (s: Side) => (sameInitial ? title(s).slice(0, 2) : nice(s).charAt(0));
 
   const [side, setSide] = useState<Side>("heads");
   const [flipping, setFlipping] = useState(false);
@@ -210,6 +234,8 @@ const CoinFlipperIsland = ({
   let streak = 0;
   for (const h of history) { if (h === history[0]) streak++; else break; }
   const pct = (n: number) => (history.length ? Math.round((n / history.length) * 100) : 50);
+  // "50 %" where the language puts a space before the sign, "50%" elsewhere.
+  const percent = lang === "fr" ? "\u202F%" : lang === "de" || lang === "es" ? "\u00A0%" : "%";
 
   const toggleSound = () => setSoundOn((v) => {
     try { localStorage.setItem(SOUND_PREF_KEY, v ? "0" : "1"); } catch { /* */ }
@@ -265,13 +291,13 @@ const CoinFlipperIsland = ({
             </div>
 
             <div className="cf-stats">
-              <div className="cf-count"><span className="cf-dot is-heads" aria-hidden="true" />{title("heads")}<strong>{heads}</strong><em>{pct(heads)} %</em></div>
-              <div className="cf-count"><span className="cf-dot is-tails" aria-hidden="true" />{title("tails")}<strong>{tails}</strong><em>{pct(tails)} %</em></div>
+              <div className="cf-count"><span className="cf-dot is-heads" aria-hidden="true" />{title("heads")}<strong>{heads}</strong><em>{pct(heads)}{percent}</em></div>
+              <div className="cf-count"><span className="cf-dot is-tails" aria-hidden="true" />{title("tails")}<strong>{tails}</strong><em>{pct(tails)}{percent}</em></div>
               <div className="cf-bar" aria-hidden="true"><i style={{ width: `${pct(heads)}%` }} /></div>
               <p className="cf-meta">
                 {ui.flips(history.length)}
                 {streak > 1 && <> · <strong>{ui.streak(streak, title(history[0]))}</strong></>}
-                {callsMade > 0 && <> · {ui.score} : {callsWon}/{callsMade}</>}
+                {callsMade > 0 && <> · {ui.score}{lang === "fr" ? "\u202F:" : ":"} {callsWon}/{callsMade}</>}
               </p>
             </div>
 
@@ -282,7 +308,7 @@ const CoinFlipperIsland = ({
               ) : (
                 <ol className="cf-chips">
                   {history.map((h, i) => (
-                    <li key={history.length - i} className={`cf-chip is-${h}`} title={nice(h)}>{nice(h).charAt(0)}</li>
+                    <li key={history.length - i} className={`cf-chip is-${h}`} title={nice(h)}>{chip(h)}</li>
                   ))}
                 </ol>
               )}

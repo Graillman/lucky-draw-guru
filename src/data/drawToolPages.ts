@@ -1,0 +1,877 @@
+// Teams, order of passage, numbers: the texts of each page, in French and in
+// English (components/DrawToolPage.astro; the tool is components/DrawToolsIsland.tsx).
+//
+// Written from what the tool does (lib/groupDraw.ts): a Fisher–Yates shuffle
+// driven by crypto.getRandomValues, team sizes that differ by one at most,
+// numbers drawn without modulo bias, a share link that holds the result itself.
+// The names of the buttons quoted here are the ones the tool shows.
+
+import type { DrawTool } from '@/components/DrawToolsIsland';
+
+interface Item { title: string; text: string }
+interface QA { q: string; a: string }
+interface Link { href: string; title: string; desc: string }
+
+export interface DrawPage {
+  lang: 'fr' | 'en';
+  tool: DrawTool;
+  path: string;
+  /** The same tool in the other language. */
+  alternate: string;
+  locale: string;
+  title: string;
+  description: string;
+  h1: string;
+  sub: string;
+  homeLabel: string;
+  crumb: string;
+  stepsTitle: string;
+  steps: Item[];
+  factsTitle: string;
+  factsLede: string;
+  facts: Item[];
+  usesTitle: string;
+  uses: Item[];
+  textTitle: string;
+  text: string[];
+  faqTitle: string;
+  faq: QA[];
+  linksTitle: string;
+  links: Link[];
+}
+
+export type DrawSlug =
+  | 'tirage-au-sort-equipes'
+  | 'ordre-de-passage-aleatoire'
+  | 'tirage-au-sort-nombres'
+  | 'random-team-generator'
+  | 'list-randomizer'
+  | 'random-number-generator';
+
+export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
+  "tirage-au-sort-equipes": {
+    "lang": "fr",
+    "tool": "teams",
+    "path": "/tirage-au-sort-equipes",
+    "alternate": "/random-team-generator",
+    "locale": "fr_FR",
+    "title": "Tirage au sort d'équipes\u202F: générateur d'équipes aléatoires",
+    "description": "Collez vos noms, choisissez le nombre d'équipes ou de personnes par équipe\u202F: des équipes de taille égale, tirées au hasard. Gratuit, sans inscription.",
+    "h1": "Tirage au sort d'équipes",
+    "sub": "Des équipes de taille égale, formées au hasard",
+    "homeLabel": "Accueil",
+    "crumb": "Tirage au sort d'équipes",
+    "stepsTitle": "Comment faire des équipes au hasard",
+    "steps": [
+      {
+        "title": "Collez vos noms",
+        "text": "Un nom par ligne, ou importez un fichier Excel, CSV ou texte. La liste accepte jusqu'à 500 noms."
+      },
+      {
+        "title": "Choisissez la répartition",
+        "text": "Un nombre d'équipes, ou un nombre de personnes par équipe. La ligne au-dessus des équipes annonce le résultat avant le tirage\u202F: «\u202F13 noms · 4 équipes (4, 3, 3, 3)\u202F»."
+      },
+      {
+        "title": "Formez les équipes",
+        "text": "Les noms sont mélangés puis distribués un par un, comme des cartes. «\u202FRefaire les équipes\u202F» relance un tirage complet."
+      },
+      {
+        "title": "Gardez le résultat",
+        "text": "«\u202FCopier\u202F» donne le texte des équipes, «\u202FCopier le lien\u202F» une adresse qui rouvre ce résultat, et «\u202FImprimer\u202F» les sort sur papier."
+      }
+    ],
+    "factsTitle": "Comment les équipes sont tirées",
+    "factsLede": "Ce que l'outil fait quand vous appuyez sur le bouton.",
+    "facts": [
+      {
+        "title": "Un mélange, puis une distribution",
+        "text": "La liste est mélangée en entier par le générateur cryptographique de votre navigateur, <code>crypto.getRandomValues()</code>, puis les noms sont distribués à tour de rôle. Chaque personne a la même chance de tomber dans chaque équipe."
+      },
+      {
+        "title": "Des équipes de taille égale",
+        "text": "Les tailles ne diffèrent jamais de plus d'une personne. Avec un nombre de personnes par équipe, personne ne reste seul\u202F: 13 personnes par deux donnent cinq binômes et un trinôme."
+      },
+      {
+        "title": "Le hasard, pas le niveau",
+        "text": "L'outil ne connaît ni l'âge ni le niveau des joueurs\u202F: il tire au sort, il n'équilibre pas les forces. Plus bas, une méthode pour répartir les plus forts."
+      },
+      {
+        "title": "Vos noms restent chez vous",
+        "text": "La liste est enregistrée dans votre navigateur et n'est jamais envoyée. Le lien de partage contient le résultat après le signe #, une partie de l'adresse que le navigateur ne transmet pas au serveur."
+      }
+    ],
+    "usesTitle": "À quoi sert un tirage au sort d'équipes",
+    "uses": [
+      {
+        "title": "EPS et sport en club",
+        "text": "Des équipes faites en dix secondes, sans le moment où l'on choisit ses coéquipiers et où quelqu'un reste le dernier."
+      },
+      {
+        "title": "Travaux de groupe",
+        "text": "Binômes, trinômes ou groupes de quatre pour un exposé ou un TP. Le tirage bouscule les habitudes de la classe."
+      },
+      {
+        "title": "Tournois entre amis",
+        "text": "Pétanque, baby-foot, jeux de société, e-sport\u202F: collez les prénoms, fixez le nombre d'équipes, affichez le résultat sur l'écran."
+      },
+      {
+        "title": "Séminaires et ateliers",
+        "text": "Des tables de taille égale pour un atelier ou un brise-glace, avec des personnes qui ne travaillent pas ensemble d'habitude."
+      }
+    ],
+    "textTitle": "Répartir les plus forts\u202F: la méthode des chapeaux",
+    "text": [
+      "Un tirage au sort pur peut réunir les trois meilleurs joueurs dans la même équipe. Si le niveau compte, faites comme les tirages de compétitions\u202F: un chapeau par niveau. Tirez d'abord les têtes de série, une par équipe, puis le reste du groupe.",
+      "Avec cet outil\u202F: collez seulement les joueurs les plus forts, autant que d'équipes, et formez les équipes\u202F: chacune en reçoit un. Notez le résultat, puis recommencez avec les autres joueurs et le même nombre d'équipes, et réunissez les deux tirages. Chaque équipe a son joueur fort, et tout le reste est dû au hasard."
+    ],
+    "faqTitle": "Questions sur le tirage au sort d'équipes",
+    "faq": [
+      {
+        "q": "Comment faire des équipes au hasard\u202F?",
+        "a": "Collez un nom par ligne, choisissez un nombre d'équipes ou de personnes par équipe, puis appuyez sur «\u202FFormer les équipes\u202F». La liste est mélangée et les noms sont distribués un par un. C'est gratuit et sans inscription."
+      },
+      {
+        "q": "Que se passe-t-il si le compte ne tombe pas juste\u202F?",
+        "a": "Les tailles diffèrent d'une personne au plus. Avec un nombre de personnes par équipe, les personnes en trop rejoignent une équipe, ou forment une équipe de plus quand elles sont assez nombreuses\u202F: personne ne reste seul. La ligne au-dessus des équipes indique les tailles avant le tirage."
+      },
+      {
+        "q": "Les équipes sont-elles équilibrées en niveau\u202F?",
+        "a": "Non. Le tirage est entièrement dû au hasard et ne tient compte ni du niveau ni de l'âge. Pour répartir les plus forts, tirez-les d'abord à part, un par équipe, puis tirez le reste du groupe."
+      },
+      {
+        "q": "Peut-on désigner des capitaines\u202F?",
+        "a": "Oui\u202F: activez «\u202FDésigner un capitaine par équipe\u202F». Le premier nom distribué à chaque équipe est marqué capitaine. Comme la liste est mélangée avant la distribution, chaque personne a la même chance de l'être."
+      },
+      {
+        "q": "Comment garder ou partager le résultat\u202F?",
+        "a": "«\u202FCopier\u202F» place le texte des équipes dans le presse-papiers, prêt à coller dans un message. «\u202FCopier le lien\u202F» donne une adresse qui rouvre ce résultat avec sa date. «\u202FImprimer\u202F» n'imprime que les équipes."
+      },
+      {
+        "q": "Le lien prouve-t-il que le tirage est honnête\u202F?",
+        "a": "Non\u202F: le lien contient le résultat, il ne dit pas combien de tirages ont été faits avant. Pour un tirage à enjeu, faites-le devant les participants, ou utilisez le <a class=\"link-ink\" href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a>, qui affiche une empreinte du résultat avant de tourner."
+      },
+      {
+        "q": "Mes noms sont-ils enregistrés\u202F?",
+        "a": "Dans votre navigateur seulement, pour les retrouver à votre prochaine visite et dans les autres outils de tirage. Rien n'est envoyé à un serveur\u202F; «\u202FEffacer\u202F» vide la liste."
+      }
+    ],
+    "linksTitle": "D'autres tirages au sort",
+    "links": [
+      {
+        "href": "/tirage-au-sort",
+        "title": "Tirage au sort en ligne",
+        "desc": "La roue\u202F: un gagnant tiré au hasard dans votre liste."
+      },
+      {
+        "href": "/ordre-de-passage-aleatoire",
+        "title": "Ordre de passage aléatoire",
+        "desc": "La même liste, mélangée et numérotée."
+      },
+      {
+        "href": "/tirage-au-sort-nombres",
+        "title": "Tirage au sort de nombres",
+        "desc": "Un ou plusieurs nombres entre deux bornes."
+      },
+      {
+        "href": "/roue-des-noms",
+        "title": "Roue des noms",
+        "desc": "Tirez un prénom à la fois, devant la classe."
+      },
+      {
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
+      },
+      {
+        "href": "/tirage-au-sort-professionnel",
+        "title": "Tirage au sort professionnel",
+        "desc": "Plein écran et tirage vérifiable, pour un événement."
+      }
+    ]
+  },
+  "ordre-de-passage-aleatoire": {
+    "lang": "fr",
+    "tool": "order",
+    "path": "/ordre-de-passage-aleatoire",
+    "alternate": "/list-randomizer",
+    "locale": "fr_FR",
+    "title": "Ordre de passage aléatoire\u202F: tirage au sort d'une liste",
+    "description": "Collez vos noms et tirez un ordre de passage au hasard\u202F: liste numérotée, à copier, partager ou imprimer. Pour les oraux, exposés et tournois. Gratuit.",
+    "h1": "Ordre de passage aléatoire",
+    "sub": "Mélangez une liste, obtenez un ordre numéroté",
+    "homeLabel": "Accueil",
+    "crumb": "Ordre de passage aléatoire",
+    "stepsTitle": "Comment tirer au sort un ordre de passage",
+    "steps": [
+      {
+        "title": "Collez votre liste",
+        "text": "Un nom par ligne\u202F: élèves, candidats, équipes, sujets. Vous pouvez aussi importer un fichier Excel, CSV ou texte."
+      },
+      {
+        "title": "Tirez l'ordre",
+        "text": "Appuyez sur «\u202FTirer l'ordre de passage\u202F». La liste entière est mélangée et chaque nom reçoit son rang."
+      },
+      {
+        "title": "Affichez, copiez, imprimez",
+        "text": "L'ordre est lisible sur un vidéoprojecteur. «\u202FCopier\u202F» donne la liste numérotée, «\u202FCopier le lien\u202F» une adresse qui rouvre ce résultat, «\u202FImprimer\u202F» une feuille à afficher."
+      }
+    ],
+    "factsTitle": "Comment l'ordre est tiré",
+    "factsLede": "Un mélange complet, pas une suite de tirages.",
+    "facts": [
+      {
+        "title": "Un mélange de Fisher-Yates",
+        "text": "L'outil applique le mélange de Fisher-Yates avec le générateur cryptographique du navigateur, <code>crypto.getRandomValues()</code>. Tous les ordres possibles ont la même probabilité\u202F: 120 pour 5 noms, plus de 3,6 millions pour 10."
+      },
+      {
+        "title": "Chaque nom, une seule fois",
+        "text": "C'est un tirage sans remise\u202F: personne ne passe deux fois, personne n'est oublié. Deux lignes identiques comptent pour deux personnes\u202F; «\u202FRetirer les doublons\u202F» les réunit."
+      },
+      {
+        "title": "Aucune place n'est favorisée",
+        "text": "Être en haut ou en bas de votre liste ne change rien\u202F: chaque personne a la même chance d'obtenir chaque rang, le premier comme le dernier."
+      },
+      {
+        "title": "Vos noms restent chez vous",
+        "text": "La liste est enregistrée dans votre navigateur et n'est jamais envoyée. Le lien de partage contient le résultat après le signe #, une partie de l'adresse que le navigateur ne transmet pas au serveur."
+      }
+    ],
+    "usesTitle": "Quand tirer un ordre de passage",
+    "uses": [
+      {
+        "title": "Oraux et soutenances",
+        "text": "L'ordre des candidats tiré devant la classe\u202F: plus de discussion sur qui passe en premier."
+      },
+      {
+        "title": "Exposés et récitations",
+        "text": "Un ordre pour la séance, imprimé ou affiché au tableau, que tout le monde a vu tirer."
+      },
+      {
+        "title": "Tournois et concours",
+        "text": "L'ordre de jeu, l'ordre de service ou l'attribution des couloirs, sans passer par des papiers pliés."
+      },
+      {
+        "title": "Réunions",
+        "text": "L'ordre des prises de parole d'un tour de table, pour que ce ne soit pas toujours la même personne qui commence."
+      }
+    ],
+    "textTitle": "Tout l'ordre d'un coup, ou un nom à la fois\u202F?",
+    "text": [
+      "Deux façons de tirer donnent le même hasard. Tirer tout l'ordre d'un coup convient quand il faut l'annoncer ou l'afficher à l'avance\u202F: chacun sait quand il passe. Tirer un nom à la fois, avec la <a class=\"link-ink\" href=\"/roue-des-noms\">roue des noms</a> et son bouton «\u202FRetirer le gagnant et relancer\u202F», garde le suspense\u202F: personne ne sait qui sera le suivant.",
+      "Mathématiquement, c'est le même tirage sans remise\u202F: dans les deux cas, chaque ordre complet a la même probabilité. Choisissez selon l'ambiance que vous voulez, pas selon l'équité."
+    ],
+    "faqTitle": "Questions sur l'ordre de passage",
+    "faq": [
+      {
+        "q": "Comment tirer au sort un ordre de passage\u202F?",
+        "a": "Collez un nom par ligne et appuyez sur «\u202FTirer l'ordre de passage\u202F». La liste est mélangée en entier et numérotée. C'est gratuit, sans inscription, et la liste reste dans votre navigateur."
+      },
+      {
+        "q": "L'ordre est-il vraiment aléatoire\u202F?",
+        "a": "Oui. Le mélange utilise crypto.getRandomValues(), le générateur cryptographique du navigateur, avec la méthode de Fisher-Yates\u202F: tous les ordres possibles ont exactement la même probabilité."
+      },
+      {
+        "q": "Peut-on tirer l'ordre de plusieurs groupes\u202F?",
+        "a": "Oui, un groupe à la fois\u202F: collez la liste du premier groupe, tirez, copiez ou imprimez le résultat, puis recommencez avec le suivant. Pour répartir d'abord les personnes en groupes, utilisez le <a class=\"link-ink\" href=\"/tirage-au-sort-equipes\">tirage au sort d'équipes</a>."
+      },
+      {
+        "q": "Peut-on attribuer des sujets au hasard\u202F?",
+        "a": "Oui\u202F: tirez l'ordre des élèves, puis l'ordre des sujets, et associez les deux listes rang par rang. Le premier élève reçoit le premier sujet, et ainsi de suite."
+      },
+      {
+        "q": "Comment afficher l'ordre au vidéoprojecteur ou l'imprimer\u202F?",
+        "a": "Le résultat s'affiche sur une feuille numérotée, en deux colonnes quand la liste est longue. «\u202FImprimer\u202F» n'imprime que cette feuille, sans le reste de la page."
+      },
+      {
+        "q": "Comment prouver que l'ordre n'a été tiré qu'une fois\u202F?",
+        "a": "Tirez-le devant les personnes concernées\u202F: c'est la seule preuve qui vaille. Le lien de partage rouvre le résultat avec sa date, mais il ne dit pas combien de tirages l'ont précédé."
+      }
+    ],
+    "linksTitle": "D'autres tirages au sort",
+    "links": [
+      {
+        "href": "/tirage-au-sort-equipes",
+        "title": "Tirage au sort d'équipes",
+        "desc": "La même liste, répartie en équipes de taille égale."
+      },
+      {
+        "href": "/roue-des-noms",
+        "title": "Roue des noms",
+        "desc": "Un nom à la fois, pour garder le suspense."
+      },
+      {
+        "href": "/tirage-au-sort",
+        "title": "Tirage au sort en ligne",
+        "desc": "La roue\u202F: un gagnant tiré au hasard dans votre liste."
+      },
+      {
+        "href": "/tirage-au-sort-nombres",
+        "title": "Tirage au sort de nombres",
+        "desc": "Un ou plusieurs nombres entre deux bornes."
+      },
+      {
+        "href": "/tirage-aleatoire",
+        "title": "Tirage aléatoire",
+        "desc": "Une liste, un nom, en un clic."
+      },
+      {
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
+      }
+    ]
+  },
+  "tirage-au-sort-nombres": {
+    "lang": "fr",
+    "tool": "numbers",
+    "path": "/tirage-au-sort-nombres",
+    "alternate": "/random-number-generator",
+    "locale": "fr_FR",
+    "title": "Tirage au sort de nombres\u202F: générateur aléatoire",
+    "description": "Tirez un ou plusieurs nombres au hasard entre deux bornes, avec ou sans doublon\u202F: numéros de tombola, numéro gagnant, dé. Gratuit, sans inscription.",
+    "h1": "Tirage au sort de nombres",
+    "sub": "Un ou plusieurs nombres, entre deux bornes",
+    "homeLabel": "Accueil",
+    "crumb": "Tirage au sort de nombres",
+    "stepsTitle": "Comment tirer des nombres au hasard",
+    "steps": [
+      {
+        "title": "Fixez l'intervalle",
+        "text": "Le plus petit et le plus grand nombre possibles, tous deux compris\u202F: de 1 à 100, de 1 à 6 pour un dé, de 1 au nombre de billets vendus pour une tombola."
+      },
+      {
+        "title": "Choisissez combien de nombres",
+        "text": "De 1 à 100 par tirage. «\u202FSans doublon\u202F» garantit que le même nombre ne sort pas deux fois."
+      },
+      {
+        "title": "Tirez",
+        "text": "Les boules sortent une à une. «\u202FTrier du plus petit au plus grand\u202F» les range\u202F; «\u202FCopier\u202F» donne la liste, «\u202FCopier le lien\u202F» une adresse qui rouvre ce résultat."
+      }
+    ],
+    "factsTitle": "Comment les nombres sont tirés",
+    "factsLede": "Ce qui donne à chaque nombre la même chance.",
+    "facts": [
+      {
+        "title": "Un générateur cryptographique",
+        "text": "Chaque nombre vient de <code>crypto.getRandomValues()</code>, le générateur cryptographique du navigateur, et non d'une formule prévisible."
+      },
+      {
+        "title": "Aucun nombre favorisé",
+        "text": "L'outil écarte les valeurs qui déséquilibreraient le tirage (le «\u202Fbiais du modulo\u202F»)\u202F: chaque nombre de l'intervalle a exactement la même probabilité."
+      },
+      {
+        "title": "Avec ou sans remise",
+        "text": "«\u202FSans doublon\u202F» est un tirage sans remise\u202F: un nombre sorti ne peut plus sortir. Désactivez-le pour un tirage avec remise, comme plusieurs lancers d'un dé."
+      },
+      {
+        "title": "Rien n'est envoyé",
+        "text": "Le tirage se fait dans votre navigateur. Vos réglages y sont gardés pour votre prochaine visite."
+      }
+    ],
+    "usesTitle": "À quoi sert un tirage de nombres",
+    "uses": [
+      {
+        "title": "Tombola et loterie d'association",
+        "text": "Numérotez les billets, fixez l'intervalle de 1 au dernier billet vendu, tirez autant de numéros qu'il y a de lots."
+      },
+      {
+        "title": "Gagnant d'un concours",
+        "text": "Numérotez les participations dans l'ordre d'arrivée, puis tirez un nombre\u202F: le rang tiré désigne le gagnant."
+      },
+      {
+        "title": "Dés et jeux",
+        "text": "Un dé à 6, 20 ou 100 faces\u202F: fixez l'intervalle et désactivez «\u202FSans doublon\u202F» pour lancer plusieurs dés."
+      },
+      {
+        "title": "Exercices et échantillons",
+        "text": "Un numéro de question, une page au hasard, un échantillon de lignes dans un tableau."
+      }
+    ],
+    "textTitle": "Avec remise ou sans remise\u202F: lequel choisir\u202F?",
+    "text": [
+      "Dans un tirage sans remise, chaque nombre ne peut sortir qu'une fois\u202F: c'est le cas d'une tombola, où un billet ne gagne qu'un lot. Dans un tirage avec remise, le nombre tiré redevient disponible\u202F: c'est un dé qu'on relance, où le 6 peut sortir trois fois de suite.",
+      "La différence change les probabilités. Tirer 5 nombres sans remise entre 1 et 49 donne 1 906 884 combinaisons possibles, toutes aussi probables. Avec remise, chaque tirage est indépendant du précédent\u202F: un nombre déjà sorti a autant de chances de ressortir que les autres."
+    ],
+    "faqTitle": "Questions sur le tirage de nombres",
+    "faq": [
+      {
+        "q": "Comment tirer un nombre au hasard\u202F?",
+        "a": "Indiquez le plus petit et le plus grand nombre, laissez «\u202FCombien\u202F» sur 1 et appuyez sur «\u202FTirer les nombres\u202F». Les deux bornes font partie du tirage."
+      },
+      {
+        "q": "Le tirage est-il vraiment aléatoire\u202F?",
+        "a": "Oui. Les nombres viennent de crypto.getRandomValues(), le générateur cryptographique du navigateur, et l'outil corrige le biais du modulo\u202F: chaque nombre de l'intervalle a exactement la même probabilité."
+      },
+      {
+        "q": "Peut-on tirer plusieurs nombres sans doublon\u202F?",
+        "a": "Oui, jusqu'à 100 par tirage. Avec «\u202FSans doublon\u202F», un nombre ne sort qu'une fois\u202F; il faut donc que l'intervalle contienne au moins autant de nombres que vous en demandez."
+      },
+      {
+        "q": "Peut-on utiliser des nombres négatifs ou très grands\u202F?",
+        "a": "Oui\u202F: des nombres entiers, négatifs compris, sur un intervalle d'un milliard de valeurs au plus. Les nombres à virgule ne sont pas pris en charge."
+      },
+      {
+        "q": "Comment désigner le gagnant d'un concours avec un nombre\u202F?",
+        "a": "Numérotez les participants dans un ordre que tout le monde peut vérifier, par exemple l'ordre des commentaires, annoncez la règle à l'avance, puis tirez un nombre entre 1 et le nombre de participants. Pour tirer directement parmi des noms, utilisez la <a class=\"link-ink\" href=\"/tirage-au-sort\">roue de tirage au sort</a>."
+      },
+      {
+        "q": "Cet outil peut-il prédire les numéros du loto\u202F?",
+        "a": "Non. Il tire des nombres au hasard\u202F: aucun outil ne peut prévoir un tirage à venir, et un nombre déjà sorti n'est ni plus ni moins probable au tirage suivant."
+      }
+    ],
+    "linksTitle": "D'autres tirages au sort",
+    "links": [
+      {
+        "href": "/tirage-au-sort",
+        "title": "Tirage au sort en ligne",
+        "desc": "La roue\u202F: un gagnant tiré au hasard dans votre liste."
+      },
+      {
+        "href": "/tirage-au-sort-equipes",
+        "title": "Tirage au sort d'équipes",
+        "desc": "Une liste répartie en équipes de taille égale."
+      },
+      {
+        "href": "/ordre-de-passage-aleatoire",
+        "title": "Ordre de passage aléatoire",
+        "desc": "Une liste mélangée et numérotée."
+      },
+      {
+        "href": "/pile-ou-face",
+        "title": "Pile ou face",
+        "desc": "Une pièce qui tourne en l'air, exactement 50/50."
+      },
+      {
+        "href": "/comment-faire-un-tirage-au-sort",
+        "title": "Comment faire un tirage au sort",
+        "desc": "La méthode en cinq étapes\u202F: règle, liste, tirage, témoins, trace."
+      },
+      {
+        "href": "/roue-oui-ou-non",
+        "title": "Roue oui ou non",
+        "desc": "Une question, une réponse au hasard."
+      }
+    ]
+  },
+  "random-team-generator": {
+    "lang": "en",
+    "tool": "teams",
+    "path": "/random-team-generator",
+    "alternate": "/tirage-au-sort-equipes",
+    "locale": "en_US",
+    "title": "Random Team Generator: Split a List into Even Teams",
+    "description": "Paste your names, choose the number of teams or people per team, and get even teams picked at random. Copy, share or print the result. Free, no sign-up.",
+    "h1": "Random Team Generator",
+    "sub": "Even teams, picked by chance",
+    "homeLabel": "Home",
+    "crumb": "Random Team Generator",
+    "stepsTitle": "How to make random teams",
+    "steps": [
+      {
+        "title": "Paste your names",
+        "text": "One name per line, or import an Excel, CSV or text file. The list takes up to 500 names."
+      },
+      {
+        "title": "Choose how to split",
+        "text": "A number of teams, or a number of people per team. The line above the teams gives the result before the draw: \"13 names · 4 teams (4, 3, 3, 3)\"."
+      },
+      {
+        "title": "Make the teams",
+        "text": "The names are shuffled, then dealt one at a time like cards. \"Make new teams\" runs a whole new draw."
+      },
+      {
+        "title": "Keep the result",
+        "text": "\"Copy\" gives the teams as text, \"Copy link\" an address that reopens this result, and \"Print\" puts them on paper."
+      }
+    ],
+    "factsTitle": "How the teams are drawn",
+    "factsLede": "What the tool does when you press the button.",
+    "facts": [
+      {
+        "title": "A shuffle, then a deal",
+        "text": "The whole list is shuffled by your browser's cryptographic generator, <code>crypto.getRandomValues()</code>, then the names are dealt to each team in turn. Every person has the same chance of landing in every team."
+      },
+      {
+        "title": "Teams of even size",
+        "text": "Sizes never differ by more than one person. With a number of people per team, nobody is left alone: 13 people in pairs make five pairs and one group of three."
+      },
+      {
+        "title": "Chance, not skill",
+        "text": "The tool knows nothing about age or skill: it draws at random, it does not balance strength. Further down, a way to spread your strongest players."
+      },
+      {
+        "title": "Your names stay with you",
+        "text": "The list is saved in your browser and never sent. The share link holds the result after the # sign, a part of the address browsers do not send to the server."
+      }
+    ],
+    "usesTitle": "When to draw teams at random",
+    "uses": [
+      {
+        "title": "PE class and club sport",
+        "text": "Teams made in ten seconds, without the moment when captains pick and someone is left until last."
+      },
+      {
+        "title": "Group work",
+        "text": "Pairs, threes or groups of four for a project or a lab. The draw breaks up the usual groups."
+      },
+      {
+        "title": "Game nights and tournaments",
+        "text": "Board games, five-a-side, esports: paste the names, set the number of teams, put the result on the screen."
+      },
+      {
+        "title": "Workshops and offsites",
+        "text": "Tables of even size for a workshop or an icebreaker, with people who do not usually work together."
+      }
+    ],
+    "textTitle": "Spreading the strongest players: draw in pots",
+    "text": [
+      "A pure random draw can put your three best players on the same team. When skill matters, do what competition draws do: one pot per level. Draw the seeded players first, one per team, then the rest of the group.",
+      "With this tool: paste only the strongest players, as many as there are teams, and make the teams: each team gets one. Note the result, then do it again with the other players and the same number of teams, and put the two draws together. Each team has its strong player, and everything else is down to chance."
+    ],
+    "faqTitle": "Questions about the team generator",
+    "faq": [
+      {
+        "q": "How do I make random teams?",
+        "a": "Paste one name per line, choose a number of teams or of people per team, then press \"Make the teams\". The list is shuffled and the names are dealt one at a time. It is free and needs no account."
+      },
+      {
+        "q": "What happens when the numbers don't divide evenly?",
+        "a": "Team sizes differ by one person at most. With a number of people per team, the people left over join a team, or form one more team when there are enough of them: nobody is left alone. The line above the teams gives the sizes before the draw."
+      },
+      {
+        "q": "Are the teams balanced by skill?",
+        "a": "No. The draw is pure chance and takes no account of skill or age. To spread your strongest players, draw them first on their own, one per team, then draw the rest of the group."
+      },
+      {
+        "q": "Can it pick team captains?",
+        "a": "Yes: turn on \"Name a captain for each team\". The first name dealt to each team is marked as captain. Because the list is shuffled before the deal, everyone has the same chance of being one."
+      },
+      {
+        "q": "How do I keep or share the result?",
+        "a": "\"Copy\" puts the teams on the clipboard as text, ready to paste in a message. \"Copy link\" gives an address that reopens this result with its date. \"Print\" prints the teams only."
+      },
+      {
+        "q": "Does the link prove the draw was fair?",
+        "a": "No: the link holds the result; it does not say how many draws were made before it. For a draw with stakes, make it in front of the people concerned."
+      },
+      {
+        "q": "Are my names stored?",
+        "a": "In your browser only, so you find them on your next visit and in the other draw tools. Nothing is sent to a server; \"Clear\" empties the list."
+      }
+    ],
+    "linksTitle": "Other ways to draw",
+    "links": [
+      {
+        "href": "/list-randomizer",
+        "title": "List Randomizer",
+        "desc": "The same list, shuffled into a numbered order."
+      },
+      {
+        "href": "/random-number-generator",
+        "title": "Random Number Generator",
+        "desc": "One number or several, between two bounds."
+      },
+      {
+        "href": "/",
+        "title": "Wheel Picker",
+        "desc": "The wheel: one winner picked at random from your list."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Classroom Picker",
+        "desc": "Call on one student at a time, nobody twice."
+      },
+      {
+        "href": "/wheel-of-names",
+        "title": "Wheel of Names",
+        "desc": "A name picked on a spinning wheel."
+      },
+      {
+        "href": "/weighted-random-picker",
+        "title": "Weighted Wheel",
+        "desc": "When one entry should have better odds than another."
+      }
+    ]
+  },
+  "list-randomizer": {
+    "lang": "en",
+    "tool": "order",
+    "path": "/list-randomizer",
+    "alternate": "/ordre-de-passage-aleatoire",
+    "locale": "en_US",
+    "title": "List Randomizer: Shuffle Names into a Random Order",
+    "description": "Paste a list and shuffle it into a random, numbered order: speaking order, turn order, running order. Copy, share or print the result. Free, no sign-up.",
+    "h1": "List Randomizer",
+    "sub": "Shuffle a list, get a numbered order",
+    "homeLabel": "Home",
+    "crumb": "List Randomizer",
+    "stepsTitle": "How to put a list in random order",
+    "steps": [
+      {
+        "title": "Paste your list",
+        "text": "One entry per line: students, speakers, teams, topics. You can also import an Excel, CSV or text file."
+      },
+      {
+        "title": "Shuffle it",
+        "text": "Press \"Shuffle the list\". The whole list is shuffled and every entry gets its rank."
+      },
+      {
+        "title": "Show, copy, print",
+        "text": "The order reads well on a projector. \"Copy\" gives the numbered list, \"Copy link\" an address that reopens this result, and \"Print\" a sheet to pin up."
+      }
+    ],
+    "factsTitle": "How the order is drawn",
+    "factsLede": "One full shuffle, not a series of picks.",
+    "facts": [
+      {
+        "title": "A Fisher–Yates shuffle",
+        "text": "The tool runs a Fisher–Yates shuffle with the browser's cryptographic generator, <code>crypto.getRandomValues()</code>. Every possible order is equally likely: 120 of them for 5 names, more than 3.6 million for 10."
+      },
+      {
+        "title": "Every entry, exactly once",
+        "text": "It is a draw without replacement: nobody goes twice, nobody is left out. Two identical lines count as two people; \"Remove duplicates\" merges them."
+      },
+      {
+        "title": "No position is favoured",
+        "text": "Being at the top or the bottom of your list changes nothing: every entry has the same chance of every rank, first or last."
+      },
+      {
+        "title": "Your names stay with you",
+        "text": "The list is saved in your browser and never sent. The share link holds the result after the # sign, a part of the address browsers do not send to the server."
+      }
+    ],
+    "usesTitle": "When to shuffle a list",
+    "uses": [
+      {
+        "title": "Presentations and oral exams",
+        "text": "The speaking order drawn in front of the class: no more arguing about who goes first."
+      },
+      {
+        "title": "Turn order for games",
+        "text": "Who plays first, who serves, who gets which lane, without folded slips of paper."
+      },
+      {
+        "title": "Meetings and stand-ups",
+        "text": "The order of a round-table, so it is not always the same person who starts."
+      },
+      {
+        "title": "Assigning topics",
+        "text": "Shuffle the people, shuffle the topics, then pair the two lists rank by rank."
+      }
+    ],
+    "textTitle": "A whole order, or one name at a time?",
+    "text": [
+      "Two ways of drawing give the same randomness. Drawing the whole order at once suits a schedule you announce or pin up: everyone knows when their turn comes. Drawing one name at a time with the <a class=\"link-ink\" href=\"/random-picker-no-repeat\">no-repeat picker</a> keeps the suspense: nobody knows who is next.",
+      "Mathematically it is the same draw without replacement: either way, every complete order is equally likely. Choose for the mood you want, not for fairness."
+    ],
+    "faqTitle": "Questions about the list randomizer",
+    "faq": [
+      {
+        "q": "How do I put a list in random order?",
+        "a": "Paste one entry per line and press \"Shuffle the list\". The whole list is shuffled and numbered. It is free, needs no account, and the list stays in your browser."
+      },
+      {
+        "q": "Is the order really random?",
+        "a": "Yes. The shuffle uses crypto.getRandomValues(), the browser's cryptographic generator, with the Fisher–Yates method: every possible order has exactly the same probability."
+      },
+      {
+        "q": "Can I shuffle several groups?",
+        "a": "Yes, one group at a time: paste the first group, shuffle, copy or print the result, then do the next. To split people into groups first, use the <a class=\"link-ink\" href=\"/random-team-generator\">random team generator</a>."
+      },
+      {
+        "q": "Can I assign topics at random?",
+        "a": "Yes: shuffle the people, then shuffle the topics, and pair the two lists rank by rank. The first person gets the first topic, and so on."
+      },
+      {
+        "q": "How do I show or print the order?",
+        "a": "The result is a numbered sheet, in two columns when the list is long. \"Print\" prints that sheet only, without the rest of the page."
+      },
+      {
+        "q": "How can I show the list was shuffled only once?",
+        "a": "Shuffle it in front of the people concerned: that is the only real proof. The share link reopens the result with its date, but it does not say how many shuffles came before it."
+      }
+    ],
+    "linksTitle": "Other ways to draw",
+    "links": [
+      {
+        "href": "/random-team-generator",
+        "title": "Random Team Generator",
+        "desc": "The same list, split into teams of even size."
+      },
+      {
+        "href": "/random-picker-no-repeat",
+        "title": "No-Repeat Picker",
+        "desc": "One name at a time, to keep the suspense."
+      },
+      {
+        "href": "/",
+        "title": "Wheel Picker",
+        "desc": "The wheel: one winner picked at random from your list."
+      },
+      {
+        "href": "/random-number-generator",
+        "title": "Random Number Generator",
+        "desc": "One number or several, between two bounds."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Classroom Picker",
+        "desc": "Call on one student at a time, nobody twice."
+      },
+      {
+        "href": "/secret-santa-generator",
+        "title": "Secret Santa Generator",
+        "desc": "Who gives to whom: one private link per person."
+      }
+    ]
+  },
+  "random-number-generator": {
+    "lang": "en",
+    "tool": "numbers",
+    "path": "/random-number-generator",
+    "alternate": "/tirage-au-sort-nombres",
+    "locale": "en_US",
+    "title": "Random Number Generator: Pick Numbers in Any Range",
+    "description": "Draw one or several random numbers between two bounds, with or without repeats: raffle numbers, a winning number, a die. Free, no sign-up.",
+    "h1": "Random Number Generator",
+    "sub": "One number or several, between two bounds",
+    "homeLabel": "Home",
+    "crumb": "Random Number Generator",
+    "stepsTitle": "How to draw random numbers",
+    "steps": [
+      {
+        "title": "Set the range",
+        "text": "The lowest and the highest possible number, both included: 1 to 100, 1 to 6 for a die, 1 to the number of tickets sold for a raffle."
+      },
+      {
+        "title": "Choose how many",
+        "text": "From 1 to 100 numbers per draw. \"No repeats\" makes sure the same number cannot come out twice."
+      },
+      {
+        "title": "Draw",
+        "text": "The balls come out one by one. \"Sort from lowest to highest\" puts them in order; \"Copy\" gives the list, \"Copy link\" an address that reopens this result."
+      }
+    ],
+    "factsTitle": "How the numbers are drawn",
+    "factsLede": "What makes every number equally likely.",
+    "facts": [
+      {
+        "title": "A cryptographic generator",
+        "text": "Every number comes from <code>crypto.getRandomValues()</code>, the browser's cryptographic generator, not from a predictable formula."
+      },
+      {
+        "title": "No number is favoured",
+        "text": "The tool sets aside the values that would tilt the draw (the \"modulo bias\"): every number in the range has exactly the same probability."
+      },
+      {
+        "title": "With or without replacement",
+        "text": "\"No repeats\" is a draw without replacement: a number that has come out cannot come out again. Turn it off for a draw with replacement, like several rolls of a die."
+      },
+      {
+        "title": "Nothing is sent",
+        "text": "The draw happens in your browser. Your settings are kept there for your next visit."
+      }
+    ],
+    "usesTitle": "What a number draw is for",
+    "uses": [
+      {
+        "title": "Raffles",
+        "text": "Number the tickets, set the range from 1 to the last ticket sold, draw as many numbers as there are prizes."
+      },
+      {
+        "title": "A contest winner",
+        "text": "Number the entries in the order they arrived, then draw one number: its rank names the winner."
+      },
+      {
+        "title": "Dice and games",
+        "text": "A 6-, 20- or 100-sided die: set the range and turn off \"No repeats\" to roll several dice."
+      },
+      {
+        "title": "Exercises and samples",
+        "text": "A question number, a random page, a sample of rows in a table."
+      }
+    ],
+    "textTitle": "With or without replacement: which one?",
+    "text": [
+      "In a draw without replacement, each number can come out only once: a raffle, where a ticket wins one prize. In a draw with replacement, the number drawn goes back in: a die you roll again, where a 6 can come up three times in a row.",
+      "The difference changes the odds. Drawing 5 numbers without replacement between 1 and 49 gives 1,906,884 possible combinations, all equally likely. With replacement, each draw is independent of the one before: a number that has just come out is as likely as any other to come out again."
+    ],
+    "faqTitle": "Questions about the number generator",
+    "faq": [
+      {
+        "q": "How do I pick a random number?",
+        "a": "Enter the lowest and the highest number, leave \"How many\" on 1 and press \"Draw the numbers\". Both bounds are part of the draw."
+      },
+      {
+        "q": "Is it really random?",
+        "a": "Yes. The numbers come from crypto.getRandomValues(), the browser's cryptographic generator, and the tool corrects the modulo bias: every number in the range has exactly the same probability."
+      },
+      {
+        "q": "Can I draw several numbers with no repeats?",
+        "a": "Yes, up to 100 per draw. With \"No repeats\", a number comes out only once, so the range must hold at least as many numbers as you ask for."
+      },
+      {
+        "q": "Can I use negative or very large numbers?",
+        "a": "Yes: whole numbers, negatives included, over a range of one billion values at most. Decimals are not supported."
+      },
+      {
+        "q": "How do I pick a contest winner with a number?",
+        "a": "Number the entrants in an order everyone can check, such as the order of the comments, announce the rule beforehand, then draw a number between 1 and the number of entrants. To draw straight from names, use the <a class=\"link-ink\" href=\"/\">wheel picker</a>."
+      },
+      {
+        "q": "What is the difference with the number wheel?",
+        "a": "The <a class=\"link-ink\" href=\"/random-number-picker\">random number wheel</a> puts a short range on a spinning wheel, one slice per number. This generator handles wide ranges and several numbers at once."
+      },
+      {
+        "q": "Can it predict lottery numbers?",
+        "a": "No. It draws numbers at random: no tool can foresee a future draw, and a number that has already come out is neither more nor less likely next time."
+      }
+    ],
+    "linksTitle": "Other ways to draw",
+    "links": [
+      {
+        "href": "/random-number-picker",
+        "title": "Random Number Wheel",
+        "desc": "A short range on a spinning wheel, one slice per number."
+      },
+      {
+        "href": "/random-team-generator",
+        "title": "Random Team Generator",
+        "desc": "A list split into teams of even size."
+      },
+      {
+        "href": "/list-randomizer",
+        "title": "List Randomizer",
+        "desc": "A list shuffled into a numbered order."
+      },
+      {
+        "href": "/",
+        "title": "Wheel Picker",
+        "desc": "The wheel: one winner picked at random from your list."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Coin Flip",
+        "desc": "Heads or tails, exactly 50/50."
+      },
+      {
+        "href": "/yes-no-wheel",
+        "title": "Yes or No Wheel",
+        "desc": "A question, an answer picked by chance."
+      }
+    ]
+  }
+};
+
+const SITE = 'https://realwheelpicker.com';
+
+/** The two language versions of a page name each other. */
+export function drawHreflang(page: DrawPage) {
+  const other = page.lang === 'fr' ? 'en' : 'fr';
+  const en = page.lang === 'en' ? page.path : page.alternate;
+  return [
+    { hreflang: page.lang, href: SITE + page.path },
+    { hreflang: other, href: SITE + page.alternate },
+    { hreflang: 'x-default', href: SITE + en },
+  ];
+}

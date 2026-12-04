@@ -68,6 +68,8 @@ interface SEOPageIslandProps {
   hideHero?: boolean;
   /** The page writes its own sections under the tool: the island draws only the tool and the recent draws. */
   hideSections?: boolean;
+  /** Language of the page, for a page not written in English (the French Instagram draw). */
+  lang?: string;
 }
 
 // Pages where the "Tirage Personnalisé" (advanced/weighted) mode is relevant
@@ -103,6 +105,79 @@ const NO_REPEAT_SLUGS = new Set(['random-picker-no-repeat', 'classroom-picker'])
 // The page whose wheel can be filled with a range of whole numbers.
 const NUMBER_RANGE_SLUG = 'random-number-picker';
 const MAX_RANGE = 1000;
+
+// The giveaway options and the notes about the comments read from Instagram.
+// English and French: the pages that show them exist in these two languages.
+interface GiveawayUi {
+  waiting: string; waitingHint: string; cancel: string;
+  found: (accounts: number, comments: number) => string;
+  extraChances: (n: number) => string;
+  extraOnce: (n: number) => string;
+  hostOut: (name: string) => string;
+  withoutWord: (n: number, word: string) => string;
+  tooFewTags: (n: number, min: number) => string;
+  putBack: string; keepPasted: string; close: string;
+  backups: string; backupsTitle: string;
+  tags: string; tagsTitle: string;
+  word: string; wordTitle: string; wordPlaceholder: string;
+  eachComment: string; eachCommentTitle: string;
+  exclude: string; excludePlaceholder: string;
+  excluded: (n: number) => string;
+  countdown: string; countdownTitle: string;
+  official: string; officialHint: string;
+  /** The page that runs the same list as a certified draw. */
+  officialPath: string;
+}
+const GIVEAWAY_UI: Record<string, GiveawayUi> = {
+  en: {
+    waiting: "Waiting for the comments from Instagram…",
+    waitingHint: "They appear here as soon as the Instagram tab has read them. Keep that tab open.",
+    cancel: "Cancel",
+    found: (a, c) => `${a} ${a === 1 ? "account" : "accounts"} from ${c} Instagram ${c === 1 ? "comment" : "comments"}`,
+    extraChances: (n) => `, ${n} extra ${n === 1 ? "comment counts" : "comments count"} as extra chances`,
+    extraOnce: (n) => `, ${n} extra ${n === 1 ? "comment" : "comments"} from the same accounts counted once`,
+    hostOut: (name) => ` @${name} left out: it published the post.`,
+    withoutWord: (n, word) => ` ${n} ${n === 1 ? "comment does" : "comments do"} not contain “${word}”.`,
+    tooFewTags: (n, min) => ` ${n} ${n === 1 ? "comment tags" : "comments tag"} fewer than ${min} ${min === 1 ? "account" : "accounts"}.`,
+    putBack: "Put it back", keepPasted: "Keep the text as pasted", close: "Close",
+    backups: "Backup winners", backupsTitle: "Drawn after the winners, used in order if a winner does not answer.",
+    tags: "Tagged friends required", tagsTitle: "A comment counts only if it tags at least this many other accounts.",
+    word: "Required word", wordTitle: "Only comments containing this word or hashtag count. Capitals and accents do not matter.", wordPlaceholder: "e.g. #giveaway",
+    eachComment: "Each comment is an entry", eachCommentTitle: "Someone who commented three times gets three times the chances. Off: one entry per account.",
+    exclude: "Exclude", excludePlaceholder: "@yourbrand, @teammate",
+    excluded: (n) => `${n} ${n === 1 ? "account is" : "accounts are"} in the list but cannot win.`,
+    countdown: "3-2-1 countdown", countdownTitle: "Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.",
+    official: "Run it as an official draw, with a certificate",
+    officialHint: "Same list, equal chances, a result sealed before the spin and a link anyone can check.",
+    officialPath: "/wheel-spinner-for-presentations",
+  },
+  fr: {
+    waiting: "En attente des commentaires d'Instagram…",
+    waitingHint: "Ils s'affichent ici dès que l'onglet Instagram les a lus. Gardez cet onglet ouvert.",
+    cancel: "Annuler",
+    found: (a, c) => `${a} ${a > 1 ? "comptes" : "compte"} dans ${c} ${c > 1 ? "commentaires" : "commentaire"} Instagram`,
+    extraChances: (n) => (n > 1
+      ? `, ${n} commentaires supplémentaires comptent comme autant de chances en plus`
+      : `, 1 commentaire supplémentaire compte comme une chance en plus`),
+    extraOnce: (n) => (n > 1
+      ? `, ${n} commentaires supplémentaires des mêmes comptes comptés une seule fois`
+      : `, 1 commentaire supplémentaire du même compte compté une seule fois`),
+    hostOut: (name) => ` @${name} est laissé de côté\u202F: c'est le compte qui a publié.`,
+    withoutWord: (n, word) => ` ${n} ${n > 1 ? "commentaires ne contiennent" : "commentaire ne contient"} pas «\u202F${word}\u202F».`,
+    tooFewTags: (n, min) => ` ${n} ${n > 1 ? "commentaires identifient" : "commentaire identifie"} moins de ${min} ${min > 1 ? "comptes" : "compte"}.`,
+    putBack: "Le remettre", keepPasted: "Garder le texte tel que collé", close: "Fermer",
+    backups: "Suppléants", backupsTitle: "Tirés après les gagnants, utilisés dans l'ordre si un gagnant ne répond pas.",
+    tags: "Amis à identifier", tagsTitle: "Un commentaire compte seulement s'il identifie au moins ce nombre d'autres comptes.",
+    word: "Mot obligatoire", wordTitle: "Seuls les commentaires contenant ce mot ou ce hashtag comptent. Majuscules et accents sont ignorés.", wordPlaceholder: "ex. #concours",
+    eachComment: "Une chance par commentaire", eachCommentTitle: "Trois commentaires donnent trois fois plus de chances. Désactivé\u202F: une chance par compte.",
+    exclude: "Exclure", excludePlaceholder: "@votremarque, @collegue",
+    excluded: (n) => (n > 1 ? `${n} comptes sont dans la liste mais ne peuvent pas gagner.` : `${n} compte est dans la liste mais ne peut pas gagner.`),
+    countdown: "Compte à rebours 3-2-1", countdownTitle: "Affiche 3, 2, 1 avant chaque tirage. Pratique en live ou devant une classe.",
+    official: "En faire un tirage officiel, avec certificat",
+    officialHint: "Même liste, chances égales, un résultat scellé avant le lancer et un lien que chacun peut vérifier.",
+    officialPath: "/tirage-au-sort-professionnel",
+  },
+};
 
 // Several winners can be drawn with the roulette (one ball per winner) or with
 // the wheel. Labels of the switch, by language.
@@ -232,6 +307,7 @@ interface DrawSnapshot {
 const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections }: SEOPageIslandProps) => {
   const { t, language } = useLanguage();
   const isSocial = SOCIAL_SLUGS.has(slug);
+  const gw = GIVEAWAY_UI[language] ?? GIVEAWAY_UI.en;
   const isNumberPicker = slug === NUMBER_RANGE_SLUG;
   // The page's example: its own entries (1 to 10 on the number picker), or
   // example names in the language of the page.
@@ -335,7 +411,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     const bytes = new TextEncoder().encode(JSON.stringify({ n: lines.slice(0, 20000), ti: drawTitle || '' }));
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    window.location.href = '/wheel-spinner-for-presentations#w=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    window.location.href = gw.officialPath + '#w=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   };
 
   // Instagram: comments read from a pasted post page, and the giveaway's rules.
@@ -762,7 +838,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 mode={wheelModeShown}
                 winnersCount={wheelWinners}
                 colors={wheelColors}
-                clickToSpinLabel="Click to spin"
+                clickToSpinLabel={t.clickToSpin}
               />
             )}
             <div className="ws-launch-mobile" style={isSpinning ? HIDDEN : undefined}>{launch(launchMobileRef)}</div>
@@ -805,31 +881,27 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
           />
           {igWaiting && !ig && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
-              <p><span className="font-semibold">Waiting for the comments from Instagram…</span> They appear here as soon as the Instagram tab has read them. Keep that tab open.</p>
-              <button type="button" className="mt-1 underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgWaiting(false)}>Cancel</button>
+              <p><span className="font-semibold">{gw.waiting}</span> {gw.waitingHint}</p>
+              <button type="button" className="mt-1 underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgWaiting(false)}>{gw.cancel}</button>
             </div>
           )}
           {ig && igStats && igNoteOpen && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
               <p>
-                <span className="font-semibold">
-                  {igStats.names.length} {igStats.names.length === 1 ? "account" : "accounts"} from {ig.paste.comments.length} Instagram {ig.paste.comments.length === 1 ? "comment" : "comments"}
-                </span>
-                {igStats.repeats > 0 && (eachComment
-                  ? <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment counts" : "comments count"} as extra chances</>
-                  : <>, {igStats.repeats} extra {igStats.repeats === 1 ? "comment" : "comments"} from the same accounts counted once</>)}.
-                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && <> @{ig.paste.postAuthor} left out: it published the post.</>}
-                {requiredWord.trim() && igStats.withoutWord > 0 && <> {igStats.withoutWord} {igStats.withoutWord === 1 ? "comment does" : "comments do"} not contain “{requiredWord.trim()}”.</>}
-                {minTags > 0 && igStats.tooFewTags > 0 && <> {igStats.tooFewTags} {igStats.tooFewTags === 1 ? "comment tags" : "comments tag"} fewer than {minTags} {minTags === 1 ? "account" : "accounts"}.</>}
+                <span className="font-semibold">{gw.found(igStats.names.length, ig.paste.comments.length)}</span>
+                {igStats.repeats > 0 && (eachComment ? gw.extraChances(igStats.repeats) : gw.extraOnce(igStats.repeats))}.
+                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && gw.hostOut(ig.paste.postAuthor)}
+                {requiredWord.trim() && igStats.withoutWord > 0 && gw.withoutWord(igStats.withoutWord, requiredWord.trim())}
+                {minTags > 0 && igStats.tooFewTags > 0 && gw.tooFewTags(igStats.tooFewTags, minTags)}
               </p>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && (
-                  <button type="button" className="font-semibold underline underline-offset-2 disabled:opacity-50" disabled={busy} onClick={() => setKeepPostAuthor(true)}>Put it back</button>
+                  <button type="button" className="font-semibold underline underline-offset-2 disabled:opacity-50" disabled={busy} onClick={() => setKeepPostAuthor(true)}>{gw.putBack}</button>
                 )}
                 {ig.asPasted && (
-                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={busy} onClick={keepIgTextAsPasted}>Keep the text as pasted</button>
+                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={busy} onClick={keepIgTextAsPasted}>{gw.keepPasted}</button>
                 )}
-                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>Close</button>
+                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>{gw.close}</button>
               </div>
             </div>
           )}
@@ -937,7 +1009,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             {isSocial && (
               <>
                 <div className="opt-row">
-                  <span className="opt-label" id="backups-label" title="Drawn after the winners, used in order if a winner does not answer.">Backup winners</span>
+                  <span className="opt-label" id="backups-label" title={gw.backupsTitle}>{gw.backups}</span>
                   <div className="stepper" role="group" aria-labelledby="backups-label">
                     <button type="button" onClick={() => setBackups(Math.max(0, backupsUsed - 1))} disabled={backupsUsed <= 0} aria-label="−1">−</button>
                     <output className="stepper-value" aria-live="polite">{backupsUsed}</output>
@@ -947,7 +1019,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 {ig && (
                   <>
                     <div className="opt-row">
-                      <span className="opt-label" id="tags-label" title="A comment counts only if it tags at least this many other accounts.">Tagged friends required</span>
+                      <span className="opt-label" id="tags-label" title={gw.tagsTitle}>{gw.tags}</span>
                       <div className="stepper" role="group" aria-labelledby="tags-label">
                         <button type="button" onClick={() => setMinTags(Math.max(0, minTags - 1))} disabled={minTags <= 0} aria-label="−1">−</button>
                         <output className="stepper-value" aria-live="polite">{minTags}</output>
@@ -955,18 +1027,18 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                       </div>
                     </div>
                     <div className="opt-row">
-                      <label htmlFor="ig-word" className="opt-label" title="Only comments containing this word or hashtag count. Capitals and accents do not matter.">Required word</label>
+                      <label htmlFor="ig-word" className="opt-label" title={gw.wordTitle}>{gw.word}</label>
                       <input
                         id="ig-word"
                         value={requiredWord}
                         onChange={(e) => setRequiredWord(e.target.value)}
-                        placeholder="e.g. #giveaway"
+                        placeholder={gw.wordPlaceholder}
                         maxLength={40}
                         className="opt-input"
                       />
                     </div>
-                    <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title="Someone who commented three times gets three times the chances. Off: one entry per account.">
-                      <span className="opt-label">Each comment is an entry</span>
+                    <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={gw.eachCommentTitle}>
+                      <span className="opt-label">{gw.eachComment}</span>
                       <input
                         type="checkbox"
                         className="switch"
@@ -977,25 +1049,25 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                   </>
                 )}
                 <div className="opt-row">
-                  <label htmlFor="exclude-accounts" className="opt-label">Exclude</label>
+                  <label htmlFor="exclude-accounts" className="opt-label">{gw.exclude}</label>
                   <input
                     id="exclude-accounts"
                     value={excludeText}
                     onChange={(e) => setExcludeText(e.target.value)}
-                    placeholder="@yourbrand, @teammate"
+                    placeholder={gw.excludePlaceholder}
                     className="opt-input"
                     aria-describedby={excludedCount > 0 ? "exclude-hint" : undefined}
                   />
                 </div>
                 {excludedCount > 0 && (
                   <p id="exclude-hint" className="text-xs text-muted-foreground" style={{ marginTop: "0.375rem" }}>
-                    {excludedCount} {excludedCount === 1 ? "account is" : "accounts are"} in the list but cannot win.
+                    {gw.excluded(excludedCount)}
                   </p>
                 )}
               </>
             )}
-            <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title="Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.">
-              <span className="opt-label">3-2-1 countdown</span>
+            <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={gw.countdownTitle}>
+              <span className="opt-label">{gw.countdown}</span>
               <input
                 type="checkbox"
                 className="switch"
@@ -1006,8 +1078,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
           </fieldset>
           {isSocial && (
             <p className="text-sm" style={{ marginTop: "0.875rem" }}>
-              <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw}>Run it as an official draw, with a certificate</button>
-              <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>Same list, equal chances, a result sealed before the spin and a link anyone can check.</span>
+              <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw}>{gw.official}</button>
+              <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
             </p>
           )}
             </div>
@@ -1110,7 +1182,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 };
 
 const SEOPageIsland = (props: SEOPageIslandProps) => (
-  <LanguageProvider>
+  <LanguageProvider initial={props.lang}>
     <SEOPageIslandInner {...props} />
   </LanguageProvider>
 );

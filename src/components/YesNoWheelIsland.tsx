@@ -12,7 +12,55 @@ import { useToolKeys } from "@/hooks/useToolKeys";
 type Answer = "yes" | "no" | "maybe";
 type Mode = "yn" | "ynm";
 
-const WORD: Record<Answer, string> = { yes: "YES", no: "NO", maybe: "MAYBE" };
+// Everything the tool says, by language of the page. `words` are the answers
+// as printed on the wheel and on the answer card.
+interface Ui {
+  words: Record<Answer, string>;
+  spin: string; again: string;
+  question: string; placeholder: string;
+  modes: string; yn: string; ynm: string;
+  reset: string; help: string; past: string;
+}
+const UI: Record<string, Ui> = {
+  en: {
+    words: { yes: "YES", no: "NO", maybe: "MAYBE" }, spin: "Spin the wheel", again: "Spin again",
+    question: "Your question", placeholder: "Type your question (optional)",
+    modes: "Answers on the wheel", yn: "Yes or no", ynm: "Yes, no or maybe",
+    reset: "Reset", help: "Press Space or Enter to spin. Your question stays on this page: nothing is stored or sent.", past: "Your last questions",
+  },
+  fr: {
+    words: { yes: "OUI", no: "NON", maybe: "PEUT-ÊTRE" }, spin: "Lancer la roue", again: "Relancer la roue",
+    question: "Votre question", placeholder: "Écrivez votre question (facultatif)",
+    modes: "Réponses sur la roue", yn: "Oui ou non", ynm: "Oui, non ou peut\u2011être",
+    reset: "Remettre à zéro", help: "Appuyez sur Espace ou Entrée pour lancer. Votre question reste sur cette page\u202F: rien n'est enregistré ni envoyé.", past: "Vos dernières questions",
+  },
+  es: {
+    words: { yes: "SÍ", no: "NO", maybe: "QUIZÁS" }, spin: "Girar la ruleta", again: "Girar de nuevo",
+    question: "Tu pregunta", placeholder: "Escribe tu pregunta (opcional)",
+    modes: "Respuestas en la ruleta", yn: "Sí o no", ynm: "Sí, no o quizás",
+    reset: "Reiniciar", help: "Pulsa Espacio o Intro para girar. Tu pregunta se queda en esta página: no se guarda ni se envía nada.", past: "Tus últimas preguntas",
+  },
+  pt: {
+    words: { yes: "SIM", no: "NÃO", maybe: "TALVEZ" }, spin: "Girar a roleta", again: "Girar novamente",
+    question: "Sua pergunta", placeholder: "Digite sua pergunta (opcional)",
+    modes: "Respostas na roleta", yn: "Sim ou não", ynm: "Sim, não ou talvez",
+    reset: "Zerar", help: "Aperte Espaço ou Enter para girar. Sua pergunta fica nesta página: nada é salvo nem enviado.", past: "Suas últimas perguntas",
+  },
+  de: {
+    words: { yes: "JA", no: "NEIN", maybe: "VIELLEICHT" }, spin: "Rad drehen", again: "Erneut drehen",
+    question: "Deine Frage", placeholder: "Frage eingeben (optional)",
+    modes: "Antworten auf dem Rad", yn: "Ja oder Nein", ynm: "Ja, Nein oder Vielleicht",
+    reset: "Zurücksetzen", help: "Drück die Leertaste oder Enter, um zu drehen. Deine Frage bleibt auf dieser Seite: Nichts wird gespeichert oder gesendet.", past: "Deine letzten Fragen",
+  },
+  it: {
+    words: { yes: "SÌ", no: "NO", maybe: "FORSE" }, spin: "Gira la ruota", again: "Gira di nuovo",
+    question: "La tua domanda", placeholder: "Scrivi la tua domanda (facoltativo)",
+    modes: "Risposte sulla ruota", yn: "Sì o no", ynm: "Sì, no o forse",
+    reset: "Azzera", help: "Premi Spazio o Invio per girare. La tua domanda resta su questa pagina: niente viene salvato né inviato.", past: "Le tue ultime domande",
+  },
+};
+/** "Peut-être" from "PEUT-ÊTRE": the word as written in a sentence or a chip. */
+const sentence = (w: string): string => w.charAt(0) + w.slice(1).toLowerCase();
 // Slice colours: the paints of the main wheel (jade, vermilion, marigold).
 const SLICE: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
 // More slices than answers so the wheel reads as a wheel; the pattern keeps
@@ -21,22 +69,14 @@ const PATTERN: Record<Mode, Answer[]> = {
   yn: ["yes", "no", "yes", "no", "yes", "no", "yes", "no"],
   ynm: ["yes", "no", "maybe", "yes", "no", "maybe", "yes", "no", "maybe"],
 };
-// The button of the answer card, by language of the page.
-const CARD_TEXT: Record<string, { again: string }> = {
-  en: { again: "Spin again" },
-  fr: { again: "Relancer la roue" },
-  es: { again: "Girar de nuevo" },
-  de: { again: "Erneut drehen" },
-  pt: { again: "Girar novamente" },
-  it: { again: "Gira di nuovo" },
-};
-
 type Past = { question: string; answer: Answer };
 
 /** The answer, on the wheel: its button spins again; Escape or a click
  *  outside the card closes it. */
-function AnswerCard({ answer, asked, again, onAgain, onClose }: {
+function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
   answer: Answer;
+  /** The answer in the language of the page. */
+  word: string;
   asked: string;
   again: string;
   onAgain: () => void;
@@ -85,7 +125,7 @@ function AnswerCard({ answer, asked, again, onAgain, onClose }: {
       {/* margin-block: centred on the veil, which scrolls if the card is taller */}
       <div className="yn-answer" data-answer={answer} ref={cardRef} style={{ marginBlock: "auto", flexShrink: 0 }}>
         {asked && <p className="yn-answer-q">{asked}</p>}
-        <p className="yn-answer-word">{WORD[answer]}</p>
+        <p className="yn-answer-word" style={{ "--yn-chars": word.length } as CSSProperties}>{word}</p>
         <button ref={againRef} type="button" className="ticket-btn ticket-btn-solid yn-again" style={{ marginTop: 12 }} onClick={onAgain}>
           {again}
         </button>
@@ -96,7 +136,8 @@ function AnswerCard({ answer, asked, again, onAgain, onClose }: {
 
 const YesNoWheelInner = () => {
   const { language } = useLanguage();
-  const card = CARD_TEXT[language] ?? CARD_TEXT.en;
+  const ui = UI[language] ?? UI.en;
+  const WORD = ui.words;
   const [mode, setMode] = useState<Mode>("yn");
   const [question, setQuestion] = useState("");
   const [isSpinning, setIsSpinning] = useState(false);
@@ -111,7 +152,7 @@ const YesNoWheelInner = () => {
   const refocusLaunch = useRef(false);
 
   const slices = PATTERN[mode];
-  const participants = useMemo(() => slices.map((a) => ({ pseudo: WORD[a], weight: 1 })), [slices]);
+  const participants = useMemo(() => slices.map((a) => ({ pseudo: WORD[a], weight: 1 })), [slices, WORD]);
   const colors = useMemo(() => slices.map((a) => SLICE[a]), [slices]);
 
   const spin = useCallback(() => {
@@ -129,7 +170,7 @@ const YesNoWheelInner = () => {
     setTally((t) => ({ ...t, [a]: t[a] + 1 }));
     setPast((list) => [{ question: asked, answer: a }, ...list].slice(0, 8));
     if (a === "yes") setConfetti(true);
-  }, [asked]);
+  }, [asked, WORD]);
 
   const changeMode = (m: Mode) => {
     if (isSpinning || m === mode) return;
@@ -167,7 +208,7 @@ const YesNoWheelInner = () => {
 
   const launch = (ref: typeof deskLaunchRef) => (
     <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
-      {answer ? "Spin again" : "Spin the wheel"}
+      {answer ? ui.again : ui.spin}
     </button>
   );
 
@@ -190,7 +231,7 @@ const YesNoWheelInner = () => {
             {launch(mobileLaunchRef)}
           </div>
           {showAnswer && (
-            <AnswerCard answer={answer} asked={asked} again={card.again} onAgain={spin} onClose={closeAnswer} />
+            <AnswerCard answer={answer} word={WORD[answer]} asked={asked} again={ui.again} onAgain={spin} onClose={closeAnswer} />
           )}
           <p className="sr-only" aria-live="polite">{answer ? `${asked ? `${asked} ` : ""}${WORD[answer]}` : ""}</p>
         </section>
@@ -198,7 +239,7 @@ const YesNoWheelInner = () => {
         <aside className="ws-panel">
           <div className="ws-panel-body">
             <div className="yn-ask">
-              <label htmlFor="yn-question" className="text-sm font-semibold text-foreground">Your question</label>
+              <label htmlFor="yn-question" className="text-sm font-semibold text-foreground">{ui.question}</label>
               <input
                 id="yn-question"
                 value={question}
@@ -210,14 +251,14 @@ const YesNoWheelInner = () => {
                   spin();
                 }}
                 maxLength={120}
-                placeholder="Type your question (optional)"
+                placeholder={ui.placeholder}
                 autoComplete="off"
                 enterKeyHint="go"
               />
             </div>
 
-            <div className="seg yn-mode" role="radiogroup" aria-label="Answers on the wheel">
-              {([["yn", "Yes or no"], ["ynm", "Yes, no or maybe"]] as [Mode, string][]).map(([m, label]) => (
+            <div className="seg yn-mode" role="radiogroup" aria-label={ui.modes}>
+              {([["yn", ui.yn], ["ynm", ui.ynm]] as [Mode, string][]).map(([m, label]) => (
                 <button
                   key={m}
                   type="button"
@@ -237,17 +278,17 @@ const YesNoWheelInner = () => {
                 {shown.map((a) => (
                   <span key={a} className="yn-chip">
                     <span className="yn-dot" style={{ background: SLICE[a] }} aria-hidden="true" />
-                    {WORD[a].charAt(0) + WORD[a].slice(1).toLowerCase()} {tally[a]}
+                    {sentence(WORD[a])} {tally[a]}
                   </span>
                 ))}
-                <button type="button" className="yn-reset" onClick={reset}>Reset</button>
+                <button type="button" className="yn-reset" onClick={reset}>{ui.reset}</button>
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">Press Space or Enter to spin. Your question stays on this page: nothing is stored or sent.</p>
+              <p className="text-xs text-muted-foreground">{ui.help}</p>
             )}
 
             {past.some((p) => p.question) && (
-              <ol className="yn-past" aria-label="Your last questions">
+              <ol className="yn-past" aria-label={ui.past}>
                 {past.filter((p) => p.question).map((p, i) => (
                   <li key={`${p.question}-${i}`}>
                     <span className="yn-past-q">{p.question}</span>
@@ -267,8 +308,9 @@ const YesNoWheelInner = () => {
   );
 };
 
-const YesNoWheelIsland = () => (
-  <LanguageProvider initial="en">
+/** `lang`: language of the page (en, fr, es, pt, de, it). */
+const YesNoWheelIsland = ({ lang = "en" }: { lang?: string }) => (
+  <LanguageProvider initial={lang}>
     <YesNoWheelInner />
   </LanguageProvider>
 );
