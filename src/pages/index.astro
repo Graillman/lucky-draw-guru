@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 import HomepageSEOIsland from '@/components/HomepageSEOIsland';
 
 const title = "Spin the Wheel: Random Wheel Picker | Real Wheel Picker";
@@ -143,6 +144,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="en" current="/" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
