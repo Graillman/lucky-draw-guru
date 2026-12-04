@@ -36,6 +36,7 @@ const platforms = [
   { t: "Squarespace", d: "Add a Code block and paste the code. Frames in Code blocks need a plan that allows custom code." },
   { t: "Webflow, Shopify, Blogger", d: "Webflow: a Code Embed element. Shopify: the HTML view of a page. Blogger: the HTML view of a post." },
   { t: "Canvas, Moodle, Schoology", d: "Open the HTML view of a page and paste the code. If your school removes frames, post the link instead." },
+  { t: "OBS, Streamlabs", d: "Choose the Transparent background, copy the link, add a Browser source and paste it. The wheel shows over your scene; spin it from the source’s Interact window." },
 ];
 
 const facts = [
@@ -63,6 +64,10 @@ const faqItems = [
   {
     question: "Why does the wheel not appear on my site?",
     answer: "Some platforms remove frames from pages: WordPress.com below the Business plan, some Squarespace plans and some school platforms. Post the link instead, in the text or behind a button: it opens the same wheel.",
+  },
+  {
+    question: "Can I show the wheel on a stream, in OBS?",
+    answer: "Yes. Choose the Transparent background, copy the link and paste it in a Browser source in OBS or Streamlabs. Nothing is drawn behind the wheel, so it sits over your scene. To spin, right-click the source and choose Interact.",
   },
   {
     question: "Does it work in Notion and Google Sites?",

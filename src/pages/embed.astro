@@ -14,5 +14,11 @@ import EmbedWheelIsland from '@/components/EmbedWheelIsland';
   hreflangLinks={[]}
   bare
 >
+  <Fragment slot="head">
+    <!-- Over a video (OBS, Streamlabs: bg=transparent), nothing is painted behind the wheel. -->
+    <script is:inline>
+      if (/[?&]bg=transparent(&|$)/.test(location.search)) document.documentElement.classList.add('embed-clear');
+    </script>
+  </Fragment>
   <EmbedWheelIsland client:only="react" />
 </Layout>

@@ -1603,6 +1603,17 @@ main li a.text-primary {
   line-height: 1.4;
   color: hsl(var(--muted-foreground));
 }
+/* Over a video (OBS, Streamlabs: /embed?bg=transparent): no background, and
+   lettering that stays readable on any picture. */
+html.embed-clear,
+html.embed-clear body { background: transparent !important; }
+html.embed-clear .embed-wheel .tool-title,
+html.embed-clear .embed-foot,
+html.embed-clear .embed-foot a,
+html.embed-clear .embed-foot button {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.6);
+}
 .embed-foot a {
   font-weight: 600;
   color: hsl(var(--foreground));
@@ -1633,6 +1644,10 @@ main li a.text-primary {
   border-radius: 12px;
   background: hsl(var(--background));
   box-shadow: 0 0 0 1px hsl(var(--border)), var(--shadow-ed);
+}
+/* Transparent wheel: the preview stands on a checkerboard, as image editors show "nothing". */
+.embed-preview.is-clear {
+  background: repeating-conic-gradient(#c9ccd4 0% 25%, #eceef2 0% 50%) 50% / 24px 24px;
 }
 .embed-preview-empty {
   display: grid;
