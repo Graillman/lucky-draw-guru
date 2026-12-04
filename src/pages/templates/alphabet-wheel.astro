@@ -5,24 +5,45 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Letter Wheel — Alphabet Spinner A to Z";
 const description = "Spin to pick a random letter. For Scattergories, word games, name games, and classroom activities. Instant, free.";
 const canonical = "/templates/alphabet-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Does the wheel have all 26 letters?",
-    answer: "Yes — A through Z, all equally weighted.",
+    q: "Does the wheel have all 26 letters?",
+    a: "Yes, A through Z, and every letter has exactly the same chance.",
   },
   {
-    question: "Can I remove vowels for harder games?",
-    answer: "Customize the wheel to remove A, E, I, O, U for a consonants-only challenge.",
+    q: "Can I remove vowels for harder games?",
+    a: "Yes. Delete A, E, I, O and U from the list of entries (one letter per line) for a consonants-only challenge. <em>Reset to defaults</em> brings the full alphabet back.",
   },
   {
-    question: "What's the best use for this in class?",
-    answer: "Scattergories-style games where students race to list words by category starting with the spun letter. Works for any age group.",
+    q: "How do I avoid drawing the same letter twice?",
+    a: "After a spin, click <em>Remove Winner &amp; Re-spin</em>: the letter leaves the wheel and the wheel spins again. The Results tab keeps the letters already drawn.",
   },
+  {
+    q: "What's the best use for this in class?",
+    a: "Scattergories-style games where students race to list words by category starting with the spun letter. Works for any age group.",
+  },
+];
+
+const GAMES = [
+  { title: "Scattergories", text: "Spin for the letter, then race to fill categories starting with that letter. The first person to complete all categories wins the round." },
+  { title: "Name game", text: "Spin for a letter. Everyone must say a name starting with that letter within 5 seconds. Miss it and you're out." },
+  { title: "Word builder", text: "Each player spins 5 times, then uses the letters they landed on to build the longest possible word." },
+];
+
+const CLASSROOM = [
+  { title: "Vocabulary practice", text: "Spin for a letter: students write 5 words starting with that letter in 60 seconds." },
+  { title: "Phonics (kids)", text: "Spin for a letter: students say a word that starts with it and the sound the letter makes." },
+  { title: "Spelling bee", text: "Spin to pick the starting letter, then give students a word starting with that letter to spell." },
 ];
 
 const defaultParticipants = [
@@ -74,7 +95,7 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
     background: #0d0d1a;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Dark educational background with subtle texture */
@@ -89,35 +110,6 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
       linear-gradient(180deg, #0d0d1a 0%, #0a0a18 50%, #0d0d1a 100%);
     pointer-events: none;
     z-index: 0;
-  }
-
-  /* Rainbow top bar */
-  .alpha-rainbow-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: linear-gradient(90deg,
-      #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899
-    );
-    z-index: 100;
-    pointer-events: none;
-    box-shadow: 0 2px 12px rgba(139,92,246,0.4);
-  }
-
-  /* Rainbow bottom bar */
-  .alpha-rainbow-bottom {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: linear-gradient(90deg,
-      #ec4899, #8b5cf6, #3b82f6, #22c55e, #eab308, #f97316, #ef4444
-    );
-    z-index: 100;
-    pointer-events: none;
   }
 
   /* Falling 3D letters */
@@ -190,15 +182,12 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
     z-index: 10;
   }
 
-  /* Title with rainbow letters effect */
-  .alpha-title span {
-    display: inline-block;
-    animation: titleBounce ease-in-out infinite alternate;
-  }
-
-  @keyframes titleBounce {
-    0%   { transform: translateY(0); }
-    100% { transform: translateY(-4px); }
+  /* Title in the rainbow of the scene: one plain line of text */
+  .alpha-title {
+    background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .alpha-tag {
@@ -208,60 +197,40 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
     font-weight: 700;
   }
 
-  .alpha-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(10px);
-    transition: border-color 0.2s;
-  }
-
-  .alpha-card:hover {
-    border-color: rgba(139,92,246,0.4);
-  }
-
-  .alpha-inner-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 0.5rem;
-    padding: 0.875rem;
-  }
-
-  details.alpha-faq {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(6px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .falling-letter,
+    .alpha-sparkle,
+    .alpha-orb,
+    .alpha-starburst {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Alphabet Wheel", url: "https://realwheelpicker.com/templates/alphabet-wheel" },
   ]} />
 
-  <div class="alpha-page">
-    <div class="alpha-sky"></div>
-    <div class="alpha-rainbow-bar"></div>
-    <div class="alpha-rainbow-bottom"></div>
+  <div class="alpha-page dark">
+    <div aria-hidden="true" class="alpha-sky"></div>
 
     <!-- Corner glow orbs -->
-    <div class="alpha-orb" style="top:-80px;left:-80px;width:300px;height:300px;background:rgba(239,68,68,0.2);animation-duration:6s;"></div>
-    <div class="alpha-orb" style="top:-60px;right:-60px;width:260px;height:260px;background:rgba(59,130,246,0.2);animation-duration:8s;animation-delay:1s;"></div>
-    <div class="alpha-orb" style="bottom:-80px;left:30%;width:350px;height:250px;background:rgba(139,92,246,0.18);animation-duration:7s;animation-delay:2s;"></div>
-    <div class="alpha-orb" style="bottom:-60px;right:-60px;width:280px;height:280px;background:rgba(34,197,94,0.15);animation-duration:9s;animation-delay:0.5s;"></div>
+    <div aria-hidden="true" class="alpha-orb" style="top:-80px;left:-80px;width:300px;height:300px;background:rgba(239,68,68,0.2);animation-duration:6s;"></div>
+    <div aria-hidden="true" class="alpha-orb" style="top:-60px;right:-60px;width:260px;height:260px;background:rgba(59,130,246,0.2);animation-duration:8s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="alpha-orb" style="bottom:-80px;left:30%;width:350px;height:250px;background:rgba(139,92,246,0.18);animation-duration:7s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="alpha-orb" style="bottom:-60px;right:-60px;width:280px;height:280px;background:rgba(34,197,94,0.15);animation-duration:9s;animation-delay:0.5s;"></div>
 
     <!-- Falling 3D letters -->
     {letters.map((letter, i) => {
       const hue = i * 14;
       const size = 1.8 + (i % 4) * 0.6;
       return (
-        <div
+        <div aria-hidden="true"
           class="falling-letter"
           style={`left:${(i * 3.85) % 100}%;font-size:${size}rem;color:hsl(${hue},85%,60%);animation-duration:${14+(i%7)*2.5}s;animation-delay:-${(i*1.6)%18}s;`}
         >{letter}</div>
@@ -279,7 +248,7 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
       {l:"55%",t:"85%", bg:"#f97316", d:"1.7s"},
       {l:"35%",t:"45%", bg:"#14b8a6", d:"2.8s"},
     ].map(({l,t,bg,d}) => (
-      <div class="alpha-sparkle" style={`left:${l};top:${t};width:8px;height:8px;background:${bg};box-shadow:0 0 6px ${bg};animation-duration:${d};`}></div>
+      <div aria-hidden="true" class="alpha-sparkle" style={`left:${l};top:${t};width:8px;height:8px;background:${bg};box-shadow:0 0 6px ${bg};animation-duration:${d};`}></div>
     ))}
 
     <!-- Star bursts -->
@@ -290,7 +259,7 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
       {l:"28%",t:"92%", d:"3.5s",delay:"1.5s"},
       {l:"72%",t:"90%", d:"4.5s",delay:"2s"},
     ].map(({l,t,d,delay}) => (
-      <div class="alpha-starburst" style={`left:${l};top:${t};animation-duration:${d};animation-delay:${delay};`}>&#10022;</div>
+      <div aria-hidden="true" class="alpha-starburst" style={`left:${l};top:${t};animation-duration:${d};animation-delay:${delay};`}>&#10022;</div>
     ))}
 
     <div class="alpha-content">
@@ -298,22 +267,18 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/45">Alphabet Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Alphabet Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🔤</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🔤</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight mb-3 alpha-title" style="letter-spacing:-0.02em;">
-            <span style="color:#ef4444;">R</span><span style="color:#f97316;">a</span><span style="color:#eab308;">n</span><span style="color:#22c55e;">d</span><span style="color:#3b82f6;">o</span><span style="color:#8b5cf6;">m</span>
-            {" "}
-            <span style="color:#ec4899;">L</span><span style="color:#14b8a6;">e</span><span style="color:#f59e0b;">t</span><span style="color:#84cc16;">t</span><span style="color:#ef4444;">e</span><span style="color:#3b82f6;">r</span>
-            {" "}
-            <span style="color:#eab308;">W</span><span style="color:#22c55e;">h</span><span style="color:#8b5cf6;">e</span><span style="color:#f97316;">e</span><span style="color:#ec4899;">l</span>
+            Random Letter Wheel
           </h1>
           <p class="text-lg text-white/50 max-w-xl mx-auto mb-5">
             Spin to pick a random letter from A to Z. Perfect for Scattergories, word games, name games, and classroom activities.
@@ -329,77 +294,26 @@ const letters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={myColors} wheelShape="circle" hubTheme="neon" client:load />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="alpha-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Games That Use Random Letters</h2>
-          <p class="text-white/55 leading-relaxed">
-            <span class="font-semibold text-red-400">Scattergories:</span> Spin for the letter, then race to fill categories starting with that letter. First person to complete all categories wins the round.
-          </p>
-          <p class="text-white/55 leading-relaxed">
-            <span class="font-semibold text-blue-400">Name Game:</span> Spin for a letter. Everyone must say a name starting with that letter within 5 seconds. Miss it and you're out.
-          </p>
-          <p class="text-white/55 leading-relaxed">
-            <span class="font-semibold text-green-400">Word Builder:</span> Each player spins 5 times. Use the letters you land on to build the longest possible word.
-          </p>
-        </div>
-
-        <div class="alpha-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">For Teachers</h2>
-          <div class="space-y-3">
-            <div class="alpha-inner-card">
-              <p class="font-semibold text-white/80 text-sm mb-1">📚 Vocabulary practice</p>
-              <p class="text-white/50 text-sm">Spin for a letter, students must write 5 words starting with that letter in 60 seconds.</p>
-            </div>
-            <div class="alpha-inner-card">
-              <p class="font-semibold text-white/80 text-sm mb-1">🔊 Phonics (kids)</p>
-              <p class="text-white/50 text-sm">Spin for a letter, students say a word and the sound the letter makes.</p>
-            </div>
-            <div class="alpha-inner-card">
-              <p class="font-semibold text-white/80 text-sm mb-1">🏆 Spelling bee</p>
-              <p class="text-white/50 text-sm">Spin to pick the starting letter, then give a word starting with that letter.</p>
-            </div>
-          </div>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="alpha-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/55 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/classroom-picker", label: "🏫 Classroom Picker", desc: "Pick a random student for classroom activities." },
-              { href: "/", label: "🎡 Spin the Wheel", desc: "The main wheel picker — add any names and spin." },
-              { href: "/templates/number-wheel-1-10", label: "🔢 Number Wheel 1-10", desc: "Spin to pick a random number from 1 to 10." },
-              { href: "/templates", label: "📚 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="alpha-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandFacts title="Games that use random letters" items={GAMES} />
+          <BandFacts title="For teachers" layout="list" tint="blue" items={CLASSROOM} />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="Related wheels"
+            tint="gold"
+            links={[
+              { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "Spin to practice random vocabulary words." },
+              { href: "/templates/writing-prompt-wheel", title: "Writing Prompt Wheel", desc: "A random creative writing prompt." },
+              { href: "/templates/number-wheel-1-10", title: "Number Wheel 1–10", desc: "Spin to pick a random number from 1 to 10." },
+              { href: "/random-word-generator", title: "Random Word Generator", desc: "Spin your own list of words." },
+              { href: "/classroom-picker", title: "Classroom Picker", desc: "Pick a random student for classroom activities." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

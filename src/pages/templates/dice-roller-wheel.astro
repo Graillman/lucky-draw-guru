@@ -5,28 +5,52 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Dice Roller Wheel — Virtual 6-Sided Die Spinner Online";
-const description = "Roll a virtual dice by spinning the wheel. 6-sided die with equal 1-in-6 odds, cryptographically random. Free online dice roller for board games, D&D, and classroom activities.";
+const description = "Roll a virtual die by spinning the wheel: a 6-sided die with equal 1-in-6 odds, cryptographically random. Free dice roller for board games, D&D and class.";
 const canonical = "/templates/dice-roller-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Is this a fair dice roller?",
-    answer: "Yes. Each face (1–6) has exactly 1/6 probability on every roll. The selection uses crypto.getRandomValues() — hardware-sourced cryptographic randomness, not Math.random(). Each roll is completely independent.",
+    q: "Is this a fair dice roller?",
+    a: "Yes. Each face (1–6) has exactly 1/6 probability on every roll. The result is drawn with crypto.getRandomValues(), the cryptographically secure generator built into your browser, not Math.random(). Each roll is completely independent.",
   },
   {
-    question: "Can I use this for D&D and tabletop RPGs?",
-    answer: "For a standard d6, yes. For other dice types (d4, d8, d10, d12, d20, d100), use our random number picker and set the range to match your die type. Both use the same cryptographic randomness.",
+    q: "Can I use this for D&D and tabletop RPGs?",
+    a: "For a standard d6, yes. For other dice types (d4, d8, d10, d12, d20, d100), replace the entries with the numbers of your die, one per line, or use our <a href=\"/random-number-picker\">random number picker</a>. Both use the same cryptographic randomness.",
   },
   {
-    question: "How does this compare to a physical dice?",
-    answer: "A physical dice can have manufacturing imperfections that slightly favor certain faces. This digital roller uses hardware random number generation with no physical bias — each face has exactly equal probability.",
+    q: "How does this compare to a physical die?",
+    a: "A physical die can have manufacturing imperfections that slightly favor certain faces. This digital roller draws from your browser's cryptographic random generator, with no physical bias: each face has exactly equal probability.",
   },
   {
-    question: "Can I roll multiple dice at once?",
-    answer: "Spin multiple times in sequence. For board games requiring two dice, spin twice and add the results. For craps or other multi-dice games, set up two browser tabs each with a dice wheel.",
+    q: "Can I roll multiple dice at once?",
+    a: "Spin multiple times in sequence. For board games requiring two dice, spin twice and add the results, using <em>Spin Again</em> (not <em>Remove Winner &amp; Re-spin</em>) so the second roll keeps all six faces. For craps or other multi-dice games, use the <a class=\"link-ink\" href=\"/\">home page wheel</a>, where you can add a second wheel and enter 1 to 6 on each.",
   },
+];
+
+const USES = [
+  { title: "Board games", text: "Monopoly, Snakes & Ladders, Catan: when you've lost the physical dice." },
+  { title: "D&D and tabletop RPGs", text: "Quick d6 rolls for damage, skill checks, or improvised tables." },
+  { title: "Classroom math", text: "Probability lessons: track 50 rolls and chart the distribution." },
+  { title: "Coding challenges", text: "Generate random numbers for testing when Math.random() isn't enough." },
+  { title: "Games with dice rules", text: "Yahtzee scoring practice, Farkle, or any dice-based game variant." },
+  { title: "Party games", text: "A replacement for physical dice in drinking games or activity spinners." },
+];
+
+const OTHER_DICE = [
+  { title: "d4 (1–4)", text: "Damage rolls, small checks." },
+  { title: "d8 (1–8)", text: "Weapon damage in D&D." },
+  { title: "d10 (1–10)", text: "Percentile rolls." },
+  { title: "d12 (1–12)", text: "Month picker, high damage." },
+  { title: "d20 (1–20)", text: "D&D attacks and saving throws." },
+  { title: "d100 (1–100)", text: "Percentile chance events." },
 ];
 
 const defaultParticipants = [
@@ -53,14 +77,6 @@ const jsonLd = {
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Templates", "item": "https://realwheelpicker.com/templates" },
-        { "@type": "ListItem", "position": 3, "name": "Dice Roller Wheel" },
-      ],
-    },
   ],
 };
 ---
@@ -72,7 +88,7 @@ const jsonLd = {
     position: relative;
     background: #020e06;
     color: #e8f5e9;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Tapis vert casino profond */
@@ -210,104 +226,43 @@ const jsonLd = {
   .casino-subtitle { color: #a0c8a0; }
   .casino-badge    { color: #5a7a5a; font-size: 0.875rem; }
 
-  /* Breadcrumb */
-  .casino-breadcrumb a         { color: rgba(160,200,120,0.7); text-decoration: none; transition: color 0.2s; }
-  .casino-breadcrumb a:hover   { color: #ffd700; }
-  .casino-breadcrumb .sep      { color: rgba(100,140,80,0.5); }
-  .casino-breadcrumb .cur      { color: rgba(220,200,160,0.9); }
-
-  /* Cards — feutrine verte sombre */
-  .casino-card {
-    background: rgba(2, 20, 8, 0.88);
-    border: 1px solid rgba(255, 215, 0, 0.25);
-    border-radius: 16px;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 30px rgba(255,215,0,0.08), inset 0 1px 0 rgba(255,215,0,0.06);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .casino-grid,
+    .casino-neon-top,
+    .casino-neon-bottom,
+    .casino-neon-left,
+    .casino-neon-right,
+    .casino-die,
+    .casino-spotlight,
+    .casino-title {
+      animation: none !important;
+    }
   }
-  .casino-card h2 { color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.4); margin-bottom: 0.5rem; }
-  .casino-card p, .casino-card li { color: #a0c8a0; line-height: 1.65; }
-
-  .casino-tag {
-    background: rgba(10, 40, 15, 0.8);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 10px;
-    padding: 0.875rem;
-  }
-  .casino-tag .tag-label { color: #ffd700; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.2rem; }
-  .casino-tag .tag-desc  { color: #88aa88; font-size: 0.875rem; }
-
-  .casino-die-link {
-    display: block;
-    padding: 0.75rem;
-    background: rgba(5, 20, 8, 0.85);
-    border: 1px solid rgba(255,215,0,0.18);
-    border-radius: 10px;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .casino-die-link:hover {
-    border-color: rgba(255,215,0,0.5);
-    box-shadow: 0 0 20px rgba(255,215,0,0.15);
-  }
-  .casino-die-link .die-face { color: #ffd700; font-weight: 700; font-size: 0.875rem; }
-  .casino-die-link .die-use  { color: #6a8a6a; font-size: 0.75rem; }
-
-  /* FAQ */
-  .casino-faq {
-    background: rgba(2, 14, 6, 0.9);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 12px;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .casino-faq .faq-q { color: #ffd700; font-weight: 600; margin-bottom: 0.5rem; }
-  .casino-faq .faq-a { color: #88aa88; font-size: 0.875rem; line-height: 1.6; }
-
-  /* Related links */
-  .casino-link {
-    display: flex; align-items: flex-start; gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(2, 14, 6, 0.85);
-    border: 1px solid rgba(255, 215, 0, 0.18);
-    border-radius: 12px;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .casino-link:hover {
-    border-color: rgba(255, 215, 0, 0.5);
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
-  }
-  .casino-link .arrow      { color: #ffd700; font-weight: 700; font-size: 0.875rem; margin-top: 2px; flex-shrink: 0; }
-  .casino-link .link-title { color: #ffd700; font-weight: 600; }
-  .casino-link .link-desc  { color: #6a8a6a; font-size: 0.875rem; }
-
-  .section-title { color: #ffd700; text-shadow: 0 0 12px rgba(255,215,0,0.4); }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Dice Roller Wheel", url: "https://realwheelpicker.com/templates/dice-roller-wheel" },
   ]} />
 
-  <div class="casino-page">
+  <div class="casino-page dark">
 
     <!-- Fond casino atmosphérique (position: fixed) -->
-    <div class="casino-sky"></div>
-    <div class="casino-felt"></div>
-    <div class="casino-grid"></div>
-    <div class="casino-spotlight"></div>
-    <div class="casino-neon-top"></div>
-    <div class="casino-neon-bottom"></div>
-    <div class="casino-neon-left"></div>
-    <div class="casino-neon-right"></div>
+    <div aria-hidden="true" class="casino-sky"></div>
+    <div aria-hidden="true" class="casino-felt"></div>
+    <div aria-hidden="true" class="casino-grid"></div>
+    <div aria-hidden="true" class="casino-spotlight"></div>
+    <div aria-hidden="true" class="casino-neon-top"></div>
+    <div aria-hidden="true" class="casino-neon-bottom"></div>
+    <div aria-hidden="true" class="casino-neon-left"></div>
+    <div aria-hidden="true" class="casino-neon-right"></div>
 
     <!-- 15 dés flottants -->
-    <div class="casino-dice-layer">
+    <div aria-hidden="true" class="casino-dice-layer">
       {[
         {face:'⚀',w:'36px',fs:'18px'},{face:'⚅',w:'44px',fs:'22px'},{face:'⚂',w:'32px',fs:'16px'},
         {face:'⚃',w:'48px',fs:'24px'},{face:'⚁',w:'40px',fs:'20px'},{face:'⚄',w:'38px',fs:'19px'},
@@ -323,12 +278,12 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="casino-breadcrumb text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Dice Roller Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Dice Roller Wheel</span>
         </nav>
 
         <section class="text-center space-y-4 py-2 md:py-6 mb-8">
@@ -350,93 +305,36 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="casino-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Uses for a Virtual Dice Roller</h2>
-            <div class="grid sm:grid-cols-2 gap-3 text-sm">
-              {[
-                { use: "Board games", example: "Monopoly, Snakes & Ladders, Catan — when you've lost the physical dice" },
-                { use: "D&D and tabletop RPGs", example: "Quick d6 rolls for damage, skill checks, or improvised tables" },
-                { use: "Classroom math", example: "Probability lessons — track 50 rolls and chart the distribution" },
-                { use: "Coding challenges", example: "Generate random numbers for testing when Math.random() isn't enough" },
-                { use: "Games with dice rules", example: "Yahtzee scoring practice, Farkle, or any dice-based game variant" },
-                { use: "Party games", example: "Replacement for physical dice in drinking games or activity spinners" },
-              ].map((item) => (
-                <div class="casino-tag">
-                  <p class="tag-label">{item.use}</p>
-                  <p class="tag-desc">{item.example}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="casino-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Other Dice Types</h2>
-            <p>Need a different die type? Use our <a href="/random-number-picker" style="color:#ffd700;text-decoration:underline;">Random Number Picker</a> and set the range:</p>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
-              {[
-                { die: "d4 (1–4)", use: "Damage rolls, small checks" },
-                { die: "d8 (1–8)", use: "Weapon damage in D&D" },
-                { die: "d10 (1–10)", use: "Percentile rolls" },
-                { die: "d12 (1–12)", use: "Month picker, high damage" },
-                { die: "d20 (1–20)", use: "D&D attack and saving throws" },
-                { die: "d100 (1–100)", use: "Percentile chance events" },
-              ].map((d) => (
-                <a href="/random-number-picker" class="casino-die-link">
-                  <p class="die-face">{d.die}</p>
-                  <p class="die-use">{d.use}</p>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div class="casino-card space-y-3">
-            <h2 class="text-xl md:text-2xl font-bold">Why Use a Digital Dice Roller?</h2>
-            <p>
-              Physical dice get lost, roll off tables, and can be weighted. Casino dice are manufactured to tight tolerances precisely because standard dice have measurable bias. Our digital dice roller uses <code style="color:#ffd700;background:rgba(255,215,0,0.1);padding:0 4px;border-radius:3px;">crypto.getRandomValues()</code> &mdash; the same cryptographic standard used in online banking &mdash; so every face has exactly 1/6 probability on every roll, guaranteed.
-            </p>
-            <p>
-              The spinning wheel visualization also makes it more engaging than a static number display &mdash; the anticipation of where it lands is part of the experience.
-            </p>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="casino-faq">
-                <p class="faq-q">{question}</p>
-                <p class="faq-a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/random-number-picker", label: "Random Number Picker", desc: "Any range — d4, d8, d10, d12, d20, d100, or custom." },
-              { href: "/templates/coin-flip-wheel", label: "Coin Flip Wheel", desc: "Virtual heads or tails — exactly 50/50." },
-              { href: "/decision-wheel", label: "Decision Wheel", desc: "Add any options for custom multi-choice decisions." },
-              { href: "/templates/number-wheel-1-10", label: "Number Wheel 1–10", desc: "Spin to pick a random number from 1 to 10." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="casino-link">
-                  <span class="arrow">&#8594;</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandFacts title="Uses for a virtual dice roller" items={USES} />
+          <BandFacts
+            title="Other dice types"
+            lede="Need a different die? Replace this wheel's entries with the numbers of your die, one per line, or use the Random Number Picker."
+            tint="blue"
+            items={OTHER_DICE}
+          />
+          <BandText
+            title="Why use a digital dice roller?"
+            paragraphs={[
+              "Physical dice get lost, roll off tables, and can be weighted. Casino dice are manufactured to tight tolerances precisely because standard dice have measurable bias. Our digital dice roller uses <code>crypto.getRandomValues()</code>, the cryptographically secure generator built into your browser and seeded by your operating system, so every face has exactly 1/6 probability on every roll.",
+              "The spinning wheel visualization also makes it more engaging than a static number display: the anticipation of where it lands is part of the experience.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More dice and number tools"
+            tint="gold"
+            links={[
+              { href: "/random-number-picker", title: "Random Number Picker", desc: "Any set of numbers: d4, d8, d10, d12, d20, d100." },
+              { href: "/coin-flip", title: "Coin Flip", desc: "Heads or tails in one tap, exactly 50/50." },
+              { href: "/templates/number-wheel-1-10", title: "Number Wheel 1–10", desc: "Spin to pick a random number from 1 to 10." },
+              { href: "/templates/board-game-picker", title: "Board Game Picker", desc: "Spin for what to play on game night." },
+              { href: "/blog/dnd-random-wheel", title: "D&D random wheel guide", desc: "40+ tables for encounters, NPCs, weather and wild magic." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Add any options for custom multi-choice decisions." },
+            ]}
+          />
+        </Bands>
       </main>
 
       <GlobalFooterIsland client:idle />

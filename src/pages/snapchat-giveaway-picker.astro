@@ -3,47 +3,113 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Snapchat Giveaway Picker — Free Random Winner Selector";
 const description = "Pick a random winner from your Snapchat giveaway. Paste participant usernames, spin the wheel, get a fair transparent result. Free, no signup.";
 
-const faqItems = [
+const HOW = [
+  "Snapchat has no built-in giveaway tool, so the simplest method is a Story: post your giveaway, ask followers to reply to it or send you a snap to enter, and note each participant's username as the entries arrive. When entries close, paste the list here and spin for your winner.",
+  "Screen-record the spin and post it to your Story as proof the selection was fair: followers trust a result they can watch. Note usernames rather than display names: two people can share a display name, never a username, and the box merges repeated names into one entry.",
+];
+
+const STEPS = [
   {
-    question: "How do I collect Snapchat giveaway entries?",
-    answer: "Ask followers to send you a snap or reply to your story to enter. Collect their usernames manually as they come in, then paste the list into the picker.",
+    title: "Post your giveaway",
+    text: "Create a Story or a snap announcing it: what the prize is, how to enter (for example “reply to this Story”), and when the draw will happen.",
   },
   {
-    question: "Can I pick multiple winners?",
-    answer: "Yes. After each spin, click 'Remove winner' and spin again. Each winner is selected without replacement until you've picked as many as you need.",
+    title: "Collect the entries",
+    text: "As replies and snaps come in, note each participant's username, in a notes app for example, and paste the list here when the entry period closes.",
   },
   {
-    question: "How do I prove the winner was picked fairly?",
-    answer: "Screen-record the spin on your phone or computer and post the video to your Snapchat story. The visual wheel animation makes it obvious the result is random and wasn't manipulated.",
+    title: "Spin and record",
+    text: "Paste the usernames, set the number of winners and backups, start a screen recording and spin.",
+  },
+];
+
+const ANNOUNCE = [
+  "Post the recording of the spin to your Story with the winner's name, and send them a chat with a deadline to claim the prize. The result ticket shows the date, the time and the number of entries. No answer in time? Go to the first backup and announce it the same way.",
+  "Snap's promotion rules ask that your official rules say each entrant releases Snap and that Snap does not sponsor or run the giveaway, and that you don't encourage spam: no “send this snap to 10 friends to enter”.",
+  "Formats and prize ideas in our <a href=\"/blog/snapchat-giveaway-guide\">Snapchat giveaway guide</a>.",
+];
+
+const USES = [
+  { title: "Story reply giveaways", text: "Followers reply to your Story to enter: the easiest entry on Snapchat." },
+  { title: "Snap-to-enter contests", text: "Entrants send a snap, a photo with your product for example, and the wheel draws among them." },
+  { title: "Local businesses", text: "A café or a shop thanking the customers who follow it on Snapchat." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "How do I collect Snapchat giveaway entries?",
+    a: "Ask followers to send you a snap or reply to your Story to enter. Note their usernames as they come in, then paste the list into the picker.",
   },
   {
-    question: "Is the selection random?",
-    answer: "Yes. We use crypto.getRandomValues() — the same cryptographic standard used in banking apps. Every participant has exactly the same probability of winning.",
+    q: "Can I pick multiple winners?",
+    a: "Yes. Set the number of winners before you spin and they are drawn together, each a different person; add backups if you want replacements ready. You can also draw one at a time with Remove Winner & Re-spin.",
   },
   {
-    question: "Do you store my follower list?",
-    answer: "Never. Your data stays in your browser only. Nothing is sent to any server.",
+    q: "How do I prove the winner was picked fairly?",
+    a: "Screen-record the spin on your phone or computer and post the video to your Snapchat Story. The wheel animation shows the result was random, and the result ticket shows the date, the time and the number of entries.",
   },
+  {
+    q: "Is the selection random?",
+    a: "Yes. Each draw uses crypto.getRandomValues(), the cryptographic random generator built into your browser. Every participant has exactly the same chance of winning.",
+  },
+  {
+    q: "Do you store my follower list?",
+    a: "No. The list stays in your browser, saved on this device so it is still there next time. Nothing is sent to our servers.",
+  },
+];
+
+const RELATED = [
+  { href: "/instagram-giveaway-picker", title: "Instagram giveaway picker", desc: "Every comment of a post in one click, with tag rules." },
+  { href: "/tiktok-giveaway-picker", title: "TikTok giveaway picker", desc: "Draw among the commenters of a video." },
+  { href: "/facebook-giveaway-picker", title: "Facebook giveaway picker", desc: "Comments of a Page, Group or Event post." },
+  { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/snapchat-giveaway-picker#app",
-  "name": "Snapchat Giveaway Picker — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/snapchat-giveaway-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/snapchat-giveaway-picker#app",
+      "name": "Snapchat Giveaway Picker — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/snapchat-giveaway-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Snapchat Giveaway Picker", "item": "https://realwheelpicker.com/snapchat-giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -53,12 +119,6 @@ const jsonLd = {
   canonical="/snapchat-giveaway-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Snapchat Giveaway Picker", url: "https://realwheelpicker.com/snapchat-giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #e6c200">
     <HeaderIsland client:load />
 
@@ -81,74 +141,16 @@ const jsonLd = {
       </section>
 
       <!-- Tool above the fold -->
-      <SEOPageIsland slug="snapchat-giveaway-picker" hideHero client:load />
+      <SEOPageIsland slug="snapchat-giveaway-picker" hideHero hideSections client:load />
 
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How to Run a Snapchat Giveaway</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Snapchat doesn't have a built-in giveaway tool, so here's the simplest method: post your giveaway to your story or send it as a snap. Ask followers to reply with a specific message or snap to enter. Collect their usernames as entries come in, paste the list here, and spin for your winner.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Screen-record the spin and post it to your story as proof the selection was fair. Your followers will trust the result when they can see the wheel spin live.
-        </p>
-      </section>
-
-      <section class="space-y-6">
-        <h2 class="doc-title">Step-by-Step Snapchat Giveaway Guide</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 1 — Post Your Giveaway</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Create a story or snap announcing the giveaway. State clearly what the prize is, how to enter (e.g. "reply to this story"), and when the draw will happen.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 2 — Collect Entries</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            As replies or snaps come in, note down each participant's Snapchat username. You can keep a running list in a notes app and paste it here when the entry period closes.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Step 3 — Spin and Record</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Paste all usernames into the picker, start a screen recording, and spin. The wheel randomly selects your winner. Post the recording to your story so followers can see the draw was fair.
-          </p>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram comment giveaways." },
-            { href: "/tiktok-giveaway-picker", label: "TikTok Giveaway Picker", desc: "Select winners from TikTok contests." },
-            { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Universal giveaway picker for any platform." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandText title="Story replies in, one winner out" paragraphs={HOW} />
+        <BandSteps title="A Snapchat giveaway, step by step" steps={STEPS} tint="blue" />
+        <BandText title="Post the result to your Story" paragraphs={ANNOUNCE} />
+        <BandFacts title="Snapchat giveaways that work" items={USES} tint="jade" />
+        <BandFaq title="Snapchat giveaway questions" items={FAQ} />
+        <BandLinks title="Same giveaway, other apps" links={RELATED} tint="gold" />
+      </Bands>
 
     </main>
 

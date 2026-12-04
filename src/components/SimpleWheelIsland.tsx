@@ -1,12 +1,14 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Share2, Check, Volume2, VolumeX, Trash2, RotateCcw } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
-import { SpinningWheel } from "@/components/SpinningWheel";
+import { SpinningWheel, DEFAULT_COLORS } from "@/components/SpinningWheel";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import ParticipantInput from "@/components/ParticipantInput";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useWheelSound } from "@/hooks/useWheelSound";
+import { useHeaderImport } from "@/hooks/useHeaderImport";
+import { useToolKeys } from "@/hooks/useToolKeys";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import {
   buildShareUrl,
@@ -40,17 +42,58 @@ interface SimpleWheelIslandProps {
 
 // Short labels for the two tabs of the panel.
 const ENTRIES_TAB: Record<string, string> = { en: "Entries", fr: "Entrées", es: "Entradas", de: "Einträge", pt: "Entradas", it: "Voci" };
+// First colour swatch: back to the colours the page was designed with.
+const PAGE_COLORS: Record<string, string> = {
+  en: "Page colors", fr: "Couleurs de la page", es: "Colores de la página",
+  de: "Farben der Seite", pt: "Cores da página", it: "Colori della pagina",
+};
 
 const SOUND_PREF_KEY = "rwp:sound-on";
-const THEME_PREF_KEY = "rwp:wheel-theme";
+// Each page keeps its own list and its own colours: a template's palette is
+// part of its design, and a class list typed on one page has nothing to do on
+// another one.
+const listKey = (path: string) => `rwp:list:${path}`;
+const themeKey = (path: string) => `rwp:wheel-theme:${path}`;
+// Before, one colour choice repainted every page.
+const LEGACY_THEME_KEY = "rwp:wheel-theme";
+
+const sameNames = (a: { pseudo: string }[], b: { pseudo: string }[]) =>
+  a.length === b.length && a.every((p, i) => p.pseudo === b[i].pseudo);
+
+/** The list saved for this page, or null. */
+function readSavedList(key: string): Participant[] | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return null;
+    const list = data
+      .filter((p): p is Participant => !!p && typeof p.pseudo === "string" && p.pseudo.trim() !== "")
+      .map((p) => ({ pseudo: p.pseudo, weight: typeof p.weight === "number" && p.weight > 0 ? p.weight : 1 }));
+    return list.length > 0 ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Takes the shared wheel (#w=…) out of the address bar, so that a reload
+ *  shows the saved list (with the visitor's edits) instead of the link's. */
+function stripShareHash(): void {
+  try {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (!params.has("w")) return;
+    params.delete("w");
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + (rest ? `#${rest}` : ""));
+  } catch { /* */ }
+}
 
 const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge }: SimpleWheelIslandProps) => {
   const { t, language } = useLanguage();
   const { playTick, playFanfare } = useWheelSound();
 
-  // Initial participants: prefer the URL-shared wheel if present, else defaults.
-  // Done lazily so SSR (where window is undefined) gets the defaults and the
-  // hash takes over only after hydration — no mismatch flash.
+  // The page's list on the server and on the first client render (no
+  // hydration mismatch); the shared link or the saved list takes over after.
   const [participants, setParticipants] = useState<Participant[]>(() =>
     [...defaultParticipants]
   );
@@ -61,49 +104,121 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const [tab, setTab] = useState<"list" | "history">("list");
   // The result lies on the wheel until it is closed or the wheel spins again.
   const [showResult, setShowResult] = useState(false);
-  // Colour of the winning slice and number of draws in this visit, for the ticket.
+  // Colour of the winning slice, number of draws in this visit and number of
+  // entries that were on the wheel, for the ticket.
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
+  const [drawEntries, setDrawEntries] = useState<number | undefined>();
   const [history, setHistory] = useState<WinnerEntry[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [hashLoaded, setHashLoaded] = useState(false);
-  // null = inherit colors from props (page-level default); otherwise the theme
-  // key chosen by the user, persisted in localStorage so it survives reloads.
+  // null = the page's own colours (the `colors` prop); otherwise the theme
+  // picked by the visitor on this page, kept for this page only.
   const [themeOverride, setThemeOverride] = useState<string | null>(null);
+  // Path of the page once mounted: the storage keys depend on it.
+  const [path, setPath] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
+  const launchMobileRef = useRef<HTMLDivElement>(null);
+  const launchDeskRef = useRef<HTMLDivElement>(null);
+  const restoredRef = useRef(false);
 
-  // Hydrate from URL hash (#w=...) and localStorage on mount
+  // Read by callbacks that must not change identity.
+  const spinningRef = useRef(isSpinning);
+  spinningRef.current = isSpinning;
+  const countRef = useRef(participants.length);
+  countRef.current = participants.length;
+
+  const canDraw = participants.length >= 2;
+
+  // Hydrate from the URL hash (#w=...) or this page's saved list, and the preferences.
   useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    const here = window.location.pathname;
     const fromHash: ShareableParticipant[] = readWheelFromHash();
     if (fromHash.length >= 2) {
-      const mapped = fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 }));
-      setParticipants(mapped);
+      // A shared link wins on arrival. It is then saved like an edit and taken
+      // out of the address bar: a later reload keeps the visitor's changes.
+      setParticipants(fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 })));
       setHashLoaded(true);
+      stripShareHash();
+    } else if (!locked) {
+      const saved = readSavedList(listKey(here));
+      if (saved) setParticipants(saved);
     }
     setHistory(getWinnerHistory());
     try {
       const stored = localStorage.getItem(SOUND_PREF_KEY);
       if (stored !== null) setSoundOn(stored === "1");
-      const themeKey = localStorage.getItem(THEME_PREF_KEY);
-      if (themeKey && WHEEL_THEMES[themeKey]) setThemeOverride(themeKey);
-    } catch { /* ignore */ }
+      const theme = localStorage.getItem(themeKey(here));
+      if (theme && WHEEL_THEMES[theme]) setThemeOverride(theme);
+      localStorage.removeItem(LEGACY_THEME_KEY);
+    } catch { /* private mode */ }
+    setPath(here);
+  }, [locked]);
+
+  // Save this page's list. The page's own example is never saved (the page
+  // shows its current example next time), nor an empty list.
+  useEffect(() => {
+    if (!path || locked) return;
+    try {
+      if (participants.length === 0 || sameNames(participants, defaultParticipants)) localStorage.removeItem(listKey(path));
+      else localStorage.setItem(listKey(path), JSON.stringify(participants));
+    } catch { /* quota, private mode */ }
+    // A link put in the address bar by Share describes the list as it was:
+    // once the list changes, a reload must not bring that version back.
+    if (window.location.hash) {
+      const inBar = readWheelFromHash();
+      if (inBar.length > 0 && !sameNames(inBar, participants)) stripShareHash();
+    }
+  }, [participants, path, locked, defaultParticipants]);
+
+  // A shared link opened over this same page (only the #w= part changes, the
+  // page does not reload) also takes over.
+  useEffect(() => {
+    const onHash = () => {
+      const fromHash = readWheelFromHash();
+      if (fromHash.length < 2 || spinningRef.current) return;
+      setParticipants(fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 })));
+      setHashLoaded(true);
+      setShowResult(false);
+      stripShareHash();
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // The header's Import (CSV/TXT) fills this list (not during a spin: the
+  // list is locked until the wheel stops).
+  useHeaderImport((list) => {
+    if (locked || spinningRef.current) return;
+    setParticipants(list.map(p => ({ pseudo: p.pseudo, weight: 1 })));
+    setHashLoaded(false);
+    setShowResult(false);
+    setTab("list");
+  });
 
   // A wheel partly off screen is brought into view before it spins.
   const handleDraw = useCallback(() => {
-    if (isSpinning) return;
+    if (isSpinning || participants.length < 2) return;
     setShowResult(false);
     const box = wheelRef.current?.getBoundingClientRect();
     const offScreen = !!box && (box.top < 0 || box.bottom > window.innerHeight + 40);
     if (offScreen) wheelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => { setIsSpinning(true); setWinners([]); }, offScreen ? 300 : 0);
-  }, [isSpinning]);
+  }, [isSpinning, participants.length]);
+
+  // Space or Enter spins while the visitor is on the tool (pointer over it,
+  // or focus on a part of it that does not use these keys).
+  useToolKeys(rootRef, handleDraw);
 
   const handleComplete = useCallback((w: string[], color?: string) => {
     setWinners(w);
     setWinColor(color);
     setDrawCount((n) => n + 1);
+    setDrawEntries(countRef.current);
     setShowResult(true);
     setIsSpinning(false);
     setShowConfetti(true);
@@ -115,6 +230,25 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     // proof on the homepage.
     recordSpin();
   }, [soundOn, playFanfare]);
+
+  // When the ticket is closed, the focus goes back to the launch button
+  // (the one on screen: under the wheel on a phone, under the list on a computer).
+  const focusLaunch = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      for (const box of [launchDeskRef.current, launchMobileRef.current]) {
+        const btn = box?.querySelector<HTMLButtonElement>("button.btn-launch");
+        if (btn && !btn.disabled && btn.getClientRects().length > 0) {
+          btn.focus({ preventScroll: true });
+          return;
+        }
+      }
+    });
+  }, []);
+
+  const handleCloseResult = useCallback(() => {
+    setShowResult(false);
+    focusLaunch();
+  }, [focusLaunch]);
 
   const handleRelaunch = useCallback(() => {
     setWinners([]);
@@ -132,15 +266,14 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   }, [winners, participants]);
 
   const handleReset = useCallback(() => {
+    if (isSpinning) return;
     setParticipants([...defaultParticipants]);
     setWinners([]);
     setShowResult(false);
     setHashLoaded(false);
     // Strip the share hash so refresh doesn't re-load the shared wheel
-    if (typeof window !== "undefined" && window.location.hash) {
-      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch { /* */ }
-    }
-  }, [defaultParticipants]);
+    if (typeof window !== "undefined" && window.location.hash) stripShareHash();
+  }, [defaultParticipants, isSpinning]);
 
   const handleToggleSound = useCallback(() => {
     setSoundOn(prev => {
@@ -153,9 +286,10 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const handleShare = useCallback(async () => {
     const url = buildShareUrl(participants);
     if (!url) return;
-    // Update the address bar so a refresh keeps the wheel
+    // The link also goes in the address bar, where it can be copied. It is
+    // taken out again as soon as the list changes (see the save above).
     if (typeof window !== "undefined") {
-      try { window.history.replaceState(null, "", url); } catch { /* */ }
+      try { window.history.replaceState(window.history.state, "", url); } catch { /* */ }
     }
     // Prefer Web Share on mobile, clipboard everywhere else
     const shared = await (async () => {
@@ -178,28 +312,43 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     setHistory([]);
   }, []);
 
-  const handlePickTheme = useCallback((key: string) => {
+  // null = back to the page's own colours.
+  const handlePickTheme = useCallback((key: string | null) => {
+    if (isSpinning) return;
     setThemeOverride(key);
-    try { localStorage.setItem(THEME_PREF_KEY, key); } catch { /* */ }
-  }, []);
+    if (!path) return;
+    try {
+      if (key) localStorage.setItem(themeKey(path), key);
+      else localStorage.removeItem(themeKey(path));
+    } catch { /* */ }
+  }, [isSpinning, path]);
 
-  const activeParticipants = participants.length >= 2 ? participants : defaultParticipants;
+  // The wheel shows the list as typed. An empty list shows the page's example
+  // (the wheel keeps its place) but nothing can be drawn from fewer than 2 entries.
+  const wheelParticipants = participants.length > 0 ? participants : defaultParticipants;
   // User pick > page-level prop > built-in default in SpinningWheel
   const activeColors = themeOverride ? WHEEL_THEMES[themeOverride].colors : colors;
+  const pagePalette = colors && colors.length > 0 ? colors : DEFAULT_COLORS;
+  const pageSwatch = `conic-gradient(${pagePalette.slice(0, 8).map((c, i, a) => `${c} ${(i * 360) / a.length}deg ${((i + 1) * 360) / a.length}deg`).join(", ")})`;
+  const pageColorsLabel = PAGE_COLORS[language] ?? PAGE_COLORS.en;
+  const swatchClass = (active: boolean) =>
+    `shrink-0 w-6 h-6 rounded-full border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-foreground scale-110" : "border-border enabled:hover:border-foreground/40"}`;
 
-  const isDefaultList = participants.length === defaultParticipants.length && participants.every((p, i) => p.pseudo === defaultParticipants[i]?.pseudo);
+  const isDefaultList = sameNames(participants, defaultParticipants);
+  // The button stays in place during the spin (disabled, "Spinning…"). Under
+  // 2 entries it is disabled and says to add at least 2.
   const launch = (
     <DrawButton
       onDraw={handleDraw}
       isSpinning={isSpinning}
-      disabled={activeParticipants.length < 2}
-      participantCount={activeParticipants.length}
+      disabled={!canDraw}
+      participantCount={canDraw ? participants.length : 0}
       mode="simple"
     />
   );
 
   return (
-    <div className="ws-bleed">
+    <div ref={rootRef} className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
       <div className="ws">
         {/* The wheel */}
@@ -210,7 +359,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             </div>
           )}
           <SpinningWheel
-            participants={activeParticipants}
+            participants={wheelParticipants}
             isSpinning={isSpinning}
             onComplete={handleComplete}
             onSpin={handleDraw}
@@ -223,11 +372,11 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             wheelShape={wheelShape}
             hubTheme={hubTheme}
           />
-          <div className="ws-launch-mobile">{!isSpinning && launch}</div>
+          <div ref={launchMobileRef} className="ws-launch-mobile">{launch}</div>
           {showResult && winners.length > 0 && !isSpinning && (
             <WinnerResult
               overlay
-              onClose={() => setShowResult(false)}
+              onClose={handleCloseResult}
               winners={winners}
               onRelaunch={handleRelaunch}
               onRemoveWinnersAndRespin={handleRemoveAndRespin}
@@ -236,6 +385,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
               badge={badge}
               accent={winColor}
               drawNumber={drawCount}
+              entries={drawEntries}
             />
           )}
         </section>
@@ -246,7 +396,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             {!locked && (
               <button type="button" role="tab" aria-selected={tab === "list"} onClick={() => setTab("list")} className={`panel-tab ${tab === "list" ? "is-active" : ""}`}>
                 {ENTRIES_TAB[language] ?? EXTRA_UI[language]?.home?.tEntries ?? ENTRIES_TAB.en}
-                <span className="panel-tab-count">{activeParticipants.length}</span>
+                <span className="panel-tab-count">{participants.length}</span>
               </button>
             )}
             <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}`}>
@@ -258,18 +408,29 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
           <div className="ws-panel-body">
             {!locked && tab === "list" ? (
               <>
-                <ParticipantInput fill mode="simple" participants={participants} onParticipantsChange={setParticipants} />
+                {/* Locked while the wheel turns: a list changed under a spinning wheel would stop it. */}
+                <ParticipantInput fill mode="simple" participants={participants} onParticipantsChange={setParticipants} disabled={isSpinning} />
                 <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                   <span>{t.onePerLineHint}</span>
                   {!isDefaultList && (
-                    <button type="button" onClick={handleReset} className="shrink-0 inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground">
+                    <button type="button" onClick={handleReset} disabled={isSpinning} className="shrink-0 inline-flex items-center gap-1 underline underline-offset-2 enabled:hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed">
                       <RotateCcw className="w-3 h-3" aria-hidden />
                       {t.resetToDefaults}
                     </button>
                   )}
                 </div>
-                {/* Colours of the wheel */}
-                <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Theme">
+                {/* Colours of the wheel: first the page's own, then the themes */}
+                <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={t.customizeColorTheme}>
+                  <button
+                    type="button"
+                    onClick={() => handlePickTheme(null)}
+                    disabled={isSpinning}
+                    title={pageColorsLabel}
+                    aria-label={pageColorsLabel}
+                    aria-pressed={themeOverride === null}
+                    className={swatchClass(themeOverride === null)}
+                    style={{ background: pageSwatch }}
+                  />
                   {Object.entries(WHEEL_THEMES).map(([key, theme]) => {
                     const isActive = themeOverride === key;
                     return (
@@ -277,10 +438,11 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
                         key={key}
                         type="button"
                         onClick={() => handlePickTheme(key)}
+                        disabled={isSpinning}
                         title={theme.label}
                         aria-label={theme.label}
                         aria-pressed={isActive}
-                        className={`shrink-0 w-6 h-6 rounded-full border-2 transition-all ${isActive ? "border-foreground scale-110" : "border-border hover:border-foreground/40"}`}
+                        className={swatchClass(isActive)}
                         style={{ backgroundColor: theme.preview }}
                       />
                     );
@@ -312,7 +474,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
           </div>
 
           <div className="ws-panel-foot">
-            <div className="ws-launch-desk">{launch}</div>
+            <div ref={launchDeskRef} className="ws-launch-desk">{launch}</div>
             <div className="ws-tools">
               <button type="button" onClick={handleShare} className="ws-tool" title={t.shareWheelHint}>
                 {shareNotice ? <Check aria-hidden /> : <Share2 aria-hidden />}

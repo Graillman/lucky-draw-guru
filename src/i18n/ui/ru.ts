@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Ссылка скопирована', toastLinkCopiedDesc: 'По этой ссылке откроется то же колесо.', toastSaveFailed: 'Не удалось сохранить колесо. Попробуйте ещё раз.',
     toastWheelSaved: 'Колесо опубликовано в галерее.', toolbarAddImage: 'Добавить картинку', toolbarChangeImage: 'Сменить картинку', toolbarSave: 'Опубликовать', toolbarSaving: 'Сохранение…',
     weight: 'Вес', wheelPrefix: 'Колесо', winnerModalClose: 'Закрыть', winnerModalRemove: 'Убрать', winnerModalTitle: 'У нас есть победитель!',
+    footerSweepstakes: 'Призовые розыгрыши', footerUniversal: 'Универсальный розыгрыш', languageMenu: 'Сменить язык',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'По одному варианту на строку. Изменения сразу появляются на колесе.', resetToDefaults: 'Восстановить по умолчанию',
+    shareWheel: 'Поделиться колесом', shareWheelCopied: 'Ссылка скопирована!',
+    shareWheelHint: 'По ссылке любой увидит то же колесо — без регистрации.',
+    soundOn: 'Звук включён', soundOff: 'Звук выключен', noRecentWinners: 'Победителей пока нет — крутите колесо!',
+    clearHistory: 'Очистить историю', loadedFromLink: 'Колесо открыто по ссылке',
   },
   home: {
     addTitle: 'Добавить заголовок', titlePh: 'Название розыгрыша',

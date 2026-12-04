@@ -16,7 +16,8 @@ export const LANG_META: Record<SiteLang, LangMeta> = {
   en: { name: 'English', flag: 'us', locale: 'en_US', home: '/' },
   fr: { name: 'Français', flag: 'fr', locale: 'fr_FR', home: '/tirage-au-sort' },
   es: { name: 'Español', flag: 'es', locale: 'es_ES', home: '/sorteo-online' },
-  pt: { name: 'Português', flag: 'pt', locale: 'pt_PT', home: '/sorteio-online' },
+  // The Portuguese pages are written in Brazilian Portuguese.
+  pt: { name: 'Português', flag: 'br', locale: 'pt_BR', home: '/sorteio-online' },
   de: { name: 'Deutsch', flag: 'de', locale: 'de_DE', home: '/zufallsgenerator' },
   it: { name: 'Italiano', flag: 'it', locale: 'it_IT', home: '/sorteggio-online' },
   ja: { name: '日本語', flag: 'jp', locale: 'ja_JP', home: '/ja' },

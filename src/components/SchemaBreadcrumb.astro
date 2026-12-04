@@ -1,7 +1,12 @@
 ---
+// BreadcrumbList JSON-LD, from the home page down to the current page.
+// One per page: nothing is printed when the page's own JSON-LD (the `jsonLd`
+// given to Layout) or an earlier SchemaBreadcrumb already has a BreadcrumbList.
+// URLs are made absolute in the site's canonical form (no trailing slash; the
+// home page is "https://realwheelpicker.com/"). The last item may omit `url`.
 interface BreadcrumbItem {
   name: string;
-  url: string;
+  url?: string;
 }
 
 interface Props {
@@ -9,17 +14,36 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const SITE = 'https://realwheelpicker.com';
+
+const shared = Astro.locals as Record<string, unknown>;
+const declared = (shared.rwpLdTypes as Set<string> | undefined) ?? new Set<string>();
+
+const canonicalUrl = (u: string) => {
+  const url = new URL(u, SITE);
+  if (url.origin !== SITE) return u;
+  const p = url.pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+  return `${SITE}${p || '/'}`;
+};
+
+const crumbs = (items ?? []).filter((item) => item && item.name);
+const print = crumbs.length >= 2 && !declared.has('BreadcrumbList');
+if (print) {
+  declared.add('BreadcrumbList');
+  shared.rwpLdTypes = declared;
+}
 
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": items.map((item, index) => ({
-    "@type": "ListItem",
-    "position": index + 1,
-    "name": item.name,
-    "item": item.url
-  }))
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    ...(item.url ? { item: canonicalUrl(item.url) } : {}),
+  })),
 };
+const json = JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+{print && <script type="application/ld+json" set:html={json} />}

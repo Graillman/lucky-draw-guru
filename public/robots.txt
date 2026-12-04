@@ -1,30 +1,23 @@
+# Every crawler may read the whole site. Pages that must stay out of search
+# results (/embed, /gallery, 404) say so with a noindex meta tag: they are not
+# blocked here, otherwise crawlers could not read that tag.
 User-agent: *
 Allow: /
 
-# Allow AI crawlers — being cited by AI search drives brand visibility
+# AI search and assistant crawlers are welcome too: being cited by AI answers
+# brings visitors. (The group above already allows them; listed for clarity.)
 User-agent: GPTBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
 User-agent: anthropic-ai
-Allow: /
-
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 User-agent: cohere-ai
 Allow: /
 
 Sitemap: https://realwheelpicker.com/sitemap.xml
-

@@ -4,12 +4,38 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Tirage Aléatoire en Ligne — Roue de la Fortune Gratuite";
-const description = "Tirage aléatoire instantané avec une roue qui tourne. 100% gratuit, aucune donnée collectée. Pour concours, jeux et décisions au hasard.";
+const title = "Tirage aléatoire en ligne — Roue de la fortune gratuite";
+const description = "Tirage aléatoire instantané avec une roue qui tourne. Gratuit, sans inscription, votre liste reste dans votre navigateur. Pour concours, jeux et décisions.";
 const canonical = "/tirage-aleatoire";
 const locale = "fr_FR";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Comment faire une sélection aléatoire en ligne ?",
+    a: "Entrez vos options dans la liste (noms, textes, chiffres), une par ligne, puis cliquez au centre de la roue ou sur « Lancer la roue ». Le résultat s'affiche en quelques secondes, et vous pouvez modifier la liste à tout moment.",
+  },
+  {
+    q: "Puis-je donner plus de chances à certaines options ?",
+    a: "Pas sur cette roue : chaque option y a exactement la même chance. Pour attribuer un pourcentage ou un poids à chaque option, utilisez le <a href=\"/tirage-au-sort-pondere\">tirage au sort pondéré</a> : avec un poids de 3, une option a trois fois plus de chances qu'avec un poids de 1.",
+  },
+  {
+    q: "Comment éviter de tirer deux fois la même option ?",
+    a: "Après un tirage, cliquez sur « Retirer le gagnant et relancer » : l'option tirée quitte la roue et la roue tourne de nouveau.",
+  },
+  {
+    q: "Le tirage aléatoire fonctionne-t-il sur téléphone ?",
+    a: "Oui, l'outil est conçu pour le téléphone comme pour l'ordinateur. Aucune installation requise.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -25,24 +51,11 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Comment faire une sélection aléatoire en ligne ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Entrez vos options dans la liste (noms, textes, chiffres), cliquez sur le bouton et la roue effectue une sélection aléatoire. Le résultat s'affiche instantanément.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "Puis-je assigner des probabilités différentes à chaque option ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Oui. En mode avancé, vous pouvez attribuer un poids à chaque entrée. Une option avec un poids de 3 a trois fois plus de chances d'être sélectionnée qu'une option avec un poids de 1.",
-          },
-        },
-      ],
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
@@ -63,6 +76,21 @@ const defaultParticipants = [
   { pseudo: "Option F", weight: 1 },
 ];
 
+const STEPS = [
+  {
+    title: "Écrivez vos options",
+    text: "Une par ligne dans l'onglet « Entrées » : noms, plats, films, chiffres… Vous pouvez aussi coller une liste entière ou importer un fichier CSV ou TXT.",
+  },
+  {
+    title: "Lancez la roue",
+    text: "Cliquez au centre de la roue ou sur « Lancer la roue ». Le résultat est tiré par <code>crypto.getRandomValues()</code>, le générateur cryptographique de votre navigateur.",
+  },
+  {
+    title: "Relancez ou retirez",
+    text: "« Relancer la roue » refait un tirage avec la même liste ; « Retirer le gagnant et relancer » enlève d'abord l'option tirée. L'onglet « Résultats » garde les derniers tirages.",
+  },
+];
+
 const USES = [
   "Choisir aléatoirement parmi plusieurs options",
   "Décider d'un menu, d'un film ou d'une activité",
@@ -70,6 +98,12 @@ const USES = [
   "Organiser un jeu équitable entre amis",
   "Générer un résultat aléatoire pour un quiz ou un défi",
   "Faire un choix impartial dans un groupe",
+];
+
+const WHY = [
+  "Un tirage aléatoire en ligne remplace le tirage au sort traditionnel (papiers dans un chapeau, dé à lancer…) avec un avantage majeur : la <strong>transparence</strong>. L'animation de la roue permet à tous les participants de voir la sélection se dérouler en direct, ce qui écarte tout soupçon de favoritisme.",
+  "Notre générateur utilise <code>window.crypto.getRandomValues()</code>, le générateur cryptographique du navigateur, alimenté par le système d'exploitation\u202f: il produit des nombres aléatoires imprévisibles. Ce n'est pas le cas de <code>Math.random()</code>, utilisé par beaucoup d'outils en ligne, qui n'a jamais été conçu pour cela.",
+  "Votre liste n'est envoyée à aucun serveur : elle reste dans votre navigateur et disparaît quand vous fermez la page. Pour la garder, utilisez « Partager la roue » : le lien contient toute la liste.",
 ];
 ---
 
@@ -98,79 +132,30 @@ const USES = [
 
         <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="fr" />
 
-        {/* Cas d'usage */}
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Utilisations du tirage aléatoire</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USES.map((use, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{use}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        {/* SEO text */}
-        <section class="ruled space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Pourquoi utiliser un générateur de tirage aléatoire ?</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Un tirage aléatoire en ligne remplace efficacement le tirage au sort traditionnel (papiers dans un chapeau, dé à lancer, etc.) avec un avantage majeur : la <strong>transparence</strong>. L'animation de la roue permet à tous les participants de voir la sélection se dérouler en direct, ce qui élimine tout soupçon de favoritisme.
-          </p>
-          <p class="text-muted-foreground leading-relaxed">
-            Notre générateur utilise l'API cryptographique <code>window.crypto.getRandomValues()</code>, qui produit une aléatoire de haute qualité non prévisible. Contrairement à <code>Math.random()</code> utilisé par la plupart des outils en ligne, notre implémentation est certifiée imprévisible même pour des adversaires connaissant l'état interne du système.
-          </p>
-        </section>
-
-        {/* Liens internes */}
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Autres outils de tirage en français</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Tirage au sort", href: "/tirage-au-sort" },
-              { label: "Roue des noms", href: "/roue-des-noms" },
-              { label: "Oui ou Non", href: "/yes-no-wheel" },
-            ].map((link) => (
-              <a
-                href={link.href}
-                class="chip-link"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Questions fréquentes</h2>
-          <div class="space-y-3">
-            {[
-              ["Comment faire une sélection aléatoire en ligne ?",
-               "Entrez vos options, cliquez sur 'Lancer la Roue' et obtenez votre résultat. Vous pouvez personnaliser les entrées à tout moment."],
-              ["Puis-je assigner des probabilités différentes ?",
-               "En mode avancé, vous attribuez un poids à chaque option. Un poids de 3 donne trois fois plus de chances qu'un poids de 1."],
-              ["Le tirage aléatoire fonctionne-t-il sur téléphone ?",
-               "Oui, l'outil est entièrement responsive et optimisé mobile. Aucune installation requise."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="text-center py-6 space-y-4">
-          <a
-            href="/"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
-          >
-            Accéder à l'outil complet <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandSteps title="Comment faire un tirage aléatoire" steps={STEPS} />
+          <BandFacts
+            title="Utilisations du tirage aléatoire"
+            tint="blue"
+            items={USES.map((use) => ({ title: use }))}
+          />
+          <BandText title={"Pourquoi utiliser un générateur de tirage aléatoire ?"} paragraphs={WHY} />
+          <BandFaq title="Questions fréquentes" items={FAQ} />
+          <BandLinks
+            title="Autres outils de tirage en français"
+            tint="gold"
+            links={[
+              { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "Plusieurs roues, titre du tirage, historique." },
+              { href: "/roue-des-noms", title: "Roue des noms", desc: "Un prénom tiré au hasard, en classe ou entre amis." },
+              { href: "/tirage-au-sort-pondere", title: "Tirage au sort pondéré", desc: "Plus de tickets, plus de chances." },
+              { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Concours officiel, avec certificat vérifiable." },
+              { href: "/pile-ou-face", title: "Pile ou face", desc: "Une pièce lancée en ligne, exactement 50/50." },
+              { href: "/jeu-de-la-bouteille", title: "Jeu de la bouteille", desc: "Action ou vérité, autour de la table." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>

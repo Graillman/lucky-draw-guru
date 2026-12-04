@@ -3,8 +3,12 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import CoinFlipperIsland from '@/components/CoinFlipperIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Search Console: "coin flip online", "online coin flip", "flip a coin online",
 // "coin flip simulator", "coin toss simulator", "yes no coin flip".
@@ -12,66 +16,80 @@ const title = "Coin Flip Online: Flip a Coin for Heads or Tails";
 const description = "Flip a coin online: heads or tails in one tap, exactly 50/50 from your browser's cryptographic generator. Free, no app, no sign-up, with a running tally.";
 const canonical = "/coin-flip";
 
-const steps = [
-  { t: "Tap the coin", d: "Or press Space. The coin spins in the air and lands on heads or tails." },
-  { t: "Read the result", d: "The side facing up is the result, and the tally under the coin counts heads and tails." },
-  { t: "Flip again", d: "Each flip starts from zero: the coin does not remember the last one. Reset the tally whenever you like." },
+const STEPS = [
+  { title: "Call it, if you like", text: "Before the flip, pick Heads or Tails under <em>Your call</em>, or leave it on No call. The panel counts the calls you win." },
+  { title: "Tap the coin", text: "Or the Flip the coin button, or press Space. The coin rises off the felt, spins in the air and lands on heads or tails." },
+  { title: "Read the result", text: "The side facing up is the result. The panel shows heads, tails and the current streak over your last 24 flips." },
+  { title: "Flip again", text: "Each flip starts from zero: the coin does not remember the last one. <em>Start over</em> resets the tally whenever you like." },
 ];
 
-const facts = [
-  { t: "Exactly 50/50", d: "Each flip is drawn with crypto.getRandomValues(), the cryptographic generator built into your browser. Heads and tails have the same chance, every time." },
-  { t: "No memory", d: "Five tails in a row do not make heads due. In 50 flips, a run of five or six identical results is normal." },
-  { t: "Nothing installed, nothing sent", d: "The coin runs in your browser. No app, no account, and the results stay on your screen." },
+const FACTS = [
+  { title: "Exactly 50/50", text: "Each flip is drawn with <code>crypto.getRandomValues()</code>, the cryptographic generator built into your browser. Heads and tails have the same chance, every time." },
+  { title: "No memory", text: "Five tails in a row do not make heads due. In 50 flips, a run of five or six identical results is normal." },
+  { title: "Nothing installed, nothing sent", text: "The coin runs in your browser. No app, no account, and the results stay on your screen." },
 ];
 
-const uses = [
-  { t: "Kick-off and serve", d: "Who starts, who serves, which side to defend: the classic tie-breaker of sports." },
-  { t: "Two good options", d: "Pizza or burger, this film or that one: when both are fine, the coin saves the debate." },
-  { t: "Games", d: "Who plays first, whose rule applies, who picks the next game." },
-  { t: "Probability lessons", d: "Project the coin, flip it 100 times with the class and watch the tally drift toward 50/50: the law of large numbers, live." },
+const USES = [
+  { title: "Kick-off and serve", text: "Who starts, who serves, which side to defend: the classic tie-breaker of sports." },
+  { title: "Two good options", text: "Pizza or burger, this film or that one: when both are fine, the coin saves the debate." },
+  { title: "Games", text: "Who plays first, whose rule applies, who picks the next game." },
+  { title: "Probability lessons", text: "Project the coin and flip it with the class. The panel shows the share of heads and tails over the last 24 flips; keep a running total on the board for 100 flips and watch it approach 50/50: the law of large numbers, live." },
 ];
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Is this online coin flip random?",
-    answer: "Yes. Each flip is drawn with crypto.getRandomValues(), the cryptographic random generator of your browser, so heads and tails each have exactly a 50% chance and nobody can predict the next result.",
+    q: "Is this online coin flip random?",
+    a: "Yes. Each flip is drawn with crypto.getRandomValues(), the cryptographic random generator of your browser, so heads and tails each have exactly a 50% chance and nobody can predict the next result.",
   },
   {
-    question: "Is a real coin 50/50?",
-    answer: "Almost. A flipped coin wobbles, and the wobble makes it land on the side it started on slightly more often: 50.8% of the time in a study of 350,757 flips published in 2025. Heads and tails themselves came up equally often. A real coin is fair as long as nobody knows which side was up before the flip.",
+    q: "Is a real coin 50/50?",
+    a: "Almost. A flipped coin wobbles, and the wobble makes it land on the side it started on slightly more often: 50.8% of the time in a study of 350,757 flips published in 2025. Heads and tails themselves came up equally often. A real coin is fair as long as nobody knows which side was up before the flip.",
   },
   {
-    question: "What are the odds of getting heads three times in a row?",
-    answer: "One in eight, or 12.5%: each flip is one chance in two, and 1/2 × 1/2 × 1/2 = 1/8. Five heads in a row is one chance in 32, ten in a row one in 1,024.",
+    q: "What are the odds of getting heads three times in a row?",
+    a: "One in eight, or 12.5%: each flip is one chance in two, and 1/2 × 1/2 × 1/2 = 1/8. Five heads in a row is one chance in 32, ten in a row one in 1,024.",
   },
   {
-    question: "Should I flip a coin for a big decision?",
-    answer: "It can help. In a study by economist Steven Levitt, people unsure about a big change who were told by a coin to make it were more likely to do so and happier six months later. Use the coin to break a tie between options you could both live with.",
+    q: "Should I flip a coin for a big decision?",
+    a: "It can help. In a study by economist Steven Levitt, people unsure about a big change who were told by a coin to make it were more likely to do so and happier six months later. Use the coin to break a tie between options you could both live with.",
   },
   {
-    question: "Is anything stored?",
-    answer: "No. The coin runs in your browser, and the results are not saved or sent anywhere.",
+    q: "Is anything stored?",
+    a: "Only your sound setting, in your browser. The flips are not saved or sent anywhere: reload the page and the tally starts again from zero.",
   },
-];
-
-const related = [
-  { href: "/yes-no-wheel", t: "Yes or no wheel", d: "Ask a question, add Maybe, keep a tally." },
-  { href: "/decision-wheel", t: "Decision wheel", d: "More than two options: write them and spin." },
-  { href: "/random-number-picker", t: "Random number picker", d: "A number between two limits, or a die." },
-  { href: "/", t: "Spin the wheel", d: "Any list, several wheels, colors and settings." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Coin Flip Online",
-  "url": "https://realwheelpicker.com/coin-flip",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "en",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Coin Flip Online",
+      "url": "https://realwheelpicker.com/coin-flip",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Coin Flip", "item": "https://realwheelpicker.com/coin-flip" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -86,12 +104,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/coin-flip' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Coin Flip", url: "https://realwheelpicker.com/coin-flip" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
@@ -105,79 +117,38 @@ const jsonLd = {
 
       <CoinFlipperIsland client:load />
 
-      <section class="band band-ruled">
-        <h2 class="band-title">How to flip a coin online</h2>
-        <ol class="steps" role="list">
-          {steps.map(({ t, d }) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Is a real coin 50/50?</h2>
-        <div>
-          <p class="doc-p">Almost. In 2007, mathematicians Persi Diaconis, Susan Holmes and Richard Montgomery showed that a flipped coin wobbles in the air, and that the wobble should make it land on the side it started on about 51% of the time. A team led by František Bartoš put it to the test with 350,757 flips, using coins from 46 currencies: the coins landed on their starting side 50.8% of the time. Heads and tails themselves came up equally often. The study was published in the <a href="https://doi.org/10.1080/01621459.2025.2516210" rel="noopener" class="link-ink">Journal of the American Statistical Association</a> in 2025.</p>
-          <p class="doc-p" style="margin-top: 1rem">So a real coin is fair as long as nobody knows which side was up before the flip. The coin on this page has no starting side and no wobble: each result is drawn by your browser's cryptographic generator, exactly 50/50.</p>
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">How this coin works</h2>
-          <p class="band-lede">What decides heads or tails when you tap.</p>
-        </div>
-        <div class="facts">
-          {facts.map(({ t, d }) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">When to flip a coin</h2>
-        <div class="facts facts-cols">
-          {uses.map(({ t, d }) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Questions about flipping a coin</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Other quick ways to decide</h2>
-        <div class="link-list">
-          {related.map(({ href, t, d }) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          In French: <a href="/pile-ou-face" hreflang="fr" lang="fr">Pile ou face</a>
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="How to flip a coin online" steps={STEPS} />
+        <BandFacts
+          title="How this coin works"
+          lede="What decides heads or tails when you tap."
+          layout="list"
+          tint="blue"
+          items={FACTS}
+        />
+        <BandFacts title="When to flip a coin" items={USES} />
+        <BandText
+          title="Is a real coin 50/50?"
+          tint="jade"
+          paragraphs={[
+            "Almost. In 2007, mathematicians Persi Diaconis, Susan Holmes and Richard Montgomery showed that a flipped coin wobbles in the air, and that the wobble should make it land on the side it started on about 51% of the time. A team led by František Bartoš put it to the test with 350,757 flips, using coins from 46 currencies: the coins landed on their starting side 50.8% of the time. Heads and tails themselves came up equally often. The study was published in the <a href=\"https://doi.org/10.1080/01621459.2025.2516210\" rel=\"noopener\">Journal of the American Statistical Association</a> in 2025.",
+            "So a real coin is fair as long as nobody knows which side was up before the flip. The coin on this page has no starting side and no wobble: each result is drawn by your browser's cryptographic generator, exactly 50/50.",
+          ]}
+        />
+        <BandFaq title="Questions about flipping a coin" items={FAQ} />
+        <BandLinks
+          title="Other quick ways to decide"
+          tint="gold"
+          links={[
+            { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "Ask a question, add Maybe, keep a tally." },
+            { href: "/decision-wheel", title: "Decision wheel", desc: "More than two options: write them and spin." },
+            { href: "/random-number-picker", title: "Random number picker", desc: "A number between two limits, or a die." },
+            { href: "/", title: "Spin the wheel", desc: "Any list, several wheels, colors and settings." },
+            { href: "/spin-the-bottle", title: "Spin the bottle", desc: "Point at one player, then truth or dare." },
+            { href: "/templates/dice-roller-wheel", title: "Dice roller wheel", desc: "One die or several, every face equally likely." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle />

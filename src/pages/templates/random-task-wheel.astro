@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Task Picker — What to Work on Next";
 const description = "Overwhelmed by your to-do list? Spin to pick your next task. Beat decision paralysis and start working. Add your own tasks, spin, do it.";
@@ -13,7 +18,7 @@ const canonical = "/templates/random-task-wheel";
 const faqItems = [
   {
     question: "Is it a good idea to pick tasks randomly?",
-    answer: "For tasks of roughly equal priority, yes. Random selection eliminates the time you waste deciding which task to start. The biggest productivity killer isn't working slowly — it's not starting. The wheel solves the starting problem.",
+    answer: "For tasks of roughly equal priority, yes. Random selection eliminates the time you waste deciding which task to start. The biggest productivity killer isn't working slowly: it's not starting. The wheel solves the starting problem.",
   },
   {
     question: "What about urgent tasks?",
@@ -21,7 +26,7 @@ const faqItems = [
   },
   {
     question: "How many tasks should I put on the wheel?",
-    answer: "4-8 is ideal. Too few and the randomness isn't meaningful. Too many and seeing all your tasks at once creates overwhelm. Group related small tasks into single items if needed.",
+    answer: "4 to 8 is ideal. Too few and the randomness isn't meaningful. Too many and seeing all your tasks at once creates overwhelm. Group related small tasks into single items if needed.",
   },
 ];
 
@@ -53,7 +58,7 @@ const jsonLd = {
     background: #020810;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .rt-sky {
@@ -198,22 +203,15 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .rt-card {
-    background: rgba(59,130,246,0.05);
-    border: 1px solid rgba(59,130,246,0.2);
-    border-radius: 1rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .rt-card:hover {
-    border-color: rgba(34,211,238,0.5);
-    background: rgba(59,130,246,0.1);
-  }
-
-  details.rt-faq {
-    background: rgba(59,130,246,0.04);
-    border: 1px solid rgba(59,130,246,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .rt-grid,
+    .rt-particle,
+    .rt-check,
+    .rt-progress-bar,
+    .rt-glow,
+    .rt-laser,
+    .rt-title { animation: none !important; }
   }
 </style>
 
@@ -225,58 +223,58 @@ const jsonLd = {
     { name: "Random Task Picker", url: "https://realwheelpicker.com/templates/random-task-wheel" },
   ]} />
 
-  <div class="rt-page">
-    <div class="rt-sky"></div>
-    <div class="rt-grid"></div>
+  <div class="rt-page dark">
+    <div aria-hidden="true" class="rt-sky"></div>
+    <div aria-hidden="true" class="rt-grid"></div>
 
     <!-- Glow orbs -->
-    <div class="rt-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.2) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:6s;"></div>
-    <div class="rt-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(34,211,238,0.15) 0%,transparent 70%);bottom:5%;right:-80px;animation-duration:8s;animation-delay:2s;"></div>
-    <div class="rt-glow" style="width:400px;height:350px;background:radial-gradient(circle,rgba(14,165,233,0.12) 0%,transparent 70%);top:40%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="rt-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.2) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:6s;"></div>
+    <div aria-hidden="true" class="rt-glow" style="width:500px;height:400px;background:radial-gradient(circle,rgba(34,211,238,0.15) 0%,transparent 70%);bottom:5%;right:-80px;animation-duration:8s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="rt-glow" style="width:400px;height:350px;background:radial-gradient(circle,rgba(14,165,233,0.12) 0%,transparent 70%);top:40%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
 
     <!-- Blue particles rising — 30 -->
     {Array.from({ length: 30 }, (_, i) => (
-      <div class="rt-particle" style={`width:${3+i%4}px;height:${3+i%4}px;background:hsl(${200+i*3},90%,${55+i%20}%);left:${i*3.4}%;animation-duration:${5+i%6}s;animation-delay:${i*0.35}s;`}></div>
+      <div aria-hidden="true" class="rt-particle" style={`width:${3+i%4}px;height:${3+i%4}px;background:hsl(${200+i*3},90%,${55+i%20}%);left:${i*3.4}%;animation-duration:${5+i%6}s;animation-delay:${i*0.35}s;`}></div>
     ))}
 
     <!-- Check marks — 20 -->
     {Array.from({ length: 20 }, (_, i) => (
-      <div class="rt-check" style={`left:${5+i*4.5}%;top:${10+i%60}%;animation-duration:${3+i%4}s;animation-delay:${i*0.7}s;`}>✓</div>
+      <div aria-hidden="true" class="rt-check" style={`left:${5+i*4.5}%;top:${10+i%60}%;animation-duration:${3+i%4}s;animation-delay:${i*0.7}s;`}>✓</div>
     ))}
 
     <!-- Progress bars decorative -->
-    <div class="rt-progress-wrap" style="left:4%;top:25%;width:120px;">
+    <div aria-hidden="true" class="rt-progress-wrap" style="left:4%;top:25%;width:120px;">
       <div style="font-size:0.6rem;color:rgba(34,211,238,0.5);margin-bottom:3px;">Task A</div>
       <div class="rt-progress-bar" style="animation-duration:4s;"></div>
     </div>
-    <div class="rt-progress-wrap" style="right:4%;top:35%;width:100px;">
+    <div aria-hidden="true" class="rt-progress-wrap" style="right:4%;top:35%;width:100px;">
       <div style="font-size:0.6rem;color:rgba(34,211,238,0.5);margin-bottom:3px;">Task B</div>
       <div class="rt-progress-bar" style="animation-duration:6s;animation-delay:1.5s;"></div>
     </div>
-    <div class="rt-progress-wrap" style="left:5%;bottom:28%;width:90px;">
+    <div aria-hidden="true" class="rt-progress-wrap" style="left:5%;bottom:28%;width:90px;">
       <div style="font-size:0.6rem;color:rgba(34,211,238,0.5);margin-bottom:3px;">Task C</div>
       <div class="rt-progress-bar" style="animation-duration:5s;animation-delay:3s;"></div>
     </div>
 
     <!-- Laser beams -->
-    <div class="rt-laser" style="width:400px;top:20%;animation-duration:7s;animation-delay:0s;"></div>
-    <div class="rt-laser" style="width:300px;top:55%;animation-duration:9s;animation-delay:3s;"></div>
-    <div class="rt-laser" style="width:500px;top:80%;animation-duration:6s;animation-delay:5s;"></div>
+    <div aria-hidden="true" class="rt-laser" style="width:400px;top:20%;animation-duration:7s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="rt-laser" style="width:300px;top:55%;animation-duration:9s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="rt-laser" style="width:500px;top:80%;animation-duration:6s;animation-delay:5s;"></div>
 
     <div class="rt-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Random Task Picker</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Random Task Picker</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">⚡</div>
+          <div class="text-5xl mb-3" aria-hidden="true">⚡</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight rt-title mb-3">
             Random Task Picker
           </h1>
@@ -301,77 +299,43 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="rt-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Hidden Cost of Task Selection</h2>
-          <p class="text-white/60 leading-relaxed">
-            Knowledge workers spend an estimated 20% of their time deciding what to work on — not working, just deciding. Every time you finish a task and open your to-do list, you face a mini-decision problem: evaluate all options, weigh priorities, consider effort vs. impact, then pick.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            The random task wheel eliminates this overhead for the subset of tasks that are genuinely interchangeable. Load it with your medium-priority backlog and let the wheel pick. You start faster, which means you finish more.
-          </p>
-        </div>
-
-        <div class="rt-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Spin-to-Start Method</h2>
-          <ul class="space-y-3">
-            <li class="flex gap-3">
-              <span class="text-cyan-400 font-bold">1.</span>
-              <span class="text-white/60">Every morning, add your 6-8 interchangeable tasks to the wheel.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-cyan-400 font-bold">2.</span>
-              <span class="text-white/60">Spin. Commit to starting that task within 60 seconds — no exceptions.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-cyan-400 font-bold">3.</span>
-              <span class="text-white/60">Remove completed tasks and spin again when you need a new one.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-cyan-400 font-bold">4.</span>
-              <span class="text-white/60">At the end of the day, everything that was on the wheel got done.</span>
-            </li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="rt-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/sprint-retrospective-wheel", label: "⚙️ Sprint Retro Wheel", desc: "Randomize your retrospective discussion topics." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/yes-no-wheel", label: "✅ Yes or No Wheel", desc: "Quick binary decisions — should I work on this now?" },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="rt-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="The hidden cost of task selection"
+            paragraphs={[
+              "Deciding what to work on takes time of its own, and none of it is work. Every time you finish a task and open your to-do list, you face a mini-decision problem: evaluate all options, weigh priorities, consider effort vs. impact, then pick.",
+              "The random task wheel eliminates this overhead for the subset of tasks that are genuinely interchangeable. Load it with your medium-priority backlog and let the wheel pick. You start faster, which means you finish more.",
+            ]}
+          />
+          <BandSteps
+            title="The spin-to-start method"
+            tint="blue"
+            steps={[
+              { title: "Load the wheel", text: "Every morning, add your 6 to 8 interchangeable tasks, one per line." },
+              { title: "Spin and start", text: "Commit to starting that task within 60 seconds, no exceptions." },
+              { title: "Clear it and spin again", text: "When a task is done, delete it from the list (or click “Remove Winner & Re-spin” on the result) and spin for the next one." },
+              { title: "End the day working, not deciding", text: "Every task you did came straight from a spin, with no time lost choosing." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for getting things done"
+            tint="gold"
+            links={[
+              { href: "/random-picker-no-repeat", title: "Random Picker No Repeat", desc: "Each pick leaves the wheel until the list is done." },
+              { href: "/templates/standup-order-wheel", title: "Standup Order Picker", desc: "Randomize who speaks first in your daily standup." },
+              { href: "/templates/sprint-retrospective-wheel", title: "Sprint Retro Wheel", desc: "Randomize your retrospective discussion topics." },
+              { href: "/templates/chore-wheel", title: "Chore Wheel", desc: "Share household chores fairly." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Any choice: add your options and spin." },
+              { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "Should I work on this now? A quick answer." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

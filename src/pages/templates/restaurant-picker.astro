@@ -5,6 +5,10 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Restaurant Picker Wheel — Where Should We Eat?";
 const description = "Can't decide where to eat? Spin the restaurant picker wheel and let fate choose. Pre-loaded with 12 cuisine types. Free, instant, no signup.";
@@ -13,15 +17,15 @@ const canonical = "/templates/restaurant-picker";
 const faqItems = [
   {
     question: "How do I add my local restaurants?",
-    answer: "Edit the wheel items and replace the cuisine types with your actual restaurant names — 'Tony's Pizza', 'Golden Dragon', etc. The wheel works the same with any text.",
+    answer: "Edit the list and replace the cuisine types with your actual restaurant names, one per line: “Tony's Pizza”, “Golden Dragon” and so on. The wheel works the same with any text.",
   },
   {
     question: "Can I use this to settle group disagreements about where to eat?",
-    answer: "That's exactly what it's for. Everyone nominates a restaurant, you add those to the wheel, and one spin ends the debate. No more 20-minute 'I don't know, where do you want to go?' loops.",
+    answer: "That's exactly what it's for. Everyone nominates a restaurant, you add those to the wheel, and one spin ends the debate. No more 20-minute “I don't know, where do you want to go?” loops.",
   },
   {
     question: "What if I land on something I don't want?",
-    answer: "Spin again — or use it as a veto token. Some groups give each person one veto per week. The wheel picks, but a veto is allowed once.",
+    answer: "Spin again, or treat it as a veto: some groups give each person one veto per week. The wheel picks, but a veto is allowed once.",
   },
 ];
 
@@ -57,7 +61,7 @@ const jsonLd = {
     background: #06000a;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond noir bordeaux profond */
@@ -197,42 +201,16 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .resto-card {
-    background: rgba(6,0,10,0.8);
-    border: 1px solid rgba(212,175,55,0.2);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 30px rgba(139,26,26,0.1), inset 0 1px 0 rgba(212,175,55,0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .resto-glow,
+    .resto-flame,
+    .resto-star,
+    .resto-tablecloth,
+    .resto-gold,
+    .resto-title { animation: none !important; }
   }
-  .resto-card:hover {
-    border-color: rgba(212,175,55,0.42);
-    box-shadow: 0 0 40px rgba(139,26,26,0.2);
-  }
-  .resto-card h2 { color: #d4af37; text-shadow: 0 0 12px rgba(212,175,55,0.4); margin-bottom: 1rem; }
-  .resto-card p { color: #9a8060; line-height: 1.75; }
-  .resto-card li { color: #9a8060; }
 
-  details.resto-faq {
-    background: rgba(3,0,5,0.85);
-    border: 1px solid rgba(212,175,55,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  details.resto-faq summary { color: #d4af37; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  details.resto-faq p { color: #9a8060; font-size: 0.875rem; line-height: 1.65; margin-top: 0.75rem; }
-
-  .resto-related a {
-    display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem;
-    background: rgba(3,0,5,0.75);
-    border: 1px solid rgba(212,175,55,0.18);
-    border-radius: 0.75rem;
-    backdrop-filter: blur(8px);
-    transition: all 0.2s; text-decoration: none;
-  }
-  .resto-related a:hover { border-color: rgba(212,175,55,0.48); box-shadow: 0 0 20px rgba(139,26,26,0.2); }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -243,13 +221,13 @@ const jsonLd = {
     { name: "Restaurant Picker Wheel", url: "https://realwheelpicker.com/templates/restaurant-picker" },
   ]} />
 
-  <div class="resto-page">
-    <div class="resto-sky"></div>
+  <div class="resto-page dark">
+    <div aria-hidden="true" class="resto-sky"></div>
 
     <!-- Halos dorés -->
-    <div class="resto-glow" style="width:650px;height:550px;background:radial-gradient(circle,rgba(139,26,26,0.4) 0%,transparent 70%);top:-200px;left:-140px;animation-duration:6s;"></div>
-    <div class="resto-glow" style="width:550px;height:480px;background:radial-gradient(circle,rgba(212,175,55,0.28) 0%,transparent 70%);top:-100px;right:-110px;animation-duration:8s;animation-delay:2s;"></div>
-    <div class="resto-glow" style="width:480px;height:400px;background:radial-gradient(circle,rgba(114,47,55,0.3) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="resto-glow" style="width:650px;height:550px;background:radial-gradient(circle,rgba(139,26,26,0.4) 0%,transparent 70%);top:-200px;left:-140px;animation-duration:6s;"></div>
+    <div aria-hidden="true" class="resto-glow" style="width:550px;height:480px;background:radial-gradient(circle,rgba(212,175,55,0.28) 0%,transparent 70%);top:-100px;right:-110px;animation-duration:8s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="resto-glow" style="width:480px;height:400px;background:radial-gradient(circle,rgba(114,47,55,0.3) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:7s;animation-delay:1s;"></div>
 
     <!-- Bougies vacillantes — 12 -->
     {[
@@ -257,7 +235,7 @@ const jsonLd = {
       {l:"30%",bt:"12%"},{l:"38%",bt:"18%"},{l:"62%",bt:"10%"},{l:"70%",bt:"16%"},
       {l:"78%",bt:"7%"},{l:"85%",bt:"14%"},{l:"91%",bt:"20%"},{l:"97%",bt:"9%"},
     ].map((c, i) => (
-      <div class="resto-candle" style={`left:${c.l};bottom:${c.bt};animation-delay:${i*0.3}s;`}>
+      <div aria-hidden="true" class="resto-candle" style={`left:${c.l};bottom:${c.bt};animation-delay:${i*0.3}s;`}>
         <div class="resto-flame" style={`animation-duration:${0.8+((i*0.3)%0.8)}s;animation-delay:${i*0.25}s;`}></div>
         <div class="resto-wick"></div>
       </div>
@@ -270,7 +248,7 @@ const jsonLd = {
       {l:"63%",dur:"11s",del:"1.8s"},{l:"74%",dur:"9s",del:"4s"},{l:"84%",dur:"14s",del:"2.5s"},
       {l:"93%",dur:"10s",del:"6s"},{l:"16%",dur:"12s",del:"8s"},{l:"47%",dur:"9s",del:"3s"},
     ].map((s, i) => (
-      <span class="resto-star" style={`left:${s.l};animation-duration:${s.dur};animation-delay:${s.del};font-size:${0.8+(i%3)*0.4}rem;`}>⭐</span>
+      <span aria-hidden="true" class="resto-star" style={`left:${s.l};animation-duration:${s.dur};animation-delay:${s.del};font-size:${0.8+(i%3)*0.4}rem;`}>⭐</span>
     ))}
 
     <!-- Particules dorées -->
@@ -282,29 +260,29 @@ const jsonLd = {
       {l:"12%",t:"78%",s:4,dur:"2s",del:"1.1s"},{l:"35%",t:"88%",s:3,dur:"3.3s",del:"0.4s"},
       {l:"57%",t:"75%",s:4,dur:"1.8s",del:"1.4s"},{l:"80%",t:"82%",s:3,dur:"2.5s",del:"0.6s"},
     ].map(g => (
-      <div class="resto-gold" style={`width:${g.s}px;height:${g.s}px;background:#d4af37;left:${g.l};top:${g.t};animation-duration:${g.dur};animation-delay:${g.del};`}></div>
+      <div aria-hidden="true" class="resto-gold" style={`width:${g.s}px;height:${g.s}px;background:#d4af37;left:${g.l};top:${g.t};animation-duration:${g.dur};animation-delay:${g.del};`}></div>
     ))}
 
-    <div class="resto-tablecloth"></div>
+    <div aria-hidden="true" class="resto-tablecloth"></div>
 
     <div class="resto-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/40">Restaurant Picker Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Restaurant Picker Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🕯️</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🕯️</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight resto-title mb-3">
             Restaurant Picker Wheel
           </h1>
-          <p class="text-lg text-white/40 max-w-xl mx-auto mb-5">
+          <p class="text-lg text-white/80 max-w-xl mx-auto mb-5">
             End the "where should we eat?" debate instantly. Spin the wheel and let fate decide your next meal.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -325,72 +303,48 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="resto-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Stop the "Where Should We Eat?" Loop</h2>
-          <p>
-            Every group has the same conversation. Someone asks where to eat. Everyone shrugs. Suggestions get vetoed. Time passes. Eventually someone caves and picks somewhere mediocre out of hunger and frustration. The restaurant picker wheel breaks this cycle completely.
-          </p>
-          <p>
-            The trick is commitment before spinning. Everyone agrees in advance to honor the wheel's choice. Once you remove "maybe we can change it" from the equation, the decision actually gets made — and it's surprisingly fun to let chance decide your dinner.
-          </p>
-          <p>
-            Start with the cuisine types pre-loaded, or replace them with actual restaurant names from your area. The wheel works identically whether it says "Italian" or "Mario's on 5th Street."
-          </p>
-        </div>
-
-        <div class="resto-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">How to Use the Restaurant Wheel Effectively</h2>
-          <p>
-            The best approach depends on your group. For couples, load actual restaurant names from your saved list. For offices, use cuisine categories so different dietary needs can still be met. For families, add a "Everyone picks" option and a "Chef's choice at home" option to keep spontaneity balanced with budget.
-          </p>
-          <ul class="space-y-2">
-            <li class="flex gap-3"><span style="color:#d4af37;font-weight:bold;">→</span><span>Add only places everyone is willing to go — no sabotage entries.</span></li>
-            <li class="flex gap-3"><span style="color:#d4af37;font-weight:bold;">→</span><span>Give each person one nomination per spin session for fairness.</span></li>
-            <li class="flex gap-3"><span style="color:#d4af37;font-weight:bold;">→</span><span>Use the share link to send the wheel to remote friends who want to join the decision.</span></li>
-            <li class="flex gap-3"><span style="color:#d4af37;font-weight:bold;">→</span><span>Keep a list of past results so you don't repeat the same place too often.</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#d4af37">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="resto-faq group">
-                <summary>
-                  {question}
-                  <span style="color:rgba(212,175,55,0.4)" class="shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="resto-related space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#d4af37">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/what-to-eat-wheel", label: "🍜 What to Eat Wheel", desc: "Spin for a random meal idea when you can't decide what to cook or order." },
-              { href: "/templates/lunch-spinner", label: "🥗 Lunch Spinner", desc: "Quick lunchtime decisions — 12 options for what to eat at noon." },
-              { href: "/templates/dessert-picker", label: "🍰 Dessert Picker", desc: "Can't choose a sweet treat? Let the wheel pick your dessert." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href}>
-                  <span style="color:#b8860b;font-weight:bold;font-size:0.875rem;margin-top:2px;">→</span>
-                  <span>
-                    <span style="color:#d4af37;font-weight:600;">{label}</span>
-                    <span style="color:#9a8060;font-size:0.875rem;display:block;margin-top:2px;">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Stop the “where should we eat?” loop"
+            paragraphs={[
+              "Every group has the same conversation. Someone asks where to eat. Everyone shrugs. Suggestions get vetoed. Time passes. Eventually someone caves and picks somewhere mediocre out of hunger and frustration. The restaurant picker wheel breaks this cycle completely.",
+              "The trick is commitment before spinning. Everyone agrees in advance to honor the wheel's choice. Once you remove “maybe we can change it” from the equation, the decision actually gets made, and it's surprisingly fun to let chance decide your dinner.",
+              "Start with the cuisine types pre-loaded, or replace them with actual restaurant names from your area, one per line. The wheel works identically whether it says “Italian” or “Mario's on 5th Street”.",
+            ]}
+          />
+          <BandText
+            title="How to use the restaurant wheel effectively"
+            tint="blue"
+            paragraphs={[
+              "The best approach depends on your group. For couples, load actual restaurant names from your saved list. For offices, use cuisine categories so different dietary needs can still be met. For families, add an “Everyone picks” option and a “Chef's choice at home” option to keep spontaneity balanced with budget.",
+            ]}
+          >
+            <ul>
+              <li>Add only places everyone is willing to go: no sabotage entries.</li>
+              <li>Give each person one nomination per spin session for fairness.</li>
+              <li>Use the share link to send the wheel to friends who want to join the decision remotely.</li>
+              <li>Check the Results tab: it keeps your last 10 results, so you don't end up at the same place too often.</li>
+            </ul>
+          </BandText>
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for food lovers"
+            tint="gold"
+            links={[
+              { href: "/templates/what-to-eat-wheel", title: "What Should I Eat?", desc: "A meal idea when you can't decide what to cook or order." },
+              { href: "/templates/lunch-spinner", title: "Lunch Spinner Wheel", desc: "12 quick options for what to eat at noon." },
+              { href: "/templates/dessert-picker", title: "Dessert Picker Wheel", desc: "Can't choose a sweet treat? Let the wheel pick." },
+              { href: "/templates/coffee-order-wheel", title: "Coffee Order Spinner", desc: "Your next drink, from espresso to cold brew." },
+              { href: "/templates/date-night-wheel", title: "Date Night Spinner", desc: "A random date idea, from cozy to adventurous." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Any choice: add your options and spin." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -1,0 +1,20 @@
+---
+// A real sequence: numbered painted chips, as on the home ("How to use").
+import { bandClasses, type Tint } from "./bandClasses";
+interface Step { title: string; text?: string }
+interface Props { title: string; lede?: string; steps: Step[]; tint?: Tint; id?: string }
+const { title, lede, steps, tint, id } = Astro.props;
+const per = steps.length === 4 ? "is-four" : steps.length === 2 ? "is-two" : "";
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <ol class:list={["steps", per]} role="list">
+    {steps.map((s) => (
+      <li>
+        <h3>{s.title}</h3>
+        {s.text && <p set:html={s.text} />}
+      </li>
+    ))}
+  </ol>
+</section>

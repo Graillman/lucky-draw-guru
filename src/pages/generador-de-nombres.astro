@@ -4,18 +4,51 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Generador de Nombres Aleatorio — Rueda de Nombres | Real Wheel Picker";
+const title = "Generador de nombres aleatorio — Rueda de nombres | Real Wheel Picker";
 const description = "Genera un nombre aleatorio girando la rueda. Añade todos los nombres, gira y obtén uno al azar. Gratis, sin registro, aleatorio criptográfico.";
 const canonical = "/generador-de-nombres";
 const locale = "es_ES";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "¿El generador inventa nombres?",
+    a: "No. Elige al azar uno de los nombres que escribes en la lista. Si buscas ideas, escribe tus candidatos y deja que la rueda decida.",
+  },
+  {
+    q: "¿Es realmente aleatorio?",
+    a: "Sí. Cada giro usa crypto.getRandomValues(), el generador criptográfico de tu navegador, y no Math.random(). Todos los nombres tienen exactamente la misma probabilidad.",
+  },
+  {
+    q: "¿Cómo evito que salga dos veces el mismo nombre?",
+    a: "Después de cada giro, pulsa «Eliminar ganador y volver a girar»: el nombre elegido sale de la rueda y la rueda gira de nuevo con los demás.",
+  },
+  {
+    q: "¿Cuántos nombres puedo añadir?",
+    a: "No hay un límite fijo. Con muchos nombres las porciones se estrechan y el texto se reduce, pero cada nombre conserva la misma probabilidad.",
+  },
+  {
+    q: "¿Puedo dar más probabilidades a un nombre?",
+    a: "No en esta rueda: aquí todos los nombres tienen la misma probabilidad. Para eso está la <a href=\"/ruleta-con-porcentajes\">ruleta con porcentajes</a>, donde das a cada nombre un porcentaje o un peso.",
+  },
+  {
+    q: "¿Es gratis?",
+    a: "Sí, gratis y sin registro. Funciona en el navegador del móvil, de la tableta o del ordenador, sin instalar nada.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "Generador de Nombres — Real Wheel Picker",
+      "name": "Generador de nombres — Real Wheel Picker",
       "url": "https://realwheelpicker.com/generador-de-nombres",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
@@ -24,10 +57,18 @@ const jsonLd = {
       "inLanguage": "es",
     },
     {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Generador de Nombres" },
+        { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://realwheelpicker.com/sorteo-online" },
+        { "@type": "ListItem", "position": 2, "name": "Generador de nombres" },
       ],
     },
   ],
@@ -41,6 +82,28 @@ const defaultParticipants = [
   { pseudo: "Diego", weight: 1 },
   { pseudo: "Valentina", weight: 1 },
 ];
+
+const STEPS = [
+  {
+    title: "Escribe los nombres",
+    text: "Uno por línea en la pestaña «Entradas», o separados por comas. Puedes pegar una lista entera o importar un archivo CSV o TXT; los nombres repetidos cuentan una sola vez.",
+  },
+  {
+    title: "Gira la rueda",
+    text: "Haz clic en el centro de la rueda o en «Girar la ruleta». El nombre lo elige <code>crypto.getRandomValues()</code>, el generador criptográfico de tu navegador: cada nombre tiene exactamente la misma probabilidad.",
+  },
+  {
+    title: "Sigue o vuelve a empezar",
+    text: "«Girar de nuevo» repite el sorteo con la misma lista; «Eliminar ganador y volver a girar» saca antes el nombre elegido. La pestaña «Resultados» guarda los últimos ganadores.",
+  },
+];
+
+const USES = [
+  { title: "Aula", text: "Seleccionar alumnos para responder, presentar o dirigir una actividad." },
+  { title: "Sorteos", text: "Elegir ganadores de forma transparente, con la rueda girando a la vista de todos." },
+  { title: "Juegos en grupo", text: "Decidir quién empieza o quién cumple la prueba." },
+  { title: "Equipos", text: "Asignar responsabilidades de forma aleatoria y justa." },
+];
 ---
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
@@ -50,14 +113,14 @@ const defaultParticipants = [
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Inicio</a>
+          <a href="/sorteo-online" class="hover:text-primary transition-colors">Inicio</a>
           <span>/</span>
-          <span class="text-foreground">Generador de Nombres</span>
+          <span class="text-foreground">Generador de nombres</span>
         </nav>
 
         <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Generador de Nombres Aleatorio — Rueda de Nombres Online
+            Generador de nombres aleatorio — Rueda de nombres online
           </h1>
           <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Añade los nombres, gira la rueda y elige uno al azar de forma justa e imparcial. Ideal para profesores, sorteos y actividades de grupo.
@@ -66,52 +129,22 @@ const defaultParticipants = [
 
         <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="es" />
 
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Generador de nombres:</strong> Introduce los nombres en la rueda, haz clic en Girar y el sistema elige uno aleatoriamente con <code>window.crypto.getRandomValues()</code>. Cada nombre tiene exactamente la misma probabilidad de ser seleccionado.
-          </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Para qué usar el generador de nombres</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              ["Aula", "Seleccionar alumnos para responder, presentar o dirigir actividades."],
-              ["Sorteos", "Elegir ganadores de forma transparente."],
-              ["Juegos en grupo", "Decidir quién empieza o quién realiza la tarea."],
-              ["Equipos", "Asignar responsabilidades de forma aleatoria y justa."],
-            ].map(([title, desc], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-1">{title}</p>
-                <p class="text-sm text-muted-foreground">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Más herramientas</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Sorteo Online", href: "/sorteo-online" },
-              { label: "Rueda de la Suerte", href: "/rueda-de-la-suerte" },
-              { label: "Classroom Picker", href: "/classroom-picker" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Herramienta completa <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandSteps title="Cómo funciona el generador de nombres" steps={STEPS} />
+          <BandFacts title="Para qué usar el generador de nombres" tint="blue" items={USES} />
+          <BandFaq title="Preguntas frecuentes" items={FAQ} />
+          <BandLinks
+            title="Más herramientas en español"
+            tint="gold"
+            links={[
+              { href: "/sorteo-online", title: "Sorteo online", desc: "La ruleta completa: varias ruletas, título del sorteo y ajustes." },
+              { href: "/rueda-de-la-suerte", title: "Rueda de la suerte", desc: "Ruleta de nombres para la clase, las reuniones y los juegos." },
+              { href: "/ruleta-con-porcentajes", title: "Ruleta con porcentajes", desc: "Cuando un nombre debe tener más probabilidades que otro." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>

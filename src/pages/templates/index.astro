@@ -2,13 +2,9 @@
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 
-const title = "Wheel Templates — 50 Pre-Made Spinner Wheels for Every Occasion";
-const description = "Browse 50 ready-to-spin wheel templates. Food picker, Halloween costumes, team activities, gaming challenges, and more. Click and spin instantly.";
-const canonical = "/templates";
-
-// Color palettes per template (visually distinct)
+// Each template keeps its own palette on its little wheel, so the list
+// previews what opens.
 const PALETTES: Record<string, string[]> = {
   // Party
   "truth-or-dare-wheel":       ["#ff006e","#8338ec","#3a86ff","#ff6b9d","#c77dff"],
@@ -67,52 +63,25 @@ const PALETTES: Record<string, string[]> = {
   "new-year-party-wheel":      ["#ffd700","#c0c0c0","#ff006e","#3a86ff","#8338ec"],
   // Other
   "wheel-of-fortune":          ["#e63946","#f4a261","#2a9d8f","#457b9d","#8338ec"],
-  "coin-flip-wheel":           ["#ffd700","#c0c0c0","#b8860b","#a9a9a9","#daa520"],
   "dice-roller-wheel":         ["#1a1a2e","#16213e","#0f3460","#533483","#e94560"],
   "random-country-wheel":      ["#0077b6","#00b4d8","#48cae4","#90e0ef","#ade8f4"],
 };
 
-const DEFAULT_PALETTE = ["#3a86ff","#ff006e","#06d6a0","#ffbe0b","#8338ec","#ff4d6d"];
+const DEFAULT_PALETTE = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#5b47a8"];
 
-// Generate mini SVG wheel
-function miniWheel(slug: string, count: number = 8): string {
-  const palette = PALETTES[slug] || DEFAULT_PALETTE;
-  const r = 32, cx = 40, cy = 40;
-  const step = (2 * Math.PI) / count;
-  let paths = '';
-  for (let i = 0; i < count; i++) {
-    const a1 = i * step - Math.PI / 2;
-    const a2 = a1 + step;
-    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-    const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
-    const large = step > Math.PI ? 1 : 0;
-    const color = palette[i % palette.length];
-    paths += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${color}" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>`;
-  }
-  return `<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="${cx}" cy="${cy}" r="${r+3}" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
-    ${paths}
-    <circle cx="${cx}" cy="${cy}" r="9" fill="#0f172a"/>
-    <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-    <circle cx="${cx}" cy="${cy}" r="3.5" fill="rgba(255,255,255,0.6)"/>
-    <polygon points="${cx},${cy-r-7} ${cx-5},${cy-r+3} ${cx+5},${cy-r+3}" fill="rgba(255,255,255,0.9)"/>
-  </svg>`;
+function wheelOf(slug: string, i: number): string {
+  const p = PALETTES[slug] ?? DEFAULT_PALETTE;
+  const n = 6;
+  const cols = Array.from({ length: n }, (_, k) => p[k % p.length]);
+  return `conic-gradient(from ${-90 + (i % 7) * 13}deg, ${cols.map((c, k) => `${c} ${(k * 360) / n}deg ${((k + 1) * 360) / n}deg`).join(", ")})`;
 }
 
-// Segment counts per template (approximation)
-const COUNTS: Record<string, number> = {
-  "alphabet-wheel": 26, "color-wheel-picker": 7, "number-wheel-1-10": 10,
-  "dice-roller-wheel": 6, "coin-flip-wheel": 2,
-};
-function getCount(slug: string) { return COUNTS[slug] || 8; }
-
 const templates = [
-  // Classic
-  { name: "Truth or Dare Wheel", url: "/templates/truth-or-dare-wheel", slug: "truth-or-dare-wheel", desc: "Party prompts for any group", category: "Party" },
+  { name: "Truth or Dare Wheel", url: "/truth-or-dare-wheel", slug: "truth-or-dare-wheel", desc: "Party prompts for any group", category: "Party" },
   { name: "What to Eat Wheel", url: "/templates/what-to-eat-wheel", slug: "what-to-eat-wheel", desc: "End the meal decision debate", category: "Food" },
   { name: "Workout Wheel", url: "/templates/workout-wheel", slug: "workout-wheel", desc: "Random exercise circuit generator", category: "Lifestyle" },
   { name: "Movie Picker Wheel", url: "/templates/movie-picker-wheel", slug: "movie-picker-wheel", desc: "Stop scrolling, start watching", category: "Lifestyle" },
-  { name: "Drinking Game Wheel", url: "/templates/drinking-game-wheel", slug: "drinking-game-wheel", desc: "Classic party games for adults (21+)", category: "Party" },
+  { name: "Drinking Game Wheel", url: "/templates/drinking-game-wheel", slug: "drinking-game-wheel", desc: "Classic party games for adults of legal drinking age", category: "Party" },
   { name: "Baby Name Wheel", url: "/templates/baby-name-wheel", slug: "baby-name-wheel", desc: "Let fate pick the perfect name", category: "Lifestyle" },
   { name: "Icebreaker Wheel", url: "/templates/icebreaker-wheel", slug: "icebreaker-wheel", desc: "Random questions for teams & meetings", category: "Work" },
   { name: "Chore Wheel", url: "/templates/chore-wheel", slug: "chore-wheel", desc: "Fair household chore assignment", category: "Lifestyle" },
@@ -123,28 +92,24 @@ const templates = [
   { name: "Would You Rather Wheel", url: "/templates/would-you-rather-wheel", slug: "would-you-rather-wheel", desc: "Dilemma questions for any group", category: "Party" },
   { name: "Number Wheel 1-10", url: "/templates/number-wheel-1-10", slug: "number-wheel-1-10", desc: "Simple random number spinner", category: "Education" },
   { name: "Random Country Wheel", url: "/templates/random-country-wheel", slug: "random-country-wheel", desc: "Geography games & travel planning", category: "Education" },
-  // Food
   { name: "Restaurant Picker", url: "/templates/restaurant-picker", slug: "restaurant-picker", desc: "Spin to decide where to eat out", category: "Food" },
   { name: "Coffee Order Wheel", url: "/templates/coffee-order-wheel", slug: "coffee-order-wheel", desc: "Random coffee drink for indecisive mornings", category: "Food" },
   { name: "Cocktail Wheel", url: "/templates/cocktail-wheel", slug: "cocktail-wheel", desc: "Random cocktail for your next drink", category: "Food" },
   { name: "Lunch Spinner", url: "/templates/lunch-spinner", slug: "lunch-spinner", desc: "What to eat for lunch today", category: "Food" },
   { name: "Dessert Picker", url: "/templates/dessert-picker", slug: "dessert-picker", desc: "Random dessert when you can't choose", category: "Food" },
-  // Gaming
   { name: "Board Game Picker", url: "/templates/board-game-picker", slug: "board-game-picker", desc: "Random board game from your shelf", category: "Gaming" },
-  { name: "Dare Wheel", url: "/templates/dare-wheel", slug: "dare-wheel", desc: "Random dares for parties and game nights", category: "Gaming" },
+  { name: "Dare Wheel", url: "/templates/dare-wheel", slug: "dare-wheel", desc: "Random dares for parties and game nights", category: "Party" },
   { name: "Fortnite Drop Wheel", url: "/templates/fortnite-drop-wheel", slug: "fortnite-drop-wheel", desc: "Random Fortnite landing spot picker", category: "Gaming" },
   { name: "Minecraft Challenge Wheel", url: "/templates/minecraft-challenge-wheel", slug: "minecraft-challenge-wheel", desc: "Random Minecraft build and survival challenges", category: "Gaming" },
-  { name: "Never Have I Ever Wheel", url: "/templates/never-have-i-ever-wheel", slug: "never-have-i-ever-wheel", desc: "Classic party game for any group size", category: "Gaming" },
+  { name: "Never Have I Ever Wheel", url: "/templates/never-have-i-ever-wheel", slug: "never-have-i-ever-wheel", desc: "Classic party game for any group size", category: "Party" },
   { name: "Roblox Wheel", url: "/templates/roblox-wheel", slug: "roblox-wheel", desc: "Random Roblox game to play next", category: "Gaming" },
   { name: "Video Game Picker", url: "/templates/video-game-picker", slug: "video-game-picker", desc: "Random video game from your backlog", category: "Gaming" },
   { name: "Who Goes First Wheel", url: "/templates/who-goes-first-wheel", slug: "who-goes-first-wheel", desc: "Settle who starts any game fairly", category: "Gaming" },
-  // Education
   { name: "Math Problem Wheel", url: "/templates/math-problem-wheel", slug: "math-problem-wheel", desc: "Random math topics for drills and practice", category: "Education" },
   { name: "Reading Genre Wheel", url: "/templates/reading-genre-wheel", slug: "reading-genre-wheel", desc: "Random book genre to read next", category: "Education" },
   { name: "Vocabulary Wheel", url: "/templates/vocabulary-wheel", slug: "vocabulary-wheel", desc: "Spin to practice random vocabulary words", category: "Education" },
   { name: "Writing Prompt Wheel", url: "/templates/writing-prompt-wheel", slug: "writing-prompt-wheel", desc: "Random creative writing prompts", category: "Education" },
   { name: "Science Topic Wheel", url: "/templates/science-topic-wheel", slug: "science-topic-wheel", desc: "Random science subject for study or projects", category: "Education" },
-  // Lifestyle
   { name: "Travel Destination Wheel", url: "/templates/travel-destination-wheel", slug: "travel-destination-wheel", desc: "Spin to pick your next trip destination", category: "Lifestyle" },
   { name: "Outfit Picker Wheel", url: "/templates/outfit-picker-wheel", slug: "outfit-picker-wheel", desc: "Random outfit idea for any occasion", category: "Lifestyle" },
   { name: "Hobby Wheel", url: "/templates/hobby-wheel", slug: "hobby-wheel", desc: "Random hobby to try or explore", category: "Lifestyle" },
@@ -152,156 +117,111 @@ const templates = [
   { name: "New Year's Resolution Wheel", url: "/templates/new-years-resolution-wheel", slug: "new-years-resolution-wheel", desc: "Spin for a random resolution to commit to", category: "Lifestyle" },
   { name: "Gift Idea Wheel", url: "/templates/gift-idea-wheel", slug: "gift-idea-wheel", desc: "Random gift ideas for any occasion", category: "Lifestyle" },
   { name: "Weekend Activity Wheel", url: "/templates/weekend-activity-wheel", slug: "weekend-activity-wheel", desc: "Random weekend plan when you can't decide", category: "Lifestyle" },
-  // Work
   { name: "Meeting Icebreaker Spinner", url: "/templates/meeting-icebreaker-wheel", slug: "meeting-icebreaker-wheel", desc: "Quick questions to warm up any meeting", category: "Work" },
   { name: "Standup Order Picker", url: "/templates/standup-order-wheel", slug: "standup-order-wheel", desc: "Random daily standup speaking order", category: "Work" },
   { name: "Sprint Retro Wheel", url: "/templates/sprint-retrospective-wheel", slug: "sprint-retrospective-wheel", desc: "Random retrospective discussion topics", category: "Work" },
-  { name: "Random Task Picker", url: "/templates/random-task-wheel", slug: "random-task-wheel", desc: "Beat decision paralysis — spin your to-do list", category: "Work" },
+  { name: "Random Task Picker", url: "/templates/random-task-wheel", slug: "random-task-wheel", desc: "Beat decision paralysis \u2014 spin your to-do list", category: "Work" },
   { name: "Team Building Wheel", url: "/templates/team-building-wheel", slug: "team-building-wheel", desc: "Random group activities for teams", category: "Work" },
-  // Seasonal
   { name: "Halloween Costume Picker", url: "/templates/halloween-costume-wheel", slug: "halloween-costume-wheel", desc: "Random Halloween costume ideas", category: "Seasonal" },
   { name: "Christmas Gift Wheel", url: "/templates/christmas-gift-wheel", slug: "christmas-gift-wheel", desc: "Random Christmas present ideas", category: "Seasonal" },
-  { name: "Valentine's Day Wheel", url: "/templates/valentines-day-wheel", slug: "valentines-day-wheel", desc: "Random date and gift ideas for couples", category: "Seasonal" },
+  { name: "Valentine's Day Wheel", url: "/templates/valentines-day-wheel", slug: "valentines-day-wheel", desc: "Date ideas for couples", category: "Seasonal" },
   { name: "Back to School Wheel", url: "/templates/back-to-school-wheel", slug: "back-to-school-wheel", desc: "Random subject or study activity picker", category: "Seasonal" },
   { name: "New Year Party Wheel", url: "/templates/new-year-party-wheel", slug: "new-year-party-wheel", desc: "Random NYE activities and party games", category: "Seasonal" },
+  { name: "Dice Roller Wheel", url: "/templates/dice-roller-wheel", slug: "dice-roller-wheel", desc: "Roll one die or several, with every face equally likely", category: "Gaming" },
 ];
 
-// Category accent colors
-const CAT_ACCENT: Record<string, string> = {
-  Party:     "#ff006e",
-  Food:      "#f4a261",
-  Gaming:    "#3a86ff",
-  Education: "#06d6a0",
-  Lifestyle: "#c77dff",
-  Work:      "#4cc9f0",
-  Seasonal:  "#ffd700",
-};
+const CATEGORIES = [
+  { id: "Party", title: "Party games", paint: "#e0452f" },
+  { id: "Food", title: "Food and drinks", paint: "#f08a2a" },
+  { id: "Gaming", title: "Games", paint: "#2d5cc8" },
+  { id: "Education", title: "Classroom", paint: "#178f66" },
+  { id: "Lifestyle", title: "Home and everyday life", paint: "#5b47a8" },
+  { id: "Work", title: "Work and teams", paint: "#7cc4d6" },
+  { id: "Seasonal", title: "Seasons and holidays", paint: "#f4b72f" },
+].map((c) => ({ ...c, items: templates.filter((t) => t.category === c.id) }));
+
+const count = templates.length;
+const title = `Wheel Templates — ${count} Ready-Made Spinner Wheels, Free`;
+const description = `${count} ready-to-spin wheel templates: party games, dinner, chores, classroom, work and holidays. Open one, edit the entries, spin. Free, no account.`;
+const canonical = "/templates";
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "name": "Wheel Templates",
-  "description": "Pre-made spinner wheel templates for every occasion",
-  "url": "https://realwheelpicker.com/templates",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://realwheelpicker.com/templates",
+      "name": "Wheel templates",
+      "description": description,
+      "url": "https://realwheelpicker.com/templates",
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": count,
+        "itemListElement": templates.map((t, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "name": t.name,
+          "url": `https://realwheelpicker.com${t.url}`,
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Templates", "item": "https://realwheelpicker.com/templates" },
+      ],
+    },
+  ],
 };
 ---
 
-<style>
-  .tmpl-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 1rem;
-    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-    overflow: hidden;
-  }
-  .tmpl-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-  }
-  .wheel-preview {
-    flex-shrink: 0;
-    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
-    transition: transform 0.3s;
-  }
-  .tmpl-card:hover .wheel-preview {
-    transform: rotate(30deg) scale(1.08);
-  }
-  .cat-badge {
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 9999px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-</style>
-
-<Layout
-  title={title}
-  description={description}
-  canonical={canonical}
-  jsonLd={jsonLd}
->
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Templates", url: "https://realwheelpicker.com/templates" },
-  ]} />
-
-  <div class="min-h-screen" style="background: var(--gradient-bg)">
+<Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
+    <main id="main" class="page-body tpl-page">
+      <header class="faq-head">
+        <nav aria-label="breadcrumb" class="blog-crumbs">
+          <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Templates</span>
+        </nav>
+        <h1 class="blog-title">Wheel templates</h1>
+        <p class="blog-lede">{count} wheels already filled in, for game night, dinner, chores, the classroom and the office. Open one, change any entry, and spin: free, no account.</p>
+        <nav class="shelf-nav" aria-label="Categories">
+          {CATEGORIES.map((c) => (
+            <a href={`#${c.id.toLowerCase()}`}>
+              <span class="shelf-dot" style={`--shelf: ${c.paint}`} aria-hidden="true" />
+              {c.title}
+              <span class="shelf-count">{c.items.length}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
-
-      <!-- Breadcrumb -->
-      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-        <a href="/" class="hover:text-primary transition-colors">Home</a>
-        <span>/</span>
-        <span class="text-foreground">Templates</span>
-      </nav>
-
-      <!-- Hero -->
-      <section class="text-center space-y-4 py-2 md:py-6">
-        <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
-          Wheel Templates
-        </h1>
-        <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Pre-made spinner wheels for every occasion. Click any template to open it with the wheel pre-loaded and ready to spin.
-        </p>
-        <p class="text-sm text-muted-foreground">50 templates • Free • No account required</p>
-      </section>
-
-      <!-- Templates Grid by category -->
-      {["Party", "Food", "Gaming", "Education", "Lifestyle", "Work", "Seasonal"].map((cat) => {
-        const accent = CAT_ACCENT[cat] || "#3a86ff";
-        return (
-          <div class="mb-10">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-3 h-3 rounded-full" style={`background:${accent};box-shadow:0 0 8px ${accent};`}></div>
-              <h2 class="text-lg font-bold text-foreground">{cat}</h2>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {templates.filter(t => t.category === cat).map(({ name, url, slug, desc }) => (
-                <a
-                  href={url}
-                  class="tmpl-card flex items-center gap-4 p-4 group"
-                  style={`--accent:${CAT_ACCENT[cat] || "#3a86ff"}`}
-                >
-                  <!-- Mini wheel preview -->
-                  <div class="wheel-preview" set:html={miniWheel(slug, getCount(slug))} />
-
-                  <!-- Text -->
-                  <div class="min-w-0 flex-1">
-                    <span
-                      class="cat-badge"
-                      style={`background:${accent}22;color:${accent};border:1px solid ${accent}44;`}
-                    >{cat}</span>
-                    <p class="font-semibold text-foreground group-hover:text-primary transition-colors text-sm mt-1.5 leading-snug">{name}</p>
-                    <p class="text-muted-foreground text-xs leading-relaxed mt-1">{desc}</p>
-                    <span class="text-primary text-xs font-medium mt-2 inline-block">Spin now →</span>
-                  </div>
-                </a>
-              ))}
-            </div>
+      {CATEGORIES.map((c, ci) => (
+        <section id={c.id.toLowerCase()} class:list={["band", "tpl-group", ci % 2 === 1 && "is-tinted"]} style={`--shelf: ${c.paint}`}>
+          <h2 class="band-title">{c.title}</h2>
+          <div class:list={["tool-list", [7, 8, 12, 16].includes(c.items.length) && "is-four"]}>
+            {c.items.map((t, i) => (
+              <a href={t.url} class="tool">
+                <span class="mini-wheel" style={`--mw: ${wheelOf(t.slug, i)}`} aria-hidden="true" />
+                <div>
+                  <span class="tool-name">{t.name}</span>
+                  <span class="tool-desc">{t.desc}</span>
+                </div>
+              </a>
+            ))}
           </div>
-        );
-      })}
+        </section>
+      ))}
 
-      <!-- Bottom CTA -->
-      <section class="text-center space-y-4 py-4">
-        <h2 class="text-xl md:text-2xl font-bold text-foreground">Need a Custom Wheel?</h2>
-        <p class="text-muted-foreground max-w-xl mx-auto">
-          Every template is fully customizable. Open any wheel, edit the entries, and save your setup. Or start from scratch with the main wheel picker.
-        </p>
-        <a
-          href="/"
-          class="inline-block px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:opacity-90 transition-opacity"
-        >
-          Build Your Own Wheel
-        </a>
+      <section class="band band-split">
+        <h2 class="band-title">A wheel that is not here?</h2>
+        <div class="band-prose">
+          <p>Start from the <a href="/">main wheel</a> and type your own entries, one per line. Every template can also be edited before you spin, and <strong>Share wheel</strong> gives you a link to your version.</p>
+          <p>Want a template added? <a href="/contact">Send us the list</a>.</p>
+        </div>
       </section>
-
     </main>
-
-    <GlobalFooterIsland client:load />
+    <GlobalFooterIsland client:idle />
   </div>
 </Layout>

@@ -5,6 +5,12 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Workout Spinner Wheel — Random Exercise Generator";
 const description = "Spin for your next exercise. Pre-loaded with 12 bodyweight workouts. Build random circuits that keep your training unpredictable and effective.";
@@ -13,15 +19,15 @@ const canonical = "/templates/workout-wheel";
 const faqItems = [
   {
     question: "How many exercises should I put on the wheel?",
-    answer: "8-12 exercises is ideal for variety. Too few and you'll repeat too often; too many and some exercises won't appear in a single circuit.",
+    answer: "8 to 12 exercises is ideal for variety. Too few and you'll repeat too often; too many and some exercises won't appear in a single circuit.",
   },
   {
     question: "Can I use this for stretching too?",
-    answer: "Yes. Create a 'cool-down wheel' with stretches — hamstring stretch, hip flexor, shoulder roll, etc. Spin for your post-workout stretch routine.",
+    answer: "Yes. Create a “cool-down wheel” with stretches, one per line: hamstring stretch, hip flexor, shoulder roll and so on. Spin for your post-workout stretch routine.",
   },
   {
     question: "What if I spin the same exercise twice in a row?",
-    answer: "Do it again — it's random, and sometimes your body needs the extra reps. Or set a rule: remove each exercise after it's spun once per circuit.",
+    answer: "Do it again: it's random, and sometimes your body needs the extra reps. Or click “Remove Winner & Re-spin” so each exercise comes up only once per circuit; “Reset to defaults” brings the full default list back for the next one.",
   },
 ];
 
@@ -199,49 +205,6 @@ const jsonLd = {
 
   .gym-content { position: relative; z-index: 10; }
 
-  .gym-card {
-    background: rgba(12, 4, 0, 0.88);
-    border: 1px solid rgba(239,68,68,0.28);
-    border-radius: 16px;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 4px 32px rgba(220,40,0,0.08), inset 0 1px 0 rgba(255,100,50,0.06);
-    transition: border-color 0.3s, box-shadow 0.3s;
-  }
-  .gym-card:hover {
-    border-color: rgba(249,115,22,0.50);
-    box-shadow: 0 4px 44px rgba(239,68,68,0.16);
-  }
-  .gym-h2 { color: #fb923c; }
-  .gym-text { color: rgba(255,225,200,0.88); line-height: 1.7; }
-  .gym-muted { color: rgba(180,140,100,0.75); }
-  .gym-accent { color: #ef4444; }
-  .gym-breadcrumb a { color: rgba(160,100,70,0.70); transition: color 0.2s; text-decoration: none; }
-  .gym-breadcrumb a:hover { color: #f97316; }
-  .gym-breadcrumb span { color: rgba(110,60,40,0.60); }
-  .gym-faq {
-    background: rgba(8,2,0,0.90);
-    border: 1px solid rgba(200,60,20,0.30);
-    border-radius: 12px;
-    padding: 1.25rem;
-    backdrop-filter: blur(10px);
-  }
-  .gym-faq-q { color: #fb923c; font-weight: 600; margin-bottom: 0.5rem; }
-  .gym-faq-a { color: rgba(175,135,100,0.82); font-size: 0.875rem; line-height: 1.65; }
-  .gym-related-link {
-    display: flex; align-items: flex-start; gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(8,2,0,0.82);
-    border: 1px solid rgba(180,60,20,0.28);
-    border-radius: 12px;
-    backdrop-filter: blur(8px);
-    transition: all 0.25s;
-    text-decoration: none;
-  }
-  .gym-related-link:hover {
-    border-color: rgba(249,115,22,0.52);
-    box-shadow: 0 0 22px rgba(220,60,0,0.14);
-  }
   .gym-tag {
     display: inline-block;
     padding: 0.25rem 0.75rem;
@@ -254,21 +217,18 @@ const jsonLd = {
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .gym-amrap {
-    background: rgba(239,68,68,0.08);
-    border: 1px solid rgba(239,68,68,0.30);
-    border-radius: 10px;
-    padding: 1rem;
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .gym-neon-left,
+    .gym-neon-right,
+    .gym-heartbeat,
+    .gym-glow-1,
+    .gym-glow-2,
+    .gym-spark,
+    .gym-icon,
+    .gym-title { animation: none !important; }
   }
-  .gym-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-  @media (min-width: 768px) { .gym-grid { grid-template-columns: 1fr 1fr; } }
-  .gym-grid-card {
-    background: rgba(12,4,0,0.70);
-    border: 1px solid rgba(200,60,20,0.22);
-    border-radius: 10px;
-    padding: 1rem;
-  }
-  .gym-grid-title { color: #f97316; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.5rem; }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -279,7 +239,7 @@ const jsonLd = {
     { name: "Workout Wheel", url: "https://realwheelpicker.com/templates/workout-wheel" },
   ]} />
 
-  <div class="gym-page">
+  <div class="gym-page dark">
     <!-- Fond -->
     <div class="gym-sky" aria-hidden="true"></div>
     <div class="gym-neon-left" aria-hidden="true"></div>
@@ -325,14 +285,16 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="gym-breadcrumb text-xs flex gap-1 mb-6">
-          <a href="/">Home</a><span>/</span>
-          <a href="/templates">Templates</a><span>/</span>
-          <span style="color:#c05020">Workout Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Workout Wheel</span>
         </nav>
 
         <section class="text-center space-y-4 py-2 md:py-6 mb-8">
-          <div class="flex justify-center gap-2 flex-wrap mb-2">
+          <div class="flex justify-center gap-2 flex-wrap mb-2" aria-hidden="true">
             <span class="gym-tag">Fitness</span>
             <span class="gym-tag">Bodyweight</span>
             <span class="gym-tag">No Equipment</span>
@@ -356,89 +318,61 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="gym-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold gym-h2">Why Random Workouts Work Better</h2>
-            <p class="gym-text">
-              Your body adapts to predictable exercise routines within 4-6 weeks. Adaptation is the enemy of progress. A random workout wheel breaks adaptation cycles by ensuring your muscles never know what's coming next.
-            </p>
-            <p class="gym-text">
-              The unpredictability also fights workout boredom — one of the top reasons people quit exercise programs. When each circuit is different, you stay engaged. You can't go on autopilot if you don't know what exercise is next.
-            </p>
-          </div>
-
-          <div class="gym-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold gym-h2">How to Build a Random Circuit</h2>
-            <p class="gym-text">
-              Spin for an exercise, do 10-15 reps (or 30 seconds for timed exercises), rest 30 seconds, then spin again. Five to eight spins equals one complete circuit. Complete three circuits for a full workout. No planning required, no repeating the same sequence every session.
-            </p>
-            <div class="gym-amrap space-y-2">
-              <p class="font-semibold gym-h2 text-sm">AMRAP Mode</p>
-              <p class="gym-muted text-sm">Set a 20-minute timer. Spin. Do the exercise for 30 seconds. Spin again immediately. Keep going until the timer ends. Count your total rounds. Try to beat your score next session.</p>
-            </div>
-          </div>
-
-          <div class="gym-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold gym-h2">Customize Your Wheel</h2>
-            <p class="gym-text">Replace the default exercises with options matched to your fitness level and goals:</p>
-            <div class="gym-grid">
-              <div class="gym-grid-card">
-                <p class="gym-grid-title">Beginner</p>
-                <p class="gym-muted text-sm">Remove burpees and jump squats, add walk-in-place and knee push-ups.</p>
-              </div>
-              <div class="gym-grid-card">
-                <p class="gym-grid-title">Advanced</p>
-                <p class="gym-muted text-sm">Add pull-ups, pike push-ups, pistol squats, plyometric lunges.</p>
-              </div>
-              <div class="gym-grid-card">
-                <p class="gym-grid-title">Upper body focus</p>
-                <p class="gym-muted text-sm">Push-ups, tricep dips, shoulder taps, arm circles, commando planks.</p>
-              </div>
-              <div class="gym-grid-card">
-                <p class="gym-grid-title">Core focus</p>
-                <p class="gym-muted text-sm">Crunches, planks, bicycle kicks, leg raises, Russian twists.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold gym-h2">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="gym-faq">
-                <p class="gym-faq-q">{question}</p>
-                <p class="gym-faq-a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold gym-h2">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/random-number-picker", label: "Random Number Generator", desc: "Generate a random number for reps, sets, or time intervals." },
-              { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-              { href: "/yes-no-wheel", label: "Yes or No Wheel", desc: "Decide workout/rest days or whether to add a bonus round." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="gym-related-link">
-                  <span class="gym-accent font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold gym-h2">{label}</span>
-                    <span class="gym-muted text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Why random workouts work"
+            paragraphs={[
+              "A random workout wheel keeps your sessions varied: every circuit mixes different movements, so the work is spread across your whole body instead of the same few exercises. Progress still comes from gradually doing more, so note your reps and push them up over time.",
+              "The unpredictability also fights workout boredom, one of the common reasons people quit exercise programs. When each circuit is different, you stay engaged. You can't go on autopilot if you don't know what exercise is next.",
+            ]}
+          />
+          <BandSteps
+            title="How to build a random circuit"
+            lede="No planning required, and no repeating the same sequence every session."
+            tint="blue"
+            steps={[
+              { title: "Spin for an exercise", text: "Whatever the wheel lands on is your next move." },
+              { title: "Do 10 to 15 reps", text: "Or 30 seconds for timed exercises like planks and wall sits." },
+              { title: "Rest 30 seconds", text: "Then spin again." },
+              { title: "Repeat", text: "Five to eight spins make one circuit. Complete three circuits for a full workout." },
+            ]}
+          />
+          <BandText
+            title="AMRAP mode"
+            paragraphs={[
+              "Set a 20-minute timer. Spin. Do the exercise for 30 seconds. Spin again immediately. Keep going until the timer ends. Count your total rounds, and try to beat your score next session.",
+            ]}
+          />
+          <BandFacts
+            title="Customize your wheel"
+            lede="Replace the default exercises, one per line, with options matched to your fitness level and goals."
+            tint="jade"
+            items={[
+              { title: "Beginner", text: "Remove burpees and jump squats, add walk-in-place and knee push-ups." },
+              { title: "Advanced", text: "Add pull-ups, pike push-ups, pistol squats, plyometric lunges." },
+              { title: "Upper body focus", text: "Push-ups, tricep dips, shoulder taps, arm circles, commando planks." },
+              { title: "Core focus", text: "Crunches, planks, bicycle kicks, leg raises, Russian twists." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for active days"
+            tint="gold"
+            links={[
+              { href: "/random-number-picker", title: "Random Number Picker", desc: "Spin for a random number of reps or seconds." },
+              { href: "/templates/dice-roller-wheel", title: "Dice Roller Wheel", desc: "Roll a virtual die for the number of sets." },
+              { href: "/templates/self-care-wheel", title: "Self-Care Wheel", desc: "Recovery day? A random wellness activity." },
+              { href: "/templates/weekend-activity-wheel", title: "Weekend Activity Spinner", desc: "Hikes, bike rides and more for the weekend." },
+              { href: "/templates/new-years-resolution-wheel", title: "New Year Resolution Wheel", desc: "Spin for one goal and stick to it." },
+              { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "Workout or rest day? Ask the wheel." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

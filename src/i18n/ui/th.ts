@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'คัดลอกลิงก์แล้ว', toastLinkCopiedDesc: 'ลิงก์นี้เปิดวงล้อเดียวกันนี้', toastSaveFailed: 'บันทึกวงล้อไม่ได้ ลองอีกครั้ง',
     toastWheelSaved: 'เผยแพร่วงล้อในแกลเลอรีแล้ว', toolbarAddImage: 'เพิ่มรูป', toolbarChangeImage: 'เปลี่ยนรูป', toolbarSave: 'เผยแพร่', toolbarSaving: 'กำลังบันทึก…',
     weight: 'น้ำหนัก', wheelPrefix: 'วงล้อ', winnerModalClose: 'ปิด', winnerModalRemove: 'นำออก', winnerModalTitle: 'ได้ผู้ชนะแล้ว!',
+    footerSweepstakes: 'ชิงโชค', footerUniversal: 'สุ่มรางวัลอเนกประสงค์', languageMenu: 'เปลี่ยนภาษา',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'บรรทัดละหนึ่งรายการ การเปลี่ยนแปลงจะแสดงบนวงล้อทันที', resetToDefaults: 'คืนค่าเริ่มต้น',
+    shareWheel: 'แชร์วงล้อ', shareWheelCopied: 'คัดลอกลิงก์แล้ว!',
+    shareWheelHint: 'ทุกคนที่เปิดลิงก์จะเห็นวงล้อเดียวกัน ไม่ต้องสมัครสมาชิก',
+    soundOn: 'เสียง: เปิด', soundOff: 'เสียง: ปิด', noRecentWinners: 'ยังไม่มีผู้ชนะ หมุนวงล้อเลย!',
+    clearHistory: 'ล้างประวัติ', loadedFromLink: 'โหลดวงล้อจากลิงก์ที่แชร์แล้ว',
   },
   home: {
     addTitle: 'เพิ่มหัวข้อ', titlePh: 'ชื่อการสุ่ม',

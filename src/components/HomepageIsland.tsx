@@ -9,10 +9,11 @@ import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
+import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
-import { CustomizePanel, useCustomizeConfig } from "@/components/CustomizePanel";
-import { Share2, Settings2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code } from "lucide-react";
+import { useCustomizeConfig } from "@/components/CustomizePanel";
+import { Share2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code, Volume2, VolumeX } from "lucide-react";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
 import { supabaseEnabled } from "@/lib/supabase";
@@ -54,11 +55,11 @@ const HOME_UI: Record<string, HomeUI> = {
   es: {
     addTitle: "Añadir un título", titlePh: "Título del sorteo",
     results: n => `Resultados de ${n} sorteos`, running: n => `${n} sorteos…`, computing: "Calculando", drawsCount: "Número de sorteos",
-    pubTitle: "¿Publicar esta rueda en la galería pública?",
-    pubText: "Su título y todas sus entradas serán visibles para cualquiera. No publiques nombres de personas reales. Para mantener una rueda privada, usa Compartir: el enlace contiene la rueda y no se guarda nada en línea.",
+    pubTitle: "¿Publicar esta ruleta en la galería pública?",
+    pubText: "Su título y todas sus entradas serán visibles para cualquiera. No publiques nombres de personas reales. Para mantener una ruleta privada, usa Compartir: el enlace contiene la ruleta y no se guarda nada en línea.",
     pubOk: "Publicar", cancel: "Cancelar",
     tDate: "Fecha", tTime: "Hora", tEntries: "Entradas", locale: "es-ES",
-    embed: "Insertar", embedTitle: "Poner esta rueda en tu web",
+    embed: "Insertar", embedTitle: "Poner esta ruleta en tu web",
   },
   de: {
     addTitle: "Titel hinzufügen", titlePh: "Titel der Ziehung",
@@ -72,11 +73,11 @@ const HOME_UI: Record<string, HomeUI> = {
   pt: {
     addTitle: "Adicionar um título", titlePh: "Título do sorteio",
     results: n => `Resultados de ${n} sorteios`, running: n => `${n} sorteios…`, computing: "Calculando", drawsCount: "Número de sorteios",
-    pubTitle: "Publicar esta roda na galeria pública?",
-    pubText: "O título e todas as entradas ficarão visíveis para qualquer pessoa. Não publique nomes de pessoas reais. Para manter uma roda privada, use Compartilhar: o link contém a roda e nada é guardado online.",
+    pubTitle: "Publicar esta roleta na galeria pública?",
+    pubText: "O título e todas as entradas ficarão visíveis para qualquer pessoa. Não publique nomes de pessoas reais. Para manter uma roleta privada, use Compartilhar: o link contém a roleta e nada é guardado online.",
     pubOk: "Publicar", cancel: "Cancelar",
     tDate: "Data", tTime: "Hora", tEntries: "Entradas", locale: "pt-BR",
-    embed: "Incorporar", embedTitle: "Colocar esta roda no seu site",
+    embed: "Incorporar", embedTitle: "Colocar esta roleta no seu site",
   },
   it: {
     addTitle: "Aggiungi un titolo", titlePh: "Titolo dell'estrazione",
@@ -88,6 +89,33 @@ const HOME_UI: Record<string, HomeUI> = {
     embed: "Incorpora", embedTitle: "Metti questa ruota sul tuo sito",
   },
 };
+
+// Names of the icon buttons (screen readers, tooltips) and of the button that
+// takes a wheel off the stage. Added languages read the full-screen labels
+// from EXTRA_UI[lang].a11y (the header's table) and fall back to English.
+type HomeA11y = { fsOn: string; fsOff: string; removeImage: string; removeWheel: (n: number) => string };
+const HOME_A11Y: Record<string, HomeA11y> = {
+  en: { fsOn: "Enter fullscreen mode", fsOff: "Exit fullscreen mode", removeImage: "Remove image", removeWheel: n => `Remove wheel ${n}` },
+  fr: { fsOn: "Passer en plein écran", fsOff: "Quitter le plein écran", removeImage: "Retirer l'image", removeWheel: n => `Supprimer la roue ${n}` },
+  es: { fsOn: "Pantalla completa", fsOff: "Salir de pantalla completa", removeImage: "Quitar la imagen", removeWheel: n => `Eliminar la ruleta ${n}` },
+  de: { fsOn: "Vollbildmodus", fsOff: "Vollbildmodus beenden", removeImage: "Bild entfernen", removeWheel: n => `Rad ${n} entfernen` },
+  pt: { fsOn: "Entrar em tela cheia", fsOff: "Sair da tela cheia", removeImage: "Remover a imagem", removeWheel: n => `Remover a roleta ${n}` },
+  it: { fsOn: "Schermo intero", fsOff: "Esci da schermo intero", removeImage: "Rimuovi l'immagine", removeWheel: n => `Rimuovi la ruota ${n}` },
+};
+// "Remove wheel n" in added languages whose word order differs from "<remove> <wheel> n".
+const REMOVE_WHEEL_EXTRA: Record<string, (n: number) => string> = {
+  ja: n => `ルーレット${n}を削除`,
+  ko: n => `돌림판 ${n} 삭제`,
+  zh: n => `删除转盘 ${n}`,
+};
+// Title of the list tab where the ticket's word (home.tEntries) means
+// "number of entries" and would read wrong on a tab.
+const ENTRIES_TAB_EXTRA: Record<string, string> = {
+  ru: "Участники", uk: "Учасники", ja: "参加者", ko: "참가자", zh: "参与者", vi: "Người tham gia",
+};
+
+// Sound on/off: one preference for every wheel of the site.
+const SOUND_PREF_KEY = "rwp:sound-on";
 
 // A saved list that is still one language's example names was never edited:
 // it is replaced by the examples of the page's language.
@@ -108,7 +136,7 @@ EXAMPLE_KEYS.add(DEFAULT_NAMES.map((p) => p.pseudo).join('|'));
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
 // Fullscreen toggle button
-function FullscreenButton() {
+function FullscreenButton({ onLabel, offLabel }: { onLabel: string; offLabel: string }) {
   const [isFs, setIsFs] = useState(false);
   useEffect(() => {
     const h = () => setIsFs(!!document.fullscreenElement);
@@ -123,8 +151,8 @@ function FullscreenButton() {
     <button
       onClick={toggle}
       type="button"
-      title={isFs ? "Exit fullscreen" : "Fullscreen"}
-      aria-label={isFs ? "Exit fullscreen" : "Fullscreen"}
+      title={isFs ? offLabel : onLabel}
+      aria-label={isFs ? offLabel : onLabel}
       className="ws-tool"
     >
       {isFs
@@ -181,9 +209,20 @@ interface ExtraWheel {
 }
 
 const HomepageIslandInner = () => {
-  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants();
+  // The untouched example names are never saved: the hook is the one place
+  // that decides what is kept.
+  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants(undefined, { isExample: isUntouchedExample });
   const { t, language } = useLanguage();
   const ui = HOME_UI[language] ?? (EXTRA_UI[language]?.home as HomeUI | undefined) ?? HOME_UI.en;
+  const extraA11y = EXTRA_UI[language]?.a11y;
+  const a11y: HomeA11y = HOME_A11Y[language] ?? {
+    ...HOME_A11Y.en,
+    ...(extraA11y ? { fsOn: extraA11y.fsOn, fsOff: extraA11y.fsOff } : {}),
+    removeWheel: REMOVE_WHEEL_EXTRA[language] ?? ((n: number) => `${t.removeWheel} ${t.wheelPrefix} ${n}`),
+  };
+  const entriesTab = ENTRIES_TAB_EXTRA[language] ?? ui.tEntries;
+  const fmtCount = (n: number) => n.toLocaleString(ui.locale);
+  const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
   const defaultNames = useMemo<ParticipantEntry[]>(() => EXTRA_UI[language]?.names?.map((pseudo) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES, [language]);
   // Publishing a wheel makes its entries public: always ask first.
@@ -192,12 +231,26 @@ const HomepageIslandInner = () => {
 
   const { playTick, playFanfare } = useWheelSound();
   const [customizeConfig, setCustomizeConfig] = useCustomizeConfig();
-  const [showCustomize, setShowCustomize] = useState(false);
+  // Sound on/off, shared with every other wheel of the site (rwp:sound-on).
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => {
+    try { const v = localStorage.getItem(SOUND_PREF_KEY); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
+  }, []);
+  const toggleSound = useCallback(() => {
+    setSoundOn(prev => {
+      const next = !prev;
+      try { localStorage.setItem(SOUND_PREF_KEY, next ? "1" : "0"); } catch { /* */ }
+      return next;
+    });
+  }, []);
   const [showConfetti, setShowConfetti] = useState(false);
   const [winners, setWinners] = useState<string[]>([]);
   const [drawTitle, setDrawTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [winnerHistory, setWinnerHistory] = useState<string[][]>([]);
+  // Number of draws since the visit began (or since the results were
+  // cleared): the history keeps only the last 20, the count goes on.
+  const [drawCount, setDrawCount] = useState(0);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [hasInitialized, setHasInitialized] = useState(false);
   const [spinCount, setSpinCount] = useState(0);
@@ -224,21 +277,22 @@ const HomepageIslandInner = () => {
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  // Listen for import events from HeaderIsland
-  useEffect(() => {
-    const handleImport = (e: CustomEvent) => {
-      const imported: ParticipantEntry[] = e.detail;
-      if (Array.isArray(imported) && imported.length > 0) {
-        setParticipants(imported);
-      }
-    };
-    window.addEventListener('rwp:importParticipants', handleImport as EventListener);
-    return () => window.removeEventListener('rwp:importParticipants', handleImport as EventListener);
-  }, [setParticipants]);
-
   // Multi-wheel state
   const [extraWheels, setExtraWheels] = useState<ExtraWheel[]>([]);
   const [wheelIsSpinning, setWheelIsSpinning] = useState<boolean[]>([false]);
+  const anySpinning = wheelIsSpinning.some(Boolean);
+  // While a wheel turns (or the x10… draws are computed) the lists and the
+  // options are locked: a list changed under a spinning wheel would stop it.
+  const busy = anySpinning || isCalculating;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
+  // The header's Import (CSV/TXT) fills the first wheel's list (not during a spin).
+  useHeaderImport((list) => {
+    if (busyRef.current) return;
+    setParticipants(list);
+    setActiveTab(0);
+  });
 
   // Multi-wheel winner collection: wait for ALL wheels to finish
   const pendingWinnersRef = useRef<Map<number, string>>(new Map());
@@ -281,6 +335,9 @@ const HomepageIslandInner = () => {
       setParticipants(shared.items);
       if (shared.title) setDrawTitle(shared.title);
     } else if (participants.length === 0 || isUntouchedExample(participants)) {
+      // Nothing saved: the page's own examples. (An example list can only
+      // come from storage if it was saved before examples stopped being
+      // saved: it is shown in the page's language, and the hook drops it.)
       setParticipants(defaultNames);
     }
   }, [isLoaded, hasInitialized]);
@@ -317,19 +374,26 @@ const HomepageIslandInner = () => {
     }
   };
 
-  const displayParticipants = participants.length >= 2 ? participants : defaultNames;
-  const displayParticipantsRef = useRef(displayParticipants.length);
-  displayParticipantsRef.current = displayParticipants.length;
+  // What the first wheel shows: the list as typed. An empty list shows the
+  // examples so the wheel keeps its place, but nothing is ever drawn from
+  // fewer than 2 entries (the launch says to add at least 2).
+  const displayParticipants = participants.length > 0 ? participants : defaultNames;
+  const canDrawMain = participants.length >= 2;
+  const entriesCountRef = useRef(participants.length);
+  entriesCountRef.current = participants.length;
 
   // Total wheel count: 1 primary + extras
   const totalWheels = 1 + extraWheels.length;
 
-  // Participants for each wheel (index 0 = primary)
+  // The entries of each wheel (index 0 = primary), as typed.
+  const wheelEntries = useCallback((idx: number): ParticipantEntry[] =>
+    idx === 0 ? participants : extraWheels[idx - 1]?.participants ?? [], [participants, extraWheels]);
+
+  // Participants shown by each wheel
   const getWheelParticipants = useCallback((idx: number): ParticipantEntry[] => {
-    if (idx === 0) return displayParticipants;
-    const extra = extraWheels[idx - 1];
-    return extra && extra.participants.length >= 2 ? extra.participants : defaultNames;
-  }, [displayParticipants, extraWheels]);
+    const own = wheelEntries(idx);
+    return own.length > 0 ? own : defaultNames;
+  }, [wheelEntries, defaultNames]);
 
   // BUG FIX: was 7495 — almost certainly a typo. With devicePixelRatio=2 it
   // produced a 14990x14990 canvas (~900MB GPU memory) and froze the browser.
@@ -339,15 +403,15 @@ const HomepageIslandInner = () => {
   const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 300 : totalWheels === 3 ? 220 : totalWheels === 4 ? 180 : 155;
 
 
-  // Spin a specific wheel
+  // Spin a specific wheel (never one with fewer than 2 entries)
   const handleWheelSpin = useCallback((idx: number) => {
-    if (wheelIsSpinning[idx]) return;
+    if (wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
     setWheelIsSpinning(prev => {
       const a = [...prev];
       a[idx] = true;
       return a;
     });
-  }, [wheelIsSpinning]);
+  }, [wheelIsSpinning, isCalculating, wheelEntries]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
   // Colour of the winning slice (of the first wheel), for the ticket.
@@ -377,19 +441,20 @@ const HomepageIslandInner = () => {
     setWinnersForRemoval(removal);
     setSpinCount(increment());
     setWinnerHistory(prev => [allWinners, ...prev].slice(0, 20));
-    setDrawStamp({ at: new Date(), entries: displayParticipantsRef.current });
+    setDrawCount(n => n + 1);
+    setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
     setWinColor(winColorRef.current);
     winColorRef.current = undefined;
     setShowWinnerModal(true);
     if (customizeConfig.launchConfetti) setShowConfetti(true);
-    if (customizeConfig.resultSoundEnabled) playFanfare();
+    if (soundOn) playFanfare();
   }, [wheelIsSpinning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Primary wheel draw (button below wheel)
   const handleDraw = useCallback(() => {
-    if (wheelIsSpinning[0] || displayParticipants.length < 2) return;
+    if (wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
     setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
-  }, [wheelIsSpinning, displayParticipants.length]);
+  }, [wheelIsSpinning, isCalculating, participants.length]);
 
   // Spin again from the ticket: every wheel on the stage.
   const spinAgainRef = useRef<() => void>(() => {});
@@ -399,11 +464,34 @@ const HomepageIslandInner = () => {
   };
   const spinAgain = useCallback(() => spinAgainRef.current(), []);
 
-  const handleCloseModal = useCallback(() => {
+  const closeTicket = useCallback(() => {
     setShowWinnerModal(false);
     setWinners([]);
     setWinnersForRemoval([]);
   }, []);
+
+  // When the ticket is closed, the focus goes back to the launch button on
+  // screen (under the wheel on a phone, under the list on a computer), or to
+  // the first wheel's hub when several wheels are on the stage.
+  const stageRef = useRef<HTMLElement>(null);
+  const launchMobileRef = useRef<HTMLDivElement>(null);
+  const launchDeskRef = useRef<HTMLDivElement>(null);
+  const focusLaunch = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      const candidates = [
+        launchDeskRef.current?.querySelector<HTMLButtonElement>("button.btn-launch"),
+        launchMobileRef.current?.querySelector<HTMLButtonElement>("button.btn-launch"),
+        stageRef.current?.querySelector<HTMLButtonElement>("button.btn-spin-center"),
+      ];
+      const target = candidates.find(b => b && !b.disabled && b.getClientRects().length > 0);
+      target?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    closeTicket();
+    focusLaunch();
+  }, [closeTicket, focusLaunch]);
 
   const handleRemoveFromModal = useCallback(() => {
     winnersForRemoval.forEach(({ name, wheelIdx }) => {
@@ -425,7 +513,7 @@ const HomepageIslandInner = () => {
 
   // Add wheel (max 5 total)
   const addWheel = useCallback(() => {
-    if (totalWheels >= 5) return;
+    if (totalWheels >= 5 || busyRef.current) return;
     setExtraWheels(prev => [...prev, { participants: [...defaultNames] }]);
     setWheelIsSpinning(prev => [...prev, false]);
     setActiveTab(totalWheels); // select the new wheel's tab
@@ -433,7 +521,7 @@ const HomepageIslandInner = () => {
 
   // Remove wheel N (N >= 1)
   const removeWheel = useCallback((idx: number) => {
-    if (idx < 1) return;
+    if (idx < 1 || busyRef.current) return;
     setExtraWheels(prev => prev.filter((_, i) => i !== idx - 1));
     setWheelIsSpinning(prev => prev.filter((_, i) => i !== idx));
     setActiveTab(idx > 1 ? idx - 1 : 0);
@@ -474,15 +562,16 @@ const HomepageIslandInner = () => {
     );
   }
 
-  const anySpinning = wheelIsSpinning.some(Boolean);
-
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
+  // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
+  // it is disabled and says to add at least 2.
   const launchRow = (
                   <div className="flex items-stretch gap-2 justify-center w-full">
                     <DrawButton onDraw={() => {
+                      if (busy) return;
                       if (multiplier === 1) { handleDraw(); return; }
                       // Multi-spin: show calculating animation then results
-                      const parts = displayParticipants;
+                      const parts = participants;
                       if (parts.length < 2) return;
                       setIsCalculating(true);
                       setCalcProgress(0);
@@ -513,18 +602,19 @@ const HomepageIslandInner = () => {
                           if (customizeConfig.launchConfetti) setShowConfetti(true);
                         }, 200);
                       }, duration);
-                    }} isSpinning={false} disabled={displayParticipants.length < 2} participantCount={displayParticipants.length} mode="simple" />
+                    }} isSpinning={busy} disabled={!canDrawMain} participantCount={canDrawMain ? participants.length : 0} mode="simple" />
                     {/* Multiplier dropdown */}
                     <div className="relative">
                       <button
                         onClick={() => setShowMultiplierDropdown(v => !v)}
-                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm hover:border-foreground/40 transition-colors min-w-[68px]"
+                        disabled={busy}
+                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm enabled:hover:border-foreground/40 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[68px]"
                         title={ui.drawsCount}
                       >
-                        x{multiplier.toLocaleString()}
+                        x{fmtCount(multiplier)}
                         <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                       </button>
-                      {showMultiplierDropdown && (
+                      {showMultiplierDropdown && !busy && (
                         <div className="absolute bottom-full mb-1 left-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
                           {MULTIPLIERS.map((m, i) => (
                             <button
@@ -532,7 +622,7 @@ const HomepageIslandInner = () => {
                               onClick={() => { setMultiplierIdx(i); setShowMultiplierDropdown(false); }}
                               className={`w-full px-4 py-2 text-sm font-bold text-left transition-colors ${multiplierIdx === i ? 'bg-primary/15 text-primary' : 'hover:bg-muted/60 text-muted-foreground'}`}
                             >
-                              x{m.toLocaleString()}
+                              x{fmtCount(m)}
                             </button>
                           ))}
                         </div>
@@ -566,30 +656,22 @@ const HomepageIslandInner = () => {
           <div className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="bg-primary px-6 py-3 flex items-center justify-between shrink-0">
               <p className="text-primary-foreground font-bold text-base">
-                {ui.results(multiplier.toLocaleString())}
+                {ui.results(fmtCount(multiplier))}
               </p>
-              <button onClick={() => setMultiResults(null)} className="text-primary-foreground/70 hover:text-primary-foreground text-xl font-bold">✕</button>
+              <button onClick={() => setMultiResults(null)} aria-label={t.winnerModalClose} title={t.winnerModalClose} className="text-primary-foreground/70 hover:text-primary-foreground text-xl font-bold"><span aria-hidden="true">✕</span></button>
             </div>
             <div className="overflow-y-auto p-4 space-y-1.5">
               {multiResults.map((r, i) => (
                 <div key={r.name} className={`flex items-center gap-3 px-3 py-2 rounded-lg ${i === 0 ? 'bg-primary/15 border border-primary/30' : i < 3 ? 'bg-muted/50' : 'bg-muted/20'}`}>
                   <span className={`text-xs font-bold w-5 shrink-0 ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}.</span>
                   <span className={`flex-1 font-semibold truncate ${i === 0 ? 'text-foreground text-base' : i < 3 ? 'text-foreground text-sm' : 'text-muted-foreground text-xs'}`}>{r.name}</span>
-                  <span className={`font-mono font-bold shrink-0 ${i === 0 ? 'text-primary text-base' : 'text-muted-foreground text-xs'}`}>{r.count}×</span>
-                  <span className={`font-mono shrink-0 ${i === 0 ? 'text-primary text-sm' : 'text-muted-foreground text-xs'}`}>({r.pct.toFixed(1)}%)</span>
+                  <span className={`font-mono font-bold shrink-0 ${i === 0 ? 'text-primary text-base' : 'text-muted-foreground text-xs'}`}>{fmtCount(r.count)}×</span>
+                  <span className={`font-mono shrink-0 ${i === 0 ? 'text-primary text-sm' : 'text-muted-foreground text-xs'}`}>({fmtPct.format(r.pct / 100)})</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      )}
-
-      {showCustomize && (
-        <CustomizePanel
-          config={customizeConfig}
-          onChange={setCustomizeConfig}
-          onClose={() => setShowCustomize(false)}
-        />
       )}
 
       {/* Calculating overlay for multi-spin */}
@@ -598,7 +680,7 @@ const HomepageIslandInner = () => {
           <div className="bg-card rounded-2xl shadow-2xl p-8 text-center space-y-5 max-w-sm w-full mx-4">
             <div className="mx-auto w-10 h-10 rounded-full border-4 border-muted border-t-primary animate-spin" aria-hidden="true" />
             <div>
-              <p className="text-xl font-bold text-foreground">{ui.running(multiplier.toLocaleString())}</p>
+              <p className="text-xl font-bold text-foreground">{ui.running(fmtCount(multiplier))}</p>
               <p className="text-sm text-muted-foreground mt-1">{ui.computing}</p>
             </div>
             <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
@@ -621,7 +703,7 @@ const HomepageIslandInner = () => {
         <div className="ws home-ws">
 
           {/* The wheel (or the wheels, side by side) */}
-          <section className="ws-stage on-stage">
+          <section ref={stageRef} className="ws-stage on-stage">
             {/* Title of the draw, above the wheel */}
             {editingTitle ? (
               <input
@@ -656,7 +738,7 @@ const HomepageIslandInner = () => {
                   mode="simple"
                   winnersCount={1}
                   onSpin={() => handleWheelSpin(idx)}
-                  onTick={customizeConfig.spinSoundEnabled
+                  onTick={soundOn
                     ? () => playTick(customizeConfig.tickSound)
                     : undefined}
                   colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
@@ -674,7 +756,7 @@ const HomepageIslandInner = () => {
               ))}
             </div>
 
-            {totalWheels === 1 && !wheelIsSpinning[0] && <div className="ws-launch-mobile">{launchRow}</div>}
+            {totalWheels === 1 && <div ref={launchMobileRef} className="ws-launch-mobile">{launchRow}</div>}
 
             {/* The winning ticket lies on the wheel */}
             {showWinnerModal && winners.length > 0 && (
@@ -685,13 +767,13 @@ const HomepageIslandInner = () => {
                 drawTitle={drawTitle || undefined}
                 entries={drawStamp?.entries}
                 accent={winColor}
-                drawNumber={winnerHistory.length}
+                drawNumber={drawCount}
                 canRemoveWinners={customizeConfig.showRemoveButton && winnersForRemoval.some(({ wheelIdx }) => {
                   const wp = wheelIdx === 0 ? participants : extraWheels[wheelIdx - 1]?.participants ?? [];
                   return wp.length > 2;
                 })}
                 onRemoveWinnersAndRespin={() => { handleRemoveFromModal(); window.setTimeout(spinAgain, 120); }}
-                onRelaunch={() => { handleCloseModal(); window.setTimeout(spinAgain, 60); }}
+                onRelaunch={() => { closeTicket(); window.setTimeout(spinAgain, 60); }}
               />
             )}
           </section>
@@ -709,7 +791,7 @@ const HomepageIslandInner = () => {
                     onClick={() => setActiveTab(idx)}
                     className={`panel-tab ${activeTab === idx ? 'is-active' : ''}`}
                   >
-                    {totalWheels === 1 ? ui.tEntries : `${t.wheelPrefix} ${idx + 1}`}
+                    {totalWheels === 1 ? entriesTab : `${t.wheelPrefix} ${idx + 1}`}
                   </button>
                 ))}
                 <button
@@ -727,22 +809,29 @@ const HomepageIslandInner = () => {
               {/* Wheel entries tab */}
               {activeTab !== 'results' && (
                 <div className="ws-panel-body">
+                  {/* Locked while a wheel turns (every wheel's list). */}
                   <ParticipantInput
                     fill
                     mode="simple"
                     participants={activePanelParticipants}
                     onParticipantsChange={setActivePanelParticipants}
+                    disabled={busy}
                   />
+                  {/* With several wheels there is no launch button to say it. */}
+                  {totalWheels > 1 && activePanelParticipants.length < 2 && (
+                    <p className="text-xs text-muted-foreground" role="status">{t.addAtLeast2}</p>
+                  )}
                   {activeTab === 0 && participants.length > 0 && <LocalStorageNotice mode="simple" />}
 
                   {/* Remove wheel button (not for wheel 1) */}
                   {(activeTab as number) > 0 && (
                     <button
                       onClick={() => removeWheel(activeTab as number)}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-destructive/30 text-xs font-medium text-destructive/70 hover:text-destructive hover:border-destructive hover:bg-destructive/5 transition-all"
+                      disabled={busy}
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-destructive/30 text-xs font-medium text-destructive/70 enabled:hover:text-destructive enabled:hover:border-destructive enabled:hover:bg-destructive/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                     >
-                      <X className="w-3.5 h-3.5" />
-                      {t.removeWheel} {t.wheelPrefix} {(activeTab as number) + 1}
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      {a11y.removeWheel((activeTab as number) + 1)}
                     </button>
                   )}
 
@@ -750,7 +839,8 @@ const HomepageIslandInner = () => {
                   {totalWheels < 5 && (
                     <button
                       onClick={addWheel}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground hover:text-foreground"
+                      disabled={busy}
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border enabled:hover:border-foreground/40 enabled:hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground enabled:hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {t.addWheel}
@@ -771,12 +861,12 @@ const HomepageIslandInner = () => {
                     <div className="space-y-2">
                       {winnerHistory.map((draw, i) => (
                         <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-secondary/30">
-                          <span className="text-xs text-muted-foreground w-6 text-right shrink-0">{winnerHistory.length - i}.</span>
+                          <span className="text-xs text-muted-foreground w-6 text-right shrink-0">{drawCount - i}.</span>
                           <span className="text-sm font-medium text-foreground">{draw.join(', ')}</span>
                         </div>
                       ))}
                       <button
-                        onClick={() => setWinnerHistory([])}
+                        onClick={() => { setWinnerHistory([]); setDrawCount(0); }}
                         className="text-xs text-muted-foreground hover:text-destructive transition-colors mt-2 block"
                       >
                         {t.indexClearResults}
@@ -788,7 +878,7 @@ const HomepageIslandInner = () => {
               )}
 
               <div className="ws-panel-foot">
-                {totalWheels === 1 && !wheelIsSpinning[0] && <div className="ws-launch-desk">{launchRow}</div>}
+                {totalWheels === 1 && <div ref={launchDeskRef} className="ws-launch-desk">{launchRow}</div>}
                 <div className="ws-tools">
                 {/* Publishing needs the database; the build has no Supabase settings yet,
                     so the button would always end on "could not save". */}
@@ -806,7 +896,7 @@ const HomepageIslandInner = () => {
                 <button
                   onClick={handleShare}
                   className="ws-tool"
-                  title="Copy shareable link"
+                  title={t.shareWheelHint}
                 >
                   <Share2 />
                   <span>{t.share}</span>
@@ -828,8 +918,9 @@ const HomepageIslandInner = () => {
                 </a>
                 <button
                   onClick={() => imgInputRef.current?.click()}
+                  disabled={busy}
                   className="ws-tool"
-                  title="Add background image to wheel"
+                  title={wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
                 >
                   <ImagePlus />
                   <span>{wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}</span>
@@ -838,12 +929,26 @@ const HomepageIslandInner = () => {
                 {wheelBgImage && (
                   <button
                     onClick={() => setWheelBgImage(null)}
+                    disabled={busy}
                     className="ws-tool"
-                    title="Remove image"
-                  >✕</button>
+                    title={a11y.removeImage}
+                    aria-label={a11y.removeImage}
+                  ><span aria-hidden="true">✕</span></button>
                 )}
+                {/* Same sound switch as every other wheel of the site; icon only,
+                    like full screen, so the tool bar keeps to one line. */}
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  className="ws-tool"
+                  aria-pressed={soundOn}
+                  aria-label={soundOn ? t.soundOn : t.soundOff}
+                  title={soundOn ? t.soundOn : t.soundOff}
+                >
+                  {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+                </button>
                   {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
-                  <span className="hidden sm:inline-flex"><FullscreenButton /></span>
+                  <span className="hidden sm:inline-flex"><FullscreenButton onLabel={a11y.fsOn} offLabel={a11y.fsOff} /></span>
                 </div>
               </div>
           </aside>

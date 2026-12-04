@@ -5,19 +5,24 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Movie Picker Wheel — What Should We Watch Tonight?";
-const description = "Can't agree on a movie? Spin the wheel. Add your watchlist or use our genre suggestions. End the Netflix scroll in 3 seconds.";
+const description = "Can't agree on a movie? Spin the wheel. Add your watchlist or use our genre suggestions. End the Netflix scroll in seconds.";
 const canonical = "/templates/movie-picker-wheel";
 
 const faqItems = [
   {
     question: "Can I put actual movie titles on the wheel?",
-    answer: "Yes. Replace the genre names with specific titles from your watchlist. This works great for deciding between 5-10 movies you all want to watch.",
+    answer: "Yes. Replace the genre names with specific titles from your watchlist, one per line. This works great for deciding between 5 to 10 movies you all want to watch.",
   },
   {
     question: "What if nobody wants to watch what the wheel picks?",
-    answer: "Allow one group veto — but the second spin is final, no exceptions.",
+    answer: "Allow one group veto: click “Remove Winner & Re-spin” to drop the vetoed pick and spin again. The second spin is final, no exceptions.",
   },
   {
     question: "Can I use this for TV shows too?",
@@ -56,7 +61,7 @@ const jsonLd = {
     min-height: 100vh;
     background: #0a0005;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond noir cinéma profond */
@@ -164,60 +169,6 @@ const jsonLd = {
     100% { transform: rotate(18deg);  opacity: 0.9; }
   }
 
-  /* Pellicule cinéma en bas */
-  .cinema-film-strip {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 48px;
-    background: #1a1a1a;
-    z-index: 100;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 0;
-    overflow: hidden;
-    border-top: 2px solid #333;
-  }
-  .cinema-film-strip::before,
-  .cinema-film-strip::after {
-    content: '';
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 0;
-    right: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 20px,
-      #000 20px,
-      #000 28px,
-      transparent 28px,
-      transparent 48px
-    );
-  }
-  .cinema-film-strip::after {
-    top: auto;
-    bottom: 6px;
-  }
-  .cinema-film-frame {
-    flex-shrink: 0;
-    width: 56px;
-    height: 34px;
-    background: #2a2a2a;
-    border: 1px solid #444;
-    margin: 0 6px;
-    animation: filmAdvance 0.8s steps(1) infinite;
-    border-radius: 2px;
-  }
-  @keyframes filmAdvance {
-    0%   { opacity: 0.6; background: #1e1e1e; }
-    50%  { opacity: 1;   background: #3a2a1a; }
-    100% { opacity: 0.6; background: #1e1e1e; }
-  }
-
   /* Étoiles scintillantes */
   .cinema-star {
     position: fixed;
@@ -267,23 +218,6 @@ const jsonLd = {
     z-index: 10;
   }
 
-  /* Cards sombres cinéma */
-  .cinema-card {
-    background: rgba(10, 2, 2, 0.82);
-    border: 1px solid rgba(180, 30, 30, 0.35);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    box-shadow: 0 0 30px rgba(139,0,0,0.15), inset 0 1px 0 rgba(212,175,55,0.08);
-    backdrop-filter: blur(12px);
-  }
-
-  .cinema-inner-card {
-    background: rgba(212,175,55,0.05);
-    border: 1px solid rgba(212,175,55,0.2);
-    border-radius: 0.75rem;
-    padding: 0.875rem;
-  }
-
   .cinema-tag {
     display: inline-block;
     padding: 0.25rem 0.75rem;
@@ -291,32 +225,6 @@ const jsonLd = {
     font-size: 0.75rem;
     font-weight: 700;
     border: 1px solid;
-  }
-
-  .faq-card {
-    background: rgba(10,2,2,0.78);
-    border: 1px solid rgba(212,175,55,0.2);
-    border-radius: 1rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-
-  .related-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(10,2,2,0.75);
-    border: 1px solid rgba(180,30,30,0.3);
-    border-radius: 1rem;
-    text-decoration: none;
-    transition: all 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .related-card:hover {
-    border-color: rgba(212,175,55,0.7);
-    box-shadow: 0 0 20px rgba(212,175,55,0.15);
-    transform: translateY(-2px);
   }
 
   h1 {
@@ -327,11 +235,17 @@ const jsonLd = {
       2px 2px 4px rgba(0,0,0,0.9);
     font-style: italic;
   }
-  h2 { color: #f5e6b0; }
   .body-text  { color: #d4c4a0; }
-  .muted-text { color: #9a8860; }
-  .bc-link { color: #9a8860; text-decoration: none; transition: color 0.2s; }
-  .bc-link:hover { color: #ffd700; }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-curtain-left,
+    .cinema-curtain-right,
+    .cinema-spotlight,
+    .cinema-star,
+    .cinema-popcorn,
+    .cinema-glow { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -342,23 +256,23 @@ const jsonLd = {
     { name: "Movie Picker Wheel", url: "https://realwheelpicker.com/templates/movie-picker-wheel" },
   ]} />
 
-  <div class="cinema-page">
+  <div class="cinema-page dark">
     <!-- Atmosphère fixe -->
-    <div class="cinema-bg"></div>
+    <div aria-hidden="true" class="cinema-bg"></div>
 
     <!-- Rideaux velours -->
-    <div class="cinema-curtain-left"></div>
-    <div class="cinema-curtain-right"></div>
+    <div aria-hidden="true" class="cinema-curtain-left"></div>
+    <div aria-hidden="true" class="cinema-curtain-right"></div>
 
     <!-- Lueurs ambiantes -->
-    <div class="cinema-glow" style="top:-100px; left:-100px; width:400px; height:400px; background:rgba(139,0,0,0.3); animation-duration:7s;"></div>
-    <div class="cinema-glow" style="top:-80px; right:-80px; width:350px; height:350px; background:rgba(212,175,55,0.15); animation-duration:9s;"></div>
-    <div class="cinema-glow" style="bottom:-100px; left:40%; width:500px; height:300px; background:rgba(100,0,0,0.25); animation-duration:8s;"></div>
+    <div aria-hidden="true" class="cinema-glow" style="top:-100px; left:-100px; width:400px; height:400px; background:rgba(139,0,0,0.3); animation-duration:7s;"></div>
+    <div aria-hidden="true" class="cinema-glow" style="top:-80px; right:-80px; width:350px; height:350px; background:rgba(212,175,55,0.15); animation-duration:9s;"></div>
+    <div aria-hidden="true" class="cinema-glow" style="bottom:-100px; left:40%; width:500px; height:300px; background:rgba(100,0,0,0.25); animation-duration:8s;"></div>
 
     <!-- Spotlights de scène -->
-    <div class="cinema-spotlight" style="left:15%; animation-duration:8s;"></div>
-    <div class="cinema-spotlight" style="left:40%; animation-duration:11s; animation-delay:-3s;"></div>
-    <div class="cinema-spotlight" style="right:15%; animation-duration:9s; animation-delay:-5s;"></div>
+    <div aria-hidden="true" class="cinema-spotlight" style="left:15%; animation-duration:8s;"></div>
+    <div aria-hidden="true" class="cinema-spotlight" style="left:40%; animation-duration:11s; animation-delay:-3s;"></div>
+    <div aria-hidden="true" class="cinema-spotlight" style="right:15%; animation-duration:9s; animation-delay:-5s;"></div>
 
     <!-- Étoiles scintillantes -->
     {[
@@ -368,7 +282,7 @@ const jsonLd = {
       {l:"25%",t:"25%",d:"1.4s"},{l:"72%",t:"22%",d:"3.3s"},{l:"5%",t:"30%",d:"2.0s"},
       {l:"93%",t:"28%",d:"0.9s"},{l:"48%",t:"3%",d:"1.6s"},{l:"82%",t:"32%",d:"2.4s"},
     ].map(({l,t,d}) => (
-      <div class="cinema-star" style={`left:${l}; top:${t}; animation-duration:${d}; animation-delay:-${parseFloat(d)*0.5}s;`}>⭐</div>
+      <div aria-hidden="true" class="cinema-star" style={`left:${l}; top:${t}; animation-duration:${d}; animation-delay:-${parseFloat(d)*0.5}s;`}>⭐</div>
     ))}
 
     <!-- Popcorn tombant -->
@@ -377,40 +291,33 @@ const jsonLd = {
       {l:"54%",dur:"14s",del:"-7s"},{l:"68%",dur:"11s",del:"-1s"},{l:"80%",dur:"13s",del:"-5s"},
       {l:"91%",dur:"10s",del:"-3s"},{l:"16%",dur:"15s",del:"-8s"},
     ].map(({l,dur,del}) => (
-      <div class="cinema-popcorn" style={`left:${l}; animation-duration:${dur}; animation-delay:${del};`}>🍿</div>
+      <div aria-hidden="true" class="cinema-popcorn" style={`left:${l}; animation-duration:${dur}; animation-delay:${del};`}>🍿</div>
     ))}
-
-    <!-- Pellicule -->
-    <div class="cinema-film-strip">
-      {Array.from({length: 18}).map((_, i) => (
-        <div class="cinema-film-frame" style={`animation-delay:${i * 0.08}s;`}></div>
-      ))}
-    </div>
 
     <div class="cinema-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-6 pb-16">
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs flex gap-1 mb-6 muted-text">
-          <a href="/" class="bc-link">Home</a>
-          <span>/</span>
-          <a href="/templates" class="bc-link">Templates</a>
-          <span>/</span>
-          <span style="color:#f5e6b0;">Movie Picker Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Movie Picker Wheel</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-6">
-          <div class="text-5xl mb-2">🎬</div>
+          <div class="text-5xl mb-2" aria-hidden="true">🎬</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight">
             Movie Picker Wheel
           </h1>
           <p class="text-lg md:text-xl body-text max-w-2xl mx-auto">
-            End the Netflix scroll in 3 seconds. Add your watchlist or spin the genre wheel and commit to the result.
+            End the Netflix scroll in seconds. Add your watchlist or spin the genre wheel and commit to the result.
           </p>
           <div class="flex flex-wrap justify-center gap-2 mt-3">
-            <span class="cinema-tag" style="border-color:#8b0000; color:#fca5a5; background:rgba(139,0,0,0.15);">🎬 Cinéma</span>
+            <span class="cinema-tag" style="border-color:#8b0000; color:#fca5a5; background:rgba(139,0,0,0.15);">🎬 Cinema</span>
             <span class="cinema-tag" style="border-color:#d4af37; color:#fde68a; background:rgba(212,175,55,0.1);">⭐ Glamour</span>
             <span class="cinema-tag" style="border-color:#c5b358; color:#fef9c3; background:rgba(197,179,88,0.1);">🆓 Free</span>
           </div>
@@ -427,85 +334,50 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="cinema-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">The Netflix Decision Problem</h2>
-            <p class="body-text leading-relaxed">
-              The average couple spends 17.8 minutes deciding what to watch before giving up and rewatching something familiar. The movie picker wheel solves this in 3 seconds. Spin, commit, watch.
-            </p>
-            <p class="body-text leading-relaxed">
-              The problem is not laziness. It is that streaming platforms now offer tens of thousands of titles and no natural stopping point. The scroll is infinite. The wheel is not — it forces a decision and removes the browsing loop entirely.
-            </p>
-          </div>
-
-          <div class="cinema-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">How to Use the Movie Wheel</h2>
-            <div class="space-y-4">
-              <div class="cinema-inner-card">
-                <p class="font-semibold text-sm mb-1" style="color:#ffd700;">Option A — Genre mode</p>
-                <p class="muted-text text-sm">Load the wheel with genres, spin to pick the category, then search that genre for something neither of you has seen. Two-minute browsing limit — first thing that looks good, that is the one.</p>
-              </div>
-              <div class="cinema-inner-card">
-                <p class="font-semibold text-sm mb-1" style="color:#ffd700;">Option B — Title mode</p>
-                <p class="muted-text text-sm">Both people add 3-5 movies they want to watch. Spin to pick. No veto allowed. Everyone had input; fate made the final call.</p>
-              </div>
-              <div class="cinema-inner-card">
-                <p class="font-semibold text-sm mb-1" style="color:#ffd700;">Option C — Platform mode</p>
-                <p class="muted-text text-sm">Load with Netflix, Hulu, Disney+, HBO, Prime. Spin to pick the platform, then browse for 2 minutes max and pick whatever looks good. Forces discovery over comfort zones.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="cinema-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">For Movie Nights with Groups</h2>
-            <p class="body-text leading-relaxed">
-              Everyone submits one movie. Six people means six movies on the wheel. Spin. Whatever wins, that is the movie. No debate, no drama. The randomness removes the social pressure of choosing — nobody can be blamed for the pick because nobody chose it.
-            </p>
-            <p class="body-text leading-relaxed">
-              The coin flip alternative for two-person households: Person A picks 3 movies they want to watch. Person B picks 3. Put all 6 on the wheel. Spin. Everyone had input, fate decides. Less arguing than direct negotiation, and it often leads to movies you would have never picked on your own — which are sometimes the best ones.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#f5e6b0;">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="faq-card">
-                <p class="font-semibold mb-2" style="color:#ffd700;">{question}</p>
-                <p class="muted-text text-sm leading-relaxed">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#f5e6b0;">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="related-card">
-                  <span style="color:#d4af37; font-weight:700; font-size:0.875rem; margin-top:2px;">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#f5e6b0;">{label}</span>
-                    <span class="muted-text text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="The Netflix decision problem"
+            paragraphs={[
+              "Deciding what to watch can take longer than the opening scene: the browsing drags on, and many evenings end with a rewatch of something familiar. The movie picker wheel settles it in seconds. Spin, commit, watch.",
+              "The problem is not laziness. Streaming platforms now offer tens of thousands of titles and no natural stopping point. The scroll is infinite. The wheel is not: it forces a decision and removes the browsing loop entirely.",
+            ]}
+          />
+          <BandFacts
+            title="How to use the movie wheel"
+            layout="list"
+            tint="blue"
+            items={[
+              { title: "Option A: genre mode", text: "Load the wheel with genres, spin to pick the category, then search that genre for something neither of you has seen. Two-minute browsing limit: the first thing that looks good is the one." },
+              { title: "Option B: title mode", text: "Both people add 3 to 5 movies they want to watch. Spin to pick. No veto allowed. Everyone had input; fate made the final call." },
+              { title: "Option C: platform mode", text: "Load the wheel with Netflix, Hulu, Disney+, HBO and Prime. Spin to pick the platform, then browse for 2 minutes max and pick whatever looks good. It favors discovery over comfort zones." },
+            ]}
+          />
+          <BandText
+            title="For movie nights with groups"
+            paragraphs={[
+              "Everyone submits one movie. Six people means six movies on the wheel. Spin. Whatever wins, that is the movie. No debate, no drama. The randomness removes the social pressure of choosing: nobody can be blamed for the pick because nobody chose it.",
+              "An alternative to the coin flip for two-person households: person A picks 3 movies they want to watch, person B picks 3, and all 6 go on the wheel. Spin. Everyone had input, fate decides. Less arguing than direct negotiation, and it often leads to movies you would never have picked on your own, which are sometimes the best ones.",
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for a night in"
+            tint="gold"
+            links={[
+              { href: "/templates/date-night-wheel", title: "Date Night Spinner", desc: "A random date idea, from cozy to adventurous." },
+              { href: "/templates/what-to-eat-wheel", title: "What Should I Eat?", desc: "A meal idea for dinner or takeout." },
+              { href: "/templates/board-game-picker", title: "Board Game Picker", desc: "Decide what to play on game night." },
+              { href: "/templates/video-game-picker", title: "Video Game Picker", desc: "Too many games? Let the wheel pick one." },
+              { href: "/templates/reading-genre-wheel", title: "Book Genre Spinner", desc: "Your next read, from fantasy to biography." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Any choice: add your options and spin." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

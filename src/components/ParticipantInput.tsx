@@ -1,4 +1,4 @@
-import { type ClipboardEvent, useState, useCallback, useEffect, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { type ClipboardEvent, useState, useCallback, useEffect, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -32,10 +32,37 @@ const UNDO_TEXT: Record<string, { cleared: string; undo: string; importFile: str
   en: { cleared: "List cleared.", undo: "Undo", importFile: "Import a file (CSV, TXT)" },
   fr: { cleared: "Liste effacée.", undo: "Annuler", importFile: "Importer un fichier (CSV, TXT)" },
   es: { cleared: "Lista borrada.", undo: "Deshacer", importFile: "Importar un archivo (CSV, TXT)" },
-  pt: { cleared: "Lista apagada.", undo: "Desfazer", importFile: "Importar um ficheiro (CSV, TXT)" },
+  pt: { cleared: "Lista apagada.", undo: "Desfazer", importFile: "Importar um arquivo (CSV, TXT)" },
   it: { cleared: "Elenco cancellato.", undo: "Annulla", importFile: "Importa un file (CSV, TXT)" },
   de: { cleared: "Liste geleert.", undo: "Rückgängig", importFile: "Datei importieren (CSV, TXT)" },
 };
+
+// Under the box when the page uses only the first names of the list (the
+// bottle seats 20 players). The text stays as typed.
+const CAP_TEXT: Record<string, (n: number) => string> = {
+  en: (n) => `Only the first ${n} are used.`,
+  fr: (n) => `Seuls les ${n} premiers sont utilisés.`,
+  es: (n) => `Solo se usan los ${n} primeros.`,
+  pt: (n) => `Apenas os ${n} primeiros são usados.`,
+  it: (n) => `Vengono usati solo i primi ${n}.`,
+  de: (n) => `Nur die ersten ${n} werden verwendet.`,
+};
+
+// "participant" after a number, in the languages where it takes more forms
+// than "1" and "several" (Intl.PluralRules categories). Elsewhere the
+// interface's own participant / participants.
+const COUNT_WORDS: Record<string, Partial<Record<Intl.LDMLPluralRule, string>>> = {
+  ru: { one: "участник", few: "участника", many: "участников", other: "участника" },
+  uk: { one: "учасник", few: "учасники", many: "учасників", other: "учасника" },
+  cs: { one: "účastník", few: "účastníci", many: "účastníka", other: "účastníků" },
+  ro: { one: "participant", few: "participanți", other: "de participanți" },
+};
+
+// The example names shown in an empty box: those of the language's new wheel.
+const EXAMPLE_NAMES = ["Alice", "Bruno", "Clara"];
+
+// The names in the box, in order, each once.
+const namesIn = (text: string): string[] => [...new Set(text.split(/[\n,]+/).map(l => l.trim()).filter(l => l.length > 0))];
 
 interface ParticipantInputProps {
   mode: "simple" | "advanced";
@@ -49,11 +76,33 @@ interface ParticipantInputProps {
   onInstagramPaste?: (paste: IgPaste, base: string[], asPasted: string) => void;
   /** In a workspace panel: the tools sit above the list and the list fills the panel's height. */
   fill?: boolean;
+  /** While a draw runs: the list can be read and copied, not changed (every tool is off). */
+  disabled?: boolean;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false, disabled = false }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = UNDO_TEXT[language] ?? EXTRA_UI[language]?.undo ?? UNDO_TEXT.en;
+  const capText = CAP_TEXT[language] ?? CAP_TEXT.en;
+  const placeholder = [...(EXTRA_UI[language]?.names?.slice(0, 3) ?? EXAMPLE_NAMES), "..."].join("\n");
+  // Shares as the language writes them ("12,5 %", "12.5%"…).
+  const percent = useMemo(() => {
+    const format = (digits: number) => {
+      try { return new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: digits }); }
+      catch { return new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: digits }); }
+    };
+    return { row: format(1), detail: format(2) };
+  }, [language]);
+  const countWord = (n: number): string => {
+    const forms = COUNT_WORDS[language];
+    if (forms) {
+      try {
+        const word = forms[new Intl.PluralRules(language).select(n)];
+        if (word) return word;
+      } catch { /* the plain forms below */ }
+    }
+    return n !== 1 ? t.participants : t.participant;
+  };
   const [textareaValue, setTextareaValue] = useState("");
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
   const px = PASTE_TEXT[language] ?? PASTE_TEXT.en;
@@ -65,6 +114,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   const singleInputRef = useRef<HTMLInputElement>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The names this box last handed to the page, and when: tells a page that
+  // kept only the first of them from a list changed elsewhere.
+  const sentRef = useRef<{ names: string[]; at: number } | null>(null);
+  // The page uses only the first `usedCount` names of the box.
+  const [usedCount, setUsedCount] = useState<number | null>(null);
+  const emit = useCallback((list: ParticipantEntry[]) => {
+    sentRef.current = { names: list.map(p => p.pseudo), at: Date.now() };
+    onParticipantsChange(list);
+  }, [onParticipantsChange]);
 
   const isAdvanced = mode === "advanced";
 
@@ -82,24 +140,27 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
 
   // Handle textarea changes
   const handleTextareaChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
+    if (disabled) return;
     const text = e.target.value;
     setTextareaValue(text);
     setUndoList(null); // typing again means the cleared list is no longer wanted
     setPasteReport(null); // and so is the choice offered after a paste
     const parsed = parseParticipants(text);
-    onParticipantsChange(parsed);
-  }, [parseParticipants, onParticipantsChange]);
+    emit(parsed);
+  }, [parseParticipants, emit, disabled]);
 
   const applyText = useCallback((text: string) => {
+    if (disabled) return;
     setTextareaValue(text);
     setUndoList(null);
-    onParticipantsChange(parseParticipants(text));
-  }, [parseParticipants, onParticipantsChange]);
+    emit(parseParticipants(text));
+  }, [parseParticipants, emit, disabled]);
 
   // A pasted page copy becomes a clean list of @usernames (see extractHandles),
   // with a way back to the text as pasted. A list pasted over the example
   // names replaces them.
   const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (disabled) return;
     const raw = e.clipboardData.getData("text/plain");
     if (!raw) return;
     const box = e.currentTarget;
@@ -128,7 +189,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       e.preventDefault();
       applyText(asPasted);
     }
-  }, [smartPaste, exampleList, applyText, onInstagramPaste]);
+  }, [smartPaste, exampleList, applyText, onInstagramPaste, disabled]);
 
   const pasteReportLine = pasteReport && (
     <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
@@ -139,13 +200,13 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       </p>
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
         {pasteReport.host && (
-          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => {
+          <button type="button" disabled={disabled} className="font-semibold underline underline-offset-2 disabled:opacity-40" onClick={() => {
             applyText(textareaValue ? `${textareaValue}\n${pasteReport.host}` : pasteReport.host!);
             setPasteReport({ ...pasteReport, host: null });
           }}>{px.putBack}</button>
         )}
-        <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => { applyText(pasteReport.restore); setPasteReport(null); }}>{px.keepRaw}</button>
-        <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setPasteReport(null)}>{px.dismiss}</button>
+        <button type="button" disabled={disabled} className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => { applyText(pasteReport.restore); setPasteReport(null); }}>{px.keepRaw}</button>
+        <button type="button" disabled={disabled} className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => setPasteReport(null)}>{px.dismiss}</button>
       </div>
     </div>
   );
@@ -154,32 +215,47 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   // component (shared link, file import, a winner removed after a spin, another
   // wheel tab): when it no longer matches what the box contains, rewrite the
   // box. While the user is typing, both sides come from the same text, so
-  // nothing is overwritten under the cursor.
+  // nothing is overwritten under the cursor. A page that keeps only the first
+  // names it was given (the bottle seats 20) answers with the start of the
+  // list this box just sent: the text stays as typed and a line under the box
+  // says how many are used.
   useEffect(() => {
-    const fromText = [...new Set(textareaValue.split(/[\n,]+/).map(l => l.trim()).filter(l => l.length > 0))];
+    const sent = sentRef.current;
+    sentRef.current = null;
+    const fromText = namesIn(textareaValue);
     const names = participants.map(p => p.pseudo);
     const same = fromText.length === names.length && fromText.every((n, i) => n === names[i]);
-    if (!same) setTextareaValue(names.join('\n'));
+    if (same) { setUsedCount(null); return; }
+    const capped = !!sent && Date.now() - sent.at < 2000
+      && names.length > 0 && names.length < sent.names.length
+      && fromText.length === sent.names.length && fromText.every((n, i) => n === sent.names[i])
+      && names.every((n, i) => n === sent.names[i]);
+    if (capped) { setUsedCount(names.length); return; }
+    setUsedCount(null);
+    setTextareaValue(names.join('\n'));
   }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sort A-Z - works on participants prop (works even if textarea was never typed in)
   const handleSortAZ = useCallback(() => {
+    if (disabled) return;
     if (participants.length < 2) return;
     const sorted = [...participants].sort((a, b) => a.pseudo.localeCompare(b.pseudo));
-    onParticipantsChange(sorted);
+    emit(sorted);
     setTextareaValue(sorted.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   // Sort Z-A
   const handleSortZA = useCallback(() => {
+    if (disabled) return;
     if (participants.length < 2) return;
     const sorted = [...participants].sort((a, b) => b.pseudo.localeCompare(a.pseudo));
-    onParticipantsChange(sorted);
+    emit(sorted);
     setTextareaValue(sorted.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   // Shuffle
   const handleShuffle = useCallback(() => {
+    if (disabled) return;
     if (participants.length < 2) return;
     const shuffled = [...participants];
     // Fisher-Yates shuffle
@@ -187,12 +263,13 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       const j = Math.floor(cryptoRandom() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    onParticipantsChange(shuffled);
+    emit(shuffled);
     setTextareaValue(shuffled.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   // Format: one per line - splits by spaces/commas and puts each name on new line
   const handleOnePerLine = useCallback(() => {
+    if (disabled) return;
     // Split current text by spaces, commas, or newlines
     const names = textareaValue
       .split(/[\s,\n]+/)
@@ -209,11 +286,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       const existing = participants.find(p => p.pseudo === pseudo);
       return { pseudo, weight: existing?.weight ?? 1 };
     });
-    onParticipantsChange(newParticipants);
-  }, [textareaValue, participants, onParticipantsChange]);
+    emit(newParticipants);
+  }, [textareaValue, participants, emit, disabled]);
 
   // Format: comma separated - splits by spaces/newlines and joins with commas
   const handleCommaSeparated = useCallback(() => {
+    if (disabled) return;
     // Split current text by spaces or newlines
     const names = textareaValue
       .split(/[\s\n]+/)
@@ -230,11 +308,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       const existing = participants.find(p => p.pseudo === pseudo);
       return { pseudo, weight: existing?.weight ?? 1 };
     });
-    onParticipantsChange(newParticipants);
-  }, [textareaValue, participants, onParticipantsChange]);
+    emit(newParticipants);
+  }, [textareaValue, participants, emit, disabled]);
 
   // Remove duplicates
   const handleRemoveDuplicates = useCallback(() => {
+    if (disabled) return;
     const seen = new Set<string>();
     const unique = participants.filter(p => {
       const lower = p.pseudo.toLowerCase();
@@ -242,45 +321,50 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       seen.add(lower);
       return true;
     });
-    onParticipantsChange(unique);
+    emit(unique);
     setTextareaValue(unique.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   const handleWeightChange = useCallback((index: number, weight: number) => {
+    if (disabled) return;
     const updated = [...participants];
     updated[index] = { ...updated[index], weight };
-    onParticipantsChange(updated);
-  }, [participants, onParticipantsChange]);
+    emit(updated);
+  }, [participants, emit, disabled]);
 
   const handleRemove = useCallback((index: number) => {
+    if (disabled) return;
     const updated = participants.filter((_, i) => i !== index);
-    onParticipantsChange(updated);
+    emit(updated);
     setTextareaValue(updated.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   const handleClearAll = useCallback(() => {
+    if (disabled) return;
     if (participants.length > 0) {
       setUndoList(participants);
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
       undoTimerRef.current = window.setTimeout(() => setUndoList(null), 8000);
     }
-    onParticipantsChange([]);
+    emit([]);
     setTextareaValue("");
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   const handleUndoClear = useCallback(() => {
+    if (disabled) return;
     if (!undoList) return;
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    onParticipantsChange(undoList);
+    emit(undoList);
     setTextareaValue(undoList.map(p => p.pseudo).join('\n'));
     setUndoList(null);
-  }, [undoList, onParticipantsChange]);
+  }, [undoList, emit, disabled]);
 
   useEffect(() => () => {
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   }, []);
 
   const handleFileImport = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -295,16 +379,17 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         return { pseudo, weight: existing?.weight ?? 1 };
       });
       if (parsed.length > 0) {
-        onParticipantsChange(parsed);
+        emit(parsed);
         setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
       }
     };
     reader.readAsText(file);
     e.target.value = '';
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   // Add a single participant by name
   const addSingle = useCallback((name: string) => {
+    if (disabled) return;
     const trimmed = name.trim();
     if (!trimmed) return;
     // Handle paste of multiple names (newline or comma separated)
@@ -315,9 +400,9 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         newParticipants.push({ pseudo: n, weight: 1 });
       }
     });
-    onParticipantsChange(newParticipants);
+    emit(newParticipants);
     setTextareaValue(newParticipants.map(p => p.pseudo).join('\n'));
-  }, [participants, onParticipantsChange]);
+  }, [participants, emit, disabled]);
 
   const handleSingleKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -328,33 +413,35 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
 
   const totalWeight = participants.reduce((sum, p) => sum + p.weight, 0);
 
-  const getProbability = (weight: number) => {
-    if (totalWeight === 0) return 0;
-    return (weight / totalWeight) * 100;
-  };
+  // An entry's chance, from 0 to 1.
+  const share = (weight: number) => (totalWeight === 0 ? 0 : weight / totalWeight);
+
+  const capLine = usedCount !== null && (
+    <p className="text-xs text-muted-foreground" role="status">{capText(usedCount)}</p>
+  );
 
   // Tools on the left, count and "clear all" on the right: one row, shared by
   // the plain list and the weighted editor.
   const toolsRow = (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-0.5">
-        <button type="button" className="entry-tool" onClick={handleShuffle} disabled={participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
-        <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
-        <button type="button" className="entry-tool" onClick={handleSortZA} disabled={participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
-        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} />
-        <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
+        <button type="button" className="entry-tool" onClick={handleShuffle} disabled={disabled || participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
+        <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={disabled || participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
+        <button type="button" className="entry-tool" onClick={handleSortZA} disabled={disabled || participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
+        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} disabled={disabled} />
+        <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} disabled={disabled} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
       </div>
       <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">
         {undoList ? (
           <>
             <span className="truncate">{ux.cleared}</span>
-            <button type="button" onClick={handleUndoClear} className="shrink-0 px-1.5 py-1 rounded-md font-semibold text-foreground underline underline-offset-2 hover:bg-foreground/[0.07]">{ux.undo}</button>
+            <button type="button" onClick={handleUndoClear} disabled={disabled} className="shrink-0 px-1.5 py-1 rounded-md font-semibold text-foreground underline underline-offset-2 hover:bg-foreground/[0.07] disabled:opacity-40">{ux.undo}</button>
           </>
         ) : (
           <>
-            <span className="tabular-nums truncate">{participants.length} {participants.length !== 1 ? t.participants : t.participant}</span>
+            <span className="tabular-nums truncate">{participants.length} {countWord(participants.length)}</span>
             {participants.length > 0 && (
-              <button type="button" className="entry-tool is-danger" onClick={handleClearAll} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
+              <button type="button" className="entry-tool is-danger" onClick={handleClearAll} disabled={disabled} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
             )}
           </>
         )}
@@ -370,13 +457,16 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         {/* Main editable textarea — one name per line */}
         <Textarea
           aria-label={t.participantList}
-          placeholder={"Alice\nBruno\nClara\n..."}
+          placeholder={placeholder}
           value={textareaValue}
           onChange={handleTextareaChange}
           onPaste={handlePaste}
+          readOnly={disabled}
+          aria-disabled={disabled || undefined}
           spellCheck={false}
           className={`${fill ? "" : "min-h-[240px] "}text-[15px] leading-6 text-foreground bg-card border-border resize-none focus:border-primary placeholder:text-muted-foreground/40`}
         />
+        {capLine}
 
         {!fill && toolsRow}
         {pasteReportLine}
@@ -394,14 +484,17 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         value={textareaValue}
         onChange={handleTextareaChange}
         onPaste={handlePaste}
+        readOnly={disabled}
+        aria-disabled={disabled || undefined}
         className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
       />
+      {capLine}
       {toolsRow}
       {pasteReportLine}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <button type="button" onClick={handleOnePerLine} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
-        <button type="button" onClick={handleCommaSeparated} disabled={participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
-        <button type="button" onClick={handleRemoveDuplicates} disabled={participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
+        <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
+        <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
+        <button type="button" onClick={handleRemoveDuplicates} disabled={disabled || participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
       </div>
 
       <div>
@@ -416,14 +509,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
                   <button
                     type="button"
                     onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
+                    disabled={disabled}
                     aria-expanded={expandedIndex === index}
                     className="flex items-center gap-2 flex-1 min-w-0 text-left"
                   >
                     {expandedIndex === index ? <ChevronUp className="w-3.5 h-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                     <span className="truncate text-sm text-foreground">{participant.pseudo}</span>
                   </button>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{getProbability(participant.weight).toFixed(1)}%</span>
-                  <button type="button" onClick={() => handleRemove(index)} aria-label={`${t.clearAll}: ${participant.pseudo}`} className="entry-tool is-danger" style={{ width: "1.75rem", height: "1.75rem" }}>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{percent.row.format(share(participant.weight))}</span>
+                  <button type="button" onClick={() => handleRemove(index)} disabled={disabled} aria-label={`${t.clearAll}: ${participant.pseudo}`} className="entry-tool is-danger" style={{ width: "1.75rem", height: "1.75rem" }}>
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -431,9 +525,9 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
                   <div className="pb-3 space-y-2">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{t.weight}: {participant.weight}</span>
-                      <span>{t.probability}: {getProbability(participant.weight).toFixed(2)}%</span>
+                      <span>{t.probability}: {percent.detail.format(share(participant.weight))}</span>
                     </div>
-                    <Slider value={[participant.weight]} onValueChange={([value]: number[]) => handleWeightChange(index, value)} min={1} max={100} step={1} className="w-full" />
+                    <Slider value={[participant.weight]} onValueChange={([value]: number[]) => handleWeightChange(index, value)} disabled={disabled} min={1} max={100} step={1} className="w-full" />
                   </div>
                 )}
               </div>

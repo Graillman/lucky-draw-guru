@@ -5,24 +5,44 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Chore Wheel — Fair Household Chore Assignment Spinner";
 const description = "Assign household chores randomly. No arguments, no favoritism. Spin the wheel weekly and everyone does their fair share.";
 const canonical = "/templates/chore-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What if the same person always spins the worst chores?",
-    answer: "Remove completed chores from the wheel after each person spins, so everyone gets different assignments. Reset the wheel each week.",
+    q: "What if the same person always spins the worst chores?",
+    a: "Take each chore off the wheel once it has been assigned (<em>Remove Winner &amp; Re-spin</em> does it in one click), so everyone gets a different assignment, or use the <a class=\"link-ink\" href=\"/random-picker-no-repeat\">no-repeat picker</a>, which draws every chore once before any comes back. Start each week with the full list again: save it once with <em>Share wheel</em> and open that link every Monday.",
   },
   {
-    question: "Should chores be assigned by person or shared?",
-    answer: "By person — when chores are 'shared,' they often don't get done. Individual assignment with a deadline is more effective.",
+    q: "Should chores be assigned by person or shared?",
+    a: "By person: when chores are “shared”, they often don't get done. Individual assignment with a deadline is more effective.",
   },
   {
-    question: "Can I use this for kids' chore charts?",
-    answer: "Yes — kids often find it more fair when chance determines their chore rather than a parent. The wheel removes perceived favoritism.",
+    q: "Can I use this for kids' chore charts?",
+    a: "Yes. Kids often find it fairer when chance determines their chore rather than a parent. The wheel removes perceived favoritism.",
   },
+];
+
+const WEEKLY = [
+  { title: "Spin on Monday", text: "Every Monday, each household member spins the wheel once." },
+  { title: "Write it down", text: "Note each person's chore. The Results tab also lists the latest draws." },
+  { title: "Done by next Monday", text: "Complete the chore before next Monday." },
+  { title: "Can't do it? Spin again", text: "If someone spins a chore they can't do (e.g., allergic to cleaning products), spin again." },
+];
+
+const KIDS = [
+  { title: "Younger children", text: "Set the table, feed pets, put away toys." },
+  { title: "Older kids", text: "Vacuum, load the dishwasher, take out the trash." },
+  { title: "Teens", text: "Cooking, grocery pickup, yard work." },
 ];
 
 const defaultParticipants = [
@@ -50,9 +70,8 @@ const jsonLd = {
 
   .chore-page {
     min-height: 100vh;
-    background: linear-gradient(160deg, #e0f7fa 0%, #f0f9ff 50%, #e8f5e9 100%);
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Water ripple background */
@@ -127,45 +146,12 @@ const jsonLd = {
     background: rgba(255, 255, 255, 0.55);
     animation: sudsBob ease-in-out infinite alternate;
   }
+  /* On the dark background the suds stay faint, behind the breadcrumb. */
+  :global(.dark) .suds-blob { background: rgba(255, 255, 255, 0.07); }
 
   @keyframes sudsBob {
     0%   { transform: translateY(0) scale(1); opacity: 0.5; }
     100% { transform: translateY(10px) scale(1.08); opacity: 0.8; }
-  }
-
-  /* Waving water stripe at bottom */
-  .chore-wave {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 8px;
-    background: linear-gradient(90deg, #00bcd4, #4dd0e1, #80deea, #4dd0e1, #00bcd4);
-    background-size: 200% 100%;
-    animation: waveScroll 3s linear infinite;
-    box-shadow: 0 -2px 12px rgba(0, 188, 212, 0.4);
-    z-index: 100;
-    pointer-events: none;
-  }
-
-  @keyframes waveScroll {
-    0%   { background-position: 0% 0%; }
-    100% { background-position: 200% 0%; }
-  }
-
-  /* Top clean stripe */
-  .chore-top-stripe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, #00bcd4, #4caf50, #00bcd4, #80cbc4, #00bcd4);
-    background-size: 200% 100%;
-    animation: waveScroll 4s linear infinite reverse;
-    box-shadow: 0 2px 8px rgba(0, 188, 212, 0.3);
-    z-index: 100;
-    pointer-events: none;
   }
 
   /* Ambient glow spots */
@@ -189,65 +175,34 @@ const jsonLd = {
     z-index: 10;
   }
 
-  /* Cards — clean glass */
-  .chore-card {
-    background: rgba(255, 255, 255, 0.72);
-    border: 1.5px solid rgba(0, 188, 212, 0.3);
-    border-radius: 1.25rem;
-    padding: 1.5rem;
-    box-shadow: 0 8px 32px rgba(0, 188, 212, 0.1), 0 2px 8px rgba(255,255,255,0.5);
-    backdrop-filter: blur(12px);
-  }
-
-  .chore-inner-card {
-    background: rgba(224, 247, 250, 0.6);
-    border: 1px solid rgba(0, 188, 212, 0.2);
-    border-radius: 0.75rem;
-    padding: 0.875rem;
-  }
-
   .chore-tag {
     display: inline-block;
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
+    color: hsl(var(--foreground));
   }
 
-  .faq-card {
-    background: rgba(255, 255, 255, 0.68);
-    border: 1.5px solid rgba(76, 175, 80, 0.25);
-    border-radius: 1.25rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
+  /* The page follows the site theme: the title keeps its teal, lighter on
+     the dark background. */
+  h1 { color: #006064; }
+  :global(.dark) h1 { color: #4dd0e1; }
 
-  .related-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.68);
-    border: 1.5px solid rgba(0, 188, 212, 0.25);
-    border-radius: 1.25rem;
-    text-decoration: none;
-    transition: all 0.25s;
-    backdrop-filter: blur(8px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .chore-ripple,
+    .chore-bubble,
+    .chore-shine,
+    .suds-blob,
+    .chore-glow {
+      animation: none !important;
+    }
   }
-
-  .related-card:hover {
-    border-color: rgba(0, 188, 212, 0.6);
-    box-shadow: 0 6px 24px rgba(0, 188, 212, 0.15);
-    transform: translateY(-2px);
-  }
-
-  h1, h2 { color: #006064; }
-  .body-text { color: #00363a; }
-  .muted-text { color: #00838f; }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
@@ -255,10 +210,7 @@ const jsonLd = {
   ]} />
 
   <div class="chore-page">
-    <!-- Fixed atmosphere -->
-    <div class="chore-top-stripe"></div>
-    <div class="chore-wave"></div>
-    <div class="chore-ripple"></div>
+    <div aria-hidden="true" class="chore-ripple"></div>
 
     <!-- Ambient glow -->
     {[
@@ -266,19 +218,19 @@ const jsonLd = {
       {top:"30%",   right:"-80px", w:"280px", h:"280px", bg:"rgba(129,212,250,0.2)", dur:"9s"},
       {bottom:"-60px", left:"40%", w:"360px", h:"250px", bg:"rgba(178,235,242,0.3)", dur:"6s"},
     ].map(({top,left,right,bottom,w,h,bg,dur}) => (
-      <div class="chore-glow" style={`${top?`top:${top};`:''}${left?`left:${left};`:''}${right?`right:${right};`:''}${bottom?`bottom:${bottom};`:''} width:${w}; height:${h}; background:${bg}; animation-duration:${dur};`}></div>
+      <div aria-hidden="true" class="chore-glow" style={`${top?`top:${top};`:''}${left?`left:${left};`:''}${right?`right:${right};`:''}${bottom?`bottom:${bottom};`:''} width:${w}; height:${h}; background:${bg}; animation-duration:${dur};`}></div>
     ))}
 
     <!-- Soap bubbles -->
     {[10,22,35,48,60,72,83,95,15,45,68,88].map((left, i) => {
       const size = 20 + (i % 5) * 18;
       return (
-        <div class="chore-bubble" style={`left:${left}%; width:${size}px; height:${size}px; animation-duration:${8 + i * 1.5}s; animation-delay:-${i * 1.2}s;`}></div>
+        <div aria-hidden="true" class="chore-bubble" style={`left:${left}%; width:${size}px; height:${size}px; animation-duration:${8 + i * 1.5}s; animation-delay:-${i * 1.2}s;`}></div>
       );
     })}
 
     <!-- Soap suds top decoration -->
-    <div class="chore-suds">
+    <div aria-hidden="true" class="chore-suds">
       {[
         {l:"5%",  t:"60px", w:"120px", h:"90px",  d:"3s"},
         {l:"15%", t:"40px", w:"90px",  h:"70px",  d:"4s"},
@@ -301,7 +253,7 @@ const jsonLd = {
       {l:"25%", t:"75%", d:"2s",   delay:"-1.5s"},
       {l:"92%", t:"80%", d:"3.4s", delay:"-0.8s"},
     ].map(({l,t,d,delay}) => (
-      <div class="chore-shine" style={`left:${l}; top:${t}; animation-duration:${d}; animation-delay:${delay};`}>✨</div>
+      <div aria-hidden="true" class="chore-shine" style={`left:${l}; top:${t}; animation-duration:${d}; animation-delay:${delay};`}>✨</div>
     ))}
 
     <div class="chore-content">
@@ -309,27 +261,27 @@ const jsonLd = {
 
       <div class="max-w-4xl mx-auto px-4 pt-6 pb-12">
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs muted-text flex gap-1 mb-6">
-          <a href="/" class="hover:underline body-text transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:underline body-text transition-colors">Templates</a>
-          <span>/</span>
-          <span class="body-text font-medium">Chore Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Chore Wheel</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-6">
-          <div class="text-5xl mb-2">🧹</div>
+          <div class="text-5xl mb-2" aria-hidden="true">🧹</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight">
             Chore Wheel — Fair Household Chore Assignment Spinner
           </h1>
-          <p class="text-lg md:text-xl body-text max-w-2xl mx-auto">
+          <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Assign household chores randomly and fairly. Spin the wheel weekly — no arguments, no favoritism. Pre-loaded with 8 common chores.
           </p>
           <div class="flex flex-wrap justify-center gap-2 mt-3">
-            <span class="chore-tag" style="background:rgba(0,188,212,0.2); color:#006064;">🫧 Clean</span>
-            <span class="chore-tag" style="background:rgba(76,175,80,0.2); color:#1b5e20;">🏠 Fair</span>
-            <span class="chore-tag" style="background:rgba(129,212,250,0.3); color:#01579b;">⚡ Free</span>
+            <span class="chore-tag" style="background:rgba(0,188,212,0.2);">🫧 Clean</span>
+            <span class="chore-tag" style="background:rgba(76,175,80,0.2);">🏠 Fair</span>
+            <span class="chore-tag" style="background:rgba(129,212,250,0.3);">⚡ Free</span>
           </div>
         </section>
 
@@ -343,100 +295,49 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-10">
-
-        <section class="space-y-6">
-          <div class="chore-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">The Chore Argument Problem</h2>
-            <p class="body-text leading-relaxed">
-              Every shared household has chore arguments. The same people always do the same tasks. Someone always feels like they're doing more. The chore wheel makes assignment random, fair, and inarguable.
-            </p>
-          </div>
-
-          <div class="chore-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Weekly Chore Wheel System</h2>
-            <ol class="space-y-2 body-text">
-              <li class="flex gap-3"><span style="color:#00bcd4; font-weight:700;">1.</span><span>Every Monday: each household member spins the wheel once.</span></li>
-              <li class="flex gap-3"><span style="color:#00bcd4; font-weight:700;">2.</span><span>Write down their chore assignment.</span></li>
-              <li class="flex gap-3"><span style="color:#00bcd4; font-weight:700;">3.</span><span>Complete it before next Monday.</span></li>
-              <li class="flex gap-3"><span style="color:#00bcd4; font-weight:700;">4.</span><span>If someone spins a chore they can't do (e.g., allergic to cleaning products), spin again.</span></li>
-            </ol>
-          </div>
-
-          <div class="chore-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">For Families with Kids</h2>
-            <p class="body-text leading-relaxed">
-              Create an age-appropriate chore wheel for kids. The wheel makes chore assignment feel fair rather than arbitrary.
-            </p>
-            <div class="space-y-3">
-              <div class="chore-inner-card">
-                <p class="font-semibold body-text text-sm mb-1">🧒 Younger children</p>
-                <p class="muted-text text-sm">Set the table, feed pets, put away toys.</p>
-              </div>
-              <div class="chore-inner-card" style="background:rgba(178,235,242,0.5);">
-                <p class="font-semibold body-text text-sm mb-1">👦 Older kids</p>
-                <p class="muted-text text-sm">Vacuum, load dishwasher, take out trash.</p>
-              </div>
-              <div class="chore-inner-card" style="background:rgba(200,230,201,0.5);">
-                <p class="font-semibold body-text text-sm mb-1">🧑 Teens</p>
-                <p class="muted-text text-sm">Cooking, grocery pickup, yard work.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="chore-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Flat / Roommate Setup</h2>
-            <p class="body-text leading-relaxed">
-              For shared apartments: put all chores on the wheel. Each roommate spins for their weekly responsibilities. Track completions on a shared notes app or whiteboard. The randomness removes the feeling that anyone is targeting anyone.
-            </p>
-          </div>
-
-          <div class="chore-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Seasonal Chores</h2>
-            <p class="body-text leading-relaxed">
-              Add seasonal tasks when relevant: window cleaning (spring), gutter clearing (fall), deep-clean refrigerator (monthly). Remove them when done. The wheel adapts to what needs doing right now.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="faq-card">
-                <p class="font-semibold body-text mb-2">{question}</p>
-                <p class="muted-text text-sm leading-relaxed">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "Pre-loaded with party game ideas for your next gathering." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="related-card">
-                  <span style="color:#00bcd4; font-weight:700; font-size:0.875rem; margin-top:2px;">→</span>
-                  <span>
-                    <span class="font-semibold body-text">{label}</span>
-                    <span class="muted-text text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="The chore argument problem"
+            paragraphs={[
+              "Every shared household has chore arguments. The same people always do the same tasks. Someone always feels like they're doing more. The chore wheel makes assignment random, fair, and inarguable.",
+            ]}
+          />
+          <BandSteps title="Weekly chore wheel system" tint="blue" steps={WEEKLY} />
+          <BandFacts
+            title="For families with kids"
+            lede="Create an age-appropriate chore wheel for kids. The wheel makes chore assignment feel fair rather than arbitrary."
+            items={KIDS}
+          />
+          <BandText
+            title="Flat / roommate setup"
+            tint="jade"
+            paragraphs={[
+              "For shared apartments: put all chores on the wheel. Each roommate spins for their weekly responsibilities. Track completions on a shared notes app or whiteboard. The randomness removes the feeling that anyone is targeting anyone.",
+            ]}
+          />
+          <BandText
+            title="Seasonal chores"
+            paragraphs={[
+              "Add seasonal tasks when relevant: window cleaning (spring), gutter clearing (fall), deep-clean refrigerator (monthly). Remove them when done. The wheel adapts to what needs doing right now.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="Related guides and tools"
+            tint="gold"
+            links={[
+              { href: "/blog/chore-wheel", title: "Chore wheel guide", desc: "How to divide household tasks fairly, with 30+ ideas." },
+              { href: "/blog/kids-decision-wheel", title: "Kids decision wheel", desc: "How families use a spin to end arguments." },
+              { href: "/templates/random-task-wheel", title: "Random Task Picker", desc: "Spin your to-do list for the next task." },
+              { href: "/random-picker-no-repeat", title: "No-Repeat Picker", desc: "Every name is drawn once before anyone is drawn twice." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

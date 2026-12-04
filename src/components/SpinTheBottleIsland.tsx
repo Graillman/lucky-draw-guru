@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { RotateCcw } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import ParticipantInput, { type ParticipantEntry } from "@/components/ParticipantInput";
+import { useHeaderImport } from "@/hooks/useHeaderImport";
+import { useToolKeys } from "@/hooks/useToolKeys";
+import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { createAudio } from "@/lib/wheel/core";
 import { hapticWin } from "@/lib/haptics";
 import { DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
@@ -12,7 +15,44 @@ import { DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
 // The player is drawn with crypto.getRandomValues before the bottle moves.
 
 const DEFAULTS = ["Alice", "Emma", "Louis", "Hugo", "Sophie", "Lucas"];
+const MAX_PLAYERS = 20;
 const SOUND_PREF_KEY = "rwp:sound-on";
+
+/** An unbiased random integer in [0, k), from crypto.getRandomValues. */
+const rand = (k: number) => cryptoRandomInts(1, k)[0];
+
+// The place cards get smaller as the table fills up, so that up to 20 fit
+// around it without covering one another; a long name ends with an ellipsis
+// (the stylesheet's .stb-seat already clips). Up to 8 players: the
+// stylesheet's own size.
+function seatFit(n: number): CSSProperties | undefined {
+  if (n <= 8) return undefined;
+  // Room between two neighbours, as a share of the table's width (the seats
+  // sit on a circle of 41 % radius): the card stays a little narrower.
+  const room = 82 * Math.sin(Math.PI / n);
+  const step = n <= 10 ? 0 : n <= 12 ? 1 : n <= 16 ? 2 : 3;
+  return {
+    maxWidth: `${Math.min(30, room * 0.9).toFixed(1)}%`,
+    fontSize: ["clamp(0.72rem, 0.55rem + 0.5vw, 0.95rem)", "clamp(0.66rem, 0.5rem + 0.45vw, 0.88rem)", "clamp(0.6rem, 0.46rem + 0.4vw, 0.8rem)", "clamp(0.56rem, 0.42rem + 0.35vw, 0.74rem)"][step],
+    padding: ["0.3rem 0.5rem", "0.26rem 0.42rem", "0.22rem 0.34rem", "0.18rem 0.28rem"][step],
+    borderTopWidth: step < 2 ? 4 : 3,
+    borderRadius: step < 2 ? 9 : 7,
+  };
+}
+
+/** The names of a list, trimmed, without blanks or repeats, at most 20. */
+function cleanPlayers(list: ParticipantEntry[]): ParticipantEntry[] {
+  const seen = new Set<string>();
+  const out: ParticipantEntry[] = [];
+  for (const p of list) {
+    const pseudo = String(p?.pseudo ?? "").trim();
+    if (!pseudo || seen.has(pseudo)) continue;
+    seen.add(pseudo);
+    out.push({ pseudo, weight: 1 });
+    if (out.length === MAX_PLAYERS) break;
+  }
+  return out;
+}
 
 const UI: Record<string, {
   players: string; chosen: string; truth: string; dare: string; truthOrDare: string; again: string; history: string; empty: string;
@@ -38,7 +78,7 @@ const UI: Record<string, {
   },
   fr: {
     players: "Joueurs", chosen: "La bouteille désigne", truth: "Vérité", dare: "Action", truthOrDare: "Action ou vérité ?", again: "Relancer la bouteille",
-    history: "Derniers tours", empty: "Les joueurs désignés s'afficheront ici.", min: "Ajoute au moins 2 joueurs", sound: "Son activé", soundOff: "Son coupé",
+    history: "Derniers tours", empty: "Les joueurs désignés s'afficheront ici.", min: "Ajoutez au moins 2 joueurs", sound: "Son activé", soundOff: "Son coupé",
     key: "Espace", spin: "Tourner la bouteille", spinning: "Elle tourne…", newCard: "Une autre",
     truths: [
       "Quel est le truc le plus drôle qui t'est arrivé cette année ?", "Qui ici appellerais-tu en cas d'urgence ?", "Quel est ton talent le plus inutile ?",
@@ -87,23 +127,58 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
   const ui = UI[lang] ?? UI.en;
   const [players, setPlayers] = useState<ParticipantEntry[]>(DEFAULTS.map((pseudo) => ({ pseudo, weight: 1 })));
   const [spinning, setSpinning] = useState(false);
-  const [chosen, setChosen] = useState<number | null>(null);
+  // The player the bottle points at: the seat and the name, taken when the
+  // bottle starts (the list is locked while it turns).
+  const [chosen, setChosen] = useState<{ index: number; name: string } | null>(null);
   const [card, setCard] = useState<{ kind: "truth" | "dare"; text: string } | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [soundOn, setSoundOn] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
   const bottleRef = useRef<HTMLDivElement>(null);
   const angleRef = useRef(0);
+  const spinningRef = useRef(false);
+  spinningRef.current = spinning;
+  const pendingImport = useRef<ParticipantEntry[] | null>(null);
   const soundRef = useRef(true);
   soundRef.current = soundOn;
   const audio = useMemo(() => (typeof window === "undefined" ? null : createAudio(() => soundRef.current)), []);
-  const names = players.map((p) => p.pseudo).slice(0, 20);
+  const names = players.map((p) => p.pseudo).slice(0, MAX_PLAYERS);
   const n = names.length;
+
+  // A new list (typed, pasted, shuffled, sorted, imported): the seats move,
+  // so the bottle no longer points at the chosen player; the result goes.
+  const playersRef = useRef(players);
+  playersRef.current = players;
+  const changePlayers = useCallback((list: ParticipantEntry[]) => {
+    const next = list.slice(0, MAX_PLAYERS);
+    const prev = playersRef.current;
+    const same = prev.length === next.length && prev.every((p, i) => p.pseudo === next[i].pseudo);
+    playersRef.current = next;
+    setPlayers(next);
+    if (!same) {
+      setChosen(null);
+      setCard(null);
+    }
+  }, []);
+
+  // The header's "Import CSV/TXT" fills the players (after the spin, if the
+  // bottle is turning).
+  useHeaderImport((list) => {
+    const clean = cleanPlayers(list);
+    if (clean.length === 0) return;
+    if (spinningRef.current) pendingImport.current = clean;
+    else changePlayers(clean);
+  });
+  useEffect(() => {
+    if (spinning || !pendingImport.current) return;
+    const list = pendingImport.current;
+    pendingImport.current = null;
+    changePlayers(list);
+  }, [spinning, changePlayers]);
 
   useEffect(() => {
     try { const v = localStorage.getItem(SOUND_PREF_KEY); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
   }, []);
-
-  const rand = (k: number) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; };
 
   // The card under the table is brought into view once it shows (a laptop
   // screen can leave it just below the fold).
@@ -118,6 +193,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
   const spin = useCallback(() => {
     if (spinning || n < 2) return;
     const pick = rand(n);
+    const name = names[pick];
     setSpinning(true);
     setChosen(null);
     setCard(null);
@@ -140,8 +216,8 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     }
     window.setTimeout(() => {
       setSpinning(false);
-      setChosen(pick);
-      setHistory((h) => [names[pick], ...h].slice(0, 12));
+      setChosen({ index: pick, name });
+      setHistory((h) => [name, ...h].slice(0, 12));
       hapticWin();
       reveal();
       if (audio?.audible()) {
@@ -151,17 +227,9 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     }, dur);
   }, [spinning, n, names, audio, reveal]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== " " && e.key !== "Enter") return;
-      const el = e.target as HTMLElement | null;
-      if (el?.closest?.("button, a, input, textarea, select, [contenteditable]")) return;
-      e.preventDefault();
-      spin();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [spin]);
+  // Space or Enter spins while the visitor is on the tool (pointer over it,
+  // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
+  useToolKeys(rootRef, spin);
 
   const draw = (kind: "truth" | "dare") => {
     const list = kind === "truth" ? ui.truths : ui.dares;
@@ -176,6 +244,8 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     return !v;
   });
 
+  const fit = seatFit(n);
+
   const launch = (
     <button type="button" className="btn-launch" onClick={spin} disabled={spinning || n < 2}>
       {spinning ? ui.spinning : ui.spin}
@@ -184,18 +254,20 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
 
   return (
     <div className="ws-bleed">
-      <div className="ws">
+      <div className="ws" ref={rootRef}>
         <section className="ws-stage stb-stage">
           <div className="stb-table">
             {names.map((name, i) => {
               const a = ((i * 360) / n - 90) * (Math.PI / 180);
               const style = {
+                ...fit,
                 left: `${50 + Math.cos(a) * 41}%`,
                 top: `${50 + Math.sin(a) * 41}%`,
                 "--seat": sliceColor(DEFAULT_COLORS, i, n),
               } as CSSProperties;
+              const isChosen = chosen !== null && chosen.index === i && chosen.name === name;
               return (
-                <span key={`${name}-${i}`} className={`stb-seat ${chosen === i ? "is-chosen" : ""} ${chosen !== null && chosen !== i ? "is-dim" : ""}`} style={style}>
+                <span key={`${name}-${i}`} className={`stb-seat ${isChosen ? "is-chosen" : ""} ${chosen !== null && !isChosen ? "is-dim" : ""}`} style={style} title={name}>
                   {name}
                 </span>
               );
@@ -208,10 +280,10 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
           </div>
 
           <div ref={resultRef} className="stb-result" aria-live="polite">
-            {chosen !== null && !spinning && names[chosen] && (
+            {chosen !== null && !spinning && (
               <div className="stb-card">
                 <p className="stb-card-kicker">{ui.chosen}</p>
-                <p className="stb-card-name">{names[chosen]}</p>
+                <p className="stb-card-name">{chosen.name}</p>
                 {card ? (
                   <div className={`stb-prompt is-${card.kind}`}>
                     <span className="stb-prompt-kind">{card.kind === "truth" ? ui.truth : ui.dare}</span>
@@ -237,7 +309,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
             <span className="panel-tab is-active">{ui.players}<span className="panel-tab-count">{n}</span></span>
           </div>
           <div className="ws-panel-body">
-            <ParticipantInput fill mode="simple" participants={players} onParticipantsChange={(ps) => setPlayers(ps.slice(0, 20))} />
+            <ParticipantInput fill mode="simple" participants={players} onParticipantsChange={changePlayers} disabled={spinning} />
             <div>
               <p className="cf-label">{ui.history}</p>
               {history.length === 0 ? (

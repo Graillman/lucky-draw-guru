@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, Sparkles, PartyPopper, Users, BookOpen, Briefcase } from 'lucide-react';
 
 const title = "50 Creative Spin the Wheel Ideas for Parties, Classes & Events";
@@ -111,7 +111,7 @@ const categories = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <section class="space-y-4">
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -171,7 +171,7 @@ const categories = [
             "Clear the default participant list",
             "Type or paste your custom options (one per line)",
             "Click Spin — the wheel selects a random entry",
-            "Use the 'Remove winner' option if you want to avoid repeat picks",
+            "Use 'Remove Winner & Re-spin' after each pick if you want to avoid repeats",
           ].map((step, i) => (
             <div class="ruled flex items-center gap-3">
               <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
@@ -196,7 +196,7 @@ const categories = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/spin-wheel-ideas" client:idle />
+      <RelatedPosts currentSlug="/blog/spin-wheel-ideas" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "New Year Resolution Wheel — Random Goals Spinner";
 const description = "Can't decide on a resolution? Spin the wheel and commit. Pre-loaded with 10 popular goals. Free, instant, no signup required.";
@@ -13,15 +18,15 @@ const canonical = "/templates/new-years-resolution-wheel";
 const faqItems = [
   {
     question: "Is picking a resolution randomly actually effective?",
-    answer: "Surprisingly, yes. Most people fail resolutions not because they picked the wrong goal but because they committed to too many at once. A wheel forces you to pick just one, and the act of spinning creates a moment of commitment that feels more decisive than just thinking about it.",
+    answer: "It can be. Many people fail resolutions not because they picked the wrong goal but because they committed to too many at once. A wheel makes you pick just one, and the act of spinning creates a moment of commitment that feels more decisive than just thinking about it.",
   },
   {
     question: "What if I land on something I've tried and failed at before?",
-    answer: "That might be exactly what you need. The wheel picking it again is a reminder it's still important to you. Consider spinning again and treating it as 'revisiting', not failing — the approach might differ this time.",
+    answer: "That might be exactly what you need: it was on your list because it still matters to you. Treat it as “revisiting”, not failing, and try a different approach this time. If you really don't want it, click “Remove Winner & Re-spin” to take it off the wheel and spin again.",
   },
   {
     question: "Can I add specific measurable goals instead of categories?",
-    answer: "Absolutely. Instead of 'Exercise more', add 'Run 3x per week' or 'Walk 10,000 steps daily'. The more specific your wheel items, the more actionable the result.",
+    answer: "Yes. Instead of “Exercise more”, add “Run 3 times a week” or “Walk 10,000 steps a day”, one per line. The more specific your wheel items, the more actionable the result.",
   },
 ];
 
@@ -56,7 +61,7 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
     background: #030310;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Midnight sky deepening to dawn */
@@ -236,26 +241,17 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
     font-weight: 600;
   }
 
-  .res-card {
-    background: rgba(5,4,20,0.82);
-    border: 1px solid rgba(255,215,0,0.2);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 0 40px rgba(200,150,20,0.08), inset 0 1px 0 rgba(255,215,0,0.06);
-    transition: border-color 0.2s;
-  }
-
-  .res-card:hover {
-    border-color: rgba(255,215,0,0.4);
-  }
-
-  details.res-faq {
-    background: rgba(5,4,20,0.8);
-    border: 1px solid rgba(255,215,0,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .resolution-sky,
+    .shooting-star,
+    .res-star,
+    .firework-burst,
+    .fw-spark,
+    .countdown-ring,
+    .gold-particle,
+    .dawn-horizon,
+    .res-title { animation: none !important; }
   }
 </style>
 
@@ -267,15 +263,15 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
     { name: "New Year Resolution Wheel", url: "https://realwheelpicker.com/templates/new-years-resolution-wheel" },
   ]} />
 
-  <div class="resolution-page">
-    <div class="resolution-sky"></div>
-    <div class="dawn-horizon"></div>
+  <div class="resolution-page dark">
+    <div aria-hidden="true" class="resolution-sky"></div>
+    <div aria-hidden="true" class="dawn-horizon"></div>
 
     <!-- Background stars -->
     {Array.from({ length: 80 }, (_, i) => {
       const s = 1 + (i % 3);
       return (
-        <div
+        <div aria-hidden="true"
           class="res-star"
           style={`width:${s}px;height:${s}px;left:${(i * 1.27) % 100}%;top:${(i * 1.83) % 65}%;animation-duration:${1.5+(i%5)*0.7}s;animation-delay:${(i*0.17)%6}s;`}
         ></div>
@@ -289,7 +285,7 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
       {top:"25%",left:"70%",dur:"7s",delay:"4s",rot:"-25deg"},
       {top:"5%", left:"30%",dur:"11s",delay:"1s",rot:"-18deg"},
     ].map(f => (
-      <div class="shooting-star" style={`top:${f.top};left:${f.left};animation-duration:${f.dur};animation-delay:${f.delay};transform:rotate(${f.rot});`}></div>
+      <div aria-hidden="true" class="shooting-star" style={`top:${f.top};left:${f.left};animation-duration:${f.dur};animation-delay:${f.delay};transform:rotate(${f.rot});`}></div>
     ))}
 
     <!-- Firework bursts -->
@@ -301,7 +297,7 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
       {left:"88%",top:"28%",color:"#ffd700",size:"80px",dur:"8s",delay:"2s"},
       {left:"60%",top:"22%",color:"#b8860b",size:"95px",dur:"5.5s",delay:"4.5s"},
     ].map(f => (
-      <div
+      <div aria-hidden="true"
         class="firework-burst"
         style={`width:${f.size};height:${f.size};left:${f.left};top:${f.top};border:2px solid ${f.color};box-shadow:0 0 15px ${f.color};animation-duration:${f.dur};animation-delay:${f.delay};`}
       ></div>
@@ -312,7 +308,7 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
       const size = 2 + (i % 3);
       const colors = ["#ffd700","#d4af37","#fffacd","#b8860b","#fff8dc"];
       return (
-        <div
+        <div aria-hidden="true"
           class="gold-particle"
           style={`width:${size}px;height:${size}px;background:${colors[i%colors.length]};left:${i*3.4}%;animation-duration:${6+(i%5)}s;animation-delay:${(i*0.45)%8}s;`}
         ></div>
@@ -325,7 +321,7 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
       {left:"75%",top:"40%",size:"160px",dur:"5s",delay:"1.5s"},
       {left:"50%",top:"60%",size:"240px",dur:"6s",delay:"0.8s"},
     ].map(r => (
-      <div class="countdown-ring" style={`width:${r.size};height:${r.size};left:${r.left};top:${r.top};animation-duration:${r.dur};animation-delay:${r.delay};`}></div>
+      <div aria-hidden="true" class="countdown-ring" style={`width:${r.size};height:${r.size};left:${r.left};top:${r.top};animation-duration:${r.dur};animation-delay:${r.delay};`}></div>
     ))}
 
     <div class="resolution-content">
@@ -333,18 +329,18 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/45">New Year Resolution Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">New Year Resolution Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🌅</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🌅</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight res-title mb-3">
-            New Year — New You
+            New Year's Resolution Wheel
           </h1>
           <p class="text-lg text-white/50 max-w-xl mx-auto mb-5">
             Stop making 10 resolutions and keeping none. Spin for one goal. Commit to just that. One focused resolution beats ten abandoned ones.
@@ -355,62 +351,50 @@ const myColors = ['#ffd700','#ffffff','#c0c0c0','#f0c040','#fffacd','#d4af37','#
             <span class="res-tag">✨ New Year</span>
             <span class="res-tag">🔥 Commit</span>
           </div>
-          <p class="text-xs text-white/25 mt-2">Free — No account — Instant result</p>
+          <p class="text-xs text-white/70 mt-2">Free, no account, instant result</p>
         </div>
 
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={myColors} wheelShape="star8" hubTheme="gold" client:load />
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="res-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Why One Resolution Beats Ten</h2>
-          <p class="text-white/55 leading-relaxed">
-            The average person makes 3-5 New Year's resolutions. Studies show fewer than 10% stick to all of them past February. The problem isn't willpower — it's spreading limited attention across too many habit changes at once.
-          </p>
-          <p class="text-white/55 leading-relaxed">
-            Pick one. Do it properly. The wheel helps you commit to one thing instead of listing everything you've been meaning to change. Once you've spun, add only that resolution to your calendar, set a system for tracking it, and ignore the rest until next year.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="res-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/55 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/new-year-party-wheel", label: "🎆 New Year Party Wheel", desc: "NYE activities and party games." },
-              { href: "/templates/self-care-wheel", label: "🌿 Self-Care Wheel", desc: "Daily wellness activities to support your resolution." },
-              { href: "/yes-no-wheel", label: "✅ Yes or No Wheel", desc: "Simple commitment tool for tough decisions." },
-              { href: "/templates", label: "✨ All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="res-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Why one resolution beats ten"
+            paragraphs={[
+              "Many people start the year with several resolutions, and most of them are dropped within a few weeks. The problem isn't willpower: it's spreading limited attention across too many habit changes at once.",
+              "Pick one. Do it properly. The wheel helps you commit to one thing instead of listing everything you've been meaning to change.",
+            ]}
+          />
+          <BandSteps
+            title="Once you've spun"
+            tint="blue"
+            steps={[
+              { title: "Spin for one resolution", text: "Keep the 10 popular goals or write your own, one per line, then spin once." },
+              { title: "Put it in your calendar", text: "Add only that resolution to your calendar." },
+              { title: "Track it", text: "Set up a simple system for tracking it." },
+              { title: "Ignore the rest", text: "Everything else waits until next year." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for a fresh start"
+            tint="gold"
+            links={[
+              { href: "/templates/new-year-party-wheel", title: "New Year Party Wheel", desc: "NYE activities and party games." },
+              { href: "/templates/self-care-wheel", title: "Self-Care Wheel", desc: "Daily wellness activities to support your resolution." },
+              { href: "/templates/workout-wheel", title: "Workout Spinner Wheel", desc: "A random exercise for your fitness goal." },
+              { href: "/templates/reading-genre-wheel", title: "Book Genre Spinner", desc: "Your next read, for the read-more resolution." },
+              { href: "/templates/hobby-wheel", title: "Random Hobby Spinner", desc: "A new hobby to try this year." },
+              { href: "/yes-no-wheel", title: "Yes or No Wheel", desc: "A quick answer for tough decisions." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

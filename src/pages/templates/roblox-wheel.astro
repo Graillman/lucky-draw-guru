@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Roblox Game Picker — Random Roblox Spinner Wheel";
 const description = "Spin the Roblox wheel to pick a random game to play. 12 popular Roblox games pre-loaded. Perfect for when you can't decide what to play. Free, instant.";
@@ -13,11 +18,11 @@ const canonical = "/templates/roblox-wheel";
 const faqItems = [
   {
     question: "Can I add my own favorite Roblox games?",
-    answer: "Yes — edit the wheel and replace any game with your favorites. Add your most-played games, games on your wishlist, or new ones you want to try. The wheel works with any Roblox game name.",
+    answer: "Yes. Edit the list (one game per line) and replace any game with your favorites. Add your most-played games, games on your wishlist, or new ones you want to try. The wheel works with any Roblox game name.",
   },
   {
     question: "Can I use this with friends to pick what to play together?",
-    answer: "Perfect for that. Share the link with your friends, agree on the list, and spin together over voice chat. Whoever spins has to host the chosen game. Makes picking a co-op session instant.",
+    answer: "Perfect for that. Agree on the list, then send your friends the wheel's share link so everyone sees the same games. One person spins while sharing their screen in the voice call, and whoever spins has to host the chosen game. Makes picking a co-op session instant.",
   },
   {
     question: "What if I land on a game I don't have access to?",
@@ -57,7 +62,7 @@ const jsonLd = {
     min-height: 100vh;
     background: #1a1c2e;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Roblox UI background */
@@ -214,70 +219,6 @@ const jsonLd = {
     z-index: 10;
   }
 
-  /* Cards */
-  .rb-card {
-    background: rgba(15, 12, 30, 0.88);
-    border: 2px solid rgba(229, 0, 0, 0.35);
-    border-radius: 12px;
-    padding: 1.5rem;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 0 30px rgba(229,0,0,0.1), inset 0 1px 0 rgba(255,119,0,0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .rb-card:hover {
-    border-color: rgba(229, 0, 0, 0.6);
-    box-shadow: 0 0 40px rgba(229,0,0,0.18);
-  }
-  .rb-card h2     { color: #ff4444; text-shadow: 0 0 20px rgba(229,0,0,0.5); }
-  .rb-card p      { color: rgba(255, 200, 200, 0.85); }
-  .rb-card strong { color: #ff7777; }
-
-  .rb-game-box {
-    background: rgba(229,0,0,0.08);
-    border: 1px solid rgba(229,0,0,0.3);
-    border-radius: 8px;
-    padding: 0.75rem;
-  }
-  .rb-game-box .gname { color: #ff6666; font-weight: 600; font-size: 0.875rem; }
-  .rb-game-box .gdesc { color: rgba(255,200,200,0.7); font-size: 0.75rem; margin-top: 0.25rem; }
-
-  .rb-faq {
-    background: rgba(10, 8, 25, 0.92);
-    border: 2px solid rgba(229,0,0,0.22);
-    border-radius: 10px;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .rb-faq .q { color: #ff6666; font-weight: 600; margin-bottom: 0.5rem; }
-  .rb-faq .a { color: rgba(255,200,200,0.75); font-size: 0.875rem; line-height: 1.6; }
-
-  .rb-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(10, 8, 25, 0.88);
-    border: 2px solid rgba(229,0,0,0.2);
-    border-radius: 10px;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    backdrop-filter: blur(6px);
-  }
-  .rb-link:hover {
-    border-color: rgba(229,0,0,0.55);
-    box-shadow: 0 0 20px rgba(229,0,0,0.18);
-  }
-  .rb-link .arrow      { color: #e50000; font-weight: 700; font-size: 0.875rem; margin-top: 0.125rem; flex-shrink: 0; }
-  .rb-link .link-title { color: #ff8888; font-weight: 600; }
-  .rb-link .link-desc  { color: rgba(255,200,200,0.6); font-size: 0.875rem; }
-
-  .rb-list-item { color: rgba(255,200,200,0.85); }
-  .rb-list-item strong { color: #ff7777; }
-
-  .breadcrumb-nav a { color: rgba(229,0,0,0.55); transition: color 0.2s; }
-  .breadcrumb-nav a:hover { color: #ff8888; }
-  .breadcrumb-nav .sep { color: rgba(229,0,0,0.35); }
-  .breadcrumb-nav .cur { color: rgba(255,200,200,0.9); }
 
   .rb-hero-title {
     color: #ffe0e0;
@@ -286,7 +227,15 @@ const jsonLd = {
   }
   .rb-hero-sub   { color: rgba(255,200,200,0.8); }
   .rb-hero-badge { color: rgba(229,0,0,0.6); }
-  .rb-section-title { color: #ff6666; text-shadow: 0 0 20px rgba(229,0,0,0.4); }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .rb-grid,
+    .rb-char,
+    .rb-glow-red,
+    .rb-glow-blue,
+    .rb-hud-bar { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -297,19 +246,19 @@ const jsonLd = {
     { name: "Roblox Game Picker Wheel", url: "https://realwheelpicker.com/templates/roblox-wheel" },
   ]} />
 
-  <div class="rb-page">
-    <div class="rb-sky"></div>
-    <div class="rb-grid"></div>
-    <div class="rb-hud-bar"></div>
-    <div class="rb-glow-red"></div>
-    <div class="rb-glow-blue"></div>
-    <div class="rb-glow-center"></div>
-    <div class="rb-corner-tl"></div>
-    <div class="rb-corner-tr"></div>
-    <div class="rb-corner-bl"></div>
-    <div class="rb-corner-br"></div>
+  <div class="rb-page dark">
+    <div aria-hidden="true" class="rb-sky"></div>
+    <div aria-hidden="true" class="rb-grid"></div>
+    <div aria-hidden="true" class="rb-hud-bar"></div>
+    <div aria-hidden="true" class="rb-glow-red"></div>
+    <div aria-hidden="true" class="rb-glow-blue"></div>
+    <div aria-hidden="true" class="rb-glow-center"></div>
+    <div aria-hidden="true" class="rb-corner-tl"></div>
+    <div aria-hidden="true" class="rb-corner-tr"></div>
+    <div aria-hidden="true" class="rb-corner-bl"></div>
+    <div aria-hidden="true" class="rb-corner-br"></div>
 
-    <div class="rb-chars">
+    <div aria-hidden="true" class="rb-chars">
       <div class="rb-char">🧱</div>
       <div class="rb-char">🧱</div>
       <div class="rb-char">🧱</div>
@@ -325,16 +274,16 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="breadcrumb-nav text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Roblox Game Picker</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Roblox Game Picker</span>
         </nav>
 
         <div class="text-center space-y-4 py-2 md:py-6 mb-8">
-          <div class="flex flex-wrap justify-center gap-2 mb-3">
+          <div class="flex flex-wrap justify-center gap-2 mb-3" aria-hidden="true">
             <span style="background:rgba(229,0,0,0.2);border:2px solid rgba(229,0,0,0.5);color:#ff6666;padding:0.25rem 0.75rem;border-radius:8px;font-size:0.75rem;font-weight:700;">ROBLOX</span>
             <span style="background:rgba(0,0,200,0.15);border:2px solid rgba(0,0,200,0.4);color:#8888ff;padding:0.25rem 0.75rem;border-radius:8px;font-size:0.75rem;">Game Picker</span>
             <span style="background:rgba(255,119,0,0.12);border:1px solid rgba(255,119,0,0.35);color:#ffaa55;padding:0.25rem 0.75rem;border-radius:8px;font-size:0.75rem;">12 Games</span>
@@ -358,81 +307,48 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-8">
-          <div class="rb-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Why Roblox Players Need a Game Picker</h2>
-            <p class="leading-relaxed">
-              Roblox has over 40 million games. Even narrowing it down to your favorites list, choosing what to play can take longer than an actual game session. The Roblox wheel solves this by making the choice instant and random — which often leads to the most fun sessions because you're playing something unexpected.
-            </p>
-            <p class="leading-relaxed">
-              The wheel is especially useful for group sessions. When you're in a voice call with friends and everyone's asking "what should we play?", spinning the wheel ends the conversation in one click. The result is binding — whoever spun the wheel has to stick with the pick.
-            </p>
-            <p class="leading-relaxed">
-              Customize the wheel to include only games you and your friends actively play. Remove anything nobody's touched in months, and add newly released games you want to try.
-            </p>
-          </div>
-
-          <div class="rb-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">About the Pre-Loaded Games</h2>
-            <p class="leading-relaxed">
-              The 12 games pre-loaded on this wheel are among the most popular on Roblox as of 2024-2025, spanning different genres:
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {[
-                ["Adopt Me", "Pet adoption and trading simulation"],
-                ["Blox Fruits", "Action RPG with devil fruits and combat"],
-                ["Tower of Hell", "Obby parkour challenge tower"],
-                ["Jailbreak", "Open-world cops and robbers"],
-                ["Doors", "Horror exploration with monsters"],
-                ["Arsenal", "FPS shooter with weapon progression"],
-              ].map(([name, desc]) => (
-                <div class="rb-game-box">
-                  <p class="gname">{name}</p>
-                  <p class="gdesc">{desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="rb-section-title text-xl md:text-2xl font-bold">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="rb-faq">
-                <p class="q">{question}</p>
-                <p class="a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="rb-section-title text-xl md:text-2xl font-bold">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/video-game-picker", label: "Video Game Picker", desc: "For non-Roblox gaming — spin for a random game genre or title." },
-              { href: "/templates/minecraft-challenge-wheel", label: "Minecraft Challenge Wheel", desc: "Random Minecraft run ideas and challenge modes." },
-              { href: "/templates/who-goes-first-wheel", label: "Who Goes First Wheel", desc: "Randomly pick who starts or hosts the next game session." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="rb-link">
-                  <span class="arrow">→</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="Why Roblox players need a game picker"
+            paragraphs={[
+              "Roblox has millions of games. Even narrowing it down to your favorites list, choosing what to play can take longer than an actual game session. The Roblox wheel solves this by making the choice instant and random, which often leads to the most fun sessions because you're playing something unexpected.",
+              "The wheel is especially useful for group sessions. When you're in a voice call with friends and everyone's asking “what should we play?”, spinning the wheel ends the conversation in one click. The result is binding: whoever spun the wheel has to stick with the pick.",
+              "Customize the wheel to include only games you and your friends actively play, one per line. Remove anything nobody's touched in months, and add newly released games you want to try.",
+            ]}
+          />
+          <BandFacts
+            title="About the pre-loaded games"
+            lede="The 12 games on this wheel are well-known Roblox titles from different genres. What's popular on Roblox changes fast, so swap in whatever you and your friends play now."
+            tint="blue"
+            items={[
+              { title: "Adopt Me", text: "Pet adoption and trading simulation" },
+              { title: "Blox Fruits", text: "Action RPG with devil fruits and combat" },
+              { title: "Tower of Hell", text: "Obby parkour challenge tower" },
+              { title: "Jailbreak", text: "Open-world cops and robbers" },
+              { title: "Doors", text: "Horror exploration with monsters" },
+              { title: "Arsenal", text: "FPS shooter with weapon progression" },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for gamers"
+            tint="gold"
+            links={[
+              { href: "/templates/minecraft-challenge-wheel", title: "Minecraft Challenge Wheel", desc: "Random Minecraft run ideas and challenge modes." },
+              { href: "/templates/fortnite-drop-wheel", title: "Fortnite Drop Location Wheel", desc: "A random landing spot for your next match." },
+              { href: "/templates/video-game-picker", title: "Video Game Picker", desc: "For other games: a random genre to play." },
+              { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "Pick who starts or hosts the next session." },
+              { href: "/templates/would-you-rather-wheel", title: "Would You Rather Wheel", desc: "Fun dilemmas for parties, calls and game nights." },
+              { href: "/coin-flip", title: "Coin Flip", desc: "Two games left? Settle it with heads or tails." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

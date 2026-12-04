@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Halloween Costume Picker — Random Costume Ideas Wheel";
 const description = "Can't decide what to wear for Halloween? Spin the wheel for a random costume idea. Pre-loaded with 10 classic and creative Halloween costumes.";
 const canonical = "/templates/halloween-costume-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What if I spin a costume I can't make in time?",
-    answer: "Remove it from the wheel before spinning. Only keep costumes you're realistically able to pull off with your budget and timeline. The wheel picks from the options you give it — curate the list first, then spin.",
+    q: "What if I spin a costume I can't make in time?",
+    a: "Remove it from the wheel before spinning. Only keep costumes you're realistically able to pull off with your budget and timeline. The wheel picks from the options you give it: curate the list first, then spin.",
   },
   {
-    question: "Can I use this for group Halloween costumes?",
-    answer: "Absolutely. Load the wheel with themed group options (Stranger Things characters, Avengers, Scooby-Doo crew) and spin once per person. You can even do a second spin to assign which character each person gets.",
+    q: "Can I use this for group Halloween costumes?",
+    a: "Absolutely. Load the wheel with themed group options (Stranger Things characters, Avengers, Scooby-Doo crew) and spin once per person. You can even do a second spin to assign which character each person gets.",
   },
   {
-    question: "What are the easiest last-minute Halloween costumes?",
-    answer: "Ghost (white sheet), cat (black clothes + ears), vampire (dark clothes + fake fangs), witch (black dress + hat), and zombie (ripped old clothes + makeup) are all achievable in under an hour. Add your own to the wheel.",
+    q: "What are the easiest last-minute Halloween costumes?",
+    a: "Ghost (white sheet), cat (black clothes and ears), vampire (dark clothes and fake fangs), witch (black dress and hat), and zombie (ripped old clothes and makeup) are all achievable in under an hour. Add your own to the wheel.",
   },
 ];
 
@@ -55,7 +60,7 @@ const jsonLd = {
     background: #030005;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Night horror sky */
@@ -259,47 +264,45 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .hw-card {
-    background: rgba(255,60,0,0.07);
-    border: 1px solid rgba(255,100,0,0.22);
-    border-radius: 0.75rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .hw-card:hover {
-    border-color: rgba(255,100,0,0.55);
-    background: rgba(255,60,0,0.13);
-  }
-  details.hw-faq {
-    background: rgba(255,60,0,0.06);
-    border: 1px solid rgba(255,100,0,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .full-moon,
+    .pumpkin-glow,
+    .bat,
+    .ghost,
+    .fog,
+    .leaf,
+    .evil-eye,
+    .hw-strobe,
+    .hw-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Halloween Costume Picker", url: "https://realwheelpicker.com/templates/halloween-costume-wheel" },
   ]} />
 
-  <div class="hw-page">
-    <div class="hw-sky"></div>
-    <div class="hw-strobe"></div>
+  <div class="hw-page dark">
+    <div aria-hidden="true" class="hw-sky"></div>
+    <div aria-hidden="true" class="hw-strobe"></div>
 
     <!-- Full moon -->
-    <div class="full-moon">
+    <div aria-hidden="true" class="full-moon">
       <div class="moon-crater" style="width:18px;height:18px;top:22px;left:30px;"></div>
       <div class="moon-crater" style="width:10px;height:10px;top:55px;left:65px;"></div>
       <div class="moon-crater" style="width:14px;height:14px;top:40px;left:18px;"></div>
     </div>
 
     <!-- Pumpkin glow pools -->
-    <div class="pumpkin-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(255,70,0,0.32) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:5s;"></div>
-    <div class="pumpkin-glow" style="width:500px;height:450px;background:radial-gradient(circle,rgba(120,0,160,0.22) 0%,transparent 70%);top:-100px;right:-80px;animation-duration:7s;animation-delay:1s;"></div>
-    <div class="pumpkin-glow" style="width:380px;height:320px;background:radial-gradient(circle,rgba(200,40,0,0.22) 0%,transparent 70%);bottom:12%;left:42%;transform:translateX(-50%);animation-duration:6s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="pumpkin-glow" style="width:600px;height:500px;background:radial-gradient(circle,rgba(255,70,0,0.32) 0%,transparent 70%);top:-150px;left:-100px;animation-duration:5s;"></div>
+    <div aria-hidden="true" class="pumpkin-glow" style="width:500px;height:450px;background:radial-gradient(circle,rgba(120,0,160,0.22) 0%,transparent 70%);top:-100px;right:-80px;animation-duration:7s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="pumpkin-glow" style="width:380px;height:320px;background:radial-gradient(circle,rgba(200,40,0,0.22) 0%,transparent 70%);bottom:12%;left:42%;transform:translateX(-50%);animation-duration:6s;animation-delay:2s;"></div>
 
     <!-- Flying bats — 12 -->
     {[
@@ -310,18 +313,18 @@ const jsonLd = {
       {l:"42%",t:"28%",fs:"1.3rem",dur:"8s",del:"2s"},{l:"60%",t:"32%",fs:"0.9rem",dur:"9s",del:"1.2s"},
       {l:"72%",t:"38%",fs:"1.6rem",dur:"7s",del:"3.5s"},{l:"93%",t:"20%",fs:"1.0rem",dur:"5s",del:"0.6s"},
     ].map(b => (
-      <span class="bat" style={`font-size:${b.fs};left:${b.l};top:${b.t};animation-duration:${b.dur};animation-delay:${b.del};`}>🦇</span>
+      <span aria-hidden="true" class="bat" style={`font-size:${b.fs};left:${b.l};top:${b.t};animation-duration:${b.dur};animation-delay:${b.del};`}>🦇</span>
     ))}
 
     <!-- Ghosts -->
-    <span class="ghost" style="left:5%;top:50%;animation-duration:8s;animation-delay:0s;">👻</span>
-    <span class="ghost" style="left:85%;top:40%;animation-duration:11s;animation-delay:3s;">👻</span>
-    <span class="ghost" style="left:45%;top:65%;animation-duration:9s;animation-delay:1.5s;font-size:1.4rem;">👻</span>
+    <span aria-hidden="true" class="ghost" style="left:5%;top:50%;animation-duration:8s;animation-delay:0s;">👻</span>
+    <span aria-hidden="true" class="ghost" style="left:85%;top:40%;animation-duration:11s;animation-delay:3s;">👻</span>
+    <span aria-hidden="true" class="ghost" style="left:45%;top:65%;animation-duration:9s;animation-delay:1.5s;font-size:1.4rem;">👻</span>
 
     <!-- Fog wisps -->
-    <div class="fog" style="width:400px;bottom:7%;left:-300px;animation-duration:20s;animation-delay:0s;"></div>
-    <div class="fog" style="width:500px;bottom:4%;left:-300px;animation-duration:25s;animation-delay:6s;"></div>
-    <div class="fog" style="width:300px;bottom:10%;left:-300px;animation-duration:17s;animation-delay:12s;"></div>
+    <div aria-hidden="true" class="fog" style="width:400px;bottom:7%;left:-300px;animation-duration:20s;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="fog" style="width:500px;bottom:4%;left:-300px;animation-duration:25s;animation-delay:6s;"></div>
+    <div aria-hidden="true" class="fog" style="width:300px;bottom:10%;left:-300px;animation-duration:17s;animation-delay:12s;"></div>
 
     <!-- Falling leaves — 10 -->
     {[
@@ -331,17 +334,17 @@ const jsonLd = {
       {l:"76%",fs:"1.4rem",dur:"8s",del:"1s",e:"🍂"},{l:"85%",fs:"0.9rem",dur:"5.5s",del:"2.5s",e:"🍁"},
       {l:"93%",fs:"1.1rem",dur:"7s",del:"0.3s",e:"🍂"},{l:"44%",fs:"0.8rem",dur:"9.5s",del:"5s",e:"🍁"},
     ].map(lf => (
-      <span class="leaf" style={`font-size:${lf.fs};left:${lf.l};animation-duration:${lf.dur};animation-delay:${lf.del};`}>{lf.e}</span>
+      <span aria-hidden="true" class="leaf" style={`font-size:${lf.fs};left:${lf.l};animation-duration:${lf.dur};animation-delay:${lf.del};`}>{lf.e}</span>
     ))}
 
     <!-- Spiderweb SVG corners -->
-    <svg class="spiderweb" style="top:0;left:0;width:120px;height:120px;" viewBox="0 0 120 120">
+    <svg aria-hidden="true" class="spiderweb" style="top:0;left:0;width:120px;height:120px;" viewBox="0 0 120 120">
       <g stroke="rgba(200,150,255,0.6)" stroke-width="1" fill="none">
         {[20,40,60,80,100].map(r => <ellipse cx="0" cy="0" rx={r} ry={r*0.5} />)}
         {[0,30,60,90,120,150].map(a => <line x1="0" y1="0" x2={120*Math.cos(a*Math.PI/180)} y2={60*Math.sin(a*Math.PI/180)} />)}
       </g>
     </svg>
-    <svg class="spiderweb" style="top:0;right:0;width:120px;height:120px;transform:scaleX(-1);" viewBox="0 0 120 120">
+    <svg aria-hidden="true" class="spiderweb" style="top:0;right:0;width:120px;height:120px;transform:scaleX(-1);" viewBox="0 0 120 120">
       <g stroke="rgba(200,150,255,0.6)" stroke-width="1" fill="none">
         {[20,40,60,80,100].map(r => <ellipse cx="0" cy="0" rx={r} ry={r*0.5} />)}
         {[0,30,60,90,120,150].map(a => <line x1="0" y1="0" x2={120*Math.cos(a*Math.PI/180)} y2={60*Math.sin(a*Math.PI/180)} />)}
@@ -349,30 +352,30 @@ const jsonLd = {
     </svg>
 
     <!-- Evil eyes -->
-    <div class="evil-eye" style="width:6px;height:6px;color:#ff6d00;background:#ff6d00;left:2%;top:58%;animation-duration:2.2s;"></div>
-    <div class="evil-eye" style="width:6px;height:6px;color:#ff6d00;background:#ff6d00;left:5%;top:58%;animation-duration:2.2s;animation-delay:0.1s;"></div>
-    <div class="evil-eye" style="width:5px;height:5px;color:#aa00ff;background:#aa00ff;left:87%;top:72%;animation-duration:3s;animation-delay:1s;"></div>
-    <div class="evil-eye" style="width:5px;height:5px;color:#aa00ff;background:#aa00ff;left:90%;top:72%;animation-duration:3s;animation-delay:1.1s;"></div>
-    <div class="evil-eye" style="width:4px;height:4px;color:#ff4500;background:#ff4500;left:50%;top:85%;animation-duration:2.8s;animation-delay:0.5s;"></div>
-    <div class="evil-eye" style="width:4px;height:4px;color:#ff4500;background:#ff4500;left:53%;top:85%;animation-duration:2.8s;animation-delay:0.6s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:6px;height:6px;color:#ff6d00;background:#ff6d00;left:2%;top:58%;animation-duration:2.2s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:6px;height:6px;color:#ff6d00;background:#ff6d00;left:5%;top:58%;animation-duration:2.2s;animation-delay:0.1s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:5px;height:5px;color:#aa00ff;background:#aa00ff;left:87%;top:72%;animation-duration:3s;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:5px;height:5px;color:#aa00ff;background:#aa00ff;left:90%;top:72%;animation-duration:3s;animation-delay:1.1s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:4px;height:4px;color:#ff4500;background:#ff4500;left:50%;top:85%;animation-duration:2.8s;animation-delay:0.5s;"></div>
+    <div aria-hidden="true" class="evil-eye" style="width:4px;height:4px;color:#ff4500;background:#ff4500;left:53%;top:85%;animation-duration:2.8s;animation-delay:0.6s;"></div>
 
     <!-- Gravestones silhouette -->
-    <div class="graves"></div>
+    <div aria-hidden="true" class="graves"></div>
 
     <div class="hw-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Halloween Costume Picker</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Halloween Costume Picker</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🎃</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🎃</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight hw-title mb-3">
             Halloween Costume Picker
           </h1>
@@ -396,56 +399,31 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="hw-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Halloween Costume Paralysis Problem</h2>
-          <p class="text-white/55 leading-relaxed">
-            There are thousands of Halloween costume ideas online. That's the problem. Too many options trigger decision paralysis — you spend two weeks browsing ideas, narrowing it to five finalists, and then can't choose between them.
-          </p>
-          <p class="text-white/55 leading-relaxed">
-            The wheel forces a decision. Load it with the costumes you're actually willing to wear — anything left on the wheel is acceptable — and spin. The randomness removes the pressure of "did I pick the best one?" You picked one. That's the win.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="hw-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/55 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/dare-wheel", label: "😈 Dare Wheel", desc: "Halloween party dares for game nights." },
-              { href: "/templates/never-have-i-ever-wheel", label: "🎃 Never Have I Ever", desc: "Halloween party game for any group." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/templates", label: "🔮 All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="hw-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="The Halloween costume paralysis problem"
+            paragraphs={[
+              "There are thousands of Halloween costume ideas online. That's the problem. Too many options trigger decision paralysis: you spend two weeks browsing ideas, narrowing it to five finalists, and then can't choose between them.",
+              "The wheel forces a decision. Load it with the costumes you're actually willing to wear (anything left on the wheel is acceptable) and spin. The randomness removes the pressure of “did I pick the best one?” You picked one. That's the win.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More for Halloween night"
+            tint="gold"
+            links={[
+              { href: "/templates/dare-wheel", title: "Dare Wheel", desc: "Party dares for your Halloween game night." },
+              { href: "/templates/never-have-i-ever-wheel", title: "Never Have I Ever Wheel", desc: "A party game for any group." },
+              { href: "/truth-or-dare-wheel", title: "Truth or Dare Wheel", desc: "Truths and dares for the party." },
+              { href: "/templates/outfit-picker-wheel", title: "Outfit Picker Wheel", desc: "A random outfit idea for the other 364 days." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

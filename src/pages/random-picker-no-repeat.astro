@@ -3,53 +3,102 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Picker No Repeat — Pick Every Name Once";
 const description = "Pick names one at a time without repeats. Each winner is removed from the wheel until everyone has been selected. Free, fair, no signup required.";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How does the no-repeat picker work?",
-    answer: "Add your list of names. Spin the wheel. After each spin, click 'Remove winner' — that name is taken off the wheel. Spin again to pick the next name. No one gets picked twice until you reset the list.",
+    q: "How does the no-repeat picker work?",
+    a: "Add your list of names and spin. On this page “Remove each winner from the wheel” is on, so each winner leaves the wheel; spin again to pick the next name. No one gets picked twice until you press “Put everyone back”.",
   },
   {
-    question: "What happens when all names have been picked?",
-    answer: "The wheel empties as names are removed one by one. Once everyone has been selected, reset the list to start a new round with all names back on the wheel.",
+    q: "What happens when all names have been picked?",
+    a: "The wheel loses one name per spin. When a single name is left, it is the last in the order: a draw needs at least two entries. Press “Put everyone back” to start a new round with every name back on the wheel.",
   },
   {
-    question: "Can I use this to call on every student in class?",
-    answer: "Yes. Add your class roster, spin to pick a student, remove them, and spin again. By the end of the session, every student will have been called on exactly once.",
+    q: "Can I use this to call on every student in class?",
+    a: "Yes. Add your class roster, spin to pick a student, and spin again: each student picked leaves the wheel. By the end of the session, every student will have been called on exactly once.",
   },
   {
-    question: "Is it truly random even without repeats?",
-    answer: "Yes. Each individual spin is cryptographically random using crypto.getRandomValues(). Removing a name simply reduces the pool — it doesn't affect the randomness of the remaining picks.",
+    q: "Is it truly random even without repeats?",
+    a: "Yes. Each individual spin is cryptographically random using crypto.getRandomValues(). Removing a name simply reduces the pool — it doesn't affect the randomness of the remaining picks.",
   },
   {
-    question: "Can I pick multiple names per round before removing anyone?",
-    answer: "Yes. Spin multiple times without removing winners if you want to pick several names at once. Remove all selected names when you're ready to proceed to the next round.",
+    q: "Can I pick several names in one round?",
+    a: "Yes. Set the number of winners: one spin draws that many different names, with the Wheel or the Roulette (one ball per winner), and each of them leaves the wheel. To draw without removing anyone, turn off “Remove each winner from the wheel”.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://realwheelpicker.com/random-picker-no-repeat#app",
-  "name": "Random Picker No Repeat — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/random-picker-no-repeat",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "publisher": {
-    "@type": "Organization",
-    "@id": "https://realwheelpicker.com/#organization",
-    "name": "Real Wheel Picker",
-    "url": "https://realwheelpicker.com"
-  },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/random-picker-no-repeat#app",
+      "name": "Random Picker No Repeat — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/random-picker-no-repeat",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://realwheelpicker.com/#organization",
+        "name": "Real Wheel Picker",
+        "url": "https://realwheelpicker.com",
+      },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Random Picker No Repeat", "item": "https://realwheelpicker.com/random-picker-no-repeat" },
+      ],
+    },
+  ],
 };
+
+const STEPS = [
+  { title: "Add names", text: "Type or paste your full list, one name per line." },
+  { title: "Spin", text: "The wheel picks a random name." },
+  { title: "Spin again for the next", text: "The winner has left the wheel on its own, so the next spin picks among the names still waiting." },
+];
+
+const USES = [
+  {
+    title: "Classrooms — call on every student once",
+    text: "Teachers use no-repeat selection to make sure every student gets called on during a lesson. Add the class roster, spin to select a student for a question or activity, and continue: each student picked leaves the wheel. By the end of class, every student has participated. No one falls through the cracks, and no one gets called on twice while others wait. It also ends the “will I get picked again?” worry: once selected, students know they're off the list until everyone else has had a turn.",
+  },
+  {
+    title: "Presentations — decide the speaking order",
+    text: "When a group needs to present in a random order, spin once per person: each name leaves the wheel as the order is set, and you have a fully randomized presentation schedule in under a minute.",
+  },
+  {
+    title: "Task assignment — distribute work fairly",
+    text: "When a team has a list of tasks to distribute, spin to assign each task to a different person, with no one getting two tasks before everyone has one. Fair distribution without any manual effort or perceived favoritism.",
+  },
+  {
+    title: "Multi-round giveaways — multiple prize tiers",
+    text: "If you have a first prize, second prize and third prize, draw one winner per tier. Each winner leaves the wheel before the next prize is drawn, so no one wins twice and every prize goes to a different person.",
+  },
+];
 ---
 
 <Layout
@@ -58,12 +107,6 @@ const jsonLd = {
   canonical="/random-picker-no-repeat"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Random Picker No Repeat", url: "https://realwheelpicker.com/random-picker-no-repeat" },
-  ]} />
-
   <div class="min-h-screen scene-names">
     <HeaderIsland client:load />
 
@@ -85,110 +128,39 @@ const jsonLd = {
         <p class="text-sm text-muted-foreground">Free • No signup • Each name picked exactly once</p>
       </section>
 
-      <!-- Tool above the fold -->
-      <SEOPageIsland slug="random-picker-no-repeat" hideHero client:load />
+      {/* Tool above the fold */}
+      <SEOPageIsland slug="random-picker-no-repeat" hideHero hideSections client:load />
 
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How the No-Repeat Random Picker Works</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A standard random picker can select the same name multiple times. A no-repeat picker removes each selected name from the pool so it can't come up again. The result: every person in your list gets picked exactly once, in a random order, before anyone is picked a second time.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          This is sometimes called "random sampling without replacement" — the same principle used in lottery draws, where each ball is removed from the drum after it's drawn.
-        </p>
-        <div class="grid sm:grid-cols-3 gap-4 pt-2">
-          {[
-            { step: "1", title: "Add names", desc: "Type or paste your full list" },
-            { step: "2", title: "Spin", desc: "The wheel picks a random name" },
-            { step: "3", title: "Remove & repeat", desc: "Remove the winner, spin again for the next" },
-          ].map(({ step, title, desc }) => (
-            <div class="ruled text-center">
-              <div class="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mx-auto mb-2">{step}</div>
-              <p class="font-semibold text-foreground text-sm">{title}</p>
-              <p class="text-xs text-muted-foreground mt-1">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-6">
-        <h2 class="doc-title">When to Use a No-Repeat Picker</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Classrooms — Call on Every Student Once</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Teachers use no-repeat selection to ensure every student gets called on during a lesson. Add the class roster, spin to select a student for a question or activity, remove them, and continue. By the end of class, every student has participated at least once. No one falls through the cracks, and no one gets called on twice while others wait.
-          </p>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            This also eliminates the student anxiety of "will I get picked again?" — once selected, they know they're off the list until everyone else has had a turn.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Presentations — Decide the Speaking Order</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            When a group needs to present in a random order, use the no-repeat picker to generate a complete sequence. Spin once per person, remove each name as the order is set, and you have a fully randomized presentation schedule in under a minute.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Task Assignment — Distribute Work Fairly</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            When a team has a list of tasks to distribute, spin to assign each task to a different person with no one getting two tasks before everyone has one. Fair distribution without any manual effort or perceived favoritism.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Multi-Round Giveaways — Multiple Prize Tiers</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            If you have a first prize, second prize, and third prize, use the no-repeat picker to draw one winner per tier. Each winner is removed before the next prize is drawn, so no one wins twice and every prize goes to a different person.
-          </p>
-        </div>
-      </section>
-
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Random Without Replacement vs. With Replacement</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          <strong class="text-foreground">With replacement</strong> means after each pick, the name goes back into the pool. The same person could be chosen multiple times. This is suitable for quick, one-off random decisions where fairness over time doesn't matter.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          <strong class="text-foreground">Without replacement</strong> means each name is removed after being picked. This guarantees that every person gets selected before anyone is selected a second time. This is suitable for any situation where sequential fairness matters — presentations, task assignments, classroom participation.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Both methods use the same cryptographically secure randomness. The difference is purely in whether the pool shrinks between draws.
-        </p>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/classroom-picker", label: "Classroom Picker", desc: "Dedicated random picker for teachers and classrooms." },
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "The classic spinning wheel for random name selection." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps
+          title="How the no-repeat random picker works"
+          lede="A standard random picker can select the same name several times. This one takes each winner off the wheel, so every person in your list is picked exactly once, in a random order."
+          steps={STEPS}
+        />
+        <BandFacts title="When to use a no-repeat picker" layout="list" items={USES} />
+        <BandText
+          title="Random without replacement vs. with replacement"
+          tint="blue"
+          paragraphs={[
+            "<strong>With replacement</strong> means after each pick, the name goes back into the pool. The same person could be chosen multiple times. This suits quick, one-off random decisions where fairness over time doesn't matter.",
+            "<strong>Without replacement</strong> means each name is removed after being picked — the same principle used in lottery draws, where each ball leaves the drum once it's drawn. This guarantees that every person is selected before anyone is selected a second time, which suits any situation where sequential fairness matters: presentations, task assignments, classroom participation.",
+            "Both methods use the same cryptographically secure randomness. The difference is only whether the pool shrinks between draws: on this page, “Remove each winner from the wheel” switches from one to the other.",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/classroom-picker", title: "Classroom Picker", desc: "Dedicated random picker for teachers and classrooms." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "The classic spinning wheel for random name selection." },
+            { href: "/random-number-picker", title: "Random Number Picker", desc: "Draw numbers from a range, one at a time." },
+            { href: "/templates/standup-order-wheel", title: "Standup Order Picker", desc: "A random speaking order for the daily standup." },
+            { href: "/templates/who-goes-first-wheel", title: "Who Goes First?", desc: "A random turn order for games and groups." },
+            { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "A guide to fair draws, prize tiers included." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

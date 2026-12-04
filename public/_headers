@@ -19,10 +19,16 @@
 # Sitemap, robots, ads.txt — cache 24h
 /sitemap.xml
   Cache-Control: public, max-age=86400
+/sitemap-index.xml
+  Cache-Control: public, max-age=86400
 /robots.txt
   Cache-Control: public, max-age=86400
 /ads.txt
   Cache-Control: public, max-age=86400
+
+# Build data read by scripts (IndexNow, next build's lastmod): never a search result
+/page-hashes.json
+  X-Robots-Tag: noindex
 
 # Security headers on all pages
 /*

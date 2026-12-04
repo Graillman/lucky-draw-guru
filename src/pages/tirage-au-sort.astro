@@ -15,12 +15,12 @@ const locale = "fr_FR";
 const steps = [
   { t: "Écrivez vos entrées", d: "Un nom ou une option par ligne dans la liste. La roue se redessine à chaque modification." },
   { t: "Lancez la roue", d: "Cliquez au centre de la roue ou sur le bouton. Elle tourne, ralentit, puis s'arrête sur une entrée." },
-  { t: "Annoncez le résultat", d: "Le gagnant s'affiche en grand. « Retirer » le sort de la liste avant le tirage suivant, « Partager » copie le lien de la roue pour la rouvrir plus tard." },
+  { t: "Annoncez le résultat", d: "Le gagnant s'affiche en grand. « Retirer le gagnant et relancer » le sort de la liste et relance la roue ; « Partager » copie le lien de la roue pour la rouvrir plus tard." },
 ];
 
 const principles = [
   { t: "Un hasard de qualité cryptographique", d: "Chaque tirage utilise crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur. Le résultat n'existe pas avant le lancer." },
-  { t: "Vos noms restent chez vous", d: "La liste est enregistrée dans votre navigateur, pas sur nos serveurs. Rien n'est rendu public tant que vous ne choisissez pas « Publier »." },
+  { t: "Vos noms restent chez vous", d: "La liste est enregistrée dans votre navigateur, pas sur nos serveurs. Rien n'est rendu public : seul un lien que vous partagez montre vos entrées." },
   { t: "Un résultat que l'on peut vérifier", d: "Un doute ? La roue avec pourcentage rejoue 10 000 tirages et compare les résultats aux chances annoncées.", href: "/tirage-au-sort-pondere", cta: "Ouvrir le simulateur" },
 ];
 
@@ -41,8 +41,8 @@ const faq = [
   { q: "Comment faire un tirage au sort en ligne ?", a: "Écrivez un nom par ligne dans la liste, puis cliquez au centre de la roue. Elle s'arrête sur une entrée tirée au hasard. C'est gratuit et sans inscription." },
   { q: "Le tirage est-il vraiment aléatoire ?", a: "Oui. Le gagnant est choisi par crypto.getRandomValues(), le générateur cryptographique de votre navigateur, et non par une formule prévisible. Chaque entrée a la même chance. Pour donner des chances différentes, utilisez la roue avec pourcentage." },
   { q: "Qu'est-ce qu'une roue aléatoire, ou roue du hasard ?", a: "C'est une roue divisée en parts, une par entrée, qui tourne puis s'arrête sur l'une d'elles. Elle sert à tirer au sort un nom, un lot, une question ou une décision, à la vue de tous." },
-  { q: "Peut-on tirer plusieurs gagnants ?", a: "Oui. Après chaque tirage, « Retirer » sort le gagnant de la liste : relancez, et personne n'est tiré deux fois. Pour tirer plusieurs gagnants d'un coup, la roue avec pourcentage propose un réglage « Gagnants à tirer »." },
-  { q: "Mes noms sont-ils envoyés quelque part ?", a: "Non. La liste reste dans votre navigateur. Le lien de partage contient vos entrées après le signe #, une partie de l'adresse qui n'est jamais transmise au serveur. Seul le bouton « Publier » rend une roue publique, après confirmation." },
+  { q: "Peut-on tirer plusieurs gagnants ?", a: "Oui. Après chaque tirage, « Retirer le gagnant et relancer » sort le gagnant de la liste et relance la roue : personne n'est tiré deux fois. Pour tirer plusieurs gagnants d'un coup, la roue avec pourcentage propose un réglage « Gagnants à tirer »." },
+  { q: "Mes noms sont-ils envoyés quelque part ?", a: "Non. La liste reste dans votre navigateur. Le lien de partage contient vos entrées après le signe #, une partie de l'adresse qui n'est jamais transmise au serveur : seules les personnes à qui vous donnez le lien voient la liste." },
   { q: "Peut-on utiliser cette roue pour un jeu-concours ?", a: "L'outil désigne un gagnant au hasard ; il ne remplace pas le règlement de votre jeu. Annoncez à l'avance la date, les conditions de participation et la méthode de tirage, puis gardez une trace du résultat." },
 ];
 

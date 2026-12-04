@@ -3,41 +3,121 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Facebook Giveaway Picker — Free Random Winner Selector";
-const description = "Pick random winners from Facebook post comments, page followers, or group members. Visual wheel spin, cryptographically fair, no signup.";
+const description = "Pick random winners from the comments of a Facebook Page, Group or Event post. Paste the names, draw winners and backups on a visual wheel. Free, no signup.";
 
-const faqItems = [
+const HOW = [
+  "Collect the names of the people who commented on your post, paste them into the box, one per line, and spin to draw a winner. The draw is cryptographically random, visual and recordable: what you need for a Facebook contest your community trusts.",
+  "Facebook giveaways are popular with local businesses, community groups and brand pages. Comments make entries easy to collect, but Facebook has no built-in picker, so the draw needs an outside tool. Facebook shows names without an @, so paste the names rather than a copy of the whole comment section, which would bring the text of every comment along.",
+  "Two entrants with exactly the same name? Number them (Anna Lee 1, Anna Lee 2), or the box will merge them into one entry.",
+];
+
+const STEPS = [
   {
-    question: "Can I require people to share my post to enter?",
-    answer: "No. Facebook's Promotion Guidelines prohibit requiring shares on personal timelines as an entry method. You can ask people to comment, like, or react — but not share.",
+    title: "Post the giveaway",
+    text: "On your Page, in a Group or on an Event: the prize, the rules, the deadline and who can enter. Ask people to comment to enter, the easiest entry to collect, and say that Facebook does not sponsor or run the giveaway.",
   },
   {
-    question: "How do I see all comments on a large post?",
-    answer: "Switch the comment sort from 'Most Relevant' to 'All Comments' (dropdown at the top of the comments section). Then scroll to load all comments. For very large posts, comments may load in batches.",
+    title: "Collect the names",
+    text: "When the deadline passes, open the post and switch the comments from Most relevant to All comments, then scroll until every comment has loaded. Copy the commenters' names into the box, one per line. For hundreds of comments, a comment-export tool connected to your Page can produce the list: paste its name column.",
   },
   {
-    question: "Should I use real names or ask for a specific comment?",
-    answer: "Facebook shows real full names by default. Asking for a specific comment (like 'Drop a gift emoji to enter') makes it easy to identify valid entries vs. unrelated comments.",
+    title: "Draw on the wheel",
+    text: "Put your Page admins under Exclude, choose the number of winners and backups, then spin. Record the screen if you want to post the draw.",
+  },
+];
+
+const ANNOUNCE = [
+  "Comment on the original post with the winner's name, tagging them, and share the recording of the spin with a screenshot of the result: it shows the date, the time and the number of entries. Ask the winner to message you before a deadline; if they don't, announce the first backup the same way.",
+  "Facebook's rules for promotions, in short:",
+];
+
+const FB_RULES = [
+  "<strong>Where:</strong> on Pages, in Groups and on Events. Asking people to comment or react to enter is allowed.",
+  "<strong>Not allowed:</strong> making people share the post on their timeline or a friend's, or tag friends, to enter or to get extra entries.",
+  "<strong>Required:</strong> a complete release of Facebook by each entrant, and a statement that the promotion is not sponsored, endorsed or administered by, or associated with, Facebook.",
+  "<strong>Your responsibility:</strong> the official rules, the eligibility conditions (minimum age, country) and the laws that apply where you run it.",
+];
+
+const USES = [
+  { title: "Page giveaways", text: "A comment-to-win post for the people who follow your business Page." },
+  { title: "Group contests", text: "A draw among the members who commented in a Group, with the admins' agreement." },
+  { title: "Event prizes", text: "A prize for the guests who commented on your Event." },
+  { title: "Local businesses", text: "A restaurant, a salon or a shop thanking its local customers." },
+  { title: "Reaction draws", text: "When the rule is “react to enter”, open the list of reactions and copy the names." },
+  { title: "Several prizes at once", text: "Three winners and two backups in one draw, listed in order on the result." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Can I require people to share my post to enter?",
+    a: "No. Facebook's promotion rules do not allow making people share a post on their timeline or a friend's to enter, or tag friends to enter. You can ask them to comment or react.",
   },
   {
-    question: "Can I run giveaways in Facebook Groups?",
-    answer: "Yes, and they tend to get higher engagement than Page posts because group members are more active. Make sure you're an admin or have admin permission to run the contest.",
+    q: "How do I see all comments on a large post?",
+    a: "Switch the comment order from Most relevant to All comments (the menu at the top of the comments), then scroll until every comment has loaded. On very large posts, comments load in batches.",
   },
+  {
+    q: "Should I use real names or ask for a specific comment?",
+    a: "Facebook shows people's full names. Asking for a specific comment, like “Drop a gift emoji to enter”, makes valid entries easy to tell apart from unrelated comments. If two entrants have exactly the same name, number them, or the box will merge them into one entry.",
+  },
+  {
+    q: "Can I run giveaways in Facebook Groups?",
+    a: "Yes. Facebook allows promotions on Pages, in Groups and on Events. If the Group is not yours, ask the admins first: many Groups have their own rules about promotions.",
+  },
+  {
+    q: "Can I pick several winners?",
+    a: "Yes. Set the number of winners, and add backups if you want replacements ready: they are drawn in the same spin and listed in order on the result.",
+  },
+];
+
+const RELATED = [
+  { href: "/instagram-giveaway-picker", title: "Instagram giveaway picker", desc: "Every comment of a post in one click." },
+  { href: "/twitter-giveaway-picker", title: "X (Twitter) giveaway picker", desc: "Reposts or replies of a post on X." },
+  { href: "/linkedin-giveaway-picker", title: "LinkedIn giveaway picker", desc: "Comment draws for a professional audience." },
+  { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Facebook Giveaway Picker — Real Wheel Picker",
-  "url": "https://realwheelpicker.com/facebook-giveaway-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Facebook Giveaway Picker — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/facebook-giveaway-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Facebook Giveaway Picker", "item": "https://realwheelpicker.com/facebook-giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -47,12 +127,6 @@ const jsonLd = {
   canonical="/facebook-giveaway-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Facebook Giveaway Picker", url: "https://realwheelpicker.com/facebook-giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #1877f2">
     <HeaderIsland client:load />
 
@@ -71,138 +145,27 @@ const jsonLd = {
           Facebook Giveaway Picker — Draw Winners From Comments
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Pick random winners from Facebook post comments, page followers, or group members. Visual proof, cryptographic fairness.
+          Pick random winners from the comments of a Page, Group or Event post. Visual proof, cryptographic fairness.
         </p>
-        <p class="text-sm text-muted-foreground">Free • No signup • No data collected</p>
+        <p class="text-sm text-muted-foreground">Free • No signup • Nothing uploaded</p>
       </section>
 
       <!-- Tool above the fold -->
-      <SEOPageIsland slug="facebook-giveaway-picker" hideHero client:load />
+      <SEOPageIsland slug="facebook-giveaway-picker" hideHero hideSections client:load />
 
-      <!-- How it works -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">How Does the Facebook Giveaway Picker Work?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Collect commenter names from your Facebook post, paste them into the wheel, and spin to draw a winner. The draw is cryptographically random, visual, and recordable — everything you need for a Facebook contest that your community actually trusts.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Facebook giveaways are popular for local businesses, community groups, and brand pages. The platform's comment system makes it easy to collect entries, but the lack of a built-in picker means you need an external tool for the draw.
-        </p>
-      </section>
-
-      <!-- Step-by-step guide -->
-      <section class="space-y-6">
-        <h2 class="doc-title">How to Run a Facebook Giveaway</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">For Business Pages</h3>
-          <ol class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Create a post with your prize, rules, and deadline</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">2.</span><span>Ask people to comment to enter (liking is harder to track)</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">3.</span><span>When the deadline passes, go to your post</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">4.</span><span>Copy all unique commenter names</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">5.</span><span>Paste into Real Wheel Picker and spin</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">6.</span><span>Comment the winner on the original post and share the wheel recording</span></li>
-          </ol>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">For Facebook Groups</h3>
-          <ol class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold">1.</span><span>Create a giveaway post in your group</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">2.</span><span>Pin it to the top</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">3.</span><span>Set comment-to-enter rules</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">4.</span><span>After the deadline, copy participant names</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold">5.</span><span>Draw and announce in the group</span></li>
-          </ol>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Collecting Names from Facebook Comments</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Click 'Most Relevant' and switch to 'All Comments' to see everything. Scroll through and copy names. For large posts (300+ comments), use Facebook's Graph API or tools like Woobox or ShortStack.
-          </p>
-        </div>
-
-        <div class="callout space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Facebook Promotion Rules (2026)</h3>
-          <ul class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex gap-2"><span class="text-green-500 font-bold">✓</span><span>You CAN run promotions on Pages, Groups, and Events</span></li>
-            <li class="flex gap-2"><span class="text-red-500 font-bold">✗</span><span>You CANNOT require people to share on their timeline as an entry condition</span></li>
-            <li class="flex gap-2"><span class="text-primary font-bold">!</span><span>You MUST include: 'This promotion is not sponsored, endorsed, or administered by Meta/Facebook.'</span></li>
-            <li class="flex gap-2"><span class="text-primary font-bold">!</span><span>Clearly state minimum age for participation</span></li>
+      <Bands>
+        <BandText title="Names from your post, a winner on the wheel" paragraphs={HOW} />
+        <BandSteps title="How to run a Facebook giveaway" steps={STEPS} tint="blue" />
+        <BandText title="Announce it on the post, by Facebook's rules" paragraphs={ANNOUNCE}>
+          <ul>
+            {FB_RULES.map((rule) => <li set:html={rule} />)}
           </ul>
-        </div>
-      </section>
-
-      <!-- Use Cases -->
-      <section class="space-y-6">
-        <h2 class="doc-title text-center">Facebook Giveaway Use Cases</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { emoji: "🎁", title: "Post Comment Draws", desc: "Pick winners from post commenters" },
-            { emoji: "👥", title: "Page Giveaways", desc: "Engage your business page followers" },
-            { emoji: "👥", title: "Group Contests", desc: "Community draws in Facebook Groups" },
-            { emoji: "🏆", title: "Business Promotions", desc: "Drive local business engagement" },
-            { emoji: "✨", title: "Event Draws", desc: "Prizes for event attendees" },
-            { emoji: "📍", title: "Local Business Contests", desc: "Reach local community members" },
-          ].map((c) => (
-            <div class="ruled text-center">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-3 bg-primary/10 text-2xl">{c.emoji}</div>
-              <h3 class="font-semibold text-foreground text-sm mb-1">{c.title}</h3>
-              <p class="text-xs text-muted-foreground">{c.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- SEO bottom -->
-      <section class="doc-section space-y-4">
-        <h2 class="doc-title">Free Facebook Giveaway Picker — Draw Winners From Comments</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Our Facebook giveaway picker randomly selects winners from your post's comment section. Visual wheel spin, cryptographic fairness, and recordable results — everything you need for community contests that build trust.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For brand pages, local businesses, and Facebook Groups. Also available for <a href="/instagram-giveaway-picker" class="text-primary hover:underline">Instagram</a>, <a href="/twitter-giveaway-picker" class="text-primary hover:underline">Twitter/X</a>, and <a href="/linkedin-giveaway-picker" class="text-primary hover:underline">LinkedIn</a> giveaways.
-        </p>
-      </section>
-
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/instagram-giveaway-picker", label: "Instagram Giveaway Picker", desc: "Pick winners from Instagram post comments and story mentions." },
-            { href: "/twitter-giveaway-picker", label: "Twitter/X Giveaway Picker", desc: "Select random winners from retweets, replies, and quote tweets." },
-            { href: "/linkedin-giveaway-picker", label: "LinkedIn Giveaway Picker", desc: "Draw winners from LinkedIn post comments and reactions." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a
-                href={href}
-                class="ruled ruled-link items-start gap-3"
-              >
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <p>Step by step, with examples: our <a href="/blog/facebook-giveaway-guide">Facebook giveaway guide</a>.</p>
+        </BandText>
+        <BandFacts title="What Facebook giveaways are for" items={USES} tint="jade" />
+        <BandFaq title="Facebook giveaway questions" items={FAQ} />
+        <BandLinks title="Running it on another network?" links={RELATED} tint="gold" />
+      </Bands>
 
     </main>
 

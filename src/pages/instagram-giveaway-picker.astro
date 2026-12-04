@@ -3,100 +3,130 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 import { IG_BOOKMARKLET_CODE, IG_BOOKMARKLET_HREF } from '@/lib/igBookmarklet';
 
 // Searches: "instagram giveaway picker", "instagram comment picker",
 // "random comment picker instagram", "instagram giveaway winner picker".
 const title = "Instagram Giveaway Picker: Free Comment Picker Wheel";
-const description = "Every comment of your post in one click: commenters found, repeats and your own account removed, tag and word rules applied. Free, no login, nothing stored.";
+const description = "Every comment of your post in one click: commenters found, repeats and your own account removed, tag and word rules applied. Free, no login, nothing uploaded.";
 
-const steps = [
+const STEPS = [
   {
-    t: "Install the bookmark once",
-    d: "Drag the Instagram comments button above to your browser's bookmarks bar. It stays there for your next giveaways.",
+    title: "Install the bookmark once",
+    text: "Drag the Instagram comments button above to your browser's bookmarks bar. It stays there for your next giveaways.",
   },
   {
-    t: "Click it on your post",
-    d: "Open your giveaway post on instagram.com on a computer and click the bookmark. It loads every comment, then opens this picker with all the commenters.",
+    title: "Click it on your post",
+    text: "Open your giveaway post on instagram.com on a computer and click the bookmark. It loads every comment, then opens this picker with all the commenters.",
   },
   {
-    t: "Set your rules and spin",
-    d: "Tagged friends required, a required word, one entry per account or per comment, accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
-  },
-]
-
-const rules = [
-  {
-    t: "One account, one entry",
-    d: "Someone who commented five times is in the draw once. If your rules give one chance per comment, turn on Each comment is an entry: that account gets a bigger slice of the wheel.",
-  },
-  {
-    t: "Tagged friends, counted for you",
-    d: "Set Tagged friends required to 1, 2 or 3 and comments that tag fewer accounts are set aside. Tagging yourself or the account that posted does not count.",
-  },
-  {
-    t: "Your own post is not an entry",
-    d: "The account that published the post is left out automatically. You can put it back in one click.",
-  },
-  {
-    t: "Follows and likes are yours to check",
-    d: "The comments do not show who follows you or liked the post. Check the winner against those rules before announcing, and go to the first backup if needed.",
+    title: "Set your rules and spin",
+    text: "Tagged friends required, a required word, one entry per account or per comment, accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
   },
 ];
 
-const faqItems = [
+const RULES = [
   {
-    question: "How do I get the comments of my Instagram post?",
-    answer: "Drag the Instagram comments button to your bookmarks bar, open your post on instagram.com on a computer and click the bookmark: it loads every comment and opens this picker with them. When you are logged out, you can also copy the post page (Ctrl+A, Ctrl+C) and paste it into the box.",
+    title: "One account, one entry",
+    text: "Someone who commented five times is in the draw once. If your rules give one chance per comment, turn on Each comment is an entry: that account gets a bigger slice of the wheel.",
   },
   {
-    question: "Does it work whatever language my Instagram is in?",
-    answer: "Yes. The picker reads how the page is laid out, not its words, so it works with Instagram in English, French, Spanish or any other language.",
+    title: "Tagged friends, counted for you",
+    text: "Set Tagged friends required to 1, 2 or 3 and comments that tag fewer accounts are set aside. Tagging yourself or the account that posted does not count.",
   },
   {
-    question: "Can I require participants to tag friends?",
-    answer: "Yes. Set Tagged friends required to the number in your rules. Comments that tag fewer other accounts are set aside, and the summary under the box says how many.",
+    title: "Your own post is not an entry",
+    text: "The account that published the post is left out automatically. You can put it back in one click.",
   },
   {
-    question: "Can each comment count as an entry?",
-    answer: "Yes, turn on Each comment is an entry. Someone who commented three times then has three times the chances of someone who commented once, and the wheel shows it with a bigger slice.",
-  },
-  {
-    question: "My post has hundreds of comments. Are they all included?",
-    answer: "The bookmark scrolls the comments and presses Load more until no new comment appears, for up to about a minute and a half, and shows the count as it goes. Click it again if your post has more: comments already received are ignored.",
-  },
-  {
-    question: "Do I need to give access to my Instagram account?",
-    answer: "No. You do not sign in anywhere and nothing is sent to Instagram. The bookmark reads the post page you already have open, and the comments stay in your browser.",
-  },
-  {
-    question: "How do I show the draw was fair?",
-    answer: "Record your screen while the wheel spins and post the video as a Story or a Reel. The result shows the date, the time and the number of entries.",
+    title: "Follows and likes are yours to check",
+    text: "The comments do not show who follows you or liked the post. Check the winner against those rules before announcing, and go to the first backup if needed.",
   },
 ];
 
-const related = [
-  { href: "/twitter-giveaway-picker", t: "X (Twitter) giveaway picker", d: "Paste the reposts or replies of a post." },
-  { href: "/tiktok-giveaway-picker", t: "TikTok giveaway picker", d: "Draw a winner among the comments of a video." },
-  { href: "/youtube-giveaway-picker", t: "YouTube giveaway picker", d: "Paste the comments of a video, usernames are picked out." },
-  { href: "/facebook-giveaway-picker", t: "Facebook giveaway picker", d: "Pick a winner from a post's comments." },
-  { href: "/giveaway-picker", t: "Giveaway picker", d: "Any list of entrants, from any platform." },
-  { href: "/how-to-pick-a-random-winner", t: "How to pick a random winner", d: "Rules, proof and announcement, step by step." },
+const ANNOUNCE = [
+  "Post the screen recording of the spin as a Story or a Reel, with a screenshot of the result: it shows the date, the time and how many accounts were in the draw. Send the winner a message with a deadline to answer. If the deadline passes, announce the first backup the same way.",
+  "State the rules in the caption: who can enter, what to do (comment, tag friends, follow), the end date and when the winner will be drawn. Instagram's promotion guidelines also ask for a complete release of Instagram by each entrant, and a line saying that Instagram does not sponsor or run your giveaway.",
+  "For a prize of real value, use <em>Run it as an official draw, with a certificate</em> under the options: the same list goes to a draw whose result is sealed before the spin, with a certificate anyone can check. Rules, proof and announcement are covered step by step in <a href=\"/how-to-pick-a-random-winner\">how to pick a random winner</a>.",
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "How do I get the comments of my Instagram post?",
+    a: "Drag the Instagram comments button to your bookmarks bar, open your post on instagram.com on a computer and click the bookmark: it loads every comment and opens this picker with them. When you are logged out, you can also copy the post page (Ctrl+A, Ctrl+C) and paste it into the box.",
+  },
+  {
+    q: "Does it work whatever language my Instagram is in?",
+    a: "Yes. The picker reads how the page is laid out, not its words, so it works with Instagram in English, French, Spanish or any other language.",
+  },
+  {
+    q: "Can I require participants to tag friends?",
+    a: "Yes. Set Tagged friends required to the number in your rules. Comments that tag fewer other accounts are set aside, and the summary under the box says how many.",
+  },
+  {
+    q: "Can each comment count as an entry?",
+    a: "Yes, turn on Each comment is an entry. Someone who commented three times then has three times the chances of someone who commented once, and the wheel shows it with a bigger slice.",
+  },
+  {
+    q: "My post has hundreds of comments. Are they all included?",
+    a: "The bookmark scrolls the comments and presses Load more until no new comment appears, for up to about a minute and a half, and shows the count as it goes. Click it again if your post has more: comments already received are ignored.",
+  },
+  {
+    q: "Do I need to give access to my Instagram account?",
+    a: "No. You do not sign in anywhere and nothing is sent to Instagram. The bookmark reads the post page you already have open, and the comments stay in your browser.",
+  },
+  {
+    q: "How do I show the draw was fair?",
+    a: "Record your screen while the wheel spins and post the video as a Story or a Reel. The result shows the date, the time and the number of entries.",
+  },
+];
+
+const RELATED = [
+  { href: "/twitter-giveaway-picker", title: "X (Twitter) giveaway picker", desc: "Paste the reposts or replies of a post." },
+  { href: "/tiktok-giveaway-picker", title: "TikTok giveaway picker", desc: "Draw a winner among the commenters of a video." },
+  { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, usernames are picked out." },
+  { href: "/facebook-giveaway-picker", title: "Facebook giveaway picker", desc: "Pick a winner from a Page, Group or Event post." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "Any list of entrants, from any platform." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Instagram Giveaway Picker",
-  "url": "https://realwheelpicker.com/instagram-giveaway-picker",
-  "description": description,
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "inLanguage": "en",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Instagram Giveaway Picker",
+      "url": "https://realwheelpicker.com/instagram-giveaway-picker",
+      "description": description,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Instagram Giveaway Picker", "item": "https://realwheelpicker.com/instagram-giveaway-picker" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -106,12 +136,6 @@ const jsonLd = {
   canonical="/instagram-giveaway-picker"
   jsonLd={jsonLd}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Instagram Giveaway Picker", url: "https://realwheelpicker.com/instagram-giveaway-picker" },
-  ]} />
-
   <div class="min-h-screen scene-giveaway" style="--brand: #e1306c">
     <HeaderIsland client:load />
 
@@ -128,7 +152,7 @@ const jsonLd = {
         <p>Get every comment of your post in one click. Commenters are found, repeats and your own account removed, your rules on tags and words applied, then the wheel draws winners and backups.</p>
       </section>
 
-      <SEOPageIsland slug="instagram-giveaway-picker" hideHero client:load />
+      <SEOPageIsland slug="instagram-giveaway-picker" hideHero hideSections client:load />
 
       <!-- The bookmark that brings the comments: right below the tool, so the
            wheel is whole on arrival. -->
@@ -153,64 +177,19 @@ const jsonLd = {
         </details>
       </section>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">Collect the comments in a minute</h2>
-        <ol class="steps" role="list">
-          {steps.map(({ t, d }) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">What counts as an entry</h2>
-          <p class="band-lede">The rules the picker applies, so you can state them in your giveaway post.</p>
-        </div>
-        <div class="facts">
-          {rules.map(({ t, d }) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band band-split">
-        <h2 class="band-title">Announce the winner</h2>
-        <div>
-          <p class="doc-p">Post the screen recording of the spin as a Story or a Reel, with a screenshot of the result: it shows the date, the time and how many accounts were in the draw. Send the winner a message with a deadline to answer. If the deadline passes, announce the first backup the same way.</p>
-          <p class="doc-p" style="margin-top: 1rem">State the rules in the caption: who can enter, what to do (comment, tag friends, follow), the end date and when the winner will be drawn. Instagram's promotion guidelines also ask you to say that Instagram does not sponsor or run your giveaway.</p>
-        </div>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Questions about Instagram giveaways</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Other giveaway tools</h2>
-        <div class="link-list">
-          {related.map(({ href, t, d }) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-      </section>
+      <Bands class="mt-10">
+        <BandSteps title="Collect the comments in a minute" steps={STEPS} />
+        <BandFacts
+          title="What counts as an entry"
+          lede="The rules the picker applies, so you can state them in your giveaway post."
+          items={RULES}
+          layout="list"
+          tint="blue"
+        />
+        <BandText title="Announce the winner" paragraphs={ANNOUNCE} />
+        <BandFaq title="Questions about Instagram giveaways" items={FAQ} />
+        <BandLinks title="Other giveaway tools" links={RELATED} tint="gold" />
+      </Bands>
 
     </main>
 

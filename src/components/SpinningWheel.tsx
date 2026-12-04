@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
@@ -7,7 +7,7 @@ import { EXTRA_UI } from "@/i18n/extra";
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
   en: ["SPIN", "tap to play", "Spin the wheel"],
-  fr: ["LANCER", "appuie ici", "Lancer la roue"],
+  fr: ["LANCER", "appuyez ici", "Lancer la roue"],
   es: ["GIRAR", "toca aquí", "Girar la ruleta"],
   de: ["DREHEN", "hier tippen", "Rad drehen"],
   pt: ["GIRAR", "toque aqui", "Girar a roleta"],
@@ -50,9 +50,54 @@ function needsDarkText(color: string): boolean {
   return dark;
 }
 
+// Text is cut between the characters a reader sees (a Hindi or Thai syllable,
+// an emoji with its skin tone…), never inside one.
+type GraphemeSegmenter = { segment(input: string): Iterable<{ segment: string }> };
+let graphemeSegmenter: GraphemeSegmenter | null | undefined;
+export function graphemes(text: string): string[] {
+  if (graphemeSegmenter === undefined) {
+    const Segmenter = (Intl as unknown as {
+      Segmenter?: new (locales?: string, options?: { granularity: 'grapheme' }) => GraphemeSegmenter;
+    }).Segmenter;
+    try { graphemeSegmenter = Segmenter ? new Segmenter(undefined, { granularity: 'grapheme' }) : null; }
+    catch { graphemeSegmenter = null; }
+  }
+  return graphemeSegmenter ? Array.from(graphemeSegmenter.segment(text), (s) => s.segment) : Array.from(text);
+}
+
+// A name longer than `max` characters keeps its first max - 1 and an ellipsis.
+// Remembered, since the picture wheel draws its names on every frame.
+const clippedNames = new Map<string, string>();
+function clipName(text: string, max: number): string {
+  if (text.length <= max) return text; // never more characters than UTF-16 units
+  const key = `${max}|${text}`;
+  let out = clippedNames.get(key);
+  if (out === undefined) {
+    const chars = graphemes(text);
+    out = chars.length > max ? chars.slice(0, max - 1).join('') + '…' : text;
+    if (clippedNames.size > 500) clippedNames.clear();
+    clippedNames.set(key, out);
+  }
+  return out;
+}
+
+/** The hub word's length, for its font size (`--hub-chars`, read by the hub's CSS). */
+export function hubCharsStyle(word: string): CSSProperties {
+  return { '--hub-chars': Math.max(1, graphemes(word).length) } as CSSProperties;
+}
+
 interface Participant {
   pseudo: string;
   weight: number;
+}
+
+/** One slice of the wheel (angles in radians, clockwise from 12 o'clock). */
+interface Segment {
+  pseudo: string;
+  weight: number;
+  color: string;
+  startAngle: number;
+  endAngle: number;
 }
 
 interface SpinningWheelProps {
@@ -221,6 +266,12 @@ function bezierEasing(x1: number, y1: number, x2: number, y2: number) {
 // load so the animate() loop doesn't allocate closures per frame.
 const ED_SPIN_EASING = bezierEasing(0.17, 0.67, 0.16, 0.99);
 
+// Reduced motion (prefers-reduced-motion: reduce): a short spin of one turn and
+// a bit, gently slowing down (sine ease-out), as the shared wheel core does.
+const REDUCED_SPIN_MS = 1200;
+const REDUCED_SPIN_TURNS = 1;
+const GENTLE_EASE_OUT = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.sin((x * Math.PI) / 2));
+
 export function SpinningWheel({
   participants, isSpinning, onComplete, mode, winnersCount,
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
@@ -240,22 +291,28 @@ export function SpinningWheel({
   const [rotation, setRotation] = useState(0);
   const rotationRef = useRef(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  // Read by the spin loop and the gestures, which must not wait for a render.
+  const animatingRef = useRef(false);
   const animationRef = useRef<number>();
   const startTimeRef = useRef<number>(0);
-  const selectedWinnersRef = useRef<string[]>([]);
   const lastTickSegmentRef = useRef(-1);
   const hasSpunRef = useRef(false);
+  // The slices a spin was started with. The wheel draws them until the win
+  // has been shown, whatever the parent passes meanwhile.
+  const spinRef = useRef<{ segments: Segment[] } | null>(null);
 
-  // Stable refs for callbacks — prevents animation restarts when parent re-renders
+  // The latest callbacks, read when they are called: a parent that renders
+  // again with new functions never restarts or stops a spin.
   const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const onTickRef = useRef(onTick);
-  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
-  useEffect(() => { onTickRef.current = onTick; }, [onTick]);
+  onTickRef.current = onTick;
   const onPointerColorRef = useRef(onPointerColor);
-  useEffect(() => { onPointerColorRef.current = onPointerColor; }, [onPointerColor]);
+  onPointerColorRef.current = onPointerColor;
 
-  // Swipe-to-spin touch state
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  // Swipe-to-spin: where the finger came down, and where the page and the
+  // wheel were then (a finger that scrolled the page must not spin).
+  const touchStartRef = useRef<{ x: number; y: number; scrollX: number; scrollY: number; left: number; top: number } | null>(null);
 
   const isAdvanced = mode === "advanced";
 
@@ -266,7 +323,7 @@ export function SpinningWheel({
   const themeColorHalf = isAdvanced ? 'hsla(215, 92%, 44%, 0.5)' : 'hsla(240, 3%, 12%, 0.5)';
   const themeStroke = isAdvanced ? 'hsl(215, 92%, 36%)' : 'hsl(240, 3%, 8%)';
 
-  const segments = useMemo(() => {
+  const segments = useMemo<Segment[]>(() => {
     const totalWeight = participants.reduce((sum, p) => sum + (mode === "simple" ? 1 : p.weight), 0);
     let currentAngle = 0;
     return participants.map((p, i) => {
@@ -311,7 +368,7 @@ export function SpinningWheel({
     return () => { alive = false; };
   }, []);
   // Size and wording of each label, computed once per list (not per frame).
-  const labelCacheRef = useRef<{ text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }[] | null>(null);
+  const labelCacheRef = useRef<{ segs: Segment[]; labels: { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }[] } | null>(null);
   // The flapper: knocked by each peg, it springs back.
   const pointerRef = useRef<HTMLDivElement>(null);
   const lastKickRef = useRef(0);
@@ -361,6 +418,8 @@ export function SpinningWheel({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    // During a spin and its win flash, the slices the spin was started with.
+    const segs = spinRef.current?.segments ?? segments;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -401,7 +460,7 @@ export function SpinningWheel({
     const hasImage = !!bgImgRef.current;
 
     // Slices: flat paint, no gradient.
-    segments.forEach((segment) => {
+    segs.forEach((segment) => {
       ctx.beginPath();
       ctx.moveTo(center, center);
       ctx.arc(center, center, faceR, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
@@ -412,8 +471,8 @@ export function SpinningWheel({
     });
     // The winning slice flashes when the wheel stops (labels stay on top).
     const hl = highlightRef.current;
-    if (hl && hl.alpha > 0 && segments[hl.index]) {
-      const sg = segments[hl.index];
+    if (hl && hl.alpha > 0 && segs[hl.index]) {
+      const sg = segs[hl.index];
       ctx.beginPath();
       ctx.moveTo(center, center);
       ctx.arc(center, center, faceR, sg.startAngle - Math.PI / 2, sg.endAngle - Math.PI / 2);
@@ -436,11 +495,11 @@ export function SpinningWheel({
       }
 
       // Dividers: thin painted lines between slices.
-      if (segments.length > 1) {
+      if (segs.length > 1) {
         ctx.strokeStyle = 'rgba(255,251,242,0.9)';
-        ctx.lineWidth = Math.max(1, (segments.length > 40 ? 1 : 1.6) * scale);
+        ctx.lineWidth = Math.max(1, (segs.length > 40 ? 1 : 1.6) * scale);
         ctx.beginPath();
-        segments.forEach((segment) => {
+        segs.forEach((segment) => {
           const a = segment.startAngle - Math.PI / 2;
           ctx.moveTo(center, center);
           ctx.lineTo(center + Math.cos(a) * faceR, center + Math.sin(a) * faceR);
@@ -452,9 +511,9 @@ export function SpinningWheel({
       // (3 o'clock) reads level, left to right, as on a real prize wheel.
       const rOut = faceR - Math.round(12 * scale);
       const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
-      if (!labelCacheRef.current) {
+      if (!labelCacheRef.current || labelCacheRef.current.segs !== segs) {
         const minFs = Math.max(7, 9 * scale);
-        labelCacheRef.current = segments.map((segment) => {
+        const labels = segs.map((segment) => {
           const segAngle = segment.endAngle - segment.startAngle;
           // Weighted wheels: the chance sits at the rim, the name just inside it.
           let pct: string | undefined;
@@ -482,18 +541,24 @@ export function SpinningWheel({
           };
           const base = segment.pseudo.trim();
           let text = base;
-          let len = base.length;
           let fs = fit(text);
-          while (fs < minFs && len > 3) {
-            len = Math.max(3, Math.floor(len * 0.8));
-            text = base.slice(0, len).trimEnd() + '…';
-            fs = fit(text);
+          if (fs < minFs) {
+            // Too long to read at the smallest size: shortened, a whole
+            // character at a time (see graphemes).
+            const chars = graphemes(base);
+            let len = chars.length;
+            while (fs < minFs && len > 3) {
+              len = Math.max(3, Math.floor(len * 0.8));
+              text = chars.slice(0, len).join('').trimEnd() + '…';
+              fs = fit(text);
+            }
           }
           return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color), pct, pfs, reserve };
         });
+        labelCacheRef.current = { segs, labels };
       }
-      labelCacheRef.current.forEach((label, i) => {
-        const segment = segments[i];
+      labelCacheRef.current.labels.forEach((label, i) => {
+        const segment = segs[i];
         if (!segment || !label.text) return;
         const mid = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
         ctx.save();
@@ -540,10 +605,10 @@ export function SpinningWheel({
       }
       // Brass pin heads; their glint stays up and to the left whatever the
       // angle of the wheel, like a light in the room.
-      const step = Math.max(1, Math.ceil(segments.length / 60));
+      const step = Math.max(1, Math.ceil(segs.length / 60));
       const pegR = Math.max(1.6, Math.min(rimW * 0.3, 3.4 * scale));
       const pins: [number, number][] = [];
-      segments.forEach((segment, i) => {
+      segs.forEach((segment, i) => {
         if (i % step) return;
         const a = segment.startAngle - Math.PI / 2;
         pins.push([center + Math.cos(a) * ringR, center + Math.sin(a) * ringR]);
@@ -637,7 +702,7 @@ export function SpinningWheel({
       ctx.translate(center, center);
       ctx.rotate(rotation);
       ctx.translate(-center, -center);
-      segments.forEach((seg) => {
+      segs.forEach((seg) => {
         // Dividers
         ctx.beginPath();
         ctx.moveTo(center, center);
@@ -653,7 +718,7 @@ export function SpinningWheel({
         const segAngle2 = seg.endAngle - seg.startAngle;
         const textR2 = radius * 0.6;
         const arcChord2 = 2 * textR2 * Math.sin(segAngle2 / 2) * 0.82;
-        const displayName2 = seg.pseudo.length > 15 ? seg.pseudo.substring(0, 14) + '…' : seg.pseudo;
+        const displayName2 = clipName(seg.pseudo, 15);
         const fontSize2 = Math.max(8, Math.round(Math.min(arcChord2 / (displayName2.length * 0.52), radius * 0.22)));
         ctx.save();
         ctx.beginPath();
@@ -727,7 +792,7 @@ export function SpinningWheel({
     // + hub click affordance are enough on dense wheels.
     // Also skipped when `showCenterSpin` is on — the React `.btn-spin-center`
     // overlay already says "SPIN / tap to play", so arc text would be redundant.
-    if (clickToSpinLabel && !isAnimating && segments.length <= 5 && !showCenterSpin) {
+    if (clickToSpinLabel && !isAnimating && segs.length <= 5 && !showCenterSpin) {
       ctx.save();
       ctx.translate(center, center);
 
@@ -845,7 +910,7 @@ export function SpinningWheel({
   function celebrate(index: number) {
     window.clearTimeout(resumeIdleRef.current);
     resumeIdleRef.current = window.setTimeout(startIdle, 4500);
-    if (reducedMotion()) return;
+    if (reducedMotion()) { showLiveList(); return; }
     const box = wrapRef.current;
     if (box) {
       box.classList.remove('is-landed');
@@ -856,14 +921,22 @@ export function SpinningWheel({
     const start = performance.now();
     const step = (now: number) => {
       const t = (now - start) / 1100;
-      if (t >= 1) { highlightRef.current = null; drawRef.current?.(rotationRef.current); return; }
+      if (t >= 1) { highlightRef.current = null; showLiveList(); return; }
       highlightRef.current = { index, alpha: 0.62 * Math.max(0, Math.sin(t * Math.PI * 4)) * (1 - t * 0.5) };
       drawRef.current?.(rotationRef.current);
       flashRafRef.current = requestAnimationFrame(step);
     };
     flashRafRef.current = requestAnimationFrame(step);
   }
+  // Once the win has been shown, the wheel shows the list as it is now (it may
+  // have changed while the wheel was turning).
+  function showLiveList() {
+    spinRef.current = null;
+    drawRef.current?.(rotationRef.current);
+  }
+  // Only taking the wheel off the page stops a spin.
   useEffect(() => () => {
+    if (animationRef.current) cancelAnimationFrame(animationRef.current);
     window.clearTimeout(resumeIdleRef.current);
     if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
   }, []);
@@ -882,20 +955,32 @@ export function SpinningWheel({
     drawRef.current?.(rotationRef.current);
   }
 
-  // Animation
-  useEffect(() => {
-    if (!isSpinning || isAnimating) return;
-
+  // The spin. Everything it needs is taken when it starts: the slices (names,
+  // weights, colours), the winners, the duration, the easing. The parent may
+  // render again while the wheel turns (a new array with the same names, the
+  // confetti ending, a field that recomputes the list…): the wheel keeps
+  // turning, lands on the winner it drew and calls onComplete once.
+  function spin() {
+    const segs = segments;
+    if (segs.length === 0) {
+      // Nothing to draw from: answer anyway, so the parent is not left waiting.
+      animationRef.current = requestAnimationFrame(() => onCompleteRef.current([]));
+      return;
+    }
     hasSpunRef.current = true;
     window.clearTimeout(resumeIdleRef.current);
     if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
     highlightRef.current = null;
+    spinRef.current = null;
     foldIdle();
+    animatingRef.current = true;
     setIsAnimating(true);
     startTimeRef.current = Date.now();
 
+    // Reduced motion: one short, gentle turn instead of the long spin.
+    const reduce = reducedMotion();
     const currentRotation = rotationRef.current;
-    const spins = 10 + cryptoRandom() * 5;
+    const spins = reduce ? REDUCED_SPIN_TURNS : 10 + cryptoRandom() * 5;
     const randomAngle = cryptoRandom() * Math.PI * 2;
     const totalRotation = spins * Math.PI * 2 + randomAngle;
     const finalRotation = currentRotation + totalRotation;
@@ -904,20 +989,20 @@ export function SpinningWheel({
     // Right pointer: segment angle = π/2 - finalRotation
     const pointerInWheelSpace = ((Math.PI / 2 - finalRotMod) + Math.PI * 2) % (Math.PI * 2);
 
-    let winnerIndex = segments.length - 1;
-    for (let i = 0; i < segments.length; i++) {
-      if (pointerInWheelSpace >= segments[i].startAngle && pointerInWheelSpace < segments[i].endAngle) {
+    let winnerIndex = segs.length - 1;
+    for (let i = 0; i < segs.length; i++) {
+      if (pointerInWheelSpace >= segs[i].startAngle && pointerInWheelSpace < segs[i].endAngle) {
         winnerIndex = i; break;
       }
     }
 
-    selectedWinnersRef.current = [segments[winnerIndex].pseudo];
+    let winners = [segs[winnerIndex].pseudo];
 
     if (winnersCount > 1) {
       const additionalWinners: string[] = [];
-      const availableIndices = segments.map((_, i) => i).filter(i => i !== winnerIndex);
+      const availableIndices = segs.map((_, i) => i).filter(i => i !== winnerIndex);
       for (let i = 1; i < winnersCount && availableIndices.length > 0; i++) {
-        const availableSegments = availableIndices.map(idx => segments[idx]);
+        const availableSegments = availableIndices.map(idx => segs[idx]);
         const availableTotalWeight = availableSegments.reduce((sum, s) => sum + s.weight, 0);
         const rand = cryptoRandom() * availableTotalWeight;
         let cum = 0;
@@ -930,21 +1015,24 @@ export function SpinningWheel({
           }
         }
       }
-      selectedWinnersRef.current = [segments[winnerIndex].pseudo, ...additionalWinners];
+      winners = [segs[winnerIndex].pseudo, ...additionalWinners];
     }
+    const winColor = segs[winnerIndex]?.color;
+    // The wheel draws these slices until the win has been shown.
+    spinRef.current = { segments: segs };
 
-    const duration = spinDuration * 1000;
+    const duration = reduce ? REDUCED_SPIN_MS : spinDuration * 1000;
+    // Editorial spin curve — `cubic-bezier(0.17, 0.67, 0.16, 0.99)`.
+    // Snappy initial kick (segments fly past), then a very long smooth
+    // deceleration as the wheel coasts toward the winning slice. Matches
+    // the `transition` declared on the SVG <g> in the zip prototype.
+    const ease = reduce ? GENTLE_EASE_OUT : ED_SPIN_EASING;
     const startRotation = currentRotation;
 
     const animate = () => {
       const elapsed = Date.now() - startTimeRef.current;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // Editorial spin curve — `cubic-bezier(0.17, 0.67, 0.16, 0.99)`.
-      // Snappy initial kick (segments fly past), then a very long smooth
-      // deceleration as the wheel coasts toward the winning slice. Matches
-      // the `transition` declared on the SVG <g> in the zip prototype.
-      const easeOut = ED_SPIN_EASING(progress);
+      const progress = duration > 0 ? Math.min(elapsed / duration, 1) : 1;
+      const easeOut = ease(progress);
 
       const newRotation = startRotation + totalRotation * easeOut;
       rotationRef.current = newRotation;
@@ -958,67 +1046,89 @@ export function SpinningWheel({
 
       {
         const pointerAngle = ((Math.PI / 2 - newRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        let currentSeg = segments.length - 1;
-        for (let i = 0; i < segments.length; i++) {
-          if (pointerAngle >= segments[i].startAngle && pointerAngle < segments[i].endAngle) {
+        let currentSeg = segs.length - 1;
+        for (let i = 0; i < segs.length; i++) {
+          if (pointerAngle >= segs[i].startAngle && pointerAngle < segs[i].endAngle) {
             currentSeg = i; break;
           }
         }
         if (currentSeg !== lastTickSegmentRef.current) {
           const first = lastTickSegmentRef.current === -1;
           lastTickSegmentRef.current = currentSeg;
-          if (!first && segments.length > 1) {
+          if (!first && segs.length > 1) {
             kickPointer();
             hapticTick(); // a light tap on phones, as each peg hits the flapper
           }
           onTickRef.current?.();
-          onPointerColorRef.current?.(segments[currentSeg]?.color ?? '#ffffff');
+          onPointerColorRef.current?.(segs[currentSeg]?.color ?? '#ffffff');
         }
       }
 
       if (progress < 1) {
         animationRef.current = requestAnimationFrame(animate);
-      } else {
-        // Sync React state with the final rotation (we bypassed setState during
-        // the animation to avoid re-renders; this catches the state up).
-        // Force a final paint so the wheel rests at exactly the winner position
-        // even if the throttle skipped the last frame.
-        drawRef.current?.(newRotation);
-        setRotation(newRotation);
-        setIsAnimating(false);
-        hapticWin();
-        onCompleteRef.current(selectedWinnersRef.current, segments[winnerIndex]?.color);
-        celebrate(winnerIndex);
+        return;
       }
+      // Landed: this branch runs once per spin, so onComplete is called once.
+      // Sync React state with the final rotation (we bypassed setState during
+      // the animation to avoid re-renders; this catches the state up), and
+      // paint the final angle so the wheel rests exactly on the winner.
+      animationRef.current = undefined;
+      animatingRef.current = false;
+      drawRef.current?.(newRotation);
+      setRotation(newRotation);
+      setIsAnimating(false);
+      hapticWin();
+      onCompleteRef.current(winners, winColor);
+      celebrate(winnerIndex);
     };
 
     animationRef.current = requestAnimationFrame(animate);
-    return () => { if (animationRef.current) cancelAnimationFrame(animationRef.current); };
-  }, [isSpinning, segments, winnersCount]); // callbacks use refs — no need in deps
+  }
+
+  // A spin starts when isSpinning turns true and the wheel is not already
+  // turning. New props never stop it (see the clean-up above, run on unmount).
+  useEffect(() => {
+    if (isSpinning && !animatingRef.current) spin();
+  }, [isSpinning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (participants.length === 0) return null;
 
-  // Touch handlers — swipe anywhere on the canvas triggers spin
+  // A sideways flick on the wheel spins it. A tap is a click (see below); a
+  // finger that goes up or down scrolls the page, as anywhere else on it.
   const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     const touch = e.touches[0];
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    if (e.touches.length !== 1 || !touch) { touchStartRef.current = null; return; }
+    const box = wrapRef.current?.getBoundingClientRect();
+    touchStartRef.current = {
+      x: touch.clientX, y: touch.clientY,
+      scrollX: window.scrollX, scrollY: window.scrollY,
+      left: box?.left ?? 0, top: box?.top ?? 0,
+    };
   };
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (!touchStartRef.current || !onSpin || isSpinning || isAnimating) return;
-    const touch = e.changedTouches[0];
-    const dx = touch.clientX - touchStartRef.current.x;
-    const dy = touch.clientY - touchStartRef.current.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    // Swipe of >40px OR tap (dist < 10) both trigger spin
-    if (dist > 40 || dist < 10) onSpin();
+    const start = touchStartRef.current;
     touchStartRef.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch || e.touches.length > 0 || !onSpin || isSpinning || animatingRef.current) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    // Mostly sideways, and long enough not to be a tap.
+    if (Math.abs(dx) <= 40 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+    // The page, or a scrolling row around the wheel, moved: that was a scroll.
+    if (window.scrollY !== start.scrollY || window.scrollX !== start.scrollX) return;
+    const box = wrapRef.current?.getBoundingClientRect();
+    if (box && (Math.abs(box.left - start.left) > 8 || Math.abs(box.top - start.top) > 8)) return;
+    e.preventDefault(); // no click after the flick: one gesture, one spin
+    onSpin();
   };
+
+  const handleTouchCancel = () => { touchStartRef.current = null; };
 
   // A click inside the round face spins. The round frame is measured, not the
   // canvas, whose box grows while the idle rotation turns it.
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!onSpin || isSpinning || isAnimating) return;
+    if (!onSpin || isSpinning || isAnimating || animatingRef.current) return;
     const rect = (e.currentTarget.parentElement ?? e.currentTarget).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -1051,6 +1161,7 @@ export function SpinningWheel({
             onClick={handleCanvasClick}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
           />
         </div>
 
@@ -1079,7 +1190,7 @@ export function SpinningWheel({
               <span className="spin-loading"><span /><span /><span /></span>
             ) : (
               <>
-                <span className="spin-label">{hubText[0]}</span>
+                <span className="spin-label" style={hubCharsStyle(hubText[0])}>{hubText[0]}</span>
                 <span className="spin-sub">{hubText[1]}</span>
               </>
             )}

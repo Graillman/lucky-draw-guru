@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Gift Idea Spinner — Random Present Generator";
 const description = "Stuck on what gift to get? Spin for a random gift category. Perfect for birthdays, holidays, and Secret Santa. Free, instant, no signup.";
 const canonical = "/templates/gift-idea-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How do I use this for Secret Santa?",
-    answer: "Spin to get a gift category, then use that as inspiration to find something specific. 'Experience' might mean a cooking class or concert tickets. 'Tech gadget' might mean wireless earbuds or a smart plug. The wheel narrows your search without dictating the exact gift.",
+    q: "How do I use this for Secret Santa?",
+    a: "Spin to get a gift category, then use that as inspiration to find something specific. “Experience” might mean a cooking class or concert tickets. “Tech gadget” might mean wireless earbuds or a smart plug. The wheel narrows your search without dictating the exact gift.",
   },
   {
-    question: "Can I set a budget filter?",
-    answer: "Customize the wheel with your actual budget categories — 'Under $25', 'Under $50', '$50-100', 'Splurge' — and spin to pick a tier. Then shop within that budget instead of being paralyzed by all price points.",
+    q: "Can I set a budget filter?",
+    a: "Not as a setting, but you can put your budget tiers on the wheel instead of gift types: “Under $25”, “Under $50”, “$50–100”, “Splurge”. Spin to pick a tier, then shop within that budget instead of being paralyzed by all price points.",
   },
   {
-    question: "What if I land on something I know they won't like?",
-    answer: "Re-spin. The wheel is a brainstorming tool, not a mandate. If 'Tech gadget' obviously doesn't fit the recipient, spin again. Two re-spins maximum keeps the game honest while still being practical.",
+    q: "What if I land on something I know they won't like?",
+    a: "Re-spin, or click <em>Remove Winner &amp; Re-spin</em> to take that category off the wheel. The wheel is a brainstorming tool, not a mandate. If “Tech gadget” obviously doesn't fit the recipient, spin again. Two re-spins maximum keeps the game honest while still being practical.",
   },
 ];
 
@@ -92,7 +97,7 @@ const ribbons = Array.from({length: 10}, (_, i) => ({
     background: #0a0005;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .gi-sky {
     position: fixed;
@@ -210,14 +215,6 @@ const ribbons = Array.from({length: 10}, (_, i) => ({
     0%, 100% { filter: drop-shadow(0 0 30px rgba(255,215,0,0.45)); }
     50% { filter: drop-shadow(0 0 50px rgba(239,68,68,0.5)); }
   }
-  .gi-card {
-    background: rgba(10,0,5,0.82);
-    border: 1px solid rgba(255,215,0,0.22);
-    border-radius: 1rem;
-    padding: 1.5rem;
-  }
-  .gi-card h2 { color: #fef9ee; }
-  .gi-card p, .gi-card li { color: rgba(254,249,238,0.65); line-height: 1.7; }
   .gi-tag {
     display: inline-flex;
     align-items: center;
@@ -230,83 +227,57 @@ const ribbons = Array.from({length: 10}, (_, i) => ({
     background: rgba(255,215,0,0.1);
     color: #fde68a;
   }
-  details.gi-faq {
-    background: rgba(10,0,5,0.82);
-    border: 1px solid rgba(255,215,0,0.18);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
-  details.gi-faq summary {
-    font-weight: 600;
-    color: #fef9ee;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  details.gi-faq summary::before { content: '🎁'; font-size: 0.9rem; }
-  details.gi-faq[open] summary::before { content: '⭐'; }
-  details.gi-faq p {
-    margin-top: 0.75rem;
-    color: rgba(254,249,238,0.65);
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-  .gi-related-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(10,0,5,0.82);
-    border: 1px solid rgba(255,215,0,0.18);
-    border-radius: 0.75rem;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .gi-related-link:hover {
-    border-color: rgba(255,215,0,0.45);
-    box-shadow: 0 0 20px rgba(255,215,0,0.12);
+
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .gi-halo-center,
+    .gi-gift,
+    .gi-confetti,
+    .gi-star,
+    .gi-ribbon,
+    .gi-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Gift Idea Spinner", url: "https://realwheelpicker.com/templates/gift-idea-wheel" },
   ]} />
 
-  <div class="gi-page">
-    <div class="gi-sky"></div>
-    <div class="gi-halo-center"></div>
-    <div class="gi-halo-red"></div>
-    <div class="gi-halo-green"></div>
+  <div class="gi-page dark">
+    <div aria-hidden="true" class="gi-sky"></div>
+    <div aria-hidden="true" class="gi-halo-center"></div>
+    <div aria-hidden="true" class="gi-halo-red"></div>
+    <div aria-hidden="true" class="gi-halo-green"></div>
 
     {gifts.map((g) => (
-      <div
+      <div aria-hidden="true"
         class="gi-gift"
         style={`left:${g.left}; --gdur:${g.duration}; --gdelay:${g.delay}; --gsize:${g.size}; --grot:${g.rotation};`}
       >🎁</div>
     ))}
 
     {confetti.map((c) => (
-      <div
+      <div aria-hidden="true"
         class="gi-confetti"
         style={`left:${c.left}; width:${c.width}; height:${c.height}; background:${c.color}; --cfdur:${c.duration}; --cfdelay:${c.delay}; --cfrot:${c.rotation}; box-shadow: 0 0 4px ${c.color}55;`}
       ></div>
     ))}
 
     {stars.map((s) => (
-      <div
+      <div aria-hidden="true"
         class="gi-star"
         style={`left:${s.left}; top:${s.top}; --ssize:${s.size}; --sdur:${s.duration}; --sdelay:${s.delay};`}
       >★</div>
     ))}
 
     {ribbons.map((r) => (
-      <div
+      <div aria-hidden="true"
         class="gi-ribbon"
         style={`left:${r.left}; top:${r.top}; width:${r.width}; background:${r.color}; --rrot:${r.rotation}; --rdur:${r.duration}; --rdelay:${r.delay};`}
       ></div>
@@ -315,15 +286,15 @@ const ribbons = Array.from({length: 10}, (_, i) => ({
     <div class="gi-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Gift Idea Spinner</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Gift Idea Spinner</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🎁</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🎁</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight gi-title mb-3">
             Gift Idea Spinner — Random Present Generator
           </h1>
@@ -340,61 +311,45 @@ const ribbons = Array.from({length: 10}, (_, i) => ({
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={themeColors} wheelShape="star6" hubTheme="gold" client:load />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="gi-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">From Category to Perfect Gift</h2>
-          <p>Gift shopping is hard because every category of gift is valid for most people. The wheel picks a starting direction so you search "best experience gifts for hikers" instead of just scrolling endlessly. A random constraint makes you more creative, not less — you find gifts you'd never have thought of otherwise.</p>
-          <p>Use the wheel as your first step, not your last. Once it picks "Experience gift," you do a 10-minute search within that category for the recipient. That focused search produces better results than open-ended browsing.</p>
-        </div>
-
-        <div class="gi-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Secret Santa and Group Gift Ideas</h2>
-          <p>For Secret Santa events, customize the wheel with your budget limit per category. Everyone in the group spins their own wheel, and you get a diverse range of gift types across the event. Alternatively, use the <a href="/giveaway-picker" style="color:#fbbf24; text-decoration:underline;">Secret Santa Picker</a> to assign who gives to whom, then use this wheel for inspiration on what to give.</p>
-          <ul class="space-y-3 mt-2">
-            <li class="flex gap-3"><span style="color:#ffd700" class="font-bold">→</span><span><strong style="color:#fef9ee">Birthday:</strong> Spin for category, pick something personal within it</span></li>
-            <li class="flex gap-3"><span style="color:#ef4444" class="font-bold">→</span><span><strong style="color:#fef9ee">Holiday:</strong> Set budget ranges, spin to decide tier first</span></li>
-            <li class="flex gap-3"><span style="color:#22c55e" class="font-bold">→</span><span><strong style="color:#fef9ee">Secret Santa:</strong> Neutral categories work for people you don't know well</span></li>
-            <li class="flex gap-3"><span style="color:#ec4899" class="font-bold">→</span><span><strong style="color:#fef9ee">Last-minute:</strong> Keep only instantly-available options (digital gifts, experiences)</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fef9ee">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="gi-faq">
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fef9ee">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Draw one or several winners from a list of entrants." },
-              { href: "/templates/christmas-gift-wheel", label: "Christmas Gift Spinner", desc: "Holiday-specific gift ideas by category and budget." },
-              { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="gi-related-link">
-                  <span style="color:#ffd700" class="font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#fef9ee">{label}</span>
-                    <span style="color:rgba(254,249,238,0.55)" class="text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="From category to perfect gift"
+            paragraphs={[
+              "Gift shopping is hard because every category of gift is valid for most people. The wheel picks a starting direction so you search “best experience gifts for hikers” instead of just scrolling endlessly. A random constraint makes you more creative, not less: you find gifts you'd never have thought of otherwise.",
+              "Use the wheel as your first step, not your last. Once it picks “Experience gift”, do a 10-minute search within that category for the recipient. That focused search produces better results than open-ended browsing.",
+            ]}
+          />
+          <BandText
+            title="Secret Santa and group gift ideas"
+            tint="blue"
+            paragraphs={[
+              "For Secret Santa events, customize the wheel with your budget limit per category. Everyone in the group spins their own wheel, and you get a diverse range of gift types across the event. Once names have been drawn to decide who gives to whom (our <a href=\"/blog/secret-santa-guide\">Secret Santa guide</a> explains how), use this wheel for inspiration on what to give.",
+            ]}
+          >
+            <ul>
+              <li><strong>Birthday:</strong> spin for a category, then pick something personal within it.</li>
+              <li><strong>Holiday:</strong> set budget ranges, and spin to decide the tier first.</li>
+              <li><strong>Secret Santa:</strong> neutral categories work for people you don't know well.</li>
+              <li><strong>Last-minute:</strong> keep only instantly available options (digital gifts, experiences).</li>
+            </ul>
+          </BandText>
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More gift and holiday wheels"
+            tint="gold"
+            links={[
+              { href: "/templates/christmas-gift-wheel", title: "Christmas Gift Idea Wheel", desc: "Holiday gift ideas by category and budget." },
+              { href: "/templates/valentines-day-wheel", title: "Valentine's Day Idea Wheel", desc: "Date and gift ideas for couples." },
+              { href: "/templates/hobby-wheel", title: "Hobby Wheel", desc: "Random hobbies: a starting point for a thoughtful gift." },
+              { href: "/blog/secret-santa-guide", title: "Secret Santa guide", desc: "How to run a Secret Santa online." },
+              { href: "/decision-wheel", title: "Decision Wheel", desc: "Put your gift finalists on a wheel and spin to choose." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

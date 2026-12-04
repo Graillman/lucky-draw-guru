@@ -322,7 +322,8 @@ main:focus {
 }
 
 .btn-spin-center .spin-label {
-  font-size: clamp(12px, 4.3cqi, 40px);
+  /* a long word (LANCER, DREHEN, КРУТИТЬ) shrinks to stay inside the hub */
+  font-size: clamp(10px, min(4.3cqi, calc(25cqi / var(--hub-chars, 5))), 40px);
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -768,6 +769,9 @@ main:focus {
   background: var(--band-tint, #e8eef9);
 }
 .dark .band.is-tinted::before { background: hsl(230 16% 12%); }
+/* On a themed scene that is dark on its own (the wrapper carries .dark, not
+   the page), a painted band lets the scene show through instead of a slab. */
+:not(html).dark .band.is-tinted::before { background: rgb(255 255 255 / 0.06); }
 .band.is-tinted + .band { border-top: 0; }
 .band.is-tinted.tint-gold { --band-tint: #fdf3dc; }
 .band.is-tinted.tint-jade { --band-tint: #e3f3ec; }
@@ -2297,6 +2301,11 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .ws-tool:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 .ws-tool:disabled { opacity: 0.45; cursor: default; }
 .ws-tool svg { width: 15px; height: 15px; flex: none; }
+/* The home's tool bar holds one more button (sound): a little tighter, so the
+   English bar keeps to one line beside the wheel. */
+.home-ws .ws-tools { gap: 0.125rem; }
+.home-ws .ws-tool { padding-inline: 0.5rem; }
+.home-ws .ws-tool:not(:has(> span)) { padding-inline: 0.375rem; }
 .ws-launch-desk { display: none; }
 .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
 .ws-launch-desk div:has(> .btn-launch) { flex: 1 1 auto; }
@@ -2389,6 +2398,99 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   :is(div, section):has(+ astro-island .ws) + astro-island { display: block; margin-top: 1rem !important; }
   :is(div, section):has(+ :is(section, div) > astro-island .ws) + :is(section, div) { margin-top: 1rem !important; }
 }
+/* On a tall screen there is room for the description too, in two lines. */
+@media (min-width: 1024px) and (min-height: 880px) {
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > p,
+  .page-hero.is-compact > p {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 72ch;
+    margin-top: 0.375rem !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* Page titles above a tool: the painted sign of the home, one size down.
+   Themed templates (party, fantasy, Harry Potter…) keep their own title. */
+:is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #1d1b22;
+  text-shadow: 2px 2px 0 #f4b72f;
+  text-wrap: balance;
+}
+.dark :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+  color: #fffdf8;
+  text-shadow: 2px 2px 0 #b8861b;
+}
+@media (max-width: 1023.98px) {
+  :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+    line-height: 1.15;
+  }
+}
+@media (min-width: 1024px) {
+  :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) > h1.text-foreground {
+    font-size: clamp(1.6rem, 1.1rem + 0.9vw, 2.1rem) !important;
+    line-height: 1.15 !important;
+  }
+}
+/* The content under a tool, inside a page's own column. */
+.page-body.is-inset {
+  max-width: none;
+  padding: 1rem 0 2.5rem;
+}
+/* On a themed page with a dark background (party, fantasy, Harry Potter…):
+   the same sections in light ink. */
+.page-body.on-dark {
+  --foreground: 40 33% 97%;
+  --muted-foreground: 40 12% 78%;
+  --border: 0 0% 100% / 0.16;
+}
+.page-body.on-dark .band.is-tinted::before { background: rgb(255 255 255 / 0.06); }
+.page-body.on-dark .mini-wheel::after { background: #fffdf8; }
+
+/* Paragraphs beside a band title. */
+.band-prose > * + * { margin-top: 1rem; }
+.band-prose p {
+  max-width: 64ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.band-prose strong { color: hsl(var(--foreground)); font-weight: 600; }
+.band-prose a:not(.tool):not(.btn-launch) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.band-prose ul,
+.band-prose ol { display: grid; gap: 0.5rem; padding-left: 1.2rem; color: hsl(var(--muted-foreground)); }
+.band-prose ul { list-style: disc; }
+.band-prose ol { list-style: decimal; }
+.band-prose code {
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: hsl(var(--foreground) / 0.06);
+  color: hsl(var(--foreground));
+}
+/* Column counts chosen so that no line ends with one orphan. */
+@media (min-width: 1024px) {
+  .facts-cols.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+}
+@media (min-width: 768px) {
+  .steps.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.facts p a { color: hsl(var(--foreground)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 body { overflow-x: clip; }
 
@@ -2445,7 +2547,10 @@ body { overflow-x: clip; }
  * ========================================================================= */
 /* the veil takes the winner's colour, light rays turn behind the ticket */
 .ws-result {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-items: flex-start;
   background:
     radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--win, #e0452f) 78%, #15121c) 0%, color-mix(in srgb, var(--win, #e0452f) 42%, #15121c) 62%, rgb(21 18 28 / 0.9) 100%);
   background-color: rgb(21 18 28 / 0.6);
@@ -2453,18 +2558,26 @@ body { overflow-x: clip; }
 @supports not (background: color-mix(in srgb, red 50%, blue)) {
   .ws-result { background: rgb(21 18 28 / 0.62); }
 }
+/* The rays turn by animating the gradient's angle, not the layer: the layer
+   stays the size of the veil, so the veil can scroll when a long ticket
+   (several winners and backups on a phone) does not fit. */
+@property --rays-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .win-rays {
   position: absolute;
-  inset: -30%;
+  inset: 0;
   z-index: 0;
-  background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.2) 0deg 7deg, transparent 7deg 18deg);
-  -webkit-mask: radial-gradient(circle, #000 0 16%, rgb(0 0 0 / 0.5) 32%, transparent 60%);
-  mask: radial-gradient(circle, #000 0 16%, rgb(0 0 0 / 0.5) 32%, transparent 60%);
+  background: repeating-conic-gradient(from var(--rays-a), rgb(255 255 255 / 0.2) 0deg 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0 26%, rgb(0 0 0 / 0.5) 51%, transparent 96%);
+  mask: radial-gradient(circle, #000 0 26%, rgb(0 0 0 / 0.5) 51%, transparent 96%);
   animation: win-rays 48s linear infinite, ws-veil 0.5s ease-out var(--win-delay, 0s) both;
   pointer-events: none;
 }
-@keyframes win-rays { to { transform: rotate(360deg); } }
-.ws-result .ticket { z-index: 1; }
+@keyframes win-rays { to { --rays-a: 360deg; } }
+.ws-result .ticket { z-index: 1; margin-block: auto; flex-shrink: 0; }
 
 .win-ticket .ticket-main { padding-top: 0; }
 .win-banner {
@@ -2531,7 +2644,7 @@ body { overflow-x: clip; }
   border-radius: 14px;
   font-family: var(--wheel-font);
   font-weight: 800;
-  font-size: 20px;
+  font-size: clamp(17px, 4.9vw, 20px);
   line-height: 1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -2828,4 +2941,745 @@ body { overflow-x: clip; }
 .roulette-tally { font-variant-numeric: tabular-nums; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   .roulette-canvas.is-idle { animation: none; }
+}
+
+/* ============================================================================
+ * Articles (guides du blog, comparatifs) : titres dans la lettre de la roue,
+ * une mesure calme pour lire, des pastilles peintes pour les vraies suites.
+ * ========================================================================= */
+.article {
+  --ink: #1d1b22;
+  --read: hsl(var(--foreground) / 0.8);
+}
+.dark .article { --ink: #fffdf8; }
+
+/* Titre, chapeau, fil d'Ariane */
+.article h1 {
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: clamp(2rem, 1.25rem + 2.7vw, 3.25rem) !important;
+  line-height: 1.07 !important;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-shadow: 2px 2px 0 #f4b72f;
+  text-wrap: balance;
+}
+.dark .article h1 { text-shadow: 2px 2px 0 #b8861b; }
+.article h1 + p {
+  max-width: 62ch;
+  font-size: 1.1875rem;
+  line-height: 1.62;
+  color: var(--read);
+  text-wrap: pretty;
+}
+.article > section:first-child > div:first-child a {
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+}
+.article > section:first-child > div:first-child a:hover {
+  color: hsl(var(--foreground));
+  text-decoration-color: currentColor;
+}
+
+/* Texte courant : plus sombre que les légendes, ligne aérée, mesure tenue. */
+.article p.text-muted-foreground:not(.text-sm):not(.text-xs) {
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  color: var(--read);
+}
+.article :is(p, li) { text-wrap: pretty; }
+.article > section > p { max-width: 68ch; }
+.article :is(ul, ol).list-disc,
+.article :is(ul, ol).list-decimal:not(:has(> li > a[href^="#"])) {
+  color: var(--read);
+}
+
+/* Chapitres : un titre dans la lettre de la roue, sous un trait peint. */
+.article section:not(.cta-band) > h2:is(.text-2xl, .text-xl) {
+  font-family: var(--wheel-font);
+  font-weight: 750;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.article section:not(.cta-band) > h2:is(.text-2xl, .text-xl)::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 5px;
+  margin-bottom: 0.875rem;
+  border-radius: 3px;
+  background: var(--chap, var(--rose));
+}
+.article > section:nth-of-type(4n + 1) { --chap: var(--amber); }
+.article > section:nth-of-type(4n + 2) { --chap: var(--sky); }
+.article > section:nth-of-type(4n + 3) { --chap: var(--emerald); }
+/* Titres avec icône : le trait passe au-dessus de toute la ligne. */
+.article section:not(.cta-band) > h2.flex { flex-wrap: wrap; }
+.article section:not(.cta-band) > h2.flex::before { flex-basis: 100%; }
+.article section h3 { color: var(--ink); }
+
+/* Sommaire : une vraie suite, donc des numéros, en deux colonnes. */
+.article section:has(> ol > li > a[href^="#"]) {
+  padding-top: 1.5rem;
+}
+.article section:has(> ol > li > a[href^="#"]) > h2 {
+  font-family: var(--wheel-font);
+  font-size: 1.125rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.article ol:has(> li > a[href^="#"]) {
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+  font-size: 0.9688rem;
+  line-height: 1.45;
+}
+/* Deux colonnes qui se lisent de haut en bas, comme une table des matières. */
+@media (min-width: 640px) {
+  .article ol:has(> li > a[href^="#"]) { columns: 2; column-gap: 2.5rem; }
+}
+.article ol:has(> li > a[href^="#"]) > li {
+  counter-increment: toc;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0 0 0.625rem !important;
+  break-inside: avoid;
+}
+.article ol:has(> li > a[href^="#"]) > li::before {
+  content: counter(toc);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.0625rem;
+  border-radius: 50%;
+  font: 800 0.8125rem/1 var(--wheel-font);
+  color: #fffdf8;
+  background: var(--rose);
+}
+.article ol:has(> li > a[href^="#"]) > li:nth-child(3n + 2)::before { background: var(--amber); color: #1d1b22; }
+.article ol:has(> li > a[href^="#"]) > li:nth-child(3n)::before { background: var(--sky); }
+.article ol:has(> li > a[href^="#"]) a {
+  color: hsl(var(--foreground));
+  text-decoration: underline transparent !important;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+.article ol:has(> li > a[href^="#"]) a:hover {
+  text-decoration-color: currentColor !important;
+}
+
+/* Numéros d'étapes dans les blocs : pastilles peintes comme sur l'accueil. */
+.article .ruled > span.rounded-full:first-child {
+  background: var(--rose) !important;
+  color: #fffdf8 !important;
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25);
+}
+.article .ruled:nth-child(3n + 2) > span.rounded-full:first-child { background: var(--amber) !important; color: #1d1b22 !important; }
+.article .ruled:nth-child(3n) > span.rounded-full:first-child { background: var(--sky) !important; }
+/* Texte des blocs : lisible, pas une légende. */
+.article .ruled p.text-sm {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: var(--read);
+}
+/* Petites étiquettes (durée, effort) : neutres, pas d'accent. */
+.article .ruled span.text-xs.rounded-full:not(:first-child),
+.article .ruled div span.text-xs.rounded-full {
+  background: hsl(var(--foreground) / 0.06) !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600;
+}
+
+/* Encadré : une note sur papier doré, un trait ambre à gauche. */
+.article .callout {
+  padding: 1rem 1.25rem 1.125rem;
+  border-left: 4px solid var(--amber-2);
+  border-radius: 0 12px 12px 0;
+  background: #fdf3dc;
+}
+.dark .article .callout { background: rgb(244 183 47 / 0.08); }
+.article .callout > p.font-semibold:first-child { color: var(--ink); }
+.article .callout p.text-sm { font-size: 0.96875rem; line-height: 1.65; color: var(--read); }
+
+/* Tableaux : en-tête à l'encre, lignes fines. */
+.article table {
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.article thead th,
+.article table tr:first-child th {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+}
+.article td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid hsl(var(--border));
+  color: var(--read);
+  vertical-align: top;
+}
+.article tbody tr:hover td { background: hsl(var(--foreground) / 0.03); }
+
+/* Appel à l'action en fin d'article : le panneau d'encre, une roue qui tourne
+   doucement sur le bord, le bouton doré de la roue. */
+.article .cta-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 2.25rem 1.5rem;
+  border-radius: 20px;
+  background: #1d1b22;
+  color: #fffdf8;
+}
+.article .cta-band::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -96px;
+  top: 50%;
+  width: 236px;
+  height: 236px;
+  margin-top: -118px;
+  border-radius: 50%;
+  border: 7px solid #24212b;
+  box-shadow: 0 0 0 3px #e3bb5c;
+  background:
+    radial-gradient(circle, #fffdf8 0 11%, #24212b 11% 14.5%, transparent 14.5%),
+    repeating-conic-gradient(from -90deg, transparent 0 59.4deg, #fffdf8 59.4deg 60deg),
+    conic-gradient(from -90deg, var(--rose) 0 60deg, var(--amber-2) 0 120deg, var(--amber) 0 180deg, var(--emerald) 0 240deg, var(--sky) 0 300deg, var(--violet) 0);
+}
+.article .cta-band h2 {
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+  line-height: 1.12;
+  color: #fffdf8 !important;
+  text-shadow: 2px 2px 0 #8f6a1f;
+  text-wrap: balance;
+}
+.article .cta-band p { color: rgb(255 253 248 / 0.78) !important; }
+.article .cta-band a.bg-primary {
+  background: #f4b72f !important;
+  color: #1d1b22 !important;
+  box-shadow: 0 3px 0 #8f6a1f;
+}
+.article .cta-band a.bg-primary:hover { opacity: 1; filter: brightness(1.06); }
+.article .cta-band a.bg-card {
+  background: transparent !important;
+  color: #fffdf8 !important;
+  border-color: rgb(255 253 248 / 0.4) !important;
+}
+.article .cta-band a.bg-card:hover { border-color: #fffdf8 !important; }
+.article .cta-band :focus-visible { outline: 2px solid #f4b72f; outline-offset: 3px; }
+@media (min-width: 640px) {
+  .article .cta-band {
+    padding: 2.5rem 11.5rem 2.5rem 2.25rem;
+    text-align: left;
+  }
+  .article .cta-band > .justify-center { justify-content: flex-start; }
+}
+@media (max-width: 639.98px) {
+  .article .cta-band::after { opacity: 0.22; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .article .cta-band::after { animation: cta-turn 48s linear infinite; }
+}
+@keyframes cta-turn { to { transform: rotate(360deg); } }
+
+/* ── Listes de guides (index du blog, « Keep reading ») ───────────────────
+   Pas de cartes : un trait peint à la couleur du rayon, le titre dans la
+   lettre de la roue. */
+.post-list {
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .post-list.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding-top: 1rem;
+  border-top: 4px solid var(--shelf, var(--rose));
+  text-decoration: none;
+  outline-offset: 6px;
+}
+.post-shelf {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+.post-title {
+  font-family: var(--wheel-font);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.28;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+.post:hover .post-title,
+.post:focus-visible .post-title {
+  text-decoration-color: currentColor;
+}
+.post-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.post-meta {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.read-next {
+  padding-top: 2.25rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.read-next-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+.read-next-title {
+  font-family: var(--wheel-font);
+  font-weight: 750;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: hsl(var(--foreground));
+}
+.read-next .post-list { margin-top: 1.5rem; }
+
+/* ── Index du blog ────────────────────────────────────────────────────────
+   Un titre-enseigne, les rayons en raccourcis, et une petite roue qui tire
+   un guide au hasard (c'est le métier du site). */
+.blog-page { padding-top: 2.25rem; }
+.blog-head {
+  display: grid;
+  gap: 2.75rem;
+  align-items: center;
+  padding-bottom: 3.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+@media (min-width: 960px) {
+  .blog-head { grid-template-columns: minmax(0, 1fr) 19rem; gap: 4.5rem; }
+}
+.blog-crumbs {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.blog-crumbs a { text-decoration: underline transparent; text-underline-offset: 3px; }
+.blog-crumbs a:hover { color: hsl(var(--foreground)); text-decoration-color: currentColor; }
+.blog-title,
+.lost-title {
+  margin-top: 1rem;
+  max-width: 17ch;
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 1.35rem + 3.2vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #1d1b22;
+  text-shadow: 3px 3px 0 #f4b72f;
+  text-wrap: balance;
+}
+.dark :is(.blog-title, .lost-title) { color: #fffdf8; text-shadow: 3px 3px 0 #b8861b; }
+.blog-lede,
+.lost-lede {
+  margin-top: 1.25rem;
+  max-width: 56ch;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.shelf-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+.shelf-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.7rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--background) / 0.7);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.shelf-nav a:hover { border-color: hsl(var(--foreground) / 0.45); }
+.shelf-dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--shelf);
+}
+.shelf-count {
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.blog-spin {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+.blog-spin-title {
+  font-family: var(--wheel-font);
+  font-weight: 750;
+  font-size: 1.25rem;
+  color: hsl(var(--foreground));
+}
+.blog-head + .blog-shelf { margin-top: 4rem; }
+.blog-shelf { scroll-margin-top: 5rem; }
+.blog-shelf-head { display: grid; }
+@media (min-width: 1024px) {
+  .blog-shelf-head {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
+  }
+  .blog-shelf-head .band-lede { margin-top: 0; max-width: 54ch; }
+}
+@media (min-width: 1024px) {
+  .post-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+}
+.post-list.is-compact .post-title { font-size: 1.0625rem; }
+
+/* ── Petite roue « au hasard » (SpinPick) ─────────────────────────────── */
+.spin-pick {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  width: 100%;
+}
+.sp-wheel {
+  width: min(15rem, 68vw);
+  aspect-ratio: 228 / 232;
+}
+.sp-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.16));
+}
+.sp-rotor {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.sp-side {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  width: 100%;
+}
+.sp-btn[hidden] { display: none; }
+.sp-btn { min-width: 0; width: min(100%, 17rem); }
+.sp-result {
+  min-height: 3.4rem;
+  max-width: 22rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+  text-wrap: balance;
+}
+.sp-link {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--wheel-font);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: #f4b72f;
+}
+.sp-link:hover { text-decoration-color: currentColor; }
+
+/* ── 404 : la petite roue envoie vers un outil ───────────────────────── */
+.lost-page { padding-top: 3rem; }
+.lost-head {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding-bottom: 3.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+@media (min-width: 900px) {
+  .lost-head { grid-template-columns: minmax(0, 1fr) 19rem; gap: 4.5rem; }
+}
+.lost-code {
+  font-family: var(--wheel-font);
+  font-weight: 700;
+  font-size: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+.lost-title { margin-top: 0.5rem; }
+.lost-tools { margin-top: 3.5rem; }
+@media (min-width: 1024px) {
+  .lost-tools .tool-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── Liens dans les réponses, étapes et faits : l'encre soulignée de
+   .link-ink, sans avoir à poser la classe sur chaque lien. ─────────────── */
+:is(.faq details > p, .steps p, .facts p, .band-lede) a:not(.tool):not(.btn-launch) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+:is(.faq details > p, .steps p, .facts p, .band-lede) a:not(.tool):not(.btn-launch):hover {
+  text-decoration-thickness: 2.5px;
+}
+
+/* ── FAQ : en-tête comme l'index du blog, un trait peint par rubrique ──── */
+.faq-page { padding-top: 2.25rem; }
+.faq-head {
+  padding-bottom: 3.25rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.faq-head + :is(.faq-group, .band) { margin-top: 4rem; }
+.faq-group { scroll-margin-top: 5rem; }
+.faq-group > .band-title::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 5px;
+  margin-bottom: 0.875rem;
+  border-radius: 3px;
+  background: var(--shelf, var(--rose));
+}
+.faq details > p code {
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  background: hsl(var(--foreground) / 0.07);
+  color: hsl(var(--foreground));
+}
+
+/* ── Contact : le texte à gauche, le formulaire à droite ─────────────── */
+.contact-page { padding-top: 2.25rem; }
+.contact-grid {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 5rem; }
+}
+.contact-notes {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  max-width: 50ch;
+  font-size: 0.9688rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+.contact-notes li { padding-left: 1.125rem; position: relative; }
+.contact-notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--amber-2);
+}
+.contact-notes strong { color: hsl(var(--foreground)); font-weight: 600; }
+.contact-form {
+  display: grid;
+  gap: 1.375rem;
+  padding: 1.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.35);
+}
+.contact-topics { border: 0; padding: 0; margin: 0; min-width: 0; }
+.contact-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.contact-optional { font-weight: 400; color: hsl(var(--muted-foreground)); }
+.contact-topic-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.contact-topic { position: relative; cursor: pointer; }
+.contact-topic input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.contact-topic span {
+  display: inline-block;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.contact-topic input:checked + span {
+  border-color: var(--wheel-rim);
+  background: var(--wheel-rim);
+  color: #fffdf8;
+}
+.dark .contact-topic input:checked + span {
+  border-color: #fffdf8;
+  background: #fffdf8;
+  color: var(--wheel-ink);
+}
+.contact-topic input:focus-visible + span {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.contact-input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--background));
+  font-size: 1rem;
+  color: hsl(var(--foreground));
+}
+.contact-input:focus-visible {
+  outline: 3px solid hsl(var(--primary) / 0.35);
+  outline-offset: 1px;
+  border-color: hsl(var(--foreground) / 0.5);
+}
+.contact-textarea { min-height: 9rem; resize: vertical; line-height: 1.55; }
+.contact-hint {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.contact-submit { width: 100%; min-width: 0; }
+.contact-submit + .contact-hint { margin-top: -0.625rem; text-align: center; }
+.contact-address {
+  padding-top: 1.125rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+.contact-copy {
+  margin-left: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  background: transparent;
+  cursor: pointer;
+}
+.contact-copy:hover { border-color: hsl(var(--foreground) / 0.5); }
+
+/* ── Pages légales : un document lisible, pas une carte ──────────────── */
+.legal { --ink: #1d1b22; }
+.dark .legal { --ink: #fffdf8; }
+.legal > article {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.legal h1 {
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3rem) !important;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--ink) !important;
+  text-shadow: 2px 2px 0 #f4b72f;
+}
+.dark .legal h1 { text-shadow: 2px 2px 0 #b8861b; }
+.legal h2 {
+  margin-top: 2.5rem !important;
+  padding-top: 1.75rem;
+  border-top: 1px solid hsl(var(--border));
+  font-family: var(--wheel-font);
+  font-weight: 750;
+  font-size: 1.375rem !important;
+  line-height: 1.2;
+  color: var(--ink) !important;
+}
+.legal :is(p, li) {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.8);
+}
+.legal p.text-sm:first-of-type { color: hsl(var(--muted-foreground)); }
+.legal strong { color: hsl(var(--foreground)); }
+.legal a:not(.footer-link) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* ── Index des modèles : une bande par catégorie ─────────────────────── */
+.tpl-page { padding-top: 2.25rem; }
+.tpl-group { scroll-margin-top: 5rem; }
+.tpl-group > .band-title::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 5px;
+  margin-bottom: 0.875rem;
+  border-radius: 3px;
+  background: var(--shelf, var(--rose));
+}
+@media (min-width: 1100px) {
+  .tool-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

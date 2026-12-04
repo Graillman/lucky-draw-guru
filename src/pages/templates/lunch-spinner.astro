@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Lunch Spinner Wheel — What to Eat for Lunch?";
 const description = "Spin the lunch wheel to decide what to eat at noon. 12 options from sandwiches to sushi. Settle the daily lunch debate in one spin. Free, instant.";
 const canonical = "/templates/lunch-spinner";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Can I use this for office lunch decisions?",
-    answer: "Perfect for offices. Load the wheel with nearby restaurants or cuisine options everyone's okay with. One spin, everyone agrees, order placed. The wheel handles the politics.",
+    q: "Can I use this for office lunch decisions?",
+    a: "Perfect for offices. Load the wheel with nearby restaurants or cuisine options everyone's okay with. One spin, everyone agrees, order placed. The wheel handles the politics.",
   },
   {
-    question: "What if I land on something I don't have ingredients for?",
-    answer: "Spin again, or treat it as inspiration — a 'grain bowl' result might become a rice and veggie dish with whatever's in the fridge. Use the result as a starting point, not a strict rule.",
+    q: "What if I land on something I don't have ingredients for?",
+    a: "Spin again, or treat it as inspiration: a “grain bowl” result might become a rice and veggie dish with whatever's in the fridge. Use the result as a starting point, not a strict rule.",
   },
   {
-    question: "How is this different from the What to Eat wheel?",
-    answer: "The lunch spinner focuses on midday meal options — quick, practical choices you can actually get during a lunch break. It's optimized for workday decisions rather than general meal ideas.",
+    q: "How is this different from the What to Eat wheel?",
+    a: "The lunch spinner focuses on midday meal options: quick, practical choices you can actually get during a lunch break. It's made for workday decisions, while the <a href=\"/templates/what-to-eat-wheel\">What to Eat wheel</a> covers meal ideas for any time of day.",
   },
 ];
 
@@ -57,7 +62,7 @@ const jsonLd = {
     background: #080208;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond nuit de rue */
@@ -178,73 +183,47 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .lunch-card {
-    background: rgba(8,2,8,0.78);
-    border: 1px solid rgba(245,158,11,0.22);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 30px rgba(239,68,68,0.07), inset 0 1px 0 rgba(255,200,80,0.05);
-    transition: border-color 0.2s, box-shadow 0.2s;
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .lunch-sign,
+    .lunch-halo,
+    .lunch-food,
+    .lunch-vapor,
+    .lunch-spot,
+    .lunch-title {
+      animation: none !important;
+    }
   }
-  .lunch-card:hover {
-    border-color: rgba(245,158,11,0.45);
-    box-shadow: 0 0 40px rgba(239,68,68,0.15);
-  }
-  .lunch-card h2 { color: #fbbf24; text-shadow: 0 0 12px rgba(245,158,11,0.45); margin-bottom: 1rem; }
-  .lunch-card p { color: #9a8060; line-height: 1.75; }
-
-  details.lunch-faq {
-    background: rgba(4,1,4,0.85);
-    border: 1px solid rgba(245,158,11,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  details.lunch-faq summary { color: #fbbf24; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  details.lunch-faq p { color: #9a8060; font-size: 0.875rem; line-height: 1.65; margin-top: 0.75rem; }
-
-  .lunch-bullet { color: #ef4444; font-weight: bold; }
-
-  .lunch-related a {
-    display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem;
-    background: rgba(4,1,4,0.75);
-    border: 1px solid rgba(245,158,11,0.2);
-    border-radius: 0.75rem;
-    backdrop-filter: blur(8px);
-    transition: all 0.2s; text-decoration: none;
-  }
-  .lunch-related a:hover { border-color: rgba(245,158,11,0.5); box-shadow: 0 0 20px rgba(239,68,68,0.18); }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Lunch Spinner Wheel", url: "https://realwheelpicker.com/templates/lunch-spinner" },
   ]} />
 
-  <div class="lunch-page">
-    <div class="lunch-sky"></div>
+  <div class="lunch-page dark">
+    <div aria-hidden="true" class="lunch-sky"></div>
 
     <!-- Halos colorés -->
-    <div class="lunch-halo" style="width:600px;height:500px;background:radial-gradient(circle,rgba(239,68,68,0.35) 0%,transparent 70%);top:-180px;left:-120px;animation-duration:5s;"></div>
-    <div class="lunch-halo" style="width:550px;height:450px;background:radial-gradient(circle,rgba(245,158,11,0.28) 0%,transparent 70%);top:-80px;right:-100px;animation-duration:7s;animation-delay:1.5s;"></div>
-    <div class="lunch-halo" style="width:500px;height:400px;background:radial-gradient(circle,rgba(139,92,246,0.22) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:6s;animation-delay:3s;"></div>
+    <div aria-hidden="true" class="lunch-halo" style="width:600px;height:500px;background:radial-gradient(circle,rgba(239,68,68,0.35) 0%,transparent 70%);top:-180px;left:-120px;animation-duration:5s;"></div>
+    <div aria-hidden="true" class="lunch-halo" style="width:550px;height:450px;background:radial-gradient(circle,rgba(245,158,11,0.28) 0%,transparent 70%);top:-80px;right:-100px;animation-duration:7s;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="lunch-halo" style="width:500px;height:400px;background:radial-gradient(circle,rgba(139,92,246,0.22) 0%,transparent 70%);bottom:5%;left:50%;transform:translateX(-50%);animation-duration:6s;animation-delay:3s;"></div>
 
     <!-- Spots lumineux -->
-    <div class="lunch-spot" style="width:300px;height:200px;background:rgba(239,68,68,0.3);bottom:20%;left:10%;animation-duration:4s;"></div>
-    <div class="lunch-spot" style="width:250px;height:180px;background:rgba(245,158,11,0.28);bottom:30%;right:8%;animation-duration:6s;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="lunch-spot" style="width:300px;height:200px;background:rgba(239,68,68,0.3);bottom:20%;left:10%;animation-duration:4s;"></div>
+    <div aria-hidden="true" class="lunch-spot" style="width:250px;height:180px;background:rgba(245,158,11,0.28);bottom:30%;right:8%;animation-duration:6s;animation-delay:2s;"></div>
 
     <!-- Enseignes néon simulées -->
-    <div class="lunch-sign" style="width:120px;height:6px;background:linear-gradient(90deg,#ef4444,#f97316);top:12%;left:5%;filter:blur(2px);animation-duration:3s;box-shadow:0 0 15px #ef4444;"></div>
-    <div class="lunch-sign" style="width:80px;height:5px;background:linear-gradient(90deg,#84cc16,#06b6d4);top:18%;right:8%;filter:blur(2px);animation-duration:4s;animation-delay:1s;box-shadow:0 0 12px #84cc16;"></div>
-    <div class="lunch-sign" style="width:100px;height:5px;background:linear-gradient(90deg,#ec4899,#8b5cf6);top:25%;left:80%;filter:blur(2px);animation-duration:5s;animation-delay:2s;box-shadow:0 0 12px #ec4899;"></div>
+    <div aria-hidden="true" class="lunch-sign" style="width:120px;height:6px;background:linear-gradient(90deg,#ef4444,#f97316);top:12%;left:5%;filter:blur(2px);animation-duration:3s;box-shadow:0 0 15px #ef4444;"></div>
+    <div aria-hidden="true" class="lunch-sign" style="width:80px;height:5px;background:linear-gradient(90deg,#84cc16,#06b6d4);top:18%;right:8%;filter:blur(2px);animation-duration:4s;animation-delay:1s;box-shadow:0 0 12px #84cc16;"></div>
+    <div aria-hidden="true" class="lunch-sign" style="width:100px;height:5px;background:linear-gradient(90deg,#ec4899,#8b5cf6);top:25%;left:80%;filter:blur(2px);animation-duration:5s;animation-delay:2s;box-shadow:0 0 12px #ec4899;"></div>
 
     <!-- Vapeurs montantes -->
     {Array.from({ length: 12 }, (_, i) => (
-      <div class="lunch-vapor" style={`width:${25+((i*8)%25)}px;height:${25+((i*8)%25)}px;left:${(i*9+4)%95}%;bottom:${3+((i*13)%25)}%;animation-duration:${2.5+((i*1.3)%3)}s;animation-delay:-${(i*0.9)%4}s;`}></div>
+      <div aria-hidden="true" class="lunch-vapor" style={`width:${25+((i*8)%25)}px;height:${25+((i*8)%25)}px;left:${(i*9+4)%95}%;bottom:${3+((i*13)%25)}%;animation-duration:${2.5+((i*1.3)%3)}s;animation-delay:-${(i*0.9)%4}s;`}></div>
     ))}
 
     <!-- Emoji food tombants — 30 -->
@@ -265,27 +244,27 @@ const jsonLd = {
       {l:"47%",fs:"1.4rem",dur:"8s",del:"7.5s",e:"🍛"},{l:"61%",fs:"1rem",dur:"11s",del:"3.7s",e:"🍝"},
       {l:"75%",fs:"0.85rem",dur:"9s",del:"5.2s",e:"🍔"},{l:"96%",fs:"1.2rem",dur:"12s",del:"0.9s",e:"🥗"},
     ].map(f => (
-      <span class="lunch-food" style={`font-size:${f.fs};left:${f.l};animation-duration:${f.dur};animation-delay:${f.del};`}>{f.e}</span>
+      <span aria-hidden="true" class="lunch-food" style={`font-size:${f.fs};left:${f.l};animation-duration:${f.dur};animation-delay:${f.del};`}>{f.e}</span>
     ))}
 
     <div class="lunch-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/25 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/55 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/55 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/40">Lunch Spinner Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Lunch Spinner Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🍱</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🍱</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight lunch-title mb-3">
             Lunch Spinner Wheel
           </h1>
-          <p class="text-lg text-white/40 max-w-xl mx-auto mb-5">
+          <p class="text-lg text-white/80 max-w-xl mx-auto mb-5">
             It's noon. You're hungry but indecisive. One spin decides your lunch. No more wasted break time staring at delivery apps.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -305,72 +284,45 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="lunch-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">The Daily Lunch Problem</h2>
-          <p>
-            Lunch decision fatigue is real. By midday you've already made hundreds of small decisions, and "what should I eat?" is the last thing your brain wants to handle. Studies on decision fatigue show that the quality of decisions degrades throughout the day — which is why lunch is where most people give up and get the same thing again.
-          </p>
-          <p>
-            The lunch spinner offloads that decision entirely. Spin once, commit, eat. You get variety without the mental effort. And if you make the wheel with options you're always happy to eat, any result is a good result.
-          </p>
-          <p>
-            For home workers, add your staple ingredients as options. For office workers, add the nearby places you'd happily walk to. The wheel works for both "what should I cook" and "where should I order."
-          </p>
-        </div>
-
-        <div class="lunch-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Group Lunch Decisions Made Easy</h2>
-          <p>
-            Team lunch is the hardest version of this problem. Five people, five opinions, one budget. The wheel removes the politics. Everyone nominates one option, you add all of them to the wheel, and one spin settles it. The key rule: whoever spins doesn't get to spin again if they don't like the result.
-          </p>
-          <ul class="space-y-2" style="color:#9a8060">
-            <li class="flex gap-3"><span class="lunch-bullet">→</span><span>Let the newest team member spin — a nice ritual for onboarding.</span></li>
-            <li class="flex gap-3"><span class="lunch-bullet">→</span><span>Set a "no repeats this week" rule to enforce variety.</span></li>
-            <li class="flex gap-3"><span class="lunch-bullet">→</span><span>Include a "fend for yourself" option to respect solo lunch preferences.</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="lunch-faq group">
-                <summary>
-                  {question}
-                  <span style="color:rgba(251,191,36,0.4)" class="shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="lunch-related space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#fbbf24">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/templates/what-to-eat-wheel", label: "🍽️ What to Eat Wheel", desc: "For any meal, not just lunch — spin for a random meal idea." },
-              { href: "/templates/restaurant-picker", label: "🏮 Restaurant Picker", desc: "Going out? Pick a cuisine type or restaurant to visit." },
-              { href: "/templates/dessert-picker", label: "🍰 Dessert Picker Wheel", desc: "Follow up a great lunch with a randomly selected dessert." },
-              { href: "/templates", label: "🎡 All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href}>
-                  <span style="color:#ef4444;font-weight:bold;font-size:0.875rem;margin-top:2px;">→</span>
-                  <span>
-                    <span style="color:#fbbf24;font-weight:600;">{label}</span>
-                    <span style="color:#9a8060;font-size:0.875rem;display:block;margin-top:2px;">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="The daily lunch problem"
+            paragraphs={[
+              "Lunch decision fatigue is real. By midday you've already made hundreds of small decisions, and “what should I eat?” is the last thing your brain wants to handle. Research on decision fatigue suggests that choosing gets harder as the day goes on, which is why lunch is where most people give up and get the same thing again.",
+              "The lunch spinner offloads that decision entirely. Spin once, commit, eat. You get variety without the mental effort. And if you make the wheel with options you're always happy to eat, any result is a good result.",
+              "For home workers, add your staple ingredients as options. For office workers, add the nearby places you'd happily walk to. The wheel works for both “what should I cook” and “where should I order”.",
+            ]}
+          />
+          <BandText
+            title="Group lunch decisions made easy"
+            tint="blue"
+            paragraphs={[
+              "Team lunch is the hardest version of this problem. Five people, five opinions, one budget. The wheel removes the politics. Everyone nominates one option, you add all of them to the wheel, and one spin settles it. The key rule: whoever spins doesn't get to spin again if they don't like the result.",
+            ]}
+          >
+            <ul>
+              <li>Let the newest team member spin: a nice ritual for onboarding.</li>
+              <li>Set a “no repeats this week” rule to enforce variety.</li>
+              <li>Include a “fend for yourself” option to respect solo lunch preferences.</li>
+            </ul>
+          </BandText>
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More food wheels"
+            tint="gold"
+            links={[
+              { href: "/templates/what-to-eat-wheel", title: "What to Eat Wheel", desc: "For any meal, not just lunch." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker", desc: "Going out? Pick a cuisine or a restaurant to visit." },
+              { href: "/templates/dessert-picker", title: "Dessert Picker", desc: "Follow up a great lunch with a random dessert." },
+              { href: "/templates/coffee-order-wheel", title: "Coffee Order Wheel", desc: "An afternoon coffee, picked at random." },
+              { href: "/blog/meal-decision-wheel", title: "Meal decision wheel guide", desc: "40 meal ideas to end “what should we eat?”" },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

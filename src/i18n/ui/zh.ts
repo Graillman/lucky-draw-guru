@@ -15,7 +15,7 @@ const ui: ExtraUI = {
     customizeTickSoundDesc: '指针每经过一格就发出咔嗒声', customizeTickStyle: '声音类型', customizeTickVolume: '咔嗒声音量',
     customizeTitle: '自定义转盘', customizeVictorySound: '胜利音效', customizeVictorySoundDesc: '抽出中奖者时播放音效', customizeVictoryVolume: '胜利音效音量',
     drawWinner: '中奖者', drawWinners: '中奖者', drawing: '转动中…',
-    footerAllRights: 'All rights reserved.', footerGiveaways: '抽奖活动', footerResources: '资源', footerTagline: '— 免费在线转盘工具', footerTools: '工具',
+    footerAllRights: '保留所有权利。', footerGiveaways: '抽奖活动', footerResources: '资源', footerTagline: '— 免费在线转盘工具', footerTools: '工具',
     indexClearResults: '清除结果', indexNoResults: '转动转盘后，结果会显示在这里', indexResultsTab: '结果',
     launchDraw: '转动转盘', localStorageSaved: '名单只保存在你的浏览器里。', moreParticipants: '位参与者',
     navAbout: '关于我们', navBlog: '博客', navClassroom: '课堂随机点名', navCoinFlip: '抛硬币', navDecisionWheel: '决策转盘',
@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: '链接已复制', toastLinkCopiedDesc: '打开这个链接就能看到同一个转盘。', toastSaveFailed: '无法保存转盘，请重试。',
     toastWheelSaved: '转盘已发布到画廊。', toolbarAddImage: '添加图片', toolbarChangeImage: '更换图片', toolbarSave: '发布', toolbarSaving: '保存中…',
     weight: '权重', wheelPrefix: '转盘', winnerModalClose: '关闭', winnerModalRemove: '移除', winnerModalTitle: '中奖者诞生了！',
+    footerSweepstakes: '有奖活动', footerUniversal: '通用抽奖工具', languageMenu: '切换语言',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: '每行一个选项，修改会立即显示在转盘上。', resetToDefaults: '恢复默认',
+    shareWheel: '分享转盘', shareWheelCopied: '链接已复制！',
+    shareWheelHint: '任何人打开链接都会看到同一个转盘，无需注册。',
+    soundOn: '声音：开', soundOff: '声音：关', noRecentWinners: '还没有结果，转一下吧！',
+    clearHistory: '清除记录', loadedFromLink: '已从分享链接载入转盘',
   },
   home: {
     addTitle: '添加标题', titlePh: '抽奖标题',

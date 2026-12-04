@@ -4,18 +4,48 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Şans Çarkı Online — Ücretsiz Rastgele Çark | Real Wheel Picker";
+const title = "Şans çarkı online — ücretsiz rastgele çark | Real Wheel Picker";
 const description = "Şans çarkını döndür ve anında rastgele bir sonuç al. Seçeneklerini ekle, çevir ve şansa bırak. Ücretsiz, kayıt gerekmez, kriptografik rastgelelik.";
 const canonical = "/sans-carki";
 const locale = "tr_TR";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Şans çarkı gerçekten rastgele mi?",
+    a: "Evet. Real Wheel Picker, modern tarayıcıların kriptografik rastgele sayı üreteci olan crypto.getRandomValues() fonksiyonunu kullanır. Her seçeneğin seçilme olasılığı tam olarak eşittir.",
+  },
+  {
+    q: "Çarka kendi seçeneklerimi ekleyebilir miyim?",
+    a: "Evet. Seçeneklerini “Katılımcı” sekmesine her satıra bir tane olacak şekilde yaz ya da hazır bir listeyi yapıştır. İstediğin kadar seçenek ekleyebilirsin; çark otomatik olarak uyum sağlar.",
+  },
+  {
+    q: "Aynı seçeneğin iki kez çıkmasını nasıl önlerim?",
+    a: "Çekilişten sonra “Kazananı çıkar ve çevir” düğmesine tıkla: çıkan seçenek çarktan silinir ve çark hemen yeniden döner.",
+  },
+  {
+    q: "Bir seçeneğe daha fazla şans verebilir miyim?",
+    a: "Bu çarkta hayır: burada her seçeneğin şansı eşittir. Farklı şanslar için <a href=\"/weighted-random-picker\">yüzdeli çarkı</a> kullanabilirsin (İngilizce).",
+  },
+  {
+    q: "Ücretsiz mi?",
+    a: "Tamamen ücretsiz. Kayıt yok, indirme yok, ödeme yok.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "Şans Çarkı Online — Real Wheel Picker",
+      "name": "Şans çarkı online — Real Wheel Picker",
       "url": "https://realwheelpicker.com/sans-carki",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
@@ -26,24 +56,17 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Şans çarkı gerçekten rastgele mi?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Evet. Real Wheel Picker, modern tarayıcıların kriptografik standardı olan window.crypto.getRandomValues() kullanır. Her seçeneğin seçilme olasılığı tam olarak eşittir." },
-        },
-        {
-          "@type": "Question",
-          "name": "Çarka kendi seçeneklerimi ekleyebilir miyim?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Evet. Herhangi bir etiketin üzerine tıklayarak düzenleyebilirsin. İstediğin kadar seçenek ekleyebilirsin, çark otomatik olarak uyum sağlar." },
-        },
-      ],
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": "https://realwheelpicker.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Şans Çarkı" },
+        { "@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://realwheelpicker.com/tr" },
+        { "@type": "ListItem", "position": 2, "name": "Şans çarkı" },
       ],
     },
   ],
@@ -58,100 +81,84 @@ const defaultParticipants = [
   { pseudo: "Seçenek 6", weight: 1 },
 ];
 
-const USOS = [
-  "Karar vermek — ne yiyeceğini, nereye gideceğini seç",
-  "Sosyal medya çekilişleri — Instagram, TikTok, YouTube",
-  "Sınıf aktiviteleri — öğrenci seçimi ve görev dağılımı",
-  "Parti oyunları — kim başlar, kim görev yapar",
-  "Takım kararları — rastgele ve adil atamalar",
-  "Her türlü rastgele seçim için",
+const STEPS = [
+  {
+    title: "Seçeneklerini yaz",
+    text: "“Katılımcı” sekmesinde her satıra bir tane yaz ya da virgülle ayır. Hazır bir listeyi de yapıştırabilirsin; tekrar eden isimler yalnızca bir kez sayılır.",
+  },
+  {
+    title: "Çarkı çevir",
+    text: "Çarkın ortasına ya da “Çarkı çevir” düğmesine tıkla. Sonucu tarayıcının kriptografik rastgele sayı üreteci <code>crypto.getRandomValues()</code> belirler: her seçeneğin şansı tam olarak eşittir.",
+  },
+  {
+    title: "Devam et",
+    text: "“Tekrar çevir” aynı listeyle yeniden çeker; “Kazananı çıkar ve çevir” ise önce çıkan seçeneği çarktan siler. Son sonuçları “Sonuçlar” sekmesinde görürsün.",
+  },
+];
+
+const USES = [
+  { title: "Karar vermek", text: "Ne yiyeceğini, nereye gideceğini çark seçsin." },
+  { title: "Sosyal medya çekilişleri", text: "Instagram, TikTok veya YouTube katılımcılarının listesini yapıştır, kazananı herkesin gözü önünde belirle." },
+  { title: "Sınıf etkinlikleri", text: "Rastgele öğrenci seçimi ve görev dağılımı." },
+  { title: "Parti oyunları", text: "Kim başlar, görevi kim yapar?" },
+  { title: "Takım kararları", text: "Rastgele ve adil görev atamaları." },
+  { title: "Her türlü rastgele seçim", text: "Sonucun tarafsız olması gereken her durumda." },
 ];
 ---
 
 <Layout title={title} description={description} canonical={canonical} locale={locale} jsonLd={jsonLd}>
   <div class="relative min-h-screen overflow-hidden scene-names">
     <div class="relative z-10">
-      <HeaderIsland client:load />
+      <HeaderIsland client:load lang="tr" />
       <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
 
         <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
-          <a href="/" class="hover:text-primary transition-colors">Ana Sayfa</a>
+          <a href="/tr" class="hover:text-primary transition-colors">Ana sayfa</a>
           <span>/</span>
-          <span class="text-foreground">Şans Çarkı</span>
+          <span class="text-foreground">Şans çarkı</span>
         </nav>
 
         <section class="page-hero">
           <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">
-            Şans Çarkı Online — Ücretsiz Rastgele Çark Çevir
+            Şans çarkı online — ücretsiz rastgele çark çevir
           </h1>
           <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Karar veremiyorsun? Seçeneklerini ekle, çarkı çevir ve şans karar versin. Ücretsiz, kayıt gerekmez, kriptografik olarak adil.
           </p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load />
-
-        <section class="ruled text-sm text-muted-foreground leading-relaxed">
-          <p>
-            <strong class="text-foreground">Şans çarkı online:</strong> Seçeneklerini yaz, Çevir düğmesine tıkla ve sonuç <code>window.crypto.getRandomValues()</code> ile belirlenir — her seçenek tam olarak eşit olasılığa sahiptir. Sıfır önyargı, sıfır manipülasyon.
-          </p>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Şans çarkı kullanım alanları</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USOS.map((uso, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{uso}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="tr" />
 
         <AdPlaceholder position="after-use-cases" client:visible />
 
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Sık sorulan sorular</h2>
-          <div class="space-y-3">
-            {[
-              ["Şans çarkı gerçekten rastgele mi?", "Evet. Tarayıcıların kriptografik standardı olan window.crypto.getRandomValues() kullanıyoruz. Her seçenek tam olarak eşit olasılığa sahip."],
-              ["Kendi seçeneklerimi ekleyebilir miyim?", "Evet. Herhangi bir etikete tıklayarak düzenleyebilirsin. İstediğin kadar seçenek ekle."],
-              ["Ücretsiz mi?", "Tamamen ücretsiz. Kayıt yok, indirme yok, ödeme yok."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Diğer araçlar</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Coin Flip", href: "/coin-flip" },
-              { label: "Yes or No Wheel", href: "/yes-no-wheel" },
-              { label: "Random Decision Maker", href: "/decision-wheel" },
-            ].map((link) => (
-              <a href={link.href}
-                class="chip-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="text-center py-6">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Tam araç <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandSteps title="Şans çarkı nasıl çalışır?" steps={STEPS} />
+          <BandFacts title="Şans çarkı kullanım alanları" tint="blue" items={USES} />
+          <BandText
+            title="Adil sonuç, sıfır manipülasyon"
+            paragraphs={[
+              "Sonuç ne animasyona ne de tıklayan kişiye bağlıdır: onu tarayıcına yerleşik kriptografik üreteç <code>crypto.getRandomValues()</code> belirler, <code>Math.random()</code> gibi tahmin edilebilir bir formül değil. Sıfır önyargı, sıfır manipülasyon.",
+              "Listen hiçbir sunucuya gönderilmez: tarayıcında kalır ve sayfayı kapattığında silinir. Saklamak istersen paylaş düğmesini kullan; tüm listeyi içeren bir bağlantı oluşturur.",
+            ]}
+          />
+          <BandFaq title="Sık sorulan sorular" items={FAQ} />
+          <BandLinks
+            title="Diğer araçlar"
+            tint="gold"
+            links={[
+              { href: "/tr", title: "Çark çevir", desc: "Türkçe tam sürüm: aynı anda birden fazla çark, çekiliş başlığı ve ayarlar." },
+              { href: "/coin-flip", title: "Yazı tura (İngilizce)", desc: "Tam olarak 50/50 bir yazı tura." },
+              { href: "/yes-no-wheel", title: "Evet mi hayır mı çarkı (İngilizce)", desc: "Rastgele bir evet ya da hayır." },
+              { href: "/decision-wheel", title: "Karar çarkı (İngilizce)", desc: "Seçeneklerini çarka koy, kararı çark versin." },
+              { href: "/weighted-random-picker", title: "Yüzdeli çark (İngilizce)", desc: "Her seçeneğe kendi şansı." },
+              { href: "/random-number-picker", title: "Rastgele sayı (İngilizce)", desc: "Bir aralıktan sayı, örneğin 1 ile 100 arası." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>
-      <GlobalFooterIsland client:idle />
+      <GlobalFooterIsland client:idle lang="tr" />
     </div>
   </div>
 </Layout>

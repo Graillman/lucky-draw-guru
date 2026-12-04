@@ -12,7 +12,7 @@ const STR = {
     tables: 'Tables',
     tableNames: { creatures: 'Créatures', classes: 'Classes', loot: 'Butin', encounters: 'Rencontres', fate: 'Coups du sort' },
     myTables: 'Mes tables',
-    myTablesEmpty: 'Range ici tes propres listes : PNJ, tavernes, sorts… Elles restent dans ce navigateur.',
+    myTablesEmpty: 'Rangez ici vos propres listes : PNJ, tavernes, sorts… Elles restent dans ce navigateur.',
     saveTable: 'Enregistrer la liste comme table',
     tableName: 'Nom de la table',
     saveBtn: 'Enregistrer',
@@ -23,13 +23,13 @@ const STR = {
     no: 'Non',
     tableSaved: 'Table « {x} » enregistrée.',
     tableUpdated: 'Table « {x} » mise à jour.',
-    tablesFull: '12 tables au maximum : supprimes-en une d’abord.',
+    tablesFull: '12 tables au maximum : supprimez-en une d’abord.',
     entries: 'Entrées',
     entry: 'entrée',
     entriesN: 'entrées',
     namesAria: 'Entrées, une par ligne',
     weighted: 'Pondéré',
-    weightedSub: 'Rends certaines entrées plus rares',
+    weightedSub: 'Rendez certaines entrées plus rares',
     sound: 'Son et vibration',
     odds: 'Chances',
     shares: 'parts',
@@ -48,9 +48,10 @@ const STR = {
     verifyBad: '✗ Ce tirage ne correspond pas à son empreinte.',
     unavailable: 'non disponible dans ce navigateur',
     fate: 'Le destin a choisi',
+    said: 'Le destin a choisi : {who}',
     again: 'Relancer',
     removeAgain: 'Retirer et relancer',
-    hint: 'Appuie au centre, ou lance la roue d’un geste.',
+    hint: 'Appuyez au centre, ou lancez la roue d’un geste.',
     share: 'Copier le lien de la roue',
     shared: 'Lien copié',
     shareManual: 'Le lien est dans la barre d’adresse',
@@ -111,6 +112,7 @@ const STR = {
     verifyBad: '✗ This draw does not match its fingerprint.',
     unavailable: 'not available in this browser',
     fate: 'Fate has chosen',
+    said: 'Fate has chosen: {who}',
     again: 'Spin again',
     removeAgain: 'Remove and spin again',
     hint: 'Tap the centre, or flick the wheel like a real one.',
@@ -165,7 +167,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
           <canvas id="fw-wheel" aria-hidden="true"></canvas>
           <canvas id="fw-fx" aria-hidden="true"></canvas>
           <button type="button" class="fw-hub" id="fw-spin" aria-label={T.spinAria}></button>
-          <div class="fw-result" id="fw-result" role="status" aria-live="polite">
+          <div class="fw-result" id="fw-result">
             <p class="fw-result-cap">{T.fate}</p>
             <p class="fw-result-who" id="fw-resWho"></p>
             <div class="fw-row">
@@ -173,6 +175,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
               <button type="button" class="fw-btn" id="fw-removeAgain">{T.removeAgain}</button>
             </div>
           </div>
+          <p class="fw-sr" id="fw-said" role="status" aria-live="polite"></p>
         </div>
         <p class="fw-hint">{T.hint}</p>
       </div>
@@ -242,6 +245,8 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 .fw[data-world="celeste"] { --bg: #1b2450; --bg2: #6a4f86; --surface: #221f45; --surface-2: #2d2955; --line: #554c86; --accent: #ffd873; --accent-ink: #2a2340; --ink-soft: #d7cfe8; }
 .fw *, .fw *::before, .fw *::after { box-sizing: border-box; }
 .fw [hidden] { display: none !important; }
+.fw:focus { outline: none; }   /* the stage takes focus while it covers the screen */
+.fw-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .fw-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .fw[data-world="arcane"] .fw-sky, .fw[data-world="celeste"] .fw-sky { opacity: 1; }
 .fw-sky i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; }
@@ -270,13 +275,15 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
   .fw-stage { max-width: min(760px, calc(100vh - 276px)); max-width: min(760px, calc(100svh - 276px)); }
 }
 .fw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#fw-wheel { touch-action: none; cursor: grab; }
+/* a finger can still scroll the page up and down over the wheel (and zoom); a sideways drag spins it (core.ts) */
+#fw-wheel { touch-action: pan-y; touch-action: pan-y pinch-zoom; cursor: grab; }
 #fw-fx { pointer-events: none; }
 .fw-hub { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .fw-hub-haptic { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; transform: translate(-50%, -50%); margin: 0; opacity: 0; cursor: pointer; }
 .fw-hint { margin: 0; text-align: center; color: var(--ink-soft); font-size: 14px; }
-.fw-result { position: absolute; left: 50%; bottom: 3%; width: min(90%, 360px); transform: translate(-50%, 14px) scale(.96); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, 1.3, .4, 1); background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 30px -10px var(--accent); padding: 14px 16px 16px; text-align: center; }
-.fw-result.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+/* hidden, not just transparent, once it has faded out: its buttons then leave the tab order */
+.fw-result { position: absolute; left: 50%; bottom: 3%; width: min(90%, 360px); transform: translate(-50%, 14px) scale(.96); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, 1.3, .4, 1), visibility 0s linear .35s; background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 30px -10px var(--accent); padding: 14px 16px 16px; text-align: center; }
+.fw-result.show { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); pointer-events: auto; transition-delay: 0s; }
 .fw-result-cap { margin: 0; font: 600 12px/1.2 var(--display); color: var(--accent); text-transform: uppercase; letter-spacing: .16em; }
 .fw-result-who { margin: 6px 0 12px; font: 700 30px/1.15 var(--display); overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 0 18px var(--accent); }
 .fw-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -353,7 +360,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 </style>
 
 <script>
-import { createWheel, createAudio, createHaptics, drawLabels, drawSeparators, mix, rgba, seeded, TAU, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
+import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, seeded, TAU, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
 import { createCommitter, cryptoUnit, pick, decide, fromHex, sha256, toHex, type ListItem } from '../lib/wheel/fair';
 
 type Ctx = CanvasRenderingContext2D;
@@ -914,6 +921,7 @@ function init(root: HTMLElement): void {
       return r;
     },
     onSpinStart() { audio.ensure(); hideResult(); lock(true); },
+    onSpinCancel() { lock(false); },
     onDragStart() { audio.ensure(); hideResult(); },
     onWin(i) {
       const e = wheel.entries()[i]; if (!e) return;
@@ -921,9 +929,13 @@ function init(root: HTMLElement): void {
       committer.renew(); lock(false);
       $('resWho').textContent = e.label; $('result').classList.add('show');
       $('removeAgain').hidden = wheel.entries().length < 3;
+      // the card itself is not a live region (it is hidden between results): this line speaks
+      const said = $('said'); said.textContent = '';
+      setTimeout(() => { said.textContent = String(T.said).replace('{who}', e.label); }, 40);
       setTimeout(sounds.win, 120);
     },
   });
+  const busy = () => wheel.state() === 'spinning' || wheel.state() === 'settle';
 
   /* ---------- entries ---------- */
   const names = $<HTMLTextAreaElement>('names');
@@ -955,7 +967,12 @@ function init(root: HTMLElement): void {
     save();
   }
   function lock(on: boolean): void { names.readOnly = on; ($('optWeighted') as HTMLInputElement).disabled = on; ($('simBtn') as HTMLButtonElement).disabled = on; }
-  function hideResult(): void { $('result').classList.remove('show'); }
+  function hideResult(): void {
+    const card = $('result');
+    // focus must not stay on a button that fades out of sight: the hub takes it
+    if (card.contains(document.activeElement)) $('spin').focus({ preventScroll: true });
+    card.classList.remove('show');
+  }
   names.addEventListener('input', () => { setTable(null); rebuild(); });
 
   /* ---------- tables ---------- */
@@ -1083,6 +1100,10 @@ function init(root: HTMLElement): void {
 
   /* ---------- worlds ---------- */
   function setWorld(id: WorldId, announce = false): void {
+    // Never while the wheel turns, whatever asks (click, arrow key): new entries
+    // cut the settle short, so the spin never ended (no result, list still locked,
+    // the same seed for the next draw).
+    if (busy()) return;
     world = id; root.dataset.world = id;
     root.querySelectorAll<HTMLButtonElement>('.fw-world').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.w === id)));
     painter.reset?.(); wheel.setEntries(buildEntries()); hideResult();
@@ -1091,12 +1112,14 @@ function init(root: HTMLElement): void {
   }
   root.querySelector('.fw-worlds')?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button[data-w]') as HTMLButtonElement | null;
-    if (b && wheel.state() !== 'spinning' && wheel.state() !== 'settle') setWorld(b.dataset.w as WorldId, true);
+    if (b && !busy()) setWorld(b.dataset.w as WorldId, true);
   });
   root.querySelector('.fw-worlds')?.addEventListener('keydown', (e) => {
     const k = (e as KeyboardEvent).key; if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+    e.preventDefault();
+    if (busy()) return;      // as with a click: the world stays while the wheel turns
     const ids = Object.keys(WORLDS) as WorldId[], i = ids.indexOf(world), n = ids[(i + (k === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
-    e.preventDefault(); setWorld(n, true); (root.querySelector(`.fw-world[data-w="${n}"]`) as HTMLButtonElement).focus();
+    setWorld(n, true); (root.querySelector(`.fw-world[data-w="${n}"]`) as HTMLButtonElement).focus();
   });
 
   /* ---------- controls ---------- */
@@ -1141,9 +1164,14 @@ function init(root: HTMLElement): void {
   }
 
   /* ---------- stage mode ---------- */
+  // While the stage covers the screen, the page behind it is inert and focus stays
+  // on the stage; closing it puts focus back where it was.
+  let letGo: (() => void) | null = null;
   function setStage(on: boolean): void {
     root.classList.toggle('is-stage', on); document.documentElement.style.overflow = on ? 'hidden' : '';
     const b = $('full'); b.setAttribute('aria-label', on ? T.exitFullscreen : T.fullscreen); b.title = on ? T.exitFullscreen : T.fullscreen;
+    if (on && !letGo) letGo = holdFocus(root);
+    else if (!on && letGo) { const undo = letGo; letGo = null; undo(); }
     try { if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) { /* CSS only */ }
   }
   $('full').addEventListener('click', () => setStage(!root.classList.contains('is-stage')));
@@ -1159,20 +1187,56 @@ function init(root: HTMLElement): void {
   });
 
   /* ---------- memory and share link ---------- */
-  const KEY = 'rwp:fantasy';
+  // One saved copy per page language: the French and English pages used to share
+  // one, and /roue-fantasy opened on the English creatures. A ready-made table is
+  // saved by its name, never its content (each page fills it in its own language),
+  // and the page as it first opens is not saved at all.
+  const KEY = 'rwp:fantasy:' + (document.documentElement.lang || lang).slice(0, 2).toLowerCase(), OLD_KEY = 'rwp:fantasy';
   const IDS = Object.keys(WORLDS) as WorldId[];
+  const READY: TableId[] = ['creatures', 'classes', 'loot', 'encounters', 'fate'];
+  const homeWorld: WorldId = IDS.includes(root.dataset.world as WorldId) ? (root.dataset.world as WorldId) : 'arcane';
+  type Saved = { n?: unknown; w?: unknown; p?: unknown; v?: unknown; t?: unknown };
+  const readyList = (t: unknown): string[] | null => (typeof t === 'string' && READY.includes(t as TableId) ? (T.data[t] as string[]) : null);
+  const sameNames = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
   function state() { const n = readNames(), w: Record<string, number> = {}; n.forEach((x) => { const v = weights.get(x); if (v && v !== 1) w[x] = v; }); return { n, w, p: weighted ? 1 : 0, v: world, t: table }; }
-  function apply(s: { n?: unknown; w?: unknown; p?: unknown; v?: unknown; t?: unknown } | null): boolean {
-    if (!s || !Array.isArray(s.n) || s.n.length < 1) return false;
-    names.value = s.n.slice(0, 200).map((x) => String(x).slice(0, 80)).join('\n');
+  /** What storage keeps (null: nothing, the page is as it first opens). */
+  function stored(): Saved | null {
+    const s = state(), ready = readyList(s.t);
+    if (!ready || !sameNames(s.n, ready)) return s;
+    const keep: Saved = { w: s.w, p: s.p, v: s.v, t: s.t };
+    return s.t === 'creatures' && s.v === homeWorld && !s.p && !Object.keys(s.w).length ? null : keep;
+  }
+  function apply(s: Saved | null): boolean {
+    if (!s || typeof s !== 'object') return false;
+    const ready = readyList(s.t), list: unknown[] | null = Array.isArray(s.n) && s.n.length ? s.n : ready;
+    if (!list || list.length < 1) return false;
+    names.value = list.slice(0, 200).map((x) => String(x).slice(0, 80)).join('\n');
     weights.clear();
     if (s.w && typeof s.w === 'object') for (const [k, x] of Object.entries(s.w as Record<string, unknown>)) { const v = Math.round(Number(x)); if (v >= 1 && v <= 99) weights.set(k, v); }
+    else if (s.t === 'loot' && ready && list === ready) (T.data.lootWeights as number[]).forEach((x, i) => weights.set(ready[i], x));
     weighted = !!s.p; ($('optWeighted') as HTMLInputElement).checked = weighted;
     if (typeof s.v === 'string' && IDS.includes(s.v as WorldId)) world = s.v as WorldId;
-    table = typeof s.t === 'string' && (['creatures', 'classes', 'loot', 'encounters', 'fate'].includes(s.t) || mine.some((m) => 'u:' + m.id === s.t)) ? s.t : null;
+    table = typeof s.t === 'string' && (READY.includes(s.t as TableId) || mine.some((m) => 'u:' + m.id === s.t)) ? s.t : null;
     return true;
   }
-  function save(): void { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) { /* private mode */ } }
+  function save(): void {
+    try { const s = stored(); if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+  }
+  function loadSaved(): Saved | null {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return s; } catch (e) { /* unreadable: start afresh */ }
+    return legacy();
+  }
+  // The key both languages shared until December 2026: what it holds moves to this
+  // page's key once; a ready-made table keeps its name, its content comes from this page.
+  function legacy(): Saved | null {
+    try {
+      const raw = localStorage.getItem(OLD_KEY); if (raw === null) return null;
+      localStorage.removeItem(OLD_KEY);
+      const s = JSON.parse(raw) as Saved | null;
+      if (s && typeof s === 'object' && readyList(s.t)) { delete s.n; delete s.w; }
+      return s;
+    } catch (e) { return null; }
+  }
   const b64enc = (s: string) => { const b = new TextEncoder().encode(s); let bin = ''; b.forEach((x) => { bin += String.fromCharCode(x); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const b64dec = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0)));
   function readShare() { const m = location.hash.match(/^#w=([A-Za-z0-9_-]+)$/); if (!m) return null; try { return JSON.parse(b64dec(m[1])); } catch (e) { return null; } }
@@ -1186,9 +1250,8 @@ function init(root: HTMLElement): void {
   /* ---------- boot ---------- */
   const sky = $('sky');
   for (let i = 0; i < 70; i++) { const s = document.createElement('i'); s.style.left = R() * 100 + '%'; s.style.top = R() * 100 + '%'; s.style.opacity = String(0.2 + R() * 0.7); sky.appendChild(s); }
-  const presetWorld = root.dataset.world as WorldId;
-  if (!apply(readShare()) && !apply((() => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } })())) {
-    world = IDS.includes(presetWorld) ? presetWorld : 'arcane';
+  if (!apply(readShare()) && !apply(loadSaved())) {
+    world = homeWorld;
     names.value = (T.data.creatures as string[]).join('\n'); table = 'creatures';
   }
   renderMine();

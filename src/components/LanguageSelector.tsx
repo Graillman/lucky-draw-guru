@@ -22,7 +22,7 @@ interface LanguageSelectorProps {
 }
 
 export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
 
   // A language is a page, not a coat of paint: switching the interface alone
   // left the page's own text in its first language (half-translated pages).
@@ -57,8 +57,12 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-1.5 px-2 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-          <img src={flagSrc(language)} alt={language.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
+        <button
+          className="flex items-center gap-1.5 px-2 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          aria-label={`${t.languageMenu} (${language.toUpperCase()})`}
+          title={t.languageMenu}
+        >
+          <img src={flagSrc(language)} alt="" width="20" height="14" className="rounded-[2px] object-cover" />
           <span className="text-xs font-semibold">{language.toUpperCase()}</span>
           <ChevronDown className="w-3 h-3" />
         </button>
@@ -74,8 +78,8 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
                 : 'hover:bg-muted'
             }`}
           >
-            <img src={flagSrc(lang)} alt={lang.toUpperCase()} width="20" height="14" className="rounded-[2px] object-cover" />
-            <span className="text-sm">{languageNames[lang]}</span>
+            <img src={flagSrc(lang)} alt="" width="20" height="14" className="rounded-[2px] object-cover" />
+            <span className="text-sm" lang={LANG_META[lang]?.hreflang ?? lang}>{languageNames[lang]}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

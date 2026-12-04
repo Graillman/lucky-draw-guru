@@ -3,38 +3,74 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SpinTheBottleIsland from '@/components/SpinTheBottleIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Jeu de la Bouteille en Ligne — Tourner la Bouteille Gratuit";
+const title = "Jeu de la bouteille en ligne : faire tourner la bouteille, gratuit";
 const description = "Jouez au jeu de la bouteille en ligne. Ajoutez les noms des joueurs, faites tourner la bouteille animée et voyez vers qui elle pointe. Gratuit, sans application.";
 const canonical = "/jeu-de-la-bouteille";
 
-const faqItems = [
+const STEPS = [
+  { title: "Ajoutez les joueurs", text: "Remplacez les noms par défaut par les prénoms de votre groupe, un par ligne (de 2 à 20 joueurs). Ils prennent place autour de la table." },
+  { title: "Tournez", text: "Cliquez sur la bouteille ou sur le bouton « Tourner la bouteille », ou appuyez sur Espace. La bouteille tourne, ralentit et s'arrête sur un joueur tiré au hasard." },
+  { title: "Action ou vérité", text: "Le joueur désigné s'illumine autour de la table. Choisissez Action ou Vérité pour tirer une carte (« Une autre » en tire une nouvelle), puis relancez pour le tour suivant." },
+];
+
+const VARIANTS = [
+  { title: "Action ou vérité", text: "La bouteille désigne un joueur, qui choisit Action ou Vérité : une carte lui donne alors une question sincère ou un défi à relever (le jeu en propose douze de chaque)." },
+  { title: "Tour de question", text: "Le joueur désigné doit répondre honnêtement à n'importe quelle question du groupe. Idéal pour faire connaissance." },
+  { title: "Attribution de tâche", text: "À chaque tour, le joueur désigné prend en charge une tâche ou un gage. Parfait pour les soirées." },
+  { title: "Formation d'équipes", text: "Répartissez les joueurs en équipes avant un jeu : chaque joueur désigné rejoint l'équipe suivante. Retirez son prénom de la liste et relancez jusqu'à ce que les équipes soient complètes." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "Combien de joueurs peut-on ajouter ?",
-    answer: "Le jeu de la bouteille supporte de 2 à 20 joueurs. Pour une meilleure expérience visuelle, 4 à 10 joueurs est idéal. Vous pouvez ajouter ou supprimer des joueurs entre les tours.",
+    q: "Combien de joueurs peut-on ajouter ?",
+    a: "De 2 à 20 joueurs. Pour bien voir la table, l'idéal est de 4 à 10 joueurs. Vous pouvez ajouter ou retirer des joueurs entre les tours, sans recommencer la partie.",
   },
   {
-    question: "Le résultat est-il vraiment aléatoire ?",
-    answer: "Oui. L'angle final utilise crypto.getRandomValues(), un générateur de nombres aléatoires cryptographiquement sécurisé intégré aux navigateurs. Le résultat ne peut pas être prédit ou manipulé.",
+    q: "Le résultat est-il vraiment aléatoire ?",
+    a: "Oui. Le joueur est tiré avec crypto.getRandomValues(), le générateur aléatoire cryptographique intégré à votre navigateur, avant que la bouteille ne se mette à tourner ; l'animation s'arrête ensuite sur ce joueur. Personne ne peut prévoir ni orienter le résultat.",
   },
   {
-    question: "Peut-on l'utiliser pour autre chose que le jeu classique ?",
-    answer: "Tout à fait. Utilisez-le pour décider qui paye l'addition, qui passe en premier, qui choisit le film du soir, ou qui pioche une carte. N'importe quelle situation où il faut désigner une personne au hasard dans un groupe.",
+    q: "Peut-on l'utiliser pour autre chose que le jeu classique ?",
+    a: "Tout à fait. Utilisez-le pour décider qui paie l'addition, qui passe en premier, qui choisit le film du soir ou qui pioche une carte : dès qu'il faut désigner une personne au hasard dans un groupe.",
   },
   {
-    question: "Fonctionne-t-il sur téléphone ?",
-    answer: "Oui. Le jeu est entièrement responsive et fonctionne sur tous les navigateurs mobiles. Tapez la bouteille ou le bouton pour tourner. Les noms s'adaptent aux petits écrans.",
+    q: "Fonctionne-t-il sur téléphone ?",
+    a: "Oui. Le jeu fonctionne dans tous les navigateurs mobiles. Touchez la bouteille ou le bouton « Tourner la bouteille » pour la lancer ; les prénoms s'adaptent aux petits écrans.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": title,
-  "description": description,
-  "url": "https://realwheelpicker.com/jeu-de-la-bouteille",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": title,
+      "description": description,
+      "url": "https://realwheelpicker.com/jeu-de-la-bouteille",
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Jeu de la Bouteille", "item": "https://realwheelpicker.com/jeu-de-la-bouteille" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -50,12 +86,6 @@ const jsonLd = {
     { hreflang: "x-default", href: "https://realwheelpicker.com/spin-the-bottle" },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Accueil", url: "https://realwheelpicker.com/tirage-au-sort" },
-    { name: "Jeu de la Bouteille", url: "https://realwheelpicker.com/jeu-de-la-bouteille" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load lang="fr" />
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
@@ -68,79 +98,35 @@ const jsonLd = {
 
       <section class="page-hero">
         <h1>Jeu de la bouteille en ligne — tourner la bouteille</h1>
-        <p>Ajoute les prénoms des joueurs, touche la bouteille et regarde-la tourner. Puis action ou vérité ? Gratuit, sans compte, sur tous les appareils.</p>
+        <p>Ajoutez les prénoms des joueurs, touchez la bouteille et regardez-la tourner. Puis action ou vérité&#8239;? Gratuit, sans compte, sur tous les appareils.</p>
       </section>
       <SpinTheBottleIsland lang="fr" client:load />
 
-      <section class="space-y-8">
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Comment jouer au jeu de la bouteille en ligne</h2>
-          <ol class="space-y-3 text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">1.</span>
-              <span><strong class="text-foreground">Ajoutez les joueurs :</strong> Remplacez les noms par défaut par les prénoms de votre groupe, un par ligne (de 2 à 20 joueurs). Ils se placent autour de la table.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">2.</span>
-              <span><strong class="text-foreground">Tournez :</strong> Cliquez sur la bouteille ou le bouton "Tourner la Bouteille". La bouteille tourne avec une animation réaliste et s'arrête sur un joueur aléatoire.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">3.</span>
-              <span><strong class="text-foreground">Action ou vérité :</strong> Le joueur désigné s'illumine autour de la table. Choisissez Action ou Vérité pour tirer une carte, puis relancez pour le tour suivant (la touche Espace marche aussi).</span>
-            </li>
-          </ol>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Variantes et règles du jeu de la bouteille</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            Le jeu de la bouteille classique existe depuis des décennies, mais les versions modernes
-            vont bien au-delà de l'original. Voici des variantes populaires que vous pouvez jouer
-            avec cet outil :
-          </p>
-          <ul class="space-y-2 text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Vérité ou Défi :</strong> La bouteille désigne un joueur qui doit choisir entre répondre à une question sincère ou relever un défi.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Tour de question :</strong> Le joueur désigné doit répondre honnêtement à n'importe quelle question du groupe. Idéal pour faire connaissance.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Attribution de tâche :</strong> À chaque tour, le joueur désigné prend en charge une tâche ou un gage. Parfait pour les soirées.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Formation d'équipes :</strong> Utilisez-le pour répartir aléatoirement les joueurs en équipes avant un jeu.</span></li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Questions fréquentes</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Outils similaires</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/tirage-au-sort", label: "Tirage au Sort", desc: "Roue de tirage au sort en ligne, gratuite." },
-            { href: "/roue-des-noms", label: "Roue des Noms", desc: "Roulette de noms aléatoire." },
-            { href: "/spin-the-bottle", label: "Spin the Bottle (EN)", desc: "Version anglaise de ce jeu." },
-            { href: "/templates", label: "Tous les templates", desc: "50 roues prêtes à utiliser." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps title="Comment jouer au jeu de la bouteille en ligne" steps={STEPS} />
+        <BandFacts
+          title="Variantes et règles du jeu de la bouteille"
+          lede={"Le jeu de la bouteille classique existe depuis des décennies, mais les versions modernes vont bien au-delà de l'original. Voici des variantes à jouer avec cet outil :"}
+          layout="list"
+          tint="blue"
+          items={VARIANTS}
+        />
+        <BandFaq title="Questions fréquentes" items={FAQ} />
+        <BandLinks
+          title="Outils similaires"
+          tint="gold"
+          links={[
+            { href: "/tirage-au-sort", title: "Tirage au sort", desc: "Roue de tirage au sort en ligne, gratuite." },
+            { href: "/roue-des-noms", title: "Roue des noms", desc: "Un prénom tiré au hasard, en classe ou entre amis." },
+            { href: "/tirage-aleatoire", title: "Tirage aléatoire", desc: "Une liste, un nom, en un clic." },
+            { href: "/pile-ou-face", title: "Pile ou face", desc: "Une pièce lancée en 3D, exactement 50/50." },
+            { href: "/roue-fantasy", title: "Roue fantasy", desc: "Créatures, classes, butin et cinq mondes à faire tourner." },
+            { href: "/tirage-au-sort-pondere", title: "Tirage au sort pondéré", desc: "Plus de tickets, plus de chances." },
+          ]}
+        />
+      </Bands>
 
     </main>
-    <GlobalFooterIsland client:load lang="fr" />
+    <GlobalFooterIsland client:idle lang="fr" />
   </div>
 </Layout>

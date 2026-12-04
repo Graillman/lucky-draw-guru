@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
-import { LanguageProvider } from "@/contexts/LanguageContext";
+import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
+import { useToolKeys } from "@/hooks/useToolKeys";
 
 // The yes or no wheel: a question, an even wheel, one big answer, a tally.
 // Odds are fixed on purpose: in "yes or no" half of the slices say YES and
@@ -20,10 +21,82 @@ const PATTERN: Record<Mode, Answer[]> = {
   yn: ["yes", "no", "yes", "no", "yes", "no", "yes", "no"],
   ynm: ["yes", "no", "maybe", "yes", "no", "maybe", "yes", "no", "maybe"],
 };
+// The button of the answer card, by language of the page.
+const CARD_TEXT: Record<string, { again: string }> = {
+  en: { again: "Spin again" },
+  fr: { again: "Relancer la roue" },
+  es: { again: "Girar de nuevo" },
+  de: { again: "Erneut drehen" },
+  pt: { again: "Girar novamente" },
+  it: { again: "Gira di nuovo" },
+};
 
 type Past = { question: string; answer: Answer };
 
+/** The answer, on the wheel: its button spins again; Escape or a click
+ *  outside the card closes it. */
+function AnswerCard({ answer, asked, again, onAgain, onClose }: {
+  answer: Answer;
+  asked: string;
+  again: string;
+  onAgain: () => void;
+  /** `hadFocus`: the card had the focus, which must go somewhere visible. */
+  onClose: (hadFocus: boolean) => void;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const againRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    // The button takes the focus, so Space or Enter spins again, unless the
+    // visitor is typing (the next question): the focus stays in the field.
+    const active = document.activeElement as HTMLElement | null;
+    const typing = !!active && (active.matches("input, textarea, select") || active.isContentEditable);
+    if (!typing) againRef.current?.focus({ preventScroll: true });
+    // On a short screen the answer can land below the fold: bring it into view.
+    const r = card.getBoundingClientRect();
+    if (r.bottom > window.innerHeight || r.top < 0) {
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      closeRef.current(card.contains(document.activeElement));
+    };
+    // A click anywhere outside the card closes it (the veil, the panel, the
+    // page). Its own button spins again; the launch button spins as well.
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Node && !card.contains(e.target)) closeRef.current(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  return (
+    <div className="ws-result" style={{ "--win": SLICE[answer] } as CSSProperties}>
+      {/* margin-block: centred on the veil, which scrolls if the card is taller */}
+      <div className="yn-answer" data-answer={answer} ref={cardRef} style={{ marginBlock: "auto", flexShrink: 0 }}>
+        {asked && <p className="yn-answer-q">{asked}</p>}
+        <p className="yn-answer-word">{WORD[answer]}</p>
+        <button ref={againRef} type="button" className="ticket-btn ticket-btn-solid yn-again" style={{ marginTop: 12 }} onClick={onAgain}>
+          {again}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const YesNoWheelInner = () => {
+  const { language } = useLanguage();
+  const card = CARD_TEXT[language] ?? CARD_TEXT.en;
   const [mode, setMode] = useState<Mode>("yn");
   const [question, setQuestion] = useState("");
   const [isSpinning, setIsSpinning] = useState(false);
@@ -32,7 +105,10 @@ const YesNoWheelInner = () => {
   const [tally, setTally] = useState<Record<Answer, number>>({ yes: 0, no: 0, maybe: 0 });
   const [past, setPast] = useState<Past[]>([]);
   const [confetti, setConfetti] = useState(false);
-  const answerRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const deskLaunchRef = useRef<HTMLButtonElement>(null);
+  const mobileLaunchRef = useRef<HTMLButtonElement>(null);
+  const refocusLaunch = useRef(false);
 
   const slices = PATTERN[mode];
   const participants = useMemo(() => slices.map((a) => ({ pseudo: WORD[a], weight: 1 })), [slices]);
@@ -67,50 +143,37 @@ const YesNoWheelInner = () => {
     setAnswer(null);
   };
 
-  // Enter spins from the question box; Space or Enter spins elsewhere, except
-  // on a button, a link or another field.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== " " && e.key !== "Enter") return;
-      const el = e.target as HTMLElement | null;
-      if (el?.id === "yn-question") {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          spin();
-        }
-        return;
-      }
-      if (el?.closest?.("button, a, input, textarea, select, [contenteditable]")) return;
-      e.preventDefault();
-      spin();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [spin]);
+  // Space or Enter spins while the visitor is on the tool (pointer over it,
+  // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
+  useToolKeys(rootRef, spin);
 
-  // On a short screen the answer can land below the fold: bring it into view.
+  const closeAnswer = useCallback((hadFocus: boolean) => {
+    refocusLaunch.current = hadFocus;
+    setAnswer(null);
+  }, []);
+
+  // The card closed with Escape while it had the focus: the focus goes to the
+  // launch button that is on screen (side panel, or under the wheel on phones).
   useEffect(() => {
-    const el = answerRef.current;
-    if (!answer || !el) return;
-    const r = el.getBoundingClientRect();
-    if (r.bottom > window.innerHeight || r.top < 0) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-    }
+    if (answer || !refocusLaunch.current) return;
+    refocusLaunch.current = false;
+    const button = [deskLaunchRef.current, mobileLaunchRef.current].find((b) => b && b.getClientRects().length > 0);
+    button?.focus({ preventScroll: true });
   }, [answer]);
 
   const total = tally.yes + tally.no + tally.maybe;
   const shown: Answer[] = mode === "ynm" || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
+  const showAnswer = answer !== null && !isSpinning;
 
-  const launch = (
-    <button type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
+  const launch = (ref: typeof deskLaunchRef) => (
+    <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
       {answer ? "Spin again" : "Spin the wheel"}
     </button>
   );
 
   return (
     <div className="ws-bleed">
-      <div className="ws">
+      <div className="ws" ref={rootRef}>
         <section className="ws-stage">
           <SpinningWheel
             participants={participants}
@@ -121,14 +184,13 @@ const YesNoWheelInner = () => {
             mode="simple"
             winnersCount={1}
           />
-          <div className="ws-launch-mobile">{launch}</div>
-          {answer && !isSpinning && (
-            <div className="ws-result" onClick={() => setAnswer(null)}>
-              <div className="yn-answer" data-answer={answer} ref={answerRef}>
-                {asked && <p className="yn-answer-q">{asked}</p>}
-                <p className="yn-answer-word">{WORD[answer]}</p>
-              </div>
-            </div>
+          {/* On phones the answer's veil covers the stage: the launch button
+              stays above it, so one tap spins again. */}
+          <div className="ws-launch-mobile" style={showAnswer ? { position: "relative", zIndex: 31 } : undefined}>
+            {launch(mobileLaunchRef)}
+          </div>
+          {showAnswer && (
+            <AnswerCard answer={answer} asked={asked} again={card.again} onAgain={spin} onClose={closeAnswer} />
           )}
           <p className="sr-only" aria-live="polite">{answer ? `${asked ? `${asked} ` : ""}${WORD[answer]}` : ""}</p>
         </section>
@@ -141,9 +203,16 @@ const YesNoWheelInner = () => {
                 id="yn-question"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter in the question box asks it.
+                  if (e.key !== "Enter" || e.repeat || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  spin();
+                }}
                 maxLength={120}
                 placeholder="Type your question (optional)"
                 autoComplete="off"
+                enterKeyHint="go"
               />
             </div>
 
@@ -189,7 +258,7 @@ const YesNoWheelInner = () => {
             )}
           </div>
           <div className="ws-panel-foot">
-            <div className="ws-launch-desk">{launch}</div>
+            <div className="ws-launch-desk">{launch(deskLaunchRef)}</div>
           </div>
         </aside>
       </div>

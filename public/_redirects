@@ -1,40 +1,53 @@
-# Cloudflare Pages - edge redirects (301)
+# Cloudflare Pages - edge redirects (301). The ONLY place where redirects live:
+# Cloudflare applies these rules even when a built file matches the path
+# ("Redirects are always followed, regardless of whether or not an asset matches
+# the incoming request" - Pages docs), so a leftover page can never shadow a rule.
+# astro.config.mjs has no `redirects` any more: without an adapter Astro turned them
+# into meta-refresh pages, a weaker signal than a 301.
 #
-# 2026-12-02: removed the 42 "/page/ -> /page" trailing-slash rules added on 2026-05-01.
-# Astro builds every page as page/index.html (default build.format "directory"), so
-# Cloudflare Pages already redirects /page -> /page/. Together with "/page/ -> /page"
-# here, that created an infinite redirect loop (ERR_TOO_MANY_REDIRECTS) on 42 pages.
-# Do not add trailing-slash rules here unless the build output format is changed too.
+# Trailing slashes: astro.config.mjs builds /page.html (build.format "file"), which
+# Cloudflare serves at /page and redirects /page/ -> /page by itself. Do not add
+# "/page/ -> /page" rules for real pages. The "/old/" lines below only cover old
+# addresses that have no page any more.
+#
+# Link to the targets directly in the site: a redirect is for old links only.
 
-# Removed tools (Noé 2026-05-04) — 301 to the closest functional equivalent
-# so all the existing internal links and external backlinks keep their value.
+# Removed tools (2026-05-04) - 301 to the closest functional equivalent
+# so existing internal links and external backlinks keep their value.
 /random-wheel                    /wheel-of-names                 301
 /random-wheel/                   /wheel-of-names                 301
 /random-name-picker              /wheel-of-names                 301
 /random-name-picker/             /wheel-of-names                 301
 /team-generator                  /classroom-picker               301
 /team-generator/                 /classroom-picker               301
-/secret-santa-picker             /giveaway-picker                301
-/secret-santa-picker/            /giveaway-picker                301
 /raffle-picker                   /giveaway-picker                301
 /raffle-picker/                  /giveaway-picker                301
+/secret-santa-picker             /giveaway-picker                301
+/secret-santa-picker/            /giveaway-picker                301
 
-# Legacy short slugs (already in astro.config.mjs but reinforced at edge)
+# Legacy short slugs
 /random-team-selector            /classroom-picker               301
 /random-team-selector/           /classroom-picker               301
 /yes-or-no-wheel                 /yes-no-wheel                   301
 /yes-or-no-wheel/                /yes-no-wheel                   301
 /random-number-generator         /random-number-picker           301
 /random-number-generator/        /random-number-picker           301
+/random-decision-maker           /decision-wheel                 301
+/random-decision-maker/          /decision-wheel                 301
+/random-winner-picker            /giveaway-picker                301
+/random-winner-picker/           /giveaway-picker                301
 
-# Pages that only redirect: real 301 at the edge instead of a meta-refresh page
+# Old pages that only redirected (meta-refresh stubs): real 301 at the edge
 /probability-picker              /weighted-random-picker         301
 /probability-picker/             /weighted-random-picker         301
 /social-giveaway                 /giveaway-picker                301
 /social-giveaway/                /giveaway-picker                301
 /teacher-picker                  /classroom-picker               301
 /teacher-picker/                 /classroom-picker               301
-/random-decision-maker           /decision-wheel                 301
-/random-decision-maker/          /decision-wheel                 301
-/random-winner-picker            /giveaway-picker                301
-/random-winner-picker/           /giveaway-picker                301
+
+# Duplicate templates merged into the main tool pages (2026-12-04); both pages
+# already declared these targets as their canonical URL.
+/templates/coin-flip-wheel       /coin-flip                      301
+/templates/coin-flip-wheel/      /coin-flip                      301
+/templates/truth-or-dare-wheel   /truth-or-dare-wheel            301
+/templates/truth-or-dare-wheel/  /truth-or-dare-wheel            301

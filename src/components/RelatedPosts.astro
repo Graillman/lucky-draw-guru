@@ -1,0 +1,47 @@
+---
+// Three more guides at the end of a guide: first from the same shelf (the
+// next ones after this guide, so neighbours change from page to page), then
+// from the others. Built with the page: no script.
+import { POSTS, SHELVES, type Post, type Shelf } from "@/data/blogPosts";
+
+interface Props {
+  currentSlug: string;
+}
+const { currentSlug } = Astro.props;
+
+const here = POSTS.find((p) => p.slug === currentSlug);
+// A guide that is not listed (kept out of search) still gets neighbours.
+const shelf: Shelf | undefined = here?.tag ?? (currentSlug.includes("giveaway") ? "Giveaways" : undefined);
+
+function after<T>(list: T[], at: number): T[] {
+  if (list.length === 0) return list;
+  const k = ((at % list.length) + list.length) % list.length;
+  return [...list.slice(k), ...list.slice(0, k)];
+}
+
+const shelfPosts = shelf ? POSTS.filter((p) => p.tag === shelf) : [];
+const at = shelfPosts.findIndex((p) => p.slug === currentSlug);
+let picks: Post[] = after(shelfPosts, at + 1).filter((p) => p.slug !== currentSlug).slice(0, 3);
+if (picks.length < 3) {
+  const others = POSTS.filter((p) => p.slug !== currentSlug && !picks.includes(p));
+  const start = Math.max(0, POSTS.findIndex((p) => p.slug === currentSlug));
+  picks = [...picks, ...after(others, start).slice(0, 3 - picks.length)];
+}
+---
+<section class="read-next" aria-labelledby="read-next-title">
+  <div class="read-next-head">
+    <h2 id="read-next-title" class="read-next-title">Keep reading</h2>
+    <a href="/blog" class="link-ink">All guides</a>
+  </div>
+  <ul class="post-list is-three" role="list">
+    {picks.map((p) => (
+      <li>
+        <a href={p.slug} class="post" style={`--shelf: ${SHELVES[p.tag].paint}`}>
+          <span class="post-shelf">{SHELVES[p.tag].label}</span>
+          <span class="post-title">{p.title}</span>
+          <span class="post-meta">{p.minutes} min read</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

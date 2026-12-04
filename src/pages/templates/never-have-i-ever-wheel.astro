@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Never Have I Ever Wheel — Random Questions Spinner";
 const description = "Spin the Never Have I Ever wheel for random questions. 10 prompts pre-loaded. Perfect for parties, sleepovers, and icebreakers. Free, instant, customizable.";
@@ -17,11 +22,11 @@ const faqItems = [
   },
   {
     question: "Is this appropriate for kids?",
-    answer: "The pre-loaded prompts are mild and family-appropriate. You can further edit them to remove anything that doesn't fit your group. Add kid-friendly versions like 'Never have I ever stayed up past midnight' or 'Never have I ever eaten a whole pizza'.",
+    answer: "The pre-loaded prompts are mild: nothing explicit, nothing about alcohol. A few of them, like “Lied to skip work” or “Ghosted someone”, suit teens and adults better, so edit the list to remove anything that doesn't fit your group. Add kid-friendly versions like “Never have I ever stayed up past midnight” or “Never have I ever eaten a whole pizza”.",
   },
   {
     question: "How many prompts should I put on the wheel?",
-    answer: "10-15 is ideal. Enough variety for a full game session without running out of questions, but not so many that the same prompt never comes up twice and tension never builds.",
+    answer: "10 to 15 is ideal. Enough variety for a full game session without running out of questions, but not so many that the same prompt never comes up twice and tension never builds.",
   },
 ];
 
@@ -56,7 +61,7 @@ const jsonLd = {
     position: relative;
     background: #060002;
     color: #f0d0d0;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Fond noir/rouge profond */
@@ -179,64 +184,18 @@ const jsonLd = {
   .nhie-subtitle { color: #c08888; }
   .nhie-badge    { color: #806060; font-size: 0.875rem; }
 
-  /* Breadcrumb */
-  .nhie-breadcrumb a         { color: rgba(200,100,110,0.7); text-decoration: none; transition: color 0.2s; }
-  .nhie-breadcrumb a:hover   { color: #ff6666; }
-  .nhie-breadcrumb .sep      { color: rgba(160,60,70,0.5); }
-  .nhie-breadcrumb .cur      { color: rgba(240,190,190,0.9); }
 
-  /* Cards */
-  .nhie-card {
-    background: rgba(30, 0, 8, 0.85);
-    border: 1px solid rgba(200, 0, 40, 0.4);
-    border-radius: 16px;
-    padding: 1.5rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 35px rgba(180,0,30,0.2), inset 0 1px 0 rgba(255,80,80,0.07);
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .nhie-sky,
+    .nhie-spotlight,
+    .nhie-halo,
+    .nhie-mist,
+    .nhie-sparkle,
+    .nhie-scan,
+    .nhie-title { animation: none !important; }
   }
-  .nhie-card h2 { color: #ff5566; text-shadow: 0 0 12px rgba(255,30,50,0.5); margin-bottom: 0.5rem; }
-  .nhie-card p, .nhie-card li { color: #c09898; line-height: 1.65; }
 
-  .nhie-tag {
-    background: rgba(120, 0, 20, 0.28);
-    border: 1px solid rgba(200, 0, 40, 0.4);
-    border-radius: 10px;
-    padding: 1rem;
-  }
-  .nhie-tag .tag-label { color: #ff7788; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.2rem; }
-  .nhie-tag .tag-desc  { color: #b09090; font-size: 0.875rem; }
-
-  /* FAQ */
-  .nhie-faq {
-    background: rgba(20, 0, 5, 0.9);
-    border: 1px solid rgba(180, 0, 30, 0.32);
-    border-radius: 12px;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
-  }
-  .nhie-faq .faq-q { color: #ff6677; font-weight: 600; margin-bottom: 0.5rem; }
-  .nhie-faq .faq-a { color: #b09090; font-size: 0.875rem; line-height: 1.6; }
-
-  /* Related links */
-  .nhie-link {
-    display: flex; align-items: flex-start; gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(20, 0, 5, 0.8);
-    border: 1px solid rgba(180, 0, 30, 0.3);
-    border-radius: 12px;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    backdrop-filter: blur(8px);
-  }
-  .nhie-link:hover {
-    border-color: rgba(255, 50, 60, 0.65);
-    box-shadow: 0 0 22px rgba(200, 0, 30, 0.3);
-  }
-  .nhie-link .arrow      { color: #dd0022; font-weight: 700; font-size: 0.875rem; margin-top: 2px; flex-shrink: 0; }
-  .nhie-link .link-title { color: #ff6677; font-weight: 600; }
-  .nhie-link .link-desc  { color: #907878; font-size: 0.875rem; }
-
-  .section-title { color: #ff5566; text-shadow: 0 0 12px rgba(255,30,50,0.45); }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -247,17 +206,17 @@ const jsonLd = {
     { name: "Never Have I Ever Wheel", url: "https://realwheelpicker.com/templates/never-have-i-ever-wheel" },
   ]} />
 
-  <div class="nhie-page">
+  <div class="nhie-page dark">
 
     <!-- Fond atmosphérique (position: fixed) -->
-    <div class="nhie-sky"></div>
-    <div class="nhie-spotlight"></div>
-    <div class="nhie-halo"></div>
-    <div class="nhie-mist"></div>
-    <div class="nhie-scan"></div>
+    <div aria-hidden="true" class="nhie-sky"></div>
+    <div aria-hidden="true" class="nhie-spotlight"></div>
+    <div aria-hidden="true" class="nhie-halo"></div>
+    <div aria-hidden="true" class="nhie-mist"></div>
+    <div aria-hidden="true" class="nhie-scan"></div>
 
     <!-- 20 sparkles scintillants -->
-    <div class="nhie-sparkles">
+    <div aria-hidden="true" class="nhie-sparkles">
       {Array.from({length: 20}).map((_, i) => (
         <div class="nhie-sparkle" style={`--sl:${(i*17+5)%96}%;--st:${(i*13+8)%90}%;--sw:${2+(i%3)}px;--sc:${i%3===0?'#ff2200':i%3===1?'#ff6600':'#cc0022'};--sdur:${2+(i*0.4)%3}s;--sdelay:-${(i*0.7)%4}s`}></div>
       ))}
@@ -267,12 +226,12 @@ const jsonLd = {
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="nhie-breadcrumb text-xs flex gap-1 mb-8">
-          <a href="/">Home</a>
-          <span class="sep">/</span>
-          <a href="/templates">Templates</a>
-          <span class="sep">/</span>
-          <span class="cur">Never Have I Ever Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-8">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Never Have I Ever Wheel</span>
         </nav>
 
         <section class="text-center space-y-4 py-2 md:py-6 mb-8">
@@ -295,77 +254,44 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="nhie-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">How to Play Never Have I Ever</h2>
-            <p>
-              Never Have I Ever is a party game where players take turns making statements about things they have never done. Anyone who HAS done the thing must acknowledge it &mdash; and in drinking game versions, take a sip. The original version requires creative prompt generation, which is where games slow down and people repeat themselves.
-            </p>
-            <p>
-              The wheel solves the blank-mind problem. Instead of everyone trying to think of interesting prompts on the spot, the wheel generates them randomly. This keeps the game moving and surfaces prompts that nobody would think to say out loud unprompted.
-            </p>
-            <p>
-              Customize the wheel with prompts you know will land well for your specific group. Generic prompts work, but prompts built around shared history create better moments.
-            </p>
-          </div>
-
-          <div class="nhie-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Prompt Ideas by Occasion</h2>
-            <div class="space-y-3">
-              <div class="nhie-tag">
-                <p class="tag-label">Family-Friendly</p>
-                <p class="tag-desc">Stayed up all night, eaten a whole pizza, won a competition, been on TV, visited another country</p>
-              </div>
-              <div class="nhie-tag">
-                <p class="tag-label">Work Team</p>
-                <p class="tag-desc">Fallen asleep in a meeting, sent an email to the wrong person, worked from a vacation spot, been promoted unexpectedly</p>
-              </div>
-              <div class="nhie-tag">
-                <p class="tag-label">College / Adult Friends</p>
-                <p class="tag-desc">Missed a flight, been to a music festival, lived alone, adopted a pet, learned a language</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="nhie-faq">
-                <p class="faq-q">{question}</p>
-                <p class="faq-a">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold section-title">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/truth-or-dare-wheel", label: "Truth or Dare Wheel", desc: "For when you want truths and dares alongside the never-evers." },
-              { href: "/templates/dare-wheel", label: "Dare Wheel", desc: "Pure challenge-based party game for more active groups." },
-              { href: "/templates/would-you-rather-wheel", label: "Would You Rather Wheel", desc: "Another great conversation-starting party game format." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="nhie-link">
-                  <span class="arrow">&#8594;</span>
-                  <span>
-                    <span class="link-title">{label}</span>
-                    <span class="link-desc"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="How to play Never Have I Ever"
+            paragraphs={[
+              "Never Have I Ever is a party game where players take turns making statements about things they have never done. Anyone who HAS done the thing must acknowledge it, and in drinking game versions, take a sip. The original version requires creative prompt generation, which is where games slow down and people repeat themselves.",
+              "The wheel solves the blank-mind problem. Instead of everyone trying to think of interesting prompts on the spot, the wheel picks them at random. This keeps the game moving and surfaces prompts that nobody would think to say out loud unprompted.",
+              "Customize the wheel with prompts you know will land well for your group, one per line. Generic prompts work, but prompts built around shared history create better moments.",
+            ]}
+          />
+          <BandFacts
+            title="Prompt ideas by occasion"
+            tint="blue"
+            items={[
+              { title: "Family-friendly", text: "Stayed up all night, eaten a whole pizza, won a competition, been on TV, visited another country." },
+              { title: "Work team", text: "Fallen asleep in a meeting, sent an email to the wrong person, worked from a vacation spot, been promoted unexpectedly." },
+              { title: "College and adult friends", text: "Missed a flight, been to a music festival, lived alone, adopted a pet, learned a language." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More party games"
+            tint="gold"
+            links={[
+              { href: "/truth-or-dare-wheel", title: "Truth or Dare Wheel", desc: "Truths and dares alongside the never-evers." },
+              { href: "/templates/would-you-rather-wheel", title: "Would You Rather Wheel", desc: "Fun dilemmas that get people talking." },
+              { href: "/templates/dare-wheel", title: "Dare Wheel", desc: "A challenge-based game for more active groups." },
+              { href: "/templates/icebreaker-wheel", title: "Icebreaker Wheel", desc: "Random conversation starters for any group." },
+              { href: "/spin-the-bottle", title: "Spin the Bottle", desc: "The classic party game, with an animated bottle." },
+              { href: "/party-wheel", title: "Party Wheel", desc: "Dares, games and challenges for any party." },
+            ]}
+          />
+        </Bands>
       </main>
 
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

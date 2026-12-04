@@ -5,24 +5,45 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Date Night Spinner — What Should We Do Tonight?";
 const description = "Stuck in a routine? Spin the date night wheel for a random activity idea. Pre-loaded with 10 ideas from cozy to adventurous.";
 const canonical = "/templates/date-night-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What if we spin and neither of us is excited?",
-    answer: "Allow one re-spin per month. But try the original result first — you're often more excited once you commit to the plan.",
+    q: "What if we spin and neither of us is excited?",
+    a: "Allow one re-spin per month. But try the original result first: you're often more excited once you commit to the plan.",
   },
   {
-    question: "Can we add our own ideas?",
-    answer: "Yes — replace any defaults with ideas specific to your city, budget, or interests. Personal touches make it more fun.",
+    q: "Can we add our own ideas?",
+    a: "Yes. Replace any defaults with ideas specific to your city, budget, or interests, one per line. Personal touches make it more fun.",
   },
   {
-    question: "What if the activity requires advance planning?",
-    answer: "Spin a week ahead if needed. Or have 'instant' and 'planned' wheels — spin the instant one for tonight, spin the planned one for a future special evening.",
+    q: "What if the activity requires advance planning?",
+    a: "Spin a week ahead if needed. Or keep an “instant” and a “planned” list, each saved with <em>Share wheel</em>: spin the instant one for tonight, and the planned one for a future special evening.",
   },
+];
+
+const HOW = [
+  { title: "Five ideas each", text: "Each person adds 5 ideas they genuinely want to do." },
+  { title: "One wheel", text: "Put all the ideas on the wheel, one per line." },
+  { title: "Spin and commit", text: "Commit to whatever it lands on, even if it's not your first choice." },
+  { title: "Enjoy the surprise", text: "The surprise is part of the fun." },
+];
+
+const CATEGORIES = [
+  { title: "Cozy", text: "Cook a new recipe together, board game night, movie marathon with themed snacks, puzzle night." },
+  { title: "Active", text: "Hiking, rock climbing gym, kayaking, dancing class, mini golf." },
+  { title: "Creative", text: "Pottery class, paint night, cooking class, escape room, improv show." },
+  { title: "Spontaneous", text: "Drive somewhere random, try a restaurant in a new neighborhood, visit a museum you've never been to." },
 ];
 
 const defaultParticipants = [
@@ -55,7 +76,7 @@ const jsonLd = {
     background: #0a0005;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Ciel nocturne romantique */
@@ -297,92 +318,89 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  .dn-card {
-    background: rgba(20,4,10,0.82);
-    border: 1px solid rgba(160,40,60,0.25);
-    border-radius: 1rem;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .dn-card:hover {
-    border-color: rgba(220,100,80,0.45);
-    background: rgba(30,6,14,0.88);
-  }
-
-  details.dn-faq {
-    background: rgba(15,3,8,0.82);
-    border: 1px solid rgba(150,35,55,0.25);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    backdrop-filter: blur(8px);
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .dn-halo-left,
+    .dn-halo-right,
+    .dn-halo-bottom,
+    .dn-flame,
+    .dn-candle-glow,
+    .dn-petal,
+    .dn-bubble,
+    .dn-sparkle,
+    .dn-shooting-star,
+    .dn-center-glow,
+    .dn-title {
+      animation: none !important;
+    }
   }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
     { name: "Date Night Wheel", url: "https://realwheelpicker.com/templates/date-night-wheel" },
   ]} />
 
-  <div class="dn-page">
-    <div class="dn-sky"></div>
-    <div class="dn-halo-left"></div>
-    <div class="dn-halo-right"></div>
-    <div class="dn-halo-bottom"></div>
-    <div class="dn-center-glow"></div>
+  <div class="dn-page dark">
+    <div aria-hidden="true" class="dn-sky"></div>
+    <div aria-hidden="true" class="dn-halo-left"></div>
+    <div aria-hidden="true" class="dn-halo-right"></div>
+    <div aria-hidden="true" class="dn-halo-bottom"></div>
+    <div aria-hidden="true" class="dn-center-glow"></div>
 
     <!-- 8 flammes de bougie -->
-    <div class="dn-flame" style="--fleft:4%;--fbottom:2%;--fw:7px;--fh:16px;--fdur:1.8s;--fdelay:0s;"></div>
-    <div class="dn-candle-glow" style="--cleft:2.5%;--cbottom:1%;--cw:55px;--ch:35px;--cdur:1.8s;--cdelay:0s;"></div>
-    <div class="dn-flame" style="--fleft:10%;--fbottom:3%;--fw:9px;--fh:20px;--fdur:2.2s;--fdelay:0.3s;"></div>
-    <div class="dn-candle-glow" style="--cleft:8.5%;--cbottom:2%;--cw:65px;--ch:40px;--cdur:2.2s;--cdelay:0.3s;"></div>
-    <div class="dn-flame" style="--fleft:20%;--fbottom:1.5%;--fw:6px;--fh:14px;--fdur:1.6s;--fdelay:0.7s;"></div>
-    <div class="dn-candle-glow" style="--cleft:18.5%;--cbottom:0.5%;--cw:50px;--ch:30px;--cdur:1.6s;--cdelay:0.7s;"></div>
-    <div class="dn-flame" style="--fleft:75%;--fbottom:2%;--fw:8px;--fh:18px;--fdur:2s;--fdelay:1s;"></div>
-    <div class="dn-candle-glow" style="--cleft:73.5%;--cbottom:1%;--cw:60px;--ch:38px;--cdur:2s;--cdelay:1s;"></div>
-    <div class="dn-flame" style="--fleft:83%;--fbottom:3.5%;--fw:10px;--fh:22px;--fdur:2.4s;--fdelay:0.5s;"></div>
-    <div class="dn-candle-glow" style="--cleft:81.5%;--cbottom:2.5%;--cw:70px;--ch:45px;--cdur:2.4s;--cdelay:0.5s;"></div>
-    <div class="dn-flame" style="--fleft:91%;--fbottom:1%;--fw:7px;--fh:15px;--fdur:1.9s;--fdelay:1.3s;"></div>
-    <div class="dn-candle-glow" style="--cleft:89.5%;--cbottom:0%;--cw:52px;--ch:32px;--cdur:1.9s;--cdelay:1.3s;"></div>
-    <div class="dn-flame" style="--fleft:96%;--fbottom:4%;--fw:8px;--fh:19px;--fdur:2.1s;--fdelay:0.9s;"></div>
-    <div class="dn-candle-glow" style="--cleft:94.5%;--cbottom:3%;--cw:62px;--ch:42px;--cdur:2.1s;--cdelay:0.9s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:4%;--fbottom:2%;--fw:7px;--fh:16px;--fdur:1.8s;--fdelay:0s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:2.5%;--cbottom:1%;--cw:55px;--ch:35px;--cdur:1.8s;--cdelay:0s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:10%;--fbottom:3%;--fw:9px;--fh:20px;--fdur:2.2s;--fdelay:0.3s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:8.5%;--cbottom:2%;--cw:65px;--ch:40px;--cdur:2.2s;--cdelay:0.3s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:20%;--fbottom:1.5%;--fw:6px;--fh:14px;--fdur:1.6s;--fdelay:0.7s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:18.5%;--cbottom:0.5%;--cw:50px;--ch:30px;--cdur:1.6s;--cdelay:0.7s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:75%;--fbottom:2%;--fw:8px;--fh:18px;--fdur:2s;--fdelay:1s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:73.5%;--cbottom:1%;--cw:60px;--ch:38px;--cdur:2s;--cdelay:1s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:83%;--fbottom:3.5%;--fw:10px;--fh:22px;--fdur:2.4s;--fdelay:0.5s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:81.5%;--cbottom:2.5%;--cw:70px;--ch:45px;--cdur:2.4s;--cdelay:0.5s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:91%;--fbottom:1%;--fw:7px;--fh:15px;--fdur:1.9s;--fdelay:1.3s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:89.5%;--cbottom:0%;--cw:52px;--ch:32px;--cdur:1.9s;--cdelay:1.3s;"></div>
+    <div aria-hidden="true" class="dn-flame" style="--fleft:96%;--fbottom:4%;--fw:8px;--fh:19px;--fdur:2.1s;--fdelay:0.9s;"></div>
+    <div aria-hidden="true" class="dn-candle-glow" style="--cleft:94.5%;--cbottom:3%;--cw:62px;--ch:42px;--cdur:2.1s;--cdelay:0.9s;"></div>
 
     <!-- 30 pétales de rose -->
     {Array.from({length: 30}).map((_, i) => (
-      <div class="dn-petal" style={`--pleft:${(i*33+7)%100}%;--pdur:${9+((i*4)%8)}s;--pdelay:-${(i*1.7)%14}s;--pw:${8+((i*3)%8)}px;--ph:${12+((i*4)%8)}px;--pcolor:${i%4===0?'#cc3355':i%4===1?'#991133':i%4===2?'#dd6677':'#880022'}`}></div>
+      <div aria-hidden="true" class="dn-petal" style={`--pleft:${(i*33+7)%100}%;--pdur:${9+((i*4)%8)}s;--pdelay:-${(i*1.7)%14}s;--pw:${8+((i*3)%8)}px;--ph:${12+((i*4)%8)}px;--pcolor:${i%4===0?'#cc3355':i%4===1?'#991133':i%4===2?'#dd6677':'#880022'}`}></div>
     ))}
 
     <!-- 20 bulles de champagne -->
     {Array.from({length: 20}).map((_, i) => (
-      <div class="dn-bubble" style={`--bleft:${(i*47+13)%100}%;--bdur:${5+((i*3)%6)}s;--bdelay:-${(i*1.3)%8}s;--bw:${3+((i*2)%5)}px;--bh:${3+((i*2)%5)}px`}></div>
+      <div aria-hidden="true" class="dn-bubble" style={`--bleft:${(i*47+13)%100}%;--bdur:${5+((i*3)%6)}s;--bdelay:-${(i*1.3)%8}s;--bw:${3+((i*2)%5)}px;--bh:${3+((i*2)%5)}px`}></div>
     ))}
 
     <!-- 15 sparkles -->
     {Array.from({length: 15}).map((_, i) => (
-      <div class="dn-sparkle" style={`--sleft:${(i*67+11)%100}%;--stop:${(i*23+5)%85}%;--sdur:${2+((i*5)%4)}s;--sdelay:-${(i*1.9)%6}s;--sw:${2+((i%3))}px;--sh:${2+((i%3))}px;--scolor:${i%3===0?'#ffd080':i%3===1?'#ff99bb':'#ffcc66'}`}></div>
+      <div aria-hidden="true" class="dn-sparkle" style={`--sleft:${(i*67+11)%100}%;--stop:${(i*23+5)%85}%;--sdur:${2+((i*5)%4)}s;--sdelay:-${(i*1.9)%6}s;--sw:${2+((i%3))}px;--sh:${2+((i%3))}px;--scolor:${i%3===0?'#ffd080':i%3===1?'#ff99bb':'#ffcc66'}`}></div>
     ))}
 
     <!-- 3 étoiles filantes -->
-    <div class="dn-shooting-star" style="--sstop:12%;--ssleft:-20px;--ssl:150px;--ssdur:7s;--ssdelay:0s;"></div>
-    <div class="dn-shooting-star" style="--sstop:25%;--ssleft:-20px;--ssl:100px;--ssdur:9s;--ssdelay:3s;"></div>
-    <div class="dn-shooting-star" style="--sstop:8%;--ssleft:-20px;--ssl:180px;--ssdur:11s;--ssdelay:6s;"></div>
+    <div aria-hidden="true" class="dn-shooting-star" style="--sstop:12%;--ssleft:-20px;--ssl:150px;--ssdur:7s;--ssdelay:0s;"></div>
+    <div aria-hidden="true" class="dn-shooting-star" style="--sstop:25%;--ssleft:-20px;--ssl:100px;--ssdur:9s;--ssdelay:3s;"></div>
+    <div aria-hidden="true" class="dn-shooting-star" style="--sstop:8%;--ssleft:-20px;--ssl:180px;--ssdur:11s;--ssdelay:6s;"></div>
 
     <div class="dn-content">
       <HeaderIsland client:load />
 
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Date Night Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Date Night Wheel</span>
         </nav>
 
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">🕯️</div>
+          <div class="text-5xl mb-3" aria-hidden="true">🕯️</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight dn-title mb-3">
             Date Night Spinner
           </h1>
@@ -406,107 +424,40 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="dn-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Breaking Out of the Routine</h2>
-          <p class="text-white/60 leading-relaxed">
-            Most couples default to the same 3 activities: restaurant, movie, stay home. Not because they're out of ideas, but because planning feels like work at the end of a long day. The date night wheel makes a decision for you in 3 seconds.
-          </p>
-          <p class="text-white/60 leading-relaxed">
-            Whatever the wheel picks, commit fully. If it says "DIY spa," actually set it up properly — candles, music, face masks. If it says "bowling," make it a competition with a prize for the winner. Half-hearted execution kills any date idea.
-          </p>
-        </div>
-
-        <div class="dn-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">How It Works</h2>
-          <ol class="space-y-3">
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold shrink-0">1.</span>
-              <span class="text-white/60">Each person adds 5 ideas they genuinely want to do.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold shrink-0">2.</span>
-              <span class="text-white/60">Put all ideas on the wheel.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold shrink-0">3.</span>
-              <span class="text-white/60">Spin. Commit to whatever it lands on, even if it's not your first choice.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-amber-400 font-bold shrink-0">4.</span>
-              <span class="text-white/60">The surprise is part of the fun.</span>
-            </li>
-          </ol>
-        </div>
-
-        <div class="dn-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Categories of Date Ideas</h2>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="dn-card p-4">
-              <p class="text-rose-300 font-semibold text-sm mb-1">Cozy</p>
-              <p class="text-white/55 text-sm">Cook a new recipe together, board game night, movie marathon with themed snacks, puzzle night.</p>
-            </div>
-            <div class="dn-card p-4">
-              <p class="text-amber-300 font-semibold text-sm mb-1">Active</p>
-              <p class="text-white/55 text-sm">Hiking, rock climbing gym, kayaking, dancing class, mini golf.</p>
-            </div>
-            <div class="dn-card p-4">
-              <p class="text-pink-300 font-semibold text-sm mb-1">Creative</p>
-              <p class="text-white/55 text-sm">Pottery class, paint night, cooking class, escape room, improv show.</p>
-            </div>
-            <div class="dn-card p-4">
-              <p class="text-orange-300 font-semibold text-sm mb-1">Spontaneous</p>
-              <p class="text-white/55 text-sm">Drive somewhere random, try a restaurant in a new neighborhood, visit a museum you've never been to.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="dn-card p-6 space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">The Monthly Date Jar Alternative</h2>
-          <p class="text-white/60 leading-relaxed">
-            Write 20 date ideas on slips of paper. Put them in a jar. Draw one each week. The wheel is the digital version of this classic system — easier to customize and always available on any device.
-          </p>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="dn-faq group">
-                <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-2">
-                  {question}
-                  <span class="text-white/40 shrink-0 group-open:rotate-180 transition-transform">▾</span>
-                </summary>
-                <p class="text-white/60 text-sm leading-relaxed mt-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold text-white">Related Tools</h2>
-          <ul class="grid sm:grid-cols-2 gap-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/party-wheel", label: "Party Wheel", desc: "Pre-loaded with party game ideas for your next gathering." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="dn-card flex items-start gap-3 p-4">
-                  <span>
-                    <span class="font-semibold text-white text-sm">{label}</span>
-                    <span class="text-white/50 text-sm block mt-0.5">{desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Breaking out of the routine"
+            paragraphs={[
+              "Many couples default to the same 3 activities: restaurant, movie, stay home. Not because they're out of ideas, but because planning feels like work at the end of a long day. The date night wheel makes a decision for you in 3 seconds.",
+              "Whatever the wheel picks, commit fully. If it says “DIY spa”, actually set it up properly: candles, music, face masks. If it says “bowling”, make it a competition with a prize for the winner. Half-hearted execution kills any date idea.",
+            ]}
+          />
+          <BandSteps title="How it works" tint="blue" steps={HOW} />
+          <BandFacts title="Categories of date ideas" items={CATEGORIES} />
+          <BandText
+            title="The monthly date jar alternative"
+            tint="jade"
+            paragraphs={[
+              "Write 20 date ideas on slips of paper. Put them in a jar. Draw one each week. The wheel is the digital version of this classic system: easier to customize, and with <em>Share wheel</em> your list opens on any device.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More ideas for two"
+            tint="gold"
+            links={[
+              { href: "/templates/valentines-day-wheel", title: "Valentine's Day Idea Wheel", desc: "Date and gift ideas for couples." },
+              { href: "/templates/movie-picker-wheel", title: "Movie Picker Wheel", desc: "Stop scrolling, start watching." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker", desc: "Spin to decide where to eat out." },
+              { href: "/templates/weekend-activity-wheel", title: "Weekend Activity Wheel", desc: "A random weekend plan when you can't decide." },
+              { href: "/templates/dessert-picker", title: "Dessert Picker", desc: "A random sweet treat to end the night." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

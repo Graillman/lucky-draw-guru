@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
@@ -48,6 +48,10 @@ const EmbedWheelInner = ({ title, lang, initial }: { title: string; lang: EmbedL
   const [winner, setWinner] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
   const canSpin = !isSpinning && entries.length >= 2;
+  // The same array until the list changes: the wheel is not handed a new list
+  // on every render (the confetti ending, the ticket closing…).
+  const participants = useMemo(() => entries.map((pseudo) => ({ pseudo, weight: 1 })), [entries]);
+  const endConfetti = useCallback(() => setConfetti(false), []);
 
   const spin = useCallback(() => {
     if (!canSpin) return;
@@ -102,7 +106,7 @@ const EmbedWheelInner = ({ title, lang, initial }: { title: string; lang: EmbedL
       <div className="embed-stage">
         <div className="wheel-stage">
           <SpinningWheel
-            participants={entries.map((pseudo) => ({ pseudo, weight: 1 }))}
+            participants={participants}
             isSpinning={isSpinning}
             onComplete={handleComplete}
             onSpin={spin}
@@ -155,7 +159,7 @@ const EmbedWheelInner = ({ title, lang, initial }: { title: string; lang: EmbedL
           </a>
         </span>
       </p>
-      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+      <ConfettiEffect active={confetti} onComplete={endConfetti} />
     </main>
   );
 };

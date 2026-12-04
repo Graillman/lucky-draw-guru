@@ -1,0 +1,28 @@
+---
+// Other tools: each link shows its wheel in small, as on the home.
+import { bandClasses, type Tint } from "./bandClasses";
+interface Link { href: string; title: string; desc?: string }
+interface Props { title: string; lede?: string; links: Link[]; tint?: Tint; id?: string }
+const { title, lede, links, tint, id } = Astro.props;
+// paints of the wheel, turned a little for each link so they differ
+const PAINTS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"];
+function conic(i: number): string {
+  const cols = [0, 1, 2, 3, 4, 5].map((k) => PAINTS[(i * 3 + k) % PAINTS.length]);
+  return `conic-gradient(from ${-90 + i * 17}deg, ${cols.map((c, k) => `${c} ${k * 60}deg ${(k + 1) * 60}deg`).join(", ")})`;
+}
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class="tool-list">
+    {links.map((l, i) => (
+      <a href={l.href} class="tool">
+        <span class="mini-wheel" style={`--mw: ${conic(i)}`} aria-hidden="true" />
+        <div>
+          <span class="tool-name">{l.title}</span>
+          {l.desc && <span class="tool-desc">{l.desc}</span>}
+        </div>
+      </a>
+    ))}
+  </div>
+</section>

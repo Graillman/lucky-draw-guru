@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, Zap, Clock, Dumbbell, RefreshCw, Heart, Target } from 'lucide-react';
 
 const title = "The Random Workout Wheel: How to End Gym Boredom and Actually Progress";
@@ -117,7 +117,7 @@ const scienceOfVariety = [
   ]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <!-- Hero -->
       <header class="space-y-4">
@@ -350,7 +350,7 @@ const scienceOfVariety = [
         </a>
       </section>
 
-      <RelatedPosts currentSlug={canonical} client:idle />
+      <RelatedPosts currentSlug={canonical} />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

@@ -4,12 +4,36 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import { ArrowRight, Check } from 'lucide-react';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Roue des Noms — Tirage au Sort Aléatoire Gratuit en Ligne";
+const title = "Roue des noms : tirage au sort d'un nom, gratuit en ligne";
 const description = "Tournez la roue pour choisir un nom au hasard. Outil gratuit, sans inscription, résultat instantané. Idéal pour les classes, concours et tirages.";
 const canonical = "/roue-des-noms";
 const locale = "fr_FR";
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Comment utiliser la roue des noms en classe\u202f?",
+    a: "Entrez la liste des prénoms, un par ligne, puis passez en plein écran et projetez la roue. Cliquez sur «\u202fLancer\u202f» : toute la classe voit le résultat en direct.",
+  },
+  {
+    q: "Puis-je ajouter autant de noms que je veux\u202f?",
+    a: "Oui, sans limite. La roue s'adapte : les cases se resserrent et le texte se réduit. Pour donner plus de chances à certains participants, utilisez le <a href=\"/tirage-au-sort-pondere\">tirage au sort pondéré</a>.",
+  },
+  {
+    q: "Comment éviter qu'un élève soit tiré deux fois\u202f?",
+    a: "Après un tirage, cliquez sur «\u202fRetirer le gagnant et relancer\u202f» : son nom quitte la roue et la roue tourne de nouveau. L'onglet Résultats garde la liste des tirages.",
+  },
+  {
+    q: "La roue des noms est-elle utilisable sur mobile\u202f?",
+    a: "Oui. Elle fonctionne sur iPhone, Android, tablette et ordinateur, sans application à télécharger ni inscription.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -25,24 +49,11 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Comment utiliser la roue des noms en classe ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Entrez la liste des prénoms de vos élèves, projetez la roue sur le tableau interactif ou le vidéoprojecteur, puis cliquez sur 'Lancer'. Le mode plein écran est parfait pour les présentations en classe.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "La roue des noms est-elle gratuite ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Oui, entièrement gratuite, sans inscription, sans limite de participants. Ajoutez autant de noms que vous voulez.",
-          },
-        },
-      ],
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
     },
     {
       "@type": "BreadcrumbList",
@@ -118,81 +129,33 @@ const USES = [
 
         <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="fr" />
 
-        {/* Cas d'usage */}
-        <section class="space-y-4">
-          <h2 class="text-xl font-bold text-foreground">Pourquoi utiliser une roue des noms ?</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {USES.map((use, i) => (
-              <li class="ruled flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span class="text-sm text-muted-foreground">{use}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <AdPlaceholder position="after-use-cases" client:visible />
-
-        {/* SEO text */}
-        <section class="ruled space-y-3">
-          <h2 class="text-xl font-bold text-foreground">La roue des noms : l'outil des enseignants et animateurs</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            La roue des noms est devenue un incontournable dans les classes, les animations et les concours en ligne. En visualisant la sélection aléatoire — regarder la roue tourner, ralentir, s'arrêter — vous créez un moment de suspense partagé qui renforce l'engagement et la confiance dans le résultat.
-          </p>
-          <p class="text-muted-foreground leading-relaxed">
-            Real Wheel Picker propose une <strong>roue des noms en ligne gratuite</strong> sans limite de participants. Le mode plein écran est idéal pour les présentations sur vidéoprojecteur. La fonction « retirer le gagnant et relancer » permet de faire des tirages en cascade sans qu'un participant ne soit tiré deux fois — pratique pour les sondages en classe ou les tours de parole.
-          </p>
-        </section>
-
-        {/* Liens internes français */}
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Outils similaires en français</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Tirage au sort en ligne", href: "/tirage-au-sort" },
-              { label: "Tirage aléatoire", href: "/tirage-aleatoire" },
-              { label: "Tirage au sort pondéré", href: "/tirage-au-sort-pondere" },
-            ].map((link) => (
-              <a
-                href={link.href}
-                class="chip-link"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section class="space-y-3">
-          <h2 class="text-xl font-bold text-foreground">Questions fréquentes</h2>
-          <div class="space-y-3">
-            {[
-              ["Comment utiliser la roue des noms en classe ?",
-               "Entrez la liste des prénoms, activez le mode plein écran et projetez la roue. Cliquez pour lancer et votre classe verra le résultat en direct."],
-              ["Puis-je ajouter autant de noms que je veux ?",
-               "Oui, sans limite. La roue s'adapte automatiquement : les segments se réduisent et le texte se redimensionne. Pour les grandes listes, vous pouvez aussi assigner des poids différents à chaque participant."],
-              ["La roue des noms est-elle utilisable sur mobile ?",
-               "Oui, entièrement responsive. Fonctionne sur iPhone, Android, tablette et ordinateur sans application à télécharger."],
-            ].map(([q, a], i) => (
-              <div class="ruled">
-                <p class="font-semibold text-foreground mb-2">{q}</p>
-                <p class="text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section class="text-center py-6 space-y-4">
-          <p class="text-muted-foreground">Accédez au mode concours, aux tirages pondérés et aux multi-gagnants.</p>
-          <a
-            href="/"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
-          >
-            Toutes les fonctionnalités <ArrowRight className="w-4 h-4" />
-          </a>
-        </section>
+        <Bands>
+          <BandFacts
+            title={"Pourquoi utiliser une roue des noms\u202f?"}
+            items={USES.map((use) => ({ title: use }))}
+          />
+          <BandText
+            title="La roue des noms : l'outil des enseignants et animateurs"
+            tint="blue"
+            paragraphs={[
+              "La roue des noms est devenue un incontournable dans les classes, les animations et les concours en ligne. En voyant la sélection se faire — la roue qui tourne, ralentit, s'arrête —, tout le monde partage le suspense et fait confiance au résultat.",
+              "Real Wheel Picker propose une <strong>roue des noms en ligne gratuite</strong>, sans limite de participants. Le plein écran est idéal pour les présentations au vidéoprojecteur. «\u202fRetirer le gagnant et relancer\u202f» permet d'enchaîner les tirages sans qu'un participant soit tiré deux fois : pratique pour les interrogations en classe ou les tours de parole.",
+            ]}
+          />
+          <BandFaq title="Questions fréquentes" items={FAQ} />
+          <BandLinks
+            title="Les autres outils en français"
+            tint="gold"
+            links={[
+              { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "Plusieurs roues, titre du tirage, historique." },
+              { href: "/tirage-aleatoire", title: "Tirage aléatoire", desc: "Une liste, un nom, en un clic." },
+              { href: "/tirage-au-sort-pondere", title: "Tirage au sort pondéré", desc: "Plus de tickets, plus de chances." },
+              { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Concours officiel, avec certificat vérifiable." },
+              { href: "/pile-ou-face", title: "Pile ou face", desc: "Une pièce lancée en 3D, exactement 50/50." },
+              { href: "/jeu-de-la-bouteille", title: "Jeu de la bouteille", desc: "Action ou vérité, autour de la table." },
+            ]}
+          />
+        </Bands>
 
         <AdPlaceholder position="bottom" client:visible />
       </main>

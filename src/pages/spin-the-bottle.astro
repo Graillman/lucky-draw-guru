@@ -3,38 +3,76 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SpinTheBottleIsland from '@/components/SpinTheBottleIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Spin the Bottle — Free Online Bottle Spin Game";
 const description = "Play spin the bottle online. Add player names, spin the animated bottle, and see who it points to. Free, no app needed. Perfect for parties and game nights.";
 const canonical = "/spin-the-bottle";
 
-const faqItems = [
+const STEPS = [
+  { title: "Add players", text: "Replace the default names with everyone in your group, one per line: from 2 to 20 players. They take their seats around the table." },
+  { title: "Spin", text: "Click the bottle itself or the Spin the bottle button, or press Space. The bottle turns, slows down and stops pointing at one player." },
+  { title: "Truth or dare", text: "The chosen player lights up around the table. Pick Truth or Dare to draw a card (<em>Another one</em> draws a new one), then spin again for the next round." },
+];
+
+const VARIANTS = [
+  { title: "Truth or dare", text: "The bottle points to a player, who picks Truth or Dare: a card gives a question to answer or a dare to do, from the twelve of each built into the game. For prompts of your own, write them on the <a href=\"/party-wheel\">party wheel</a>." },
+  { title: "Question round", text: "The chosen player must answer any question from the group honestly. Good for icebreakers and getting to know people." },
+  { title: "Task assignment", text: "Each round, the pointed player takes on a task, dare, or challenge. Works great for party forfeits." },
+  { title: "Team selection", text: "Randomly assign players to teams before a game: each chosen player joins the next team. Delete their name from the list and spin again until every team has enough members." },
+  { title: "Bill splitter", text: "Sitting at a restaurant and nobody wants to calculate the tip? Spin to decide who takes charge of splitting the bill." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How many players can join?",
-    answer: "The bottle game supports 2 to 20 players. For the best visual experience, 4 to 10 players works well. You can add or remove players between rounds without resetting the game.",
+    q: "How many players can join?",
+    a: "From 2 to 20 players. For the best view of the table, 4 to 10 players works well. You can add or remove players between rounds without resetting the game.",
   },
   {
-    question: "Is the spin result really random?",
-    answer: "Yes. The final angle uses crypto.getRandomValues(), a cryptographically secure random number generator built into browsers. The result cannot be predicted or manipulated.",
+    q: "Is the spin result really random?",
+    a: "Yes. The player is drawn with crypto.getRandomValues(), the cryptographically secure random generator built into your browser, before the bottle starts turning; the animation then stops on that player. Nobody can predict or steer the result.",
   },
   {
-    question: "Can I use this for something other than the classic game?",
-    answer: "Absolutely. Use it to pick who pays the dinner bill, who presents first in class, who chooses tonight's movie, or who draws a card. Any situation where you need to randomly point to one person in a group works perfectly.",
+    q: "Can I use this for something other than the classic game?",
+    a: "Absolutely. Use it to pick who pays the dinner bill, who presents first in class, who chooses tonight's movie, or who draws a card. Any situation where you need to randomly point to one person in a group works perfectly.",
   },
   {
-    question: "Does it work on phones?",
-    answer: "Yes. The bottle game is fully responsive and works on all mobile browsers. Tap the bottle or the Spin button to start. The player names scale down for smaller screens.",
+    q: "Does it work on phones?",
+    a: "Yes. The bottle game works in any mobile browser. Tap the bottle or the Spin the bottle button to start; the player names scale down on smaller screens.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": title,
-  "description": description,
-  "url": "https://realwheelpicker.com/spin-the-bottle",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": title,
+      "description": description,
+      "url": "https://realwheelpicker.com/spin-the-bottle",
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Spin the Bottle", "item": "https://realwheelpicker.com/spin-the-bottle" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -49,12 +87,6 @@ const jsonLd = {
     { hreflang: "x-default", href: "https://realwheelpicker.com/spin-the-bottle" },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "Spin the Bottle", url: "https://realwheelpicker.com/spin-the-bottle" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
@@ -71,100 +103,43 @@ const jsonLd = {
       </section>
       <SpinTheBottleIsland client:load />
 
-      <!-- Full description below the interactive tool -->
-      <section class="text-center space-y-2 py-2">
-        <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-          Add your players, tap the bottle, and watch it spin. Works on any device. Perfect for
-          parties, game nights, and any situation where you need to randomly pick someone.
-        </p>
-        <p class="text-sm text-muted-foreground">Free • No account • Works on mobile • Crypto fair</p>
-      </section>
-
-      <section class="space-y-8">
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">How to Play Spin the Bottle</h2>
-          <ol class="space-y-3 text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">1.</span>
-              <span><strong class="text-foreground">Add players:</strong> Replace the default names with the names of everyone in your group, one per line. You can have 2 to 20 players; they take their seats around the table.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">2.</span>
-              <span><strong class="text-foreground">Spin:</strong> Click the bottle itself or the "Spin the Bottle" button. The bottle rotates with a realistic easing animation and stops pointing at a random player.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold shrink-0">3.</span>
-              <span><strong class="text-foreground">Truth or dare:</strong> The chosen player lights up around the table. Pick Truth or Dare to draw a card, then spin again for the next round (the Space bar works too).</span>
-            </li>
-          </ol>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Spin the Bottle Variants & Rules</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            The classic spin-the-bottle game has been around for decades, but modern versions go way
-            beyond the original. Here are popular variants you can play using this tool:
-          </p>
-          <ul class="space-y-2 text-muted-foreground">
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Truth or Dare:</strong> The bottle points to a player who must then spin the <a href="/party-wheel" class="text-primary hover:underline">party wheel</a> to get a truth or dare prompt.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Question round:</strong> The chosen player must answer any question from the group honestly. Good for icebreakers and getting to know people.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Task assignment:</strong> Each round, the pointed player takes on a task, dare, or challenge. Works great for party forfeits.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Team selection:</strong> Use it to randomly assign players to teams before a game. Spin until each team has enough members.</span></li>
-            <li class="flex gap-3"><span class="text-primary font-bold shrink-0">→</span><span><strong class="text-foreground">Bill splitter:</strong> Sitting at a restaurant and nobody wants to calculate the tip? Spin to decide who takes charge of splitting the bill.</span></li>
-          </ul>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h2 class="doc-title">Why Use a Digital Bottle Instead of a Real One?</h2>
-          <p class="text-muted-foreground leading-relaxed">
-            A physical bottle on a table works, but a digital version has real advantages: you can
-            play at a virtual party, you see everyone's name clearly instead of guessing who's at
-            what angle, and there's no dispute about exactly who the bottle is "really" pointing at.
-            The physics simulation uses a random final angle with a smooth deceleration curve, so
-            each spin feels genuinely random and satisfying to watch.
-          </p>
-          <p class="text-muted-foreground leading-relaxed">
-            The spin history at the right lets you track who's been chosen across multiple rounds,
-            so you can ensure fair distribution — nobody gets picked three times in a row while
-            someone else never gets chosen.
-          </p>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/party-wheel", label: "Party Wheel", desc: "Truth or Dare, Never Have I Ever, and more party games." },
-            { href: "/templates/truth-or-dare-wheel", label: "Truth or Dare Wheel", desc: "Pre-loaded truth and dare prompts for any group." },
-            { href: "/templates/never-have-i-ever-wheel", label: "Never Have I Ever Wheel", desc: "Classic party questions for any group size." },
-            { href: "/templates/dare-wheel", label: "Dare Wheel", desc: "Random dares for party games and challenges." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a href={href} class="ruled ruled-link items-start gap-3">
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bands>
+        <BandSteps
+          title="How to play spin the bottle"
+          lede="Free, no account, and it works on any device: perfect for parties, game nights, and any time you need to pick someone at random."
+          steps={STEPS}
+        />
+        <BandFacts
+          title="Spin the bottle variants and rules"
+          lede="The classic game has been around for decades, but modern versions go well beyond the original. Popular variants you can play with this tool:"
+          layout="list"
+          items={VARIANTS}
+        />
+        <BandText
+          title="Why use a digital bottle instead of a real one?"
+          tint="blue"
+          paragraphs={[
+            "A physical bottle on a table works, but a digital version has real advantages: you can play at a virtual party, you see everyone's name clearly instead of guessing who's at what angle, and there's no dispute about who the bottle is “really” pointing at.",
+            "The player is drawn first, with your browser's cryptographic generator, <code>crypto.getRandomValues()</code>. The bottle then makes several full turns and slows down onto that seat, so each spin is genuinely random and satisfying to watch.",
+            "The history in the panel keeps the last twelve players chosen, so everyone can see who has had a turn. Each spin is independent, so the same player can come up twice in a row; to give everyone a turn, remove each player's name once they have played.",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/party-wheel", title: "Party wheel", desc: "Truth, dare, songs and dance moves: ten party options to spin." },
+            { href: "/truth-or-dare-wheel", title: "Truth or dare wheel", desc: "Spin to pick truth or dare for the next player." },
+            { href: "/templates/never-have-i-ever-wheel", title: "Never have I ever wheel", desc: "Classic party questions for any group size." },
+            { href: "/templates/dare-wheel", title: "Dare wheel", desc: "Random dares for party games and challenges." },
+            { href: "/templates/would-you-rather-wheel", title: "Would you rather wheel", desc: "Fun dilemmas for parties, teams and games." },
+            { href: "/coin-flip", title: "Coin flip", desc: "Heads or tails, exactly 50/50." },
+          ]}
+        />
+      </Bands>
 
     </main>
-    <GlobalFooterIsland client:load />
+    <GlobalFooterIsland client:idle />
   </div>
 </Layout>

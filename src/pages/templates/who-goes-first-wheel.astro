@@ -5,6 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Who Goes First? — Random Turn Order Spinner";
 const description = "Spin the wheel to decide who goes first. 8 player slots pre-loaded — replace with real names. Instant, fair, impartial. Works for any game or group activity.";
@@ -13,15 +18,15 @@ const canonical = "/templates/who-goes-first-wheel";
 const faqItems = [
   {
     question: "How do I replace the player names?",
-    answer: "Edit the wheel items and replace 'Player 1', 'Player 2', etc. with your actual player names. The wheel then randomly selects whoever goes first with completely equal odds for every player.",
+    answer: "Edit the Entries list and replace “Player 1”, “Player 2” and so on with your players' names, one per line. The wheel then randomly selects whoever goes first, with exactly equal odds for every player.",
   },
   {
     question: "Can I use this for more than 8 players?",
-    answer: "Yes — add as many players as you need. The wheel scales to any number of participants. For large groups, you can also use it to pick turn order for all players: spin once for first, remove the winner, spin again for second, and so on.",
+    answer: "Yes. Add as many players as you need: the wheel scales to any number of participants. You can also use it to set the turn order for everyone: spin once for first, then click “Remove Winner & Re-spin” to draw second, and so on. With two players left, the last spin settles the final two places.",
   },
   {
     question: "Is the spin truly random?",
-    answer: "Yes. The wheel uses a cryptographically random algorithm for each spin. There's no pattern, no memory of previous results, and no weighting toward any player unless you manually adjust weights.",
+    answer: "Yes. Every spin uses crypto.getRandomValues(), seeded by your operating system. There's no pattern and no memory of previous results, and every player has exactly the same chance: this wheel has no weights.",
   },
 ];
 
@@ -70,7 +75,7 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     background: #080818;
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .wgf-sky {
     position: fixed;
@@ -179,19 +184,6 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     0%, 100% { filter: drop-shadow(0 0 30px rgba(59,130,246,0.4)); }
     50% { filter: drop-shadow(0 0 50px rgba(249,115,22,0.5)); }
   }
-  .wgf-card {
-    background: rgba(8, 8, 30, 0.75);
-    border: 1px solid rgba(59,130,246,0.25);
-    border-radius: 1rem;
-    padding: 1.5rem;
-  }
-  .wgf-card h2 {
-    color: #e2e8f0;
-  }
-  .wgf-card p, .wgf-card li {
-    color: rgba(226,232,240,0.65);
-    line-height: 1.7;
-  }
   .wgf-tag {
     display: inline-flex;
     align-items: center;
@@ -203,49 +195,6 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     border: 1px solid rgba(59,130,246,0.35);
     background: rgba(59,130,246,0.12);
     color: #93c5fd;
-  }
-  details.wgf-faq {
-    background: rgba(8,8,30,0.75);
-    border: 1px solid rgba(59,130,246,0.2);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-  }
-  details.wgf-faq summary {
-    font-weight: 600;
-    color: #e2e8f0;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  details.wgf-faq summary::before {
-    content: '⚡';
-    font-size: 0.9rem;
-  }
-  details.wgf-faq[open] summary::before {
-    content: '🔷';
-  }
-  details.wgf-faq p {
-    margin-top: 0.75rem;
-    color: rgba(226,232,240,0.65);
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-  .wgf-related-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(8,8,30,0.75);
-    border: 1px solid rgba(59,130,246,0.2);
-    border-radius: 0.75rem;
-    text-decoration: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .wgf-related-link:hover {
-    border-color: rgba(59,130,246,0.5);
-    box-shadow: 0 0 20px rgba(59,130,246,0.15);
   }
   .wgf-arena-border {
     position: fixed;
@@ -277,6 +226,16 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     0%, 100% { opacity: 0.4; transform: scale(1); }
     50% { opacity: 1; transform: scale(1.3); }
   }
+
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .wgf-vs-bg,
+    .wgf-lightning,
+    .wgf-particle,
+    .wgf-title,
+    .wgf-arena-border,
+    .wgf-corner-spark { animation: none !important; }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
@@ -287,27 +246,27 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     { name: "Who Goes First Wheel", url: "https://realwheelpicker.com/templates/who-goes-first-wheel" },
   ]} />
 
-  <div class="wgf-page">
-    <div class="wgf-sky"></div>
-    <div class="wgf-halo-blue"></div>
-    <div class="wgf-halo-orange"></div>
-    <div class="wgf-vs-bg">VS</div>
-    <div class="wgf-scanlines"></div>
-    <div class="wgf-arena-border"></div>
-    <div class="wgf-corner-spark top-left"></div>
-    <div class="wgf-corner-spark top-right"></div>
-    <div class="wgf-corner-spark bottom-left"></div>
-    <div class="wgf-corner-spark bottom-right"></div>
+  <div class="wgf-page dark">
+    <div aria-hidden="true" class="wgf-sky"></div>
+    <div aria-hidden="true" class="wgf-halo-blue"></div>
+    <div aria-hidden="true" class="wgf-halo-orange"></div>
+    <div aria-hidden="true" class="wgf-vs-bg">VS</div>
+    <div aria-hidden="true" class="wgf-scanlines"></div>
+    <div aria-hidden="true" class="wgf-arena-border"></div>
+    <div aria-hidden="true" class="wgf-corner-spark top-left"></div>
+    <div aria-hidden="true" class="wgf-corner-spark top-right"></div>
+    <div aria-hidden="true" class="wgf-corner-spark bottom-left"></div>
+    <div aria-hidden="true" class="wgf-corner-spark bottom-right"></div>
 
     {lightnings.map((l) => (
-      <div
+      <div aria-hidden="true"
         class="wgf-lightning"
         style={`left:${l.left}; top:${l.top}; height:${l.height}; --dur:${l.duration}; --delay:${l.delay}; --rot:${l.rotation};`}
       ></div>
     ))}
 
     {electricParticles.map((p, i) => (
-      <div
+      <div aria-hidden="true"
         class="wgf-particle"
         style={`left:${p.left}; top:${p.top}; width:${p.size}; height:${p.size}; background:${p.color}; --edur:${p.duration}; --edelay:${p.delay}; --tx:${(i%3)*8-8}px; --ty:${-(i%4)*8-6}px; --tx2:${(i%5-2)*6}px; --ty2:${-(i%5)*6-10}px; --tx3:${(i%4-1)*10}px; --ty3:${-(i%6)*8-20}px; box-shadow: 0 0 4px ${p.color};`}
       ></div>
@@ -316,87 +275,71 @@ const electricParticles = Array.from({length: 25}, (_, i) => ({
     <div class="wgf-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
-        <nav aria-label="breadcrumb" class="text-xs text-white/30 flex gap-1 mb-6">
-          <a href="/" class="hover:text-white/60 transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:text-white/60 transition-colors">Templates</a>
-          <span>/</span>
-          <span class="text-white/50">Who Goes First Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Who Goes First Wheel</span>
         </nav>
         <div class="text-center mb-8">
-          <div class="text-5xl mb-3">⚡</div>
+          <div class="text-5xl mb-3" aria-hidden="true">⚡</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight wgf-title mb-3">
             Who Goes First? — Random Turn Order Spinner
           </h1>
           <p class="text-lg text-white/55 max-w-xl mx-auto mb-5">
-            No more arguments. Spin the arena wheel for a fair, instant, undisputable first-player selection. Replace the names with your players.
+            No more arguments. Spin the arena wheel for a fair, instant, indisputable first-player selection. Replace the names with your players.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <span class="wgf-tag">⚡ Instant</span>
             <span class="wgf-tag">🎮 Any Game</span>
             <span class="wgf-tag">🆓 Free</span>
-            <span class="wgf-tag">👥 Up to 20 players</span>
+            <span class="wgf-tag">👥 Any group size</span>
           </div>
         </div>
         <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={themeColors} wheelShape="hexagon" hubTheme="neon" client:load />
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <div class="wgf-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">The Fairest Way to Pick Who Goes First</h2>
-          <p>Every game with turn order has the same problem: how do you fairly pick who goes first without arguments? The traditional methods all have problems. Dice rolls require dice. Rock-paper-scissors leads to double-elimination disputes. "Youngest goes first" advantages younger players every game. "The host decides" creates favoritism accusations.</p>
-          <p>The spin wheel is the most visually satisfying and demonstrably fair method. Everyone watches the same spin. The result is visible and indisputable. There's no hidden randomness, no mechanical failure, and no human bias. The wheel picked — that's final.</p>
-          <p>For games where turn order matters significantly (Catan, Ticket to Ride, any strategy game), the who-goes-first wheel removes one more potential argument from the session so you can focus on actually playing.</p>
-        </div>
-
-        <div class="wgf-card space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Uses Beyond Board Games</h2>
-          <ul class="space-y-3">
-            <li class="flex gap-3"><span style="color:#3b82f6" class="font-bold">→</span><span><strong style="color:#e2e8f0">Classroom:</strong> Pick which student answers first, presents first, or reads first.</span></li>
-            <li class="flex gap-3"><span style="color:#f97316" class="font-bold">→</span><span><strong style="color:#e2e8f0">Meetings:</strong> Randomly select who gives their update first in standup or retrospectives.</span></li>
-            <li class="flex gap-3"><span style="color:#22c55e" class="font-bold">→</span><span><strong style="color:#e2e8f0">Sports:</strong> Pick which team calls the coin toss, shoots first, or picks their side.</span></li>
-            <li class="flex gap-3"><span style="color:#8b5cf6" class="font-bold">→</span><span><strong style="color:#e2e8f0">Chores:</strong> Spin to decide who does the least popular task in a household rotation.</span></li>
-            <li class="flex gap-3"><span style="color:#06b6d4" class="font-bold">→</span><span><strong style="color:#e2e8f0">Video games:</strong> Who picks the game, who hosts, who gets the controller first.</span></li>
-          </ul>
-        </div>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#e2e8f0">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <details class="wgf-faq">
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#e2e8f0">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/templates/board-game-picker", label: "Board Game Picker", desc: "After deciding who goes first, spin for which game to play." },
-              { href: "/templates/standup-order-wheel", label: "Standup Order Picker", desc: "Random dev team order for daily standups and meetings." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="wgf-related-link">
-                  <span style="color:#3b82f6" class="font-bold text-sm mt-0.5">→</span>
-                  <span>
-                    <span class="font-semibold" style="color:#e2e8f0">{label}</span>
-                    <span style="color:rgba(226,232,240,0.55)" class="text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandText
+            title="The fairest way to pick who goes first"
+            paragraphs={[
+              "Every game with turn order has the same problem: how do you fairly pick who goes first without arguments? The traditional methods all have problems. Dice rolls require dice. Rock-paper-scissors leads to double-elimination disputes. “Youngest goes first” advantages younger players every game. “The host decides” creates favoritism accusations.",
+              "The spin wheel is the most visually satisfying and demonstrably fair method. Everyone watches the same spin. The result is visible and indisputable. There's no hidden randomness, no mechanical failure, and no human bias. The wheel picked: that's final.",
+              "For games where turn order matters significantly (Catan, Ticket to Ride, any strategy game), the who-goes-first wheel removes one more potential argument from the session so you can focus on actually playing.",
+            ]}
+          />
+          <BandFacts
+            title="Uses beyond board games"
+            tint="blue"
+            items={[
+              { title: "Classroom", text: "Pick which student answers first, presents first, or reads first." },
+              { title: "Meetings", text: "Randomly select who gives their update first in standups or retrospectives." },
+              { title: "Sports", text: "Pick which team calls the coin toss, shoots first, or picks their side." },
+              { title: "Chores", text: "Spin to decide who does the least popular task in a household rotation." },
+              { title: "Video games", text: "Who picks the game, who hosts, who gets the controller first." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for game night"
+            tint="gold"
+            links={[
+              { href: "/templates/board-game-picker", title: "Board Game Picker", desc: "After deciding who goes first, spin for the game." },
+              { href: "/random-picker-no-repeat", title: "Random Picker No Repeat", desc: "A full turn order: everyone once." },
+              { href: "/templates/dice-roller-wheel", title: "Dice Roller Wheel", desc: "A virtual 6-sided die for any board game." },
+              { href: "/coin-flip", title: "Coin Flip", desc: "Two players? Heads or tails settles it." },
+              { href: "/templates/standup-order-wheel", title: "Standup Order Picker", desc: "Random speaking order for daily standups." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

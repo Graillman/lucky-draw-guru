@@ -3,32 +3,80 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/zufallsgenerator).
 const title = "Glücksrad mit Namen: einen Namen zufällig auslosen";
 const description = "Namen eingeben, Rad drehen, einen Namen zufällig auslosen. Für Unterricht, Meetings und Spiele. Kostenlos, ohne Anmeldung, mit Liste der letzten Gewinner.";
 const defaultParticipants = [{"pseudo": "Emma", "weight": 1}, {"pseudo": "Paul", "weight": 1}, {"pseudo": "Mia", "weight": 1}, {"pseudo": "Leon", "weight": 1}, {"pseudo": "Hannah", "weight": 1}, {"pseudo": "Felix", "weight": 1}, {"pseudo": "Lina", "weight": 1}, {"pseudo": "Noah", "weight": 1}];
-const steps = [["Namen eingeben", "Einen pro Zeile unter „Einträge anpassen“. Du kannst eine ganze Liste einfügen: Doppelte Namen zählen nur einmal."], ["Rad drehen", "Klick in die Mitte des Rads. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen."], ["Weiter zum Nächsten", "„Gewinner entfernen & neu drehen“ nimmt den gezogenen Namen heraus und dreht mit den übrigen weiter, bis alle dran waren."]];
-const uses = [["Im Unterricht", "Wer die Frage beantwortet, wer vorliest, wer an die Tafel kommt. Der Zufall sorgt dafür, dass nicht immer dieselben drankommen."], ["Im Büro", "Die Reihenfolge im Daily, wer am Freitag präsentiert, wer den nächsten Bericht gegenliest."], ["Bei Spielen", "Wer anfängt, wer beim Verstecken zählt, wer das nächste Lied aussucht."], ["Zu Hause", "Wer abwäscht, wer den Müll rausbringt oder wer am Samstag den Film aussucht."]];
-const tips = [["Rad teilen", "„Rad teilen“ erstellt einen Link mit deinen Namen. Wer ihn öffnet, sieht dasselbe Rad, bereit zum Drehen."], ["Verlauf ansehen", "„Letzte Gewinner“ speichert die gezogenen Namen mit Uhrzeit, damit niemand darüber streitet, wer gezogen wurde."], ["Auf die Leinwand bringen", "Am Smartboard oder im Videocall sehen alle gleichzeitig, wie sich das Rad dreht und wo es stehen bleibt."], ["Ruhe in der Klasse", "Den Ton des Rads schaltest du mit einem Klick aus."]];
-const faqItems = [{"question": "Wie lose ich einen Namen zufällig aus?", "answer": "Schreib die Namen untereinander, einen pro Zeile, und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen."}, {"question": "Ist die Auslosung wirklich zufällig?", "answer": "Ja. Jede Drehung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Alle Namen haben dieselbe Chance."}, {"question": "Wie verhindere ich, dass derselbe Name zweimal kommt?", "answer": "Nach jeder Drehung „Gewinner entfernen & neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden."}, {"question": "Wie viele Namen passen auf das Rad?", "answer": "Es gibt keine feste Grenze. Ab etwa fünfzig Namen wird die Schrift klein, aber jeder Name behält dieselbe Chance."}, {"question": "Werden meine Namen gespeichert?", "answer": "Ja, in deinem Browser, damit du sie beim nächsten Besuch wiederfindest. Sie werden an keinen Server geschickt: Der Link zum Teilen trägt die Namen hinter dem Zeichen #, einem Teil der Adresse, der nicht übertragen wird."}, {"question": "Kann ein Name eine höhere Chance bekommen?", "answer": "Ja, mit dem Glücksrad mit Prozent: Du gibst jedem Namen eine Prozentzahl oder ein Gewicht, und das Rad hält sich daran."}];
-const related = [["/zufallsgenerator", "Zufallsgenerator", "Das vollständige Glücksrad: mehrere Räder gleichzeitig, Farben und Einstellungen."], ["/gluecksrad-mit-prozent", "Glücksrad mit Prozent", "Wenn ein Name eine höhere Chance haben soll als ein anderer."]];
+
+const STEPS = [
+  { title: "Namen eingeben", text: "Einen pro Zeile im Tab „Einträge“. Du kannst eine ganze Liste einfügen: Doppelte Namen zählen nur einmal." },
+  { title: "Rad drehen", text: "Klick in die Mitte des Rads oder auf „Rad drehen“. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen." },
+  { title: "Weiter zum Nächsten", text: "„Gewinner entfernen & neu drehen“ nimmt den gezogenen Namen heraus und dreht mit den übrigen weiter: Niemand kommt zweimal dran." },
+];
+const USES = [
+  { title: "Im Unterricht", text: "Wer die Frage beantwortet, wer vorliest, wer an die Tafel kommt. Der Zufall sorgt dafür, dass nicht immer dieselben drankommen." },
+  { title: "Im Büro", text: "Die Reihenfolge im Daily, wer am Freitag präsentiert, wer den nächsten Bericht gegenliest." },
+  { title: "Bei Spielen", text: "Wer anfängt, wer beim Verstecken zählt, wer das nächste Lied aussucht." },
+  { title: "Zu Hause", text: "Wer abwäscht, wer den Müll rausbringt oder wer am Samstag den Film aussucht." },
+];
+const TIPS = [
+  { title: "Rad teilen", text: "„Rad teilen“ erstellt einen Link mit deinen Namen. Wer ihn öffnet, sieht dasselbe Rad, bereit zum Drehen." },
+  { title: "Verlauf ansehen", text: "Der Tab „Ergebnisse“ speichert die zehn letzten Gewinner in deinem Browser, mit dem Zeitpunkt der Ziehung, damit niemand darüber streitet, wer gezogen wurde." },
+  { title: "Auf die Leinwand bringen", text: "Im Vollbild am Smartboard oder im Videocall sehen alle gleichzeitig, wie sich das Rad dreht und wo es stehen bleibt." },
+  { title: "Ruhe in der Klasse", text: "Den Ton des Rads schaltest du mit einem Klick aus." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  { q: "Wie lose ich einen Namen zufällig aus?", a: "Schreib die Namen untereinander, einen pro Zeile, und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen." },
+  { q: "Ist die Auslosung wirklich zufällig?", a: "Ja. Jede Drehung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Alle Namen haben dieselbe Chance." },
+  { q: "Wie verhindere ich, dass derselbe Name zweimal kommt?", a: "Nach jeder Drehung „Gewinner entfernen & neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden." },
+  { q: "Wie viele Namen passen auf das Rad?", a: "Es gibt keine feste Grenze. Ab etwa fünfzig Namen wird die Schrift klein, aber jeder Name behält dieselbe Chance." },
+  { q: "Werden meine Namen gespeichert?", a: "Die Liste wird an keinen Server geschickt: Sie wird nur in deinem Browser gespeichert und ist beim nächsten Besuch dieser Seite wieder da. Für ein anderes Gerät oder zum Weitergeben nutze „Rad teilen“: Der Link trägt die Namen hinter dem Zeichen #, einem Teil der Adresse, den der Browser nicht an den Server sendet. Die letzten Gewinner speichert dein Browser dagegen, im Tab „Ergebnisse“." },
+  { q: "Kann ein Name eine höhere Chance bekommen?", a: "Nicht auf diesem Rad, hier haben alle Namen dieselbe Chance. Dafür gibt es das <a href=\"/gluecksrad-mit-prozent\">Glücksrad mit Prozent</a>: Du gibst jedem Namen eine Prozentzahl oder ein Gewicht, und das Rad hält sich daran." },
+];
+
 const otherLanguages = [["/wheel-of-names", "English", "en"], ["/roue-des-noms", "Français", "fr"], ["/rueda-de-la-suerte", "Español", "es"], ["/roleta-de-nomes", "Português", "pt"], ["/ruota-dei-nomi", "Italiano", "it"]];
+const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${href}" hreflang="${code}" lang="${code}">${name}</a>`).join(", ");
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Glücksrad mit Namen",
-  "url": "https://realwheelpicker.com/namenrad",
-  "description": description,
-  "inLanguage": "de",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Glücksrad mit Namen",
+      "url": "https://realwheelpicker.com/namenrad",
+      "description": description,
+      "inLanguage": "de",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://realwheelpicker.com/zufallsgenerator" },
+        { "@type": "ListItem", "position": 2, "name": "Glücksrad mit Namen", "item": "https://realwheelpicker.com/namenrad" },
+      ],
+    },
+  ],
 };
 ---
 
@@ -48,12 +96,6 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/wheel-of-names' },
   ]}
 >
-  <SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Startseite", url: "https://realwheelpicker.com/zufallsgenerator" },
-    { name: "Glücksrad mit Namen", url: "https://realwheelpicker.com/namenrad" },
-  ]} />
-
   <div class="min-h-screen scene-names">
     <HeaderIsland client:load lang="de" />
 
@@ -73,74 +115,27 @@ const jsonLd = {
         <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="de" />
       </div>
 
-      <section class="band band-ruled">
-        <h2 class="band-title">So funktioniert das Glücksrad mit Namen</h2>
-        <ol class="steps" role="list">
-          {steps.map(([t, d]) => (
-            <li>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">Wofür ein Glücksrad mit Namen gut ist</h2>
-          <p class="band-lede">Immer dann, wenn jemand ausgewählt werden muss, ohne dass es nach Bevorzugung aussieht.</p>
-        </div>
-        <div class="facts">
-          {uses.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="band">
-        <h2 class="band-title">Tipps für die Praxis</h2>
-        <div class="facts facts-cols">
-          {tips.map(([t, d]) => (
-            <div>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Häufige Fragen</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section class="band" style="padding-bottom: 4rem">
-        <h2 class="band-title">Weitere Glücksräder</h2>
-        <div class="link-list">
-          {related.map(([href, t, d]) => (
-            <a href={href}>
-              <span class="tool-name">{t}</span>
-              <span class="tool-desc">{d}</span>
-            </a>
-          ))}
-        </div>
-        <p class="doc-p" style="margin-top: 2rem">
-          Dieses Rad in anderen Sprachen:{" "}
-          {otherLanguages.map(([href, name, code], i) => (
-            <>{i > 0 && ", "}<a href={href} hreflang={code} lang={code}>{name}</a></>
-          ))}
-        </p>
-      </section>
+      <Bands>
+        <BandSteps title="So funktioniert das Glücksrad mit Namen" steps={STEPS} />
+        <BandFacts
+          title="Wofür ein Glücksrad mit Namen gut ist"
+          lede="Immer dann, wenn jemand ausgewählt werden muss, ohne dass es nach Bevorzugung aussieht."
+          layout="list"
+          tint="blue"
+          items={USES}
+        />
+        <BandFacts title="Tipps für die Praxis" items={TIPS} />
+        <BandFaq title="Häufige Fragen" tint="jade" items={FAQ} />
+        <BandText title="Dieses Rad in anderen Sprachen" paragraphs={[languageLinks]} />
+        <BandLinks
+          title="Weitere Glücksräder"
+          tint="gold"
+          links={[
+            { href: "/zufallsgenerator", title: "Zufallsgenerator", desc: "Das vollständige Glücksrad: mehrere Räder gleichzeitig, Farben und Einstellungen." },
+            { href: "/gluecksrad-mit-prozent", title: "Glücksrad mit Prozent", desc: "Wenn ein Name eine höhere Chance haben soll als ein anderer." },
+          ]}
+        />
+      </Bands>
     </main>
 
     <GlobalFooterIsland client:idle lang="de" />

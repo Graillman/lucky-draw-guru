@@ -1,7 +1,15 @@
 ---
+// FAQPage JSON-LD. Use it only for questions that are SHOWN on the page (the same
+// list feeds the visible FAQ): structured data must describe visible content.
+// One FAQPage per page: nothing is printed when the page's own JSON-LD (the
+// `jsonLd` given to Layout) or an earlier SchemaFAQ already has one.
+// Accepts { question, answer } or { q, a }; answers may contain simple HTML, whose
+// links are made absolute.
 interface FAQItem {
-  question: string;
-  answer: string;
+  question?: string;
+  answer?: string;
+  q?: string;
+  a?: string;
 }
 
 interface Props {
@@ -9,19 +17,38 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const SITE = 'https://realwheelpicker.com';
+
+const shared = Astro.locals as Record<string, unknown>;
+const declared = (shared.rwpLdTypes as Set<string> | undefined) ?? new Set<string>();
+
+const entries = (items ?? [])
+  .map((item) => ({ q: (item.question ?? item.q ?? '').trim(), a: (item.answer ?? item.a ?? '').trim() }))
+  .filter((item) => item.q && item.a);
+
+const print = entries.length > 0 && !declared.has('FAQPage');
+if (print) {
+  declared.add('FAQPage');
+  shared.rwpLdTypes = declared;
+}
+
+// In answers: links point to absolute URLs; styling attributes are dropped.
+const clean = (html: string) =>
+  html
+    .replace(/\s(?:class|style|target|rel)="[^"]*"/g, '')
+    .replace(/href="\/(?!\/)/g, `href="${SITE}/`);
 
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": items.map(item => ({
-    "@type": "Question",
-    "name": item.question,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": item.answer
-    }
-  }))
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: entries.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: clean(a) },
+  })),
 };
+// "<" escaped: no answer text can close the script element.
+const json = JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+{print && <script type="application/ld+json" set:html={json} />}

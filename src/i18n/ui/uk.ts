@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'Посилання скопійовано', toastLinkCopiedDesc: 'За цим посиланням відкриється те саме колесо.', toastSaveFailed: 'Не вдалося зберегти колесо. Спробуйте ще раз.',
     toastWheelSaved: 'Колесо опубліковано в галереї.', toolbarAddImage: 'Додати зображення', toolbarChangeImage: 'Змінити зображення', toolbarSave: 'Опублікувати', toolbarSaving: 'Збереження…',
     weight: 'Вага', wheelPrefix: 'Колесо', winnerModalClose: 'Закрити', winnerModalRemove: 'Прибрати', winnerModalTitle: 'У нас є переможець!',
+    footerSweepstakes: 'Призові розіграші', footerUniversal: 'Універсальний розіграш', languageMenu: 'Змінити мову',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'По одному варіанту в рядку. Зміни одразу з’являються на колесі.', resetToDefaults: 'Відновити за замовчуванням',
+    shareWheel: 'Поділитися колесом', shareWheelCopied: 'Посилання скопійовано!',
+    shareWheelHint: 'За посиланням будь-хто побачить те саме колесо — без реєстрації.',
+    soundOn: 'Звук увімкнено', soundOff: 'Звук вимкнено', noRecentWinners: 'Переможців поки немає — крутіть колесо!',
+    clearHistory: 'Очистити історію', loadedFromLink: 'Колесо відкрито за посиланням',
   },
   home: {
     addTitle: 'Додати заголовок', titlePh: 'Назва розіграшу',

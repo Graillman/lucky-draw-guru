@@ -1,0 +1,9 @@
+---
+// The content under a tool, in the home's editorial style: headings, rules
+// and painted chips, no cards. Put Band* components inside.
+interface Props { class?: string }
+const { class: extra } = Astro.props;
+---
+<div class:list={["page-body", "is-inset", extra]}>
+  <slot />
+</div>

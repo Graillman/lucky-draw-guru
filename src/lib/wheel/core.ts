@@ -69,7 +69,14 @@ export interface WheelOptions {
   haptics?: (pattern: number | number[]) => void;
   /** Picks the winner before the wheel moves. The animation only shows it. */
   choose(entries: Entry[]): Promise<{ index: number; u2: number }>;
+  /**
+   * Called as a spin starts, before choose(). The last moment to call setEntries
+   * for this spin: choose() gets the entries as they are once this returns, and
+   * its index must point into that same list.
+   */
   onSpinStart?(): void;
+  /** A spin that had started (onSpinStart was called) did not happen after all. */
+  onSpinCancel?(): void;
   onWin?(index: number): void;
   onDragStart?(): void;
   /** Spin allowed right now? (e.g. list being edited elsewhere) */
@@ -110,7 +117,8 @@ export function createWheel(o: WheelOptions): Wheel {
   let rot = 0, omega = 0, state: WheelState = 'drift', winner = -1, settleAt = 0, progress = 1;
   let restFrom = 0, lastState: WheelState = 'drift';
   let spin: { dir: number; R0: number; delta: number; w0: number; b: number; c: number; T: number; t0: number; index: number } | null = null;
-  let drag: { a: number; samples: [number, number][] } | null = null;
+  let drag: { id: number; a: number; samples: [number, number][] } | null = null;
+  let press: { id: number; x: number; y: number; a: number } | null = null;
   let flap = 0, flapV = 0, lastDir = 1, prevU = 0, hubDown = false, lastTickAt = 0;
   let px = 0, S = 0, CX = 0;
   let shakeUntil = 0, shakeAmp = 0, shakeMs = 1;
@@ -177,8 +185,15 @@ export function createWheel(o: WheelOptions): Wheel {
     if (o.canSpin && !o.canSpin()) return false;
     state = 'spinning'; winner = -1; spin = null; progress = 0;
     o.onSpinStart?.();
-    let r: { index: number; u2: number };
-    try { r = await o.choose(entries); } catch (e) { state = 'idle'; progress = 1; return false; }
+    const shown = entries;
+    let r: { index: number; u2: number } | null = null;
+    try { r = await o.choose(shown); } catch (e) { r = null; }
+    // The index points into the list the wheel showed when it was chosen. If that
+    // list changed meanwhile, landing on it would show another name: no spin.
+    if (!r || entries !== shown || !slices[r.index]) {
+      state = 'idle'; progress = 1; o.onSpinCancel?.();
+      return false;
+    }
     const t = landingAngle(r.index, r.u2);
     const b = reduceMotion ? 1.6 : B, c = reduceMotion ? 0.8 : C, k = reduceMotion ? 1 : turns;
     const delta = (dir > 0 ? mod(-t - rot, TAU) : mod(rot + t, TAU)) + TAU * k, w0 = solveW0(delta, b, c);
@@ -255,28 +270,51 @@ export function createWheel(o: WheelOptions): Wheel {
   }
 
   /* input: drag or flick the wheel like a real one */
+  // A mouse grabs the wheel at once. A finger or a pen also scrolls the page: the
+  // canvas lets the browser pan vertically (touch-action: pan-y in the page CSS),
+  // so the wheel only takes a touch that starts mostly sideways, |dx| > 1.5·|dy|,
+  // once it has moved SLOP pixels. One pointer at a time drives the wheel.
+  const SLOP = 6;
   const polar = (e: PointerEvent) => {
     const r = o.canvas.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
     return { r: Math.hypot(x, y) / (r.width / 2), a: Math.atan2(y, x) };
   };
-  o.canvas.addEventListener('pointerdown', (e) => {
-    if (state === 'spinning' || state === 'settle') return;
-    const p = polar(e); if (p.r < 0.2 || p.r > 0.9) return;
+  const busy = () => state === 'spinning' || state === 'settle';
+  function grab(id: number, a: number): void {
     o.onDragStart?.();
-    o.canvas.setPointerCapture(e.pointerId); state = 'dragging'; winner = -1;
-    drag = { a: p.a, samples: [[performance.now(), rot]] }; o.canvas.style.cursor = 'grabbing';
+    try { o.canvas.setPointerCapture(id); } catch (e) { /* the pointer is already gone */ }
+    state = 'dragging'; winner = -1;
+    drag = { id, a, samples: [[performance.now(), rot]] }; o.canvas.style.cursor = 'grabbing';
+  }
+  o.canvas.addEventListener('pointerdown', (e) => {
+    if (busy()) return;
+    // a second finger leaves the drag alone, unless that drag went quiet (its pointerup was lost)
+    if (drag && state === 'dragging' && e.pointerId !== drag.id && performance.now() - drag.samples[drag.samples.length - 1][0] < 1000) return;
+    const p = polar(e); if (p.r < 0.2 || p.r > 0.9) return;
+    if (e.pointerType === 'mouse') grab(e.pointerId, p.a);
+    else press = { id: e.pointerId, x: e.clientX, y: e.clientY, a: p.a };
   });
   o.canvas.addEventListener('pointermove', (e) => {
-    if (state !== 'dragging' || !drag) return;
+    if (press && e.pointerId === press.id) {
+      const dx = e.clientX - press.x, dy = e.clientY - press.y;
+      if (Math.hypot(dx, dy) < SLOP) return;
+      const p0 = press; press = null;
+      if (Math.abs(dx) <= 1.5 * Math.abs(dy) || busy()) return;   // mostly vertical: the page scrolls
+      grab(p0.id, p0.a);
+    }
+    if (state !== 'dragging' || !drag || e.pointerId !== drag.id) return;
     const p = polar(e), d = mod(p.a - drag.a + Math.PI, TAU) - Math.PI, now = performance.now();
     rot += d; drag.a = p.a; drag.samples.push([now, rot]);
     while (drag.samples.length > 2 && now - drag.samples[0][0] > 110) drag.samples.shift();
     const [t0, r0] = drag.samples[0]; omega = now > t0 ? (rot - r0) / ((now - t0) / 1000) : 0;
   });
-  const endDrag = () => {
-    if (state !== 'dragging' || !drag) return;
-    o.canvas.style.cursor = '';
-    const v = performance.now() - drag.samples[drag.samples.length - 1][0] > 90 ? 0 : omega;
+  const endDrag = (e: PointerEvent) => {
+    if (press && e.pointerId === press.id) press = null;
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; o.canvas.style.cursor = '';
+    if (state !== 'dragging') return;            // a spin started from elsewhere took the wheel
+    // a cancelled pointer (the browser took the gesture over) never flicks
+    const v = e.type === 'pointercancel' || performance.now() - d.samples[d.samples.length - 1][0] > 90 ? 0 : omega;
     state = 'idle'; omega = 0;
     if (Math.abs(v) > 2.2) startSpin(Math.sign(v), Math.max(3, Math.min(10, Math.round(Math.abs(v) / 2.6))));
   };
@@ -421,6 +459,36 @@ export function createAudio(isOn: () => boolean): Audio {
       s.connect(fl); fl.connect(g); g.connect(master);
       s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
     },
+  };
+}
+
+/* ---------- stage mode: focus stays on the stage ---------- */
+/**
+ * For a stage that covers the whole screen: everything outside `box` becomes
+ * inert (out of reach of Tab, clicks and screen readers) and focus moves to
+ * `box` itself, so keys reach the page's key handler instead of activating a
+ * button. Returns the function that undoes it and puts focus back.
+ */
+export function holdFocus(box: HTMLElement): () => void {
+  const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const made: HTMLElement[] = [];
+  for (let el: HTMLElement = box; el !== document.body && el.parentElement; el = el.parentElement) {
+    for (const sib of Array.from(el.parentElement.children)) {
+      if (sib === el || !(sib instanceof HTMLElement) || sib.inert || /^(SCRIPT|STYLE|LINK|META|TEMPLATE)$/.test(sib.tagName)) continue;
+      sib.inert = true; made.push(sib);
+    }
+  }
+  const hadTabindex = box.hasAttribute('tabindex');
+  if (!hadTabindex) box.tabIndex = -1;
+  box.focus({ preventScroll: true });
+  // where inert is not supported, focus that wanders out is brought back
+  const keep = (e: FocusEvent) => { if (e.target instanceof Node && !box.contains(e.target)) box.focus({ preventScroll: true }); };
+  document.addEventListener('focusin', keep);
+  return () => {
+    document.removeEventListener('focusin', keep);
+    for (const el of made) el.inert = false;
+    if (!hadTabindex) box.removeAttribute('tabindex');
+    if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
   };
 }
 

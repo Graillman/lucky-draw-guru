@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, X, Star } from 'lucide-react';
 
 const title = "Best Free Random Picker Tools in 2026: Full Comparison";
@@ -104,7 +104,7 @@ const tools = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <section class="space-y-4">
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -263,7 +263,7 @@ const tools = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/best-random-picker-tools" client:idle />
+      <RelatedPosts currentSlug="/blog/best-random-picker-tools" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

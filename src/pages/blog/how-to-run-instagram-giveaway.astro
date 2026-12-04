@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertCircle, Trophy, Share2, Users, Star } from 'lucide-react';
 
 const title = "How to Run a Fair Instagram Giveaway: Complete 2026 Guide";
@@ -57,7 +57,7 @@ const checklist = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       {/* Hero */}
       <section class="space-y-4">
@@ -290,7 +290,7 @@ const checklist = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/how-to-run-instagram-giveaway" client:idle />
+      <RelatedPosts currentSlug="/blog/how-to-run-instagram-giveaway" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

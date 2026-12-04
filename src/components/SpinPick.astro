@@ -1,0 +1,135 @@
+---
+// A small honest wheel that picks one link at random: one wedge per link,
+// the pointer stops on the wedge of the link it names. The draw uses
+// crypto.getRandomValues, like every tool of the site. Without JavaScript
+// the button stays hidden and the page around it still lists every link.
+interface Item {
+  href: string;
+  title: string;
+  /** wedge colour (a paint of the wheel) */
+  paint: string;
+}
+interface Props {
+  items: Item[];
+  button: string;
+  again: string;
+  /** words before the picked link, e.g. "The wheel picked:" */
+  lead: string;
+  class?: string;
+}
+const { items, button, again, lead, class: extra } = Astro.props;
+
+const R = 100;
+const n = Math.max(items.length, 1);
+const step = 360 / n;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const pt = (deg: number) => `${(R * Math.cos(rad(deg))).toFixed(3)} ${(R * Math.sin(rad(deg))).toFixed(3)}`;
+
+// Two shades per colour, so neighbouring wedges of the same colour stay distinct.
+function lighten(hex: string, k: number): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const v = parseInt(m[1], 16);
+  const ch = [v >> 16, (v >> 8) & 255, v & 255].map((c) => Math.round(c + (255 - c) * k));
+  return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const wedges = items.map((it, i) => {
+  const a0 = -90 + i * step;
+  const a1 = a0 + step;
+  const large = step > 180 ? 1 : 0;
+  const sameAsPrev = i > 0 && items[i - 1].paint === it.paint;
+  const shade = sameAsPrev && i % 2 === 1 ? lighten(it.paint, 0.22) : it.paint;
+  return { d: `M0 0 L${pt(a0)} A${R} ${R} 0 ${large} 1 ${pt(a1)} Z`, fill: shade };
+});
+const data = JSON.stringify(items.map(({ href, title }) => ({ href, title })));
+---
+<div class:list={["spin-pick", extra]} data-items={data} data-again={again} data-lead={lead}>
+  <div class="sp-wheel">
+    <svg class="sp-svg" viewBox="-114 -118 228 232" aria-hidden="true" focusable="false">
+      <g class="sp-rotor">
+        {wedges.map((w) => <path d={w.d} fill={w.fill} stroke="#fffdf8" stroke-width="0.7" />)}
+      </g>
+      <circle r="104" fill="none" stroke="#24212b" stroke-width="8" />
+      <circle r="109.5" fill="none" stroke="#e3bb5c" stroke-width="3" />
+      <circle r="17" fill="#fffdf8" stroke="#24212b" stroke-width="5" />
+      <path d="M-11 -117 L11 -117 L0 -93 Z" fill="#1d1b22" stroke="#e3bb5c" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  </div>
+  <div class="sp-side">
+    <button type="button" class="btn-launch sp-btn" hidden>{button}</button>
+    <p class="sp-result" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+  // Unbiased index in [0, n): reject the top of the 32-bit range that would
+  // favour small indices.
+  function pickIndex(n: number): number {
+    const limit = Math.floor(0x100000000 / n) * n;
+    const buf = new Uint32Array(1);
+    do {
+      crypto.getRandomValues(buf);
+    } while (buf[0] >= limit);
+    return buf[0] % n;
+  }
+
+  function wire(root: HTMLElement) {
+    if (root.dataset.wired) return;
+    root.dataset.wired = "1";
+    const items: { href: string; title: string }[] = JSON.parse(root.dataset.items || "[]");
+    const rotor = root.querySelector<SVGGElement>(".sp-rotor");
+    const btn = root.querySelector<HTMLButtonElement>(".sp-btn");
+    const out = root.querySelector<HTMLElement>(".sp-result");
+    if (!rotor || !btn || !out || items.length === 0) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let turn = 0;
+    let busy = false;
+    btn.hidden = false;
+
+    const show = (k: number) => {
+      const item = items[k];
+      out.replaceChildren();
+      const lead = document.createElement("span");
+      lead.className = "sp-lead";
+      lead.textContent = root.dataset.lead || "";
+      const link = document.createElement("a");
+      link.href = item.href;
+      link.className = "sp-link";
+      link.textContent = item.title;
+      out.append(lead, " ", link);
+      btn.textContent = root.dataset.again || btn.textContent;
+      btn.disabled = false;
+      busy = false;
+    };
+
+    btn.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      out.replaceChildren();
+      const n = items.length;
+      const step = 360 / n;
+      const k = pickIndex(n);
+      // somewhere inside the wedge, never on its edge
+      const inside = ((pickIndex(1000) / 1000) - 0.5) * step * 0.6;
+      const at = k * step + step / 2 + inside;
+      const base = turn - (turn % 360) + 360 * (reduce ? 1 : 5);
+      turn = base + (360 - at);
+      rotor.style.transition = reduce
+        ? "transform 0.35s ease-out"
+        : "transform 4.2s cubic-bezier(0.12, 0.72, 0.08, 1)";
+      rotor.style.transform = `rotate(${turn}deg)`;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        show(k);
+      };
+      rotor.addEventListener("transitionend", finish, { once: true });
+      window.setTimeout(finish, reduce ? 600 : 4600);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>(".spin-pick").forEach(wire);
+</script>

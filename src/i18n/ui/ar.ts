@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'نُسخ الرابط', toastLinkCopiedDesc: 'يفتح هذا الرابط العجلة نفسها.', toastSaveFailed: 'تعذّر حفظ العجلة. حاول مرة أخرى.',
     toastWheelSaved: 'نُشرت العجلة في المعرض.', toolbarAddImage: 'إضافة صورة', toolbarChangeImage: 'تغيير الصورة', toolbarSave: 'نشر', toolbarSaving: 'جارٍ الحفظ…',
     weight: 'الوزن', wheelPrefix: 'عجلة', winnerModalClose: 'إغلاق', winnerModalRemove: 'إزالة', winnerModalTitle: 'لدينا فائز!',
+    footerSweepstakes: 'سحوبات الجوائز', footerUniversal: 'سحب شامل', languageMenu: 'تغيير اللغة',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: 'خيار واحد في كل سطر. تظهر التغييرات على العجلة فورًا.', resetToDefaults: 'استعادة الإعدادات الافتراضية',
+    shareWheel: 'مشاركة العجلة', shareWheelCopied: 'نُسخ الرابط!',
+    shareWheelHint: 'كل من يفتح الرابط يرى العجلة نفسها، دون الحاجة إلى حساب.',
+    soundOn: 'الصوت مفعّل', soundOff: 'الصوت متوقف', noRecentWinners: 'لا فائزين بعد — أدر العجلة!',
+    clearHistory: 'مسح السجل', loadedFromLink: 'تم تحميل العجلة من رابط مُشارَك',
   },
   home: {
     addTitle: 'إضافة عنوان', titlePh: 'عنوان السحب',

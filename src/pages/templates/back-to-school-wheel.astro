@@ -5,23 +5,28 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Back to School Wheel — Random Subject & Study Activity Picker";
 const description = "Spin for a random subject to study or school activity. Pre-loaded with 10 back-to-school topics. Beat study procrastination — spin and start.";
 const canonical = "/templates/back-to-school-wheel";
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "How can teachers use this in the classroom?",
-    answer: "Spin to pick which student answers next, which topic to review, which group presents first, or which activity to do for a free block. Works for any grade level — just replace the defaults with your subject matter.",
+    q: "How can teachers use this in the classroom?",
+    a: "Spin to pick which student answers next, which topic to review, which group presents first, or which activity to do for a free block. Works for any grade level: just replace the defaults with your subject matter.",
   },
   {
-    question: "How should students use this for studying?",
-    answer: "Load it with all subjects you need to study. Spin to pick where to start. Once you finish 25-30 minutes on that subject, spin again for the next one. Randomizing study order prevents overloading any one subject and keeps sessions interesting.",
+    q: "How should students use this for studying?",
+    a: "Load it with all the subjects you need to study and spin to pick where to start. Once you finish 25–30 minutes on that subject, click <em>Remove Winner &amp; Re-spin</em> to take it off the wheel and get the next one. Randomizing study order prevents overloading any one subject and keeps sessions interesting.",
   },
   {
-    question: "Can parents use this for school prep activities?",
-    answer: "Yes. Load it with back-to-school tasks: buy supplies, label books, set up study space, review summer work, plan schedule. Spin to delegate tasks among siblings or decide what to tackle first.",
+    q: "Can parents use this for school prep activities?",
+    a: "Yes. Load it with back-to-school tasks: buy supplies, label books, set up a study space, review summer work, plan the schedule. Spin to delegate tasks among siblings or decide what to tackle first.",
   },
 ];
 
@@ -52,9 +57,8 @@ const jsonLd = {
 
   .school-page {
     min-height: 100vh;
-    background: #fffde7;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Notebook-paper lined background */
@@ -147,58 +151,10 @@ const jsonLd = {
     50%       { transform: translateY(-20px) rotate(5deg); opacity: 0.15; }
   }
 
-  /* Bottom chalkboard strip */
-  .school-chalk-strip {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 8px;
-    background: linear-gradient(90deg, #f44336, #ff9800, #ffeb3b, #4caf50, #2196f3);
-    z-index: 100;
-    pointer-events: none;
-  }
-
-  /* Ruler marks decoration */
-  .school-ruler {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: repeating-linear-gradient(
-      90deg,
-      #ff9800 0px, #ff9800 10px,
-      #f44336 10px, #f44336 20px,
-      #ffeb3b 20px, #ffeb3b 30px,
-      #4caf50 30px, #4caf50 40px,
-      #2196f3 40px, #2196f3 50px
-    );
-    z-index: 100;
-    pointer-events: none;
-  }
-
   /* Content */
   .school-content {
     position: relative;
     z-index: 10;
-  }
-
-  /* Cards — warm paper look */
-  .school-card {
-    background: rgba(255, 253, 231, 0.88);
-    border: 2px solid rgba(255, 160, 0, 0.35);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    box-shadow: 3px 3px 0 rgba(255, 193, 7, 0.3), 0 4px 24px rgba(255, 152, 0, 0.08);
-    backdrop-filter: blur(4px);
-  }
-
-  .school-inner-card {
-    background: rgba(255, 243, 224, 0.7);
-    border-left: 4px solid #ff9800;
-    border-radius: 0 0.5rem 0.5rem 0;
-    padding: 0.875rem;
   }
 
   .school-tag {
@@ -211,41 +167,24 @@ const jsonLd = {
     letter-spacing: 0.05em;
   }
 
-  .faq-card {
-    background: rgba(255, 253, 231, 0.85);
-    border: 2px solid rgba(33, 150, 243, 0.25);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    border-left: 5px solid #2196f3;
-  }
-
-  .related-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: rgba(255, 253, 231, 0.85);
-    border: 2px solid rgba(76, 175, 80, 0.3);
-    border-radius: 0.75rem;
-    text-decoration: none;
-    transition: all 0.2s;
-    box-shadow: 2px 2px 0 rgba(76, 175, 80, 0.2);
-  }
-
-  .related-card:hover {
-    border-color: rgba(76, 175, 80, 0.7);
-    box-shadow: 4px 4px 0 rgba(76, 175, 80, 0.3);
-    transform: translate(-2px, -2px);
-  }
-
+  /* The page follows the site theme: the title keeps its school orange,
+     lighter on the dark background. */
   h1 { color: #bf360c; }
-  h2 { color: #e65100; }
-  .body-text { color: #4e342e; }
-  .muted-text { color: #6d4c41; }
+  :global(.dark) h1 { color: #ffab91; }
+
+  /* Decorations stay still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .school-glow-top,
+    .school-apple-glow,
+    .school-icon,
+    .school-math {
+      animation: none !important;
+    }
+  }
 </style>
 
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaFAQ items={faqItems} />
+  <SchemaFAQ items={FAQ.map(({ q, a }) => ({ question: q, answer: a }))} />
   <SchemaBreadcrumb items={[
     { name: "Home", url: "https://realwheelpicker.com" },
     { name: "Templates", url: "https://realwheelpicker.com/templates" },
@@ -253,12 +192,9 @@ const jsonLd = {
   ]} />
 
   <div class="school-page">
-    <!-- Fixed layers -->
-    <div class="school-ruler"></div>
-    <div class="school-chalk-strip"></div>
-    <div class="school-paper"></div>
-    <div class="school-glow-top"></div>
-    <div class="school-apple-glow"></div>
+    <div aria-hidden="true" class="school-paper"></div>
+    <div aria-hidden="true" class="school-glow-top"></div>
+    <div aria-hidden="true" class="school-apple-glow"></div>
 
     <!-- Floating school icons -->
     {[
@@ -271,7 +207,7 @@ const jsonLd = {
       {icon:"🎒", l:"90%", dur:"15s", delay:"-9s"},
       {icon:"🏫", l:"42%", dur:"22s", delay:"-14s"},
     ].map(({icon,l,dur,delay}) => (
-      <div class="school-icon" style={`left:${l}; animation-duration:${dur}; animation-delay:${delay};`}>{icon}</div>
+      <div aria-hidden="true" class="school-icon" style={`left:${l}; animation-duration:${dur}; animation-delay:${delay};`}>{icon}</div>
     ))}
 
     <!-- Math symbols -->
@@ -282,7 +218,7 @@ const jsonLd = {
       {sym:"∞", l:"25%", t:"80%", size:"2.2rem", dur:"7s"},
       {sym:"Δ", l:"92%", t:"70%", size:"2rem", dur:"5.5s"},
     ].map(({sym,l,t,size,dur}) => (
-      <div class="school-math" style={`left:${l}; top:${t}; font-size:${size}; animation-duration:${dur};`}>{sym}</div>
+      <div aria-hidden="true" class="school-math" style={`left:${l}; top:${t}; font-size:${size}; animation-duration:${dur};`}>{sym}</div>
     ))}
 
     <div class="school-content">
@@ -290,21 +226,21 @@ const jsonLd = {
 
       <div class="max-w-4xl mx-auto px-4 pt-6 pb-12">
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs muted-text flex gap-1 mb-6">
-          <a href="/" class="hover:underline body-text transition-colors">Home</a>
-          <span>/</span>
-          <a href="/templates" class="hover:underline body-text transition-colors">Templates</a>
-          <span>/</span>
-          <span class="body-text font-medium">Back to School Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Back to School Wheel</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-6">
-          <div class="text-5xl mb-2">🎒</div>
+          <div class="text-5xl mb-2" aria-hidden="true">🎒</div>
           <h1 class="text-3xl md:text-4xl font-black leading-tight">
             Back to School Wheel — Random Subject & Activity Picker
           </h1>
-          <p class="text-lg md:text-xl body-text max-w-2xl mx-auto">
+          <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Replace the defaults with your actual subjects or school tasks. Spin to decide what to work on first. Works for students, teachers, and parents organizing back-to-school prep.
           </p>
           <div class="flex flex-wrap justify-center gap-2 mt-3">
@@ -325,58 +261,31 @@ const jsonLd = {
         />
       </div>
 
-      <main class="max-w-5xl mx-auto px-4 py-10 space-y-10">
-
-        <section class="space-y-6">
-          <div class="school-card space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold">Why Random Study Order Works</h2>
-            <p class="body-text leading-relaxed">
-              Students who always study the same subjects in the same order hit a predictable pattern: they over-invest in the first subject (because they're fresh) and rush through the last one (because they're tired). Random order distributes attention more evenly across subjects and prevents the bias of "saving the hard one for when I have more energy" — which usually means not doing it at all.
-            </p>
-            <p class="body-text leading-relaxed">
-              For teachers, a spinning wheel during class participation creates fairness and engagement. Students who know they might be called at any time pay more attention than those who know they won't be called for 15 minutes.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="faq-card">
-                <p class="font-semibold body-text mb-2">{question}</p>
-                <p class="muted-text text-sm leading-relaxed">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/templates/vocabulary-wheel", label: "Vocabulary Wheel", desc: "Spin to practice random vocabulary words." },
-              { href: "/templates/math-problem-wheel", label: "Math Problem Wheel", desc: "Random math topics for drills and practice." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="related-card">
-                  <span style="color:#ff9800; font-weight:700; font-size:0.875rem; margin-top:2px;">→</span>
-                  <span>
-                    <span class="font-semibold body-text">{label}</span>
-                    <span class="muted-text text-sm"> — {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <main class="max-w-5xl mx-auto px-4 pb-10">
+        <Bands>
+          <BandText
+            title="Why random study order works"
+            paragraphs={[
+              "Students who always study the same subjects in the same order hit a predictable pattern: they over-invest in the first subject (because they're fresh) and rush through the last one (because they're tired). Random order distributes attention more evenly across subjects and prevents the bias of “saving the hard one for when I have more energy”, which usually means not doing it at all.",
+              "For teachers, a spinning wheel during class participation creates fairness and engagement. Students who know they might be called at any time pay more attention than those who know they won't be called for 15 minutes.",
+            ]}
+          />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="More wheels for school"
+            tint="gold"
+            links={[
+              { href: "/templates/math-problem-wheel", title: "Math Problem Wheel", desc: "Random math topics for drills and practice." },
+              { href: "/templates/vocabulary-wheel", title: "Vocabulary Wheel", desc: "Spin to practice random vocabulary words." },
+              { href: "/templates/science-topic-wheel", title: "Science Topic Wheel", desc: "A random science subject for study or projects." },
+              { href: "/classroom-picker", title: "Classroom Picker", desc: "Call on students at random." },
+              { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+              { href: "/templates", title: "All templates", desc: "Every ready-made wheel, by theme." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

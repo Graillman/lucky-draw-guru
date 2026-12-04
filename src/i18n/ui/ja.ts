@@ -15,7 +15,7 @@ const ui: ExtraUI = {
     customizeTickSoundDesc: '区切りを通過するたびにクリック音を鳴らす', customizeTickStyle: '音の種類', customizeTickVolume: 'カチカチ音の音量',
     customizeTitle: 'ルーレットをカスタマイズ', customizeVictorySound: 'ファンファーレ', customizeVictorySoundDesc: '当選者が決まったらファンファーレを鳴らす', customizeVictoryVolume: 'ファンファーレの音量',
     drawWinner: '当選者', drawWinners: '当選者', drawing: '回転中…',
-    footerAllRights: 'All rights reserved.', footerGiveaways: 'プレゼント企画', footerResources: '情報', footerTagline: '— 無料のルーレットツール', footerTools: 'ツール',
+    footerAllRights: '無断転載を禁じます。', footerGiveaways: 'プレゼント企画', footerResources: '情報', footerTagline: '— 無料のルーレットツール', footerTools: 'ツール',
     indexClearResults: '結果を消去', indexNoResults: 'ルーレットを回すとここに結果が表示されます', indexResultsTab: '結果',
     launchDraw: 'ルーレットを回す', localStorageSaved: 'リストはこのブラウザに保存されます。', moreParticipants: '人ほか',
     navAbout: '運営者情報', navBlog: 'ブログ', navClassroom: '授業用の指名ルーレット', navCoinFlip: 'コイントス', navDecisionWheel: '決断ルーレット',
@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: 'リンクをコピーしました', toastLinkCopiedDesc: 'このリンクを開くと同じルーレットが表示されます。', toastSaveFailed: '保存できませんでした。もう一度お試しください。',
     toastWheelSaved: 'ルーレットをギャラリーに公開しました。', toolbarAddImage: '画像を追加', toolbarChangeImage: '画像を変更', toolbarSave: '公開', toolbarSaving: '保存中…',
     weight: '重み', wheelPrefix: 'ルーレット', winnerModalClose: '閉じる', winnerModalRemove: '外す', winnerModalTitle: '当選者が決まりました！',
+    footerSweepstakes: '懸賞', footerUniversal: '汎用抽選ツール', languageMenu: '言語を変更',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: '1行に1つずつ入力してください。変更はすぐにルーレットに反映されます。', resetToDefaults: '初期設定に戻す',
+    shareWheel: 'ルーレットを共有', shareWheelCopied: 'リンクをコピーしました！',
+    shareWheelHint: 'リンクを開いた人は誰でも同じルーレットを使えます（登録不要）。',
+    soundOn: '音：オン', soundOff: '音：オフ', noRecentWinners: 'まだ結果はありません。ルーレットを回しましょう！',
+    clearHistory: '履歴を消去', loadedFromLink: '共有リンクからルーレットを読み込みました',
   },
   home: {
     addTitle: 'タイトルを追加', titlePh: '抽選のタイトル',

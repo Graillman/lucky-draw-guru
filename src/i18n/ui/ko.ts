@@ -15,7 +15,7 @@ const ui: ExtraUI = {
     customizeTickSoundDesc: '칸을 지날 때마다 딸깍 소리를 냅니다', customizeTickStyle: '소리 종류', customizeTickVolume: '딸깍 소리 크기',
     customizeTitle: '돌림판 꾸미기', customizeVictorySound: '팡파르', customizeVictorySoundDesc: '당첨자가 나오면 팡파르를 울립니다', customizeVictoryVolume: '팡파르 크기',
     drawWinner: '당첨자', drawWinners: '당첨자', drawing: '돌아가는 중…',
-    footerAllRights: 'All rights reserved.', footerGiveaways: '경품 추첨', footerResources: '자료', footerTagline: '— 무료 돌림판 도구', footerTools: '도구',
+    footerAllRights: '모든 권리 보유.', footerGiveaways: '경품 추첨', footerResources: '자료', footerTagline: '— 무료 돌림판 도구', footerTools: '도구',
     indexClearResults: '결과 지우기', indexNoResults: '돌림판을 돌리면 여기에 결과가 표시됩니다', indexResultsTab: '결과',
     launchDraw: '돌림판 돌리기', localStorageSaved: '목록은 이 브라우저에 저장됩니다.', moreParticipants: '명 더',
     navAbout: '소개', navBlog: '블로그', navClassroom: '수업용 발표자 뽑기', navCoinFlip: '동전 던지기', navDecisionWheel: '결정 돌림판',
@@ -31,6 +31,13 @@ const ui: ExtraUI = {
     toastLinkCopied: '링크를 복사했습니다', toastLinkCopiedDesc: '이 링크를 열면 같은 돌림판이 나옵니다.', toastSaveFailed: '저장하지 못했습니다. 다시 시도하세요.',
     toastWheelSaved: '돌림판을 갤러리에 공개했습니다.', toolbarAddImage: '이미지 추가', toolbarChangeImage: '이미지 변경', toolbarSave: '공개', toolbarSaving: '저장 중…',
     weight: '가중치', wheelPrefix: '돌림판', winnerModalClose: '닫기', winnerModalRemove: '제외', winnerModalTitle: '당첨자가 나왔습니다!',
+    footerSweepstakes: '경품 추첨', footerUniversal: '범용 추첨기', languageMenu: '언어 변경',
+    // Wheel toolbar of the simple wheel and of the home tool.
+    onePerLineHint: '한 줄에 하나씩 입력하세요. 변경 사항은 돌림판에 바로 반영됩니다.', resetToDefaults: '기본값으로 되돌리기',
+    shareWheel: '돌림판 공유', shareWheelCopied: '링크를 복사했습니다!',
+    shareWheelHint: '링크를 연 사람은 누구나 같은 돌림판을 볼 수 있습니다. 가입은 필요 없습니다.',
+    soundOn: '소리 켜짐', soundOff: '소리 꺼짐', noRecentWinners: '아직 결과가 없습니다. 돌림판을 돌려 보세요!',
+    clearHistory: '기록 지우기', loadedFromLink: '공유 링크에서 돌림판을 불러왔습니다',
   },
   home: {
     addTitle: '제목 추가', titlePh: '추첨 제목',

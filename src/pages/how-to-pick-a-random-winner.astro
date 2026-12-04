@@ -3,70 +3,131 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
-import SchemaFAQ from '@/components/SchemaFAQ.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "How to Pick a Random Winner — Fair Selection Guide (2026)";
-const description = "How to pick a random winner for a contest or giveaway — 5 proven methods, legal documentation checklist, and free tool. Trusted by teachers, streamers, and brands.";
+const description = "How to pick a random winner for a contest or giveaway — 5 steps, 3 proven methods, a documentation checklist, and a free tool. Trusted by teachers, streamers, and brands.";
 
 const howToSteps = [
   {
-    name: "Collect participant names",
-    text: "Export or compile all eligible participant names from your contest, class roster, or event registration. Remove duplicates and verify eligibility before the draw.",
+    title: "Collect participant names",
+    text: "Export or compile all eligible participant names from your contest, class roster or event registration. Remove duplicates and verify eligibility before the draw.",
   },
   {
-    name: "Choose your selection method",
-    text: "Use a spinner wheel for visual transparency, a random number generator for simplicity, or a shuffle algorithm for multiple winners. Visual methods are best for audience trust.",
+    title: "Choose your selection method",
+    text: "Use a spinner wheel for visual transparency, a random number generator for simplicity, or a shuffle for multiple winners. Visual methods are best for audience trust.",
   },
   {
-    name: "Use a cryptographically secure tool",
-    text: "Open Real Wheel Picker.com and paste your list. The tool uses crypto.getRandomValues() for genuine randomness — the same standard used in SSL encryption and password generation.",
+    title: "Use a cryptographically secure tool",
+    text: "Paste your list into the wheel below. It uses crypto.getRandomValues() for genuine randomness — the same standard used in SSL encryption and password generation.",
   },
   {
-    name: "Record the selection process",
+    title: "Record the selection process",
     text: "Screen-record the wheel spin to create verifiable proof of fair selection. Share this recording with your audience immediately after the draw.",
   },
   {
-    name: "Announce and document the result",
-    text: "Share the recording publicly, notify the winner via direct message, and set a claim deadline (usually 24-48 hours). If the winner doesn't respond, spin again.",
+    title: "Announce and document the result",
+    text: "Share the recording publicly, notify the winner via direct message, and set a claim deadline (usually 24–48 hours). If the winner doesn't respond, spin again.",
   },
 ];
 
-const faqItems = [
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
   {
-    question: "What's the fairest way to pick a random winner?",
-    answer: "Use a cryptographically secure spinner wheel and record the process. Tools like Real Wheel Picker use crypto.getRandomValues() — the same randomness standard used in encryption — making manipulation impossible. Recording the spin provides public proof.",
+    q: "What's the fairest way to pick a random winner?",
+    a: "Use a cryptographically secure spinner wheel and record the process. Real Wheel Picker draws with crypto.getRandomValues() — the same randomness standard used in encryption — so nobody can predict or steer the result. Recording the spin provides public proof; an <a class=\"link-ink\" href=\"/wheel-spinner-for-presentations\">official draw</a> adds a certificate anyone can check.",
   },
   {
-    question: "Can I pick a winner from Instagram comments manually?",
-    answer: "Technically yes, but it opens you to accusations of bias. A visible wheel spin with everyone's name is far more credible. Copy commenter usernames, paste them into a wheel picker, and spin live or record it.",
+    q: "Can I pick a winner from Instagram comments manually?",
+    a: "Technically yes, but it opens you to accusations of bias. A visible wheel spin with everyone's name is far more credible. Copy the comments, paste them into the <a class=\"link-ink\" href=\"/instagram-giveaway-picker\">Instagram giveaway picker</a>, which turns them into a list of @usernames, and spin live or record it.",
   },
   {
-    question: "How do I pick multiple winners fairly?",
-    answer: "Either spin multiple times (removing each winner before the next spin) or use a shuffle algorithm that randomizes the entire list at once. Both methods are fair — the shuffle is faster for 5+ winners.",
+    q: "How do I pick multiple winners fairly?",
+    a: "Either spin several times, removing each winner before the next spin, or shuffle the entire list at once and take the first names. Both methods are fair; the shuffle is faster for 5+ winners. In the tool above, set the number of winners: one spin draws that many different names, and the Roulette throws one ball per winner.",
   },
   {
-    question: "Do I need to verify winner eligibility before or after the draw?",
-    answer: "Before is better. Pre-screen your entry list to remove ineligible participants (duplicate accounts, accounts created after the contest started, etc.) before the public draw. This avoids awkward eligibility disputes after announcing a winner.",
+    q: "Do I need to verify winner eligibility before or after the draw?",
+    a: "Before is better. Pre-screen your entry list to remove ineligible participants (duplicate accounts, accounts created after the contest started, etc.) before the public draw. This avoids awkward eligibility disputes after announcing a winner.",
   },
   {
-    question: "What if someone accuses me of rigging the draw?",
-    answer: "Your screen recording is your defense. A live or recorded wheel spin with all names visible is essentially irrefutable. Share the recording publicly. If you used a verifiable tool with a public audit trail, there's nothing to hide.",
+    q: "What if someone accuses me of rigging the draw?",
+    a: "Your screen recording is your defense: a live or recorded wheel spin with all names visible is hard to argue with. Share the recording publicly. An <a class=\"link-ink\" href=\"/wheel-spinner-for-presentations\">official draw</a> goes further: its result is sealed before the spin, and its certificate lets anyone redo the draw and get the same winner.",
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": "https://realwheelpicker.com/how-to-pick-a-random-winner",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Real Wheel Picker",
-    "url": "https://realwheelpicker.com",
-  },
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": title,
+      "description": description,
+      "url": "https://realwheelpicker.com/how-to-pick-a-random-winner",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Real Wheel Picker",
+        "url": "https://realwheelpicker.com",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "How to Pick a Random Winner", "item": "https://realwheelpicker.com/how-to-pick-a-random-winner" },
+      ],
+    },
+  ],
 };
+
+const METHODS = [
+  {
+    title: "Method 1: Spinner wheel (best for transparency)",
+    text: "A spinning wheel with visible segments is the gold standard for audience trust. Everyone can see every participant's name. The spin is visible. The result is instant and undeniable. Record the spin and post it as proof. <strong>Best for:</strong> social media giveaways, live streams, classroom draws.",
+  },
+  {
+    title: "Method 2: Random number generator",
+    text: "Assign each participant a number, then generate a random number between 1 and the total count. Simple, fast and explainable. Less visually engaging than a wheel but perfectly fair — the <a href=\"/random-number-picker\">random number picker</a> puts the numbers on a wheel. <strong>Best for:</strong> large lists (1,000+ entries), technical audiences.",
+  },
+  {
+    title: "Method 3: Shuffle",
+    text: "For multiple winners, shuffle the entire list and take the top N entries. Every order is equally likely, and it's quicker than drawing one at a time for large prize pools. The tool above does the same when you set the number of winners. <strong>Best for:</strong> selecting 5, 10 or 50+ winners from a large pool.",
+  },
+];
+
+const SOURCES = [
+  {
+    title: "Math.random() — pseudo-random",
+    text: "The sequence is deterministic if you know the seed. Technically gameable by someone with access to the initial state.",
+  },
+  {
+    title: "crypto.getRandomValues() — cryptographically secure",
+    text: "Based on system entropy (hardware randomness). Cannot be predicted or manipulated. The same standard used in banking encryption and password managers.",
+  },
+  {
+    title: "What Real Wheel Picker uses",
+    text: "crypto.getRandomValues(), for every draw. When you spin, even we can't predict the result.",
+  },
+];
+
+const NO_SHOW_STEPS = [
+  { title: "Announce it", text: "Publicly announce that the original winner didn't claim the prize." },
+  { title: "Spin again", text: "Take the original winner's name out of the list and spin again with the remaining eligible participants." },
+  { title: "Document it", text: "Record and document this second draw the same way as the first." },
+  { title: "Stay public", text: "Never quietly replace the winner without a public announcement." },
+];
 ---
 
 <Layout
@@ -75,25 +136,19 @@ const jsonLd = {
   canonical="/how-to-pick-a-random-winner"
   jsonLd={jsonLd}
 >
-<SchemaFAQ items={faqItems} />
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com" },
-    { name: "How to Pick a Random Winner", url: "https://realwheelpicker.com/how-to-pick-a-random-winner" },
-  ]} />
-
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
 
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
 
-      <!-- Breadcrumb -->
+      {/* Breadcrumb */}
       <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
         <a href="/" class="hover:text-primary transition-colors">Home</a>
         <span>/</span>
         <span class="text-foreground">How to Pick a Random Winner</span>
       </nav>
 
-      <!-- Hero -->
+      {/* Hero */}
       <section class="page-hero">
         <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
           How to Pick a Random Winner Fairly (2026 Guide)
@@ -104,206 +159,64 @@ const jsonLd = {
         <p class="text-sm text-muted-foreground">Free tool included • No signup • Cryptographically fair</p>
       </section>
 
-      <!-- HowTo Steps -->
-      <section class="doc-section space-y-6">
-        <h2 class="doc-title">5 Steps to Pick a Winner Fairly</h2>
-        <ol class="space-y-5">
-          {howToSteps.map((step, i) => (
-            <li class="flex gap-4">
-              <span class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center mt-0.5">{i + 1}</span>
-              <div class="space-y-1">
-                <p class="font-semibold text-foreground">{step.name}</p>
-                <p class="text-muted-foreground text-sm leading-relaxed">{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* The guide starts with its steps, then the tool */}
+      <Bands>
+        <BandSteps title="5 steps to pick a winner fairly" steps={howToSteps} />
+      </Bands>
 
-      <!-- Interactive tool -->
-      <SEOPageIsland slug="how-to-pick-a-random-winner" hideHero client:load />
+      <SEOPageIsland slug="how-to-pick-a-random-winner" hideHero hideSections client:load />
 
-      <!-- Why Fair Winner Selection Matters -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Why Fair Winner Selection Matters</h2>
-        <div class="space-y-4 text-muted-foreground leading-relaxed">
-          <p>
-            When you run a contest or giveaway, your audience trusts you to pick the winner fairly. A perceived rigged draw can destroy months of community building overnight. Courts in some jurisdictions treat online contests as regulated promotions — using a verifiable random tool isn't just ethical, it may be legally required.
-          </p>
-          <p>
-            The difference between "I picked someone I liked" and "the wheel chose at random with 847 people watching" is enormous for your credibility.
-          </p>
-        </div>
-      </section>
-
-      <!-- 3 Methods -->
-      <section class="space-y-6">
-        <h2 class="doc-title">3 Methods to Pick a Random Winner</h2>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Method 1: Spinner Wheel <span class="text-sm font-normal text-primary">(Best for Transparency)</span></h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            A spinning wheel with visible segments is the gold standard for audience trust. Everyone can see every participant's name. The spin is visible. The result is instant and undeniable. Record the spin and post it — this is proof that can't be questioned.
-          </p>
-          <p class="text-sm text-muted-foreground">
-            <strong class="text-foreground">Best for:</strong> Social media giveaways, live streams, classroom draws.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Method 2: Random Number Generator</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Assign each participant a number, then generate a random number between 1 and the total count. Simple, fast, and explainable. Less visually engaging than a wheel but perfectly fair.
-          </p>
-          <p class="text-sm text-muted-foreground">
-            <strong class="text-foreground">Best for:</strong> Large lists (1000+ entries), technical audiences.
-          </p>
-        </div>
-
-        <div class="ruled space-y-3">
-          <h3 class="text-lg font-bold text-foreground">Method 3: Shuffle Algorithm</h3>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            For multiple winners, shuffle the entire list and take the top N entries. Every permutation is equally likely. Better than drawing one at a time for large prize pools.
-          </p>
-          <p class="text-sm text-muted-foreground">
-            <strong class="text-foreground">Best for:</strong> Selecting 5, 10, or 50+ winners from a large pool.
-          </p>
-        </div>
-      </section>
-
-      <!-- What Makes Random Selection Truly Fair -->
-      <section class="space-y-4">
-        <h2 class="doc-title">What Makes a Random Selection Truly Fair?</h2>
-        <div class="space-y-4 text-muted-foreground leading-relaxed">
-          <p>Not all "random" tools are equal. The key question is: what's the source of randomness?</p>
-        </div>
-        <div class="space-y-3">
-          <div class="ruled space-y-2">
-            <p class="font-semibold text-foreground flex items-center gap-2">
-              <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>
-              <span class="text-xs font-normal text-amber-700 dark:text-amber-300 bg-yellow-500/10 px-2 py-0.5 rounded-full">Pseudo-random</span>
-            </p>
-            <p class="text-sm text-muted-foreground leading-relaxed">
-              The sequence is deterministic if you know the seed. Technically gameable by someone with access to the initial state.
-            </p>
-          </div>
-          <div class="ruled space-y-2">
-            <p class="font-semibold text-foreground flex items-center gap-2">
-              <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code>
-              <span class="text-xs font-normal text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full">Cryptographically secure</span>
-            </p>
-            <p class="text-sm text-muted-foreground leading-relaxed">
-              Based on system entropy (hardware randomness). Cannot be predicted or manipulated. The same standard used in banking encryption and password managers.
-            </p>
-          </div>
-        </div>
-        <p class="text-muted-foreground leading-relaxed text-sm">
-          Real Wheel Picker uses <code class="bg-muted px-1 rounded text-sm font-mono">crypto.getRandomValues()</code> exclusively. When you spin, even we can't predict the result.
-        </p>
-      </section>
-
-      <!-- Legal Considerations -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Legal Considerations for Contest Winner Selection</h2>
-        <div class="space-y-4 text-muted-foreground leading-relaxed">
-          <p>
-            In many countries, giveaways with purchase requirements are legally considered lotteries and require permits. Free-to-enter contests avoid this, but documentation of fair selection is still important.
-          </p>
-        </div>
-        <div class="ruled space-y-3">
-          <p class="font-semibold text-foreground">Minimum documentation you should keep:</p>
-          <ul class="space-y-2 text-sm text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="text-primary font-bold mt-0.5">•</span>
-              <span>A record of all entries received</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold mt-0.5">•</span>
-              <span>Documentation of the random selection method used</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold mt-0.5">•</span>
-              <span>The screen recording of the draw</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold mt-0.5">•</span>
-              <span>Written notification sent to the winner</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="text-primary font-bold mt-0.5">•</span>
-              <span>Records kept for at least 12 months</span>
-            </li>
+      <Bands>
+        <BandText
+          title="Why fair winner selection matters"
+          paragraphs={[
+            "When you run a contest or giveaway, your audience trusts you to pick the winner fairly. A draw that looks rigged can destroy months of community building overnight. In many jurisdictions, online contests count as regulated promotions with rules on how winners are drawn — a fair, documented random draw isn't just ethical, it may be legally required.",
+            "The difference between “I picked someone I liked” and “the wheel chose at random with 847 people watching” is enormous for your credibility.",
+          ]}
+        />
+        <BandFacts title="3 methods to pick a random winner" layout="list" tint="jade" items={METHODS} />
+        <BandFacts
+          title="What makes a random selection truly fair?"
+          lede="Not all “random” tools are equal. The key question is: what's the source of randomness?"
+          layout="list"
+          items={SOURCES}
+        />
+        <BandText
+          title="Legal considerations for contest winner selection"
+          tint="blue"
+          paragraphs={[
+            "In many countries, giveaways with purchase requirements are legally considered lotteries and require permits. Free-to-enter contests avoid this, but documentation of fair selection is still important.",
+            "<strong>Minimum documentation you should keep:</strong>",
+          ]}
+        >
+          <ul>
+            <li>A record of all entries received</li>
+            <li>Documentation of the random selection method used</li>
+            <li>The screen recording of the draw</li>
+            <li>Written notification sent to the winner</li>
+            <li>Records kept for at least 12 months</li>
           </ul>
-        </div>
-      </section>
-
-      <!-- How to Handle No-Shows -->
-      <section class="space-y-4">
-        <h2 class="doc-title">How to Handle Winner No-Shows</h2>
-        <div class="space-y-4 text-muted-foreground leading-relaxed">
-          <p>
-            Set a clear claim deadline in your contest rules (24-48 hours is standard). If the winner doesn't respond:
-          </p>
-        </div>
-        <div class="ruled space-y-2">
-          <ol class="space-y-3 text-sm text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center">1</span>
-              <span>Publicly announce that the original winner didn't claim the prize</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center">2</span>
-              <span>Spin again with the remaining eligible participants</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center">3</span>
-              <span>Document this second draw the same way as the first</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center">4</span>
-              <span>Never quietly replace the winner without a public announcement</span>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqItems.map(({ question, answer }) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground mb-2">{question}</p>
-              <p class="text-muted-foreground text-sm leading-relaxed">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Related Tools -->
-      <section class="space-y-4">
-        <h2 class="doc-title">Related Tools</h2>
-        <ul class="space-y-3">
-          {[
-            { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
-            { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "Assign different probabilities to each entry for weighted draws." },
-            { href: "/", label: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
-          ].map(({ href, label, desc }) => (
-            <li>
-              <a
-                href={href}
-                class="ruled ruled-link items-start gap-3"
-              >
-                <span>
-                  <span class="font-semibold text-foreground">{label}</span>
-                  <span class="block text-muted-foreground text-sm mt-0.5">{desc}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <p>Country-by-country details are in our <a href="/blog/giveaway-legal-guide">giveaway legal guide</a>.</p>
+        </BandText>
+        <BandSteps
+          title="How to handle winner no-shows"
+          lede="Set a clear claim deadline in your contest rules (24–48 hours is standard). If the winner doesn't respond:"
+          steps={NO_SHOW_STEPS}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="Related tools"
+          tint="gold"
+          links={[
+            { href: "/giveaway-picker", title: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
+            { href: "/wheel-spinner-for-presentations", title: "Official draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
+            { href: "/instagram-giveaway-picker", title: "Instagram Giveaway Picker", desc: "Paste the comments of a post, draw winners and backups." },
+            { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
+            { href: "/weighted-random-picker", title: "Weighted Random Picker", desc: "Assign different probabilities to each entry for weighted draws." },
+            { href: "/", title: "Spin the Wheel", desc: "A customizable wheel for any list of options." },
+          ]}
+        />
+      </Bands>
 
     </main>
 

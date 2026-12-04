@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Trophy, Users } from 'lucide-react';
 
 const title = "How to Pick a Winner on Twitter / X: Complete Giveaway Guide 2026";
@@ -91,7 +91,7 @@ const mistakes = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-4xl mx-auto px-4 py-8 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       {/* Hero */}
       <section class="space-y-4">
@@ -223,7 +223,7 @@ const mistakes = [
         </div>
       </section>
 
-      <RelatedPosts currentSlug="/blog/twitter-giveaway-guide" client:idle />
+      <RelatedPosts currentSlug="/blog/twitter-giveaway-guide" />
       <AdPlaceholder position="bottom" client:visible />
     </main>
     <GlobalFooterIsland client:idle />

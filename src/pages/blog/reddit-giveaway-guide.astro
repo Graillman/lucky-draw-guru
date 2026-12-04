@@ -4,7 +4,7 @@ import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts';
+import RelatedPosts from '@/components/RelatedPosts.astro';
 
 const title = "How to Pick a Winner on Reddit: Complete Giveaway Guide 2026";
 const description = "Step-by-step guide to running a fair Reddit giveaway and picking a random winner from comments. Includes Reddit rules, best practices, and free tools.";
@@ -78,7 +78,7 @@ const subreddits = [
 <SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-10">
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
 
       <header class="space-y-4">
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -183,7 +183,7 @@ const subreddits = [
 
       <AdPlaceholder position="bottom" client:visible />
 
-      <RelatedPosts currentSlug="/blog/reddit-giveaway-guide" client:idle />
+      <RelatedPosts currentSlug="/blog/reddit-giveaway-guide" />
     </main>
     <GlobalFooterIsland client:idle />
   </div>

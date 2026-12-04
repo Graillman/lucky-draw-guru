@@ -5,15 +5,19 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Random Country Generator — Spin the World Wheel";
-const description = "Spin to pick a random country. Perfect for geography games, travel planning, and education. 195 countries or customize your own list.";
+const description = "Spin to pick a random country. Perfect for geography games, travel planning, and education. Start with 12 countries or add your own, up to all 195.";
 const canonical = "/templates/random-country-wheel";
 
 const faqItems = [
   {
     question: "Does this wheel have all 195 countries?",
-    answer: "The default wheel has 12 popular countries. You can customize it with any countries you want — just edit the list.",
+    answer: "The default wheel has 12 popular countries. You can customize it with any countries you want: just edit the list, one country per line.",
   },
   {
     question: "Can I use this for a geography quiz?",
@@ -56,7 +60,7 @@ const jsonLd = {
 .globe-page {
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #020b18;
 }
 
@@ -208,16 +212,6 @@ const jsonLd = {
   filter: drop-shadow(0 0 20px rgba(96,165,250,0.4));
 }
 
-.globe-card {
-  background: rgba(4, 20, 38, 0.8);
-  border: 1px solid rgba(30, 64, 175, 0.3);
-  backdrop-filter: blur(12px);
-}
-
-.globe-card:hover {
-  border-color: rgba(96, 165, 250, 0.5);
-}
-
 .globe-tag {
   background: rgba(30, 64, 175, 0.2);
   border: 1px solid rgba(30, 64, 175, 0.4);
@@ -227,27 +221,16 @@ const jsonLd = {
   font-size: 0.75rem;
 }
 
-.globe-link {
-  background: rgba(4, 20, 38, 0.8);
-  border: 1px solid rgba(30, 64, 175, 0.25);
-  backdrop-filter: blur(8px);
-  transition: all 0.2s;
-}
-.globe-link:hover {
-  border-color: rgba(96, 165, 250, 0.5);
-  box-shadow: 0 4px 20px rgba(30,64,175,0.2);
-}
-
-.globe-highlight {
-  background: rgba(30, 64, 175, 0.12);
-  border: 1px solid rgba(30, 64, 175, 0.25);
-}
-
-.globe-faq {
-  background: rgba(4, 20, 38, 0.7);
-  border: 1px solid rgba(30, 64, 175, 0.2);
-  backdrop-filter: blur(8px);
-}
+  /* Decorations stand still for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .globe-grid,
+    .city-dot,
+    .plane,
+    .plane-trail,
+    .flag-float,
+    .star,
+    .globe-glow { animation: none !important; }
+  }
 </style>
 
 <Layout
@@ -263,11 +246,11 @@ const jsonLd = {
     { name: "Random Country Wheel", url: "https://realwheelpicker.com/templates/random-country-wheel" },
   ]} />
 
-  <div class="globe-page">
-    <div class="globe-sky"></div>
+  <div class="globe-page dark">
+    <div aria-hidden="true" class="globe-sky"></div>
 
     <!-- Étoiles spatiales -->
-    <div class="star-field">
+    <div aria-hidden="true" class="star-field">
       <div class="star" style="width:2px;height:2px;top:5%;left:10%;animation-delay:0s;"></div>
       <div class="star" style="width:1px;height:1px;top:8%;left:25%;animation-delay:0.5s;"></div>
       <div class="star" style="width:3px;height:3px;top:3%;left:45%;animation-delay:1s;"></div>
@@ -283,50 +266,50 @@ const jsonLd = {
     </div>
 
     <!-- Grille de globe -->
-    <div class="globe-grid"></div>
+    <div aria-hidden="true" class="globe-grid"></div>
 
     <!-- Halo globe -->
-    <div class="globe-glow"></div>
+    <div aria-hidden="true" class="globe-glow"></div>
 
     <!-- Points lumineux — villes -->
-    <div class="city-dot" style="width:6px;height:6px;top:28%;left:48%;animation-delay:0s;"></div>
-    <div class="city-dot" style="width:4px;height:4px;top:35%;left:30%;animation-delay:0.8s;"></div>
-    <div class="city-dot" style="width:5px;height:5px;top:55%;left:60%;animation-delay:1.5s;"></div>
-    <div class="city-dot" style="width:4px;height:4px;top:40%;left:75%;animation-delay:0.4s;"></div>
-    <div class="city-dot" style="width:6px;height:6px;top:62%;left:20%;animation-delay:2s;"></div>
-    <div class="city-dot" style="width:3px;height:3px;top:22%;left:62%;animation-delay:1s;"></div>
-    <div class="city-dot" style="width:5px;height:5px;top:48%;left:42%;animation-delay:1.8s;"></div>
-    <div class="city-dot" style="width:4px;height:4px;top:70%;left:55%;animation-delay:0.6s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:6px;height:6px;top:28%;left:48%;animation-delay:0s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:4px;height:4px;top:35%;left:30%;animation-delay:0.8s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:5px;height:5px;top:55%;left:60%;animation-delay:1.5s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:4px;height:4px;top:40%;left:75%;animation-delay:0.4s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:6px;height:6px;top:62%;left:20%;animation-delay:2s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:3px;height:3px;top:22%;left:62%;animation-delay:1s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:5px;height:5px;top:48%;left:42%;animation-delay:1.8s;"></div>
+    <div aria-hidden="true" class="city-dot" style="width:4px;height:4px;top:70%;left:55%;animation-delay:0.6s;"></div>
 
     <!-- Avions -->
-    <div class="plane" style="top:18%;">&#9992;</div>
-    <div class="plane" style="top:30%;">&#9992;</div>
-    <div class="plane" style="top:65%;">&#9992;</div>
-    <div class="plane-trail"></div>
-    <div class="plane-trail"></div>
+    <div aria-hidden="true" class="plane" style="top:18%;">&#9992;</div>
+    <div aria-hidden="true" class="plane" style="top:30%;">&#9992;</div>
+    <div aria-hidden="true" class="plane" style="top:65%;">&#9992;</div>
+    <div aria-hidden="true" class="plane-trail"></div>
+    <div aria-hidden="true" class="plane-trail"></div>
 
     <!-- Drapeaux flottants -->
-    <div class="flag-float" style="top:15%;left:8%;animation-delay:0s;">&#127988;</div>
-    <div class="flag-float" style="top:35%;left:88%;animation-delay:1.5s;">&#127987;</div>
-    <div class="flag-float" style="top:60%;left:5%;animation-delay:3s;">&#127988;</div>
-    <div class="flag-float" style="top:72%;left:92%;animation-delay:0.8s;">&#127987;</div>
+    <div aria-hidden="true" class="flag-float" style="top:15%;left:8%;animation-delay:0s;">&#127988;</div>
+    <div aria-hidden="true" class="flag-float" style="top:35%;left:88%;animation-delay:1.5s;">&#127987;</div>
+    <div aria-hidden="true" class="flag-float" style="top:60%;left:5%;animation-delay:3s;">&#127988;</div>
+    <div aria-hidden="true" class="flag-float" style="top:72%;left:92%;animation-delay:0.8s;">&#127987;</div>
 
     <div class="globe-content">
       <HeaderIsland client:load />
       <div class="max-w-4xl mx-auto px-4 pt-4 pb-12">
 
         <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="text-xs flex gap-1 mb-6" style="color:rgba(147,197,253,0.7)">
-          <a href="/" class="hover:text-blue-300 transition-colors" style="color:rgba(147,197,253,0.7)">Home</a>
-          <span style="color:rgba(147,197,253,0.4)">/</span>
-          <a href="/templates" class="hover:text-blue-300 transition-colors" style="color:rgba(147,197,253,0.7)">Templates</a>
-          <span style="color:rgba(147,197,253,0.4)">/</span>
-          <span style="color:#93c5fd">Random Country Wheel</span>
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1 mb-6">
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-foreground transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-foreground" aria-current="page">Random Country Wheel</span>
         </nav>
 
         <!-- Hero -->
         <section class="text-center space-y-4 py-4 mb-8">
-          <div class="flex justify-center gap-2 flex-wrap mb-3">
+          <div class="flex justify-center gap-2 flex-wrap mb-3" aria-hidden="true">
             <span class="globe-tag">&#127760; World</span>
             <span class="globe-tag">&#127758; Geography</span>
             <span class="globe-tag">&#9992; Explore</span>
@@ -335,7 +318,7 @@ const jsonLd = {
             Random Country Generator
           </h1>
           <p class="text-lg md:text-xl max-w-2xl mx-auto" style="color:rgba(147,197,253,0.85)">
-            Spin the world wheel and discover your next destination, quiz country, or culinary adventure. 195 countries await.
+            Spin the world wheel and discover your next destination, quiz country, or culinary adventure. 12 countries to start, room for all 195.
           </p>
           <p class="text-sm" style="color:rgba(96,165,250,0.6)">Free &bull; No account &bull; Instant result</p>
         </section>
@@ -346,95 +329,58 @@ const jsonLd = {
       </div>
 
       <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
-
-        <section class="space-y-6">
-          <div class="globe-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">Uses for the Random Country Wheel</h2>
-            <p class="leading-relaxed" style="color:rgba(147,197,253,0.75)">
-              Geography quiz host? Use the wheel to pick the next country to identify. Homeschool teacher? Spin to choose which country your students research this week. Adventurous cook? Spin the wheel and cook a dish from whatever country it lands on — a fun way to explore world cuisines every week without having to make the choice yourself.
-            </p>
-            <p class="leading-relaxed" style="color:rgba(147,197,253,0.75)">
-              The randomness is the feature: when the wheel picks for you, you're pushed toward countries you wouldn't have chosen on your own. That's the point. Every spin is a small adventure.
-            </p>
-          </div>
-
-          <div class="globe-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">The Country Cuisine Challenge</h2>
-            <p class="leading-relaxed" style="color:rgba(147,197,253,0.75)">
-              Pick a country each week and cook one dish from that country. Japan means sushi or ramen. Brazil means feijoada. Egypt means koshari. Over a year, you'll have explored 52 countries through their food.
-            </p>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-              {[
-                { country: "Japan", dish: "Ramen or sushi" },
-                { country: "Mexico", dish: "Enchiladas" },
-                { country: "India", dish: "Biryani" },
-                { country: "France", dish: "Ratatouille" },
-                { country: "Peru", dish: "Ceviche" },
-                { country: "South Korea", dish: "Bibimbap" },
-                { country: "Egypt", dish: "Koshari" },
-                { country: "Norway", dish: "Gravlax" },
-              ].map(({ country, dish }) => (
-                <div class="globe-highlight p-3 rounded-lg text-center">
-                  <p class="font-semibold text-sm" style="color:#93c5fd">{country}</p>
-                  <p class="text-xs mt-1" style="color:rgba(147,197,253,0.6)">{dish}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="globe-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">For Travelers and Bucket List Builders</h2>
-            <p class="leading-relaxed" style="color:rgba(147,197,253,0.75)">
-              Can't decide where to travel next? Put your shortlist on the wheel and spin. No more analysis paralysis. The wheel commits. You book. Many travelers report this method being surprisingly satisfying — the anticipation of the spin builds excitement for whatever destination wins.
-            </p>
-          </div>
-
-          <div class="globe-card p-6 rounded-xl space-y-4">
-            <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">In the Classroom</h2>
-            <p class="leading-relaxed" style="color:rgba(147,197,253,0.75)">
-              Geography teachers use random country wheels to keep lessons unpredictable. Spin for the country you'll study today. The random selection removes any perception of favoritism and naturally distributes attention across the world.
-            </p>
-          </div>
-        </section>
-
-        <!-- FAQ -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">Frequently Asked Questions</h2>
-          <div class="space-y-3">
-            {faqItems.map(({ question, answer }) => (
-              <div class="globe-faq rounded-xl p-5">
-                <p class="font-semibold mb-2" style="color:#bfdbfe">{question}</p>
-                <p class="text-sm leading-relaxed" style="color:rgba(147,197,253,0.7)">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <!-- Related Tools -->
-        <section class="space-y-4">
-          <h2 class="text-xl md:text-2xl font-bold" style="color:#93c5fd">Related Tools</h2>
-          <ul class="space-y-3">
-            {[
-              { href: "/", label: "Spin the Wheel", desc: "The main wheel picker — add any names or options and spin." },
-              { href: "/wheel-of-names", label: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-              { href: "/giveaway-picker", label: "Giveaway Picker", desc: "Run transparent prize draws for contests and promotions." },
-              { href: "/templates", label: "All Templates", desc: "Browse all pre-loaded wheel templates for every occasion." },
-            ].map(({ href, label, desc }) => (
-              <li>
-                <a href={href} class="globe-link flex items-start gap-3 p-4 rounded-xl">
-                  <span class="font-bold text-sm mt-0.5" style="color:#3b82f6">&#8594;</span>
-                  <span>
-                    <span class="font-semibold" style="color:#bfdbfe">{label}</span>
-                    <span class="text-sm" style="color:rgba(147,197,253,0.6)"> &mdash; {desc}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+        <Bands>
+          <BandFacts
+            title="Uses for the random country wheel"
+            lede="The randomness is the feature: when the wheel picks for you, you're pushed toward countries you wouldn't have chosen on your own. Every spin is a small adventure."
+            items={[
+              { title: "Geography quiz host", text: "Use the wheel to pick the next country to identify." },
+              { title: "Homeschool teacher", text: "Spin to choose which country your students research this week." },
+              { title: "Adventurous cook", text: "Spin and cook a dish from whatever country it lands on: a fun way to explore world cuisines every week without having to make the choice yourself." },
+            ]}
+          />
+          <BandFacts
+            title="The country cuisine challenge"
+            lede="Pick a country each week and cook one dish from that country. Japan means sushi or ramen, Brazil means feijoada, Egypt means koshari. Over a year, that's 52 dishes from around the world: add more countries to the wheel to keep the variety going."
+            tint="blue"
+            items={[
+              { title: "Japan", text: "Ramen or sushi" },
+              { title: "Mexico", text: "Enchiladas" },
+              { title: "India", text: "Biryani" },
+              { title: "France", text: "Ratatouille" },
+              { title: "Peru", text: "Ceviche" },
+              { title: "South Korea", text: "Bibimbap" },
+              { title: "Egypt", text: "Koshari" },
+              { title: "Norway", text: "Gravlax" },
+            ]}
+          />
+          <BandFacts
+            title="On the road and in the classroom"
+            layout="list"
+            items={[
+              { title: "For travelers and bucket list builders", text: "Can't decide where to travel next? Put your shortlist on the wheel and spin. No more analysis paralysis. The wheel commits. You book. It's surprisingly satisfying: the anticipation of the spin builds excitement for whatever destination wins." },
+              { title: "In the classroom", text: "Geography teachers use random country wheels to keep lessons unpredictable. Spin for the country you'll study today. The random selection removes any perception of favoritism and spreads attention across the world." },
+            ]}
+          />
+          <BandFaq
+            title="Frequently asked questions"
+            items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))}
+          />
+          <BandLinks
+            title="More wheels for explorers"
+            tint="gold"
+            links={[
+              { href: "/random-country-picker", title: "Random Country Picker", desc: "Countries with their flags, ready to spin." },
+              { href: "/random-state-picker", title: "Random US State Picker", desc: "All 50 US states on one wheel." },
+              { href: "/templates/travel-destination-wheel", title: "Travel Destination Spinner", desc: "Where should you go next? Spin for it." },
+              { href: "/templates/what-to-eat-wheel", title: "What Should I Eat?", desc: "A meal idea for lunch, dinner or takeout." },
+              { href: "/templates/restaurant-picker", title: "Restaurant Picker Wheel", desc: "12 cuisines: let the wheel choose where to eat." },
+              { href: "/templates/alphabet-wheel", title: "Random Letter Wheel", desc: "A random letter for word and geography games." },
+            ]}
+          />
+        </Bands>
       </main>
-      <GlobalFooterIsland client:load />
+      <GlobalFooterIsland client:idle />
     </div>
   </div>
 </Layout>

@@ -24,8 +24,10 @@ const STR = {
     winners: 'Gagnants',
     alternates: 'Suppléants',
     altHelp: 'Tirés après les gagnants, au cas où l’un d’eux ne répond pas.',
-    less: 'Moins',
-    more: 'Plus',
+    lessWinners: 'Moins de gagnants',
+    moreWinners: 'Plus de gagnants',
+    lessAlts: 'Moins de suppléants',
+    moreAlts: 'Plus de suppléants',
     spinAria: 'Lancer le tirage',
     hub: 'TIRER',
     fullscreen: 'Plein écran',
@@ -40,13 +42,14 @@ const STR = {
     nextWinner: 'Tirer le gagnant n°{k}',
     nextAlt: 'Tirer le suppléant n°{k}',
     resNote: 'Tiré parmi {n} · 1 chance sur {n}',
+    said: '{cap} : {who}. {note}.',
     certificate: 'Certificat',
     fairTitle: 'Chances égales, résultat scellé',
-    fairText: 'Chaque participant a exactement la même chance. Le gagnant est calculé par le générateur cryptographique de ton navigateur avant que la roue tourne : l’empreinte le scelle, la graine révélée après le lancer le prouve.',
+    fairText: 'Chaque participant a exactement la même chance. Le gagnant est calculé par le générateur cryptographique de votre navigateur avant que la roue tourne : l’empreinte le scelle, la graine révélée après le lancer le prouve.',
     test: 'Tester l’équité sur 100 000 tirages',
     testOut: 'Sur 100 000 tirages simulés, l’écart maximal avec 1 chance sur {n} est de {x} point.',
     commitLabel: 'Empreinte du prochain tirage',
-    commitHint: 'Montre-la avant de lancer : le résultat est déjà fixé, personne ne peut le changer.',
+    commitHint: 'Montrez-la avant de lancer : le résultat est déjà fixé, personne ne peut le changer.',
     seedLabel: 'Graine du dernier tirage',
     seedPending: 'révélée après le lancer',
     results: 'Résultats',
@@ -54,11 +57,11 @@ const STR = {
     storyBusy: 'Préparation…',
     link: 'Copier le lien du certificat',
     linkCopied: 'Lien copié. Avec lui, n’importe qui peut vérifier le tirage et le revoir.',
-    linkManual: 'Copie ce lien :',
+    linkManual: 'Copiez ce lien :',
     newDraw: 'Nouveau tirage',
     sound: 'Son et vibration',
     options: 'Options',
-    needTwo: 'Ajoute au moins 2 participants.',
+    needTwo: 'Ajoutez au moins 2 participants.',
     tooFew: 'Il faut plus de participants que de gagnants et de suppléants réunis.',
     storyKicker: 'TIRAGE AU SORT',
     storyWinner: 'Gagnant',
@@ -72,7 +75,7 @@ const STR = {
     notVerified: 'Ce certificat ne correspond pas à ses preuves',
     unreadable: 'Ce lien de certificat est illisible ou incomplet.',
     vMeta: '{date} · {n} participants · chances égales',
-    vExplain: 'Ton navigateur vient de refaire chaque tirage : chaque graine révélée correspond à l’empreinte publiée avant le lancer et désigne bien ce gagnant, dans cette liste.',
+    vExplain: 'Votre navigateur vient de refaire chaque tirage : chaque graine révélée correspond à l’empreinte publiée avant le lancer et désigne bien ce gagnant, dans cette liste.',
     vExplainBad: 'Au moins un tirage ne se refait pas à l’identique : la liste, une graine ou un gagnant a été modifié après coup.',
     vProof: 'Preuves, tirage par tirage',
     vList: 'Liste des participants ({n})',
@@ -104,8 +107,10 @@ const STR = {
     winners: 'Winners',
     alternates: 'Alternates',
     altHelp: 'Drawn after the winners, in case one of them does not reply.',
-    less: 'Fewer',
-    more: 'More',
+    lessWinners: 'Fewer winners',
+    moreWinners: 'More winners',
+    lessAlts: 'Fewer alternates',
+    moreAlts: 'More alternates',
     spinAria: 'Start the draw',
     hub: 'DRAW',
     fullscreen: 'Full screen',
@@ -120,6 +125,7 @@ const STR = {
     nextWinner: 'Draw winner #{k}',
     nextAlt: 'Draw alternate #{k}',
     resNote: 'Drawn from {n} · 1 in {n} chance',
+    said: '{cap}: {who}. {note}.',
     certificate: 'Certificate',
     fairTitle: 'Equal chances, sealed result',
     fairText: 'Every entrant has exactly the same chance. The winner is computed by your browser’s cryptographic generator before the wheel moves: the fingerprint seals it, and the seed revealed after the spin proves it.',
@@ -199,7 +205,7 @@ const T = STR[lang] ?? STR.en;
         <canvas id="pd-wheel" aria-hidden="true"></canvas>
         <canvas id="pd-fx" aria-hidden="true"></canvas>
         <button type="button" class="pd-hub" id="pd-spin" aria-label={T.spinAria}></button>
-        <div class="pd-result" id="pd-result" role="status" aria-live="polite">
+        <div class="pd-result" id="pd-result">
           <p class="pd-result-cap" id="pd-resCap"></p>
           <p class="pd-result-who" id="pd-resWho"></p>
           <p class="pd-result-note" id="pd-resNote"></p>
@@ -209,6 +215,7 @@ const T = STR[lang] ?? STR.en;
             <button type="button" class="pd-btn" id="pd-toCert">{T.certificate}</button>
           </div>
         </div>
+        <p class="pd-sr" id="pd-said" role="status" aria-live="polite"></p>
       </div>
       <p class="pd-commit"><span>{T.commitLabel}</span> <code id="pd-commit">…</code></p>
     </div>
@@ -228,11 +235,11 @@ const T = STR[lang] ?? STR.en;
         <label class="pd-field"><span>{T.drawTitle}</span><input id="pd-title" type="text" maxlength="80" placeholder={T.drawTitlePh} autocomplete="off" /></label>
         <div class="pd-line">
           <span>{T.winners}</span>
-          <span class="pd-step"><button type="button" data-k="n" data-d="-1" aria-label={T.less}>−</button><b id="pd-n">1</b><button type="button" data-k="n" data-d="1" aria-label={T.more}>+</button></span>
+          <span class="pd-step"><button type="button" data-k="n" data-d="-1" aria-label={T.lessWinners}>−</button><b id="pd-n">1</b><button type="button" data-k="n" data-d="1" aria-label={T.moreWinners}>+</button></span>
         </div>
         <div class="pd-line">
           <span>{T.alternates}<small>{T.altHelp}</small></span>
-          <span class="pd-step"><button type="button" data-k="a" data-d="-1" aria-label={T.less}>−</button><b id="pd-a">0</b><button type="button" data-k="a" data-d="1" aria-label={T.more}>+</button></span>
+          <span class="pd-step"><button type="button" data-k="a" data-d="-1" aria-label={T.lessAlts}>−</button><b id="pd-a">0</b><button type="button" data-k="a" data-d="1" aria-label={T.moreAlts}>+</button></span>
         </div>
         <p class="pd-note pd-warn" id="pd-setupWarn" hidden></p>
       </section>
@@ -282,6 +289,8 @@ const T = STR[lang] ?? STR.en;
 }
 .pd *, .pd *::before, .pd *::after { box-sizing: border-box; }
 .pd [hidden] { display: none !important; }
+.pd:focus { outline: none; }   /* the stage takes focus while it covers the screen */
+.pd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .pd-console { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 28px; align-items: start; }
 .pd-stagecol { display: grid; gap: 12px; min-width: 0; }
 .pd-stagehead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
@@ -296,7 +305,8 @@ const T = STR[lang] ?? STR.en;
   .pd-stage { max-width: min(740px, calc(100vh - 300px)); max-width: min(740px, calc(100svh - 300px)); }
 }
 .pd-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#pd-wheel { touch-action: none; cursor: grab; }
+/* a finger can still scroll the page up and down over the wheel (and zoom); a sideways drag spins it (core.ts) */
+#pd-wheel { touch-action: pan-y; touch-action: pan-y pinch-zoom; cursor: grab; }
 #pd-fx { pointer-events: none; }
 .pd-hub { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .pd-hub:disabled { cursor: default; }
@@ -304,8 +314,9 @@ const T = STR[lang] ?? STR.en;
 .pd-commit { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: center; color: var(--ink-2); font-size: 13px; }
 .pd-commit code { font: 12px/1.4 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 
-.pd-result { position: absolute; left: 50%; bottom: 2%; width: min(92%, 400px); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .4s cubic-bezier(.2, 1.2, .4, 1); background: var(--sheet); border: 1px solid var(--ink); border-radius: 6px; padding: 16px 18px 18px; text-align: center; box-shadow: 0 18px 40px rgba(16, 38, 43, .22); }
-.pd-result.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+/* hidden, not just transparent, once it has faded out: its buttons then leave the tab order */
+.pd-result { position: absolute; left: 50%; bottom: 2%; width: min(92%, 400px); transform: translate(-50%, 16px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, transform .4s cubic-bezier(.2, 1.2, .4, 1), visibility 0s linear .4s; background: var(--sheet); border: 1px solid var(--ink); border-radius: 6px; padding: 16px 18px 18px; text-align: center; box-shadow: 0 18px 40px rgba(16, 38, 43, .22); }
+.pd-result.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; transition-delay: 0s; }
 .pd-result-cap { margin: 0; color: var(--seal); font: 700 14px/1.2 var(--serif); letter-spacing: .04em; }
 .pd-result-who { margin: 6px 0 4px; font: 800 clamp(24px, 3.4vw, 36px)/1.1 var(--serif); overflow-wrap: anywhere; text-wrap: balance; }
 .pd-result-note { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -404,7 +415,7 @@ const T = STR[lang] ?? STR.en;
 </style>
 
 <script>
-import { createWheel, createAudio, createHaptics, drawLabels, drawSeparators, mix, rgba, TAU, RW, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
+import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, TAU, RW, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
 import { createCommitter, cryptoUnit, pick, encodeCert, decodeCert, verifyCert, decide, fromHex, shortCode, type Cert, type CertDraw, type ListItem } from '../lib/wheel/fair';
 
 const root = document.getElementById('pd-app') as HTMLElement | null;
@@ -589,10 +600,17 @@ function init(root: HTMLElement): void {
       lastProof = r.proof;
       return r;
     },
-    onSpinStart() { audio.ensure(); hideResult(); lockList(true); },
-    onWin(index) { if (replay) replayWon(index); else won(index); },
-    onDragStart() { audio.ensure(); hideResult(); },
+    // Whatever starts the spin (button, hub, key, flick), the wheel must show the
+    // list the winner is drawn from before the engine aims: after a result it still
+    // shows the previous list, winner included, until something puts the new one up.
+    onSpinStart() { audio.ensure(); hideResult(); flushList(); showList(); lockList(true); busyUi(true); },
+    onSpinCancel() { lockList(false); busyUi(false); },
+    onWin(index) { busyUi(false); if (replay) replayWon(index); else won(index); },
+    onDragStart() { audio.ensure(); hideResult(); flushList(); if (!isComplete()) showList(); },
   });
+  const spinning = () => wheel.state() === 'spinning' || wheel.state() === 'settle';
+  /** No new draw while a spin is under way: its result would land in no session. */
+  function busyUi(on: boolean): void { ($('new') as HTMLButtonElement).disabled = on; }
 
   /* ---------- list ---------- */
   const names = $<HTMLTextAreaElement>('names');
@@ -607,24 +625,41 @@ function init(root: HTMLElement): void {
   };
   const currentList = (): ListItem[] => (replay ? replayList : session ? session.remaining : readNames().map((x): ListItem => [x, 1]));
   let replayList: ListItem[] = [];
+  const sameList = (shown: Entry[], list: ListItem[]) => shown.length === list.length && shown.every((e, i) => e.label === list[i][0] && e.weight === list[i][1]);
+  /** Puts on the wheel the list the next name is drawn from: the names left in the session, the certificate's, or the typed list. */
+  function showList(): void { const list = currentList(); if (!sameList(wheel.entries(), list)) wheel.setEntries(toEntries(list)); }
 
-  function refreshList(): void {
-    const all = readNames(), n = all.length;
+  // The count, the odds and the setup follow every keystroke. With up to 20,000
+  // names, the wheel, the duplicate check and the saved copy wait for a pause.
+  let listTimer = 0;
+  function refreshCount(n: number): void {
     $('count').textContent = countText(n);
     $('chance').textContent = n >= 2 ? fill(T.chance, { n: n.toLocaleString(lang), p: pct(100 / n) }) : T.needTwo;
+    refreshSetup(n); refreshMeta(n);
+  }
+  function refreshList(): void {
+    clearTimeout(listTimer); listTimer = 0;
+    const all = readNames();
+    refreshCount(all.length);
     const seen = new Set<string>(); let d = 0;
     for (const x of all) { const k = x.toLocaleLowerCase(); if (seen.has(k)) d++; else seen.add(k); }
     $('dupes').hidden = d === 0 || !!session;
     $('dupesText').textContent = fill(T.dupes, { d });
     if (!session && !replay) wheel.setEntries(toEntries(all.map((x): ListItem => [x, 1])));
-    refreshSetup(); refreshMeta(); save();
+    save();
   }
+  /** Runs a refresh still waiting for the pause, at once. */
+  function flushList(): void { if (listTimer) refreshList(); }
   function lockList(on: boolean): void {
     names.readOnly = on || !!session || !!replay;
     title.readOnly = !!session || !!replay;
     $('frozen').hidden = !session;
   }
-  names.addEventListener('input', () => { if (!session) refreshList(); });
+  names.addEventListener('input', () => {
+    if (session) return;
+    refreshCount(readNames().length);
+    clearTimeout(listTimer); listTimer = window.setTimeout(refreshList, 150);
+  });
   $('dedupe').addEventListener('click', () => {
     const seen = new Set<string>();
     names.value = readNames().filter((x) => { const k = x.toLocaleLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).join('\n');
@@ -637,9 +672,9 @@ function init(root: HTMLElement): void {
   title.addEventListener('input', () => { $('liveTitle').textContent = drawTitle(); save(); });
   // Strictly more entrants than draws: the last draw must still have two names to choose from.
   function canStart(): boolean { const n = session ? session.list.length : readNames().length; return n >= 2 && n > nWinners + nAlts; }
-  function refreshSetup(): void {
-    const n = readNames().length, locked = !!session;
-    $('n').textContent = String(nWinners); $('a').textContent = String(nAlts);
+  function refreshSetup(typed = readNames().length): void {
+    const n = typed, locked = !!session;
+    setText($('n'), String(nWinners)); setText($('a'), String(nAlts));
     root.querySelectorAll<HTMLButtonElement>('.pd-step button').forEach((b) => {
       const k = b.dataset.k, d = Number(b.dataset.d), v = k === 'n' ? nWinners : nAlts;
       b.disabled = locked || (d < 0 ? v <= (k === 'n' ? 1 : 0) : v >= (k === 'n' ? 50 : 20));
@@ -647,8 +682,10 @@ function init(root: HTMLElement): void {
     const warn = $('setupWarn');
     warn.hidden = n < 2 || n > nWinners + nAlts;
     warn.textContent = T.tooFew;
-    ($('spin') as HTMLButtonElement).disabled = !locked && !canStart();
+    ($('spin') as HTMLButtonElement).disabled = !locked && !(n >= 2 && n > nWinners + nAlts);
   }
+  // the counters speak their new value (a live region): only a real change is written
+  const setText = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
   root.querySelectorAll<HTMLButtonElement>('.pd-step button').forEach((b) => b.addEventListener('click', () => {
     if (session) return;
     const d = Number(b.dataset.d);
@@ -689,6 +726,7 @@ function init(root: HTMLElement): void {
     wheel.spin(1, 5 + Math.floor(cryptoUnit() * 2));
   }
   function newDraw(): void {
+    if (spinning()) return;
     session = null; replay = null; lastProof = null; hideResult(); wheel.resetResult();
     $('results').hidden = true; $('linkOut').hidden = true; $('fSeed').textContent = T.seedPending;
     lockList(false); refreshList();
@@ -706,12 +744,20 @@ function init(root: HTMLElement): void {
     }
     $('toCert').hidden = !!replay || !isComplete();
     $('result').classList.add('show');
+    // the card itself is not a live region (it is hidden between results): this line speaks
+    const said = $('said'); said.textContent = '';
+    setTimeout(() => { said.textContent = fill(T.said, { cap, who, note }); }, 40);
   }
-  function hideResult(): void { $('result').classList.remove('show'); }
-  function refreshMeta(): void {
+  function hideResult(): void {
+    const card = $('result');
+    // focus must not stay on a button that fades out of sight: the hub takes it
+    if (card.contains(document.activeElement)) { const hub = $<HTMLButtonElement>('spin'); (hub.disabled ? $('full') : hub).focus({ preventScroll: true }); }
+    card.classList.remove('show');
+  }
+  function refreshMeta(typed?: number): void {
     const meta = $('liveMeta');
     if (replay) { meta.textContent = fill(T.vMeta, { date: fmtDate(replay.cert.t), n: replay.cert.l.length.toLocaleString(lang) }); return; }
-    const total = session ? session.list.length : readNames().length;
+    const total = session ? session.list.length : typed ?? readNames().length;
     if (!session || session.draws.length === 0) { meta.textContent = fill(T.metaReady, { count: countText(total) }); return; }
     const last = session.draws.length - 1;
     if (isComplete()) meta.textContent = fill(T.metaDone, { count: countText(total) });
@@ -749,7 +795,17 @@ function init(root: HTMLElement): void {
     }
   }
   $('link').addEventListener('click', copyLink);
-  $('toCert').addEventListener('click', () => { $('results').scrollIntoView({ behavior: 'smooth', block: 'center' }); if (root.classList.contains('is-stage')) setStage(false); });
+  $('toCert').addEventListener('click', () => {
+    const go = () => {
+      $('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const link = $<HTMLButtonElement>('link'); (link.disabled ? $('story') : link).focus({ preventScroll: true });
+    };
+    // leave the stage first; out of real full screen, the page settles before it scrolls
+    if (!root.classList.contains('is-stage')) { go(); return; }
+    const full = !!document.fullscreenElement;
+    setStage(false);
+    if (full) document.addEventListener('fullscreenchange', () => requestAnimationFrame(go), { once: true }); else go();
+  });
 
   /* ---------- result image for stories (1080 × 1920) ---------- */
   async function storyImage(): Promise<void> {
@@ -864,10 +920,16 @@ function init(root: HTMLElement): void {
   });
 
   /* ---------- stage mode ---------- */
+  // While the stage covers the screen, the page behind it is inert and focus stays
+  // on the stage (Space, Enter, F still reach the key handler); closing it puts
+  // focus back where it was.
+  let letGo: (() => void) | null = null;
   function setStage(on: boolean): void {
     root.classList.toggle('is-stage', on);
     document.documentElement.style.overflow = on ? 'hidden' : '';
     const b = $('full'); b.setAttribute('aria-label', on ? T.exitFullscreen : T.fullscreen); b.title = on ? T.exitFullscreen : T.fullscreen;
+    if (on && !letGo) letGo = holdFocus(root);
+    else if (!on && letGo) { const undo = letGo; letGo = null; undo(); }
     try {
       if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
       else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -877,17 +939,53 @@ function init(root: HTMLElement): void {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-stage')) setStage(false); });
 
   /* ---------- memory ---------- */
-  const KEY = 'rwp:pro';
-  function save(): void { if (replay) return; try { localStorage.setItem(KEY, JSON.stringify({ names: readNames().slice(0, 5000), title: title.value, n: nWinners, a: nAlts })); } catch (e) { /* private mode */ } }
-  function load(): boolean {
+  // One saved copy per page language: the French and English pages used to share
+  // one, so each could open on the other's list. The ready-made example is never
+  // saved; an empty memory shows it, in the language of the page.
+  const EXAMPLES = {
+    fr: ['@lea.voyage', '@hugo_cuisine', '@ines.dessine', '@malo.run', '@jade_photos', '@noam.music', '@zoe.plantes', '@lucas.velo', '@camille.lit', '@yanis.code'],
+    en: ['@emma.travels', '@liam_cooks', '@olivia.draws', '@noah.runs', '@ava_photos', '@ethan.music', '@mia.plants', '@lucas.bikes', '@chloe.reads', '@leo.codes'],
+  };
+  const isExample = (list: string[]) => [EXAMPLES.fr, EXAMPLES.en].some((ex) => ex.length === list.length && ex.every((x, i) => x === list[i]));
+  const KEY = 'rwp:pro:' + (document.documentElement.lang || lang).slice(0, 2).toLowerCase(), OLD_KEY = 'rwp:pro';
+  type Saved = { names?: unknown; title?: unknown; n?: unknown; a?: unknown };
+  let saveTimer = 0;
+  function save(): void { clearTimeout(saveTimer); saveTimer = window.setTimeout(saveNow, 150); }
+  function saveNow(): void {
+    clearTimeout(saveTimer); saveTimer = 0;
+    if (replay) return;
+    const list = readNames(), plain = list.length < 2 || isExample(list);
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!s || !Array.isArray(s.names) || s.names.length < 2) return false;
-      names.value = s.names.map((x: unknown) => String(x).slice(0, 200)).join('\n');
-      title.value = typeof s.title === 'string' ? s.title.slice(0, 80) : '';
-      nWinners = Math.max(1, Math.min(50, Number(s.n) || 1)); nAlts = Math.max(0, Math.min(20, Number(s.a) || 0));
-      return true;
-    } catch (e) { return false; }
+      if (plain && !title.value && nWinners === 1 && nAlts === 0) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify({ names: plain ? [] : list.slice(0, 5000), title: title.value, n: nWinners, a: nAlts }));
+    } catch (e) { /* private mode */ }
+  }
+  // what is still waiting for a pause is written before the page goes away
+  const flushAll = () => { flushList(); if (saveTimer) saveNow(); };
+  addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+  /** Settings and, when there is one, the saved list (true). */
+  function load(): boolean {
+    let s: Saved | null = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+    if (!s) s = legacy();
+    if (!s || typeof s !== 'object') return false;
+    title.value = typeof s.title === 'string' ? s.title.slice(0, 80) : '';
+    nWinners = Math.max(1, Math.min(50, Number(s.n) || 1)); nAlts = Math.max(0, Math.min(20, Number(s.a) || 0));
+    if (!Array.isArray(s.names) || s.names.length < 2) return false;
+    names.value = s.names.slice(0, MAX).map((x: unknown) => String(x).slice(0, 200)).join('\n');
+    return true;
+  }
+  // The key both languages shared until December 2026: what it holds moves to this
+  // page's key once, minus an example list (the English example on the French page).
+  function legacy(): Saved | null {
+    try {
+      const raw = localStorage.getItem(OLD_KEY); if (raw === null) return null;
+      localStorage.removeItem(OLD_KEY);
+      const s = JSON.parse(raw) as Saved | null;
+      if (s && Array.isArray(s.names) && isExample(s.names.map((x: unknown) => String(x)))) s.names = [];
+      return s;
+    } catch (e) { return null; }
   }
   function fromShareLink(): boolean {      // lists sent by other tools: #w=<base64url JSON {n: [...]}>
     const m = location.hash.match(/^#w=([A-Za-z0-9_-]+)$/); if (!m) return false;
@@ -938,6 +1036,7 @@ function init(root: HTMLElement): void {
     wheel.setEntries(toEntries(replayList)); refreshMeta();
     $('vReplay').hidden = !res.ok;
     $('vReplay').addEventListener('click', () => {
+      if (spinning()) return;      // restarting mid-spin would credit this spin to the first draw
       replay = { cert, k: 0 }; replayList = cert.l.slice(); wheel.setEntries(toEntries(replayList)); hideResult();
       $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); audio.ensure();
       setTimeout(() => wheel.spin(1, 5), 400);
@@ -954,9 +1053,10 @@ function init(root: HTMLElement): void {
   /* ---------- boot ---------- */
   const certCode = (location.hash.match(/^#c=([A-Za-z0-9_-]+)$/) || [])[1];
   addEventListener('hashchange', () => { if (/^#c=/.test(location.hash)) location.reload(); });
-  if (!fromShareLink() && !load()) names.value = (lang === 'fr' ? ['@lea.voyage', '@hugo_cuisine', '@ines.dessine', '@malo.run', '@jade_photos', '@noam.music', '@zoe.plantes', '@lucas.velo', '@camille.lit', '@yanis.code'] : ['@emma.travels', '@liam_cooks', '@olivia.draws', '@noah.runs', '@ava_photos', '@ethan.music', '@mia.plants', '@lucas.bikes', '@chloe.reads', '@leo.codes']).join('\n');
+  if (!fromShareLink() && !load()) names.value = (lang === 'fr' ? EXAMPLES.fr : EXAMPLES.en).join('\n');
   $('liveTitle').textContent = drawTitle();
   refreshList(); lockList(false);
+  for (const id of ['n', 'a']) $(id).setAttribute('aria-live', 'polite');   // after boot: loading settings is not news
   if (document.fonts?.load) document.fonts.load('700 20px "RWP Bitter"').then(() => wheel.renderFace()).catch(() => {});
   if (certCode) openCertificate(certCode);
   (window as unknown as { __proDraw: unknown }).__proDraw = { wheel, session: () => session, replay: () => replay };

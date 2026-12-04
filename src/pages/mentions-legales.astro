@@ -27,7 +27,7 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load lang="fr" />
 
-    <main class="max-w-3xl mx-auto px-4 py-8 md:py-12 space-y-8">
+    <main id="main" class="legal max-w-3xl mx-auto px-4 py-8 md:py-12 space-y-8">
 
       <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
         <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
@@ -78,27 +78,27 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
       <section class="space-y-3">
         <h2 class="text-xl font-bold text-foreground">4. Données personnelles &amp; RGPD</h2>
         <div class="callout space-y-2">
-          <p class="font-bold text-foreground">Principe : rien de ce que tu saisis dans les outils de tirage n'est transmis à un serveur Real Wheel Picker.</p>
+          <p class="font-bold text-foreground">Principe : rien de ce que vous saisissez dans les outils de tirage n'est transmis à un serveur Real Wheel Picker.</p>
           <p class="text-sm text-muted-foreground leading-relaxed">
-            Le site Real Wheel Picker fonctionne intégralement côté navigateur. Les noms, listes de participants, poids, et résultats de tirage que tu saisis ne sont <strong class="text-foreground">jamais</strong> envoyés à nos serveurs. Ils sont stockés uniquement dans le <code class="bg-muted px-1 rounded">localStorage</code> de ton navigateur (côté client) afin de te permettre de recharger la page sans perdre ton tirage en cours.
+            Le site Real Wheel Picker fonctionne intégralement côté navigateur. Les noms, listes de participants, poids, et résultats de tirage que vous saisissez ne sont <strong class="text-foreground">jamais</strong> envoyés à nos serveurs. Ils sont stockés uniquement dans le <code class="bg-muted px-1 rounded">localStorage</code> de votre navigateur (côté client) afin de vous permettre de recharger la page sans perdre votre tirage en cours.
           </p>
         </div>
 
         <h3 class="text-base font-bold text-foreground pt-2">Données collectées par l'éditeur</h3>
         <ul class="space-y-1.5 text-sm text-muted-foreground">
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Compteur global de tirages</strong> (Supabase) : un compteur anonyme incrémenté à chaque spin, sans aucune donnée d'identification (aucun nom, aucun pseudonyme, aucune IP attachée). Finalité : afficher publiquement le nombre total de tirages effectués sur le site.</span></li>
-          <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Formulaire de commentaire</strong> (Supabase) : si tu nous envoies un message par le formulaire en bas du site, nous conservons ce message, le prénom et la note que tu as choisi d'indiquer, la page d'où il a été envoyé et la date. Il sert uniquement à améliorer le site, et un commentaire n'est affiché publiquement que si tu as coché la case qui l'autorise. Pour le faire supprimer, écris-nous via la page Contact.</span></li>
+          <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Formulaire de commentaire</strong> (Supabase) : si vous nous envoyez un message par le formulaire en bas du site, nous conservons ce message, le prénom et la note que vous avez choisi d'indiquer, la page d'où il a été envoyé et la date. Il sert uniquement à améliorer le site, et un commentaire n'est affiché publiquement que si vous avez coché la case qui l'autorise. Pour le faire supprimer, écrivez-nous via la page Contact.</span></li>
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Logs serveur Cloudflare</strong> : adresse IP anonymisée, user-agent, URL demandée, code de statut HTTP. Finalité : sécurité (anti-DDoS), performance, dépannage. Durée de conservation : 7 jours, puis suppression automatique.</span></li>
-          <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Cookies tiers (Google AdSense)</strong> : cookies publicitaires gérés par Google, soumis à ton consentement préalable via la bannière de consentement. En cas de refus, aucun cookie publicitaire n'est déposé.</span></li>
+          <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Cookies tiers (Google AdSense)</strong> : cookies publicitaires gérés par Google, soumis à votre consentement préalable via la bannière de consentement. En cas de refus, aucun cookie publicitaire n'est déposé.</span></li>
           <li class="flex gap-2"><span class="text-primary">•</span><span><strong class="text-foreground">Cookie de préférence (theme)</strong> : un cookie technique stockant le mode clair/sombre choisi. Pas de finalité publicitaire, exempté de consentement.</span></li>
         </ul>
 
         <h3 class="text-base font-bold text-foreground pt-2">Tes droits RGPD</h3>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          Conformément au Règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés modifiée, tu disposes des droits suivants sur tes données : accès, rectification, effacement, limitation, opposition, portabilité, et droit de définir des directives post-mortem. Pour exercer ces droits, écris à <a href="mailto:contact@realwheelpicker.com" class="text-primary hover:underline">contact@realwheelpicker.com</a>. La réponse t'est apportée sous un mois.
+          Conformément au Règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés modifiée, vous disposez des droits suivants sur vos données : accès, rectification, effacement, limitation, opposition, portabilité, et droit de définir des directives post-mortem. Pour exercer ces droits, écris à <a href="mailto:contact@realwheelpicker.com" class="text-primary hover:underline">contact@realwheelpicker.com</a>. La réponse t'est apportée sous un mois.
         </p>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          En cas de litige non résolu, tu peux saisir la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener" class="text-primary hover:underline">Commission Nationale de l'Informatique et des Libertés (CNIL)</a>, 3 place de Fontenoy, 75007 Paris.
+          En cas de litige non résolu, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener" class="text-primary hover:underline">Commission Nationale de l'Informatique et des Libertés (CNIL)</a>, 3 place de Fontenoy, 75007 Paris.
         </p>
         <p class="text-sm text-muted-foreground leading-relaxed">
           Real Wheel Picker, en tant qu'auto-entrepreneur de moins de 250 salariés et sans traitement à grande échelle de données sensibles au sens de l'article 9 RGPD, n'est pas tenu de désigner un Délégué à la Protection des Données (DPO). L'éditeur (Noé Fougères) traite directement les demandes RGPD.
@@ -108,10 +108,10 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
       <section class="space-y-3">
         <h2 class="text-xl font-bold text-foreground">5. Cookies</h2>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          Le site utilise des cookies techniques (préférences d'affichage, état d'acceptation des cookies) exemptés de consentement, et des cookies publicitaires Google AdSense soumis à ton consentement explicite via la bannière affichée à ta première visite.
+          Le site utilise des cookies techniques (préférences d'affichage, état d'acceptation des cookies) exemptés de consentement, et des cookies publicitaires Google AdSense soumis à votre consentement explicite via la bannière affichée à votre première visite.
         </p>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          Tu peux à tout moment modifier tes préférences en vidant les données du site dans les paramètres de ton navigateur, ou en utilisant la bannière de consentement.
+          Vous pouvez à tout moment modifier vos préférences en vidant les données du site dans les paramètres de votre navigateur, ou en utilisant la bannière de consentement.
         </p>
         <p class="text-sm text-muted-foreground leading-relaxed">
           Pour plus de détails, consulte notre <a href="/privacy-policy" class="text-primary hover:underline">politique de confidentialité</a>.
@@ -136,7 +136,7 @@ const description = "Mentions légales de Real Wheel Picker (realwheelpicker.com
       </section>
 
       <section class="rounded-xl border border-border bg-muted/20 p-5 text-xs text-muted-foreground">
-        <p>Pour toute question sur ces mentions, le traitement de tes données ou un signalement, contacte <a href="mailto:contact@realwheelpicker.com" class="text-primary hover:underline">contact@realwheelpicker.com</a>.</p>
+        <p>Pour toute question sur ces mentions, le traitement de vos données ou un signalement, écrivez à <a href="mailto:contact@realwheelpicker.com" class="text-primary hover:underline">contact@realwheelpicker.com</a>.</p>
       </section>
 
     </main>
