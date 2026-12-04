@@ -901,7 +901,8 @@ main:focus {
 }
 .facts code,
 .steps code,
-.faq code {
+.faq code,
+.article :is(p, td) code {
   font-size: 0.875em;
   padding: 0.1em 0.35em;
   border-radius: 5px;
@@ -3893,6 +3894,18 @@ body { overflow-x: clip; }
 @media (min-width: 1024px) {
   .lost-tools .tool-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ── Liens dans le texte d'un article (paragraphes, encadré, tableau) : la
+   même encre soulignée. Sans cela un lien sans classe ne se distinguait pas
+   du texte. Les liens qui portent une classe gardent leur dessin. ─────── */
+.article :is(section > p, .callout p, td) a:not([class]) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.article :is(p, td) code { overflow-wrap: anywhere; }
 
 /* ── Liens dans les réponses, étapes et faits : l'encre soulignée de
    .link-ink, sans avoir à poser la classe sur chaque lien. ─────────────── */

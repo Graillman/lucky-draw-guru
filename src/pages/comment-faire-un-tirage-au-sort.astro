@@ -48,6 +48,7 @@ const FAQ = [
   { q: "Quel est le moyen le plus équitable de tirer au sort ?", a: "Une ligne par participant, un générateur de hasard cryptographique, un seul tirage, fait devant témoins. L'équité tient autant à la façon de faire qu'à l'outil : une règle annoncée avant et une liste que l'on ne modifie plus." },
   { q: "Faut-il un huissier pour un tirage au sort ?", a: "Non. Pour un jeu-concours promotionnel, déposer le règlement chez un huissier (aujourd'hui commissaire de justice) n'est plus obligatoire depuis la loi du 20 décembre 2014. Y recourir reste possible pour une opération importante." },
   { q: "Comment tirer au sort le gagnant d'un concours Instagram ?", a: "Le <a href=\"/tirage-au-sort-instagram\">tirage au sort Instagram</a> relève tous les commentaires de votre publication depuis un ordinateur, sans connexion à votre compte, retire les doublons et applique vos règles (amis identifiés, mot obligatoire). Tirez gagnants et suppléants, puis publiez le résultat. Pour un lot de valeur, passez la liste au <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a>, qui ajoute un certificat." },
+  { q: "Comment faire un tirage au sort sur Excel ?", a: "Écrivez les noms dans une colonne, <code>=ALEA()</code> dans la colonne voisine, puis triez sur cette colonne : la première ligne est le gagnant. Pour montrer le tirage, importez plutôt le fichier dans la <a href=\"/tirage-au-sort\">roue de tirage au sort</a>." },
   { q: "Peut-on refaire un tirage au sort ?", a: "Seulement si la règle l'a prévu : un gagnant injoignable ou qui ne remplit pas les conditions est remplacé par un suppléant. Refaire le tirage pour changer de gagnant lui retire toute valeur." },
 ];
 
@@ -71,7 +72,7 @@ const jsonLd = {
       "mainEntity": FAQ.map(({ q, a }) => ({
         "@type": "Question",
         "name": q,
-        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') },
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/<\/?code>/g, '').replace(/href="\//g, 'href="https://realwheelpicker.com/') },
       })),
     },
     {
@@ -103,7 +104,7 @@ const jsonLd = {
         <p class="text-lg text-muted-foreground leading-relaxed">
           Un tirage au sort est équitable quand chacun a la même chance et que personne ne peut douter du résultat. La méthode tient en cinq étapes, que vous tiriez un gagnant, des équipes ou un ordre de passage.
         </p>
-        <p class="text-sm text-muted-foreground">Mis à jour en {UPDATED} · 6 min de lecture</p>
+        <p class="text-sm text-muted-foreground">Mis à jour en {UPDATED} · 7 min de lecture</p>
       </section>
 
       <aside class="callout">
@@ -158,6 +159,16 @@ const jsonLd = {
         </p>
         <p class="text-muted-foreground leading-relaxed">
           Un tirage en ligne règle ces trois points, à condition que l'outil dise comment il tire. Le hasard d'un navigateur moderne n'est pas moins sûr qu'un chapeau : il est plus facile à montrer, à refaire devant témoins et à garder.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Tirage au sort avec Excel ou Google Sheets</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Un tableur suffit pour un tirage simple. Écrivez les noms dans la colonne A, puis <code>=ALEA()</code> dans la colonne B, en face de chaque nom. Triez le tableau sur la colonne B : l'ordre obtenu est aléatoire, et la première ligne est le gagnant. Pour tirer un seul nom parmi trente : <code>=INDEX(A1:A30;ALEA.ENTRE.BORNES(1;30))</code>.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Deux limites : les formules se recalculent à chaque modification de la feuille, et personne ne voit le tirage se faire. Pour le montrer, ouvrez la <a href="/tirage-au-sort">roue de tirage au sort</a> sur un ordinateur : son menu Importer accepte les fichiers Excel et CSV, une ligne par entrée. Vous pouvez aussi copier la colonne des noms et la coller dans la liste.
         </p>
       </section>
 
