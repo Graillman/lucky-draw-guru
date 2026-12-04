@@ -3160,6 +3160,7 @@ body { overflow-x: clip; }
   color: var(--ink);
   background: transparent;
 }
+.article tbody th[scope="row"].is-wrap { white-space: normal; min-width: 11rem; }
 .article .table-source { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; }
 
 /* A checklist: each point, then what this site does about it. */

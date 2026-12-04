@@ -1,0 +1,240 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+
+// The method behind every draw of the site, as the code does it:
+//  - lib/cryptoRandom.ts (32-bit numbers, rejection sampling for whole numbers)
+//  - components/SpinningWheel.tsx (a random stopping angle; further winners
+//    drawn among the names left)
+//  - components/WeightedPickerProIsland.tsx (a random point in the total weight)
+//  - lib/wheel/fair.ts (official draws: seed, SHA-256 fingerprint, certificate)
+//  - lib/secretSanta.ts (shuffles until one respects the rules)
+// If the code changes, this page changes with it.
+
+const title = "How the Wheel Picks a Winner: The Method Behind Each Draw";
+const description = "How Real Wheel Picker draws a winner: the browser's cryptographic generator, how a random angle becomes a name, weights, several winners, sealed official draws.";
+const canonical = "/how-the-wheel-works";
+
+const TOOLS = [
+  { tool: "Spin the wheel, wheel of names, templates", how: "A random stopping angle. The name under the pointer wins." },
+  { tool: "Weighted picker", how: "A random point in the total of the weights, then a walk through the entries to the one that holds it." },
+  { tool: "Coin flip", how: "One random number: heads below one half, tails above. Exactly 50/50." },
+  { tool: "Giveaway pickers", how: "The wheel for the first winner, then the other winners and the backups one by one among the entrants not yet drawn." },
+  { tool: "Secret Santa", how: "The names are shuffled until a shuffle respects every rule (nobody draws themselves, exclusions)." },
+  { tool: "Official draw", how: "A secret seed whose fingerprint is shown before the spin. The winner is computed from the seed and the list." },
+];
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Is the result decided before the wheel stops?",
+    a: "Yes. The stopping angle is drawn when you press Spin, with your browser's cryptographic generator. The animation then brings the wheel to that angle: it shows the result, it does not make it.",
+  },
+  {
+    q: "Can the wheel be rigged?",
+    a: "The result is drawn on your device by the browser's generator: no server chooses it, ours included. Weights change the odds on purpose, and they are shown on the wheel and in the list. For a draw you need to prove, an official draw seals the result before the spin.",
+  },
+  {
+    q: "Why did the same name come up twice in a row?",
+    a: "Because each spin is independent: the wheel does not remember the last one. With eight names, a spin repeats the previous winner one time in eight. Turn on Remove each winner from the wheel when a name must not come up again.",
+  },
+  {
+    q: "Is crypto.getRandomValues() truly random?",
+    a: "It is a cryptographically secure generator: its output cannot be predicted in practice, which is what a fair draw needs. Browsers feed it from the operating system's entropy, the same source used to create encryption keys.",
+  },
+  {
+    q: "Does the site see my list or my results?",
+    a: "No. The names you type stay in your browser. The site keeps an anonymous count of spins, a number that contains nothing about your entries, and shows ads.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How the wheel picks a winner",
+      "description": description,
+      "author": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/how-the-wheel-works" },
+      "image": "https://realwheelpicker.com/og-default.png",
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "How the wheel works", "item": "https://realwheelpicker.com/how-the-wheel-works" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <div style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
+
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/" class="hover:text-primary transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-foreground">How the wheel works</span>
+      </nav>
+
+      <section class="space-y-4">
+        <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
+          How the wheel picks a winner
+        </h1>
+        <p class="text-lg text-muted-foreground leading-relaxed">
+          Every draw on this site is made in your browser, by its cryptographic random generator. This page says how a random number becomes a name, tool by tool, and how you can check it yourself.
+        </p>
+        <p class="text-sm text-muted-foreground">Updated December 2026 · 4 min read</p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">The source: your browser’s cryptographic generator</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          A browser has two random generators. <code>Math.random()</code> is quick and fine for a game, but its numbers follow from an internal state and it is not designed to be unpredictable. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener" target="_blank"><code>crypto.getRandomValues()</code></a> is the one made for security: the browser feeds it from the operating system’s entropy, the source used to create encryption keys.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          Every draw on Real Wheel Picker uses the second one. And the draw happens on your device: no server picks the winner.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">The wheel: a random angle</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          When you press Spin, the page asks the generator for a 32-bit number and turns it into the angle where the wheel will stop: anywhere on the circle, with the same chance. The name under the pointer at that angle wins. An entry’s chance is therefore its share of the circle: with eight equal slices, one in eight each.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          What you watch is the way there. The wheel makes ten to fifteen turns (a single short one if your device asks for reduced motion) and slows down onto the angle that was drawn. The animation shows the result; it does not make it.
+        </p>
+        <aside class="callout">
+          <p>
+            <strong>How fine is the draw?</strong> A 32-bit number gives 4,294,967,296 possible stopping points around the wheel. Two slices of the same size can differ by one stopping point at most: one part in four billion.
+          </p>
+        </aside>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Several winners, and draws without repeats</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          When you ask for several winners, the first is the name the wheel stops on. The others are drawn one at a time among the names not drawn yet, each with a new random number. Nobody is drawn twice in the same spin.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          With <em>Remove each winner from the wheel</em>, a winner also leaves the wheel for the spins that follow, until you put everyone back. The <a href="/random-picker-no-repeat">no-repeat picker</a> and the <a href="/classroom-picker">classroom picker</a> start that way.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Weights</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          On the <a href="/weighted-random-picker">weighted picker</a>, a slice is as wide as its weight: an entry of weight 3 takes three times the room of an entry of weight 1, and the page prints the exact percentage of each. The draw adds up the weights, takes a random point in that total, and walks through the entries to the one that holds the point.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          You do not have to take it on trust: the page can replay 10,000 draws and set what came out beside the odds.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Whole numbers, without rounding in anyone’s favor</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          Some tools need a whole number rather than an angle: shuffling the names of a <a href="/secret-santa-generator">Secret Santa</a>, drawing backup winners in a giveaway, pointing the bottle at a player. Cutting a 32-bit number down to size with a remainder would favor the small values, very slightly. These tools use rejection sampling instead: the few numbers that would cause the tilt are thrown away and drawn again, so every value is exactly as likely as the others.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Official draws: sealed before the spin</h2>
+        <p class="text-muted-foreground leading-relaxed">
+          For a prize draw you may have to prove, an <a href="/wheel-spinner-for-presentations">official draw</a> goes one step further. Before the spin, the page draws a secret seed of 32 bytes and shows its SHA-256 fingerprint. The winner is computed from that seed and from the list, and from nothing else.
+        </p>
+        <p class="text-muted-foreground leading-relaxed">
+          After the spin, the seed is revealed. Anyone can check that it matches the fingerprint shown beforehand, then recompute the winner from the list. The certificate link carries everything needed.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Tool by tool</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">How the result is drawn</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TOOLS.map((t) => (
+                <tr>
+                  <th scope="row" class="is-wrap">{t.tool}</th>
+                  <td>{t.how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">Check it yourself</h2>
+        <ol class="check-list">
+          <li>
+            <h3>Watch what leaves your browser</h3>
+            <p>Open the developer tools (F12), choose the Network tab, and spin. A few seconds later you may see one small request that adds to the site’s count of spins: it carries a number, not your entries.</p>
+          </li>
+          <li>
+            <h3>Replay 10,000 draws</h3>
+            <p>On the <a href="/weighted-random-picker">weighted picker</a>, run the simulation and compare each entry’s share of the wins with its percentage.</p>
+          </li>
+          <li>
+            <h3>Tally a hundred spins</h3>
+            <p>With eight names, each should come up about twelve times in a hundred spins, with ordinary swings of a few either way. A name that comes up twice in a row is chance, not a fault.</p>
+          </li>
+          <li>
+            <h3>Verify a sealed draw</h3>
+            <p>Run an <a href="/wheel-spinner-for-presentations">official draw</a> and open its certificate: the page checks the seed against the fingerprint and recomputes the winner in front of you.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="space-y-4" id="faq">
+        <h2 class="text-2xl font-bold text-foreground">Questions about the method</h2>
+        <div class="faq">
+          {FAQ.map(({ q, a }) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="cta-band space-y-4">
+        <h2 class="text-2xl font-bold text-foreground">See it turn</h2>
+        <p class="text-muted-foreground">Write a list and spin. Free, no account.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+            Spin the wheel
+          </a>
+          <a href="/faq" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+            More questions
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>
