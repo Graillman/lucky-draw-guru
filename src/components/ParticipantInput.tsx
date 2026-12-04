@@ -1,4 +1,5 @@
 import { type ClipboardEvent, useState, useCallback, useEffect, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { parseListText, readListFile } from "@/lib/importList";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -29,12 +30,12 @@ const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: nu
 // Shown for a few seconds after "clear all", so a slip of the finger does not
 // cost a 200-name list.
 const UNDO_TEXT: Record<string, { cleared: string; undo: string; importFile: string }> = {
-  en: { cleared: "List cleared.", undo: "Undo", importFile: "Import a file (CSV, TXT)" },
-  fr: { cleared: "Liste effacée.", undo: "Annuler", importFile: "Importer un fichier (CSV, TXT)" },
-  es: { cleared: "Lista borrada.", undo: "Deshacer", importFile: "Importar un archivo (CSV, TXT)" },
-  pt: { cleared: "Lista apagada.", undo: "Desfazer", importFile: "Importar um arquivo (CSV, TXT)" },
-  it: { cleared: "Elenco cancellato.", undo: "Annulla", importFile: "Importa un file (CSV, TXT)" },
-  de: { cleared: "Liste geleert.", undo: "Rückgängig", importFile: "Datei importieren (CSV, TXT)" },
+  en: { cleared: "List cleared.", undo: "Undo", importFile: "Import a file (CSV, TXT, Excel)" },
+  fr: { cleared: "Liste effacée.", undo: "Annuler", importFile: "Importer un fichier (CSV, TXT, Excel)" },
+  es: { cleared: "Lista borrada.", undo: "Deshacer", importFile: "Importar un archivo (CSV, TXT, Excel)" },
+  pt: { cleared: "Lista apagada.", undo: "Desfazer", importFile: "Importar um arquivo (CSV, TXT, Excel)" },
+  it: { cleared: "Elenco cancellato.", undo: "Annulla", importFile: "Importa un file (CSV, TXT, Excel)" },
+  de: { cleared: "Liste geleert.", undo: "Rückgängig", importFile: "Datei importieren (CSV, TXT, Excel)" },
 };
 
 // Under the box when the page uses only the first names of the list (the
@@ -169,6 +170,19 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     // What stays in the box: the names outside the selection the paste replaces.
     const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
     const base = exampleList ? [] : kept.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
+    // Cells copied from Excel or Google Sheets arrive separated by tabs: one
+    // entry per row (the name column), not one per cell.
+    if (raw.includes("\t")) {
+      const rows = parseListText(raw).map(r => r.pseudo.replace(/\s*,\s*/g, ' ')).filter(Boolean);
+      if (rows.length > 0) {
+        e.preventDefault();
+        setPasteReport(null);
+        const seen = new Set(base.map(l => l.toLowerCase()));
+        const added = rows.filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
+        applyText([...base, ...added].join("\n"));
+        return;
+      }
+    }
     const analysis = smartPaste ? analyzePaste(raw) : null;
     if (analysis?.instagram && onInstagramPaste) {
       e.preventDefault();
@@ -363,28 +377,31 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   }, []);
 
-  const handleFileImport = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+  // A list from a file: plain text, CSV or TSV, or an Excel workbook. A table
+  // gives one entry per row (its name column; its weights when a column holds
+  // them): see lib/importList.ts. Read in the browser, nothing is sent.
+  const handleFileImport = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      // Split by newlines, commas, semicolons, or tabs
-      const lines = text.split(/[\r\n,;\t]+/)
-        .map(l => l.trim())
-        .filter(l => l.length > 0 && l.length < 200);
-      const parsed = [...new Set(lines)].map(pseudo => {
-        const existing = participants.find(p => p.pseudo === pseudo);
-        return { pseudo, weight: existing?.weight ?? 1 };
-      });
-      if (parsed.length > 0) {
-        emit(parsed);
-        setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
+    let entries: { pseudo: string; weight: number }[] = [];
+    try { entries = await readListFile(file); } catch { /* not a file this page can read */ }
+    input.value = '';
+    const seen = new Set<string>();
+    const parsed: ParticipantEntry[] = [];
+    for (const entry of entries) {
+      // The list field separates names with commas too: "Smith, John" stays one name.
+      const pseudo = entry.pseudo.replace(/\s*,\s*/g, ' ');
+      if (!pseudo || seen.has(pseudo)) continue;
+      seen.add(pseudo);
+      const existing = participants.find(p => p.pseudo === pseudo);
+      parsed.push({ pseudo, weight: entry.weight !== 1 ? entry.weight : existing?.weight ?? 1 });
+    }
+    if (parsed.length > 0) {
+      emit(parsed);
+      setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
+    }
   }, [participants, emit, disabled]);
 
   // Add a single participant by name
@@ -428,7 +445,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         <button type="button" className="entry-tool" onClick={handleShuffle} disabled={disabled || participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
         <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={disabled || participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
         <button type="button" className="entry-tool" onClick={handleSortZA} disabled={disabled || participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
-        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" className="hidden" onChange={handleFileImport} disabled={disabled} />
+        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv,.xlsx" className="hidden" onChange={handleFileImport} disabled={disabled} />
         <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} disabled={disabled} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
       </div>
       <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">

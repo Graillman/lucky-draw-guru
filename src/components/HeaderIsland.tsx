@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { hasListTool, LIST_TOOL_EVENT } from "@/hooks/useHeaderImport";
 import { ChevronDown, Sun, Moon, Maximize2, Minimize2, Share2, Upload, FileText, Table } from "lucide-react";
+import { readListFile } from "@/lib/importList";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 
@@ -28,15 +29,6 @@ import { EXTRA_UI } from "@/i18n/extra";
 import { homePath, toolLinks as buildMenu } from "@/i18n/nav";
 import { ToolIcon } from "@/components/ToolIcon";
 
-function parseParticipantsFromText(text: string): { pseudo: string; weight: number }[] {
-  return text
-    .split(/[\r\n,;]+/)
-    .map(s => s.trim())
-    .filter(s => s.length > 0 && s.length <= 60)
-    .slice(0, 200)
-    .map(pseudo => ({ pseudo, weight: 1 }));
-}
-
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
   const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
@@ -60,6 +52,10 @@ const HeaderIsland = () => {
   const importRef = useRef<HTMLDivElement>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
   const txtInputRef = useRef<HTMLInputElement>(null);
+  const xlsxInputRef = useRef<HTMLInputElement>(null);
+  const [importNote, setImportNote] = useState<number | null>(null);
+  const noteTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
   useEffect(() => {
     setPathname(window.location.pathname);
@@ -107,20 +103,26 @@ const HeaderIsland = () => {
     } catch { /* cancelled */ }
   };
 
-  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      const participants = parseParticipantsFromText(text);
-      if (participants.length > 0) {
-        window.dispatchEvent(new CustomEvent("rwp:importParticipants", { detail: participants }));
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
+  // A list from a file: plain text, CSV or TSV (a table gives one entry per
+  // row: its name column, and its weights when a column holds them) or an
+  // Excel workbook. Read in the browser (lib/importList.ts): nothing is sent.
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
     setImportOpen(false);
+    if (!file) return;
+    let count = 0;
+    try {
+      // The list fields separate names with commas too: "Smith, John" stays one name.
+      const participants = (await readListFile(file)).map((p) => ({ ...p, pseudo: p.pseudo.replace(/\s*,\s*/g, " ") }));
+      count = participants.length;
+      if (count > 0) window.dispatchEvent(new CustomEvent("rwp:importParticipants", { detail: participants }));
+    } catch { /* not a file this page can read: the note says 0 */ }
+    input.value = "";
+    // How many entries came in, shown beside the button for a few seconds.
+    setImportNote(count);
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setImportNote(null), 4000);
   };
 
   return (
@@ -189,6 +191,9 @@ const HeaderIsland = () => {
               <span>{t.navImport}</span>
               <ChevronDown className={`w-3 h-3 transition-transform ${importOpen ? "rotate-180" : ""}`} />
             </button>
+            <span className={`import-note ${importNote === 0 ? "is-empty" : ""}`} role="status" aria-live="polite">
+              {importNote === null ? "" : importNote > 0 ? `+${importNote}` : "0"}
+            </span>
             {importOpen && (
               <div className="absolute top-full end-0 mt-2 w-44 bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
                 <button
@@ -205,10 +210,19 @@ const HeaderIsland = () => {
                   <FileText className="w-4 h-4 text-muted-foreground" />
                   {t.navImportTxt}
                 </button>
+                <button
+                  onClick={() => { setImportOpen(false); xlsxInputRef.current?.click(); }}
+                  className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                >
+                  <Table className="w-4 h-4 text-muted-foreground" />
+                  {/* "Import CSV" in each language, with the other format's name */}
+                  {t.navImportCsv.replace(/CSV/i, "Excel")}
+                </button>
               </div>
             )}
-            <input ref={csvInputRef} type="file" accept=".csv" className="hidden" onChange={handleFileImport} />
-            <input ref={txtInputRef} type="file" accept=".txt" className="hidden" onChange={handleFileImport} />
+            <input ref={csvInputRef} type="file" accept=".csv,.tsv,text/csv" className="hidden" onChange={handleFileImport} />
+            <input ref={txtInputRef} type="file" accept=".txt,text/plain" className="hidden" onChange={handleFileImport} />
+            <input ref={xlsxInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={handleFileImport} />
           </div>
 
           <button

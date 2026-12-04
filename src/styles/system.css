@@ -2510,6 +2510,26 @@ body { overflow-x: clip; }
 }
 
 /* "More tools": each tool with a small picture of its object. */
+/* Beside the header's Import button: how many entries a file brought in. */
+.import-note {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 100%;
+  transform: translateY(-50%);
+  margin-inline-start: 0.125rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--emerald, #178f66);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.import-note:empty { display: none; }
+.import-note.is-empty { background: #b3261e; }
 .tools-menu { width: min(92vw, 30rem); display: grid; grid-template-columns: 1fr; gap: 2px; }
 @media (min-width: 640px) { .tools-menu { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 639.98px) {
