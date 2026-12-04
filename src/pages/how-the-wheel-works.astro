@@ -22,6 +22,9 @@ const TOOLS = [
   { tool: "Coin flip", how: "One random number: heads below one half, tails above. Exactly 50/50." },
   { tool: "Giveaway pickers", how: "The wheel for the first winner, then the other winners and the backups one by one among the entrants not yet drawn." },
   { tool: "Secret Santa", how: "The names are shuffled until a shuffle respects every rule (nobody draws themselves, exclusions)." },
+  { tool: "Team generator", how: "The list is shuffled (Fisher–Yates), then the names are dealt to the teams one at a time. Team sizes differ by one at most." },
+  { tool: "List randomizer", how: "One Fisher–Yates shuffle of the whole list: every possible order is equally likely." },
+  { tool: "Random number generator", how: "Whole numbers drawn in the range by rejection sampling. With “No repeats”, a number that has come out cannot come out again." },
   { tool: "Official draw", how: "A secret seed whose fingerprint is shown before the spin. The winner is computed from the seed and the list." },
 ];
 
@@ -151,7 +154,7 @@ const jsonLd = {
       <section class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Whole numbers, without rounding in anyone’s favor</h2>
         <p class="text-muted-foreground leading-relaxed">
-          Some tools need a whole number rather than an angle: shuffling the names of a <a href="/secret-santa-generator">Secret Santa</a>, drawing backup winners in a giveaway, pointing the bottle at a player. Cutting a 32-bit number down to size with a remainder would favor the small values, very slightly. These tools use rejection sampling instead: the few numbers that would cause the tilt are thrown away and drawn again, so every value is exactly as likely as the others.
+          Some tools need a whole number rather than an angle: shuffling the names of a <a href="/secret-santa-generator">Secret Santa</a>, making <a href="/random-team-generator">teams</a>, putting a <a href="/list-randomizer">list in random order</a>, drawing <a href="/random-number-generator">numbers in a range</a>, drawing backup winners in a giveaway, pointing the bottle at a player. Cutting a 32-bit number down to size with a remainder would favor the small values, very slightly. These tools use rejection sampling instead: the few numbers that would cause the tilt are thrown away and drawn again, so every value is exactly as likely as the others.
         </p>
       </section>
 

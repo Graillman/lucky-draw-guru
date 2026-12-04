@@ -10,7 +10,7 @@ export interface ToolLink { path: string; label: string; subtitle?: string; icon
 
 /** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
 export const LOCAL_PATHS: Record<string, Record<string, string>> = {
-  fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/spin-the-bottle': '/jeu-de-la-bouteille' },
+  fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
   es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce' },
@@ -28,15 +28,19 @@ const SANTA: Record<string, ToolLink> = {
   nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
 };
 
-/** Tools that exist in some languages only (the presentation and fantasy wheels: English and French). */
+/** Tools that exist in some languages only (teams, order of passage, the presentation and fantasy wheels: English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,
+    { path: '/random-team-generator', label: 'Team Generator', subtitle: 'Even teams, picked at random', icon: 'teams' },
+    { path: '/list-randomizer', label: 'List Randomizer', subtitle: 'A random order for any list', icon: 'order' },
     { path: '/wheel-spinner-for-presentations', label: 'Presentation Wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
     { path: '/fantasy-wheel-spinner', label: 'Fantasy Wheel', subtitle: 'Themed wheels for game nights', icon: 'fantasy' },
   ],
   fr: [
     SANTA.fr,
+    { path: '/tirage-au-sort-equipes', label: "Tirage d'équipes", subtitle: 'Des équipes égales, au hasard', icon: 'teams' },
+    { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Une liste mélangée et numérotée', icon: 'order' },
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
   ],

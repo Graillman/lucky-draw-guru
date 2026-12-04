@@ -2006,6 +2006,321 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 
 /* ============================================================================
+ * Tirages sans roue : équipes, ordre de passage, nombres (DrawToolsIsland).
+ * La scène montre le résultat comme un objet du sujet : une feuille par
+ * équipe, une feuille de passage numérotée, des boules de tirage. Le résultat
+ * est tiré d'abord ; l'animation le distribue nom par nom.
+ * ========================================================================= */
+.gd .gd-stage {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding-block: 0.25rem 0.5rem;
+}
+.gd-summary {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+.gd-summary.is-warn { color: var(--rose); }
+.gd-hint { margin: 0; text-align: center; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.gd-note { margin: 0; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.gd-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem 0.875rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 12px;
+  background: hsl(var(--foreground) / 0.06);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.gd-shared-btn { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.gd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+}
+
+/* Les types de tirage, en une rangée de liens sous le titre. */
+.draw-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0 0.875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.draw-nav::-webkit-scrollbar { display: none; }
+.draw-nav a {
+  flex: none;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--card));
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.draw-nav a:hover { color: hsl(var(--foreground)); border-color: hsl(var(--foreground) / 0.35); }
+.draw-nav a:focus-visible { outline: 3px solid hsl(var(--primary) / 0.35); outline-offset: 1px; }
+.draw-nav a[aria-current="page"] {
+  color: hsl(var(--background));
+  background: hsl(var(--foreground));
+  border-color: hsl(var(--foreground));
+}
+@media (max-width: 767.98px) {
+  /* six links do not fit a phone: the row scrolls, starting from the left */
+  .draw-nav { justify-content: flex-start; margin-inline: -1rem; padding-inline: 1rem; }
+}
+@media print { .draw-nav { display: none; } }
+
+/* Une feuille par équipe : bandeau à la couleur de l'équipe, un nom par ligne. */
+.gd-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  align-items: start;
+  gap: 0.875rem;
+  width: 100%;
+}
+.gd-team {
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 24px -18px rgb(0 0 0 / 0.3);
+  overflow: hidden;
+}
+.gd-team-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  font-family: var(--wheel-font);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff;
+  background: var(--gd-tint);
+}
+.gd-team.is-ink .gd-team-name { color: #1d1b22; }
+.gd-team-count { font-size: 0.8125rem; font-variant-numeric: tabular-nums; opacity: 0.85; }
+.gd-members { display: grid; gap: 2px; margin: 0; padding: 0.375rem 0.5rem 0.5rem; list-style: none; }
+.gd-member {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+.gd-member-name { min-width: 0; overflow-wrap: anywhere; }
+.gd-member.is-empty { align-items: center; }
+.gd-member.is-empty::before {
+  content: "";
+  width: 62%;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+}
+.gd-member.is-empty:nth-child(even)::before { width: 44%; }
+.gd-captain {
+  flex: none;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  background: color-mix(in srgb, var(--gd-tint) 24%, transparent);
+}
+
+/* La feuille de passage : un rang, un nom. */
+.gd-order {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.5rem;
+  list-style: none;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 24px -18px rgb(0 0 0 / 0.3);
+}
+.gd-rank { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.3rem 0.5rem; border-radius: 10px; }
+.gd-rank-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  font-family: var(--wheel-font);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--gd-tint);
+}
+.gd-rank-n.is-ink { color: #1d1b22; }
+.gd-rank-name { min-width: 0; font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; color: hsl(var(--foreground)); }
+.gd-order[data-drawn="false"] .gd-rank-n { background: hsl(var(--foreground) / 0.08); }
+.gd-order[data-drawn="false"] .gd-rank-name { font-weight: 500; color: hsl(var(--muted-foreground)); }
+@container (min-width: 620px) {
+  /* a long list reads in two columns, top to bottom then left to right */
+  .gd-order.is-long {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--gd-rows, 1), auto);
+    column-gap: 0.75rem;
+    max-width: 50rem;
+  }
+}
+
+/* Les boules du tirage de nombres. */
+.gd-balls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.75rem 0;
+  list-style: none;
+}
+.gd-ball {
+  --d: clamp(3.5rem, 13cqw, 5.25rem);
+  display: grid;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  font-family: var(--wheel-font);
+  /* the number fills the ball whatever its length */
+  font-size: min(calc(var(--d) * 0.42), calc(var(--d) * 1.3 / var(--gd-digits, 2)));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #fff;
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--gd-tint) 62%, #fff) 0 10%, var(--gd-tint) 48%, color-mix(in srgb, var(--gd-tint) 74%, #000) 100%);
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.5), inset 0 -5px 9px rgb(0 0 0 / 0.16);
+}
+.gd-ball.is-ink { color: #1d1b22; }
+.gd-balls[data-drawn="false"] .gd-ball {
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--foreground) / 0.07);
+  box-shadow: none;
+}
+
+/* Le tirage se distribue : un nom, une boule à la fois. */
+.gd-teams[data-drawn="true"] .gd-member,
+.gd-order[data-drawn="true"] .gd-rank {
+  animation: gd-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+  animation-delay: calc(var(--i, 0) * var(--gd-step, 70ms));
+}
+.gd-balls[data-drawn="true"] .gd-ball {
+  animation: gd-ball-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  animation-delay: calc(var(--i, 0) * var(--gd-step, 70ms));
+}
+@keyframes gd-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gd-ball-in {
+  from { opacity: 0; transform: translateY(-18px) scale(0.6) rotate(-25deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-teams[data-drawn="true"] .gd-member,
+  .gd-order[data-drawn="true"] .gd-rank,
+  .gd-balls[data-drawn="true"] .gd-ball { animation: none; }
+}
+
+/* Réglages du panneau. */
+.gd-settings { display: flex; flex-direction: column; gap: 0.625rem; }
+.gd-names { min-height: 11rem; }
+.gd-list-tools { justify-content: flex-start; }
+.gd-stepper { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: 0.375rem; }
+.gd-step {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}
+.gd-step:hover:not(:disabled) { background: hsl(var(--foreground) / 0.05); }
+.gd-step:focus-visible { outline: 3px solid hsl(var(--primary) / 0.35); outline-offset: 1px; }
+.gd-step:disabled { opacity: 0.4; cursor: default; }
+.gd-step svg { width: 16px; height: 16px; }
+.gd-step-input { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.gd-step-input::-webkit-outer-spin-button,
+.gd-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.gd-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.gd-presets { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.gd-preset {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--background));
+}
+.gd-preset:hover { color: hsl(var(--foreground)); }
+.gd-preset.is-active { color: hsl(var(--background)); background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
+.gd-preset:focus-visible { outline: 3px solid hsl(var(--primary) / 0.35); outline-offset: 1px; }
+
+@media (min-width: 1024px) {
+  /* the result can be taller than the screen: the stage is a plain column */
+  .gd .gd-stage { position: static; align-self: stretch; }
+}
+@media (max-width: 1023.98px) {
+  /* On a phone: the names and the settings, the button, then the result. */
+  .gd .ws-panel { order: -1; }
+  .gd .ws-panel-foot { display: none; }
+  .gd-stage > * { order: 3; }
+  .gd-stage > .gd-shared { order: 0; }
+  .gd-stage > .gd-summary { order: 1; }
+  .gd-stage > .ws-launch-mobile { order: 2; }
+}
+@media print {
+  /* Printing a draw: the result alone, on white. */
+  body:has(.gd) header,
+  body:has(.gd) footer,
+  body:has(.gd) .page-body,
+  body:has(.gd) h1,
+  .gd .ws-panel,
+  .gd .gd-actions,
+  .gd .gd-shared,
+  .gd .ws-launch-mobile { display: none !important; }
+  .gd .gd-member, .gd .gd-rank, .gd .gd-ball { animation: none !important; }
+  .gd-team, .gd-order { break-inside: avoid; box-shadow: none; }
+  .gd-team-name, .gd-rank-n, .gd-ball { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ============================================================================
  * Scènes : chaque famille de pages a son décor, tiré de son sujet.
  *  - Le plateau (accueils) : une scène de jeu télévisé, ampoules autour de la
  *    roue, lumière qui prend la couleur du quartier qui passe sous l'aiguille.
@@ -2480,6 +2795,14 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .page-body.on-dark .mini-wheel::after { background: #fffdf8; }
 
 /* Paragraphs beside a band title. */
+/* A note under a band: sources, limits of what the page says. */
+.band-note {
+  max-width: 68ch;
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+}
 .band-prose > * + * { margin-top: 1rem; }
 .band-prose p {
   max-width: 64ch;
