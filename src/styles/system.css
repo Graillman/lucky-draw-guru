@@ -1418,6 +1418,9 @@ main li a.text-primary {
   background: hsl(var(--foreground) / 0.16);
 }
 .seg-item:disabled { cursor: default; opacity: 0.6; }
+/* Teams by number or by size: each side as wide as its words need, so
+   "Personnes par équipe" or "Persone per squadra" stays on one line. */
+.gd-settings > .seg { grid-auto-columns: auto; }
 /* In an option row: as tall as the other controls. */
 .seg.is-inline { flex: none; border-radius: 10px; }
 .seg.is-inline .seg-item { padding: 0.3125rem 0.75rem; border-radius: 7px; font-size: 0.8125rem; }
