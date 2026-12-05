@@ -44,6 +44,9 @@ const tools = [
   { href: "/roue-oui-ou-non", t: "Roue oui ou non", d: "Posez une question et lancez : oui ou non à chances égales, avec « peut-être » si vous voulez.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
   { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux.", mw: "var(--amber)", glyph: "coin" },
   { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un.", mw: PAPER, glyph: "bottle" },
+  { href: "/roue-de-decision", t: "Roue de décision", d: "Écrivez vos options et laissez la roue trancher : le repas de ce soir, le film, la sortie du week-end.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
+  { href: "/tirage-aleatoire", t: "Tirage aléatoire", d: "La roue la plus simple : une liste, un lancer, une option tirée à chances égales." },
+  { href: "/comment-faire-un-tirage-au-sort", t: "Comment faire un tirage au sort", d: "Le guide : la méthode en cinq étapes, la preuve à garder, les règles des jeux-concours.", mw: PAPER, glyph: "guide" },
 ];
 
 // Avec ou sans remise : la question derrière « peut-on être tiré deux fois ? ».
@@ -177,6 +180,12 @@ const jsonLd = {
                   <svg viewBox="0 0 40 40" focusable="false">
                     <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />
                     <polygon fill="currentColor" points="20,13 21.76,17.57 26.66,17.84 22.85,20.93 24.11,25.66 20,23 15.89,25.66 17.15,20.93 13.34,17.84 18.24,17.57" />
+                  </svg>
+                )}
+                {glyph === "guide" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <rect x="10.5" y="8" width="19" height="24" rx="3" fill="var(--amber)" />
+                    <path d="M15 15h10M15 20h10M15 25h6" fill="none" stroke="#1d1b22" stroke-width="2.2" stroke-linecap="round" />
                   </svg>
                 )}
                 {glyph === "bottle" && (
