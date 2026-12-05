@@ -13,7 +13,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/decision-wheel': '/roue-de-decision', '/giveaway-picker': '/tirage-au-sort-instagram', '/instagram-giveaway-picker': '/tirage-au-sort-instagram', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
   es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones', '/random-number-picker': '/generador-de-numeros-aleatorios' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes', '/random-number-picker': '/sorteador-de-numeros' },
-  it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni' },
+  it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni', '/random-number-picker': '/generatore-di-numeri-casuali' },
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator' },
 };
 
@@ -61,7 +61,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Teams, per Zufall', icon: 'teams' },
     { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Eine Liste, gemischt und nummeriert', icon: 'order' },
   ],
-  it: [SANTA.it],
+  it: [
+    SANTA.it,
+    { path: '/generatore-di-squadre-casuali', label: 'Generatore di squadre', subtitle: 'Squadre uguali, formate a caso', icon: 'teams' },
+    { path: '/ordine-casuale', label: 'Ordine casuale', subtitle: 'Un elenco mescolato e numerato', icon: 'order' },
+  ],
   nl: [SANTA.nl],
   pl: [SANTA.pl],
   tr: [SANTA.tr],
