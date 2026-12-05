@@ -19,7 +19,7 @@ const defaultParticipants = [{"pseudo": "Emma", "weight": 1}, {"pseudo": "Paul",
 const STEPS = [
   { title: "Namen eingeben", text: "Einen pro Zeile im Tab „Einträge“. Du kannst eine ganze Liste einfügen: Doppelte Namen zählen nur einmal." },
   { title: "Rad drehen", text: "Klick in die Mitte des Rads oder auf „Rad drehen“. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen." },
-  { title: "Weiter zum Nächsten", text: "„Gewinner entfernen & neu drehen“ nimmt den gezogenen Namen heraus und dreht mit den übrigen weiter: Niemand kommt zweimal dran." },
+  { title: "Weiter zum Nächsten", text: "„Gewinner entfernen und neu drehen“ nimmt den gezogenen Namen heraus und dreht mit den übrigen weiter: Niemand kommt zweimal dran." },
 ];
 const USES = [
   { title: "Im Unterricht", text: "Wer die Frage beantwortet, wer vorliest, wer an die Tafel kommt. Der Zufall sorgt dafür, dass nicht immer dieselben drankommen." },
@@ -38,7 +38,7 @@ const TIPS = [
 const FAQ = [
   { q: "Wie lose ich einen Namen zufällig aus?", a: "Schreib die Namen untereinander, einen pro Zeile, und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen." },
   { q: "Ist die Auslosung wirklich zufällig?", a: "Ja. Jede Drehung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Alle Namen haben dieselbe Chance." },
-  { q: "Wie verhindere ich, dass derselbe Name zweimal kommt?", a: "Nach jeder Drehung „Gewinner entfernen & neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden." },
+  { q: "Wie verhindere ich, dass derselbe Name zweimal kommt?", a: "Nach jeder Drehung „Gewinner entfernen und neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden." },
   { q: "Wie viele Namen passen auf das Rad?", a: "Es gibt keine feste Grenze. Ab etwa fünfzig Namen wird die Schrift klein, aber jeder Name behält dieselbe Chance." },
   { q: "Werden meine Namen gespeichert?", a: "Die Liste wird an keinen Server geschickt: Sie wird nur in deinem Browser gespeichert und ist beim nächsten Besuch dieser Seite wieder da. Für ein anderes Gerät oder zum Weitergeben nutze „Rad teilen“: Der Link trägt die Namen hinter dem Zeichen #, einem Teil der Adresse, den der Browser nicht an den Server sendet. Die letzten Gewinner speichert dein Browser dagegen, im Tab „Ergebnisse“." },
   { q: "Kann ein Name eine höhere Chance bekommen?", a: "Nicht auf diesem Rad, hier haben alle Namen dieselbe Chance. Dafür gibt es das <a href=\"/gluecksrad-mit-prozent\">Glücksrad mit Prozent</a>: Du gibst jedem Namen eine Prozentzahl oder ein Gewicht, und das Rad hält sich daran." },

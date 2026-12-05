@@ -247,7 +247,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Chaque nom, une seule fois",
-        "text": "C'est un tirage sans remise\u202F: personne ne passe deux fois, personne n'est oublié. Deux lignes identiques comptent pour deux personnes\u202F; «\u202FRetirer les doublons\u202F» les réunit."
+        "text": "C'est un tirage sans remise\u202F: personne ne passe deux fois, personne n'est oublié. Deux lignes identiques comptent pour deux personnes\u202F; quand un nom est répété, un bouton propose de retirer les doublons."
       },
       {
         "title": "Aucune place n'est favorisée",
@@ -648,7 +648,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Every entry, exactly once",
-        "text": "It is a draw without replacement: nobody goes twice, nobody is left out. Two identical lines count as two people; \"Remove duplicates\" merges them."
+        "text": "It is a draw without replacement: nobody goes twice, nobody is left out. Two identical lines count as two people; when a name is repeated, a button offers to remove the duplicates."
       },
       {
         "title": "No position is favoured",
