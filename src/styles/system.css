@@ -2479,18 +2479,19 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 @media (prefers-reduced-motion: reduce) { .home-free { animation: none; } }
 .stage-band .ws { --wheel-headroom: 186px !important; }
 /* A title too long to share its line with the subtitle (the elimination
-   wheel): the subtitle always takes the next line, so the height above the
-   wheel is known and the wheel leaves room for it. */
-.stage-band.has-long-title .home-h1-sub { flex-basis: 100%; }
+   wheel). The title runs as text, on one line or two: the price tag follows
+   its last word instead of dropping to a line of its own, and the subtitle
+   always takes the next line, so the height above the wheel is known. */
+.stage-band.has-long-title .home-h1 {
+  display: block;
+  /* the size of the title itself, so the tag centres on its letters */
+  font-size: clamp(1.7rem, 1.05rem + 1.9vw, 2.75rem);
+  line-height: 1.08;
+}
+.stage-band.has-long-title .home-free { margin-inline-start: 0.5rem; vertical-align: middle; }
+.stage-band.has-long-title .home-h1-sub { display: block; margin-top: 0.4rem; }
 @media (min-width: 1024px) {
   .stage-band.has-long-title .ws { --wheel-headroom: 214px !important; }
-}
-/* On a phone the title takes two lines: the price tag follows its last word
-   instead of taking a third line of its own. */
-@media (max-width: 639.98px) {
-  .stage-band.has-long-title .home-h1 { display: block; }
-  .stage-band.has-long-title .home-free { margin-inline-start: 0.4rem; vertical-align: 0.3em; }
-  .stage-band.has-long-title .home-h1-sub { display: block; margin-top: 0.45rem; }
 }
 
 /* A run of the elimination wheel, drawn under its steps: eight small wheels,
