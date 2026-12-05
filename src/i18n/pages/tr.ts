@@ -21,6 +21,7 @@ const page: LocalePage = {
   toolsTitle: 'Diğer çarklar',
   tools: [
     { href: '/sans-carki', t: 'Şans çarkı', d: 'Türkçe isim çarkı: listeni yapıştır, bir kişi seç.' },
+    { href: '/yilbasi-cekilisi', t: 'Yılbaşı çekilişi', d: 'Kim kime hediye alacak: herkese özel bir bağlantı, e-posta ve üyelik yok.' },
     { href: '/wheel-spinner-for-presentations', t: 'Sertifikalı resmi çekiliş', d: 'Kazananlar ve yedekler sırayla, doğrulanabilir sertifika ve hikâye görseli (İngilizce).' },
     { href: '/weighted-random-picker', t: 'Yüzdeli çark', d: 'Her seçeneğe yüzde olarak kendi şansını ver (İngilizce).' },
     { href: '/instagram-giveaway-picker', t: 'Instagram çekilişi', d: 'Gönderideki tüm yorumlar tek tıkla, tekrarlar olmadan (İngilizce).' },

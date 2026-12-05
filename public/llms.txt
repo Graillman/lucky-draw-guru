@@ -2,7 +2,7 @@
 
 > Real Wheel Picker (realwheelpicker.com) is a free online spinning wheel and random picker: a wheel of names, giveaway winner pickers for each social platform, a weighted (percentage) wheel, a no-repeat picker, a coin flip, a yes/no wheel, ready-made wheel templates and guides. Every draw is made in the visitor's browser with crypto.getRandomValues() (the Web Crypto API), not Math.random(). No account is needed.
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 Terms: https://realwheelpicker.com/terms-of-service
 Privacy: https://realwheelpicker.com/privacy-policy
 Contact: https://realwheelpicker.com/contact
@@ -30,7 +30,7 @@ Contact: https://realwheelpicker.com/contact
 - [Random Number Generator](https://realwheelpicker.com/random-number-generator): one or several whole numbers between two bounds, with or without repeats.
 - [Random Team Generator](https://realwheelpicker.com/random-team-generator): a list split into teams of even size, by number of teams or people per team.
 - [List Randomizer](https://realwheelpicker.com/list-randomizer): a list shuffled into a numbered random order.
-- [Secret Santa Generator](https://realwheelpicker.com/secret-santa-generator): draws names for a gift exchange (3 to 100 people, nobody gets themselves, optional exclusions) and gives one private link per person; no email address, no account. Each link carries the one name its owner drew after the "#", which browsers do not send to servers; anyone who opens a link sees that name. Also in French (/secret-santa-tirage-au-sort), Spanish (/amigo-invisible), Portuguese (/amigo-secreto), German (/wichteln-auslosen), Italian (/babbo-natale-segreto) and Dutch (/lootjes-trekken).
+- [Secret Santa Generator](https://realwheelpicker.com/secret-santa-generator): draws names for a gift exchange (3 to 100 people, nobody gets themselves, optional exclusions) and gives one private link per person; no email address, no account. Each link carries the one name its owner drew after the "#", which browsers do not send to servers; anyone who opens a link sees that name. Also in French (/secret-santa-tirage-au-sort), Spanish (/amigo-invisible), Portuguese (/amigo-secreto), German (/wichteln-auslosen), Italian (/babbo-natale-segreto), Dutch (/lootjes-trekken), Polish (/losowanie-mikolajkowe) and Turkish (/yilbasi-cekilisi).
 - [Classroom Picker](https://realwheelpicker.com/classroom-picker): call on students at random.
 - [Truth or Dare Wheel](https://realwheelpicker.com/truth-or-dare-wheel): spin for truth or dare; edit the truths and dares.
 - [Spin the Bottle](https://realwheelpicker.com/spin-the-bottle): an animated bottle that points at one of the players.

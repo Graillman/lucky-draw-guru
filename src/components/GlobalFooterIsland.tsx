@@ -88,8 +88,8 @@ const LOCAL_LINKS: Record<string, LinkColumn> = {
 // simple wheel some of them also have.
 const MORE_PAGES: Record<string, { href: string; label: string }[]> = {
   nl: [{ href: '/rad-van-fortuin', label: 'Rad van fortuin' }],
-  pl: [{ href: '/losowanie-online', label: 'Losowanie online' }],
-  tr: [{ href: '/sans-carki', label: 'Şans çarkı' }],
+  pl: [{ href: '/losowanie-online', label: 'Losowanie online' }, { href: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe' }],
+  tr: [{ href: '/sans-carki', label: 'Şans çarkı' }, { href: '/yilbasi-cekilisi', label: 'Yılbaşı çekilişi' }],
   zh: [{ href: '/zhuanpan', label: '转盘' }],
 };
 const localColumn = (lang: string, t: Translations): LinkColumn => {

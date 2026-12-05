@@ -17,7 +17,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl' },
 };
 
-/** Secret Santa has a page in seven languages, each under the name people search for. */
+/** Secret Santa has a page in nine languages, each under the name people search for. */
 const SANTA: Record<string, ToolLink> = {
   en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'Draw names, one private link each', icon: 'santa' },
   fr: { path: '/secret-santa-tirage-au-sort', label: 'Secret Santa', subtitle: 'Un lien privé par personne', icon: 'santa' },
@@ -26,6 +26,8 @@ const SANTA: Record<string, ToolLink> = {
   de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa' },
   it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa' },
   nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
+  pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdej osoby', icon: 'santa' },
+  tr: { path: '/yilbasi-cekilisi', label: 'Yılbaşı çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
 };
 
 /** Tools that exist in some languages only (teams, order of passage, the presentation and fantasy wheels: English and French). */
@@ -49,6 +51,8 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   de: [SANTA.de],
   it: [SANTA.it],
   nl: [SANTA.nl],
+  pl: [SANTA.pl],
+  tr: [SANTA.tr],
 };
 
 /** The tools present in every language, with the address of their English page, ordered by search traffic. */

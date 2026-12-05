@@ -21,6 +21,7 @@ const page: LocalePage = {
   toolsTitle: 'Więcej kół',
   tools: [
     { href: '/losowanie-online', t: 'Losowanie online', d: 'Koło imion po polsku: wklej listę i wylosuj jedną osobę.' },
+    { href: '/losowanie-mikolajkowe', t: 'Losowanie mikołajkowe', d: 'Kto komu kupuje prezent: prywatny link dla każdej osoby, bez e-maili i rejestracji.' },
     { href: '/wheel-spinner-for-presentations', t: 'Oficjalne losowanie z certyfikatem', d: 'Zwycięzcy i rezerwowi po kolei, certyfikat do sprawdzenia i grafika na relację (po angielsku).' },
     { href: '/weighted-random-picker', t: 'Koło z procentami', d: 'Nadaj każdej pozycji własną szansę w procentach (po angielsku).' },
     { href: '/instagram-giveaway-picker', t: 'Konkurs na Instagramie', d: 'Wszystkie komentarze posta jednym kliknięciem, bez powtórek (po angielsku).' },

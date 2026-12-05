@@ -1,7 +1,8 @@
 // The Secret Santa pages: one per language, same tool (SecretSantaIsland),
 // same structure (components/SecretSantaPage.astro). Each language uses the
 // name people search for: Secret Santa, Père Noël secret, amigo invisible,
-// amigo secreto, Wichteln, Babbo Natale segreto, lootjes trekken.
+// amigo secreto, Wichteln, Babbo Natale segreto, lootjes trekken, losowanie
+// mikołajkowe, yılbaşı çekilişi.
 //
 // Everything stated here is what the tool does: no account, no email
 // collected, the draw made in the browser, the name carried in the link after
@@ -398,7 +399,117 @@ const nl: SantaPage = {
   ],
 };
 
-export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl };
+// Polish: the draw belongs to mikołajki (6 December), held in classes and at
+// work, and to the family gifts of Wigilia. People search for "losowanie
+// mikołajkowe" and "losowanie na mikołajki"; "Tajny Mikołaj" is the calque of
+// Secret Santa. Informal "ty" with a capital, as on the other Polish pages.
+const pl: SantaPage = {
+  lang: "pl",
+  locale: "pl_PL",
+  hreflang: "pl",
+  path: "/losowanie-mikolajkowe",
+  title: "Losowanie mikołajkowe online: za darmo, bez e-maili i konta",
+  description:
+    "Losowanie na mikołajki lub Wigilię: wpisz imiona, dodaj wykluczenia i wyślij każdemu prywatny link. Koło pokaże, komu kupuje prezent. Za darmo, bez e-maili.",
+  h1: "Losowanie mikołajkowe",
+  h1Sub: "Prywatny link dla każdej osoby, bez e-maili i rejestracji",
+  homeLabel: "Strona główna",
+  crumb: "Losowanie mikołajkowe",
+  stepsTitle: "Jak zrobić losowanie na mikołajki",
+  steps: [
+    { title: "Wpisz imiona", text: "Jedno w wierszu, co najmniej trzy osoby. Koło wypełnia się w trakcie pisania." },
+    { title: "Dodaj zasady, jeśli trzeba", text: "Otwórz <em>Zasady</em>, żeby dwie osoby nie mogły się wylosować: para, domownicy, szef i jego zespół. Możesz też wykluczyć sytuację, w której dwie osoby losują siebie nawzajem." },
+    { title: "Rozlosuj imiona", text: "Naciśnij <em>Losuj imiona</em>. Losowanie odbywa się w Twojej przeglądarce, a strona nie pokazuje Ci, kto kogo wylosował." },
+    { title: "Wyślij każdemu jego link", text: "Przy każdym imieniu jest przycisk <em>Kopiuj</em>, a obok, zależnie od urządzenia, <em>Wyślij</em> albo WhatsApp i E-mail. Osoba otwiera link, kręci kołem i widzi jedno imię: to, które wylosowała." },
+  ],
+  factsTitle: "Jak działa to losowanie mikołajkowe",
+  factsLede: "Co się dzieje, gdy naciskasz Losuj imiona.",
+  facts: [
+    { title: "Uczciwe tasowanie", text: "Imiona tasuje <code>crypto.getRandomValues()</code>, kryptograficzny generator Twojej przeglądarki. Zostaje pierwsze ułożenie zgodne ze wszystkimi zasadami, więc każde poprawne losowanie jest tak samo prawdopodobne. Nikt nie losuje samego siebie." },
+    { title: "Bez kont i bez adresów e-mail", text: "Nie zbierasz niczyich adresów. Każdy dostaje swój link tam, gdzie grupa i tak rozmawia: na WhatsAppie, SMS-em, e-mailem, na grupie klasowej albo na firmowym czacie." },
+    { title: "Imię podróżuje w linku", text: "Wszystko, co pokazuje link, jest zapisane w nim samym, po znaku #: imię adresata, imię, które wylosował, pozostałe imiona widoczne na kole i szczegóły wydarzenia. Tej części adresu przeglądarki nigdy nie wysyłają na serwer. Nasz serwer nie dostaje imion." },
+    { title: "Zapisane w Twojej przeglądarce", text: "Grupa i losowanie zostają w pamięci tej przeglądarki: możesz wrócić i jeszcze raz skopiować link. <em>Zacznij od nowa</em> usuwa jedno i drugie." },
+  ],
+  seeTitle: "Czy organizator widzi, kto kogo wylosował?",
+  see: [
+    "Tylko jeśli sam tego chce. Lista linków pokazuje imiona i przyciski, nigdy wylosowane imiona, a każdy link jest zamaskowany: imienia nie da się odczytać z adresu. Ale link to klucz, a nie sejf: kto go otworzy, zobaczy imię, które jest w środku, organizator też. Jeśli bierzesz udział w losowaniu, wyślij linki bez otwierania i otwórz tylko swój.",
+    "Ktoś zrezygnował albo zgubił link? <em>Zobacz, kto kogo wylosował</em> pokazuje całe losowanie, po ostrzeżeniu.",
+  ],
+  faqTitle: "Pytania o losowanie mikołajkowe",
+  faq: [
+    { q: "Na czym polega losowanie mikołajkowe?", a: "Każdy losuje jedną osobę i kupuje prezent tylko jej, zwykle do ustalonej wcześniej kwoty, a nikt nie wie, kto go wylosował. W Polsce robi się tak na mikołajki, 6 grudnia, w klasach i w pracy, a w wielu rodzinach także przed Wigilią. Tę samą zabawę nazywa się też Tajnym Mikołajem albo Secret Santa." },
+    { q: "Jak zrobić losowanie mikołajkowe online bez adresów e-mail?", a: "Wpisz imiona i naciśnij Losuj imiona. Strona losuje w Twojej przeglądarce i daje Ci jeden prywatny link dla każdej osoby. Linki wysyłasz samodzielnie: WhatsAppem, SMS-em albo e-mailem. Nikt nie zakłada konta i nikt nie podaje adresu e-mail." },
+    { q: "Czy sprawdzi się w klasie, w pracy i w rodzinie?", a: "Tak. W klasie wychowawca albo rodzic wpisuje imiona uczniów i wysyła linki rodzicom; uczeń bez telefonu zobaczy wylosowane imię na urządzeniu organizatora, po naciśnięciu Pokaż tutaj. W firmie link dotrze też do osób pracujących zdalnie. W rodzinie, gdy na Wigilię każdy kupuje jeden prezent, zasady dopilnują, żeby małżonkowie nie wylosowali siebie nawzajem. Budżet i dzień wymiany wpisane w szczegółach wydarzenia każdy zobaczy przy wylosowanym imieniu." },
+    { q: "Czy organizator może brać udział i nie wiedzieć, kto kogo wylosował?", a: "Tak. Strona nie pokazuje Ci, kto kogo wylosował, dopóki o to nie poprosisz. Wyślij każdy link bez otwierania i otwórz tylko swój: zobaczysz jedno imię, tak jak wszyscy." },
+    { q: "Czy można sprawić, żeby para albo rodzeństwo się nie wylosowali?", a: "Tak. Otwórz Zasady, wybierz dwie osoby i dodaj zasadę. Domyślnie działa ona w obie strony. Jeśli zasady uniemożliwiają losowanie, na przykład przy trzech osobach, z których dwie są parą, strona o tym powie." },
+    { q: "Czy losowanie jest naprawdę losowe?", a: "Tak. Imiona tasuje crypto.getRandomValues(), kryptograficzny generator przeglądarki, i zostaje pierwsze ułożenie zgodne ze wszystkimi zasadami: każde poprawne losowanie jest tak samo prawdopodobne. Gdy zasady są tak ciasne, że prawie żadne ułożenie nie pasuje, losowanie powstaje osoba po osobie, nadal losowo." },
+    { q: "Co zrobić, gdy ktoś zgubi swój link?", a: "Otwórz tę stronę ponownie w przeglądarce, w której odbyło się losowanie: zakładka Linki nadal zawiera wszystkie linki i możesz skopiować właściwy jeszcze raz. Link danej osoby nie zmienia się, dopóki nie losujesz ponownie." },
+    { q: "Ile osób może wziąć udział?", a: "Od 3 do 100, więc zmieści się i cała klasa, i spory dział w firmie. Przy 2 osobach nie ma czego trzymać w tajemnicy: każda wiedziałaby, kto ma jej imię." },
+    { q: "Czy linki wygasają? Czy imiona są zapisywane na serwerze?", a: "Nie i nie. Link zawiera własne dane i działa tak długo, jak istnieje ta strona. Imiona zostają w Twojej przeglądarce i w linkach, które wysyłasz; nie trafiają na nasz serwer." },
+  ],
+  linksTitle: "Więcej narzędzi",
+  links: [
+    { href: "/pl", title: "Koło fortuny online", desc: "Dowolna lista, jeden lub kilku zwycięzców." },
+    { href: "/losowanie-online", title: "Losowanie online", desc: "Wklej listę imion i wylosuj jedną osobę." },
+  ],
+};
+
+// Turkish: gifts are exchanged for the New Year (yılbaşı), not for Christmas.
+// The draw is called "yılbaşı çekilişi" (also "yılbaşı kurası", "gizli Noel
+// Baba"); "X, Y'ye çıktı" is how people say who got whom. Informal "sen", as
+// on the other Turkish pages.
+const tr: SantaPage = {
+  lang: "tr",
+  locale: "tr_TR",
+  hreflang: "tr",
+  path: "/yilbasi-cekilisi",
+  title: "Online yılbaşı çekilişi: ücretsiz, e-postasız, üyeliksiz",
+  description:
+    "Yılbaşı hediye çekilişini online yap: isimleri yaz, kural ekle, herkese özel bağlantısını gönder. Çark, kime hediye alacağını gösterir. Ücretsiz, üyeliksiz.",
+  h1: "Yılbaşı çekilişi",
+  h1Sub: "Herkese özel bir bağlantı; e-posta ve üyelik yok",
+  homeLabel: "Ana sayfa",
+  crumb: "Yılbaşı çekilişi",
+  stepsTitle: "Online yılbaşı çekilişi nasıl yapılır?",
+  steps: [
+    { title: "İsimleri yaz", text: "Her satıra bir isim, en az üç kişi. Sen yazdıkça çark dolar." },
+    { title: "Gerekirse kural ekle", text: "İki kişinin birbirini çekmesini önlemek için <em>Kurallar</em> bölümünü aç: çiftler, aynı evde yaşayanlar, bir yönetici ve ekibi. İki kişinin karşılıklı olarak birbirine çıkmasını da engelleyebilirsin." },
+    { title: "Çekilişi yap", text: "<em>Çekilişi yap</em> düğmesine bas. Çekiliş tarayıcında yapılır ve sayfa sana kimin kime hediye alacağını göstermez." },
+    { title: "Herkese kendi bağlantısını gönder", text: "Her ismin yanında <em>Kopyala</em> düğmesi, cihazına göre de <em>Gönder</em> ya da WhatsApp ve E-posta düğmeleri bulunur. Bağlantıyı açan kişi çarkı çevirir ve yalnızca kendisine çıkan ismi görür." },
+  ],
+  factsTitle: "Bu yılbaşı çekilişi nasıl çalışır?",
+  factsLede: "Çekilişi yap düğmesine bastığında olanlar.",
+  facts: [
+    { title: "Adil bir karıştırma", text: "İsimleri tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> karıştırır. Bütün kurallara uyan ilk karışım kabul edilir; böylece geçerli her çekilişin şansı eşittir. Kimse kendine çıkmaz." },
+    { title: "Üyelik yok, e-posta adresi yok", text: "Kimsenin e-posta adresini toplamazsın. Herkes bağlantısını grubun zaten kullandığı yerden alır: WhatsApp, SMS, e-posta ya da iş yerindeki sohbet." },
+    { title: "İsim bağlantının içinde yol alır", text: "Bağlantının gösterdiği her şey bağlantının kendisinde, # işaretinden sonra yazılıdır: sahibinin adı, ona çıkan isim, çarkta görünen diğer isimler ve etkinlik bilgileri. Tarayıcılar adresin bu kısmını sunucuya hiç göndermez. Sunucumuz isimleri almaz." },
+    { title: "Tarayıcında saklanır", text: "Grup ve çekiliş bu tarayıcının belleğinde kalır: geri gelip bir bağlantıyı yeniden kopyalayabilirsin. <em>Baştan başla</em> ikisini de siler." },
+  ],
+  seeTitle: "Düzenleyen kişi eşleşmeleri görebilir mi?",
+  see: [
+    "Yalnızca kendisi isterse. Bağlantı listesinde isimler ve düğmeler görünür, çıkan isimler asla; her bağlantı da maskelenir, yani isim adreste okunmaz. Ama bağlantı kasa değil, anahtardır: açan herkes içindeki ismi görür, düzenleyen kişi de. Çekilişe sen de katılıyorsan bağlantıları açmadan gönder, yalnızca kendininkini aç.",
+    "Biri vazgeçti ya da bağlantısını mı kaybetti? <em>Kimin kime hediye alacağını gör</em>, bir uyarıdan sonra bütün çekilişi gösterir.",
+  ],
+  faqTitle: "Yılbaşı çekilişi hakkında sorular",
+  faq: [
+    { q: "Yılbaşı çekilişi nedir?", a: "Herkesin bir isim çektiği ve yalnızca o kişiye yılbaşı hediyesi aldığı bir hediyeleşme oyunu: kimin kime çıktığı, hediyeler verilene kadar sır olarak kalır. Türkiye’de Noel’de değil yılbaşında oynanır; yılbaşı kurası ya da gizli Noel Baba da denir, İngilizce adı Secret Santa’dır." },
+    { q: "E-posta adresi olmadan online yılbaşı çekilişi nasıl yapılır?", a: "İsimleri yaz ve Çekilişi yap düğmesine bas. Sayfa çekilişi tarayıcında yapar ve sana kişi başına bir özel bağlantı verir. Bağlantıları kendin gönderirsin: WhatsApp, SMS ya da e-postayla. Kimse hesap açmaz, kimseden e-posta adresi istenmez." },
+    { q: "Ofiste, sınıfta ya da arkadaş grubunda kullanılabilir mi?", a: "Evet. Ofiste bağlantılar uzaktan çalışanlara da ulaşır. Bağlantısını açamayan biri, kendisine çıkan ismi düzenleyen kişinin cihazında Burada göster ile görebilir. Bütçeyi ve hediyeleşme tarihini etkinlik bilgilerine yazarsan herkes bunları kendisine çıkan isimle birlikte görür." },
+    { q: "Düzenleyen kişi, kimin kime çıktığını bilmeden çekilişe katılabilir mi?", a: "Evet. Sen istemedikçe sayfa kimin kime hediye alacağını göstermez. Her bağlantıyı açmadan gönder, yalnızca kendininkini aç: herkes gibi sen de yalnızca sana çıkan ismi görürsün." },
+    { q: "Eşlerin ya da kardeşlerin birbirine çıkması engellenebilir mi?", a: "Evet. Kurallar bölümünü aç, iki kişiyi seç ve kuralı ekle. Kural, sen değiştirmedikçe iki yönde de geçerlidir. Kurallar çekilişi imkânsız kılıyorsa, örneğin ikisi çift olan üç kişide, sayfa bunu söyler." },
+    { q: "Çekiliş gerçekten rastgele mi?", a: "Evet. İsimleri tarayıcının kriptografik üreteci crypto.getRandomValues() karıştırır ve bütün kurallara uyan ilk karışım kabul edilir: geçerli her çekilişin şansı eşittir. Kurallar neredeyse hiçbir karışımın uymayacağı kadar sıkıysa çekiliş kişi kişi kurulur; yine rastgele." },
+    { q: "Biri bağlantısını kaybederse ne olur?", a: "Bu sayfayı çekilişi yaptığın tarayıcıda yeniden aç: Bağlantılar sekmesinde bütün bağlantılar durur, onunkini yeniden kopyalayabilirsin. Yeniden çekiliş yapmadıkça kimsenin bağlantısı değişmez." },
+    { q: "Kaç kişi katılabilir?", a: "3 ile 100 arasında. 2 kişiyle saklanacak bir sır kalmaz: herkes adının kimde olduğunu bilir." },
+    { q: "Bağlantıların süresi dolar mı? İsimler bir sunucuda saklanır mı?", a: "İkisi de hayır. Bir bağlantı kendi bilgisini taşır ve bu sayfa var oldukça çalışır. İsimler tarayıcında ve gönderdiğin bağlantılarda kalır; sunucumuza gönderilmez." },
+  ],
+  linksTitle: "Diğer araçlar",
+  links: [
+    { href: "/tr", title: "Çark çevir", desc: "Her liste için: bir ya da birden fazla kazanan." },
+    { href: "/sans-carki", title: "Şans çarkı", desc: "Listeni yapıştır, çark bir isim seçsin." },
+  ],
+};
+
+export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl, pl, tr };
 
 const BASE = "https://realwheelpicker.com";
 

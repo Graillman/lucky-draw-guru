@@ -2,7 +2,7 @@
 // set per language. The page around the tool has its own texts in
 // data/secretSantaPages.ts.
 
-export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl";
+export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "pl" | "tr";
 
 export interface SantaStrings {
   /** BCP 47 tag used to write dates. */
@@ -747,7 +747,229 @@ const nl: SantaStrings = {
   examples: ["Emma", "Daan", "Sophie", "Lucas", "Julia", "Sem", "Anna", "Finn"],
 };
 
-export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl };
+// ── Counted nouns ───────────────────────────────────────────────────────────
+
+/**
+ * Which of its three forms a Polish noun takes after a number:
+ * 0 for 1 (1 imię) · 1 for 2–4, 22–24, 32–34… but not 12–14 (3 imiona) ·
+ * 2 for everything else: 0, 5–21, 25–31… (5 imion).
+ */
+export const polishForm = (n: number): 0 | 1 | 2 => {
+  if (n === 1) return 0;
+  const ones = n % 10;
+  const tens = n % 100;
+  return ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? 1 : 2;
+};
+
+/** A number with its Polish noun: `polishCount(22, "imię", "imiona", "imion")` → "22 imiona". */
+export const polishCount = (n: number, one: string, few: string, many: string): string =>
+  `${n} ${[one, few, many][polishForm(n)]}`;
+
+/**
+ * A number with its Turkish noun. The noun stays singular after a number
+ * ("5 isim"), so there is one form; no suffix is ever hung on the number
+ * itself, since it would follow the vowels of the number as it is read aloud.
+ */
+export const turkishCount = (n: number, noun: string): string => `${n} ${noun}`;
+
+// Polish: informal "ty", written with a capital (Ty, Twój), as on the other
+// Polish pages; „…” quotation marks. A typed name is never declined: every
+// sentence keeps it in the nominative ("kupuje prezent dla: Ola"), and nothing
+// is said in the past tense about "you", which would need a gender.
+// The tradition: mikołajki (6 December) at school and at work, and the family
+// draw before Wigilia; people call the draw "losowanie mikołajkowe".
+const pl: SantaStrings = {
+  locale: "pl-PL",
+  tabGroup: "Grupa",
+  tabLinks: "Linki",
+  namesLabel: "Imiona",
+  namesHint: "Jedno w wierszu.",
+  count: (n) => polishCount(n, "imię", "imiona", "imion"),
+  needThree: "Dodaj co najmniej 3 imiona. Przy 2 osobach każdy wiedziałby, kto go wylosował.",
+  duplicate: (name) => `„${name}” jest na liście dwa razy. Dopisz nazwisko albo inicjał, żeby odróżnić te osoby.`,
+  tooMany: (max) => `Lista może mieć najwyżej ${polishCount(max, "imię", "imiona", "imion")}.`,
+  rulesTitle: "Zasady (opcjonalnie)",
+  exclTitle: "Kto kogo nie może wylosować",
+  exclHint: "Pary, domownicy, szef i jego zespół.",
+  exclGiver: "Osoba, która daje prezent",
+  exclReceiver: "Osoba, której nie może wylosować",
+  exclMid: "nie może wylosować osoby",
+  exclBoth: "i odwrotnie",
+  exclAdd: "Dodaj",
+  exclRemove: (a, b) => `Usuń zasadę ${a} – ${b}`,
+  exclEmpty: "Najpierw wpisz imiona: zasady wybiera się spośród nich.",
+  noSwaps: "Dwie osoby nie losują siebie nawzajem",
+  detailsTitle: "Szczegóły wydarzenia (opcjonalnie)",
+  detailsHint: "Każda osoba zobaczy je razem z wylosowanym imieniem.",
+  fTitle: "Nazwa wydarzenia",
+  fTitlePh: "Mikołajki w biurze",
+  fBudget: "Budżet",
+  fBudgetPh: "50 zł",
+  fDate: "Dzień wymiany",
+  fNote: "Wiadomość dla wszystkich",
+  fNotePh: "Prezenty pod choinkę do piątku.",
+  draw: "Losuj imiona",
+  drawFoot: "Losowanie odbywa się w Twojej przeglądarce. Nie zobaczysz, kto kogo wylosował.",
+  hub: ["LOSUJ", "imiona", "Losuj imiona"],
+  impossible: "Przy tych zasadach losowanie jest niemożliwe: komuś nie zostaje nikt do wylosowania. Usuń jedną zasadę i losuj ponownie.",
+  hard: "Nie udało się znaleźć losowania zgodnego z tymi zasadami. Usuń jedną zasadę i losuj ponownie.",
+  doneBanner: "Losowanie gotowe",
+  doneCount: (n) => polishCount(n, "imię wylosowane", "imiona wylosowane", "imion wylosowanych"),
+  doneText: "Nikt nie wylosował samego siebie, a Ty nie wiesz, kto kogo wylosował.",
+  goLinks: "Wyślij linki",
+  close: "Zamknij",
+  linksIntro: "Wyślij każdej osobie jej link. Link pokazuje jedno imię: nie otwieraj cudzych.",
+  sentCount: (sent, n) => `Wysłano ${sent} z ${n}`,
+  send: "Wyślij",
+  copy: "Kopiuj",
+  copied: "Skopiowano",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  showHere: "Pokaż tutaj",
+  markSent: (name) => `${name}: link wysłany`,
+  sentTag: "Wysłano",
+  message: (name, title, url) =>
+    `Cześć, ${name}! Losowanie mikołajkowe${title ? ` „${title}”` : ""} gotowe. Otwórz ten link, żeby zobaczyć, komu kupujesz prezent, i zachowaj to w tajemnicy: ${url}`,
+  mailSubject: (title) => `Losowanie mikołajkowe${title ? `: ${title}` : ""}`,
+  redraw: "Losuj ponownie",
+  redrawWarn: "Nowe losowanie zmienia wszystkie imiona. Wysłane już linki przestaną się zgadzać: każdy będzie potrzebować nowego linku.",
+  redrawYes: "Tak, losuj ponownie",
+  cancel: "Anuluj",
+  spoilerTitle: "Zobacz, kto kogo wylosował",
+  spoilerWarn: "Psujesz sobie niespodziankę. Przydaje się, gdy ktoś rezygnuje albo zgubi link.",
+  spoilerShow: "Pokaż całe losowanie",
+  arrow: "kupuje prezent dla:",
+  startOver: "Zacznij od nowa",
+  startOverWarn: "Imiona, zasady i losowanie zostaną usunięte z tej przeglądarki.",
+  startOverYes: "Tak, usuń wszystko",
+  stale: "Grupa zmieniła się od czasu tego losowania. Losuj ponownie, żeby uwzględnić zmiany.",
+  drawnAt: (when) => `Losowanie z ${when}`,
+  noLinksYet: "Linki pojawią się tutaj po losowaniu.",
+  rvKicker: "Losowanie mikołajkowe",
+  rvFor: (name) => `${name}, Twoje losowanie jest gotowe`,
+  rvLead: "Zakręć kołem i sprawdź, komu kupujesz prezent.",
+  rvSpin: (name) => `Jestem ${name}: kręcę kołem`,
+  rvNotYou: (name) => `${name} to nie Ty? Ten link jest dla kogoś innego: zamknij tę stronę.`,
+  rvSkip: "Pokaż imię bez kręcenia",
+  rvHub: ["KRĘĆ", "i odkryj", "Zakręć kołem, żeby odkryć imię"],
+  rvBanner: "Wylosowana osoba",
+  rvSecret: "Zachowaj to w tajemnicy do wręczenia prezentów.",
+  rvBudget: "Budżet",
+  rvDate: "Data",
+  rvNote: "Od organizatora",
+  rvHide: "Ukryj imię",
+  rvHidden: "Imię jest ukryte.",
+  rvAgain: "Pokaż imię ponownie",
+  rvOwn: "Zorganizuj własne losowanie",
+  rvOwnText: "Za darmo, bez e-maila i bez rejestracji.",
+  rvBadTitle: "Ten link jest niepełny",
+  rvBadText: "Jego część zgubiła się po drodze. Poproś organizatora o ponowne wysłanie linku i otwórz go prosto z otrzymanej wiadomości.",
+  hoTitle: (name) => `Teraz ${name}: przekaż urządzenie`,
+  hoBack: "Wróć do linków",
+  hoDone: "Ukryj i wróć do listy",
+  examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip"],
+};
+
+// Turkish: informal "sen", as on the other Turkish pages; “…” quotation marks.
+// A typed name never takes a case ending (it would have to follow the vowels
+// of the name): every sentence keeps it bare ("şu kişiye hediye alacak: Elif").
+// The tradition is the New Year draw, "yılbaşı çekilişi", not a Christmas one.
+// Capitals: the buttons and banners are upper-cased by the style sheet, which
+// needs <html lang="tr"> to turn i into İ and ı into I; the hub words are
+// written in capitals here, with their dotted İ.
+const tr: SantaStrings = {
+  locale: "tr-TR",
+  tabGroup: "Grup",
+  tabLinks: "Bağlantılar",
+  namesLabel: "İsimler",
+  namesHint: "Her satıra bir isim.",
+  count: (n) => turkishCount(n, "isim"),
+  needThree: "En az 3 isim ekle. 2 kişi olursa herkes kendisini kimin çektiğini bilir.",
+  duplicate: (name) => `“${name}” iki kez yazılmış. Ayırt etmek için soyadı ya da baş harf ekle.`,
+  tooMany: (max) => `Bu çekilişe en fazla ${turkishCount(max, "kişi")} katılabilir.`,
+  rulesTitle: "Kurallar (isteğe bağlı)",
+  exclTitle: "Kim kimi çekmesin",
+  exclHint: "Çiftler, aynı evde yaşayanlar, bir yönetici ve ekibi.",
+  exclGiver: "Hediye veren kişi",
+  exclReceiver: "Çekmemesi gereken kişi",
+  exclMid: "şu kişiyi çekmesin:",
+  exclBoth: "ve tam tersi",
+  exclAdd: "Ekle",
+  exclRemove: (a, b) => `${a} – ${b} kuralını kaldır`,
+  exclEmpty: "Önce isimleri yaz: kurallar bu isimler arasından seçilir.",
+  noSwaps: "İki kişi birbirini çekmesin",
+  detailsTitle: "Etkinlik bilgileri (isteğe bağlı)",
+  detailsHint: "Herkes bunları kendisine çıkan isimle birlikte görür.",
+  fTitle: "Etkinlik adı",
+  fTitlePh: "Ofis yılbaşı partisi",
+  fBudget: "Bütçe",
+  fBudgetPh: "500 TL",
+  fDate: "Hediyeleşme tarihi",
+  fNote: "Herkese mesaj",
+  fNotePh: "Hediyeleri cumaya kadar ağacın altına bırakın.",
+  draw: "Çekilişi yap",
+  drawFoot: "Çekiliş tarayıcında yapılır. Kimin kime hediye alacağını sen de görmezsin.",
+  hub: ["ÇEK", "isimleri", "Çekilişi yap"],
+  impossible: "Bu kurallarla çekiliş yapılamaz: birinin çekebileceği kimse kalmıyor. Bir kuralı kaldırıp yeniden dene.",
+  hard: "Bu kurallara uyan bir çekiliş bulunamadı. Bir kuralı kaldırıp yeniden dene.",
+  doneBanner: "Çekiliş tamam",
+  doneCount: (n) => `${turkishCount(n, "isim")} çekildi`,
+  doneText: "Kimse kendine çıkmadı; kimin kime hediye alacağını sen de görmedin.",
+  goLinks: "Bağlantıları gönder",
+  close: "Kapat",
+  linksIntro: "Herkese kendi bağlantısını gönder. Bir bağlantı tek bir isim gösterir: başkalarının bağlantısını açma.",
+  sentCount: (sent, n) => `Gönderilen: ${sent}/${n}`,
+  send: "Gönder",
+  copy: "Kopyala",
+  copied: "Kopyalandı",
+  whatsapp: "WhatsApp",
+  email: "E-posta",
+  showHere: "Burada göster",
+  markSent: (name) => `${name}: bağlantı gönderildi`,
+  sentTag: "Gönderildi",
+  message: (name, title, url) =>
+    `Merhaba ${name}! ${title ? `“${title}” çekilişi` : "Yılbaşı çekilişi"} yapıldı. Kime hediye alacağını görmek için bu bağlantıyı aç ve kimseye söyleme: ${url}`,
+  mailSubject: (title) => `Yılbaşı çekilişi${title ? `: ${title}` : ""}`,
+  redraw: "Yeniden çek",
+  redrawWarn: "Yeni çekiliş bütün isimleri değiştirir. Daha önce gönderdiğin bağlantılar geçersiz olur: herkese yeni bağlantısını göndermen gerekir.",
+  redrawYes: "Evet, yeniden çek",
+  cancel: "Vazgeç",
+  spoilerTitle: "Kimin kime hediye alacağını gör",
+  spoilerWarn: "Sürpriz senin için bozulur. Biri çekilişten ayrılırsa ya da bağlantısını kaybederse işe yarar.",
+  spoilerShow: "Tüm eşleşmeleri göster",
+  arrow: "şu kişiye hediye alacak:",
+  startOver: "Baştan başla",
+  startOverWarn: "İsimler, kurallar ve çekiliş bu tarayıcıdan silinir.",
+  startOverYes: "Evet, hepsini sil",
+  stale: "Grup bu çekilişten sonra değişti. Değişikliklerin geçerli olması için yeniden çek.",
+  drawnAt: (when) => `${when} tarihli çekiliş`,
+  noLinksYet: "Bağlantılar çekiliş yapılınca burada görünür.",
+  rvKicker: "Yılbaşı çekilişi",
+  rvFor: (name) => `${name}, çekiliş sonucun hazır`,
+  rvLead: "Kime hediye alacağını öğrenmek için çarkı çevir.",
+  rvSpin: (name) => `Ben ${name}: çarkı çevir`,
+  rvNotYou: (name) => `${name} değil misin? Bu bağlantı başkasına ait: lütfen bu sayfayı kapat.`,
+  rvSkip: "İsmi çarkı çevirmeden göster",
+  rvHub: ["ÇEVİR", "ve öğren", "İsmi görmek için çarkı çevir"],
+  rvBanner: "Sana çıkan kişi",
+  rvSecret: "Hediyeleşme gününe kadar kimseye söyleme.",
+  rvBudget: "Bütçe",
+  rvDate: "Tarih",
+  rvNote: "Düzenleyenin notu",
+  rvHide: "İsmi gizle",
+  rvHidden: "İsim gizlendi.",
+  rvAgain: "İsmi yeniden göster",
+  rvOwn: "Kendi yılbaşı çekilişini düzenle",
+  rvOwnText: "Ücretsiz, e-postasız, üyeliksiz.",
+  rvBadTitle: "Bu bağlantı eksik",
+  rvBadText: "Bir kısmı yolda kaybolmuş. Düzenleyen kişiden bağlantıyı yeniden göndermesini iste ve bağlantıyı aldığın mesajdan aç.",
+  hoTitle: (name) => `Cihazı şimdi ${name} alsın`,
+  hoBack: "Bağlantılara dön",
+  hoDone: "Gizle ve listeye dön",
+  examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
+};
+
+export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl, pl, tr };
 
 export const santaStrings = (lang: string | undefined): SantaStrings =>
   SANTA_STRINGS[(lang ?? "en") as SantaLang] ?? en;
