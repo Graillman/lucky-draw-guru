@@ -87,7 +87,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     ],
     usesTitle: "When an elimination beats a single draw",
     uses: [
-      { title: "Giveaways and live streams", text: "Viewers watch the names fall one by one, and the last one standing takes the prize. With “Keep spinning automatically”, one launch runs the whole elimination while you comment. Record your screen: the recording is your proof." },
+      { title: "Giveaways and live streams", text: "Viewers watch the names fall one by one, and the last one standing takes the prize. With “Keep spinning automatically”, a single press of the spin button runs the whole elimination while you comment. Record your screen: the recording is your proof." },
       { title: "In class", text: "Use the order of elimination as the order of the presentations, or let the last name left choose the next activity. Nobody is drawn twice, nobody is forgotten." },
       { title: "Choosing between options", text: "Films, restaurants, names for a project: put every option on the wheel and strike them out one at a time until a single one is left." },
       { title: "Party games and forfeits", text: "A last-one-standing round between friends, or the reverse rule: the first three names out do the washing-up." },
@@ -96,7 +96,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Is the last name standing really chosen at random?", a: "Yes. Each spin draws one of the remaining names with crypto.getRandomValues(), the cryptographically secure generator built into your browser, and every name still on the wheel has the same chance. The wheel has no setting to protect a name or to send one out." },
       { q: "Does the order of elimination favour anyone?", a: "No. Every name has the same chance of each place: with 10 names, 1 chance in 10 of going out first and 1 in 10 of winning. The only exception is a name you wrote on several lines: it has as many slices, so it is drawn more often." },
-      { q: "Can the wheel run the whole elimination by itself?", a: "Yes. Under the “Elimination mode” switch, turn on “Keep spinning automatically”: one launch, and the wheel eliminates the names one after the other until the winner. Each eliminated name stays on screen for a few seconds; “Pause”, on the ticket, stops the wait and “Continue” starts the next spin." },
+      { q: "Can the wheel run the whole elimination by itself?", a: "Yes. Under the “Elimination mode” switch, turn on “Keep spinning automatically”: press the spin button once, and the wheel eliminates the names one after the other until the winner. Each eliminated name stays on screen for a few seconds; “Pause”, on the ticket, stops the wait and “Continue” starts the next spin." },
       { q: "Can I bring back the eliminated names?", a: "Yes, at any time: a button under the list, for example “Put back the 3 eliminated names”, returns each one to its place. At the end of a run, “Start again” does it too." },
       { q: "Can I see the ranking again after closing the winner's ticket?", a: "Yes. A “Final ranking” link appears under the “Start again” button and reopens it, even after the page is reloaded. From the ticket you can copy the ranking or share it." },
       { q: "What if the same name is on the wheel twice?", a: "It has two slices, so it is twice as likely to be drawn at each spin. When it is drawn, the name leaves with all its lines, and it counts once in the ranking." },
