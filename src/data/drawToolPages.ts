@@ -1089,7 +1089,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     ],
     "textTitle": "¿Todo el orden de una vez o un nombre cada vez?",
     "text": [
-      "Hay dos maneras de sortear, y las dos dan el mismo azar. Sortear todo el orden de una vez conviene cuando hay que anunciarlo o colgarlo con antelación: cada uno sabe cuándo le toca. Sacar un nombre cada vez, con la <a class=\"link-ink\" href=\"/rueda-de-la-suerte\">ruleta de nombres</a> y su botón «Eliminar ganador y volver a girar», mantiene la emoción: nadie sabe quién va después.",
+      "Hay dos maneras de sortear, y las dos son igual de aleatorias. Sortear todo el orden de una vez conviene cuando hay que anunciarlo o colgarlo con antelación: cada uno sabe cuándo le toca. Sacar un nombre cada vez, con la <a class=\"link-ink\" href=\"/rueda-de-la-suerte\">ruleta de nombres</a> y su botón «Eliminar ganador y volver a girar», mantiene la emoción: nadie sabe quién va después.",
       "Matemáticamente es el mismo sorteo sin reposición: en los dos casos, cada orden completo tiene la misma probabilidad. Elige según el ambiente que busques, no por justicia."
     ],
     "faqTitle": "Preguntas sobre el orden aleatorio",
@@ -1192,7 +1192,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Con o sin reposición",
-        "text": "«Sin repetir» es un sorteo sin reposición: un número que ya ha salido no puede volver a salir. Desactívalo para un sorteo con reposición, como varias tiradas de un dado."
+        "text": "«Sin repetir» es un sorteo sin reposición: un número que ya ha salido no puede volver a salir. Desactiva esta opción para un sorteo con reposición, como varias tiradas de un dado."
       },
       {
         "title": "No se envía nada",
@@ -1597,7 +1597,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Com ou sem reposição",
-        "text": "“Sem repetição” é um sorteio sem reposição: um número que já saiu não sai de novo. Desative para um sorteio com reposição, como vários lançamentos de um dado."
+        "text": "“Sem repetição” é um sorteio sem reposição: um número que já saiu não sai de novo. Desative essa opção para um sorteio com reposição, como vários lançamentos de um dado."
       },
       {
         "title": "Nada é enviado",
@@ -1914,7 +1914,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "q": "Kann ich mehrere Gruppen mischen?",
-        "a": "Ja, eine Gruppe nach der anderen: erste Gruppe einfügen, mischen, Ergebnis kopieren oder drucken, dann die nächste. Um die Leute zuerst in Gruppen aufzuteilen, nimm <a class=\"link-ink\" href=\"/gruppen-einteilen\">Gruppen einteilen</a>."
+        "a": "Ja, eine Gruppe nach der anderen: erste Gruppe einfügen, mischen, Ergebnis kopieren oder drucken, dann die nächste. Um die Leute zuerst in Gruppen aufzuteilen, nimm das Tool <a class=\"link-ink\" href=\"/gruppen-einteilen\">Gruppen einteilen</a>."
       },
       {
         "q": "Kann ich Themen zufällig verteilen?",
@@ -2002,7 +2002,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Mit oder ohne Zurücklegen",
-        "text": "„Ohne Wiederholung“ ist ein Ziehen ohne Zurücklegen: Eine gezogene Zahl kann nicht noch einmal kommen. Schalt es aus für ein Ziehen mit Zurücklegen, etwa mehrere Würfe eines Würfels."
+        "text": "„Ohne Wiederholung“ ist ein Ziehen ohne Zurücklegen: Eine gezogene Zahl kann nicht noch einmal kommen. Schalt die Option aus, wenn du mit Zurücklegen ziehen willst, etwa für mehrere Würfe eines Würfels."
       },
       {
         "title": "Nichts wird gesendet",
@@ -2304,7 +2304,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     ],
     "textTitle": "Tutto l'ordine in una volta o un nome alla volta?",
     "text": [
-      "I due modi di estrarre danno la stessa casualità. Estrarre tutto l'ordine in una volta conviene quando va annunciato o appeso in anticipo: ognuno sa quando sarà il suo turno. Estrarre un nome alla volta, con la <a class=\"link-ink\" href=\"/ruota-dei-nomi\">ruota dei nomi</a> e il suo pulsante «Rimuovi vincitore e rigira», tiene viva la suspense: nessuno sa chi sarà il prossimo.",
+      "I due modi di estrarre sono ugualmente casuali. Estrarre tutto l'ordine in una volta conviene quando va annunciato o appeso in anticipo: ognuno sa quando sarà il suo turno. Estrarre un nome alla volta, con la <a class=\"link-ink\" href=\"/ruota-dei-nomi\">ruota dei nomi</a> e il suo pulsante «Rimuovi vincitore e rigira», tiene viva la suspense: nessuno sa chi sarà il prossimo.",
       "Matematicamente è la stessa estrazione senza reinserimento: in entrambi i casi ogni ordine completo ha la stessa probabilità. Scegli in base all'atmosfera che vuoi, non all'equità."
     ],
     "faqTitle": "Domande sull'ordine casuale",
@@ -2407,7 +2407,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Con o senza reinserimento",
-        "text": "«Senza ripetizioni» è un'estrazione senza reinserimento: un numero già uscito non può uscire di nuovo. Disattivala per un'estrazione con reinserimento, come più lanci di un dado."
+        "text": "«Senza ripetizioni» è un'estrazione senza reinserimento: un numero già uscito non può uscire di nuovo. Disattiva questa opzione per un'estrazione con reinserimento, come più lanci di un dado."
       },
       {
         "title": "Non viene inviato nulla",
