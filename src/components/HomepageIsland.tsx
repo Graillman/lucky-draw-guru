@@ -519,9 +519,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       a[idx] = true;
       return a;
     });
-    const wait = scrollToStage();
+    // (with several wheels the one whose hub was pressed is in view: the page stays put)
+    const wait = totalWheels === 1 ? scrollToStage() : 0;
     if (wait) window.setTimeout(start, wait); else start();
-  }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage]);
+  }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
   // Colour of the winning slice (of the first wheel), for the ticket.
@@ -599,9 +600,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const handleDraw = useCallback(() => {
     if (wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
     const start = () => setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
-    const wait = scrollToStage();
+    const wait = totalWheels === 1 ? scrollToStage() : 0;
     if (wait) window.setTimeout(start, wait); else start();
-  }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage]);
+  }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels]);
 
   // Spin again from the ticket: every wheel on the stage.
   const spinAgainRef = useRef<() => void>(() => {});
