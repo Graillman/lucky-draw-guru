@@ -89,11 +89,14 @@ export const YESNO_PAGES: Record<YesNoLang, YesNoPage> = {
     linksTitle: 'D\'autres façons de décider',
     links: [
       { href: '/pile-ou-face', title: 'Pile ou face', desc: 'Une pièce qui tourne en l\'air, exactement 50/50.' },
+      { href: '/roue-de-decision', title: 'Roue de décision', desc: 'Plus de deux options\u202F? Écrivez-les et lancez la roue.' },
       { href: '/tirage-au-sort', title: 'Tirage au sort', desc: 'Une roue pour n\'importe quelle liste, avec tous les réglages.' },
       { href: '/tirage-au-sort-pondere', title: 'Roue avec pourcentage', desc: 'Vos propres chances, par exemple 70\u202F% de oui et 30\u202F% de non.' },
       { href: '/roue-des-noms', title: 'Roue des noms', desc: 'Tirez un prénom au hasard, en classe ou entre amis.' },
       { href: '/tirage-aleatoire', title: 'Tirage aléatoire', desc: 'Une liste, un nom, en un clic.' },
       { href: '/jeu-de-la-bouteille', title: 'Jeu de la bouteille', desc: 'Faites tourner la bouteille pour désigner quelqu\'un.' },
+      { href: '/tirage-au-sort-nombres', title: 'Tirage au sort de nombres', desc: 'Un ou plusieurs nombres entre deux bornes, avec ou sans doublon.' },
+      { href: '/ordre-de-passage-aleatoire', title: 'Ordre de passage aléatoire', desc: 'Une liste mélangée et numérotée, pour savoir qui commence.' },
     ],
   },
 
@@ -144,10 +147,10 @@ export const YESNO_PAGES: Record<YesNoLang, YesNoPage> = {
     linksTitle: 'Otras formas de decidir',
     links: [
       { href: '/cara-o-cruz', title: 'Cara o cruz', desc: 'Una moneda que gira en el aire, exactamente 50/50.' },
+      { href: '/ruleta-de-decisiones', title: 'Ruleta de decisiones', desc: '¿Más de dos opciones? Escríbelas y gira la ruleta.' },
       { href: '/sorteo-online', title: 'Sorteo online', desc: 'Una ruleta para cualquier lista, con todos los ajustes.' },
       { href: '/ruleta-con-porcentajes', title: 'Ruleta con porcentajes', desc: 'Tus propias probabilidades, como 70\u00A0% de sí y 30\u00A0% de no.' },
       { href: '/rueda-de-la-suerte', title: 'Ruleta de nombres', desc: 'Elige un nombre al azar, en clase o entre amigos.' },
-      { href: '/generador-de-nombres', title: 'Generador de nombres', desc: 'Una lista, un nombre al azar, en un giro.' },
       { href: '/amigo-invisible', title: 'Amigo invisible', desc: 'Un enlace privado por persona, sin correo ni registro.' },
     ],
   },
@@ -199,6 +202,7 @@ export const YESNO_PAGES: Record<YesNoLang, YesNoPage> = {
     linksTitle: 'Outras formas de decidir',
     links: [
       { href: '/cara-ou-coroa', title: 'Cara ou coroa', desc: 'Uma moeda que gira no ar, exatamente 50/50.' },
+      { href: '/roleta-de-decisoes', title: 'Roleta de decisões', desc: 'Mais de duas opções? Escreva todas e gire a roleta.' },
       { href: '/sorteio-online', title: 'Sorteio online', desc: 'Uma roleta para qualquer lista, com todos os ajustes.' },
       { href: '/roleta-com-porcentagem', title: 'Roleta com porcentagem', desc: 'Suas próprias chances, como 70% de sim e 30% de não.' },
       { href: '/roleta-de-nomes', title: 'Roleta de nomes', desc: 'Sorteie um nome, na sala de aula ou entre amigos.' },
@@ -253,6 +257,7 @@ export const YESNO_PAGES: Record<YesNoLang, YesNoPage> = {
     linksTitle: 'Andere Wege zu entscheiden',
     links: [
       { href: '/kopf-oder-zahl', title: 'Kopf oder Zahl', desc: 'Eine Münze, die durch die Luft wirbelt, exakt 50/50.' },
+      { href: '/entscheidungsrad', title: 'Entscheidungsrad', desc: 'Mehr als zwei Optionen? Trag sie ein und dreh das Rad.' },
       { href: '/zufallsgenerator', title: 'Glücksrad online', desc: 'Ein Rad für jede Liste, mit allen Einstellungen.' },
       { href: '/gluecksrad-mit-prozent', title: 'Glücksrad mit Prozent', desc: 'Eigene Chancen, zum Beispiel 70\u00A0% Ja und 30\u00A0% Nein.' },
       { href: '/namenrad', title: 'Glücksrad mit Namen', desc: 'Einen Namen auslosen, im Unterricht oder unter Freunden.' },
@@ -307,6 +312,7 @@ export const YESNO_PAGES: Record<YesNoLang, YesNoPage> = {
     linksTitle: 'Altri modi per decidere',
     links: [
       { href: '/testa-o-croce', title: 'Testa o croce', desc: 'Una moneta che ruota in aria, esattamente 50/50.' },
+      { href: '/ruota-delle-decisioni', title: 'Ruota delle decisioni', desc: 'Più di due opzioni? Scrivile e gira la ruota.' },
       { href: '/sorteggio-online', title: 'Sorteggio online', desc: 'Una ruota per qualsiasi elenco, con tutte le impostazioni.' },
       { href: '/ruota-con-percentuali', title: 'Ruota con percentuali', desc: 'Probabilità tue, per esempio 70% di sì e 30% di no.' },
       { href: '/ruota-dei-nomi', title: 'Ruota dei nomi', desc: 'Estrai un nome a caso, in classe o tra amici.' },

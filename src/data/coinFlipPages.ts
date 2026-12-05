@@ -101,10 +101,10 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     linksTitle: 'Otras formas de decidir',
     links: [
       { href: '/ruleta-si-o-no', title: 'Ruleta sí o no', desc: 'Haz una pregunta, añade «quizás» y lleva la cuenta.' },
+      { href: '/ruleta-de-decisiones', title: 'Ruleta de decisiones', desc: '¿Más de dos opciones? Escríbelas y gira la ruleta.' },
       { href: '/sorteo-online', title: 'Sorteo online', desc: 'Una ruleta para cualquier lista, con todos los ajustes.' },
       { href: '/rueda-de-la-suerte', title: 'Ruleta de nombres', desc: 'Elige un nombre al azar, en clase o entre amigos.' },
       { href: '/ruleta-con-porcentajes', title: 'Ruleta con porcentajes', desc: 'Cuando una opción debe tener más probabilidades que otra.' },
-      { href: '/generador-de-nombres', title: 'Generador de nombres', desc: 'Una lista, un nombre al azar, en un giro.' },
       { href: '/amigo-invisible', title: 'Amigo invisible', desc: 'Un enlace privado por persona, sin correo ni registro.' },
     ],
   },
@@ -161,6 +161,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     linksTitle: 'Outras formas de decidir',
     links: [
       { href: '/roleta-sim-ou-nao', title: 'Roleta sim ou não', desc: 'Faça uma pergunta, adicione “talvez” e acompanhe o placar.' },
+      { href: '/roleta-de-decisoes', title: 'Roleta de decisões', desc: 'Mais de duas opções? Escreva todas e gire a roleta.' },
       { href: '/sorteio-online', title: 'Sorteio online', desc: 'Uma roleta para qualquer lista, com todos os ajustes.' },
       { href: '/roleta-de-nomes', title: 'Roleta de nomes', desc: 'Sorteie um nome, na sala de aula ou entre amigos.' },
       { href: '/roleta-com-porcentagem', title: 'Roleta com porcentagem', desc: 'Quando uma opção deve ter mais chance do que outra.' },
@@ -220,6 +221,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     linksTitle: 'Andere Wege zu entscheiden',
     links: [
       { href: '/ja-oder-nein', title: 'Ja-oder-Nein-Rad', desc: 'Stell eine Frage, nimm „Vielleicht“ dazu, zähl mit.' },
+      { href: '/entscheidungsrad', title: 'Entscheidungsrad', desc: 'Mehr als zwei Optionen? Trag sie ein und dreh das Rad.' },
       { href: '/zufallsgenerator', title: 'Glücksrad online', desc: 'Ein Rad für jede Liste, mit allen Einstellungen.' },
       { href: '/namenrad', title: 'Glücksrad mit Namen', desc: 'Einen Namen auslosen, im Unterricht oder unter Freunden.' },
       { href: '/gluecksrad-mit-prozent', title: 'Glücksrad mit Prozent', desc: 'Wenn eine Option mehr Chancen haben soll als eine andere.' },
@@ -279,6 +281,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     linksTitle: 'Altri modi per decidere',
     links: [
       { href: '/ruota-si-o-no', title: 'Ruota sì o no', desc: 'Fai una domanda, aggiungi «forse» e tieni il conto.' },
+      { href: '/ruota-delle-decisioni', title: 'Ruota delle decisioni', desc: 'Più di due opzioni? Scrivile e gira la ruota.' },
       { href: '/sorteggio-online', title: 'Sorteggio online', desc: 'Una ruota per qualsiasi elenco, con tutte le impostazioni.' },
       { href: '/ruota-dei-nomi', title: 'Ruota dei nomi', desc: 'Estrai un nome a caso, in classe o tra amici.' },
       { href: '/ruota-con-percentuali', title: 'Ruota con percentuali', desc: 'Quando un\'opzione deve avere più probabilità di un\'altra.' },
