@@ -848,7 +848,7 @@ const pl: SantaStrings = {
   rvKicker: "Losowanie mikołajkowe",
   rvFor: (name) => `${name}, Twoje losowanie jest gotowe`,
   rvLead: "Zakręć kołem i sprawdź, komu kupujesz prezent.",
-  rvSpin: (name) => `Jestem ${name}: kręcę kołem`,
+  rvSpin: (name) => `Jestem ${name}: kręcę`,
   rvNotYou: (name) => `${name} to nie Ty? Ten link jest dla kogoś innego: zamknij tę stronę.`,
   rvSkip: "Pokaż imię bez kręcenia",
   rvHub: ["KRĘĆ", "i odkryj", "Zakręć kołem, żeby odkryć imię"],

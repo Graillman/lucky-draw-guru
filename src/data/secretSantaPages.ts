@@ -422,7 +422,7 @@ const pl: SantaPage = {
     { title: "Rozlosuj imiona", text: "Naciśnij <em>Losuj imiona</em>. Losowanie odbywa się w Twojej przeglądarce, a strona nie pokazuje Ci, kto kogo wylosował." },
     { title: "Wyślij każdemu jego link", text: "Przy każdym imieniu jest przycisk <em>Kopiuj</em>, a obok, zależnie od urządzenia, <em>Wyślij</em> albo WhatsApp i E-mail. Osoba otwiera link, kręci kołem i widzi jedno imię: to, które wylosowała." },
   ],
-  factsTitle: "Jak działa to losowanie mikołajkowe",
+  factsTitle: "Jak działa to losowanie prezentów",
   factsLede: "Co się dzieje, gdy naciskasz Losuj imiona.",
   facts: [
     { title: "Uczciwe tasowanie", text: "Imiona tasuje <code>crypto.getRandomValues()</code>, kryptograficzny generator Twojej przeglądarki. Zostaje pierwsze ułożenie zgodne ze wszystkimi zasadami, więc każde poprawne losowanie jest tak samo prawdopodobne. Nikt nie losuje samego siebie." },
