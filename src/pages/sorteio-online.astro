@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 
 const title = "Sorteio online grátis: roleta aleatória para sortear";
 const description = "Cole os nomes e gire a roleta: um vencedor sorteado em segundos. Roleta aleatória grátis, sem cadastro, com um sorteio que você pode conferir.";
@@ -32,7 +33,7 @@ const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }
   { href: "/roleta-de-decisoes", t: "Roleta de decisões", d: "Escreva suas opções e gire: o que comer, o que assistir ou por onde começar.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
 ];
 
-const faq = [{"q": "Como fazer um sorteio online?", "a": "Escreva um nome por linha na lista e clique no centro da roleta. Ela para em um nome sorteado ao acaso. É grátis e sem cadastro."}, {"q": "O sorteio é realmente aleatório?", "a": "Sim. O vencedor é escolhido por crypto.getRandomValues(), o gerador criptográfico do seu navegador, e não por uma fórmula previsível. Cada nome tem a mesma chance. Para dar chances diferentes, use a roleta com porcentagem."}, {"q": "O que é uma roleta aleatória?", "a": "Uma roda dividida em partes, uma por opção, que gira e para em uma delas. Serve para sortear um nome, um prêmio, uma pergunta ou uma decisão na frente de todos."}, {"q": "Dá para sortear vários vencedores?", "a": "Sim. Depois de cada giro, “Remover vencedor e girar novamente” tira o nome da lista e gira de novo: ninguém sai duas vezes. Para sortear vários vencedores de uma vez, a roleta com porcentagem permite escolher quantos."}, {"q": "Meus nomes são enviados para algum lugar?", "a": "Não. A lista fica no seu navegador. O link de “Compartilhar” leva os nomes depois do sinal #, e essa parte do endereço nunca é transmitida a um servidor."}, {"q": "Uma empresa pode usar a roleta em um sorteio promocional?", "a": "No Brasil, sorteios promocionais feitos por empresas dependem de autorização prévia da Secretaria de Prêmios e Apostas do Ministério da Fazenda (Lei 5.768/1971). A roleta serve para a sala de aula, o grupo de amigos ou uma decisão do dia a dia, mas não substitui essa autorização."}];
+const faq = [{"q": "Como fazer um sorteio online?", "a": "Escreva um nome por linha na lista e clique no centro da roleta. Ela para em um nome sorteado ao acaso. É grátis e sem cadastro."}, {"q": "O sorteio é realmente aleatório?", "a": "Sim. O vencedor é escolhido por crypto.getRandomValues(), o gerador criptográfico do seu navegador, e não por uma fórmula previsível. Cada nome tem a mesma chance. Para dar chances diferentes, use a roleta com porcentagem."}, {"q": "O que é uma roleta aleatória?", "a": "Uma roda dividida em partes, uma por opção, que gira e para em uma delas. Serve para sortear um nome, um prêmio, uma pergunta ou uma decisão na frente de todos."}, {"q": "Dá para sortear vários vencedores?", "a": "Sim. Depois de cada giro, “Remover vencedor e girar novamente” tira o nome da lista e gira de novo: ninguém sai duas vezes. Para sortear vários vencedores de uma vez, a roleta com porcentagem permite escolher quantos."}, {"q": "Como sortear times, uma ordem ou números?", "a": "Com as ferramentas feitas para isso, nos links abaixo da roleta: “Times” divide uma lista em times do mesmo tamanho, “Ordem” embaralha a lista e numera os nomes, e “Números” sorteia um ou vários números entre dois limites."}, {"q": "Meus nomes são enviados para algum lugar?", "a": "Não. A lista fica no seu navegador. O link de “Compartilhar” leva os nomes depois do sinal #, e essa parte do endereço nunca é transmitida a um servidor."}, {"q": "Uma empresa pode usar a roleta em um sorteio promocional?", "a": "No Brasil, sorteios promocionais feitos por empresas dependem de autorização prévia da Secretaria de Prêmios e Apostas do Ministério da Fazenda (Lei 5.768/1971). A roleta serve para a sala de aula, o grupo de amigos ou uma decisão do dia a dia, mas não substitui essa autorização."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -76,6 +77,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="pt" />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="pt" current="/sorteio-online" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">

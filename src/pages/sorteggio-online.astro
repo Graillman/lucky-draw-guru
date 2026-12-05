@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 
 const title = "Sorteggio online gratis: ruota per estrazioni casuali";
 const description = "Incolla i nomi e gira la ruota: un vincitore estratto a caso in pochi secondi. Gratis, senza registrazione, con un'estrazione che puoi verificare.";
@@ -32,7 +33,7 @@ const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }
   { href: "/ruota-delle-decisioni", t: "Ruota delle decisioni", d: "Scrivi le tue opzioni e gira: che cosa mangiare, quale film vedere, da dove cominciare.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
 ];
 
-const faq = [{"q": "Come si fa un sorteggio online?", "a": "Scrivi un nome per riga nell'elenco e clicca al centro della ruota. Si ferma su un nome estratto a caso. È gratis e senza registrazione."}, {"q": "L'estrazione è davvero casuale?", "a": "Sì. Il vincitore è scelto da crypto.getRandomValues(), il generatore crittografico del tuo browser, e non da una formula prevedibile. Ogni nome ha la stessa probabilità. Per dare probabilità diverse, usa la ruota con percentuali."}, {"q": "Che cos'è una ruota della fortuna online?", "a": "Una ruota divisa in spicchi, uno per opzione, che gira e si ferma su uno di essi. Serve a estrarre un nome, un premio, una domanda o una decisione davanti a tutti."}, {"q": "Si possono estrarre più vincitori?", "a": "Sì. Dopo ogni giro, «Rimuovi vincitore e rigira» toglie il nome dall'elenco e gira di nuovo: nessuno esce due volte. Per estrarre più vincitori in una volta, la ruota con percentuali permette di scegliere quanti."}, {"q": "I miei nomi vengono inviati da qualche parte?", "a": "No. L'elenco resta nel tuo browser. Il link di «Condividi» porta i nomi dopo il segno #, e questa parte dell'indirizzo non viene mai trasmessa a un server."}, {"q": "Un'azienda può usare la ruota per un concorso a premi?", "a": "In Italia i concorsi a premi promossi da un'azienda seguono il DPR 430/2001: tra l'altro, l'estrazione dei vincitori avviene davanti a un notaio o a un funzionario della Camera di commercio. La ruota va bene per la classe, il gruppo o un gioco tra amici, ma non sostituisce queste formalità."}];
+const faq = [{"q": "Come si fa un sorteggio online?", "a": "Scrivi un nome per riga nell'elenco e clicca al centro della ruota. Si ferma su un nome estratto a caso. È gratis e senza registrazione."}, {"q": "L'estrazione è davvero casuale?", "a": "Sì. Il vincitore è scelto da crypto.getRandomValues(), il generatore crittografico del tuo browser, e non da una formula prevedibile. Ogni nome ha la stessa probabilità. Per dare probabilità diverse, usa la ruota con percentuali."}, {"q": "Che cos'è una ruota della fortuna online?", "a": "Una ruota divisa in spicchi, uno per opzione, che gira e si ferma su uno di essi. Serve a estrarre un nome, un premio, una domanda o una decisione davanti a tutti."}, {"q": "Si possono estrarre più vincitori?", "a": "Sì. Dopo ogni giro, «Rimuovi vincitore e rigira» toglie il nome dall'elenco e gira di nuovo: nessuno esce due volte. Per estrarre più vincitori in una volta, la ruota con percentuali permette di scegliere quanti."}, {"q": "Come sorteggio squadre, un ordine o dei numeri?", "a": "Con gli strumenti fatti apposta, nei link sotto la ruota: «Squadre» divide un elenco in squadre della stessa grandezza, «Ordine» mescola l'elenco e lo numera, e «Numeri» estrae uno o più numeri tra due estremi."}, {"q": "I miei nomi vengono inviati da qualche parte?", "a": "No. L'elenco resta nel tuo browser. Il link di «Condividi» porta i nomi dopo il segno #, e questa parte dell'indirizzo non viene mai trasmessa a un server."}, {"q": "Un'azienda può usare la ruota per un concorso a premi?", "a": "In Italia i concorsi a premi promossi da un'azienda seguono il DPR 430/2001: tra l'altro, l'estrazione dei vincitori avviene davanti a un notaio o a un funzionario della Camera di commercio. La ruota va bene per la classe, il gruppo o un gioco tra amici, ma non sostituisce queste formalità."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -76,6 +77,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="it" />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="it" current="/sorteggio-online" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">

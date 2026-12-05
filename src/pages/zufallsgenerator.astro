@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 
 const title = "Glücksrad online: kostenloser Zufallsgenerator zum Auslosen";
 const description = "Namen eingeben, Rad drehen: ein Gewinner per Zufall in Sekunden. Kostenloses Glücksrad ohne Anmeldung, mit einer Auslosung, die du überprüfen kannst.";
@@ -32,7 +33,7 @@ const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }
   { href: "/entscheidungsrad", t: "Entscheidungsrad", d: "Trag deine Optionen ein und dreh: was es zu essen gibt, welcher Film läuft, womit du anfängst.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
 ];
 
-const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen und neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nein. Die Liste bleibt in deinem Browser. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
+const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen und neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Wie lose ich Teams, eine Reihenfolge oder Zahlen aus?", "a": "Mit den Werkzeugen dafür, verlinkt unter dem Rad: „Teams“ teilt eine Liste in gleich große Teams ein, „Reihenfolge“ mischt die Liste und nummeriert sie, und „Zahlen“ zieht eine oder mehrere Zahlen zwischen zwei Grenzen."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nein. Die Liste bleibt in deinem Browser. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -76,6 +77,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="de" />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="de" current="/zufallsgenerator" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
