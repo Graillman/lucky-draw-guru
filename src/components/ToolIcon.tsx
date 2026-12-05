@@ -5,7 +5,7 @@
 export type ToolIconName =
   | "wheel" | "names" | "weighted" | "yesno" | "coin" | "decision" | "number"
   | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy" | "santa"
-  | "teams" | "order";
+  | "teams" | "order" | "elimination";
 
 const P = {
   red: "#e0452f", gold: "#f4b72f", blue: "#2d5cc8", rose: "#f28c9b", jade: "#178f66",
@@ -17,7 +17,7 @@ const TILE: Record<ToolIconName, string> = {
   wheel: "#fde9e5", names: "#fde9e5", weighted: "#e7edfb", yesno: "#e3f3ec", coin: "#fdf3dc",
   decision: "#e7edfb", number: "#efecf8", giveaway: "#fdf3dc", classroom: "#fde9e5", truth: "#fdebef",
   party: "#fdf3dc", bottle: "#e3f3ec", presentation: "#e7edfb", fantasy: "#efecf8", santa: "#e3f3ec",
-  teams: "#e7edfb", order: "#fdf3dc",
+  teams: "#e7edfb", order: "#fdf3dc", elimination: "#fde9e5",
 };
 
 function Glyph({ name }: { name: ToolIconName }) {
@@ -158,6 +158,17 @@ function Glyph({ name }: { name: ToolIconName }) {
           <rect x="12.9" y="5.5" width="8.6" height="13" rx="1.7" fill={P.cream} stroke={P.ink} strokeWidth="1.1" />
           <path d="M12.9 7.2a1.7 1.7 0 0 1 1.7-1.7h5.2a1.7 1.7 0 0 1 1.7 1.7v2.1h-8.6Z" fill={P.blue} />
           <path d="M15 12.3h4.4M15 15h3" stroke={P.ink} strokeWidth="1.2" strokeLinecap="round" />
+        </>
+      );
+    case "elimination":
+      // a wheel that has lost a slice: the one that was drawn, lifted out
+      return (
+        <>
+          <path d="M12.6 12.6V4.1a8.5 8.5 0 0 1 8.5 8.5Z" fill={P.red} />
+          <path d="M12.6 12.6h8.5a8.5 8.5 0 0 1-8.5 8.5Z" fill={P.gold} />
+          <path d="M12.6 12.6v8.5a8.5 8.5 0 0 1-8.5-8.5Z" fill={P.blue} />
+          <path d="M4.1 12.6h8.5V4.1a8.5 8.5 0 0 1 8.5 8.5 8.5 8.5 0 0 1-17 0Z" fill="none" stroke={P.ink} strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M10.3 10.3H2.6a7.7 7.7 0 0 1 7.7-7.7Z" fill={P.cream} stroke={P.ink} strokeWidth="1" strokeDasharray="1.7 1.5" strokeLinejoin="round" />
         </>
       );
     case "order":

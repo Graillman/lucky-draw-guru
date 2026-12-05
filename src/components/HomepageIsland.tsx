@@ -8,7 +8,7 @@ import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import LocalStorageNotice from "@/components/LocalStorageNotice";
-import { useLocalStorageParticipants } from "@/hooks/useLocalStorageParticipants";
+import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
@@ -108,6 +108,10 @@ const ELIM_UI: Record<string, ElimUi> = {
 };
 /** Where the elimination mode and the names out are kept, so they can come back after a reload. */
 const ELIM_KEY = "rwp:elim:home";
+/** The same for the page of the elimination wheel, which keeps its own list and its own run:
+ *  a game played there never shortens the list of the home, nor switches its mode on. */
+const ELIM_PAGE_KEY = "rwp:elim:page";
+const ELIM_PAGE_LIST = listKey("elimination");
 /** The entry of the list for a name that comes back. */
 const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
 
@@ -225,10 +229,11 @@ interface ExtraWheel {
   participants: ParticipantEntry[];
 }
 
-const HomepageIslandInner = () => {
+const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean }) => {
   // The untouched example names are never saved: the hook is the one place
   // that decides what is kept.
-  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants(undefined, { isExample: isUntouchedExample });
+  const { participants, setParticipants, isLoaded } = useLocalStorageParticipants(elimination ? ELIM_PAGE_LIST : undefined, { isExample: isUntouchedExample });
+  const elimKey = elimination ? ELIM_PAGE_KEY : ELIM_KEY;
   const { t, language } = useLanguage();
   const ui = HOME_UI[language] ?? (EXTRA_UI[language]?.home as HomeUI | undefined) ?? HOME_UI.en;
   const extraA11y = EXTRA_UI[language]?.a11y;
@@ -329,22 +334,24 @@ const HomepageIslandInner = () => {
   const [elimAt, setElimAt] = useState<Date | null>(null);
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(ELIM_KEY) ?? "null");
+      const saved = JSON.parse(localStorage.getItem(elimKey) ?? "null");
       if (saved && typeof saved === "object") {
         setElimOn(saved.on === true);
         if (Array.isArray(saved.out)) setElimOut(saved.out.filter(isDrawnOut));
         if (typeof saved.at === "number" && Number.isFinite(saved.at)) setElimAt(new Date(saved.at));
       }
     } catch { /* private mode, or a value this page did not write */ }
+    // On the page of the elimination wheel the mode is on at each visit.
+    if (elimination) setElimOn(true);
     setElimLoaded(true);
-  }, []);
+  }, [elimKey, elimination]);
   useEffect(() => {
     if (!elimLoaded) return;
     try {
-      if (elimOn || elimOut.length > 0) localStorage.setItem(ELIM_KEY, JSON.stringify({ on: elimOn, out: elimOut, at: elimOut.length > 0 && elimAt ? elimAt.getTime() : undefined }));
-      else localStorage.removeItem(ELIM_KEY);
+      if (elimOn || elimOut.length > 0) localStorage.setItem(elimKey, JSON.stringify({ on: elimOn, out: elimOut, at: elimOut.length > 0 && elimAt ? elimAt.getTime() : undefined }));
+      else localStorage.removeItem(elimKey);
     } catch { /* private mode, storage full */ }
-  }, [elimOn, elimOut, elimAt, elimLoaded]);
+  }, [elimOn, elimOut, elimAt, elimLoaded, elimKey]);
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1159,9 +1166,10 @@ const HomepageIslandInner = () => {
   );
 };
 
-const HomepageIsland = ({ lang }: { lang?: string }) => (
+/** `elimination`: the page is about the elimination mode, which is on when it opens (/elimination-wheel). */
+const HomepageIsland = ({ lang, elimination = false }: { lang?: string; elimination?: boolean }) => (
   <LanguageProvider initial={lang}>
-    <HomepageIslandInner />
+    <HomepageIslandInner elimination={elimination} />
   </LanguageProvider>
 );
 

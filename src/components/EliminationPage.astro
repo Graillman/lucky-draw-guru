@@ -1,0 +1,124 @@
+---
+// The elimination wheel in one language (texts: data/eliminationPages.ts).
+// The tool is the home's wheel with its elimination mode on: each name drawn
+// leaves the wheel, the last one left wins and the ticket gives the ranking.
+// The page keeps its own list and its own run (see HomepageIsland), so a
+// game played here never shortens the list of the home.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import { ELIMINATION_PAGES, ELIMINATION_HREFLANG, type ElimLang } from '@/data/eliminationPages';
+
+interface Props { lang: ElimLang }
+const { lang } = Astro.props;
+const page = ELIMINATION_PAGES[lang];
+const SITE = 'https://realwheelpicker.com';
+const url = SITE + page.path;
+const absolute = (html: string) => html.replace(/href="\//g, `href="${SITE}/`);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${url}#app`,
+      name: page.h1,
+      url,
+      description: page.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      isAccessibleForFree: true,
+      inLanguage: lang,
+      publisher: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Real Wheel Picker', url: SITE },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: lang === 'fr' ? 'EUR' : 'USD' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: page.faq.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: absolute(a) },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: page.homeLabel, item: SITE + page.homePath },
+        { '@type': 'ListItem', position: 2, name: page.crumb, item: url },
+      ],
+    },
+  ],
+};
+
+// A run, drawn: eight names on the wheel, one fewer after each spin. Each
+// name keeps its paint, so the eye can follow who is left; the order in which
+// they leave is written here once, so the picture is the same at each build.
+const PAINTS = ['#e0452f', '#f4b72f', '#2d5cc8', '#f28c9b', '#178f66', '#f08a2a', '#5b47a8', '#7cc4d6'];
+const LEAVES = [5, 1, 6, 3, 0, 7, 2];
+const run = PAINTS.map((_, spins) => {
+  const gone = new Set(LEAVES.slice(0, spins));
+  const left = PAINTS.filter((_, i) => !gone.has(i));
+  const step = 360 / left.length;
+  const deg = (n: number) => `${Math.round(n * step * 100) / 100}deg`;
+  const mw = left.length === 1
+    ? left[0]
+    : `conic-gradient(from -90deg, ${left.map((c, i) => `${c} ${deg(i)} ${deg(i + 1)}`).join(', ')})`;
+  return { left: left.length, mw };
+});
+---
+
+<Layout
+  title={page.title}
+  description={page.description}
+  canonical={page.path}
+  locale={page.locale}
+  jsonLd={jsonLd}
+  hreflangLinks={ELIMINATION_HREFLANG}
+>
+  <HeaderIsland client:load lang={lang} />
+
+  <div class="stage-band has-long-title">
+    <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
+      <h1 class="home-h1">
+        <span class="home-h1-main">{page.h1}</span>
+        <span class="home-free" aria-hidden="true">{page.free}</span>
+        <span class="home-h1-sub">{page.sub}</span>
+      </h1>
+    </div>
+
+    <HomepageIsland client:load lang={lang} elimination />
+    <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang={lang} current={page.path} /></div>
+  </div>
+
+  <div style="background: var(--gradient-bg)">
+    <div class="page-body">
+      <BandSteps title={page.stepsTitle} steps={page.steps}>
+        <figure class="elim-run">
+          <ol role="list" aria-hidden="true">
+            {run.map(({ left, mw }) => (
+              <li class:list={[left === 1 && 'is-last']}>
+                <span class="mini-wheel" style={`--mw: ${mw}`} />
+                <span class="elim-run-n">{left}</span>
+              </li>
+            ))}
+          </ol>
+          <figcaption>{page.runCaption}</figcaption>
+        </figure>
+      </BandSteps>
+      <BandFacts title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
+      <BandText title={page.fairTitle} paragraphs={page.fair} />
+      <BandFacts title={page.usesTitle} tint="jade" items={page.uses} />
+      <BandFaq title={page.faqTitle} items={page.faq} />
+      <BandLinks title={page.linksTitle} tint="gold" links={page.links} />
+    </div>
+  </div>
+
+  <GlobalFooterIsland client:idle lang={lang} />
+</Layout>

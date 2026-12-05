@@ -1,6 +1,7 @@
 ---
 // The kinds of draw, as a row of links under the title of a draw page: the
-// wheel, teams, an order of passage, numbers, weighted odds, Secret Santa.
+// wheel, teams, an order of passage, an elimination, numbers, weighted odds,
+// Secret Santa.
 // The page being read is marked as the current one.
 interface Props { lang: 'fr' | 'en'; current: string }
 const { lang, current } = Astro.props;
@@ -12,6 +13,7 @@ const NAV = {
       { href: '/tirage-au-sort', text: 'Roue' },
       { href: '/tirage-au-sort-equipes', text: 'Équipes' },
       { href: '/ordre-de-passage-aleatoire', text: 'Ordre de passage' },
+      { href: '/tirage-au-sort-par-elimination', text: 'Élimination' },
       { href: '/tirage-au-sort-nombres', text: 'Nombres' },
       { href: '/tirage-au-sort-pondere', text: 'Pourcentages' },
       { href: '/secret-santa-tirage-au-sort', text: 'Secret Santa' },
@@ -23,6 +25,7 @@ const NAV = {
       { href: '/', text: 'Wheel' },
       { href: '/random-team-generator', text: 'Teams' },
       { href: '/list-randomizer', text: 'Order' },
+      { href: '/elimination-wheel', text: 'Elimination' },
       { href: '/random-number-generator', text: 'Numbers' },
       { href: '/weighted-random-picker', text: 'Weighted' },
       { href: '/secret-santa-generator', text: 'Secret Santa' },

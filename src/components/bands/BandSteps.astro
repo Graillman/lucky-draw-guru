@@ -1,5 +1,6 @@
 ---
 // A real sequence: numbered painted chips, as on the home ("How to use").
+// Anything put inside the component comes under the steps (a drawing, a note).
 import { bandClasses, type Tint } from "./bandClasses";
 interface Step { title: string; text?: string }
 interface Props { title: string; lede?: string; steps: Step[]; tint?: Tint; id?: string }
@@ -17,4 +18,5 @@ const per = steps.length === 4 ? "is-four" : steps.length === 2 ? "is-two" : "";
       </li>
     ))}
   </ol>
+  <slot />
 </section>

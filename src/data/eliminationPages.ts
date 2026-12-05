@@ -1,0 +1,184 @@
+// The elimination wheel, in English and in French: the texts of each page
+// (components/EliminationPage.astro). Both pages show the home's wheel with
+// its elimination mode switched on (HomepageIsland, prop `elimination`): each
+// name drawn leaves the wheel and the last one left wins, with the ranking.
+//
+// Every sentence describes what the tool does (components/HomepageIsland.tsx,
+// lib/drawnOut.ts) and quotes its buttons as they are shown in that language
+// (ELIM_UI in HomepageIsland.tsx): change them together.
+//
+// The odds given in "Is it fair?": with n names and one name drawn evenly at
+// each spin, a name is still there after k spins with probability (n-k)/n, so
+// it leaves at any given spin, or stays last, with probability 1/n.
+
+export type ElimLang = 'en' | 'fr';
+
+interface Item { title: string; text: string }
+interface QA { q: string; a: string }
+interface Link { href: string; title: string; desc: string }
+
+export interface EliminationPage {
+  path: string;
+  locale: string;
+  title: string;
+  description: string;
+  h1: string;
+  /** The word on the price tag next to the title. */
+  free: string;
+  sub: string;
+  /** Home page of the language, for the breadcrumb. */
+  homeLabel: string;
+  homePath: string;
+  crumb: string;
+  stepsTitle: string;
+  steps: Item[];
+  /** Under the drawing of a run (eight wheels, from eight slices to one). */
+  runCaption: string;
+  factsTitle: string;
+  factsLede: string;
+  facts: Item[];
+  fairTitle: string;
+  fair: string[];
+  usesTitle: string;
+  uses: Item[];
+  faqTitle: string;
+  faq: QA[];
+  linksTitle: string;
+  links: Link[];
+}
+
+const SITE = 'https://realwheelpicker.com';
+
+export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
+  en: {
+    path: "/elimination-wheel",
+    locale: "en_US",
+    title: "Elimination Wheel: Last One Standing Wheel Spinner",
+    description: "Spin the wheel: the name drawn is out. Keep spinning until one name is left, the winner, with the full ranking. Free, fair, no sign-up.",
+    h1: "Elimination Wheel",
+    free: "Free",
+    sub: "one name out per spin, the last one left wins",
+    homeLabel: "Spin the Wheel",
+    homePath: "/",
+    crumb: "Elimination Wheel",
+    stepsTitle: "How the elimination wheel works",
+    steps: [
+      { title: "Enter the names", text: "One name per line: type them, paste a list, or use Import for a file. Elimination mode is already on." },
+      { title: "Spin the wheel", text: "The name it stops on is eliminated: it leaves the wheel and the list, and the ticket tells you how many are left." },
+      { title: "Press Continue", text: "The next spin starts at once, with one name fewer. Repeat until a single name remains." },
+      { title: "The last name wins", text: "The winner's ticket shows the final ranking: the winner first, then everyone else, from the last name eliminated to the first." },
+    ],
+    runCaption: "Eight names, seven spins, one winner: the wheel loses a slice at each spin.",
+    factsTitle: "What elimination mode does, exactly",
+    factsLede: "No hidden rule: this is everything that happens between the first spin and the last.",
+    facts: [
+      { title: "One name out per spin", text: "Each spin draws one of the names still on the wheel, all with the same chance, using your browser's cryptographic generator (<code>crypto.getRandomValues</code>)." },
+      { title: "A ranking, not just a winner", text: "The order of elimination ranks the whole list. The last name out is second, the one before is third, and so on: enough to award several prizes in a single run." },
+      { title: "Everyone can come back", text: "The button “Put back the eliminated names”, under the list, returns each name to its place at any moment. At the end of a run, “Start again” does the same." },
+      { title: "The run is kept", text: "The names out and the final ranking are saved in your browser, on your own device. Reload the page or close the tab: the run is where you left it." },
+    ],
+    fairTitle: "Is an elimination draw fair?",
+    fair: [
+      "Yes, and the arithmetic is short. Take eight names. At the first spin each has 1 chance in 8 of going out. A name that stays then has 1 chance in 7 at the second spin, 1 in 6 at the third, and so on.",
+      "Multiply the steps and every place comes out the same: each name has exactly 1 chance in 8 of going out first, 1 in 8 of finishing second, and 1 in 8 of being the last one standing. The final ranking is a random order of your list, in which every order is equally likely.",
+      "So eliminating changes nobody's odds compared with a single spin. What it changes is the show: the suspense lasts seven spins instead of one, and you end with a complete ranking. If that order is all you need, without the spins, the <a href=\"/list-randomizer\">list randomizer</a> gives it in one click.",
+      "One thing does change the odds, and it is in your hands. A name written on two lines has two slices: it is twice as likely to be drawn at each spin, which here means twice as likely to go out. When it is drawn, it leaves with all its lines.",
+    ],
+    usesTitle: "When an elimination beats a single draw",
+    uses: [
+      { title: "Giveaways and live streams", text: "Viewers watch the names fall one by one, and the last one standing takes the prize. Record your screen while you spin: the recording is your proof." },
+      { title: "In class", text: "Use the order of elimination as the order of the presentations, or let the last name left choose the next activity. Nobody is drawn twice, nobody is forgotten." },
+      { title: "Choosing between options", text: "Films, restaurants, names for a project: put every option on the wheel and strike them out one at a time until a single one is left." },
+      { title: "Party games and forfeits", text: "A last-one-standing round between friends, or the reverse rule: the first three names out do the washing-up." },
+    ],
+    faqTitle: "Questions about the elimination wheel",
+    faq: [
+      { q: "Is the last name standing really chosen at random?", a: "Yes. Each spin draws one of the remaining names with crypto.getRandomValues(), the cryptographically secure generator built into your browser, and every name still on the wheel has the same chance. The wheel has no setting to protect a name or to send one out." },
+      { q: "Does the order of elimination favour anyone?", a: "No. Every name has the same chance of each place: with 10 names, 1 chance in 10 of going out first and 1 in 10 of winning. The only exception is a name you wrote on several lines: it has as many slices, so it is drawn more often." },
+      { q: "Can I bring back the eliminated names?", a: "Yes, at any time: the button “Put back the eliminated names”, under the list, returns each one to its place. At the end of a run, “Start again” does it too." },
+      { q: "Can I see the ranking again after closing the winner's ticket?", a: "Yes. A “Final ranking” link appears next to the “Start again” button and reopens it, even after the page is reloaded. From the ticket you can copy the ranking or share it." },
+      { q: "What if the same name is on the wheel twice?", a: "It has two slices, so it is twice as likely to be drawn at each spin. When it is drawn, the name leaves with all its lines, and it counts once in the ranking." },
+      { q: "Can I switch elimination off?", a: "Yes, with the “Elimination mode” switch under the list. The wheel then names a winner at each spin and no name leaves. The same switch is on the <a href=\"/\">main wheel</a>, where it is off until you turn it on." },
+      { q: "How long does a run take?", a: "One spin for each name eliminated: 7 spins for 8 names, 29 for a class of 30. For a much longer list, the <a href=\"/list-randomizer\">list randomizer</a> gives the complete order in one click." },
+      { q: "Is it free?", a: "Yes, and there is no account to create. The site is paid for by advertising." },
+    ],
+    linksTitle: "Other ways to draw",
+    links: [
+      { href: "/", title: "Spin the Wheel", desc: "The main wheel: one winner at each spin." },
+      { href: "/list-randomizer", title: "List Randomizer", desc: "The whole list in a random order, in one click." },
+      { href: "/wheel-of-names", title: "Wheel of Names", desc: "Paste a list of names and draw one at random." },
+      { href: "/random-team-generator", title: "Team Generator", desc: "Even teams, picked at random." },
+      { href: "/giveaway-picker", title: "Giveaway Picker", desc: "Draw the winners of a giveaway from a list of entrants." },
+      { href: "/weighted-random-picker", title: "Weighted Picker", desc: "A wheel where each entry has its own odds." },
+    ],
+  },
+  fr: {
+    path: "/tirage-au-sort-par-elimination",
+    locale: "fr_FR",
+    title: "Tirage au sort par élimination\u202F: la roue où le dernier gagne",
+    description: "Lancez la roue\u202F: le nom tiré est éliminé. Continuez jusqu'au dernier nom, qui gagne, avec le classement complet. Gratuit, sans inscription.",
+    h1: "Tirage au sort par élimination",
+    free: "Gratuit",
+    sub: "un nom sort à chaque lancer, le dernier qui reste gagne",
+    homeLabel: "Tirage au sort",
+    homePath: "/tirage-au-sort",
+    crumb: "Tirage au sort par élimination",
+    stepsTitle: "Comment se déroule un tirage par élimination",
+    steps: [
+      { title: "Entrez les noms", text: "Un nom par ligne\u202F: tapez-les, collez une liste ou utilisez «\u202FImporter\u202F» pour un fichier. Le mode élimination est déjà activé." },
+      { title: "Lancez la roue", text: "Le nom sur lequel elle s'arrête est éliminé\u202F: il quitte la roue et la liste, et le ticket indique combien il en reste." },
+      { title: "Cliquez sur «\u202FContinuer\u202F»", text: "Le lancer suivant part aussitôt, avec un nom de moins. Recommencez jusqu'à ce qu'il n'en reste qu'un." },
+      { title: "Le dernier nom gagne", text: "Son ticket affiche le classement final\u202F: le gagnant d'abord, puis tous les autres, du dernier éliminé au premier." },
+    ],
+    runCaption: "Huit noms, sept lancers, un gagnant\u202F: la roue perd une part à chaque lancer.",
+    factsTitle: "Ce que fait le mode élimination, exactement",
+    factsLede: "Aucune règle cachée\u202F: voici tout ce qui se passe entre le premier lancer et le dernier.",
+    facts: [
+      { title: "Un nom sort à chaque lancer", text: "Chaque lancer tire l'un des noms encore sur la roue, tous avec la même chance, grâce au générateur cryptographique de votre navigateur (<code>crypto.getRandomValues</code>)." },
+      { title: "Un classement, pas seulement un gagnant", text: "L'ordre d'élimination classe toute la liste. Le dernier éliminé est deuxième, l'avant-dernier troisième, et ainsi de suite\u202F: de quoi attribuer plusieurs lots en un seul tirage." },
+      { title: "Tout le monde peut revenir", text: "Le bouton «\u202FRemettre les noms éliminés\u202F», sous la liste, replace chaque nom à son rang, à tout moment. À la fin d'un tirage, «\u202FRecommencer\u202F» fait la même chose." },
+      { title: "Le tirage est conservé", text: "Les noms éliminés et le classement final sont enregistrés dans votre navigateur, sur votre appareil. Rechargez la page ou fermez l'onglet\u202F: vous retrouvez le tirage là où vous l'avez laissé." },
+    ],
+    fairTitle: "Un tirage par élimination est-il équitable\u202F?",
+    fair: [
+      "Oui, et le calcul est court. Prenez huit noms. Au premier lancer, chacun a 1 chance sur 8 de sortir. Un nom qui reste a ensuite 1 chance sur 7 au deuxième lancer, 1 sur 6 au troisième, et ainsi de suite.",
+      "Multipliez les étapes\u202F: toutes les places se valent. Chaque nom a exactement 1 chance sur 8 de sortir le premier, 1 sur 8 de finir deuxième et 1 sur 8 d'être le dernier en lice. Le classement final est un ordre aléatoire de votre liste, où tous les ordres sont également probables.",
+      "Éliminer ne change donc les chances de personne par rapport à un lancer unique. Ce qui change, c'est le spectacle\u202F: le suspense dure sept lancers au lieu d'un, et vous obtenez un classement complet. Si seul cet ordre vous intéresse, sans les lancers, l'<a href=\"/ordre-de-passage-aleatoire\">ordre de passage aléatoire</a> le donne en un clic.",
+      "Une chose modifie les chances, et elle dépend de vous. Un nom écrit sur deux lignes occupe deux parts de la roue\u202F: il a deux fois plus de chances d'être tiré à chaque lancer, c'est-à-dire, ici, d'être éliminé. Quand il est tiré, il sort avec toutes ses lignes.",
+    ],
+    usesTitle: "Quand éliminer vaut mieux qu'un tirage unique",
+    uses: [
+      { title: "Jeux-concours et lives", text: "Les spectateurs voient les noms tomber un à un, et le dernier en lice remporte le lot. Enregistrez votre écran pendant les lancers\u202F: la vidéo sert de preuve." },
+      { title: "En classe", text: "L'ordre d'élimination devient l'ordre de passage des exposés, ou bien le dernier nom restant choisit la prochaine activité. Personne n'est tiré deux fois, personne n'est oublié." },
+      { title: "Choisir entre plusieurs options", text: "Films, restaurants, noms de projet\u202F: mettez toutes les options sur la roue et éliminez-les une à une jusqu'à la dernière." },
+      { title: "Soirées et gages", text: "Une manche «\u202Fle dernier debout\u202F» entre amis, ou la règle inverse\u202F: les trois premiers noms éliminés font la vaisselle." },
+    ],
+    faqTitle: "Questions sur le tirage par élimination",
+    faq: [
+      { q: "Le dernier nom restant est-il vraiment tiré au hasard\u202F?", a: "Oui. Chaque lancer tire l'un des noms restants avec crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur, et tous les noms encore sur la roue ont la même chance. La roue n'a aucun réglage pour protéger un nom ou en faire sortir un." },
+      { q: "L'ordre d'élimination avantage-t-il quelqu'un\u202F?", a: "Non. Chaque nom a la même chance d'occuper chaque place\u202F: avec 10 noms, 1 chance sur 10 de sortir le premier et 1 sur 10 de gagner. Seule exception\u202F: un nom que vous avez écrit sur plusieurs lignes occupe autant de parts, il est donc tiré plus souvent." },
+      { q: "Peut-on faire revenir les noms éliminés\u202F?", a: "Oui, à tout moment\u202F: le bouton «\u202FRemettre les noms éliminés\u202F», sous la liste, replace chacun à son rang. À la fin d'un tirage, «\u202FRecommencer\u202F» le fait aussi." },
+      { q: "Peut-on revoir le classement après avoir fermé le ticket\u202F?", a: "Oui. Un lien «\u202FClassement final\u202F» apparaît à côté du bouton «\u202FRecommencer\u202F» et le rouvre, même après un rechargement de la page. Depuis le ticket, vous pouvez copier le classement ou le partager." },
+      { q: "Que se passe-t-il si un nom figure deux fois\u202F?", a: "Il occupe deux parts\u202F: il a deux fois plus de chances d'être tiré à chaque lancer. Quand il est tiré, il sort avec toutes ses lignes et ne compte qu'une fois dans le classement." },
+      { q: "Peut-on désactiver l'élimination\u202F?", a: "Oui, avec l'interrupteur «\u202FMode élimination\u202F», sous la liste. La roue désigne alors un gagnant à chaque lancer et aucun nom ne sort. Le même interrupteur se trouve sur la <a href=\"/tirage-au-sort\">roue principale</a>, où il reste désactivé tant que vous ne l'activez pas." },
+      { q: "Combien de temps dure un tirage\u202F?", a: "Un lancer par nom éliminé\u202F: 7 lancers pour 8 noms, 29 pour une classe de 30. Pour une liste bien plus longue, l'<a href=\"/ordre-de-passage-aleatoire\">ordre de passage aléatoire</a> donne le classement complet en un clic." },
+      { q: "Est-ce gratuit\u202F?", a: "Oui, et il n'y a aucun compte à créer. Le site est financé par la publicité." },
+    ],
+    linksTitle: "D'autres tirages au sort",
+    links: [
+      { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "La roue principale\u202F: un gagnant à chaque lancer." },
+      { href: "/ordre-de-passage-aleatoire", title: "Ordre de passage aléatoire", desc: "Toute la liste dans un ordre tiré au hasard, en un clic." },
+      { href: "/roue-des-noms", title: "Roue des noms", desc: "Collez une liste de prénoms et tirez un nom au hasard." },
+      { href: "/tirage-au-sort-equipes", title: "Tirage au sort d'équipes", desc: "Des équipes de taille égale, tirées au hasard." },
+      { href: "/tirage-au-sort-instagram", title: "Tirage au sort Instagram", desc: "Désignez le gagnant d'un jeu-concours parmi les commentaires." },
+      { href: "/tirage-au-sort-pondere", title: "Roue de la chance avec pourcentage", desc: "Une roue où chaque part a sa propre chance." },
+    ],
+  },
+};
+
+/** The two pages are language versions of each other. */
+export const ELIMINATION_HREFLANG = [
+  { hreflang: 'en', href: SITE + ELIMINATION_PAGES.en.path },
+  { hreflang: 'fr', href: SITE + ELIMINATION_PAGES.fr.path },
+  { hreflang: 'x-default', href: SITE + ELIMINATION_PAGES.en.path },
+];
