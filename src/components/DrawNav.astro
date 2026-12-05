@@ -3,7 +3,7 @@
 // wheel, teams, an order of passage, an elimination, numbers, weighted odds,
 // Secret Santa.
 // The page being read is marked as the current one.
-interface Props { lang: 'fr' | 'en'; current: string }
+interface Props { lang: keyof typeof NAV; current: string }
 const { lang, current } = Astro.props;
 
 const NAV = {
@@ -29,6 +29,50 @@ const NAV = {
       { href: '/random-number-generator', text: 'Numbers' },
       { href: '/weighted-random-picker', text: 'Weighted' },
       { href: '/secret-santa-generator', text: 'Secret Santa' },
+    ],
+  },
+  es: {
+    label: 'Tipos de sorteo',
+    items: [
+      { href: '/sorteo-online', text: 'Ruleta' },
+      { href: '/generador-de-equipos-aleatorios', text: 'Equipos' },
+      { href: '/orden-aleatorio', text: 'Orden' },
+      { href: '/generador-de-numeros-aleatorios', text: 'Números' },
+      { href: '/ruleta-con-porcentajes', text: 'Porcentajes' },
+      { href: '/amigo-invisible', text: 'Amigo invisible' },
+    ],
+  },
+  pt: {
+    label: 'Tipos de sorteio',
+    items: [
+      { href: '/sorteio-online', text: 'Roleta' },
+      { href: '/sorteador-de-times', text: 'Times' },
+      { href: '/embaralhar-lista', text: 'Ordem' },
+      { href: '/sorteador-de-numeros', text: 'Números' },
+      { href: '/roleta-com-porcentagem', text: 'Porcentagem' },
+      { href: '/amigo-secreto', text: 'Amigo secreto' },
+    ],
+  },
+  de: {
+    label: 'Arten der Auslosung',
+    items: [
+      { href: '/zufallsgenerator', text: 'Glücksrad' },
+      { href: '/gruppen-einteilen', text: 'Teams' },
+      { href: '/liste-mischen', text: 'Reihenfolge' },
+      { href: '/zufallszahlengenerator', text: 'Zahlen' },
+      { href: '/gluecksrad-mit-prozent', text: 'Prozent' },
+      { href: '/wichteln-auslosen', text: 'Wichteln' },
+    ],
+  },
+  it: {
+    label: 'Tipi di sorteggio',
+    items: [
+      { href: '/sorteggio-online', text: 'Ruota' },
+      { href: '/generatore-di-squadre-casuali', text: 'Squadre' },
+      { href: '/ordine-casuale', text: 'Ordine' },
+      { href: '/generatore-di-numeri-casuali', text: 'Numeri' },
+      { href: '/ruota-con-percentuali', text: 'Percentuali' },
+      { href: '/babbo-natale-segreto', text: 'Babbo Natale segreto' },
     ],
   },
 };

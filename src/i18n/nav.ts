@@ -11,10 +11,10 @@ export interface ToolLink { path: string; label: string; subtitle?: string; icon
 /** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
 export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/decision-wheel': '/roue-de-decision', '/giveaway-picker': '/tirage-au-sort-instagram', '/instagram-giveaway-picker': '/tirage-au-sort-instagram', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
-  es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones' },
-  pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes' },
-  it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni' },
-  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad' },
+  es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones', '/random-number-picker': '/generador-de-numeros-aleatorios', '/random-number-generator': '/generador-de-numeros-aleatorios', '/random-team-generator': '/generador-de-equipos-aleatorios', '/list-randomizer': '/orden-aleatorio' },
+  pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes', '/random-number-picker': '/sorteador-de-numeros', '/random-number-generator': '/sorteador-de-numeros', '/random-team-generator': '/sorteador-de-times', '/list-randomizer': '/embaralhar-lista' },
+  it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni', '/random-number-picker': '/generatore-di-numeri-casuali', '/random-number-generator': '/generatore-di-numeri-casuali', '/random-team-generator': '/generatore-di-squadre-casuali', '/list-randomizer': '/ordine-casuale' },
+  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator', '/random-number-generator': '/zufallszahlengenerator', '/random-team-generator': '/gruppen-einteilen', '/list-randomizer': '/liste-mischen' },
 };
 
 /** Secret Santa has a page in nine languages, each under the name people search for. */
@@ -30,7 +30,7 @@ const SANTA: Record<string, ToolLink> = {
   tr: { path: '/yilbasi-cekilisi', label: 'Yılbaşı çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
 };
 
-/** Tools that exist in some languages only (teams, order of passage, the presentation and fantasy wheels: English and French). */
+/** Tools outside the list common to every language: Secret Santa (nine languages), teams and order of passage (English, French, Spanish, Portuguese, German, Italian), the elimination wheel, the presentation and fantasy wheels (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,
@@ -48,10 +48,26 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
   ],
-  es: [SANTA.es],
-  pt: [SANTA.pt],
-  de: [SANTA.de],
-  it: [SANTA.it],
+  es: [
+    SANTA.es,
+    { path: '/generador-de-equipos-aleatorios', label: 'Generador de equipos', subtitle: 'Equipos iguales, hechos al azar', icon: 'teams' },
+    { path: '/orden-aleatorio', label: 'Orden aleatorio', subtitle: 'Una lista barajada y numerada', icon: 'order' },
+  ],
+  pt: [
+    SANTA.pt,
+    { path: '/sorteador-de-times', label: 'Sorteador de times', subtitle: 'Times iguais, sorteados na hora', icon: 'teams' },
+    { path: '/embaralhar-lista', label: 'Embaralhar lista', subtitle: 'Uma lista embaralhada e numerada', icon: 'order' },
+  ],
+  de: [
+    SANTA.de,
+    { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Teams, per Zufall', icon: 'teams' },
+    { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Eine Liste, gemischt und nummeriert', icon: 'order' },
+  ],
+  it: [
+    SANTA.it,
+    { path: '/generatore-di-squadre-casuali', label: 'Generatore di squadre', subtitle: 'Squadre uguali, formate a caso', icon: 'teams' },
+    { path: '/ordine-casuale', label: 'Ordine casuale', subtitle: 'Un elenco mescolato e numerato', icon: 'order' },
+  ],
   nl: [SANTA.nl],
   pl: [SANTA.pl],
   tr: [SANTA.tr],

@@ -99,6 +99,119 @@ const UI: Record<string, Ui> = {
     importFailed: "Ce fichier n'a pas pu être lu. Essayez un fichier .txt, .csv ou .xlsx.",
     examples: ["Léa", "Hugo", "Inès", "Noah", "Chloé", "Louis", "Jade", "Adam", "Manon", "Lucas", "Zoé", "Nathan"],
   },
+  es: {
+    names: "Tus nombres", count: (n) => `${n} ${n === 1 ? "nombre" : "nombres"}`, placeholder: "Un nombre por línea", tooMany: `La lista admite ${LIST_MAX} nombres como máximo.`,
+    importFile: "Importar", dedupe: (n) => `Eliminar ${n} ${n === 1 ? "duplicado" : "duplicados"}`, clear: "Borrar",
+    byCount: "Número de equipos", bySize: "Personas por equipo", settings: "Cómo repartir el grupo", fewer: "Uno menos", more: "Uno más",
+    captains: "Elegir un capitán por equipo", team: (i) => `Equipo ${i + 1}`, captain: "capitán",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n} nombres · ${sizes.length} ${sizes.length === 1 ? "equipo" : "equipos"} ${even ? `de ${sizes[0]}` : `(${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} ${n === 1 ? "nombre" : "nombres"} por ordenar`,
+    numbersSummary: (count, min, max, unique) => `${count} ${count === 1 ? "número" : "números"} entre ${min} y ${max}${unique && count > 1 ? ", sin repetir" : ""}`,
+    launch: { teams: "Formar los equipos", order: "Sortear el orden", numbers: "Sortear los números" },
+    again: { teams: "Formar otros equipos", order: "Sortear otro orden", numbers: "Sortear de nuevo" },
+    from: "Desde", to: "Hasta", howMany: "Cuántos", unique: "Sin repetir", sort: "Ordenar de menor a mayor",
+    presets: "Rangos habituales", span: (lo, hi) => `${lo} a ${hi}`,
+    errors: {
+      range: "Escribe dos números enteros, el primero menor que el segundo.",
+      count: `Entre 1 y ${NUMBERS_MAX} números por sorteo.`,
+      unique: "En este rango no hay suficientes números para un sorteo sin repetir.",
+    },
+    needTwo: "Añade al menos 2 nombres.",
+    copy: "Copiar", copied: "Copiado", link: "Copiar enlace", linkCopied: "Enlace copiado", linkTooLong: "Demasiado largo para un enlace: copia el texto.", print: "Imprimir",
+    drawnAt: (d) => `Sorteo del ${d}`, shared: "Resultado abierto desde un enlace", ownDraw: "Hacer mi propio sorteo",
+    orderHint: "La lista tal como la has escrito. Sortea el orden para saber quién va primero.",
+    privacy: "Tus nombres se quedan en este navegador: no se envía nada.", colon: ": ", locale: "es",
+    importFailed: "No se ha podido leer este archivo. Prueba con un archivo .txt, .csv o .xlsx.",
+    examples: ["Lucía", "Hugo", "Martina", "Mateo", "Sofía", "Leo", "Valeria", "Daniel", "Paula", "Pablo", "Carmen", "Álvaro"],
+  },
+  pt: {
+    names: "Seus nomes", count: (n) => `${n} ${n === 1 ? "nome" : "nomes"}`, placeholder: "Um nome por linha", tooMany: `A lista aceita no máximo ${LIST_MAX} nomes.`,
+    importFile: "Importar", dedupe: (n) => `Remover ${n} ${n === 1 ? "duplicado" : "duplicados"}`, clear: "Limpar",
+    byCount: "Número de times", bySize: "Pessoas por time", settings: "Como dividir o grupo", fewer: "Um a menos", more: "Um a mais",
+    captains: "Escolher um capitão por time", team: (i) => `Time ${i + 1}`, captain: "capitão",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n} nomes · ${sizes.length} ${sizes.length === 1 ? "time" : "times"} ${even ? `de ${sizes[0]}` : `(${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} ${n === 1 ? "nome" : "nomes"} para embaralhar`,
+    numbersSummary: (count, min, max, unique) => `${count} ${count === 1 ? "número" : "números"} entre ${min} e ${max}${unique && count > 1 ? ", sem repetição" : ""}`,
+    launch: { teams: "Sortear os times", order: "Embaralhar a lista", numbers: "Sortear os números" },
+    again: { teams: "Sortear novos times", order: "Embaralhar de novo", numbers: "Sortear de novo" },
+    from: "De", to: "Até", howMany: "Quantos", unique: "Sem repetição", sort: "Ordenar do menor para o maior",
+    presets: "Intervalos comuns", span: (lo, hi) => `${lo} a ${hi}`,
+    errors: {
+      range: "Digite dois números inteiros, o primeiro menor que o segundo.",
+      count: `De 1 a ${NUMBERS_MAX} números por sorteio.`,
+      unique: "Este intervalo não tem números suficientes para um sorteio sem repetição.",
+    },
+    needTwo: "Adicione pelo menos 2 nomes.",
+    copy: "Copiar", copied: "Copiado", link: "Copiar link", linkCopied: "Link copiado", linkTooLong: "Longo demais para um link: copie o texto.", print: "Imprimir",
+    drawnAt: (d) => `Sorteio de ${d}`, shared: "Resultado aberto por um link", ownDraw: "Fazer meu sorteio",
+    orderHint: "A lista como você digitou. Embaralhe para definir a ordem.",
+    privacy: "Seus nomes ficam neste navegador: nada é enviado.", colon: ": ", locale: "pt-BR",
+    importFailed: "Não foi possível ler este arquivo. Tente um arquivo .txt, .csv ou .xlsx.",
+    examples: ["Ana", "Lucas", "Júlia", "Pedro", "Mariana", "Gabriel", "Beatriz", "Rafael", "Larissa", "Thiago", "Camila", "Bruno"],
+  },
+  de: {
+    names: "Deine Namen", count: (n) => `${n} ${n === 1 ? "Name" : "Namen"}`, placeholder: "Ein Name pro Zeile", tooMany: `Die Liste fasst höchstens ${LIST_MAX} Namen.`,
+    importFile: "Importieren", dedupe: (n) => `${n} ${n === 1 ? "Duplikat" : "Duplikate"} entfernen`, clear: "Leeren",
+    byCount: "Anzahl der Teams", bySize: "Personen pro Team", settings: "Aufteilung der Gruppe", fewer: "Eins weniger", more: "Eins mehr",
+    captains: "Pro Team einen Kapitän bestimmen", team: (i) => `Team ${i + 1}`, captain: "Kapitän",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      const of = sizes.length === 1 ? `mit ${sizes[0]}` : `mit je ${sizes[0]}`;
+      return `${n} Namen · ${sizes.length} ${sizes.length === 1 ? "Team" : "Teams"} ${even ? of : `(${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} ${n === 1 ? "Name" : "Namen"} zum Mischen`,
+    numbersSummary: (count, min, max, unique) => `${count} ${count === 1 ? "Zahl" : "Zahlen"} zwischen ${min} und ${max}${unique && count > 1 ? ", ohne Wiederholung" : ""}`,
+    launch: { teams: "Teams auslosen", order: "Liste mischen", numbers: "Zahlen ziehen" },
+    again: { teams: "Neue Teams auslosen", order: "Neu mischen", numbers: "Neu ziehen" },
+    from: "Von", to: "Bis", howMany: "Anzahl", unique: "Ohne Wiederholung", sort: "Aufsteigend sortieren",
+    presets: "Häufige Bereiche", span: (lo, hi) => `${lo}–${hi}`,
+    errors: {
+      range: "Gib zwei ganze Zahlen ein, die erste kleiner als die zweite.",
+      count: `Zwischen 1 und ${NUMBERS_MAX} Zahlen pro Ziehung.`,
+      unique: "Dieser Bereich enthält nicht genug Zahlen für eine Ziehung ohne Wiederholung.",
+    },
+    needTwo: "Trag mindestens 2 Namen ein.",
+    copy: "Kopieren", copied: "Kopiert", link: "Link kopieren", linkCopied: "Link kopiert", linkTooLong: "Zu lang für einen Link: Kopier stattdessen den Text.", print: "Drucken",
+    drawnAt: (d) => `Auslosung vom ${d}`, shared: "Ergebnis aus einem Link", ownDraw: "Selbst auslosen",
+    orderHint: "Die Liste, wie du sie eingegeben hast. Misch sie, um die Reihenfolge auszulosen.",
+    privacy: "Deine Namen bleiben in diesem Browser: Es wird nichts gesendet.", colon: ": ", locale: "de",
+    importFailed: "Diese Datei konnte nicht gelesen werden. Versuch es mit einer .txt-, .csv- oder .xlsx-Datei.",
+    examples: ["Emma", "Noah", "Mia", "Leon", "Hannah", "Paul", "Lena", "Felix", "Marie", "Jonas", "Clara", "Max"],
+  },
+  it: {
+    names: "I tuoi nomi", count: (n) => `${n} ${n === 1 ? "nome" : "nomi"}`, placeholder: "Un nome per riga", tooMany: `L'elenco si ferma a ${LIST_MAX} nomi.`,
+    importFile: "Importa", dedupe: (n) => `Rimuovi ${n} ${n === 1 ? "duplicato" : "duplicati"}`, clear: "Svuota",
+    byCount: "Numero di squadre", bySize: "Persone per squadra", settings: "Come dividere il gruppo", fewer: "Uno in meno", more: "Uno in più",
+    captains: "Scegli un capitano per squadra", team: (i) => `Squadra ${i + 1}`, captain: "capitano",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n} nomi · ${sizes.length} ${sizes.length === 1 ? "squadra" : "squadre"} ${even ? `da ${sizes[0]}` : `(${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} ${n === 1 ? "nome" : "nomi"} da mettere in ordine`,
+    numbersSummary: (count, min, max, unique) => `${count} ${count === 1 ? "numero" : "numeri"} tra ${min} e ${max}${unique && count > 1 ? ", senza ripetizioni" : ""}`,
+    launch: { teams: "Crea le squadre", order: "Estrai l'ordine", numbers: "Estrai i numeri" },
+    again: { teams: "Crea nuove squadre", order: "Estrai un nuovo ordine", numbers: "Estrai di nuovo" },
+    from: "Da", to: "A", howMany: "Quanti", unique: "Senza ripetizioni", sort: "Ordina dal più piccolo al più grande",
+    presets: "Intervalli comuni", span: (lo, hi) => `${lo}–${hi}`,
+    errors: {
+      range: "Inserisci due numeri interi, il primo più piccolo del secondo.",
+      count: `Da 1 a ${NUMBERS_MAX} numeri per estrazione.`,
+      unique: "Questo intervallo non contiene abbastanza numeri per un'estrazione senza ripetizioni.",
+    },
+    needTwo: "Aggiungi almeno 2 nomi.",
+    copy: "Copia", copied: "Copiato", link: "Copia link", linkCopied: "Link copiato", linkTooLong: "Troppo lungo per un link: copia il testo.", print: "Stampa",
+    drawnAt: (d) => `Estrazione del ${d}`, shared: "Risultato aperto da un link", ownDraw: "Fai la tua estrazione",
+    orderHint: "L'elenco come l'hai scritto. Estrai l'ordine per sapere chi comincia.",
+    privacy: "I tuoi nomi restano in questo browser: non viene inviato nulla.", colon: ": ", locale: "it",
+    importFailed: "Impossibile leggere questo file. Prova con un file .txt, .csv o .xlsx.",
+    examples: ["Sofia", "Leonardo", "Giulia", "Francesco", "Aurora", "Alessandro", "Ginevra", "Lorenzo", "Alice", "Mattia", "Emma", "Tommaso"],
+  },
 };
 
 // The colours of the wheel, in turn; `ink` says which ones need dark text.

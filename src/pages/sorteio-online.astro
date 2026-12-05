@@ -18,7 +18,12 @@ const principles = [{"t": "Aleatoriedade de nível criptográfico", "d": "Cada s
 const uses = [{"t": "Sorteios no Instagram e no TikTok", "d": "Cole a lista de participantes, um nome por linha, e gire a roleta gravando a tela: seus seguidores veem que o vencedor sai ao acaso."}, {"t": "Na sala de aula", "d": "Escolha quem responde, quem vai ao quadro ou a ordem das apresentações, sem que ninguém pense que existe favorito."}, {"t": "Ordem e turnos", "d": "Quem começa a partida, quem fala primeiro na reunião, quem fica com a tarefa da semana."}, {"t": "Decisões do dia a dia", "d": "O que jantar, que filme ver, aonde ir no fim de semana: a roleta decide e ninguém discute."}];
 
 // Each tool is shown by its small wheel: unequal slices for the weighted draw.
+// The draws that are not a wheel are shown on a sheet of paper: two teams, a numbered list, a ball.
+const PAPER = "hsl(var(--card))";
 const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }[] = [
+  { href: "/sorteador-de-times", t: "Sorteador de times", d: "Divida uma lista em times do mesmo tamanho, por número de times ou por pessoas por time.", mw: PAPER, glyph: "teams" },
+  { href: "/embaralhar-lista", t: "Embaralhar lista", d: "Embaralhe uma lista e receba uma ordem numerada, para mostrar, copiar ou imprimir.", mw: PAPER, glyph: "order" },
+  { href: "/sorteador-de-numeros", t: "Sorteador de números", d: "Um ou vários números entre dois limites, com ou sem repetição: brindes, número da sorte, dado.", mw: "var(--amber)", glyph: "number" },
   { href: "/roleta-com-porcentagem", t: "Roleta com porcentagem", d: "Dê a cada opção a sua própria chance, em porcentagem ou em peso, e sorteie vários vencedores sem repetir.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
   { href: "/roleta-de-nomes", t: "Roleta de nomes", d: "Cole uma lista de nomes e sorteie um: chamada na sala de aula, ordem de apresentação, voluntários." },
   { href: "/amigo-secreto", t: "Amigo secreto", d: "Ninguém tira o próprio nome, e cada pessoa recebe um link privado: sem e-mail nem cadastro.", mw: "conic-gradient(from -90deg, var(--rose) 0 90deg, var(--emerald) 0 180deg, var(--rose) 0 270deg, var(--emerald) 0)" },
@@ -117,11 +122,28 @@ const jsonLd = {
       </section>
 
       <section class="band is-tinted">
-        <h2 class="band-title">Uma roleta para cada situação</h2>
+        <h2 class="band-title">Um sorteio para cada situação</h2>
         <div class="tool-list">
           {tools.map(({ href, t, d, mw, glyph }) => (
             <a href={href} class="tool">
               <span class:list={["mini-wheel", glyph && "is-plain"]} style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true">
+                {glyph === "teams" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <g fill="var(--rose)"><circle cx="11" cy="14" r="3.6" /><circle cx="14.5" cy="22" r="3.6" /><circle cx="11" cy="29.5" r="3.6" /></g>
+                    <g fill="var(--sky)"><circle cx="29" cy="14" r="3.6" /><circle cx="25.5" cy="22" r="3.6" /><circle cx="29" cy="29.5" r="3.6" /></g>
+                  </svg>
+                )}
+                {glyph === "order" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="11.5" cy="13" r="3" fill="var(--rose)" /><circle cx="11.5" cy="20" r="3" fill="var(--sky)" /><circle cx="11.5" cy="27" r="3" fill="var(--amber)" />
+                    <path d="M18 13h11M18 20h11M18 27h7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                )}
+                {glyph === "number" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <text x="20" y="27.5" text-anchor="middle" font-size="21" font-weight="800" fill="#1d1b22" style="font-family: var(--wheel-font)">7</text>
+                  </svg>
+                )}
                 {glyph === "coin" && (
                   <svg viewBox="0 0 40 40" focusable="false">
                     <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />
