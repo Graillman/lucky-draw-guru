@@ -14,7 +14,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones', '/random-number-picker': '/generador-de-numeros-aleatorios' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes', '/random-number-picker': '/sorteador-de-numeros' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni' },
-  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad' },
+  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator' },
 };
 
 /** Secret Santa has a page in nine languages, each under the name people search for. */
@@ -56,7 +56,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/sorteador-de-times', label: 'Sorteador de times', subtitle: 'Times iguais, sorteados na hora', icon: 'teams' },
     { path: '/embaralhar-lista', label: 'Embaralhar lista', subtitle: 'Uma lista embaralhada e numerada', icon: 'order' },
   ],
-  de: [SANTA.de],
+  de: [
+    SANTA.de,
+    { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Teams, per Zufall', icon: 'teams' },
+    { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Eine Liste, gemischt und nummeriert', icon: 'order' },
+  ],
   it: [SANTA.it],
   nl: [SANTA.nl],
   pl: [SANTA.pl],

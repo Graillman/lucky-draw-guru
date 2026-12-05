@@ -1,5 +1,5 @@
 // Teams, order of passage, numbers: the texts of each page, in English, French,
-// Spanish and Portuguese (components/DrawToolPage.astro; the tool is
+// Spanish, Portuguese and German (components/DrawToolPage.astro; the tool is
 // components/DrawToolsIsland.tsx).
 //
 // Written from what the tool does (lib/groupDraw.ts): a Fisher–Yates shuffle
@@ -12,7 +12,7 @@
 // Addresses: the name competing tools give each draw in that language
 // ("generador de equipos aleatorios", "orden aleatorio", "generador de
 // números aleatorios"; "sorteador de times", "embaralhar lista", "sorteador
-// de números").
+// de números"; "Gruppen einteilen", "Liste mischen", "Zufallszahlengenerator").
 
 import type { DrawTool } from '@/components/DrawToolsIsland';
 
@@ -21,7 +21,7 @@ interface QA { q: string; a: string }
 interface Link { href: string; title: string; desc: string }
 
 /** The languages these pages exist in; the first one is the default of each hreflang cluster. */
-export const DRAW_LANGS = ['en', 'fr', 'es', 'pt'] as const;
+export const DRAW_LANGS = ['en', 'fr', 'es', 'pt', 'de'] as const;
 export type DrawLang = (typeof DRAW_LANGS)[number];
 
 export interface DrawPage {
@@ -62,7 +62,10 @@ export type DrawSlug =
   | 'generador-de-numeros-aleatorios'
   | 'sorteador-de-times'
   | 'embaralhar-lista'
-  | 'sorteador-de-numeros';
+  | 'sorteador-de-numeros'
+  | 'gruppen-einteilen'
+  | 'liste-mischen'
+  | 'zufallszahlengenerator';
 
 export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   "tirage-au-sort-equipes": {
@@ -1678,6 +1681,411 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "href": "/roleta-com-porcentagem",
         "title": "Roleta com porcentagem",
         "desc": "Quando uma opção deve ter mais chance do que outra."
+      }
+    ]
+  },
+  "gruppen-einteilen": {
+    "lang": "de",
+    "tool": "teams",
+    "path": "/gruppen-einteilen",
+    "locale": "de_DE",
+    "title": "Gruppen einteilen: Teams zufällig auslosen, kostenlos",
+    "description": "Namen einfügen, Anzahl der Teams oder Personen pro Team wählen, auslosen: gleich große Gruppen per Zufall. Kostenlos, ohne Anmeldung, direkt im Browser.",
+    "h1": "Gruppen einteilen",
+    "sub": "Gleich große Teams, per Zufall ausgelost",
+    "homeLabel": "Startseite",
+    "crumb": "Gruppen einteilen",
+    "stepsTitle": "So teilst du Gruppen per Zufall ein",
+    "steps": [
+      {
+        "title": "Namen einfügen",
+        "text": "Ein Name pro Zeile, oder du importierst eine Excel-, CSV- oder Textdatei. Die Liste fasst bis zu 500 Namen."
+      },
+      {
+        "title": "Aufteilung wählen",
+        "text": "„Anzahl der Teams“ oder „Personen pro Team“. Die Zeile über den Teams zeigt das Ergebnis schon vor der Auslosung: „13 Namen · 4 Teams (4, 3, 3, 3)“."
+      },
+      {
+        "title": "Teams auslosen",
+        "text": "Klick auf „Teams auslosen“: Die Namen werden gemischt und reihum verteilt wie Spielkarten. „Neue Teams auslosen“ lost komplett neu aus."
+      },
+      {
+        "title": "Ergebnis festhalten",
+        "text": "„Kopieren“ liefert die Teams als Text, etwa für den Gruppenchat, „Link kopieren“ eine Adresse, die dieses Ergebnis wieder öffnet, und „Drucken“ bringt sie aufs Papier."
+      }
+    ],
+    "factsTitle": "So werden die Teams ausgelost",
+    "factsLede": "Was das Tool macht, wenn du auf den Knopf drückst.",
+    "facts": [
+      {
+        "title": "Erst mischen, dann verteilen",
+        "text": "Die ganze Liste wird mit dem kryptografischen Zufallsgenerator deines Browsers gemischt, <code>crypto.getRandomValues()</code>, dann werden die Namen reihum auf die Teams verteilt. Jede Person hat dieselbe Chance, in jedem Team zu landen."
+      },
+      {
+        "title": "Gleich große Teams",
+        "text": "Die Teamgrößen unterscheiden sich höchstens um eine Person. Gibst du Personen pro Team vor, bleibt niemand allein: 13 Personen in Zweierteams ergeben fünf Paare und eine Dreiergruppe."
+      },
+      {
+        "title": "Zufall, nicht Können",
+        "text": "Das Tool weiß nichts über Alter oder Spielstärke: Es lost aus, es gleicht keine Stärken aus. Weiter unten steht, wie du die Stärksten verteilst."
+      },
+      {
+        "title": "Deine Namen bleiben bei dir",
+        "text": "Die Liste wird in deinem Browser gespeichert und nirgendwohin gesendet. Der Link zum Teilen trägt das Ergebnis hinter dem Zeichen #, einem Teil der Adresse, den der Browser nicht an den Server überträgt."
+      }
+    ],
+    "usesTitle": "Wofür man Teams auslost",
+    "uses": [
+      {
+        "title": "Sportunterricht und Verein",
+        "text": "Mannschaften in zehn Sekunden, ohne das Wählen, bei dem am Ende jemand als Letzter übrig bleibt."
+      },
+      {
+        "title": "Gruppenarbeit",
+        "text": "Zweier-, Dreier- oder Vierergruppen für ein Referat oder ein Projekt. Die Auslosung mischt die üblichen Grüppchen durch."
+      },
+      {
+        "title": "Turniere und Spieleabende",
+        "text": "Kicker, Volleyball, Brettspiele, E-Sport: Namen einfügen, Anzahl der Teams festlegen, Ergebnis auf dem Bildschirm zeigen."
+      },
+      {
+        "title": "Workshops und Teamevents",
+        "text": "Gleich große Tischgruppen für einen Workshop oder zum Kennenlernen, mit Leuten, die sonst nicht zusammenarbeiten."
+      }
+    ],
+    "textTitle": "Die Stärksten verteilen: auslosen mit Lostöpfen",
+    "text": [
+      "Eine reine Zufallsauslosung kann deine drei besten Spieler ins selbe Team stecken. Wenn die Spielstärke zählt, mach es wie bei Turnierauslosungen: ein Lostopf pro Leistungsstufe. Zuerst werden die Gesetzten gezogen, einer pro Team, dann der Rest der Gruppe.",
+      "Mit diesem Tool: Füg nur die stärksten Spieler ein, so viele, wie es Teams gibt, und lose die Teams aus: Jedes Team bekommt einen. Notier das Ergebnis, wiederhol die Auslosung mit den übrigen Spielern und derselben Anzahl Teams und füg beide Ergebnisse zusammen. Jedes Team hat dann seinen starken Spieler, und alles andere ist Zufall."
+    ],
+    "faqTitle": "Fragen zum Einteilen von Gruppen",
+    "faq": [
+      {
+        "q": "Wie teile ich Gruppen zufällig ein?",
+        "a": "Füg einen Namen pro Zeile ein, wähl die Anzahl der Teams oder der Personen pro Team und klick auf „Teams auslosen“. Die Liste wird gemischt, und die Namen werden reihum verteilt. Kostenlos und ohne Anmeldung."
+      },
+      {
+        "q": "Was passiert, wenn es nicht aufgeht?",
+        "a": "Die Teamgrößen unterscheiden sich höchstens um eine Person. Gibst du Personen pro Team vor, kommen die Übrigen in bestehende Teams oder bilden ein weiteres Team, wenn es genug sind: Niemand bleibt allein. Die Zeile über den Teams zeigt die Größen schon vor der Auslosung."
+      },
+      {
+        "q": "Kann ich auch Paare auslosen?",
+        "a": "Ja: Wähl „Personen pro Team“ und stell 2 ein. Bei einer ungeraden Zahl wird aus einem Paar eine Dreiergruppe. Das passt für Doppel beim Tischtennis ebenso wie für Partnerarbeit."
+      },
+      {
+        "q": "Sind die Teams gleich stark?",
+        "a": "Nein. Die Auslosung ist reiner Zufall und berücksichtigt weder Spielstärke noch Alter. Um die Stärksten zu verteilen, lose sie zuerst getrennt aus, einen pro Team, und danach den Rest der Gruppe."
+      },
+      {
+        "q": "Kann das Tool Kapitäne bestimmen?",
+        "a": "Ja: Schalt „Pro Team einen Kapitän bestimmen“ ein. Der erste Name, der einem Team zugeteilt wird, ist als Kapitän markiert. Weil die Liste vor dem Verteilen gemischt wird, hat jede Person dieselbe Chance darauf."
+      },
+      {
+        "q": "Wie speichere oder teile ich das Ergebnis?",
+        "a": "„Kopieren“ legt die Teams als Text in die Zwischenablage, fertig zum Einfügen in eine Nachricht. „Link kopieren“ liefert eine Adresse, die dieses Ergebnis mit Datum wieder öffnet. „Drucken“ druckt nur die Teams."
+      },
+      {
+        "q": "Beweist der Link, dass fair gelost wurde?",
+        "a": "Nein: Der Link enthält das Ergebnis, sagt aber nicht, wie oft vorher gelost wurde. Wenn es um etwas geht, lose vor den Augen der Beteiligten aus."
+      },
+      {
+        "q": "Werden meine Namen gespeichert?",
+        "a": "Nur in deinem Browser, damit du sie beim nächsten Besuch und in den anderen Auslosungen wiederfindest. An einen Server wird nichts gesendet; „Leeren“ leert die Liste."
+      }
+    ],
+    "linksTitle": "Weitere Auslosungen",
+    "links": [
+      {
+        "href": "/liste-mischen",
+        "title": "Liste mischen",
+        "desc": "Dieselbe Liste, gemischt und nummeriert."
+      },
+      {
+        "href": "/zufallszahlengenerator",
+        "title": "Zufallszahlengenerator",
+        "desc": "Eine oder mehrere Zahlen zwischen zwei Grenzen."
+      },
+      {
+        "href": "/zufallsgenerator",
+        "title": "Glücksrad online",
+        "desc": "Das Rad: ein Gewinner, per Zufall aus deiner Liste."
+      },
+      {
+        "href": "/namenrad",
+        "title": "Glücksrad mit Namen",
+        "desc": "Ein Name nach dem anderen, vor der ganzen Klasse."
+      },
+      {
+        "href": "/gluecksrad-mit-prozent",
+        "title": "Glücksrad mit Prozent",
+        "desc": "Wenn eine Option mehr Chancen haben soll als eine andere."
+      },
+      {
+        "href": "/wichteln-auslosen",
+        "title": "Wichteln auslosen",
+        "desc": "Wer wen beschenkt: ein privater Link pro Person."
+      }
+    ]
+  },
+  "liste-mischen": {
+    "lang": "de",
+    "tool": "order",
+    "path": "/liste-mischen",
+    "locale": "de_DE",
+    "title": "Liste mischen: zufällige Reihenfolge für Namen auslosen",
+    "description": "Liste einfügen und mischen: eine zufällige, nummerierte Reihenfolge für Referate, Turniere und Meetings. Kopieren, teilen oder drucken. Kostenlos.",
+    "h1": "Liste mischen",
+    "sub": "Namen einfügen, zufällige Reihenfolge erhalten",
+    "homeLabel": "Startseite",
+    "crumb": "Liste mischen",
+    "stepsTitle": "So lost du eine Reihenfolge aus",
+    "steps": [
+      {
+        "title": "Liste einfügen",
+        "text": "Ein Eintrag pro Zeile: Schüler, Vortragende, Teams, Themen. Du kannst auch eine Excel-, CSV- oder Textdatei importieren."
+      },
+      {
+        "title": "Mischen",
+        "text": "Klick auf „Liste mischen“. Die ganze Liste wird gemischt, und jeder Eintrag bekommt seinen Platz."
+      },
+      {
+        "title": "Zeigen, kopieren, drucken",
+        "text": "Die Reihenfolge ist auch am Beamer gut lesbar. „Kopieren“ liefert die nummerierte Liste, „Link kopieren“ eine Adresse, die dieses Ergebnis wieder öffnet, und „Drucken“ ein Blatt zum Aushängen."
+      }
+    ],
+    "factsTitle": "So wird die Reihenfolge ausgelost",
+    "factsLede": "Einmal komplett mischen statt mehrmals ziehen.",
+    "facts": [
+      {
+        "title": "Mischen nach Fisher-Yates",
+        "text": "Das Tool mischt nach dem Fisher-Yates-Verfahren mit dem kryptografischen Zufallsgenerator des Browsers, <code>crypto.getRandomValues()</code>. Jede mögliche Reihenfolge ist gleich wahrscheinlich: 120 bei 5 Namen, mehr als 3,6 Millionen bei 10."
+      },
+      {
+        "title": "Jeder Eintrag genau einmal",
+        "text": "Es ist ein Ziehen ohne Zurücklegen: Niemand kommt doppelt vor, niemand fehlt. Zwei gleiche Zeilen zählen als zwei Personen; gibt es doppelte Namen, erscheint ein Knopf, der sie entfernt."
+      },
+      {
+        "title": "Kein Platz ist im Vorteil",
+        "text": "Ob ein Name in deiner Liste oben oder unten steht, spielt keine Rolle: Jeder Eintrag hat dieselbe Chance auf jeden Platz, den ersten wie den letzten."
+      },
+      {
+        "title": "Deine Namen bleiben bei dir",
+        "text": "Die Liste wird in deinem Browser gespeichert und nirgendwohin gesendet. Der Link zum Teilen trägt das Ergebnis hinter dem Zeichen #, einem Teil der Adresse, den der Browser nicht an den Server überträgt."
+      }
+    ],
+    "usesTitle": "Wann man eine Reihenfolge auslost",
+    "uses": [
+      {
+        "title": "Referate und mündliche Prüfungen",
+        "text": "Die Reihenfolge, vor der ganzen Klasse ausgelost: keine Diskussion mehr, wer anfangen muss."
+      },
+      {
+        "title": "Spiele und Turniere",
+        "text": "Wer anfängt, wer Aufschlag hat, wer auf welcher Bahn startet, ganz ohne gefaltete Zettel."
+      },
+      {
+        "title": "Meetings und Dailys",
+        "text": "Die Reihenfolge der Wortmeldungen, damit nicht immer dieselbe Person beginnt."
+      },
+      {
+        "title": "Themen verteilen",
+        "text": "Misch die Personen, misch die Themen und ordne beide Listen Platz für Platz einander zu."
+      }
+    ],
+    "textTitle": "Alles auf einmal oder ein Name nach dem anderen?",
+    "text": [
+      "Beide Wege sind gleich zufällig. Die ganze Reihenfolge auf einmal auszulosen passt, wenn sie vorher angekündigt oder ausgehängt wird: Alle wissen, wann sie dran sind. Einen Namen nach dem anderen zu ziehen, mit dem <a class=\"link-ink\" href=\"/namenrad\">Glücksrad mit Namen</a> und dem Knopf „Gewinner entfernen und neu drehen“, hält die Spannung: Niemand weiß, wer als Nächstes kommt.",
+      "Mathematisch ist es dasselbe Ziehen ohne Zurücklegen: In beiden Fällen ist jede vollständige Reihenfolge gleich wahrscheinlich. Entscheide nach der Stimmung, die du haben willst, nicht nach der Fairness."
+    ],
+    "faqTitle": "Fragen zum Mischen von Listen",
+    "faq": [
+      {
+        "q": "Wie bringe ich eine Liste in zufällige Reihenfolge?",
+        "a": "Füg einen Eintrag pro Zeile ein und klick auf „Liste mischen“. Die ganze Liste wird gemischt und nummeriert. Kostenlos, ohne Anmeldung, und die Liste bleibt in deinem Browser."
+      },
+      {
+        "q": "Ist die Reihenfolge wirklich zufällig?",
+        "a": "Ja. Gemischt wird mit crypto.getRandomValues(), dem kryptografischen Zufallsgenerator des Browsers, nach dem Fisher-Yates-Verfahren: Jede mögliche Reihenfolge hat exakt dieselbe Wahrscheinlichkeit."
+      },
+      {
+        "q": "Kann ich mehrere Gruppen mischen?",
+        "a": "Ja, eine Gruppe nach der anderen: erste Gruppe einfügen, mischen, Ergebnis kopieren oder drucken, dann die nächste. Um die Leute zuerst in Gruppen aufzuteilen, nimm <a class=\"link-ink\" href=\"/gruppen-einteilen\">Gruppen einteilen</a>."
+      },
+      {
+        "q": "Kann ich Themen zufällig verteilen?",
+        "a": "Ja: Misch die Personen, dann die Themen, und ordne beide Listen Platz für Platz einander zu. Die erste Person bekommt das erste Thema und so weiter."
+      },
+      {
+        "q": "Wie zeige oder drucke ich die Reihenfolge?",
+        "a": "Das Ergebnis ist ein nummeriertes Blatt, bei langen Listen in zwei Spalten. „Drucken“ druckt nur dieses Blatt, ohne den Rest der Seite."
+      },
+      {
+        "q": "Wie zeige ich, dass nur einmal gemischt wurde?",
+        "a": "Misch vor den Augen der Beteiligten: Das ist der einzige echte Beweis. Der Link zum Teilen öffnet das Ergebnis mit Datum, sagt aber nicht, wie oft vorher gemischt wurde."
+      }
+    ],
+    "linksTitle": "Weitere Auslosungen",
+    "links": [
+      {
+        "href": "/gruppen-einteilen",
+        "title": "Gruppen einteilen",
+        "desc": "Dieselbe Liste, aufgeteilt in gleich große Teams."
+      },
+      {
+        "href": "/namenrad",
+        "title": "Glücksrad mit Namen",
+        "desc": "Ein Name nach dem anderen, damit es spannend bleibt."
+      },
+      {
+        "href": "/zufallsgenerator",
+        "title": "Glücksrad online",
+        "desc": "Das Rad: ein Gewinner, per Zufall aus deiner Liste."
+      },
+      {
+        "href": "/zufallszahlengenerator",
+        "title": "Zufallszahlengenerator",
+        "desc": "Eine oder mehrere Zahlen zwischen zwei Grenzen."
+      },
+      {
+        "href": "/entscheidungsrad",
+        "title": "Entscheidungsrad",
+        "desc": "Optionen statt Namen: Essen, Film oder womit du anfängst."
+      },
+      {
+        "href": "/wichteln-auslosen",
+        "title": "Wichteln auslosen",
+        "desc": "Wer wen beschenkt: ein privater Link pro Person."
+      }
+    ]
+  },
+  "zufallszahlengenerator": {
+    "lang": "de",
+    "tool": "numbers",
+    "path": "/zufallszahlengenerator",
+    "locale": "de_DE",
+    "title": "Zufallszahlengenerator: Zufallszahlen online auslosen",
+    "description": "Zieh eine oder mehrere Zufallszahlen zwischen zwei Grenzen, mit oder ohne Wiederholung: Losnummern, Gewinnzahl, Würfel. Kostenlos, ohne Anmeldung.",
+    "h1": "Zufallszahlengenerator",
+    "sub": "Eine oder mehrere Zahlen zwischen zwei Grenzen",
+    "homeLabel": "Startseite",
+    "crumb": "Zufallszahlengenerator",
+    "stepsTitle": "So ziehst du Zufallszahlen",
+    "steps": [
+      {
+        "title": "Bereich festlegen",
+        "text": "Die kleinste und die größte mögliche Zahl, beide eingeschlossen: 1 bis 100, 1 bis 6 für einen Würfel, 1 bis zur Zahl der verkauften Lose bei einer Tombola."
+      },
+      {
+        "title": "Anzahl wählen",
+        "text": "Zwischen 1 und 100 Zahlen pro Ziehung. „Ohne Wiederholung“ sorgt dafür, dass keine Zahl zweimal kommt."
+      },
+      {
+        "title": "Ziehen",
+        "text": "Die Kugeln erscheinen eine nach der anderen. „Aufsteigend sortieren“ ordnet sie; „Kopieren“ liefert die Liste, „Link kopieren“ eine Adresse, die dieses Ergebnis wieder öffnet."
+      }
+    ],
+    "factsTitle": "So werden die Zahlen gezogen",
+    "factsLede": "Was jeder Zahl dieselbe Chance gibt.",
+    "facts": [
+      {
+        "title": "Ein kryptografischer Generator",
+        "text": "Jede Zahl kommt aus <code>crypto.getRandomValues()</code>, dem kryptografischen Zufallsgenerator des Browsers, nicht aus einer vorhersehbaren Formel."
+      },
+      {
+        "title": "Keine Zahl ist im Vorteil",
+        "text": "Das Tool verwirft die Werte, die die Ziehung verzerren würden (den „Modulo-Bias“): Jede Zahl im Bereich hat exakt dieselbe Wahrscheinlichkeit."
+      },
+      {
+        "title": "Mit oder ohne Zurücklegen",
+        "text": "„Ohne Wiederholung“ ist ein Ziehen ohne Zurücklegen: Eine gezogene Zahl kann nicht noch einmal kommen. Schalt es aus für ein Ziehen mit Zurücklegen, etwa mehrere Würfe eines Würfels."
+      },
+      {
+        "title": "Nichts wird gesendet",
+        "text": "Die Ziehung läuft in deinem Browser. Deine Einstellungen werden dort für den nächsten Besuch gespeichert."
+      }
+    ],
+    "usesTitle": "Wofür man Zahlen zieht",
+    "uses": [
+      {
+        "title": "Tombola und Losnummern",
+        "text": "Nummerier die Lose, stell den Bereich von 1 bis zum letzten verkauften Los ein und zieh so viele Zahlen, wie es Preise gibt."
+      },
+      {
+        "title": "Gewinner eines Gewinnspiels",
+        "text": "Nummerier die Teilnahmen in der Reihenfolge ihres Eingangs und zieh eine Zahl: Ihr Platz bestimmt den Gewinner."
+      },
+      {
+        "title": "Würfel und Spiele",
+        "text": "Ein Würfel mit 6, 20 oder 100 Seiten: Bereich einstellen und „Ohne Wiederholung“ ausschalten, um mehrere Würfel auf einmal zu werfen."
+      },
+      {
+        "title": "Aufgaben und Stichproben",
+        "text": "Eine Aufgabennummer, eine zufällige Seite, eine Stichprobe von Zeilen aus einer Tabelle."
+      }
+    ],
+    "textTitle": "Mit oder ohne Zurücklegen: Was passt wann?",
+    "text": [
+      "Beim Ziehen ohne Zurücklegen kann jede Zahl nur einmal kommen: wie bei einer Tombola, bei der ein Los nur einen Preis gewinnt. Beim Ziehen mit Zurücklegen steht die gezogene Zahl wieder zur Verfügung: wie bei einem Würfel, den man noch einmal wirft und der dreimal hintereinander eine 6 zeigen kann.",
+      "Der Unterschied verändert die Wahrscheinlichkeiten. 6 Zahlen ohne Zurücklegen aus 1 bis 49 zu ziehen, wie beim Lotto 6 aus 49, ergibt 13.983.816 mögliche Kombinationen, alle gleich wahrscheinlich. Mit Zurücklegen ist jede Ziehung unabhängig von der vorigen: Eine Zahl, die gerade gezogen wurde, kommt beim nächsten Mal genauso wahrscheinlich wie jede andere."
+    ],
+    "faqTitle": "Fragen zum Zufallszahlengenerator",
+    "faq": [
+      {
+        "q": "Wie ziehe ich eine Zufallszahl?",
+        "a": "Gib die kleinste und die größte Zahl ein, lass „Anzahl“ auf 1 und klick auf „Zahlen ziehen“. Beide Grenzen gehören zur Ziehung."
+      },
+      {
+        "q": "Ist das wirklich Zufall?",
+        "a": "Ja. Die Zahlen kommen aus crypto.getRandomValues(), dem kryptografischen Zufallsgenerator des Browsers, und das Tool gleicht den Modulo-Bias aus: Jede Zahl im Bereich hat exakt dieselbe Wahrscheinlichkeit."
+      },
+      {
+        "q": "Kann ich mehrere Zahlen ohne Wiederholung ziehen?",
+        "a": "Ja, bis zu 100 pro Ziehung. Mit „Ohne Wiederholung“ kommt jede Zahl nur einmal; der Bereich muss deshalb mindestens so viele Zahlen enthalten, wie du ziehen willst."
+      },
+      {
+        "q": "Gehen auch negative oder sehr große Zahlen?",
+        "a": "Ja: ganze Zahlen, auch negative, in einem Bereich von höchstens einer Milliarde Werten. Kommazahlen werden nicht unterstützt."
+      },
+      {
+        "q": "Wie lose ich mit einer Zahl einen Gewinner aus?",
+        "a": "Nummerier die Teilnehmenden in einer Reihenfolge, die alle nachprüfen können, etwa der Reihenfolge der Kommentare, gib die Regel vorher bekannt und zieh dann eine Zahl zwischen 1 und der Teilnehmerzahl. Um direkt unter Namen auszulosen, nimm das <a class=\"link-ink\" href=\"/zufallsgenerator\">Glücksrad</a>."
+      },
+      {
+        "q": "Kann das Tool Lottozahlen vorhersagen?",
+        "a": "Nein. Es zieht Zahlen per Zufall, zum Beispiel 6 ohne Wiederholung aus 1 bis 49, aber kein Tool kann eine künftige Ziehung vorhersehen, und eine Zahl, die schon gezogen wurde, ist beim nächsten Mal weder wahrscheinlicher noch unwahrscheinlicher."
+      }
+    ],
+    "linksTitle": "Weitere Auslosungen",
+    "links": [
+      {
+        "href": "/zufallsgenerator",
+        "title": "Glücksrad online",
+        "desc": "Das Rad: ein Gewinner, per Zufall aus deiner Liste."
+      },
+      {
+        "href": "/gruppen-einteilen",
+        "title": "Gruppen einteilen",
+        "desc": "Eine Liste, aufgeteilt in gleich große Teams."
+      },
+      {
+        "href": "/liste-mischen",
+        "title": "Liste mischen",
+        "desc": "Eine Liste, gemischt und nummeriert."
+      },
+      {
+        "href": "/kopf-oder-zahl",
+        "title": "Kopf oder Zahl",
+        "desc": "Eine Münze in der Luft, exakt 50/50."
+      },
+      {
+        "href": "/ja-oder-nein",
+        "title": "Ja-oder-Nein-Rad",
+        "desc": "Eine Frage, eine Antwort per Zufall."
+      },
+      {
+        "href": "/gluecksrad-mit-prozent",
+        "title": "Glücksrad mit Prozent",
+        "desc": "Wenn eine Option mehr Chancen haben soll als eine andere."
       }
     ]
   }
