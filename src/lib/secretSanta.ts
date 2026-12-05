@@ -62,7 +62,18 @@ export function parseNames(raw: string): string[] {
     .map((s) => (s.length > NAME_MAX ? Array.from(s).slice(0, NAME_MAX).join("").trim() : s));
 }
 
-const fold = (s: string) => s.normalize("NFC").toLocaleLowerCase();
+/** Capitals are folded by the language of the page, not of the browser: on the
+ *  Turkish page "İpek" and "ipek" are one name whatever language the phone is
+ *  set to, and on the other pages a Turkish phone folds like any other. */
+const fold = (s: string) => {
+  const text = s.normalize("NFC");
+  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  try {
+    return lang ? text.toLocaleLowerCase(lang) : text.toLowerCase();
+  } catch {
+    return text.toLowerCase();
+  }
+};
 
 /** Names written more than once (whatever the capitals), each listed once. */
 export function duplicateNames(names: string[]): string[] {

@@ -25,6 +25,7 @@ const page: LocalePage = {
     { href: '/wheel-spinner-for-presentations', t: 'Sertifikalı resmi çekiliş', d: 'Kazananlar ve yedekler sırayla, doğrulanabilir sertifika ve hikâye görseli (İngilizce).' },
     { href: '/weighted-random-picker', t: 'Yüzdeli çark', d: 'Her seçeneğe yüzde olarak kendi şansını ver (İngilizce).' },
     { href: '/instagram-giveaway-picker', t: 'Instagram çekilişi', d: 'Gönderideki tüm yorumlar tek tıkla, tekrarlar olmadan (İngilizce).' },
+    { href: '/random-number-generator', t: 'Rastgele sayı', d: 'Seçtiğin aralıktan bir ya da birkaç sayı, tekrarlı ya da tekrarsız (İngilizce).' },
   ],
   faqTitle: 'Sık sorulan sorular',
   faq: [

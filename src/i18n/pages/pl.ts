@@ -25,6 +25,7 @@ const page: LocalePage = {
     { href: '/wheel-spinner-for-presentations', t: 'Oficjalne losowanie z certyfikatem', d: 'Zwycięzcy i rezerwowi po kolei, certyfikat do sprawdzenia i grafika na relację (po angielsku).' },
     { href: '/weighted-random-picker', t: 'Koło z procentami', d: 'Nadaj każdej pozycji własną szansę w procentach (po angielsku).' },
     { href: '/instagram-giveaway-picker', t: 'Konkurs na Instagramie', d: 'Wszystkie komentarze posta jednym kliknięciem, bez powtórek (po angielsku).' },
+    { href: '/random-number-generator', t: 'Losowanie liczb', d: 'Jedna lub kilka liczb z wybranego zakresu, z powtórzeniami albo bez (po angielsku).' },
   ],
   faqTitle: 'Najczęstsze pytania',
   faq: [

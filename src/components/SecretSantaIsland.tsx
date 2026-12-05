@@ -4,6 +4,8 @@ import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { santaStrings, type SantaStrings } from "@/i18n/secretSanta";
+import ImportListButton, { importWords } from "@/components/ImportListButton";
+import type { ImportedEntry } from "@/lib/importList";
 import {
   BUDGET_MAX, NOTE_MAX, SANTA_MAX, SANTA_MIN, TITLE_MAX, TICKET_PARAM,
   decodeTicket, drawSanta, duplicateNames, encodeTicket, parseNames, sameName, ticketCodeFromHash, wheelFor,
@@ -13,9 +15,11 @@ import {
 // Secret Santa without a server.
 //
 // The organiser writes the names and draws. Each person then gets a private
-// link that carries, after its "#", the one name they drew: opening the link
-// shows a wheel that stops on that name. The organiser sends the links without
-// opening them, so nobody, organiser included, sees more than their own name.
+// link that carries, after its "#", what their page shows: their name, the
+// name they drew, other names of the group for the wheel and the event
+// details. Opening the link shows a wheel that stops on the name drawn. The
+// organiser sends the links without opening them, so nobody, organiser
+// included, sees more than the one name they drew.
 //
 // The page has two faces:
 //  - the organiser's (names, rules, the draw, the list of links);
@@ -387,6 +391,13 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
 
   const names = useMemo(() => parseNames(namesText), [namesText]);
   const dupes = useMemo(() => duplicateNames(names), [names]);
+  // A file of names (Excel, CSV, text) replaces the list, one name per line.
+  // A comma or a semicolon inside a name would cut it in two here: it becomes a space.
+  const imp = importWords(lang);
+  const importNames = useCallback((entries: ImportedEntry[]) => {
+    setNamesText(entries.map((e) => e.pseudo.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n"));
+    setError("");
+  }, []);
   // Rules whose two people are still in the list.
   const liveRules = useMemo(
     () => rules.filter((r) => names.some((n) => sameName(n, r.a)) && names.some((n) => sameName(n, r.b))),
@@ -638,7 +649,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
               <div className="santa-field ws-fill">
                 <div className="santa-label-row">
                   <label htmlFor="santa-names" className="santa-label">{t.namesLabel}</label>
-                  <span className="santa-count">{names.length > 0 ? t.count(names.length) : t.namesHint}</span>
+                  <span className="santa-label-side">
+                    <ImportListButton onImport={importNames} label={imp.label} title={imp.title} />
+                    <span className="santa-count">{names.length > 0 ? t.count(names.length) : t.namesHint}</span>
+                  </span>
                 </div>
                 <textarea
                   id="santa-names"

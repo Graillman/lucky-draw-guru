@@ -4346,7 +4346,9 @@ html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 }
 
 .santa-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
-.santa-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.santa-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+/* Beside the label: the file import, then the count. */
+.santa-label-side { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .santa-label { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
 .santa-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
 .santa-input {
