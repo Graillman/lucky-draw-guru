@@ -286,9 +286,39 @@ export async function readXlsx(data: ArrayBuffer): Promise<string[][]> {
   return rows;
 }
 
-/** Entries of a file chosen by the visitor: .xlsx, or any delimited or plain text. */
+/**
+ * The text of a file, or null when its bytes are not text (an image, a PDF,
+ * an old .xls…). UTF-8, UTF-16 with its byte-order mark, or Windows-1252:
+ * the encoding Excel gives a CSV on many computers, where reading it as
+ * UTF-8 would turn every accent into "\uFFFD".
+ */
+export function decodeText(bytes: Uint8Array): string | null {
+  if (bytes.length >= 2 && ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff))) {
+    return new TextDecoder(bytes[0] === 0xff ? "utf-16le" : "utf-16be").decode(bytes);
+  }
+  // Text holds no NUL and none of the control bytes below the tab (nor 14
+  // to 31, the escape apart): finding one means the file is something else.
+  const scan = bytes.subarray(0, 1024 * 1024);
+  for (let i = 0; i < scan.length; i++) {
+    const b = scan[i];
+    if (b < 9 || (b > 13 && b < 32 && b !== 27)) return null;
+  }
+  let text: string;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { text = new TextDecoder("windows-1252").decode(bytes); }
+  // Rich text is text to the eye of the test above, not a list.
+  return /^\uFEFF?\s*\{\\rtf/.test(text) ? null : text;
+}
+
+/** Entries of a file chosen by the visitor: an .xlsx workbook, or any delimited
+ *  or plain text. A file that is neither gives no entry. */
 export async function readListFile(file: File): Promise<ImportedEntry[]> {
+  const data = await file.arrayBuffer();
+  const bytes = new Uint8Array(data);
+  // A workbook by its name or type, or any zip (an .xlsx saved under another name).
+  const isZip = bytes.length > 3 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
   const isXlsx = /\.xlsx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  if (isXlsx) return tableToEntries(await readXlsx(await file.arrayBuffer()));
-  return parseListText(await file.text());
+  if (isXlsx || isZip) return tableToEntries(await readXlsx(data));
+  const text = decodeText(bytes);
+  return text === null ? [] : parseListText(text);
 }

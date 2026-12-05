@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
+import ImportListButton from "@/components/ImportListButton";
 import {
   EMBED_CREDIT, EMBED_HOME, EMBED_LANGS, EMBED_LAUNCH, EMBED_MAX_ENTRIES, EMBED_ORIGIN,
   type EmbedLang, embedQuery, escapeHtml, isEmbedLang, parseNames,
@@ -103,7 +104,10 @@ const EmbedBuilderIsland = () => {
 
       <div className="tool-panel">
         <div>
-          <label htmlFor="embed-names" className="opt-label">Names, one per line</label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="embed-names" className="opt-label">Names, one per line</label>
+            <ImportListButton onImport={(entries) => setText(entries.map((e) => e.pseudo).join("\n"))} label="Import" title="Import a file (CSV, TXT, Excel)" />
+          </div>
           <textarea
             id="embed-names"
             value={text}

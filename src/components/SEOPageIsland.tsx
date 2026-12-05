@@ -179,6 +179,15 @@ const GIVEAWAY_UI: Record<string, GiveawayUi> = {
   },
 };
 
+// The countdown switch shows on every page of this tool, so it has its words
+// in the four other languages of the localized pages too.
+const COUNTDOWN_UI: Record<string, { label: string; title: string }> = {
+  es: { label: "Cuenta atrás 3-2-1", title: "Muestra 3, 2, 1 antes de cada giro. Útil en directo o delante de una clase." },
+  pt: { label: "Contagem regressiva 3-2-1", title: "Mostra 3, 2, 1 antes de cada giro. Útil em uma live ou diante de uma turma." },
+  de: { label: "Countdown 3-2-1", title: "Zeigt 3, 2, 1 vor jedem Dreh. Praktisch im Stream oder vor einer Klasse." },
+  it: { label: "Conto alla rovescia 3-2-1", title: "Mostra 3, 2, 1 prima di ogni giro. Utile in diretta o davanti a una classe." },
+};
+
 // Several winners can be drawn with the roulette (one ball per winner) or with
 // the wheel. Labels of the switch, by language.
 const ANIM_UI: Record<string, { label: string; wheel: string; roulette: string; launch: string; again: string }> = {
@@ -1066,8 +1075,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 )}
               </>
             )}
-            <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={gw.countdownTitle}>
-              <span className="opt-label">{gw.countdown}</span>
+            <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={COUNTDOWN_UI[language]?.title ?? gw.countdownTitle}>
+              <span className="opt-label">{COUNTDOWN_UI[language]?.label ?? gw.countdown}</span>
               <input
                 type="checkbox"
                 className="switch"

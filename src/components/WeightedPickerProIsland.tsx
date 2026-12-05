@@ -19,6 +19,7 @@ import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { useHeaderImport } from '@/hooks/useHeaderImport';
+import ImportListButton, { importWords } from '@/components/ImportListButton';
 
 // ───── Types ────────────────────────────────────────────────────────────────
 interface Item {
@@ -545,12 +546,14 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     } catch { /* quota exceeded — ignore */ }
   }, [items, winnersCount, pctMode, percentDefault, example]);
 
-  // The header's Import (CSV/TXT) replaces the list, each entry with weight 1
-  // (not during a spin: the list is locked until the wheel stops).
-  useHeaderImport((list) => {
+  // A list from a file (the Import button of the panel, or the header's)
+  // replaces the list. A table with a column of weights keeps them; a plain
+  // list of names gives weight 1. Not during a spin: the list is locked until
+  // the wheel stops.
+  const importEntries = (list: { pseudo: string; weight: number }[]) => {
     if (spinningRef.current) return;
     const imported = list
-      .map(p => ({ id: uid(), name: p.pseudo.trim().slice(0, 60), weight: 1 }))
+      .map(p => ({ id: uid(), name: p.pseudo.trim().slice(0, 60), weight: clampWeight(p.weight) }))
       .filter(i => i.name.length > 0)
       .slice(0, MAX_ENTRIES);
     if (imported.length === 0) return;
@@ -559,7 +562,8 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
     setWinners([]);
     setLastWinners([]);
     setSimResult(null);
-  });
+  };
+  useHeaderImport(importEntries);
 
   const totalWeight = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const participants = useMemo(() => items.map(i => ({ pseudo: i.name, weight: i.weight })), [items]);
@@ -1065,6 +1069,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
           <button onClick={() => setBulkOpen(b => !b)} className="ws-tool" aria-label={L.bulkAria}>
             <FileText aria-hidden="true" /> {L.bulk}
           </button>
+          <ImportListButton onImport={importEntries} label={importWords(wlang).label} title={importWords(wlang).title} disabled={isSpinning} className="ws-tool" iconClassName="" />
             </div>
           </div>
         </aside>

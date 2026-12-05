@@ -15,6 +15,8 @@ const STR = {
     dupes: '{d} lignes en double : chacune compte comme une participation.',
     dedupe: 'Une seule ligne par participant',
     frozen: 'La liste est figée pendant le tirage. « Nouveau tirage » la libère.',
+    fileImport: 'Importer un fichier (Excel, CSV, TXT)',
+    fileNone: 'Aucun nom n’a pu être lu dans ce fichier.',
     igImport: 'Importer les commentaires d’une publication Instagram',
     igHref: '/tirage-au-sort-instagram',
     setup: 'Le tirage',
@@ -98,6 +100,8 @@ const STR = {
     dupes: '{d} duplicate lines: each counts as an entry.',
     dedupe: 'Keep one line per entrant',
     frozen: 'The list is locked during the draw. “New draw” unlocks it.',
+    fileImport: 'Import a file (Excel, CSV, TXT)',
+    fileNone: 'No name could be read in this file.',
     igImport: 'Import the comments of an Instagram post',
     igHref: '/instagram-giveaway-picker',
     setup: 'The draw',
@@ -227,7 +231,12 @@ const T = STR[lang] ?? STR.en;
         <p class="pd-note" id="pd-chance"></p>
         <p class="pd-note pd-warn" id="pd-dupes" hidden><span id="pd-dupesText"></span> <button type="button" class="pd-link" id="pd-dedupe">{T.dedupe}</button></p>
         <p class="pd-note" id="pd-frozen" hidden>{T.frozen}</p>
-        <a class="pd-link" href={T.igHref}>{T.igImport}</a>
+        <p class="pd-note pd-warn" id="pd-fileNote" role="status" hidden></p>
+        <div class="pd-imports">
+          <button type="button" class="pd-link" id="pd-file">{T.fileImport}</button>
+          <input type="file" id="pd-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <a class="pd-link" href={T.igHref}>{T.igImport}</a>
+        </div>
       </section>
 
       <section class="pd-card">
@@ -335,6 +344,9 @@ const T = STR[lang] ?? STR.en;
 .pd-ok { color: var(--ok); font-weight: 600; }
 .pd-link { display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 14px/1.4 var(--serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pd-warn .pd-link { margin-top: 0; color: inherit; }
+.pd-link:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
+/* The two ways to bring a list in, one under the other. */
+.pd-imports { display: flex; flex-direction: column; align-items: flex-start; }
 .pd-field { display: grid; gap: 6px; margin-bottom: 12px; font-weight: 600; font-size: 15px; }
 .pd-field input { font: 500 15px/1.3 var(--serif); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; width: 100%; }
 .pd-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 600; font-size: 15px; }
@@ -416,6 +428,7 @@ const T = STR[lang] ?? STR.en;
 
 <script>
 import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, TAU, RW, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
+import { readListFile } from '../lib/importList';
 import { createCommitter, cryptoUnit, pick, encodeCert, decodeCert, verifyCert, decide, fromHex, shortCode, type Cert, type CertDraw, type ListItem } from '../lib/wheel/fair';
 
 const root = document.getElementById('pd-app') as HTMLElement | null;
@@ -654,7 +667,25 @@ function init(root: HTMLElement): void {
     names.readOnly = on || !!session || !!replay;
     title.readOnly = !!session || !!replay;
     $('frozen').hidden = !session;
+    ($('file') as HTMLButtonElement).disabled = names.readOnly;
   }
+  // A list from a file (text, CSV or Excel), read in the browser: one line
+  // per name, in place of the typed list. Not while the list is locked.
+  const fileInput = $<HTMLInputElement>('fileInput');
+  $('file').addEventListener('click', () => { if (!names.readOnly) fileInput.click(); });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file || names.readOnly) { fileInput.value = ''; return; }
+    let list: string[] = [];
+    try { list = (await readListFile(file)).map((e) => e.pseudo.trim()).filter(Boolean).slice(0, MAX); } catch { /* not a file this page can read */ }
+    fileInput.value = '';
+    const note = $('fileNote');
+    note.hidden = list.length > 0;
+    note.textContent = list.length > 0 ? '' : T.fileNone;
+    if (list.length === 0 || names.readOnly) return;
+    names.value = list.join('\n');
+    refreshList();
+  });
   names.addEventListener('input', () => {
     if (session) return;
     refreshCount(readNames().length);

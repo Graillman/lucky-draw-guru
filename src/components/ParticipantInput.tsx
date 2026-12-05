@@ -1,16 +1,17 @@
 import { type ClipboardEvent, useState, useCallback, useEffect, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
-import { parseListText, readListFile } from "@/lib/importList";
+import { parseListText, type ImportedEntry } from "@/lib/importList";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import {
   Trash2, ChevronDown, ChevronUp, X,
-  ArrowUpAZ, ArrowDownAZ, Shuffle, Upload
+  ArrowUpAZ, ArrowDownAZ, Shuffle
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { analyzePaste } from "@/lib/extractHandles";
 import type { IgPaste } from "@/lib/instagramComments";
 import { EXTRA_UI } from "@/i18n/extra";
+import ImportListButton from "@/components/ImportListButton";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -114,7 +115,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   const [singleInput, setSingleInput] = useState("");
   const singleInputRef = useRef<HTMLInputElement>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   // The names this box last handed to the page, and when: tells a page that
   // kept only the first of them from a list changed elsewhere.
   const sentRef = useRef<{ names: string[]; at: number } | null>(null);
@@ -377,17 +377,11 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   }, []);
 
-  // A list from a file: plain text, CSV or TSV, or an Excel workbook. A table
-  // gives one entry per row (its name column; its weights when a column holds
-  // them): see lib/importList.ts. Read in the browser, nothing is sent.
-  const handleFileImport = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
+  // A list from a file (the Import button reads it: lib/importList.ts). A
+  // table gives one entry per row: its name column, and its weights when a
+  // column holds them. The file's list replaces the one in the box.
+  const handleFileImport = useCallback((entries: ImportedEntry[]) => {
     if (disabled) return;
-    const input = e.target;
-    const file = input.files?.[0];
-    if (!file) return;
-    let entries: { pseudo: string; weight: number }[] = [];
-    try { entries = await readListFile(file); } catch { /* not a file this page can read */ }
-    input.value = '';
     const seen = new Set<string>();
     const parsed: ParticipantEntry[] = [];
     for (const entry of entries) {
@@ -440,13 +434,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   // Tools on the left, count and "clear all" on the right: one row, shared by
   // the plain list and the weighted editor.
   const toolsRow = (
-    <div className="flex items-center justify-between gap-2">
+    <div className="entry-row flex items-center justify-between gap-2">
       <div className="flex items-center gap-0.5">
         <button type="button" className="entry-tool" onClick={handleShuffle} disabled={disabled || participants.length < 2} title={t.shuffle} aria-label={t.shuffle}><Shuffle className="w-4 h-4" aria-hidden="true" /></button>
         <button type="button" className="entry-tool" onClick={handleSortAZ} disabled={disabled || participants.length < 2} title={t.sortAZ} aria-label={t.sortAZ}><ArrowUpAZ className="w-4 h-4" aria-hidden="true" /></button>
         <button type="button" className="entry-tool" onClick={handleSortZA} disabled={disabled || participants.length < 2} title={t.sortZA} aria-label={t.sortZA}><ArrowDownAZ className="w-4 h-4" aria-hidden="true" /></button>
-        <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv,.xlsx" className="hidden" onChange={handleFileImport} disabled={disabled} />
-        <button type="button" className="entry-tool" onClick={() => fileInputRef.current?.click()} disabled={disabled} title={ux.importFile} aria-label={ux.importFile}><Upload className="w-4 h-4" aria-hidden="true" /></button>
+        <ImportListButton onImport={handleFileImport} label={t.navImport} title={ux.importFile} disabled={disabled} />
       </div>
       <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0" aria-live="polite">
         {undoList ? (
@@ -456,7 +449,10 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
           </>
         ) : (
           <>
-            <span className="tabular-nums truncate">{participants.length} {countWord(participants.length)}</span>
+            {/* On a narrow panel the number stays and its word goes (system.css). */}
+            <span className="entry-count tabular-nums" title={`${participants.length} ${countWord(participants.length)}`}>
+              {participants.length}<span className="entry-count-word"> {countWord(participants.length)}</span>
+            </span>
             {participants.length > 0 && (
               <button type="button" className="entry-tool is-danger" onClick={handleClearAll} disabled={disabled} title={t.clearAll} aria-label={t.clearAll}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
             )}

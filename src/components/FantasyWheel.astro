@@ -28,6 +28,8 @@ const STR = {
     entry: 'entrée',
     entriesN: 'entrées',
     namesAria: 'Entrées, une par ligne',
+    fileImport: 'Importer un fichier (Excel, CSV, TXT)',
+    fileNone: 'Aucune entrée n’a pu être lue dans ce fichier.',
     weighted: 'Pondéré',
     weightedSub: 'Rendez certaines entrées plus rares',
     sound: 'Son et vibration',
@@ -92,6 +94,8 @@ const STR = {
     entry: 'entry',
     entriesN: 'entries',
     namesAria: 'Entries, one per line',
+    fileImport: 'Import a file (Excel, CSV, TXT)',
+    fileNone: 'No entry could be read in this file.',
     weighted: 'Weighted',
     weightedSub: 'Make some entries rarer',
     sound: 'Sound and vibration',
@@ -201,6 +205,9 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
         <div class="fw-card">
           <h3>{T.entries} <span id="fw-count"></span></h3>
           <textarea id="fw-names" aria-label={T.namesAria} spellcheck="false"></textarea>
+          <button type="button" class="fw-mine-add" id="fw-file">{T.fileImport}</button>
+          <input type="file" id="fw-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <p class="fw-mine-note" id="fw-fileNote" role="status" aria-live="polite"></p>
         </div>
         <div class="fw-card">
           <label class="fw-sw" for="fw-optWeighted"><span>{T.weighted}<small>{T.weightedSub}</small></span><input type="checkbox" id="fw-optWeighted" /></label>
@@ -311,6 +318,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 .fw-mine-form input { flex: 1 1 150px; min-width: 0; font: 500 15px/1.2 var(--body); padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
 .fw-mine-add { margin-top: 10px; padding: 0; border: 0; background: none; font: 600 14px/1.3 var(--body); color: var(--accent); cursor: pointer; text-align: left; }
 .fw-mine-add:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fw-mine-add:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .fw-mine-note { margin: 6px 0 0; min-height: 0; font-size: 13px; color: var(--ink-soft); }
 .fw-mine-note:empty { display: none; }
 .fw-btn { font: 600 14px/1 var(--body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; }
@@ -362,6 +370,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 <script>
 import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, seeded, TAU, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
 import { createCommitter, cryptoUnit, pick, decide, fromHex, sha256, toHex, type ListItem } from '../lib/wheel/fair';
+import { readListFile } from '../lib/importList';
 
 type Ctx = CanvasRenderingContext2D;
 type WorldId = 'arcane' | 'dragon' | 'sylve' | 'abysses' | 'celeste';
@@ -966,7 +975,7 @@ function init(root: HTMLElement): void {
     }
     save();
   }
-  function lock(on: boolean): void { names.readOnly = on; ($('optWeighted') as HTMLInputElement).disabled = on; ($('simBtn') as HTMLButtonElement).disabled = on; }
+  function lock(on: boolean): void { names.readOnly = on; ($('optWeighted') as HTMLInputElement).disabled = on; ($('simBtn') as HTMLButtonElement).disabled = on; ($('file') as HTMLButtonElement).disabled = on; }
   function hideResult(): void {
     const card = $('result');
     // focus must not stay on a button that fades out of sight: the hub takes it
@@ -974,6 +983,21 @@ function init(root: HTMLElement): void {
     card.classList.remove('show');
   }
   names.addEventListener('input', () => { setTable(null); rebuild(); });
+  // Entries from a file (text, CSV or Excel), read in the browser: one line
+  // per entry, in place of the typed list. Not while the wheel turns.
+  const fileInput = $<HTMLInputElement>('fileInput');
+  $('file').addEventListener('click', () => { if (!names.readOnly) fileInput.click(); });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file || names.readOnly) { fileInput.value = ''; return; }
+    let list: string[] = [];
+    try { list = (await readListFile(file)).map((e) => e.pseudo.trim().slice(0, 80)).filter(Boolean).slice(0, 200); } catch { /* not a file this page can read */ }
+    fileInput.value = '';
+    $('fileNote').textContent = list.length > 0 ? '' : T.fileNone;
+    if (list.length === 0 || names.readOnly) return;
+    names.value = list.join('\n');
+    setTable(null); rebuild();
+  });
 
   /* ---------- tables ---------- */
   function setTable(t: string | null, fillList = false): void {
