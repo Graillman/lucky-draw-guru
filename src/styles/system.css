@@ -613,20 +613,27 @@ main:focus {
 }
 .ticket-alts ol {
   margin-top: 0.25rem;
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
   list-style: decimal;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;
-  text-align: left;
+  text-align: start;
   color: var(--wheel-ink);
 }
 
 .ticket-facts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 34px;
+  gap: 8px 34px;
   margin: 0 0 18px;
+}
+/* A date is never cut in two ("5 déc." over "2026"): on a narrow ticket the
+   facts close up, and the last one goes to a second line if it must. */
+.ticket-facts dd { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ticket-facts { gap: 8px 18px; }
 }
 
 .ticket-facts dt {
@@ -2578,7 +2585,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .ws-bleed {
   /* a tool placed in a narrow page column still takes the width of the window */
   width: 100vw;
-  margin-left: calc(50% - 50vw);
+  /* (from the start edge: the right one on an Arabic page) */
+  margin-inline-start: calc(50% - 50vw);
   padding-inline: clamp(12px, 2.2vw, 36px);
 }
 .ws {
@@ -2987,6 +2995,13 @@ body { overflow-x: clip; }
 }
 @keyframes win-rays { to { --rays-a: 360deg; } }
 .ws-result .ticket { z-index: 1; margin-block: auto; flex-shrink: 0; }
+/* One column (phone, tablet): the veil is at least the stage and grows with
+   the ticket, over the list below. A ticket taller than the wheel is whole;
+   it used to be cut at the stage's edge, its Copy and Share links out of
+   reach without scrolling inside the veil. */
+@media (max-width: 1023px) {
+  .ws-result-ticket { bottom: auto; min-height: 100%; overflow-x: clip; overflow-y: visible; }
+}
 
 /* overflow: the glint that crosses the name starts and ends outside the
    ticket; unclipped, it stayed visible on the veil as a pale band. */
@@ -3009,6 +3024,13 @@ body { overflow-x: clip; }
   background-color: var(--win, #e0452f);
   background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 12px, transparent 12px 24px);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
+}
+/* On a phone the ticket keeps less margin, so that date, time, entries and
+   draw number hold on one line. */
+@media (max-width: 480px) {
+  .win-ticket .ticket-main,
+  .win-ticket .ticket-stub { padding-inline: 20px; }
+  .win-banner { margin-inline: -20px; }
 }
 .win-banner span { font-size: 0.8em; animation: win-twinkle 1.2s ease-in-out infinite; }
 .win-banner span:last-child { animation-delay: 0.6s; }
@@ -3100,6 +3122,144 @@ body { overflow-x: clip; }
   .win-rays, .win-banner span, .win-ticket .ticket-name, .win-ticket .ticket-name::after, .win-ticket .ticket-names, .win-again { animation: none !important; }
   .win-ticket .ticket-name::after { display: none; }
 }
+
+/* ============================================================================
+ * Mode élimination : chaque nom tiré quitte la roue, le dernier gagne.
+ * Le billet d'un nom qui sort reste sobre (voile neutre, bandeau sombre, nom
+ * barré de la couleur de sa part) : la fête est gardée pour le dernier.
+ * ========================================================================= */
+.ws-result.is-quiet { background: rgb(21 18 28 / 0.66); }
+.win-ticket.is-quiet .win-banner {
+  color: #fffdf8;
+  background-color: #1d1b22;
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 12px, transparent 12px 24px);
+  box-shadow: none;
+}
+.win-ticket.is-quiet .ticket-name {
+  font-size: clamp(34px, 1.3rem + 2.4vw, 60px);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.085em;
+  text-decoration-color: var(--win, #e0452f);
+  animation: elim-strike 0.3s ease-out calc(var(--win-delay, 0s) + 0.45s) both;
+}
+.win-ticket.is-quiet .ticket-name::after { display: none; }
+/* The cross sits on the banner: light on the dark one. */
+.win-ticket.is-quiet .ws-result-close { color: #fffdf8; background: rgb(255 255 255 / 0.14); }
+.win-ticket.is-quiet .ws-result-close:hover { background: rgb(255 255 255 / 0.26); }
+.win-ticket.is-quiet .win-again { animation: none; }
+@keyframes elim-strike { from { text-decoration-color: transparent; } }
+/* Sous le nom : ce qu'il reste à tirer, ou le dernier nom sorti. */
+.ticket-note {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #4a4854;
+  overflow-wrap: anywhere;
+}
+/* Le classement, de la deuxième place à la dernière : il défile dans le billet quand il est long. */
+.ticket-ranking ol {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 12.5rem;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-inline-end: 0.75rem;
+  /* The last line in view fades out while more names follow; the empty space
+     under the last name is what fades once the list is at its end. */
+  padding-bottom: 1.25rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+  overflow-wrap: anywhere;
+}
+.ticket-ranking ol:focus-visible { outline: 2px solid #1d1b22; outline-offset: 2px; }
+.win-ticket .ticket-main:has(.ticket-ranking) { padding-bottom: 8px; }
+/* Roue et liste côte à côte : la scène a la hauteur que laisse la fenêtre.
+   Le classement prend ce qu'il en reste, pour que le billet tienne entier. */
+@media (min-width: 1024px) {
+  .ticket-ranking ol { max-height: clamp(5.75rem, calc(100vh - 678px), 12.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-ticket.is-quiet .ticket-name { animation: none; }
+}
+
+/* L'interrupteur, sous la liste, et le retour des noms sortis. */
+.elim-opt {
+  display: grid;
+  gap: 0.25rem;
+}
+.elim-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.elim-switch-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.elim-switch-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.elim-switch-hint {
+  display: none;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+.elim-switch.is-on .elim-switch-hint { display: block; }
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.elim-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.elim-restore:hover { text-decoration-thickness: 2.5px; }
+.elim-restore:disabled { opacity: 0.5; cursor: default; }
+.elim-restore svg { flex: none; }
+/* Une fois le dernier nom seul sur la roue : « Recommencer », et le classement à relire. */
+.elim-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.elim-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.elim-rank:hover { text-decoration-thickness: 2.5px; }
+.elim-rank svg { flex: none; }
 
 /* ============================================================================
  * Pile ou face : une pièce de laiton lancée sur un tapis de feutre vert.

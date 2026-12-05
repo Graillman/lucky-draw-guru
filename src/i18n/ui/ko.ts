@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: '개인정보 및 쿠키 설정', terms: '이용약관', widget: '돌림판 위젯' },
   hub: ['돌리기', '탭하세요', '돌림판 돌리기'],
   names: ['지민', '서준', '하은', '도윤', '서연', '민준', '지우', '예준'],
+  elim: {
+    mode: '탈락 모드', hint: '뽑힌 이름은 돌림판에서 빠집니다. 마지막까지 남은 이름이 우승합니다.', out: '탈락', colon: ': ',
+    left: (n) => `${n}개 남음`, next: '계속', lastOut: (name) => `마지막 탈락: ${name}`, ranking: '최종 순위',
+    restart: '다시 시작', restore: (n) => `탈락한 이름 되돌리기 (${n})`, restored: '모든 이름이 돌림판으로 돌아왔습니다.',
+  },
 };
 export default ui;

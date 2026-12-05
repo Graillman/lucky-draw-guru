@@ -13,7 +13,7 @@ import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig } from "@/components/CustomizePanel";
-import { Share2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code, Volume2, VolumeX } from "lucide-react";
+import { Share2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy } from "lucide-react";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
 import { supabaseEnabled } from "@/lib/supabase";
@@ -22,6 +22,8 @@ import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
 import { EXTRA_UI } from "@/i18n/extra";
+import { type DrawnOut, isDrawnOut, takeOut, putBack, namesOut } from "@/lib/drawnOut";
+import type { ElimUi } from "@/i18n/types";
 
 // Interface strings that used to be hard-coded (some in French on every
 // language). `n` is an already formatted number.
@@ -94,6 +96,21 @@ const HOME_UI: Record<string, HomeUI> = {
 // takes a wheel off the stage. Added languages read the full-screen labels
 // from EXTRA_UI[lang].a11y (the header's table) and fall back to English.
 type HomeA11y = { fsOn: string; fsOff: string; removeImage: string; removeWheel: (n: number) => string };
+// Elimination mode: each name drawn leaves the wheel, the last one left wins.
+// (The added languages keep these words in i18n/ui/<code>.ts.)
+const ELIM_UI: Record<string, ElimUi> = {
+  en: { mode: "Elimination mode", hint: "Each name drawn leaves the wheel. The last one left wins.", out: "Eliminated", colon: ": ", left: (n) => `${n} left`, next: "Continue", lastOut: (name) => `Last one out: ${name}`, ranking: "Final ranking", restart: "Start again", restore: (n) => `Put back the ${n} eliminated ${n === 1 ? "name" : "names"}`, restored: "Everyone is back on the wheel." },
+  fr: { mode: "Mode élimination", hint: "Chaque nom tiré quitte la roue. Le dernier qui reste gagne.", out: "Élimination", colon: "\u202f: ", left: (n) => `Il en reste ${n}`, next: "Continuer", lastOut: (name) => `Dernière élimination : ${name}`, ranking: "Classement final", restart: "Recommencer", restore: (n) => (n > 1 ? `Remettre les ${n} noms éliminés` : "Remettre le nom éliminé"), restored: "Tout le monde est de retour sur la roue." },
+  es: { mode: "Modo eliminación", hint: "Cada nombre que sale deja la ruleta. Gana el último que queda.", out: "Eliminación", colon: ": ", left: (n) => (n === 1 ? "Queda 1" : `Quedan ${n}`), next: "Continuar", lastOut: (name) => `Última eliminación: ${name}`, ranking: "Clasificación final", restart: "Empezar de nuevo", restore: (n) => (n === 1 ? "Devolver el nombre eliminado" : `Devolver los ${n} nombres eliminados`), restored: "Todos han vuelto a la ruleta." },
+  pt: { mode: "Modo eliminação", hint: "Cada nome sorteado sai da roleta. Ganha o último que ficar.", out: "Eliminação", colon: ": ", left: (n) => (n === 1 ? "Resta 1" : `Restam ${n}`), next: "Continuar", lastOut: (name) => `Última eliminação: ${name}`, ranking: "Classificação final", restart: "Recomeçar", restore: (n) => (n === 1 ? "Devolver o nome eliminado" : `Devolver os ${n} nomes eliminados`), restored: "Todos voltaram para a roleta." },
+  de: { mode: "Ausscheidungsmodus", hint: "Jeder gezogene Name verlässt das Rad. Wer zuletzt übrig bleibt, gewinnt.", out: "Ausgeschieden", colon: ": ", left: (n) => `Noch ${n} übrig`, next: "Weiter", lastOut: (name) => `Zuletzt ausgeschieden: ${name}`, ranking: "Endstand", restart: "Neu starten", restore: (n) => (n === 1 ? "Ausgeschiedenen Namen zurückholen" : `Die ${n} ausgeschiedenen Namen zurückholen`), restored: "Alle sind zurück auf dem Rad." },
+  it: { mode: "Modalità eliminazione", hint: "Ogni nome estratto esce dalla ruota. Vince l'ultimo rimasto.", out: "Eliminazione", colon: ": ", left: (n) => (n === 1 ? "Ne resta 1" : `Ne restano ${n}`), next: "Continua", lastOut: (name) => `Ultima eliminazione: ${name}`, ranking: "Classifica finale", restart: "Ricomincia", restore: (n) => (n === 1 ? "Rimetti il nome eliminato" : `Rimetti i ${n} nomi eliminati`), restored: "Tutti sono di nuovo sulla ruota." },
+};
+/** Where the elimination mode and the names out are kept, so they can come back after a reload. */
+const ELIM_KEY = "rwp:elim:home";
+/** The entry of the list for a name that comes back. */
+const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
+
 const HOME_A11Y: Record<string, HomeA11y> = {
   en: { fsOn: "Enter fullscreen mode", fsOff: "Exit fullscreen mode", removeImage: "Remove image", removeWheel: n => `Remove wheel ${n}` },
   fr: { fsOn: "Passer en plein écran", fsOff: "Quitter le plein écran", removeImage: "Retirer l'image", removeWheel: n => `Supprimer la roue ${n}` },
@@ -298,6 +315,37 @@ const HomepageIslandInner = () => {
   const pendingWinnersRef = useRef<Map<number, string>>(new Map());
   const [winnersForRemoval, setWinnersForRemoval] = useState<Array<{name: string, wheelIdx: number}>>([]);
 
+  // ── Elimination mode (one wheel): each name drawn leaves the wheel, the
+  // last one left wins. `elimOut` holds the names out, in the order they
+  // left, with their place in the list; `elimTicket` is what the ticket on
+  // screen says (a name that leaves, or the winner and the ranking).
+  const el = ELIM_UI[language] ?? EXTRA_UI[language]?.elim ?? ELIM_UI.en;
+  const [elimOn, setElimOn] = useState(false);
+  const [elimOut, setElimOut] = useState<DrawnOut[]>([]);
+  const [elimLoaded, setElimLoaded] = useState(false);
+  const [elimTicket, setElimTicket] = useState<{ out: string; left: number; ranking: string[] | null } | null>(null);
+  const [elimSaid, setElimSaid] = useState("");
+  // When the run ended (kept with the names out: the ranking can be read again after a reload).
+  const [elimAt, setElimAt] = useState<Date | null>(null);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ELIM_KEY) ?? "null");
+      if (saved && typeof saved === "object") {
+        setElimOn(saved.on === true);
+        if (Array.isArray(saved.out)) setElimOut(saved.out.filter(isDrawnOut));
+        if (typeof saved.at === "number" && Number.isFinite(saved.at)) setElimAt(new Date(saved.at));
+      }
+    } catch { /* private mode, or a value this page did not write */ }
+    setElimLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!elimLoaded) return;
+    try {
+      if (elimOn || elimOut.length > 0) localStorage.setItem(ELIM_KEY, JSON.stringify({ on: elimOn, out: elimOut, at: elimOut.length > 0 && elimAt ? elimAt.getTime() : undefined }));
+      else localStorage.removeItem(ELIM_KEY);
+    } catch { /* private mode, storage full */ }
+  }, [elimOn, elimOut, elimAt, elimLoaded]);
+
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -318,6 +366,7 @@ const HomepageIslandInner = () => {
       getWheelById(wheelId).then(w => {
         if (w && w.items.length >= 2) {
           setParticipants(w.items.map(pseudo => ({ pseudo, weight: 1 })));
+          setElimOut([]);
           setDrawTitle(w.title);
           if (w.theme && WHEEL_THEMES[w.theme]) {
             setCustomizeConfig({ ...customizeConfig, theme: w.theme });
@@ -333,12 +382,14 @@ const HomepageIslandInner = () => {
     const shared = readShareURLConfig();
     if (shared && shared.items && shared.items.length > 0) {
       setParticipants(shared.items);
+      setElimOut([]);
       if (shared.title) setDrawTitle(shared.title);
     } else if (participants.length === 0 || isUntouchedExample(participants)) {
       // Nothing saved: the page's own examples. (An example list can only
       // come from storage if it was saved before examples stopped being
       // saved: it is shown in the page's language, and the hook drops it.)
       setParticipants(defaultNames);
+      setElimOut([]);
     }
   }, [isLoaded, hasInitialized]);
 
@@ -384,6 +435,24 @@ const HomepageIslandInner = () => {
 
   // Total wheel count: 1 primary + extras
   const totalWheels = 1 + extraWheels.length;
+
+  // Elimination applies to a single wheel. `elimNames`: the names out and not
+  // back in the list, in the order they left.
+  const elim = elimOn && totalWheels === 1;
+  const elimNames = useMemo(() => namesOut(participants, elimOut), [participants, elimOut]);
+  const outCount = elimNames.length;
+  // The run is over: one name left (on one line or several), the others out.
+  const elimDone = elim && outCount > 0 && participants.length > 0 && participants.every(p => p.pseudo === participants[0].pseudo);
+  // A new list (a file, names typed over the old ones): the names out of the
+  // old list are not offered back.
+  const elimPrevRef = useRef<ParticipantEntry[]>([]);
+  useEffect(() => {
+    const prev = elimPrevRef.current;
+    if (participants.length > 0) elimPrevRef.current = participants;
+    if (elimOut.length === 0 || participants.length === 0 || prev.length === 0) return;
+    const known = new Set([...elimOut.map(e => e.pseudo), ...prev.map(p => p.pseudo)]);
+    if (!participants.some(p => known.has(p.pseudo))) setElimOut([]);
+  }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The entries of each wheel (index 0 = primary), as typed.
   const wheelEntries = useCallback((idx: number): ParticipantEntry[] =>
@@ -437,6 +506,40 @@ const HomepageIslandInner = () => {
     const removal = entries.map(([idx, name]) => ({ wheelIdx: idx, name }));
     pendingWinnersRef.current.clear();
 
+    // Elimination mode: the name drawn leaves the list. With one name left,
+    // that name wins and the ticket shows the ranking. (Names are counted,
+    // not lines: a name written on two lines leaves with both, and a wheel
+    // that only repeats one name has nobody to eliminate.)
+    const here = new Set(participants.map(p => p.pseudo));
+    if (elimOn && totalWheels === 1 && allWinners.length === 1 && here.size >= 2) {
+      const name = allWinners[0];
+      const { next, taken } = takeOut(participants, [name]);
+      // A name typed back in the list was no longer out (it may be the one that leaves now).
+      const out = [...elimOut.filter(e => !here.has(e.pseudo)), ...taken];
+      const left = here.size - 1;
+      const last = left === 1;
+      setElimOut(out);
+      setParticipants(next);
+      setElimTicket({ out: name, left, ranking: last ? [next[0].pseudo, ...namesOut(next, out).reverse()] : null });
+      setElimAt(last ? new Date() : null);
+      setElimSaid("");
+      setWinners([last ? next[0].pseudo : name]);
+      setWinnersForRemoval([]);
+      setSpinCount(increment());
+      setWinnerHistory(prev => [[name], ...prev].slice(0, 20));
+      setDrawCount(n => n + 1);
+      setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
+      setWinColor(winColorRef.current);
+      winColorRef.current = undefined;
+      setShowWinnerModal(true);
+      // The celebration is for the winner; a name that leaves gets a quiet ticket.
+      if (last) {
+        if (customizeConfig.launchConfetti) setShowConfetti(true);
+        if (soundOn) playFanfare();
+      }
+      return;
+    }
+
     setWinners(allWinners);
     setWinnersForRemoval(removal);
     setSpinCount(increment());
@@ -468,6 +571,7 @@ const HomepageIslandInner = () => {
     setShowWinnerModal(false);
     setWinners([]);
     setWinnersForRemoval([]);
+    setElimTicket(null);
   }, []);
 
   // When the ticket is closed, the focus goes back to the launch button on
@@ -510,6 +614,31 @@ const HomepageIslandInner = () => {
     setWinners([]);
     setWinnersForRemoval([]);
   }, [winnersForRemoval, setParticipants]);
+
+  // Elimination mode: the names out come back to their place in the list.
+  const restoreElim = useCallback(() => {
+    if (busyRef.current || elimOut.length === 0) return;
+    setParticipants(putBack(participants, elimOut, backOnList));
+    setElimOut([]);
+    setElimSaid(el.restored);
+    closeTicket();
+    focusLaunch();
+  }, [elimOut, participants, setParticipants, closeTicket, focusLaunch, el.restored]);
+  const toggleElim = useCallback((on: boolean) => {
+    if (busyRef.current) return;
+    setElimOn(on);
+    // The x10… draws count results; they have no meaning when each draw removes a name.
+    if (on) { setMultiplierIdx(0); setShowMultiplierDropdown(false); }
+  }, []);
+  // The ranking again, once the winner's ticket has been closed.
+  const showRanking = useCallback(() => {
+    if (busyRef.current || !elimDone) return;
+    const winner = participants[0].pseudo;
+    setElimTicket({ out: elimNames[elimNames.length - 1], left: 1, ranking: [winner, ...[...elimNames].reverse()] });
+    setWinners([winner]);
+    setWinnersForRemoval([]);
+    setShowWinnerModal(true);
+  }, [elimDone, elimNames, participants]);
 
   // Add wheel (max 5 total)
   const addWheel = useCallback(() => {
@@ -565,11 +694,20 @@ const HomepageIslandInner = () => {
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
   // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
   // it is disabled and says to add at least 2.
-  const launchRow = (
+  const launchRow = elimDone ? (
+                  // Elimination over: one name is left. The way on is to start again; the ranking can be read again.
+                  <div className="elim-done">
+                    <DrawButton onDraw={restoreElim} isSpinning={false} disabled={busy} participantCount={1} label={el.restart} hint={null} />
+                    <button type="button" onClick={showRanking} className="elim-rank">
+                      <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                      {el.ranking}
+                    </button>
+                  </div>
+  ) : (
                   <div className="flex items-stretch gap-2 justify-center w-full">
                     <DrawButton onDraw={() => {
                       if (busy) return;
-                      if (multiplier === 1) { handleDraw(); return; }
+                      if (multiplier === 1 || elim) { handleDraw(); return; }
                       // Multi-spin: show calculating animation then results
                       const parts = participants;
                       if (parts.length < 2) return;
@@ -603,8 +741,8 @@ const HomepageIslandInner = () => {
                         }, 200);
                       }, duration);
                     }} isSpinning={busy} disabled={!canDrawMain} participantCount={canDrawMain ? participants.length : 0} mode="simple" />
-                    {/* Multiplier dropdown */}
-                    <div className="relative">
+                    {/* Multiplier dropdown: the x10… draws count results, which means nothing when each draw removes a name. */}
+                    {!elim && <div className="relative">
                       <button
                         onClick={() => setShowMultiplierDropdown(v => !v)}
                         disabled={busy}
@@ -627,7 +765,7 @@ const HomepageIslandInner = () => {
                           ))}
                         </div>
                       )}
-                    </div>
+                    </div>}
                   </div>
   );
 
@@ -760,6 +898,42 @@ const HomepageIslandInner = () => {
 
             {/* The winning ticket lies on the wheel */}
             {showWinnerModal && winners.length > 0 && (
+              elimTicket ? (
+                elimTicket.ranking ? (
+                  // Elimination over: the winner, the ranking under the name, and the way to start again.
+                  <WinnerResult
+                    overlay
+                    onClose={handleCloseModal}
+                    winners={winners}
+                    drawTitle={drawTitle || undefined}
+                    entries={elimTicket.ranking.length}
+                    at={elimAt ?? undefined}
+                    accent={WHEEL_THEMES[customizeConfig.theme]?.colors?.[0]}
+                    note={el.lastOut(elimTicket.out)}
+                    ranking={{ title: el.ranking, names: elimTicket.ranking.slice(1) }}
+                    shareText={`${el.ranking}\n${elimTicket.ranking.map((name, i) => `${i + 1}. ${name}`).join("\n")}`}
+                    againLabel={el.restart}
+                    onRelaunch={restoreElim}
+                  />
+                ) : (
+                  // A name leaves: a quiet ticket, and the next spin one key away.
+                  <WinnerResult
+                    overlay
+                    quiet
+                    onClose={handleCloseModal}
+                    winners={winners}
+                    drawTitle={drawTitle || undefined}
+                    entries={drawStamp?.entries}
+                    accent={winColor}
+                    drawNumber={drawCount}
+                    banner={el.out}
+                    note={el.left(elimTicket.left)}
+                    shareText={`${el.out}${el.colon}${elimTicket.out}\n${el.left(elimTicket.left)}`}
+                    againLabel={el.next}
+                    onRelaunch={() => { closeTicket(); window.setTimeout(spinAgain, 60); }}
+                  />
+                )
+              ) : (
               <WinnerResult
                 overlay
                 onClose={handleCloseModal}
@@ -775,6 +949,7 @@ const HomepageIslandInner = () => {
                 onRemoveWinnersAndRespin={() => { handleRemoveFromModal(); window.setTimeout(spinAgain, 120); }}
                 onRelaunch={() => { closeTicket(); window.setTimeout(spinAgain, 60); }}
               />
+              )
             )}
           </section>
 
@@ -817,6 +992,32 @@ const HomepageIslandInner = () => {
                     onParticipantsChange={setActivePanelParticipants}
                     disabled={busy}
                   />
+                  {/* Elimination mode: one wheel only. The names out can come back at any time. */}
+                  {activeTab === 0 && totalWheels === 1 && (
+                    <div className="elim-opt">
+                      <label className={`elim-switch${elimOn ? " is-on" : ""}`} title={el.hint}>
+                        <span className="elim-switch-text">
+                          <span className="elim-switch-label">{el.mode}</span>
+                          <span className="elim-switch-hint">{el.hint}</span>
+                        </span>
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          className="switch"
+                          checked={elimOn}
+                          disabled={busy}
+                          onChange={(e) => toggleElim(e.target.checked)}
+                        />
+                      </label>
+                      {outCount > 0 && (
+                        <button type="button" className="elim-restore" onClick={restoreElim} disabled={busy}>
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                          {el.restore(outCount)}
+                        </button>
+                      )}
+                      <p className="sr-only" role="status">{elimSaid}</p>
+                    </div>
+                  )}
                   {/* With several wheels there is no launch button to say it. */}
                   {totalWheels > 1 && activePanelParticipants.length < 2 && (
                     <p className="text-xs text-muted-foreground" role="status">{t.addAtLeast2}</p>

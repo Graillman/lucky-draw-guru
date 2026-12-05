@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'プライバシーと Cookie の設定', terms: '利用規約', widget: 'ルーレットのウィジェット' },
   hub: ['回す', 'タップ', 'ルーレットを回す'],
   names: ['さくら', 'はると', 'ゆい', 'そうた', 'ひな', 'れん', 'あおい', 'みなと'],
+  elim: {
+    mode: '勝ち残りモード', hint: '当たった名前はルーレットから外れます。最後まで残った名前の勝ちです。', out: '脱落', colon: '：',
+    left: (n) => `残り ${n}`, next: '次へ', lastOut: (name) => `最後の脱落：${name}`, ranking: '最終順位',
+    restart: '最初からやり直す', restore: (n) => `脱落した名前を戻す（${n}）`, restored: 'すべての名前がルーレットに戻りました。',
+  },
 };
 export default ui;

@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'Pengaturan privasi dan cookie', terms: 'Ketentuan layanan', widget: 'Widget roda' },
   hub: ['PUTAR', 'ketuk', 'Putar roda'],
   names: ['Putri', 'Budi', 'Ayu', 'Rizky', 'Dewi', 'Andi', 'Sari', 'Fajar'],
+  elim: {
+    mode: 'Mode eliminasi', hint: 'Setiap nama yang terpilih keluar dari roda. Yang terakhir tersisa menang.', out: 'Tereliminasi', colon: ': ',
+    left: (n) => `Tersisa ${n}`, next: 'Lanjut', lastOut: (name) => `Tereliminasi terakhir: ${name}`, ranking: 'Peringkat akhir',
+    restart: 'Mulai lagi', restore: (n) => `Kembalikan nama yang tereliminasi (${n})`, restored: 'Semua nama kembali ke roda.',
+  },
 };
 export default ui;

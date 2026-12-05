@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'Confidențialitate și cookie-uri', terms: 'Termeni și condiții', widget: 'Widgetul roții' },
   hub: ['ÎNVÂRTE', 'atinge', 'Învârte roata'],
   names: ['Maria', 'Andrei', 'Ioana', 'Alexandru', 'Elena', 'Mihai', 'Sofia', 'David'],
+  elim: {
+    mode: 'Mod eliminare', hint: 'Fiecare nume extras iese de pe roată. Câștigă ultimul rămas.', out: 'Eliminare', colon: ': ',
+    left: (n) => `Au rămas: ${n}`, next: 'Continuă', lastOut: (name) => `Ultima eliminare: ${name}`, ranking: 'Clasament final',
+    restart: 'Începe din nou', restore: (n) => `Pune înapoi numele eliminate (${n})`, restored: 'Toată lumea este din nou pe roată.',
+  },
 };
 export default ui;

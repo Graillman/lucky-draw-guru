@@ -18,6 +18,7 @@ import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
+import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
@@ -229,51 +230,8 @@ const HISTORY_UI: Record<string, { title: string; clear: string; now: string; mi
   it: { title: "Estrazioni recenti", clear: "Cancella", now: "proprio ora", min: (n) => `${n} min fa`, hours: (n) => `${n} ${n === 1 ? "ora" : "ore"} fa` },
 };
 
-/** An entry taken off the wheel by "Remove each winner from the wheel", with
- *  where it stood, so "Put everyone back" returns it to its place. */
-interface DrawnOut {
-  pseudo: string;
-  weight: number;
-  /** The entry that followed it when it was taken off; null: it was the last. */
-  before: string | null;
-  /** Its position at that time. */
-  at: number;
-}
-
-const isDrawnOut = (e: unknown): e is DrawnOut => {
-  const d = e as DrawnOut;
-  return !!d && typeof d.pseudo === "string" && d.pseudo !== "" && Number.isFinite(d.weight)
-    && (d.before === null || typeof d.before === "string") && Number.isInteger(d.at);
-};
-
-/** Takes every entry named in `names` out of `list`, one at a time, noting where each stood. */
-function takeOut(list: ParticipantEntry[], names: string[]): { next: ParticipantEntry[]; taken: DrawnOut[] } {
-  const next = [...list];
-  const taken: DrawnOut[] = [];
-  for (const name of names) {
-    for (let i = next.findIndex((p) => p.pseudo === name); i >= 0; i = next.findIndex((p) => p.pseudo === name)) {
-      taken.push({ pseudo: name, weight: next[i].weight ?? 1, before: next[i + 1]?.pseudo ?? null, at: i });
-      next.splice(i, 1);
-    }
-  }
-  return { next, taken };
-}
-
-/** Puts the entries back where they stood, the last one taken out first, so
- *  the list gets its order back. One already back in the list is skipped. */
-function putBack(list: ParticipantEntry[], out: DrawnOut[]): ParticipantEntry[] {
-  const next = [...list];
-  const here = new Set(next.map((p) => p.pseudo));
-  for (let k = out.length - 1; k >= 0; k--) {
-    const e = out[k];
-    if (here.has(e.pseudo)) continue;
-    let i = e.before === null ? -1 : next.findIndex((p) => p.pseudo === e.before);
-    if (i < 0) i = Math.min(Math.max(0, e.at), next.length);
-    next.splice(i, 0, { pseudo: e.pseudo, weight: e.weight });
-    here.add(e.pseudo);
-  }
-  return next;
-}
+/** An entry put back on the wheel, as the list holds it. */
+const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
 
 /** A whole number typed in a field ("12", "+3", "-3", "−3"), or NaN. */
 function parseWhole(text: string): number {
@@ -734,7 +692,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
   const putEveryoneBack = () => {
     if (busy || drawnOut.length === 0) return;
-    commitList(putBack(editableList, drawnOut));
+    commitList(putBack(editableList, drawnOut, backOnList));
     setDrawnOut([]);
     // The button goes away with the entries it brought back.
     window.setTimeout(focusLaunch, 0);

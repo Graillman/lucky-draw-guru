@@ -1,5 +1,24 @@
 import type { Translations } from '@/lib/i18n';
 
+/** Words of the elimination mode of the main wheel: each name drawn leaves the wheel, the last one left wins. */
+export interface ElimUi {
+  mode: string; hint: string;
+  /** Banner of the ticket for the name that leaves. */
+  out: string;
+  /** What separates a label from its value, spaces included (": ", " : " with a narrow space in French, "：" in Japanese). */
+  colon: string;
+  left: (n: number) => string;
+  next: string;
+  /** Under the winner's name: the name the wheel stopped on, the last to leave. */
+  lastOut: (name: string) => string;
+  ranking: string;
+  restart: string;
+  /** Under the switch while names are out: brings them back to the list. */
+  restore: (n: number) => string;
+  /** Said once the names are back. */
+  restored: string;
+}
+
 /** Interface texts of one added language (see langs.ts). Missing keys fall back to English. */
 export interface ExtraUI {
   /** Keys of lib/i18n.ts used by the home tool, the header, the footer and the cookie banner. */
@@ -21,6 +40,8 @@ export interface ExtraUI {
   hub: [string, string, string];
   /** Example names shown on a new wheel. */
   names: string[];
+  /** The elimination mode of the main wheel. */
+  elim?: ElimUi;
 }
 
 /** The page of an added language at /<code>. */

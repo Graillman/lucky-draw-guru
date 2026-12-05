@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'Gizlilik ve çerez ayarları', terms: 'Kullanım koşulları', widget: 'Çark widget’ı' },
   hub: ['ÇEVİR', 'dokun', 'Çarkı çevir'],
   names: ['Zeynep', 'Yusuf', 'Elif', 'Mehmet', 'Defne', 'Emir', 'Asel', 'Kerem'],
+  elim: {
+    mode: 'Eleme modu', hint: 'Çıkan her isim çarktan ayrılır. Sona kalan kazanır.', out: 'Elendi', colon: ': ',
+    left: (n) => `Kalan: ${n}`, next: 'Devam', lastOut: (name) => `Son elenen: ${name}`, ranking: 'Final sıralaması',
+    restart: 'Baştan başla', restore: (n) => `Elenen isimleri geri koy (${n})`, restored: 'Herkes yeniden çarkta.',
+  },
 };
 export default ui;
