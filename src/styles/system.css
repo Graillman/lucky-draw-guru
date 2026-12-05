@@ -1154,6 +1154,39 @@ main:focus {
   background: hsl(var(--destructive) / 0.1);
   color: hsl(var(--destructive));
 }
+/* A tool that carries its word (Import): the icon, then the word. */
+.entry-tool.has-label {
+  width: auto;
+  gap: 0.375rem;
+  padding-inline: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.import-list { display: inline-flex; align-items: center; gap: 0.25rem; }
+/* What the last file gave: "+12", or "0" when no name could be read in it. */
+.import-list-note {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--emerald, #178f66);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.import-list-note:empty { display: none; }
+.import-list-note.is-empty { background: #b3261e; }
+/* The row of list tools measures itself: on a panel of ordinary width the
+   count keeps its number and drops its word; on a very narrow one Import
+   keeps its icon and drops its word too. */
+.entry-row { container: entry-row / inline-size; }
+.entry-count { white-space: nowrap; }
+@container entry-row (max-width: 379px) { .entry-count-word { display: none; } }
+@container entry-row (max-width: 279px) {
+  .entry-tool.has-label { width: 2rem; padding-inline: 0; }
+  .entry-tool.has-label .entry-tool-label { display: none; }
+}
 
 /* ============================================================================
  * Pages d'outils secondaires et articles

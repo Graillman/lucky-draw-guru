@@ -5,6 +5,7 @@ import DrawButton from '@/components/DrawButton';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { cryptoRandomInts } from '@/lib/cryptoRandom';
 import { ChevronDown, ChevronRight, Copy, Check, X, RotateCcw, ShieldCheck } from 'lucide-react';
+import ImportListButton from '@/components/ImportListButton';
 
 interface FilterConfig {
   removeDuplicates: boolean;
@@ -473,6 +474,15 @@ const SocialGiveawayInner = () => {
           <p id={id('step1-hint')} className="text-sm text-muted-foreground">
             Paste directly from <strong className="text-foreground">Google Sheets</strong>, Excel, Word, or copy-paste comments from any social network
           </p>
+          <div className="mt-2">
+            <ImportListButton
+              onImport={(entries) => setRawInput(entries.map((e) => e.pseudo).join('\n'))}
+              label="Import a file"
+              title="Import a file (CSV, TXT, Excel)"
+              className="ws-tool"
+              iconClassName=""
+            />
+          </div>
         </div>
 
         <textarea
