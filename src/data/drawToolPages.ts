@@ -951,7 +951,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "textTitle": "Repartir a los mejores: el método de los bombos",
     "text": [
       "Un sorteo puro puede juntar a los tres mejores jugadores en el mismo equipo. Si el nivel importa, haz como en los sorteos de las competiciones: un bombo por nivel. Primero se sortean los cabezas de serie, uno por equipo, y después el resto del grupo.",
-      "Con esta herramienta: pega solo a los jugadores más fuertes, tantos como equipos, y forma los equipos: a cada uno le toca uno. Apunta el resultado, repite el sorteo con los demás jugadores y el mismo número de equipos, y junta los dos repartos. Cada equipo tiene su jugador fuerte, y todo lo demás lo ha decidido el azar."
+      "Con esta herramienta, pega solo a los jugadores más fuertes, tantos como equipos, y forma los equipos: a cada equipo le toca uno. Apunta el resultado, repite el sorteo con los demás jugadores y el mismo número de equipos, y junta los dos repartos. Cada equipo tiene su jugador fuerte, y todo lo demás lo ha decidido el azar."
     ],
     "faqTitle": "Preguntas sobre el generador de equipos",
     "faq": [
@@ -1356,7 +1356,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "textTitle": "Distribuir os melhores: o método dos potes",
     "text": [
       "Um sorteio puro pode juntar os três melhores jogadores no mesmo time. Se o nível importa, faça como nos sorteios das competições: um pote para cada nível. Primeiro saem os cabeças de chave, um por time, e depois o resto do grupo.",
-      "Com esta ferramenta: cole só os jogadores mais fortes, tantos quantos forem os times, e sorteie: cada time recebe um. Anote o resultado, repita o sorteio com os outros jogadores e o mesmo número de times, e junte as duas listas. Cada time fica com o seu jogador forte, e todo o resto é obra do acaso."
+      "Com esta ferramenta, cole só os jogadores mais fortes, tantos quantos forem os times, e sorteie: cada time recebe um. Anote o resultado, repita o sorteio com os outros jogadores e o mesmo número de times, e junte as duas listas. Cada time fica com o seu jogador forte, e todo o resto é obra do acaso."
     ],
     "faqTitle": "Perguntas sobre o sorteador de times",
     "faq": [
@@ -1494,7 +1494,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     ],
     "textTitle": "A ordem inteira de uma vez ou um nome por vez?",
     "text": [
-      "Os dois jeitos de sortear dão a mesma aleatoriedade. Sortear a ordem inteira de uma vez é melhor quando ela precisa ser avisada ou afixada antes: cada um sabe quando chega a sua vez. Tirar um nome por vez, com a <a class=\"link-ink\" href=\"/roleta-de-nomes\">roleta de nomes</a> e o botão “Remover vencedor e girar novamente”, mantém o suspense: ninguém sabe quem é o próximo.",
+      "Os dois jeitos de sortear são igualmente aleatórios. Sortear a ordem inteira de uma vez é melhor quando ela precisa ser divulgada ou afixada com antecedência: cada um sabe quando chega a sua vez. Tirar um nome por vez, com a <a class=\"link-ink\" href=\"/roleta-de-nomes\">roleta de nomes</a> e o botão “Remover vencedor e girar novamente”, mantém o suspense: ninguém sabe quem é o próximo.",
       "Matematicamente, é o mesmo sorteio sem reposição: nos dois casos, cada ordem completa tem a mesma probabilidade. Escolha pelo clima que você quer criar, não pela justiça."
     ],
     "faqTitle": "Perguntas sobre embaralhar listas",
@@ -1724,7 +1724,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "facts": [
       {
         "title": "Erst mischen, dann verteilen",
-        "text": "Die ganze Liste wird mit dem kryptografischen Zufallsgenerator deines Browsers gemischt, <code>crypto.getRandomValues()</code>, dann werden die Namen reihum auf die Teams verteilt. Jede Person hat dieselbe Chance, in jedem Team zu landen."
+        "text": "Die ganze Liste wird mit dem kryptografischen Zufallsgenerator deines Browsers gemischt, <code>crypto.getRandomValues()</code>, dann werden die Namen reihum auf die Teams verteilt. Jede Person kann mit derselben Wahrscheinlichkeit in jedem Team landen."
       },
       {
         "title": "Gleich große Teams",
@@ -1761,7 +1761,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "textTitle": "Die Stärksten verteilen: auslosen mit Lostöpfen",
     "text": [
       "Eine reine Zufallsauslosung kann deine drei besten Spieler ins selbe Team stecken. Wenn die Spielstärke zählt, mach es wie bei Turnierauslosungen: ein Lostopf pro Leistungsstufe. Zuerst werden die Gesetzten gezogen, einer pro Team, dann der Rest der Gruppe.",
-      "Mit diesem Tool: Füg nur die stärksten Spieler ein, so viele, wie es Teams gibt, und lose die Teams aus: Jedes Team bekommt einen. Notier das Ergebnis, wiederhol die Auslosung mit den übrigen Spielern und derselben Anzahl Teams und füg beide Ergebnisse zusammen. Jedes Team hat dann seinen starken Spieler, und alles andere ist Zufall."
+      "Mit diesem Tool geht das so: Füg nur die stärksten Spieler ein, so viele, wie es Teams gibt, und lose die Teams aus. Jedes Team bekommt einen. Notier das Ergebnis, wiederhol die Auslosung mit den übrigen Spielern und derselben Anzahl Teams und füg beide Ergebnisse zusammen. Jedes Team hat dann seinen starken Spieler, und alles andere ist Zufall."
     ],
     "faqTitle": "Fragen zum Einteilen von Gruppen",
     "faq": [
@@ -2166,7 +2166,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "textTitle": "Distribuire i più forti: il sorteggio per fasce",
     "text": [
       "Un sorteggio puro può mettere i tre giocatori migliori nella stessa squadra. Se il livello conta, fai come nei sorteggi delle competizioni: un'urna per ogni fascia. Prima si estraggono le teste di serie, una per squadra, poi il resto del gruppo.",
-      "Con questo strumento: incolla solo i giocatori più forti, tanti quante sono le squadre, e crea le squadre: ognuna ne riceve uno. Segnati il risultato, ripeti l'estrazione con gli altri giocatori e lo stesso numero di squadre, poi unisci i due risultati. Ogni squadra ha il suo giocatore forte, e tutto il resto lo decide il caso."
+      "Con questo strumento, incolla solo i giocatori più forti, tanti quante sono le squadre, e crea le squadre: ognuna ne riceve uno. Segnati il risultato, ripeti l'estrazione con gli altri giocatori e lo stesso numero di squadre, poi unisci i due risultati. Ogni squadra ha il suo giocatore forte, e tutto il resto lo decide il caso."
     ],
     "faqTitle": "Domande sul generatore di squadre",
     "faq": [
