@@ -69,7 +69,18 @@ const FIRST_HEAD = /^(first ?name|given ?name|prenoms?|vorname|nombre|nome|voorn
 const LAST_HEAD = /^(last ?name|surname|family ?name|nom|nom de famille|nachname|apellidos?|cognome|sobrenome|achternaam|nazwisko)$/;
 const WEIGHT_HEAD = /^(weights?|poids|pesos?|pesi|gewicht|gewichte|tickets?|billets?|boletos?|biglietti|lose|chances?|entries|entradas|participations?|count|qty|quantity|quantite|cantidad|quantita|anzahl|aantal|percent|%|odds)$/;
 
+/** A header that names the column of names in more than one word: "Student name", "Nom de l'élève", "Pseudo Twitch". */
+const NAME_WORD = /(?:^| )(?:names?|noms?|prenoms?|nombres?|nome|nomi|naam|namen|vorname|nachname|imie|nazwisko|apellidos?|cognome|sobrenome|pseudos?|username|nickname|spitzname|apodo|apelido)(?: |$)/;
+const isLooseNameHead = (h: string) => {
+  const words = h.replace(/[^a-z0-9 ]/g, " ").replace(/ +/g, " ").trim();
+  return words.length <= 40 && words.split(" ").length <= 5 && NAME_WORD.test(words);
+};
+
 const isNumber = (s: string) => /^[-+]?\d+([.,]\d+)?\s*%?$/.test(s.trim());
+/** A date, a time, or both: the "Timestamp" column of a form's answers. */
+const isDate = (s: string) => /^(?:\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}(?:[ T,]+\d{1,2}:\d{2}(?::\d{2})?(?: ?[ap]m)?)?|\d{1,2}:\d{2}(?::\d{2})?)$/i.test(s.trim());
+/** Not a name: an e-mail address, a link, a date. */
+const isOther = (s: string) => s.includes("@") || /^https?:/.test(s) || isDate(s);
 const toWeight = (s: string): number => {
   const n = parseFloat(s.replace(",", ".").replace("%", ""));
   return Number.isFinite(n) && n > 0 ? Math.min(n, 1_000_000) : 1;
@@ -91,6 +102,35 @@ function finish(list: ImportedEntry[]): ImportedEntry[] {
 }
 
 /**
+ * A roster written as text only: one column where every row differs (the
+ * names) beside a column that keeps repeating a few values (class, team,
+ * gender). One entry per row then, not one per cell. Null when the table does
+ * not look like that: several columns of names are one list.
+ */
+function roster(table: string[][]): ImportedEntry[] | null {
+  if (table.length < 6) return null;
+  const width = Math.max(...table.map((r) => r.length));
+  const below = table.slice(1);
+  const values = (i: number, rows: string[][]) => rows.map((r) => key(r[i] ?? "")).filter(Boolean);
+  const columns = Array.from({ length: width }, (_, i) => i);
+  // The repeating column is judged without the first row, which may be a header.
+  const repeating = columns.find((i) => {
+    const v = values(i, below);
+    return v.length >= below.length - 1 && new Set(v).size / v.length <= 0.5;
+  });
+  if (repeating === undefined) return null;
+  const names = columns.find((i) => {
+    const v = values(i, table);
+    return i !== repeating && v.length === table.length && new Set(v).size === v.length;
+  });
+  if (names === undefined) return null;
+  // A first row whose value appears nowhere below in the repeating column is the header row.
+  const top = key(table[0][repeating] ?? "");
+  const headed = top !== "" && !values(repeating, below).includes(top);
+  return finish((headed ? below : table).map((r) => ({ pseudo: r[names] ?? "", weight: 1 })));
+}
+
+/**
  * Entries of a table. With a single row or column, or columns that all hold
  * names, every cell is an entry. Otherwise one entry per row: its name (or
  * first name + last name) and, when a column holds weights, its weight.
@@ -109,15 +149,29 @@ export function tableToEntries(rows: string[][]): ImportedEntry[] {
   }
 
   const head = table[0].map(key);
-  const hasHeader = head.some((h) => NAME_HEAD.test(h) || FIRST_HEAD.test(h) || LAST_HEAD.test(h) || WEIGHT_HEAD.test(h));
-  const body = hasHeader ? table.slice(1) : table;
+  const below = table.slice(1);
+  // "Student name", "Pseudo Twitch": a header when the row reads like one,
+  // that is when none of its cells comes back further down its column (the
+  // first line of a quiz, "Name that tune | Easy", is not a header).
+  const looseName = head.findIndex(isLooseNameHead);
+  const looseHeader = looseName >= 0 && below.length >= 2
+    && head.every((h, i) => h === "" || !below.some((r) => key(r[i] ?? "") === h));
+  const namedHeader = looseHeader || head.some((h) => NAME_HEAD.test(h) || FIRST_HEAD.test(h) || LAST_HEAD.test(h) || WEIGHT_HEAD.test(h));
+  // A first row that is not of the kind of its column (a word above dates,
+  // above numbers, above e-mail addresses) is a header too, whatever it says:
+  // the question titles of a form, "Horodateur", "Score".
+  const kindOf = (i: number, test: (s: string) => boolean, least: number) => below.length >= 2 && share(below.map((r) => r[i] ?? ""), test) >= least;
+  const oddFirstRow = !namedHeader && table[0].some((cell, i) => cell !== ""
+    && ((kindOf(i, isNumber, 0.8) && !isNumber(cell)) || (kindOf(i, isOther, 0.5) && !isOther(cell))));
+  const hasHeader = namedHeader || oddFirstRow;
+  const body = hasHeader ? below : table;
   const column = (i: number) => body.map((r) => r[i] ?? "");
 
   let first = -1;
   let last = -1;
   let name = -1;
   let weight = -1;
-  if (hasHeader) {
+  if (namedHeader) {
     // "Nom" + "Prénom", "First name" + "Last name": one entry "First Last".
     first = head.findIndex((h) => FIRST_HEAD.test(h) && !/^(nombre|nome|imie)$/.test(h));
     last = head.findIndex((h, i) => LAST_HEAD.test(h) && i !== first);
@@ -128,16 +182,17 @@ export function tableToEntries(rows: string[][]): ImportedEntry[] {
     if (first < 0 || last < 0) { first = -1; last = -1; }
     name = head.findIndex((h) => NAME_HEAD.test(h));
     if (name < 0 && first < 0) name = head.findIndex((h) => LAST_HEAD.test(h) || FIRST_HEAD.test(h));
+    if (name < 0 && first < 0 && looseHeader) name = looseName;
     weight = head.findIndex((h, i) => WEIGHT_HEAD.test(h) && i !== name && share(column(i), isNumber) >= 0.8);
   }
   const numeric = Array.from({ length: width }, (_, i) => share(column(i), isNumber) >= 0.8);
-  const other = Array.from({ length: width }, (_, i) => share(column(i), (s) => s.includes("@") || /^https?:/.test(s)) >= 0.5);
+  const other = Array.from({ length: width }, (_, i) => share(column(i), isOther) >= 0.5);
   if (name < 0 && first < 0) {
     // No header: columns holding different things make a table; the first
     // column of plain text is the name. Columns that all hold the same kind
     // of thing (names, or numbers) are one list written on several columns.
     const mixed = (numeric.some(Boolean) && !numeric.every(Boolean)) || other.some(Boolean);
-    if (!mixed && !hasHeader) return everyCell();
+    if (!mixed && !hasHeader) return roster(table) ?? everyCell();
     name = numeric.findIndex((n, i) => !n && !other[i]);
     if (name < 0) name = 0;
   }
@@ -160,8 +215,12 @@ export function tableToEntries(rows: string[][]): ImportedEntry[] {
 export function parseListText(text: string): ImportedEntry[] {
   const delimiter = detectDelimiter(text);
   if (delimiter === "\n") {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    // One column written the CSV way, every cell in quotes ("Ana" / "Zoé ""Zo"" Martin"): the quotes are not part of the names.
+    const filled = lines.filter((l) => l.trim() !== "");
+    if (filled.length > 0 && filled.every((l) => /^\s*"(?:[^"]|"")*"\s*$/.test(l))) return tableToEntries(parseDelimited(text, ","));
     // One name per line (a first line such as "Name" is a header, not a participant).
-    return tableToEntries(text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => [line]));
+    return tableToEntries(lines.map((line) => [line]));
   }
   return tableToEntries(parseDelimited(text, delimiter));
 }

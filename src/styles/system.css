@@ -1170,6 +1170,32 @@ main:focus {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Under the list, when its names come from a Google Sheets link: what was
+   read, and the way to read the sheet again. */
+.sheet-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--foreground) / 0.05);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+.sheet-line-text { font-weight: 600; min-width: 0; }
+.sheet-line-text.is-error { font-weight: 500; }
+.sheet-line-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.sheet-line-actions button {
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sheet-line-actions button:hover:not(:disabled) { color: hsl(var(--foreground)); }
+.sheet-line-actions button:disabled { opacity: 0.4; cursor: default; }
+.sheet-line-actions .sheet-line-main { font-weight: 600; color: hsl(var(--foreground)); }
 .import-list { display: inline-flex; align-items: center; gap: 0.25rem; }
 /* What the last file gave: "+12", or "0" when no name could be read in it. */
 .import-list-note {
@@ -2692,6 +2718,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
 .ws-launch-desk div:has(> .btn-launch) { flex: 1 1 auto; }
 .ws-launch-mobile { display: flex; justify-content: center; width: 100%; }
+/* A 320 px screen: the launch button gives the x10 button the room it needs
+   (its fixed 260 px pushed the row past both edges of the page). */
+@media (max-width: 359px) {
+  .ws-launch-mobile div:has(> .btn-launch) { flex: 1 1 auto; min-width: 0; }
+  .ws-launch-mobile .btn-launch { width: 100%; min-width: 0; padding-inline: 14px; font-size: 17px; line-height: 1.1; }
+}
 
 @media (min-width: 1024px) {
   .ws {

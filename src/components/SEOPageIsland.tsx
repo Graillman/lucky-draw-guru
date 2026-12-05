@@ -230,6 +230,20 @@ const HISTORY_UI: Record<string, { title: string; clear: string; now: string; mi
   it: { title: "Estrazioni recenti", clear: "Cancella", now: "proprio ora", min: (n) => `${n} min fa`, hours: (n) => `${n} ${n === 1 ? "ora" : "ore"} fa` },
 };
 
+// Under the tool: how many spins the site has counted, written as the page's language writes numbers.
+const SPINS_SO_FAR: Record<string, (n: string) => string> = {
+  en: (n) => `${n} spins on this site so far`,
+  fr: (n) => `${n} tirages lancés sur ce site`,
+  es: (n) => `${n} giros en este sitio hasta hoy`,
+  pt: (n) => `${n} giros neste site até agora`,
+  de: (n) => `${n} Drehungen auf dieser Seite bisher`,
+  it: (n) => `${n} giri su questo sito finora`,
+};
+const formatCount = (n: number, language: string): string => {
+  try { return new Intl.NumberFormat(SPINS_SO_FAR[language] ? language : "en-US").format(n); }
+  catch { return new Intl.NumberFormat("en-US").format(n); }
+};
+
 /** An entry put back on the wheel, as the list holds it. */
 const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
 
@@ -845,6 +859,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             exampleList={isExampleList(editableList)}
             onInstagramPaste={isSocial ? handleInstagramPaste : undefined}
             disabled={busy}
+            examples={propDefaults?.map((p) => p.pseudo)}
           />
           {igWaiting && !ig && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
@@ -1088,7 +1103,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
       {globalCount > 500 && (
         <p className="text-center text-xs text-muted-foreground" style={{ marginTop: "1.5rem" }}>
-          {new Intl.NumberFormat("en-US").format(globalCount)} spins on this site so far
+          {(SPINS_SO_FAR[language] ?? SPINS_SO_FAR.en)(formatCount(globalCount, language))}
         </p>
       )}
 

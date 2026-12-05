@@ -2031,7 +2031,7 @@ const baseTranslations: Record<BaseLang, Translations> = {
     moreParticipants: 'weitere Teilnehmer',
     
     drawTitle: 'Titel der Auslosung',
-    drawTitleLabel: 'Wählen Sie Ihren Auslosungstitel',
+    drawTitleLabel: 'Titel der Auslosung wählen',
     drawTitlePlaceholder: 'z. B. Instagram-Gewinnspiel, Teamauswahl...',
     optional: 'optional',
     
