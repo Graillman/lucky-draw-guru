@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: '勝ち残りモード', hint: '当たった名前はルーレットから外れます。最後まで残った名前の勝ちです。', out: '脱落', colon: '：',
     left: (n) => `残り ${n}`, next: '次へ', lastOut: (name) => `最後の脱落：${name}`, ranking: '最終順位',
-    restart: '最初からやり直す', restore: (n) => `脱落した名前を戻す（${n}）`, restored: 'すべての名前がルーレットに戻りました。',
+    restart: '最初からやり直す', restore: (n) => `脱落した名前を戻す（${n}）`, restored: 'すべての名前がルーレットに戻りました。', auto: '自動で回し続ける', hold: '一時停止',
   },
 };
 export default ui;

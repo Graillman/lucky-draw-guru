@@ -255,6 +255,17 @@ interface WinnerResultProps {
   shareText?: string;
   /** When the draw took place, for a ticket shown again later. Left out: now. */
   at?: Date;
+  /**
+   * Chained eliminations: the big button presses itself after this many
+   * milliseconds, and a bar fills along its edge meanwhile. Left out (or once
+   * the wait has been stopped): the button waits for a click.
+   */
+  autoMs?: number;
+  /** What the button does when it presses itself, when that differs from a click (left out: the same). */
+  onAuto?: () => void;
+  /** Stops that wait: the label of the small button under the big one, and what it does. */
+  holdLabel?: string;
+  onHold?: () => void;
 }
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
@@ -280,6 +291,10 @@ const WinnerResult = ({
   quiet = false,
   shareText: shareOverride,
   at,
+  autoMs,
+  onAuto,
+  holdLabel,
+  onHold,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   // What the last Copy or Share did, written on that button for a moment.
@@ -322,6 +337,15 @@ const WinnerResult = ({
   // scrolling to its last button would push the winner's name out of view on
   // a phone. An inline result is scrolled to, as before.
   const againRef = useRef<HTMLButtonElement>(null);
+  // Chained eliminations: the big button presses itself after `autoMs`. The
+  // wait ends with the ticket (closed, replaced) or when it is stopped.
+  const relaunchRef = useRef(onRelaunch);
+  relaunchRef.current = onAuto ?? onRelaunch;
+  useEffect(() => {
+    if (!autoMs) return;
+    const id = window.setTimeout(() => relaunchRef.current(), autoMs);
+    return () => window.clearTimeout(id);
+  }, [autoMs]);
   useEffect(() => {
     againRef.current?.focus({ preventScroll: overlay });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -440,11 +464,23 @@ const WinnerResult = ({
           </dl>
           <div className="win-actions">
             {/* The way on is to spin again: the biggest button, focused, Space or Enter presses it. */}
-            <button ref={againRef} type="button" onClick={onRelaunch} className="win-again">
+            <button
+              ref={againRef}
+              type="button"
+              onClick={onRelaunch}
+              className={autoMs ? "win-again is-auto" : "win-again"}
+              style={autoMs ? ({ "--auto-ms": `${autoMs}ms` } as CSSProperties) : undefined}
+            >
               <RotateCw className="win-again-icon" aria-hidden="true" />
               <span>{againLabel ?? t.spinAgain}</span>
               <kbd className="win-key">{win.key}</kbd>
             </button>
+            {/* The wait can be stopped; the focus stays on the ticket, on the button that goes on. */}
+            {autoMs && onHold && holdLabel && (
+              <button type="button" className="win-remove win-hold" onClick={() => { onHold(); againRef.current?.focus({ preventScroll: true }); }}>
+                {holdLabel}
+              </button>
+            )}
             {canRemoveWinners && onRemoveWinnersAndRespin && (
               <button type="button" onClick={onRemoveWinnersAndRespin} className="win-remove">
                 {isMultipleWinners ? t.removeWinnersAndRespin : t.removeWinnerAndRespin}

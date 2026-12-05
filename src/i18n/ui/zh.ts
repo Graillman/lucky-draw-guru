@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: '淘汰模式', hint: '每次抽中的名字都会离开转盘，最后留下的获胜。', out: '淘汰', colon: '：',
     left: (n) => `还剩 ${n} 个`, next: '继续', lastOut: (name) => `最后淘汰：${name}`, ranking: '最终排名',
-    restart: '重新开始', restore: (n) => `恢复被淘汰的名字（${n}）`, restored: '所有名字已回到转盘。',
+    restart: '重新开始', restore: (n) => `恢复被淘汰的名字（${n}）`, restored: '所有名字已回到转盘。', auto: '自动继续转动', hold: '暂停',
   },
 };
 export default ui;

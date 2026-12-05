@@ -99,12 +99,12 @@ type HomeA11y = { fsOn: string; fsOff: string; removeImage: string; removeWheel:
 // Elimination mode: each name drawn leaves the wheel, the last one left wins.
 // (The added languages keep these words in i18n/ui/<code>.ts.)
 const ELIM_UI: Record<string, ElimUi> = {
-  en: { mode: "Elimination mode", hint: "Each name drawn leaves the wheel. The last one left wins.", out: "Eliminated", colon: ": ", left: (n) => `${n} left`, next: "Continue", lastOut: (name) => `Last one out: ${name}`, ranking: "Final ranking", restart: "Start again", restore: (n) => `Put back the ${n} eliminated ${n === 1 ? "name" : "names"}`, restored: "Everyone is back on the wheel." },
-  fr: { mode: "Mode élimination", hint: "Chaque nom tiré quitte la roue. Le dernier qui reste gagne.", out: "Élimination", colon: "\u202f: ", left: (n) => `Il en reste ${n}`, next: "Continuer", lastOut: (name) => `Dernière élimination : ${name}`, ranking: "Classement final", restart: "Recommencer", restore: (n) => (n > 1 ? `Remettre les ${n} noms éliminés` : "Remettre le nom éliminé"), restored: "Tout le monde est de retour sur la roue." },
-  es: { mode: "Modo eliminación", hint: "Cada nombre que sale deja la ruleta. Gana el último que queda.", out: "Eliminación", colon: ": ", left: (n) => (n === 1 ? "Queda 1" : `Quedan ${n}`), next: "Continuar", lastOut: (name) => `Última eliminación: ${name}`, ranking: "Clasificación final", restart: "Empezar de nuevo", restore: (n) => (n === 1 ? "Devolver el nombre eliminado" : `Devolver los ${n} nombres eliminados`), restored: "Todos han vuelto a la ruleta." },
-  pt: { mode: "Modo eliminação", hint: "Cada nome sorteado sai da roleta. Ganha o último que ficar.", out: "Eliminação", colon: ": ", left: (n) => (n === 1 ? "Resta 1" : `Restam ${n}`), next: "Continuar", lastOut: (name) => `Última eliminação: ${name}`, ranking: "Classificação final", restart: "Recomeçar", restore: (n) => (n === 1 ? "Devolver o nome eliminado" : `Devolver os ${n} nomes eliminados`), restored: "Todos voltaram para a roleta." },
-  de: { mode: "Ausscheidungsmodus", hint: "Jeder gezogene Name verlässt das Rad. Wer zuletzt übrig bleibt, gewinnt.", out: "Ausgeschieden", colon: ": ", left: (n) => `Noch ${n} übrig`, next: "Weiter", lastOut: (name) => `Zuletzt ausgeschieden: ${name}`, ranking: "Endstand", restart: "Neu starten", restore: (n) => (n === 1 ? "Ausgeschiedenen Namen zurückholen" : `Die ${n} ausgeschiedenen Namen zurückholen`), restored: "Alle sind zurück auf dem Rad." },
-  it: { mode: "Modalità eliminazione", hint: "Ogni nome estratto esce dalla ruota. Vince l'ultimo rimasto.", out: "Eliminazione", colon: ": ", left: (n) => (n === 1 ? "Ne resta 1" : `Ne restano ${n}`), next: "Continua", lastOut: (name) => `Ultima eliminazione: ${name}`, ranking: "Classifica finale", restart: "Ricomincia", restore: (n) => (n === 1 ? "Rimetti il nome eliminato" : `Rimetti i ${n} nomi eliminati`), restored: "Tutti sono di nuovo sulla ruota." },
+  en: { mode: "Elimination mode", hint: "Each name drawn leaves the wheel. The last one left wins.", out: "Eliminated", colon: ": ", left: (n) => `${n} left`, next: "Continue", lastOut: (name) => `Last one out: ${name}`, ranking: "Final ranking", restart: "Start again", restore: (n) => `Put back the ${n} eliminated ${n === 1 ? "name" : "names"}`, restored: "Everyone is back on the wheel.", auto: "Keep spinning automatically", hold: "Pause" },
+  fr: { mode: "Mode élimination", hint: "Chaque nom tiré quitte la roue. Le dernier qui reste gagne.", out: "Élimination", colon: "\u202f: ", left: (n) => `Il en reste ${n}`, next: "Continuer", lastOut: (name) => `Dernière élimination : ${name}`, ranking: "Classement final", restart: "Recommencer", restore: (n) => (n > 1 ? `Remettre les ${n} noms éliminés` : "Remettre le nom éliminé"), restored: "Tout le monde est de retour sur la roue.", auto: "Enchaîner les lancers automatiquement", hold: "Pause" },
+  es: { mode: "Modo eliminación", hint: "Cada nombre que sale deja la ruleta. Gana el último que queda.", out: "Eliminación", colon: ": ", left: (n) => (n === 1 ? "Queda 1" : `Quedan ${n}`), next: "Continuar", lastOut: (name) => `Última eliminación: ${name}`, ranking: "Clasificación final", restart: "Empezar de nuevo", restore: (n) => (n === 1 ? "Devolver el nombre eliminado" : `Devolver los ${n} nombres eliminados`), restored: "Todos han vuelto a la ruleta.", auto: "Seguir girando automáticamente", hold: "Pausar" },
+  pt: { mode: "Modo eliminação", hint: "Cada nome sorteado sai da roleta. Ganha o último que ficar.", out: "Eliminação", colon: ": ", left: (n) => (n === 1 ? "Resta 1" : `Restam ${n}`), next: "Continuar", lastOut: (name) => `Última eliminação: ${name}`, ranking: "Classificação final", restart: "Recomeçar", restore: (n) => (n === 1 ? "Devolver o nome eliminado" : `Devolver os ${n} nomes eliminados`), restored: "Todos voltaram para a roleta.", auto: "Continuar girando automaticamente", hold: "Pausar" },
+  de: { mode: "Ausscheidungsmodus", hint: "Jeder gezogene Name verlässt das Rad. Wer zuletzt übrig bleibt, gewinnt.", out: "Ausgeschieden", colon: ": ", left: (n) => `Noch ${n} übrig`, next: "Weiter", lastOut: (name) => `Zuletzt ausgeschieden: ${name}`, ranking: "Endstand", restart: "Neu starten", restore: (n) => (n === 1 ? "Ausgeschiedenen Namen zurückholen" : `Die ${n} ausgeschiedenen Namen zurückholen`), restored: "Alle sind zurück auf dem Rad.", auto: "Automatisch weiterdrehen", hold: "Pause" },
+  it: { mode: "Modalità eliminazione", hint: "Ogni nome estratto esce dalla ruota. Vince l'ultimo rimasto.", out: "Eliminazione", colon: ": ", left: (n) => (n === 1 ? "Ne resta 1" : `Ne restano ${n}`), next: "Continua", lastOut: (name) => `Ultima eliminazione: ${name}`, ranking: "Classifica finale", restart: "Ricomincia", restore: (n) => (n === 1 ? "Rimetti il nome eliminato" : `Rimetti i ${n} nomi eliminati`), restored: "Tutti sono di nuovo sulla ruota.", auto: "Continua a girare in automatico", hold: "Pausa" },
 };
 /** Where the elimination mode and the names out are kept, so they can come back after a reload. */
 const ELIM_KEY = "rwp:elim:home";
@@ -112,6 +112,8 @@ const ELIM_KEY = "rwp:elim:home";
  *  a game played there never shortens the list of the home, nor switches its mode on. */
 const ELIM_PAGE_KEY = "rwp:elim:page";
 const ELIM_PAGE_LIST = listKey("elimination");
+/** Chained eliminations: how long the ticket of a name that leaves stays before the next spin starts by itself. */
+const ELIM_AUTO_MS = 2600;
 /** The entry of the list for a name that comes back. */
 const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
 
@@ -330,6 +332,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [elimLoaded, setElimLoaded] = useState(false);
   const [elimTicket, setElimTicket] = useState<{ out: string; left: number; ranking: string[] | null } | null>(null);
   const [elimSaid, setElimSaid] = useState("");
+  // "Keep spinning automatically": after each elimination the next spin starts
+  // by itself. `elimHold`: that wait has been stopped on the ticket on screen.
+  const [elimAuto, setElimAuto] = useState(false);
+  const [elimHold, setElimHold] = useState(false);
   // When the run ended (kept with the names out: the ranking can be read again after a reload).
   const [elimAt, setElimAt] = useState<Date | null>(null);
   useEffect(() => {
@@ -339,6 +345,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         setElimOn(saved.on === true);
         if (Array.isArray(saved.out)) setElimOut(saved.out.filter(isDrawnOut));
         if (typeof saved.at === "number" && Number.isFinite(saved.at)) setElimAt(new Date(saved.at));
+        if (saved.auto === true) setElimAuto(true);
       }
     } catch { /* private mode, or a value this page did not write */ }
     // On the page of the elimination wheel the mode is on at each visit.
@@ -348,10 +355,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   useEffect(() => {
     if (!elimLoaded) return;
     try {
-      if (elimOn || elimOut.length > 0) localStorage.setItem(elimKey, JSON.stringify({ on: elimOn, out: elimOut, at: elimOut.length > 0 && elimAt ? elimAt.getTime() : undefined }));
+      if (elimOn || elimOut.length > 0) localStorage.setItem(elimKey, JSON.stringify({ on: elimOn, out: elimOut, at: elimOut.length > 0 && elimAt ? elimAt.getTime() : undefined, auto: elimAuto || undefined }));
       else localStorage.removeItem(elimKey);
     } catch { /* private mode, storage full */ }
-  }, [elimOn, elimOut, elimAt, elimLoaded, elimKey]);
+  }, [elimOn, elimOut, elimAt, elimAuto, elimLoaded, elimKey]);
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -479,15 +486,42 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 300 : totalWheels === 3 ? 220 : totalWheels === 4 ? 180 : 155;
 
 
+  // A stage partly off screen is brought into view before the wheel spins (on
+  // a phone, a launch from under the wheel with its top out of view): the
+  // spin is watched, and the ticket that follows opens where the visitor is
+  // looking. Returns the time to wait for the scroll. A spin the wheel starts
+  // by itself (chained eliminations) never moves the page: the visitor may be
+  // reading further down.
+  const stageRef = useRef<HTMLElement>(null);
+  const quietLaunchRef = useRef(false);
+  const scrollToStage = useCallback(() => {
+    const stage = stageRef.current;
+    if (quietLaunchRef.current || !stage) return 0;
+    const box = stage.getBoundingClientRect();
+    // the site's header stays at the top of the window and covers what is under it
+    const header = document.querySelector("header")?.getBoundingClientRect();
+    const top = header && header.top <= 0 && header.bottom > 0 ? header.bottom : 0;
+    const height = window.innerHeight;
+    // (a few pixels under the header or under the fold are not worth a move)
+    if (box.top >= top - 24 && box.bottom <= height + 40) return 0;
+    const room = height - top;
+    const by = box.height >= room - 16 ? box.top - top - 8 : box.top - top - (room - box.height) / 2;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
+    return reduce ? 0 : 300;
+  }, []);
+
   // Spin a specific wheel (never one with fewer than 2 entries)
   const handleWheelSpin = useCallback((idx: number) => {
     if (wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
-    setWheelIsSpinning(prev => {
+    const start = () => setWheelIsSpinning(prev => {
       const a = [...prev];
       a[idx] = true;
       return a;
     });
-  }, [wheelIsSpinning, isCalculating, wheelEntries]);
+    const wait = scrollToStage();
+    if (wait) window.setTimeout(start, wait); else start();
+  }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
   // Colour of the winning slice (of the first wheel), for the ticket.
@@ -528,6 +562,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setElimOut(out);
       setParticipants(next);
       setElimTicket({ out: name, left, ranking: last ? [next[0].pseudo, ...namesOut(next, out).reverse()] : null });
+      setElimHold(false);
       setElimAt(last ? new Date() : null);
       setElimSaid("");
       setWinners([last ? next[0].pseudo : name]);
@@ -563,8 +598,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // Primary wheel draw (button below wheel)
   const handleDraw = useCallback(() => {
     if (wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
-    setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
-  }, [wheelIsSpinning, isCalculating, participants.length]);
+    const start = () => setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
+    const wait = scrollToStage();
+    if (wait) window.setTimeout(start, wait); else start();
+  }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage]);
 
   // Spin again from the ticket: every wheel on the stage.
   const spinAgainRef = useRef<() => void>(() => {});
@@ -584,7 +621,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // When the ticket is closed, the focus goes back to the launch button on
   // screen (under the wheel on a phone, under the list on a computer), or to
   // the first wheel's hub when several wheels are on the stage.
-  const stageRef = useRef<HTMLElement>(null);
   const launchMobileRef = useRef<HTMLDivElement>(null);
   const launchDeskRef = useRef<HTMLDivElement>(null);
   const focusLaunch = useCallback(() => {
@@ -925,6 +961,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 ) : (
                   // A name leaves: a quiet ticket, and the next spin one key away.
                   <WinnerResult
+                    key={drawCount}
                     overlay
                     quiet
                     onClose={handleCloseModal}
@@ -938,6 +975,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     shareText={`${el.out}${el.colon}${elimTicket.out}\n${el.left(elimTicket.left)}`}
                     againLabel={el.next}
                     onRelaunch={() => { closeTicket(); window.setTimeout(spinAgain, 60); }}
+                    autoMs={elimAuto && !elimHold ? ELIM_AUTO_MS : undefined}
+                    onAuto={() => { closeTicket(); window.setTimeout(() => { quietLaunchRef.current = true; spinAgain(); quietLaunchRef.current = false; }, 60); }}
+                    holdLabel={el.hold}
+                    onHold={() => setElimHold(true)}
                   />
                 )
               ) : (
@@ -1016,6 +1057,21 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                           onChange={(e) => toggleElim(e.target.checked)}
                         />
                       </label>
+                      {elimOn && (
+                        <label className={`elim-switch is-sub${elimAuto ? " is-on" : ""}`}>
+                          <span className="elim-switch-text">
+                            <span className="elim-switch-label">{el.auto}</span>
+                          </span>
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            className="switch"
+                            checked={elimAuto}
+                            disabled={busy}
+                            onChange={(e) => setElimAuto(e.target.checked)}
+                          />
+                        </label>
+                      )}
                       {outCount > 0 && (
                         <button type="button" className="elim-restore" onClick={restoreElim} disabled={busy}>
                           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />

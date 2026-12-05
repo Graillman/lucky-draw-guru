@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: 'Mod eliminare', hint: 'Fiecare nume extras iese de pe roată. Câștigă ultimul rămas.', out: 'Eliminare', colon: ': ',
     left: (n) => `Au rămas: ${n}`, next: 'Continuă', lastOut: (name) => `Ultima eliminare: ${name}`, ranking: 'Clasament final',
-    restart: 'Începe din nou', restore: (n) => `Pune înapoi numele eliminate (${n})`, restored: 'Toată lumea este din nou pe roată.',
+    restart: 'Începe din nou', restore: (n) => `Pune înapoi numele eliminate (${n})`, restored: 'Toată lumea este din nou pe roată.', auto: 'Continuă să învârți automat', hold: 'Pauză',
   },
 };
 export default ui;

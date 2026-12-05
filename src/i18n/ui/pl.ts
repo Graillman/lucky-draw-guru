@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: 'Tryb eliminacji', hint: 'Każde wylosowane imię znika z koła. Wygrywa to, które zostanie jako ostatnie.', out: 'Eliminacja', colon: ': ',
     left: (n) => `Zostało: ${n}`, next: 'Dalej', lastOut: (name) => `Ostatnia eliminacja: ${name}`, ranking: 'Klasyfikacja końcowa',
-    restart: 'Zacznij od nowa', restore: (n) => `Przywróć wyeliminowane imiona (${n})`, restored: 'Wszyscy wrócili na koło.',
+    restart: 'Zacznij od nowa', restore: (n) => `Przywróć wyeliminowane imiona (${n})`, restored: 'Wszyscy wrócili na koło.', auto: 'Kręć dalej automatycznie', hold: 'Wstrzymaj',
   },
 };
 export default ui;

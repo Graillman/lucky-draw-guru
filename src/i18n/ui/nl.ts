@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: 'Afvalmodus', hint: 'Elke getrokken naam verlaat het rad. Wie als laatste overblijft, wint.', out: 'Afgevallen', colon: ': ',
     left: (n) => `Nog ${n} over`, next: 'Verder', lastOut: (name) => `Als laatste afgevallen: ${name}`, ranking: 'Eindstand',
-    restart: 'Opnieuw beginnen', restore: (n) => `Afgevallen namen terugzetten (${n})`, restored: 'Iedereen staat weer op het rad.',
+    restart: 'Opnieuw beginnen', restore: (n) => `Afgevallen namen terugzetten (${n})`, restored: 'Iedereen staat weer op het rad.', auto: 'Automatisch blijven draaien', hold: 'Pauzeren',
   },
 };
 export default ui;

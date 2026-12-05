@@ -2778,6 +2778,13 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   flex: 1 1 auto;
   min-height: 12.5rem;
 }
+/* Elimination mode adds rows under the list (its hint, its second switch, the
+   way back for the names out). Beside the wheel, the list gives them their
+   room, so the launch button stays in view on a small laptop; the list gets
+   shorter at each spin anyway. */
+@media (min-width: 1024px) {
+  .ws-panel-body:has(.elim-switch.is-on) .ws-fill textarea { min-height: 8.5rem; }
+}
 .ws-tools {
   display: flex;
   flex-wrap: wrap;
@@ -3232,6 +3239,24 @@ body { overflow-x: clip; }
 }
 @media (pointer: coarse) { .win-key { display: none; } }
 @keyframes win-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.04); } 90% { transform: scale(0.99); } }
+/* Chained eliminations: the button presses itself when the bar along its
+   lower edge is full (the time is --auto-ms, set by the component that holds
+   the timer). No nudge meanwhile: the bar is the only thing that moves. */
+.win-again.is-auto { position: relative; overflow: hidden; animation: none; }
+.win-again.is-auto::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+  background: rgb(29 27 34 / 0.34);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: win-auto var(--auto-ms, 2600ms) linear forwards;
+}
+[dir="rtl"] .win-again.is-auto::after { transform-origin: right center; }
+@keyframes win-auto { to { transform: scaleX(1); } }
+/* "Pause", under it: the secondary button of the ticket, a little lower. */
+.win-remove.win-hold { padding-block: 10px; }
 .win-remove {
   width: 100%;
   padding: 12px 16px;
@@ -3341,6 +3366,14 @@ body { overflow-x: clip; }
   color: hsl(var(--muted-foreground));
 }
 .elim-switch.is-on .elim-switch-hint { display: block; }
+/* Its second switch, shown while the mode is on: an option of the mode, so it
+   hangs from it (a rule on the side, a lighter label). */
+.elim-switch.is-sub {
+  min-height: 2.25rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid hsl(var(--foreground) / 0.14);
+}
+.elim-switch.is-sub .elim-switch-label { font-size: 0.8125rem; font-weight: 500; }
 .switch:disabled {
   opacity: 0.5;
   cursor: default;

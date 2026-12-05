@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: 'Eleme modu', hint: 'Çıkan her isim çarktan ayrılır. Sona kalan kazanır.', out: 'Elendi', colon: ': ',
     left: (n) => `Kalan: ${n}`, next: 'Devam', lastOut: (name) => `Son elenen: ${name}`, ranking: 'Final sıralaması',
-    restart: 'Baştan başla', restore: (n) => `Elenen isimleri geri koy (${n})`, restored: 'Herkes yeniden çarkta.',
+    restart: 'Baştan başla', restore: (n) => `Elenen isimleri geri koy (${n})`, restored: 'Herkes yeniden çarkta.', auto: 'Otomatik olarak çevirmeye devam et', hold: 'Duraklat',
   },
 };
 export default ui;

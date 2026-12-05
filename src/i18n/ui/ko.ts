@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: '탈락 모드', hint: '뽑힌 이름은 돌림판에서 빠집니다. 마지막까지 남은 이름이 우승합니다.', out: '탈락', colon: ': ',
     left: (n) => `${n}개 남음`, next: '계속', lastOut: (name) => `마지막 탈락: ${name}`, ranking: '최종 순위',
-    restart: '다시 시작', restore: (n) => `탈락한 이름 되돌리기 (${n})`, restored: '모든 이름이 돌림판으로 돌아왔습니다.',
+    restart: '다시 시작', restore: (n) => `탈락한 이름 되돌리기 (${n})`, restored: '모든 이름이 돌림판으로 돌아왔습니다.', auto: '자동으로 계속 돌리기', hold: '일시정지',
   },
 };
 export default ui;

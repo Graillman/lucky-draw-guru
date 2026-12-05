@@ -75,6 +75,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { title: "One name out per spin", text: "Each spin draws one of the names still on the wheel, all with the same chance, using your browser's cryptographic generator (<code>crypto.getRandomValues</code>)." },
       { title: "A ranking, not just a winner", text: "The order of elimination ranks the whole list. The last name out is second, the one before is third, and so on: enough to award several prizes in a single run." },
       { title: "Everyone can come back", text: "A button under the list, for example “Put back the 3 eliminated names”, returns each name to its place at any moment. At the end of a run, “Start again” does the same." },
+      { title: "It can run by itself", text: "Under the mode's switch, turn on “Keep spinning automatically”: after each elimination the next spin starts by itself, until one name is left. “Pause”, on the ticket, stops the wait." },
       { title: "The run is kept", text: "The names out and the final ranking are saved in your browser, on your own device. Reload the page or close the tab: the run is where you left it." },
     ],
     fairTitle: "Is an elimination draw fair?",
@@ -86,7 +87,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     ],
     usesTitle: "When an elimination beats a single draw",
     uses: [
-      { title: "Giveaways and live streams", text: "Viewers watch the names fall one by one, and the last one standing takes the prize. Record your screen while you spin: the recording is your proof." },
+      { title: "Giveaways and live streams", text: "Viewers watch the names fall one by one, and the last one standing takes the prize. With “Keep spinning automatically”, one launch runs the whole elimination while you comment. Record your screen: the recording is your proof." },
       { title: "In class", text: "Use the order of elimination as the order of the presentations, or let the last name left choose the next activity. Nobody is drawn twice, nobody is forgotten." },
       { title: "Choosing between options", text: "Films, restaurants, names for a project: put every option on the wheel and strike them out one at a time until a single one is left." },
       { title: "Party games and forfeits", text: "A last-one-standing round between friends, or the reverse rule: the first three names out do the washing-up." },
@@ -95,6 +96,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Is the last name standing really chosen at random?", a: "Yes. Each spin draws one of the remaining names with crypto.getRandomValues(), the cryptographically secure generator built into your browser, and every name still on the wheel has the same chance. The wheel has no setting to protect a name or to send one out." },
       { q: "Does the order of elimination favour anyone?", a: "No. Every name has the same chance of each place: with 10 names, 1 chance in 10 of going out first and 1 in 10 of winning. The only exception is a name you wrote on several lines: it has as many slices, so it is drawn more often." },
+      { q: "Can the wheel run the whole elimination by itself?", a: "Yes. Under the “Elimination mode” switch, turn on “Keep spinning automatically”: one launch, and the wheel eliminates the names one after the other until the winner. Each eliminated name stays on screen for a few seconds; “Pause”, on the ticket, stops the wait and “Continue” starts the next spin." },
       { q: "Can I bring back the eliminated names?", a: "Yes, at any time: a button under the list, for example “Put back the 3 eliminated names”, returns each one to its place. At the end of a run, “Start again” does it too." },
       { q: "Can I see the ranking again after closing the winner's ticket?", a: "Yes. A “Final ranking” link appears next to the “Start again” button and reopens it, even after the page is reloaded. From the ticket you can copy the ranking or share it." },
       { q: "What if the same name is on the wheel twice?", a: "It has two slices, so it is twice as likely to be drawn at each spin. When it is drawn, the name leaves with all its lines, and it counts once in the ranking." },
@@ -137,6 +139,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { title: "Un nom sort à chaque lancer", text: "Chaque lancer tire l'un des noms encore sur la roue, tous avec la même chance, grâce au générateur cryptographique de votre navigateur (<code>crypto.getRandomValues</code>)." },
       { title: "Un classement, pas seulement un gagnant", text: "L'ordre d'élimination classe toute la liste. Le dernier éliminé est deuxième, l'avant-dernier troisième, et ainsi de suite\u202F: de quoi attribuer plusieurs lots en un seul tirage." },
       { title: "Tout le monde peut revenir", text: "Sous la liste, un bouton (par exemple «\u202FRemettre les 3 noms éliminés\u202F») replace chaque nom à son rang, à tout moment. À la fin d'un tirage, «\u202FRecommencer\u202F» fait la même chose." },
+      { title: "Il peut tourner tout seul", text: "Sous l'interrupteur du mode, activez «\u202FEnchaîner les lancers automatiquement\u202F»\u202F: après chaque élimination, le lancer suivant part tout seul, jusqu'au dernier nom. «\u202FPause\u202F», sur le ticket, suspend l'enchaînement." },
       { title: "Le tirage est conservé", text: "Les noms éliminés et le classement final sont enregistrés dans votre navigateur, sur votre appareil. Rechargez la page ou fermez l'onglet\u202F: vous retrouvez le tirage là où vous l'avez laissé." },
     ],
     fairTitle: "Un tirage par élimination est-il équitable\u202F?",
@@ -148,7 +151,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     ],
     usesTitle: "Quand éliminer vaut mieux qu'un tirage unique",
     uses: [
-      { title: "Jeux-concours et lives", text: "Les spectateurs voient les noms tomber un à un, et le dernier en lice remporte le lot. Enregistrez votre écran pendant les lancers\u202F: la vidéo sert de preuve." },
+      { title: "Jeux-concours et lives", text: "Les spectateurs voient les noms tomber un à un, et le dernier en lice remporte le lot. Avec «\u202FEnchaîner les lancers automatiquement\u202F», un seul lancer déroule toute l'élimination pendant que vous commentez. Enregistrez votre écran\u202F: la vidéo sert de preuve." },
       { title: "En classe", text: "L'ordre d'élimination devient l'ordre de passage des exposés, ou bien le dernier nom restant choisit la prochaine activité. Personne n'est tiré deux fois, personne n'est oublié." },
       { title: "Choisir entre plusieurs options", text: "Films, restaurants, noms de projet\u202F: mettez toutes les options sur la roue et éliminez-les une à une jusqu'à la dernière." },
       { title: "Soirées et gages", text: "Une manche «\u202Fle dernier debout\u202F» entre amis, ou la règle inverse\u202F: les trois premiers noms éliminés font la vaisselle." },
@@ -157,6 +160,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Le dernier nom restant est-il vraiment tiré au hasard\u202F?", a: "Oui. Chaque lancer tire l'un des noms restants avec crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur, et tous les noms encore sur la roue ont la même chance. La roue n'a aucun réglage pour protéger un nom ou en faire sortir un." },
       { q: "L'ordre d'élimination avantage-t-il quelqu'un\u202F?", a: "Non. Chaque nom a la même chance d'occuper chaque place\u202F: avec 10 noms, 1 chance sur 10 de sortir le premier et 1 sur 10 de gagner. Seule exception\u202F: un nom que vous avez écrit sur plusieurs lignes occupe autant de parts, il est donc tiré plus souvent." },
+      { q: "La roue peut-elle enchaîner toute l'élimination seule\u202F?", a: "Oui. Sous l'interrupteur «\u202FMode élimination\u202F», activez «\u202FEnchaîner les lancers automatiquement\u202F»\u202F: un seul lancer, et la roue élimine les noms l'un après l'autre jusqu'au gagnant. Chaque nom éliminé reste affiché quelques secondes\u202F; «\u202FPause\u202F», sur le ticket, suspend l'enchaînement et «\u202FContinuer\u202F» lance le tirage suivant." },
       { q: "Peut-on faire revenir les noms éliminés\u202F?", a: "Oui, à tout moment\u202F: sous la liste, un bouton (par exemple «\u202FRemettre les 3 noms éliminés\u202F») replace chacun à son rang. À la fin d'un tirage, «\u202FRecommencer\u202F» le fait aussi." },
       { q: "Peut-on revoir le classement après avoir fermé le ticket\u202F?", a: "Oui. Un lien «\u202FClassement final\u202F» apparaît à côté du bouton «\u202FRecommencer\u202F» et le rouvre, même après un rechargement de la page. Depuis le ticket, vous pouvez copier le classement ou le partager." },
       { q: "Que se passe-t-il si un nom figure deux fois\u202F?", a: "Il occupe deux parts\u202F: il a deux fois plus de chances d'être tiré à chaque lancer. Quand il est tiré, il sort avec toutes ses lignes et ne compte qu'une fois dans le classement." },

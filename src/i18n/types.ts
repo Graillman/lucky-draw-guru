@@ -17,6 +17,10 @@ export interface ElimUi {
   restore: (n: number) => string;
   /** Said once the names are back. */
   restored: string;
+  /** Second switch, shown while the mode is on: the next spin starts by itself after each elimination. */
+  auto: string;
+  /** Small button of the ticket while the next spin is about to start by itself: stops that wait. */
+  hold: string;
 }
 
 /** Interface texts of one added language (see langs.ts). Missing keys fall back to English. */
