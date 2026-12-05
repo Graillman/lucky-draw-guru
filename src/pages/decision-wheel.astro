@@ -9,6 +9,7 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { DECISION_HREFLANG } from '@/data/decisionWheelPages';
 
 const title = "Decision Wheel — Spin to Make a Random Choice";
 const description = "Can't decide? Add your options and spin the decision wheel. Works for any choice — food, activities, tasks, or yes/no. Free, no login.";
@@ -126,6 +127,7 @@ const USES = [
   description={description}
   canonical="/decision-wheel"
   jsonLd={jsonLd}
+  hreflangLinks={DECISION_HREFLANG}
 >
   <div class="min-h-screen" style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
