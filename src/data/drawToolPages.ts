@@ -1,5 +1,5 @@
-// Teams, order of passage, numbers: the texts of each page, in English, French
-// and Spanish (components/DrawToolPage.astro; the tool is
+// Teams, order of passage, numbers: the texts of each page, in English, French,
+// Spanish and Portuguese (components/DrawToolPage.astro; the tool is
 // components/DrawToolsIsland.tsx).
 //
 // Written from what the tool does (lib/groupDraw.ts): a Fisher–Yates shuffle
@@ -11,7 +11,8 @@
 //
 // Addresses: the name competing tools give each draw in that language
 // ("generador de equipos aleatorios", "orden aleatorio", "generador de
-// números aleatorios").
+// números aleatorios"; "sorteador de times", "embaralhar lista", "sorteador
+// de números").
 
 import type { DrawTool } from '@/components/DrawToolsIsland';
 
@@ -20,7 +21,7 @@ interface QA { q: string; a: string }
 interface Link { href: string; title: string; desc: string }
 
 /** The languages these pages exist in; the first one is the default of each hreflang cluster. */
-export const DRAW_LANGS = ['en', 'fr', 'es'] as const;
+export const DRAW_LANGS = ['en', 'fr', 'es', 'pt'] as const;
 export type DrawLang = (typeof DRAW_LANGS)[number];
 
 export interface DrawPage {
@@ -58,7 +59,10 @@ export type DrawSlug =
   | 'random-number-generator'
   | 'generador-de-equipos-aleatorios'
   | 'orden-aleatorio'
-  | 'generador-de-numeros-aleatorios';
+  | 'generador-de-numeros-aleatorios'
+  | 'sorteador-de-times'
+  | 'embaralhar-lista'
+  | 'sorteador-de-numeros';
 
 export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   "tirage-au-sort-equipes": {
@@ -1269,6 +1273,411 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "href": "/ruleta-con-porcentajes",
         "title": "Ruleta con porcentajes",
         "desc": "Cuando una opción debe tener más probabilidades que otra."
+      }
+    ]
+  },
+  "sorteador-de-times": {
+    "lang": "pt",
+    "tool": "teams",
+    "path": "/sorteador-de-times",
+    "locale": "pt_BR",
+    "title": "Sorteador de times: sorteio de equipes online e grátis",
+    "description": "Cole os nomes, escolha quantos times ou quantas pessoas por time e sorteie: times do mesmo tamanho, formados ao acaso. Grátis e sem cadastro.",
+    "h1": "Sorteador de times",
+    "sub": "Times do mesmo tamanho, sorteados na hora",
+    "homeLabel": "Início",
+    "crumb": "Sorteador de times",
+    "stepsTitle": "Como sortear times",
+    "steps": [
+      {
+        "title": "Cole os nomes",
+        "text": "Um nome por linha, ou importe um arquivo Excel, CSV ou de texto. A lista aceita até 500 nomes."
+      },
+      {
+        "title": "Escolha a divisão",
+        "text": "“Número de times” ou “Pessoas por time”. A linha acima dos times mostra o resultado antes do sorteio: “13 nomes · 4 times (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Sorteie os times",
+        "text": "Clique em “Sortear os times”: os nomes são embaralhados e distribuídos um a um, como cartas. “Sortear novos times” refaz o sorteio inteiro."
+      },
+      {
+        "title": "Guarde o resultado",
+        "text": "“Copiar” traz os times em texto, prontos para colar no grupo do WhatsApp; “Copiar link” gera um endereço que reabre este resultado; “Imprimir” passa tudo para o papel."
+      }
+    ],
+    "factsTitle": "Como os times são sorteados",
+    "factsLede": "O que a ferramenta faz quando você clica no botão.",
+    "facts": [
+      {
+        "title": "Embaralha, depois distribui",
+        "text": "A lista inteira é embaralhada pelo gerador criptográfico do seu navegador, <code>crypto.getRandomValues()</code>, e depois os nomes são distribuídos um por vez entre os times. Cada pessoa tem a mesma chance de cair em qualquer time."
+      },
+      {
+        "title": "Times do mesmo tamanho",
+        "text": "Os tamanhos nunca diferem em mais de uma pessoa. Quando você escolhe pessoas por time, ninguém fica sozinho: 13 pessoas de duas em duas formam cinco duplas e um trio."
+      },
+      {
+        "title": "Sorte, não nível",
+        "text": "A ferramenta não sabe quem joga melhor nem a idade de ninguém: ela sorteia, não equilibra as forças. Mais abaixo, há um método para distribuir os melhores."
+      },
+      {
+        "title": "Seus nomes ficam com você",
+        "text": "A lista fica salva no seu navegador e não é enviada a lugar nenhum. O link de compartilhamento leva o resultado depois do sinal #, uma parte do endereço que o navegador não transmite ao servidor."
+      }
+    ],
+    "usesTitle": "Para que serve um sorteio de times",
+    "uses": [
+      {
+        "title": "Pelada e futsal",
+        "text": "Times formados em dez segundos, sem aquele momento em que os capitães escolhem e alguém fica por último."
+      },
+      {
+        "title": "Trabalho em grupo",
+        "text": "Duplas, trios ou grupos de quatro para um trabalho ou um seminário. O sorteio desfaz as panelinhas de sempre."
+      },
+      {
+        "title": "Gincanas e torneios",
+        "text": "Queimada, vôlei, truco, jogos de tabuleiro, e-sports: cole os nomes, defina o número de times e mostre o resultado na tela."
+      },
+      {
+        "title": "Dinâmicas e treinamentos",
+        "text": "Mesas do mesmo tamanho para uma dinâmica de grupo ou um quebra-gelo, com pessoas que não costumam trabalhar juntas."
+      }
+    ],
+    "textTitle": "Distribuir os melhores: o método dos potes",
+    "text": [
+      "Um sorteio puro pode juntar os três melhores jogadores no mesmo time. Se o nível importa, faça como nos sorteios das competições: um pote para cada nível. Primeiro saem os cabeças de chave, um por time, e depois o resto do grupo.",
+      "Com esta ferramenta: cole só os jogadores mais fortes, tantos quantos forem os times, e sorteie: cada time recebe um. Anote o resultado, repita o sorteio com os outros jogadores e o mesmo número de times, e junte as duas listas. Cada time fica com o seu jogador forte, e todo o resto é obra do acaso."
+    ],
+    "faqTitle": "Perguntas sobre o sorteador de times",
+    "faq": [
+      {
+        "q": "Como sortear times?",
+        "a": "Cole um nome por linha, escolha um número de times ou de pessoas por time e clique em “Sortear os times”. A lista é embaralhada e os nomes são distribuídos um a um. É grátis e sem cadastro."
+      },
+      {
+        "q": "E se a conta não fechar?",
+        "a": "Os tamanhos diferem em uma pessoa, no máximo. Quando você escolhe pessoas por time, quem sobra entra em um time já formado, ou forma mais um time quando há gente suficiente: ninguém fica sozinho. A linha acima dos times mostra os tamanhos antes do sorteio."
+      },
+      {
+        "q": "Dá para sortear duplas?",
+        "a": "Sim: escolha “Pessoas por time” e coloque 2. Com um número ímpar de pessoas, uma das duplas vira trio. Serve para um torneio de beach tennis ou de truco, ou para dividir tarefas de dois em dois."
+      },
+      {
+        "q": "Os times ficam equilibrados?",
+        "a": "Não. O sorteio é puro acaso e não leva em conta nível nem idade. Para distribuir os melhores, sorteie primeiro só eles, um por time, e depois o resto do grupo."
+      },
+      {
+        "q": "Dá para sortear os capitães?",
+        "a": "Sim: ative “Escolher um capitão por time”. O primeiro nome distribuído a cada time é marcado como capitão. Como a lista é embaralhada antes da distribuição, todos têm a mesma chance de ser capitão."
+      },
+      {
+        "q": "Como guardar ou compartilhar o resultado?",
+        "a": "“Copiar” coloca os times na área de transferência, prontos para colar em uma mensagem. “Copiar link” gera um endereço que reabre este resultado, com a data. “Imprimir” imprime só os times."
+      },
+      {
+        "q": "O link prova que o sorteio foi honesto?",
+        "a": "Não: o link contém o resultado, mas não diz quantos sorteios foram feitos antes. Se houver algo em jogo, faça o sorteio na frente dos participantes."
+      },
+      {
+        "q": "Meus nomes ficam salvos?",
+        "a": "Só no seu navegador, para você encontrá-los na próxima visita e nas outras ferramentas de sorteio. Nada é enviado a um servidor; “Limpar” esvazia a lista."
+      }
+    ],
+    "linksTitle": "Outros sorteios",
+    "links": [
+      {
+        "href": "/embaralhar-lista",
+        "title": "Embaralhar lista",
+        "desc": "A mesma lista, embaralhada e numerada."
+      },
+      {
+        "href": "/sorteador-de-numeros",
+        "title": "Sorteador de números",
+        "desc": "Um ou vários números entre dois limites."
+      },
+      {
+        "href": "/sorteio-online",
+        "title": "Sorteio online",
+        "desc": "A roleta: um vencedor sorteado da sua lista."
+      },
+      {
+        "href": "/roleta-de-nomes",
+        "title": "Roleta de nomes",
+        "desc": "Um nome por vez, na frente da turma."
+      },
+      {
+        "href": "/roleta-com-porcentagem",
+        "title": "Roleta com porcentagem",
+        "desc": "Quando uma opção deve ter mais chance do que outra."
+      },
+      {
+        "href": "/amigo-secreto",
+        "title": "Amigo secreto",
+        "desc": "Quem tirou quem: um link privado por pessoa."
+      }
+    ]
+  },
+  "embaralhar-lista": {
+    "lang": "pt",
+    "tool": "order",
+    "path": "/embaralhar-lista",
+    "locale": "pt_BR",
+    "title": "Embaralhar lista: ordem aleatória de nomes, online e grátis",
+    "description": "Cole sua lista e embaralhe: uma ordem aleatória e numerada para apresentações, torneios e reuniões. Copie, compartilhe ou imprima. Grátis, sem cadastro.",
+    "h1": "Embaralhar lista",
+    "sub": "Cole os nomes e receba uma ordem numerada",
+    "homeLabel": "Início",
+    "crumb": "Embaralhar lista",
+    "stepsTitle": "Como embaralhar uma lista",
+    "steps": [
+      {
+        "title": "Cole sua lista",
+        "text": "Um nome por linha: alunos, palestrantes, times, temas. Você também pode importar um arquivo Excel, CSV ou de texto."
+      },
+      {
+        "title": "Embaralhe",
+        "text": "Clique em “Embaralhar a lista”. A lista inteira é embaralhada e cada nome recebe a sua posição."
+      },
+      {
+        "title": "Mostre, copie, imprima",
+        "text": "A ordem fica legível em um projetor. “Copiar” traz a lista numerada; “Copiar link”, um endereço que reabre este resultado; “Imprimir”, uma folha para fixar no mural."
+      }
+    ],
+    "factsTitle": "Como a ordem é sorteada",
+    "factsLede": "Um embaralhamento completo, não uma série de sorteios.",
+    "facts": [
+      {
+        "title": "Um embaralhamento de Fisher-Yates",
+        "text": "A ferramenta aplica o algoritmo de Fisher-Yates com o gerador criptográfico do navegador, <code>crypto.getRandomValues()</code>. Todas as ordens possíveis têm a mesma probabilidade: são 120 para 5 nomes e mais de 3,6 milhões para 10."
+      },
+      {
+        "title": "Cada nome, uma única vez",
+        "text": "É um sorteio sem reposição: ninguém aparece duas vezes e ninguém fica de fora. Duas linhas idênticas contam como duas pessoas; quando há nomes repetidos, aparece um botão para removê-los."
+      },
+      {
+        "title": "Nenhuma posição leva vantagem",
+        "text": "Estar no começo ou no fim da sua lista não muda nada: cada nome tem a mesma chance de ficar em qualquer posição, da primeira à última."
+      },
+      {
+        "title": "Seus nomes ficam com você",
+        "text": "A lista fica salva no seu navegador e não é enviada a lugar nenhum. O link de compartilhamento leva o resultado depois do sinal #, uma parte do endereço que o navegador não transmite ao servidor."
+      }
+    ],
+    "usesTitle": "Quando sortear uma ordem",
+    "uses": [
+      {
+        "title": "Seminários e apresentações",
+        "text": "A ordem das apresentações sorteada na frente da turma: acabou a discussão sobre quem vai primeiro."
+      },
+      {
+        "title": "Jogos e torneios",
+        "text": "Quem começa a partida, quem saca primeiro, quem fica com cada raia, sem papeizinhos dobrados."
+      },
+      {
+        "title": "Reuniões",
+        "text": "A ordem das falas na daily ou na reunião de equipe, para que não comece sempre a mesma pessoa."
+      },
+      {
+        "title": "Distribuição de temas",
+        "text": "Embaralhe as pessoas, depois os temas, e junte as duas listas posição por posição."
+      }
+    ],
+    "textTitle": "A ordem inteira de uma vez ou um nome por vez?",
+    "text": [
+      "Os dois jeitos de sortear dão a mesma aleatoriedade. Sortear a ordem inteira de uma vez é melhor quando ela precisa ser avisada ou afixada antes: cada um sabe quando chega a sua vez. Tirar um nome por vez, com a <a class=\"link-ink\" href=\"/roleta-de-nomes\">roleta de nomes</a> e o botão “Remover vencedor e girar novamente”, mantém o suspense: ninguém sabe quem é o próximo.",
+      "Matematicamente, é o mesmo sorteio sem reposição: nos dois casos, cada ordem completa tem a mesma probabilidade. Escolha pelo clima que você quer criar, não pela justiça."
+    ],
+    "faqTitle": "Perguntas sobre embaralhar listas",
+    "faq": [
+      {
+        "q": "Como embaralhar uma lista de nomes?",
+        "a": "Cole um nome por linha e clique em “Embaralhar a lista”. A lista inteira é embaralhada e numerada. É grátis, sem cadastro, e a lista fica no seu navegador."
+      },
+      {
+        "q": "A ordem é mesmo aleatória?",
+        "a": "Sim. O embaralhamento usa crypto.getRandomValues(), o gerador criptográfico do navegador, com o algoritmo de Fisher-Yates: todas as ordens possíveis têm exatamente a mesma probabilidade."
+      },
+      {
+        "q": "Dá para sortear a ordem de várias turmas?",
+        "a": "Sim, uma de cada vez: cole a lista da primeira turma, embaralhe, copie ou imprima o resultado e passe para a próxima. Para dividir as pessoas em grupos antes, use o <a class=\"link-ink\" href=\"/sorteador-de-times\">sorteador de times</a>."
+      },
+      {
+        "q": "Dá para distribuir temas ao acaso?",
+        "a": "Sim: embaralhe os alunos, depois os temas, e junte as duas listas posição por posição. O primeiro aluno fica com o primeiro tema, e assim por diante."
+      },
+      {
+        "q": "Como mostrar ou imprimir a ordem?",
+        "a": "O resultado é uma folha numerada, em duas colunas quando a lista é longa. “Imprimir” imprime só essa folha, sem o resto da página."
+      },
+      {
+        "q": "Como provar que a ordem foi sorteada uma vez só?",
+        "a": "Sorteie na frente das pessoas envolvidas: é a única prova que vale. O link de compartilhamento reabre o resultado com a data, mas não diz quantos sorteios vieram antes."
+      }
+    ],
+    "linksTitle": "Outros sorteios",
+    "links": [
+      {
+        "href": "/sorteador-de-times",
+        "title": "Sorteador de times",
+        "desc": "A mesma lista, dividida em times do mesmo tamanho."
+      },
+      {
+        "href": "/roleta-de-nomes",
+        "title": "Roleta de nomes",
+        "desc": "Um nome por vez, para manter o suspense."
+      },
+      {
+        "href": "/sorteio-online",
+        "title": "Sorteio online",
+        "desc": "A roleta: um vencedor sorteado da sua lista."
+      },
+      {
+        "href": "/sorteador-de-numeros",
+        "title": "Sorteador de números",
+        "desc": "Um ou vários números entre dois limites."
+      },
+      {
+        "href": "/roleta-de-decisoes",
+        "title": "Roleta de decisões",
+        "desc": "Opções em vez de nomes: o que comer, o que assistir, por onde começar."
+      },
+      {
+        "href": "/amigo-secreto",
+        "title": "Amigo secreto",
+        "desc": "Quem tirou quem: um link privado por pessoa."
+      }
+    ]
+  },
+  "sorteador-de-numeros": {
+    "lang": "pt",
+    "tool": "numbers",
+    "path": "/sorteador-de-numeros",
+    "locale": "pt_BR",
+    "title": "Sorteador de números: sorteio online com ou sem repetição",
+    "description": "Sorteie um ou vários números entre dois limites, com ou sem repetição: número da sorte, brindes, dados ou bingo. Grátis, sem cadastro e na hora.",
+    "h1": "Sorteador de números",
+    "sub": "Um ou vários números, entre dois limites",
+    "homeLabel": "Início",
+    "crumb": "Sorteador de números",
+    "stepsTitle": "Como sortear números",
+    "steps": [
+      {
+        "title": "Defina o intervalo",
+        "text": "O menor e o maior número possíveis, os dois incluídos: de 1 a 100, de 1 a 6 para um dado, de 1 até o número do último bilhete distribuído."
+      },
+      {
+        "title": "Escolha quantos",
+        "text": "De 1 a 100 números por sorteio. “Sem repetição” garante que o mesmo número não saia duas vezes."
+      },
+      {
+        "title": "Sorteie",
+        "text": "As bolas saem uma a uma. “Ordenar do menor para o maior” coloca tudo em ordem; “Copiar” traz a lista e “Copiar link”, um endereço que reabre este resultado."
+      }
+    ],
+    "factsTitle": "Como os números são sorteados",
+    "factsLede": "O que dá a cada número a mesma chance.",
+    "facts": [
+      {
+        "title": "Um gerador criptográfico",
+        "text": "Cada número vem de <code>crypto.getRandomValues()</code>, o gerador criptográfico do navegador, e não de uma fórmula previsível."
+      },
+      {
+        "title": "Nenhum número leva vantagem",
+        "text": "A ferramenta descarta os valores que desequilibrariam o sorteio (o “viés do módulo”): cada número do intervalo tem exatamente a mesma probabilidade."
+      },
+      {
+        "title": "Com ou sem reposição",
+        "text": "“Sem repetição” é um sorteio sem reposição: um número que já saiu não sai de novo. Desative para um sorteio com reposição, como vários lançamentos de um dado."
+      },
+      {
+        "title": "Nada é enviado",
+        "text": "O sorteio acontece no seu navegador. Seus ajustes ficam guardados nele para a próxima visita."
+      }
+    ],
+    "usesTitle": "Para que serve um sorteio de números",
+    "uses": [
+      {
+        "title": "Brindes e bilhetes numerados",
+        "text": "Numere os bilhetes, defina o intervalo de 1 até o último distribuído e sorteie tantos números quantos forem os brindes."
+      },
+      {
+        "title": "O ganhador de um sorteio",
+        "text": "Numere as participações pela ordem de chegada e sorteie um número: a posição sorteada indica o ganhador."
+      },
+      {
+        "title": "Dados e jogos",
+        "text": "Um dado de 6, 20 ou 100 lados: defina o intervalo e desative “Sem repetição” para lançar vários dados de uma vez."
+      },
+      {
+        "title": "Bingo em casa",
+        "text": "De 1 a 75 ou de 1 a 90, conforme as suas cartelas: peça tantos números quantas forem as bolas, com “Sem repetição”, e cante um por um, na ordem em que saíram."
+      }
+    ],
+    "textTitle": "Com ou sem reposição: qual escolher?",
+    "text": [
+      "Em um sorteio sem reposição, cada número só pode sair uma vez: é o caso dos bilhetes numerados, em que cada bilhete leva um único brinde. Em um sorteio com reposição, o número sorteado volta a ficar disponível: é um dado lançado de novo, em que o 6 pode sair três vezes seguidas.",
+      "A diferença muda as probabilidades. Sortear 6 números sem repetição entre 1 e 60, como na Mega-Sena, dá 50.063.860 combinações possíveis, todas igualmente prováveis. Com reposição, cada sorteio é independente do anterior: um número que acabou de sair tem a mesma chance de sair de novo que qualquer outro."
+    ],
+    "faqTitle": "Perguntas sobre o sorteador de números",
+    "faq": [
+      {
+        "q": "Como sortear um número?",
+        "a": "Digite o menor e o maior número, deixe “Quantos” em 1 e clique em “Sortear os números”. Os dois limites fazem parte do sorteio."
+      },
+      {
+        "q": "O sorteio é mesmo aleatório?",
+        "a": "Sim. Os números vêm de crypto.getRandomValues(), o gerador criptográfico do navegador, e a ferramenta corrige o viés do módulo: cada número do intervalo tem exatamente a mesma probabilidade."
+      },
+      {
+        "q": "Dá para sortear vários números sem repetir?",
+        "a": "Sim, até 100 por sorteio. Com “Sem repetição”, cada número sai uma vez só; por isso o intervalo precisa ter pelo menos tantos números quantos você pedir."
+      },
+      {
+        "q": "Aceita números negativos ou muito grandes?",
+        "a": "Sim: números inteiros, inclusive negativos, em um intervalo de até um bilhão de valores. Números decimais não são aceitos."
+      },
+      {
+        "q": "Como definir o ganhador de um sorteio com um número?",
+        "a": "Numere os participantes em uma ordem que qualquer pessoa possa conferir, como a dos comentários, avise a regra antes e sorteie um número entre 1 e o total de participantes. Para sortear direto entre nomes, use a <a class=\"link-ink\" href=\"/sorteio-online\">roleta de sorteio</a>."
+      },
+      {
+        "q": "Serve para escolher os números da loteria?",
+        "a": "Ele sorteia números ao acaso, por exemplo 6 sem repetição entre 1 e 60, mas não prevê nada: nenhuma ferramenta adivinha um sorteio futuro, e um número que já saiu não fica nem mais nem menos provável na próxima vez."
+      }
+    ],
+    "linksTitle": "Outros sorteios",
+    "links": [
+      {
+        "href": "/sorteio-online",
+        "title": "Sorteio online",
+        "desc": "A roleta: um vencedor sorteado da sua lista."
+      },
+      {
+        "href": "/sorteador-de-times",
+        "title": "Sorteador de times",
+        "desc": "Uma lista dividida em times do mesmo tamanho."
+      },
+      {
+        "href": "/embaralhar-lista",
+        "title": "Embaralhar lista",
+        "desc": "Uma lista embaralhada e numerada."
+      },
+      {
+        "href": "/cara-ou-coroa",
+        "title": "Cara ou coroa",
+        "desc": "Uma moeda no ar, exatamente 50/50."
+      },
+      {
+        "href": "/roleta-sim-ou-nao",
+        "title": "Roleta sim ou não",
+        "desc": "Uma pergunta, uma resposta ao acaso."
+      },
+      {
+        "href": "/roleta-com-porcentagem",
+        "title": "Roleta com porcentagem",
+        "desc": "Quando uma opção deve ter mais chance do que outra."
       }
     ]
   }
