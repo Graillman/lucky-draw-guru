@@ -11,7 +11,7 @@ export interface ToolLink { path: string; label: string; subtitle?: string; icon
 /** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
 export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   fr: { '/': '/tirage-au-sort', '/wheel-of-names': '/roue-des-noms', '/weighted-random-picker': '/tirage-au-sort-pondere', '/yes-no-wheel': '/roue-oui-ou-non', '/coin-flip': '/pile-ou-face', '/decision-wheel': '/roue-de-decision', '/giveaway-picker': '/tirage-au-sort-instagram', '/instagram-giveaway-picker': '/tirage-au-sort-instagram', '/random-number-picker': '/tirage-au-sort-nombres', '/spin-the-bottle': '/jeu-de-la-bouteille' },
-  es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones' },
+  es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones', '/random-number-picker': '/generador-de-numeros-aleatorios' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni' },
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad' },
@@ -46,7 +46,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
   ],
-  es: [SANTA.es],
+  es: [
+    SANTA.es,
+    { path: '/generador-de-equipos-aleatorios', label: 'Generador de equipos', subtitle: 'Equipos iguales, hechos al azar', icon: 'teams' },
+    { path: '/orden-aleatorio', label: 'Orden aleatorio', subtitle: 'Una lista barajada y numerada', icon: 'order' },
+  ],
   pt: [SANTA.pt],
   de: [SANTA.de],
   it: [SANTA.it],

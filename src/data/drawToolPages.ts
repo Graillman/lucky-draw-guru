@@ -1,10 +1,17 @@
-// Teams, order of passage, numbers: the texts of each page, in French and in
-// English (components/DrawToolPage.astro; the tool is components/DrawToolsIsland.tsx).
+// Teams, order of passage, numbers: the texts of each page, in English, French
+// and Spanish (components/DrawToolPage.astro; the tool is
+// components/DrawToolsIsland.tsx).
 //
 // Written from what the tool does (lib/groupDraw.ts): a Fisher–Yates shuffle
 // driven by crypto.getRandomValues, team sizes that differ by one at most,
 // numbers drawn without modulo bias, a share link that holds the result itself.
-// The names of the buttons quoted here are the ones the tool shows.
+// The names of the buttons quoted here are the ones the tool shows in that
+// language. Each page is written for its own readers (their sports, their
+// school words, their lottery), not translated line by line.
+//
+// Addresses: the name competing tools give each draw in that language
+// ("generador de equipos aleatorios", "orden aleatorio", "generador de
+// números aleatorios").
 
 import type { DrawTool } from '@/components/DrawToolsIsland';
 
@@ -12,12 +19,14 @@ interface Item { title: string; text: string }
 interface QA { q: string; a: string }
 interface Link { href: string; title: string; desc: string }
 
+/** The languages these pages exist in; the first one is the default of each hreflang cluster. */
+export const DRAW_LANGS = ['en', 'fr', 'es'] as const;
+export type DrawLang = (typeof DRAW_LANGS)[number];
+
 export interface DrawPage {
-  lang: 'fr' | 'en';
+  lang: DrawLang;
   tool: DrawTool;
   path: string;
-  /** The same tool in the other language. */
-  alternate: string;
   locale: string;
   title: string;
   description: string;
@@ -46,14 +55,16 @@ export type DrawSlug =
   | 'tirage-au-sort-nombres'
   | 'random-team-generator'
   | 'list-randomizer'
-  | 'random-number-generator';
+  | 'random-number-generator'
+  | 'generador-de-equipos-aleatorios'
+  | 'orden-aleatorio'
+  | 'generador-de-numeros-aleatorios';
 
 export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   "tirage-au-sort-equipes": {
     "lang": "fr",
     "tool": "teams",
     "path": "/tirage-au-sort-equipes",
-    "alternate": "/random-team-generator",
     "locale": "fr_FR",
     "title": "Tirage au sort d'équipes\u202F: générateur d'équipes aléatoires",
     "description": "Collez vos noms, choisissez le nombre d'équipes ou de personnes par équipe\u202F: des équipes de taille égale, tirées au hasard. Gratuit, sans inscription.",
@@ -193,7 +204,6 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "lang": "fr",
     "tool": "order",
     "path": "/ordre-de-passage-aleatoire",
-    "alternate": "/list-randomizer",
     "locale": "fr_FR",
     "title": "Ordre de passage aléatoire\u202F: tirage au sort d'une liste",
     "description": "Collez vos noms et tirez un ordre de passage au hasard\u202F: liste numérotée, à copier, partager ou imprimer. Pour les oraux, exposés et tournois. Gratuit.",
@@ -325,7 +335,6 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "lang": "fr",
     "tool": "numbers",
     "path": "/tirage-au-sort-nombres",
-    "alternate": "/random-number-generator",
     "locale": "fr_FR",
     "title": "Tirage au sort de nombres\u202F: générateur aléatoire",
     "description": "Tirez un ou plusieurs nombres au hasard entre deux bornes, avec ou sans doublon\u202F: numéros de tombola, numéro gagnant, dé. Gratuit, sans inscription.",
@@ -457,7 +466,6 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "lang": "en",
     "tool": "teams",
     "path": "/random-team-generator",
-    "alternate": "/tirage-au-sort-equipes",
     "locale": "en_US",
     "title": "Random Team Generator: Split a List into Even Teams",
     "description": "Paste your names, choose the number of teams or people per team, and get even teams picked at random. Copy, share or print the result. Free, no sign-up.",
@@ -597,7 +605,6 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "lang": "en",
     "tool": "order",
     "path": "/list-randomizer",
-    "alternate": "/ordre-de-passage-aleatoire",
     "locale": "en_US",
     "title": "List Randomizer: Shuffle Names into a Random Order",
     "description": "Paste a list and shuffle it into a random, numbered order: speaking order, turn order, running order. Copy, share or print the result. Free, no sign-up.",
@@ -729,7 +736,6 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     "lang": "en",
     "tool": "numbers",
     "path": "/random-number-generator",
-    "alternate": "/tirage-au-sort-nombres",
     "locale": "en_US",
     "title": "Random Number Generator: Pick Numbers in Any Range",
     "description": "Draw one or several random numbers between two bounds, with or without repeats: raffle numbers, a winning number, a die. Free, no sign-up.",
@@ -860,18 +866,433 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "desc": "A question, an answer picked by chance."
       }
     ]
+  },
+  "generador-de-equipos-aleatorios": {
+    "lang": "es",
+    "tool": "teams",
+    "path": "/generador-de-equipos-aleatorios",
+    "locale": "es_ES",
+    "title": "Generador de equipos aleatorios: sorteo de equipos gratis",
+    "description": "Pega los nombres, elige cuántos equipos o cuántas personas por equipo y sortea: equipos del mismo tamaño, hechos al azar. Gratis y sin registro.",
+    "h1": "Generador de equipos aleatorios",
+    "sub": "Equipos del mismo tamaño, hechos al azar",
+    "homeLabel": "Inicio",
+    "crumb": "Generador de equipos aleatorios",
+    "stepsTitle": "Cómo hacer equipos al azar",
+    "steps": [
+      {
+        "title": "Pega los nombres",
+        "text": "Un nombre por línea, o importa un archivo de Excel, CSV o texto. La lista admite hasta 500 nombres."
+      },
+      {
+        "title": "Elige el reparto",
+        "text": "«Número de equipos» o «Personas por equipo». La línea que hay sobre los equipos anuncia el resultado antes del sorteo: «13 nombres · 4 equipos (4, 3, 3, 3)»."
+      },
+      {
+        "title": "Forma los equipos",
+        "text": "Pulsa «Formar los equipos»: los nombres se barajan y se reparten de uno en uno, como las cartas. «Formar otros equipos» repite el sorteo entero."
+      },
+      {
+        "title": "Guarda el resultado",
+        "text": "«Copiar» te da los equipos en texto, listos para pegar en el grupo de WhatsApp; «Copiar enlace», una dirección que vuelve a abrir este resultado; «Imprimir» los saca en papel."
+      }
+    ],
+    "factsTitle": "Cómo se sortean los equipos",
+    "factsLede": "Lo que hace la herramienta cuando pulsas el botón.",
+    "facts": [
+      {
+        "title": "Se baraja y se reparte",
+        "text": "La lista entera se baraja con el generador criptográfico de tu navegador, <code>crypto.getRandomValues()</code>, y después los nombres se reparten por turno entre los equipos. Cada persona tiene la misma probabilidad de caer en cualquiera de ellos."
+      },
+      {
+        "title": "Equipos del mismo tamaño",
+        "text": "Los tamaños nunca difieren en más de una persona. Si eliges personas por equipo, nadie se queda solo: 13 personas de dos en dos dan cinco parejas y un trío."
+      },
+      {
+        "title": "Azar, no nivel",
+        "text": "La herramienta no sabe quién juega mejor ni qué edad tiene cada uno: sortea, no equilibra fuerzas. Más abajo tienes un método para repartir a los mejores."
+      },
+      {
+        "title": "Tus nombres se quedan contigo",
+        "text": "La lista se guarda en tu navegador y no se envía a ningún sitio. El enlace para compartir lleva el resultado después del signo #, una parte de la dirección que el navegador no transmite al servidor."
+      }
+    ],
+    "usesTitle": "Para qué sirve sortear los equipos",
+    "uses": [
+      {
+        "title": "Educación Física y deporte",
+        "text": "Equipos hechos en diez segundos, sin el mal trago de ir eligiendo uno a uno hasta que alguien se queda el último."
+      },
+      {
+        "title": "Trabajos en grupo",
+        "text": "Parejas, tríos o grupos de cuatro para un trabajo o una práctica de laboratorio. El sorteo rompe los grupitos de siempre."
+      },
+      {
+        "title": "Pachangas y torneos",
+        "text": "Fútbol sala, pádel, futbolín, juegos de mesa: pega los nombres del grupo, fija el número de equipos y enseña el resultado en pantalla."
+      },
+      {
+        "title": "Talleres y dinámicas de grupo",
+        "text": "Mesas del mismo tamaño para un taller o una actividad para romper el hielo, con gente que no suele trabajar junta."
+      }
+    ],
+    "textTitle": "Repartir a los mejores: el método de los bombos",
+    "text": [
+      "Un sorteo puro puede juntar a los tres mejores jugadores en el mismo equipo. Si el nivel importa, haz como en los sorteos de las competiciones: un bombo por nivel. Primero se sortean los cabezas de serie, uno por equipo, y después el resto del grupo.",
+      "Con esta herramienta: pega solo a los jugadores más fuertes, tantos como equipos, y forma los equipos: a cada uno le toca uno. Apunta el resultado, repite el sorteo con los demás jugadores y el mismo número de equipos, y junta los dos repartos. Cada equipo tiene su jugador fuerte, y todo lo demás lo ha decidido el azar."
+    ],
+    "faqTitle": "Preguntas sobre el generador de equipos",
+    "faq": [
+      {
+        "q": "¿Cómo hago equipos al azar?",
+        "a": "Pega un nombre por línea, elige un número de equipos o de personas por equipo y pulsa «Formar los equipos». La lista se baraja y los nombres se reparten de uno en uno. Es gratis y no hace falta registrarse."
+      },
+      {
+        "q": "¿Qué pasa si las cuentas no salen exactas?",
+        "a": "Los tamaños difieren como mucho en una persona. Si eliges personas por equipo, quienes sobran se suman a un equipo, o forman uno más cuando son suficientes: nadie se queda solo. La línea que hay sobre los equipos indica los tamaños antes del sorteo."
+      },
+      {
+        "q": "¿Puedo sortear parejas?",
+        "a": "Sí: elige «Personas por equipo» y pon 2. Con un número impar de personas, una de las parejas será un trío. Sirve para los dobles de un torneo de pádel o para repartir tareas de dos en dos."
+      },
+      {
+        "q": "¿Los equipos quedan igualados por nivel?",
+        "a": "No. El sorteo es puro azar y no tiene en cuenta el nivel ni la edad. Para repartir a los mejores, sortéalos primero aparte, uno por equipo, y después sortea al resto del grupo."
+      },
+      {
+        "q": "¿Se pueden elegir capitanes?",
+        "a": "Sí: activa «Elegir un capitán por equipo». El primer nombre repartido a cada equipo queda marcado como capitán. Como la lista se baraja antes del reparto, todos tienen la misma probabilidad de serlo."
+      },
+      {
+        "q": "¿Cómo guardo o comparto el resultado?",
+        "a": "«Copiar» lleva los equipos al portapapeles, listos para pegar en un mensaje. «Copiar enlace» da una dirección que vuelve a abrir este resultado, con su fecha. «Imprimir» imprime solo los equipos."
+      },
+      {
+        "q": "¿El enlace demuestra que el sorteo fue limpio?",
+        "a": "No: el enlace contiene el resultado, pero no dice cuántos sorteos se hicieron antes. Si hay algo en juego, haz el sorteo delante de los participantes."
+      },
+      {
+        "q": "¿Se guardan mis nombres?",
+        "a": "Solo en tu navegador, para que los encuentres en tu próxima visita y en las otras herramientas de sorteo. No se envía nada a un servidor; «Borrar» vacía la lista."
+      }
+    ],
+    "linksTitle": "Otros sorteos",
+    "links": [
+      {
+        "href": "/orden-aleatorio",
+        "title": "Orden aleatorio",
+        "desc": "La misma lista, barajada y numerada."
+      },
+      {
+        "href": "/generador-de-numeros-aleatorios",
+        "title": "Generador de números aleatorios",
+        "desc": "Uno o varios números entre dos límites."
+      },
+      {
+        "href": "/sorteo-online",
+        "title": "Sorteo online",
+        "desc": "La ruleta: un ganador al azar de tu lista."
+      },
+      {
+        "href": "/rueda-de-la-suerte",
+        "title": "Ruleta de nombres",
+        "desc": "Un nombre cada vez, delante de la clase."
+      },
+      {
+        "href": "/ruleta-con-porcentajes",
+        "title": "Ruleta con porcentajes",
+        "desc": "Cuando una opción debe tener más probabilidades que otra."
+      },
+      {
+        "href": "/amigo-invisible",
+        "title": "Amigo invisible",
+        "desc": "Quién regala a quién: un enlace privado por persona."
+      }
+    ]
+  },
+  "orden-aleatorio": {
+    "lang": "es",
+    "tool": "order",
+    "path": "/orden-aleatorio",
+    "locale": "es_ES",
+    "title": "Orden aleatorio: sortea el orden de una lista de nombres",
+    "description": "Pega tu lista y sortea un orden aleatorio: nombres barajados y numerados para exposiciones, turnos y torneos. Copia, comparte o imprime. Gratis.",
+    "h1": "Orden aleatorio",
+    "sub": "Baraja una lista y obtén un orden numerado",
+    "homeLabel": "Inicio",
+    "crumb": "Orden aleatorio",
+    "stepsTitle": "Cómo sortear el orden de una lista",
+    "steps": [
+      {
+        "title": "Pega tu lista",
+        "text": "Un nombre por línea: alumnos, ponentes, equipos, temas. También puedes importar un archivo de Excel, CSV o texto."
+      },
+      {
+        "title": "Sortea el orden",
+        "text": "Pulsa «Sortear el orden». La lista entera se baraja y cada nombre recibe su puesto."
+      },
+      {
+        "title": "Enseña, copia, imprime",
+        "text": "El orden se lee bien en un proyector. «Copiar» te da la lista numerada; «Copiar enlace», una dirección que vuelve a abrir este resultado; «Imprimir», una hoja para colgar en el tablón."
+      }
+    ],
+    "factsTitle": "Cómo se sortea el orden",
+    "factsLede": "Una sola mezcla completa, no una serie de sorteos.",
+    "facts": [
+      {
+        "title": "Una mezcla de Fisher-Yates",
+        "text": "La herramienta aplica el algoritmo de Fisher-Yates con el generador criptográfico del navegador, <code>crypto.getRandomValues()</code>. Todos los órdenes posibles tienen la misma probabilidad: son 120 para 5 nombres y más de 3,6 millones para 10."
+      },
+      {
+        "title": "Cada nombre, una sola vez",
+        "text": "Es un sorteo sin reposición: nadie sale dos veces y nadie se queda fuera. Dos líneas idénticas cuentan como dos personas; si hay nombres repetidos, aparece un botón para eliminarlos."
+      },
+      {
+        "title": "Ningún puesto tiene ventaja",
+        "text": "Estar arriba o abajo en tu lista no cambia nada: cada nombre tiene la misma probabilidad de ocupar cada puesto, el primero igual que el último."
+      },
+      {
+        "title": "Tus nombres se quedan contigo",
+        "text": "La lista se guarda en tu navegador y no se envía a ningún sitio. El enlace para compartir lleva el resultado después del signo #, una parte de la dirección que el navegador no transmite al servidor."
+      }
+    ],
+    "usesTitle": "Cuándo sortear un orden",
+    "uses": [
+      {
+        "title": "Exposiciones y exámenes orales",
+        "text": "El orden de intervención, sorteado delante de la clase: se acabó discutir quién sale primero."
+      },
+      {
+        "title": "Turnos de juego",
+        "text": "Quién empieza la partida, quién saca primero o qué calle le toca a cada uno, sin papelitos doblados."
+      },
+      {
+        "title": "Reuniones",
+        "text": "El orden del turno de palabra, para que no empiece siempre la misma persona."
+      },
+      {
+        "title": "Reparto de temas",
+        "text": "Sortea el orden de las personas, luego el de los temas, y empareja las dos listas puesto por puesto."
+      }
+    ],
+    "textTitle": "¿Todo el orden de una vez o un nombre cada vez?",
+    "text": [
+      "Hay dos maneras de sortear, y las dos dan el mismo azar. Sortear todo el orden de una vez conviene cuando hay que anunciarlo o colgarlo con antelación: cada uno sabe cuándo le toca. Sacar un nombre cada vez, con la <a class=\"link-ink\" href=\"/rueda-de-la-suerte\">ruleta de nombres</a> y su botón «Eliminar ganador y volver a girar», mantiene la emoción: nadie sabe quién va después.",
+      "Matemáticamente es el mismo sorteo sin reposición: en los dos casos, cada orden completo tiene la misma probabilidad. Elige según el ambiente que busques, no por justicia."
+    ],
+    "faqTitle": "Preguntas sobre el orden aleatorio",
+    "faq": [
+      {
+        "q": "¿Cómo ordeno una lista al azar?",
+        "a": "Pega un nombre por línea y pulsa «Sortear el orden». La lista se baraja entera y se numera. Es gratis, sin registro, y la lista se queda en tu navegador."
+      },
+      {
+        "q": "¿El orden es realmente aleatorio?",
+        "a": "Sí. La mezcla usa crypto.getRandomValues(), el generador criptográfico del navegador, con el algoritmo de Fisher-Yates: todos los órdenes posibles tienen exactamente la misma probabilidad."
+      },
+      {
+        "q": "¿Puedo sortear el orden de varios grupos?",
+        "a": "Sí, de uno en uno: pega la lista del primer grupo, sortea, copia o imprime el resultado y pasa al siguiente. Para repartir antes a la gente en grupos, usa el <a class=\"link-ink\" href=\"/generador-de-equipos-aleatorios\">generador de equipos aleatorios</a>."
+      },
+      {
+        "q": "¿Sirve para repartir temas al azar?",
+        "a": "Sí: sortea el orden de los alumnos, después el de los temas, y empareja las dos listas puesto por puesto. El primer alumno se queda con el primer tema, y así sucesivamente."
+      },
+      {
+        "q": "¿Cómo enseño o imprimo el orden?",
+        "a": "El resultado es una hoja numerada, en dos columnas cuando la lista es larga. «Imprimir» imprime solo esa hoja, sin el resto de la página."
+      },
+      {
+        "q": "¿Cómo demuestro que el orden se sorteó una sola vez?",
+        "a": "Sortéalo delante de las personas afectadas: es la única prueba que vale. El enlace para compartir vuelve a abrir el resultado con su fecha, pero no dice cuántos sorteos hubo antes."
+      }
+    ],
+    "linksTitle": "Otros sorteos",
+    "links": [
+      {
+        "href": "/generador-de-equipos-aleatorios",
+        "title": "Generador de equipos aleatorios",
+        "desc": "La misma lista, repartida en equipos del mismo tamaño."
+      },
+      {
+        "href": "/rueda-de-la-suerte",
+        "title": "Ruleta de nombres",
+        "desc": "Un nombre cada vez, para mantener la emoción."
+      },
+      {
+        "href": "/sorteo-online",
+        "title": "Sorteo online",
+        "desc": "La ruleta: un ganador al azar de tu lista."
+      },
+      {
+        "href": "/generador-de-numeros-aleatorios",
+        "title": "Generador de números aleatorios",
+        "desc": "Uno o varios números entre dos límites."
+      },
+      {
+        "href": "/ruleta-de-decisiones",
+        "title": "Ruleta de decisiones",
+        "desc": "Opciones en lugar de nombres: qué cenar, qué ver, por dónde empezar."
+      },
+      {
+        "href": "/amigo-invisible",
+        "title": "Amigo invisible",
+        "desc": "Quién regala a quién: un enlace privado por persona."
+      }
+    ]
+  },
+  "generador-de-numeros-aleatorios": {
+    "lang": "es",
+    "tool": "numbers",
+    "path": "/generador-de-numeros-aleatorios",
+    "locale": "es_ES",
+    "title": "Generador de números aleatorios: sorteo de números online",
+    "description": "Saca uno o varios números al azar entre dos límites, con o sin repetición: rifas, número ganador, dados o bingo. Gratis, sin registro y al instante.",
+    "h1": "Generador de números aleatorios",
+    "sub": "Uno o varios números, entre dos límites",
+    "homeLabel": "Inicio",
+    "crumb": "Generador de números aleatorios",
+    "stepsTitle": "Cómo sacar números al azar",
+    "steps": [
+      {
+        "title": "Fija el rango",
+        "text": "El número más bajo y el más alto posibles, los dos incluidos: del 1 al 100, del 1 al 6 para un dado, del 1 al número de papeletas vendidas en una rifa."
+      },
+      {
+        "title": "Elige cuántos",
+        "text": "De 1 a 100 números por sorteo. «Sin repetir» garantiza que el mismo número no salga dos veces."
+      },
+      {
+        "title": "Sortea",
+        "text": "Las bolas salen una a una. «Ordenar de menor a mayor» las coloca en orden; «Copiar» te da la lista y «Copiar enlace», una dirección que vuelve a abrir este resultado."
+      }
+    ],
+    "factsTitle": "Cómo se sortean los números",
+    "factsLede": "Lo que da a cada número la misma probabilidad.",
+    "facts": [
+      {
+        "title": "Un generador criptográfico",
+        "text": "Cada número sale de <code>crypto.getRandomValues()</code>, el generador criptográfico del navegador, y no de una fórmula predecible."
+      },
+      {
+        "title": "Ningún número tiene ventaja",
+        "text": "La herramienta descarta los valores que desequilibrarían el sorteo (el «sesgo del módulo»): cada número del rango tiene exactamente la misma probabilidad."
+      },
+      {
+        "title": "Con o sin reposición",
+        "text": "«Sin repetir» es un sorteo sin reposición: un número que ya ha salido no puede volver a salir. Desactívalo para un sorteo con reposición, como varias tiradas de un dado."
+      },
+      {
+        "title": "No se envía nada",
+        "text": "El sorteo se hace en tu navegador. Tus ajustes se guardan ahí para la próxima visita."
+      }
+    ],
+    "usesTitle": "Para qué sirve un sorteo de números",
+    "uses": [
+      {
+        "title": "Rifas y papeletas",
+        "text": "Numera las papeletas, fija el rango del 1 a la última vendida y saca tantos números como premios haya."
+      },
+      {
+        "title": "El ganador de un concurso",
+        "text": "Numera las participaciones por orden de llegada y saca un número: el puesto que salga señala al ganador."
+      },
+      {
+        "title": "Dados y juegos",
+        "text": "Un dado de 6, 20 o 100 caras: fija el rango y desactiva «Sin repetir» para tirar varios dados a la vez."
+      },
+      {
+        "title": "Bingo en casa",
+        "text": "Del 1 al 75 o del 1 al 90, según tus cartones: pide tantos números como bolas, con «Sin repetir», y cántalos uno a uno en el orden en que han salido."
+      }
+    ],
+    "textTitle": "Con o sin reposición: ¿cuál elegir?",
+    "text": [
+      "En un sorteo sin reposición, cada número solo puede salir una vez: es el caso de una rifa, donde una papeleta gana un solo premio. En un sorteo con reposición, el número que sale vuelve a estar disponible: es un dado que se tira otra vez, y el 6 puede salir tres veces seguidas.",
+      "La diferencia cambia las probabilidades. Sacar 6 números sin repetir entre 1 y 49, como en La Primitiva, da 13.983.816 combinaciones posibles, todas igual de probables. Con reposición, cada extracción es independiente de la anterior: un número que acaba de salir tiene las mismas probabilidades de repetirse que cualquier otro."
+    ],
+    "faqTitle": "Preguntas sobre el generador de números",
+    "faq": [
+      {
+        "q": "¿Cómo saco un número al azar?",
+        "a": "Escribe el número más bajo y el más alto, deja «Cuántos» en 1 y pulsa «Sortear los números». Los dos límites entran en el sorteo."
+      },
+      {
+        "q": "¿Es realmente aleatorio?",
+        "a": "Sí. Los números salen de crypto.getRandomValues(), el generador criptográfico del navegador, y la herramienta corrige el sesgo del módulo: cada número del rango tiene exactamente la misma probabilidad."
+      },
+      {
+        "q": "¿Puedo sacar varios números sin que se repitan?",
+        "a": "Sí, hasta 100 por sorteo. Con «Sin repetir», cada número sale una sola vez; por eso el rango debe contener al menos tantos números como pidas."
+      },
+      {
+        "q": "¿Admite números negativos o muy grandes?",
+        "a": "Sí: números enteros, también negativos, en un rango de mil millones de valores como máximo. No admite decimales."
+      },
+      {
+        "q": "¿Cómo elijo al ganador de un sorteo con un número?",
+        "a": "Numera a los participantes en un orden que cualquiera pueda comprobar, por ejemplo el de los comentarios, anuncia la regla de antemano y saca un número entre 1 y el total de participantes. Para sortear directamente entre nombres, usa la <a class=\"link-ink\" href=\"/sorteo-online\">ruleta de sorteos</a>."
+      },
+      {
+        "q": "¿Sirve para elegir los números de la lotería?",
+        "a": "Te da números al azar, por ejemplo 6 sin repetir entre 1 y 49, pero no predice nada: ninguna herramienta puede adivinar un sorteo futuro, y un número que ya ha salido no es ni más ni menos probable la próxima vez."
+      }
+    ],
+    "linksTitle": "Otros sorteos",
+    "links": [
+      {
+        "href": "/sorteo-online",
+        "title": "Sorteo online",
+        "desc": "La ruleta: un ganador al azar de tu lista."
+      },
+      {
+        "href": "/generador-de-equipos-aleatorios",
+        "title": "Generador de equipos aleatorios",
+        "desc": "Una lista repartida en equipos del mismo tamaño."
+      },
+      {
+        "href": "/orden-aleatorio",
+        "title": "Orden aleatorio",
+        "desc": "Una lista barajada y numerada."
+      },
+      {
+        "href": "/cara-o-cruz",
+        "title": "Cara o cruz",
+        "desc": "Una moneda al aire, exactamente 50/50."
+      },
+      {
+        "href": "/ruleta-si-o-no",
+        "title": "Ruleta sí o no",
+        "desc": "Una pregunta, una respuesta al azar."
+      },
+      {
+        "href": "/ruleta-con-porcentajes",
+        "title": "Ruleta con porcentajes",
+        "desc": "Cuando una opción debe tener más probabilidades que otra."
+      }
+    ]
   }
 };
 
 const SITE = 'https://realwheelpicker.com';
 
-/** The two language versions of a page name each other. */
-export function drawHreflang(page: DrawPage) {
-  const other = page.lang === 'fr' ? 'en' : 'fr';
-  const en = page.lang === 'en' ? page.path : page.alternate;
+/** The page of a tool in a language. */
+export const drawPage = (tool: DrawTool, lang: DrawLang): DrawPage | undefined =>
+  Object.values(DRAW_PAGES).find((p) => p.tool === tool && p.lang === lang);
+
+const cluster = (tool: DrawTool) => {
+  const pages = DRAW_LANGS.map((lang) => drawPage(tool, lang)).filter((p): p is DrawPage => p !== undefined);
   return [
-    { hreflang: page.lang, href: SITE + page.path },
-    { hreflang: other, href: SITE + page.alternate },
-    { hreflang: 'x-default', href: SITE + en },
+    ...pages.map((p) => ({ hreflang: p.lang as string, href: SITE + p.path })),
+    { hreflang: 'x-default', href: SITE + pages[0].path },
   ];
-}
+};
+
+/** The same tool in every language: each page of a cluster names all the others, and the English one is the default. */
+export const DRAW_HREFLANG: Record<DrawTool, { hreflang: string; href: string }[]> = {
+  teams: cluster('teams'),
+  order: cluster('order'),
+  numbers: cluster('numbers'),
+};
+
+export const drawHreflang = (page: DrawPage) => DRAW_HREFLANG[page.tool];

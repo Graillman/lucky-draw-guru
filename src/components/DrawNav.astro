@@ -2,7 +2,7 @@
 // The kinds of draw, as a row of links under the title of a draw page: the
 // wheel, teams, an order of passage, numbers, weighted odds, Secret Santa.
 // The page being read is marked as the current one.
-interface Props { lang: 'fr' | 'en'; current: string }
+interface Props { lang: keyof typeof NAV; current: string }
 const { lang, current } = Astro.props;
 
 const NAV = {
@@ -26,6 +26,17 @@ const NAV = {
       { href: '/random-number-generator', text: 'Numbers' },
       { href: '/weighted-random-picker', text: 'Weighted' },
       { href: '/secret-santa-generator', text: 'Secret Santa' },
+    ],
+  },
+  es: {
+    label: 'Tipos de sorteo',
+    items: [
+      { href: '/sorteo-online', text: 'Ruleta' },
+      { href: '/generador-de-equipos-aleatorios', text: 'Equipos' },
+      { href: '/orden-aleatorio', text: 'Orden' },
+      { href: '/generador-de-numeros-aleatorios', text: 'Números' },
+      { href: '/ruleta-con-porcentajes', text: 'Porcentajes' },
+      { href: '/amigo-invisible', text: 'Amigo invisible' },
     ],
   },
 };
