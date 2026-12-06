@@ -22,6 +22,8 @@ const page = ELIMINATION_PAGES[lang];
 const SITE = 'https://realwheelpicker.com';
 const url = SITE + page.path;
 const absolute = (html: string) => html.replace(/href="\//g, `href="${SITE}/`);
+// Currency of the free offer in the structured data: as on each language's home page.
+const CURRENCY: Record<string, string> = { en: 'USD', pt: 'BRL' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -37,7 +39,7 @@ const jsonLd = {
       isAccessibleForFree: true,
       inLanguage: lang,
       publisher: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Real Wheel Picker', url: SITE },
-      offers: { '@type': 'Offer', price: '0', priceCurrency: lang === 'fr' ? 'EUR' : 'USD' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: CURRENCY[lang] ?? 'EUR' },
     },
     {
       '@type': 'FAQPage',
