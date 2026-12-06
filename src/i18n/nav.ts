@@ -34,7 +34,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ko: {},
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
-  vi: {},
+  vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien' },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
   id: {},
@@ -124,7 +124,10 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   ko: [],
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
-  vi: [],
+  vi: [
+    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau, chia ngẫu nhiên', icon: 'teams' },
+    { path: '/sap-xep-ngau-nhien', label: 'Sắp xếp ngẫu nhiên', subtitle: 'Danh sách xáo trộn, có đánh số', icon: 'order' },
+  ],
   // </draw-lang vi>
   // <draw-lang id> Indonesian
   id: [],
