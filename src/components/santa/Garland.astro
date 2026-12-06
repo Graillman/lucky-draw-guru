@@ -3,6 +3,8 @@
 // Secret Santa night. One SVG, scaled on its height and cropped at the sides
 // ("slice"), so the bulbs keep their size on every screen. The glow behind
 // each bulb breathes slowly (system.css, .xm-garland); not with reduced motion.
+// `id` keeps the glow gradients apart when the string is hung twice on a page.
+const { id = 'xm' } = Astro.props as { id?: string };
 const SW = 180; // one swag of cable
 const H = 58;
 const N = 18; // enough swags for a 3000 px wide screen
@@ -32,7 +34,7 @@ for (let k = 0; k < N; k++) {
   <svg viewBox={`0 0 ${SW * N} ${H}`} preserveAspectRatio="xMidYMin slice" focusable="false">
     <defs>
       {COLORS.map((c, i) => (
-        <radialGradient id={`xm-glow-${i}`}>
+        <radialGradient id={`${id}-glow-${i}`}>
           <stop offset="0" stop-color={c} stop-opacity="0.75" />
           <stop offset="0.45" stop-color={c} stop-opacity="0.28" />
           <stop offset="1" stop-color={c} stop-opacity="0" />
@@ -42,7 +44,7 @@ for (let k = 0; k < N; k++) {
     <path d={cable} fill="none" stroke="#0d2a1e" stroke-width="2.4" stroke-linecap="round" />
     {bulbs.map((b) => (
       <g transform={`translate(${b.x} ${b.y})`}>
-        <circle class="xm-glow" cx="0" cy="14" r="17" fill={`url(#xm-glow-${b.c})`} style={`animation-delay:-${b.d}s`} />
+        <circle class="xm-glow" cx="0" cy="14" r="17" fill={`url(#${id}-glow-${b.c})`} style={`animation-delay:-${b.d}s`} />
         <rect x="-3.1" y="-1" width="6.2" height="7" rx="1.4" fill="#21402f" />
         <path d="M-4.7 6 C-6.8 11 -5.4 18.5 0 23.5 C5.4 18.5 6.8 11 4.7 6 Z" fill={COLORS[b.c]} />
         <ellipse cx="-1.7" cy="11" rx="1.2" ry="2.8" fill="#fff" opacity="0.55" />

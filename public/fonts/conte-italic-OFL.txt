@@ -1,10 +1,11 @@
 Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic),
 with Reserved Font Name "Lora".
 
-conte-italic-latin.woff is a Modified Version of Lora Italic (version 3.008):
-a subset of its Latin characters, converted to WOFF. As the license requires
-for a Modified Version of a font with a Reserved Font Name, it is renamed
-"RWP Conte".
+conte-italic-latin.woff and conte-italic-cyrillic.woff are Modified Versions
+of Lora Italic (version 3.008): subsets of its Latin characters (Romanian
+letters included) and of its Cyrillic characters, converted to WOFF. As the
+license requires for a Modified Version of a font with a Reserved Font Name,
+they are renamed "RWP Conte".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
