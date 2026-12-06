@@ -19,6 +19,8 @@ interface Props { slug: DrawSlug }
 const page = DRAW_PAGES[Astro.props.slug];
 const url = `https://realwheelpicker.com${page.path}`;
 const homeUrl = `https://realwheelpicker.com${homePath(page.lang)}`;
+// Currency of the free offer in the structured data: as on each language's home page.
+const CURRENCY: Record<string, string> = { en: 'USD', pt: 'BRL', ru: 'RUB', pl: 'PLN', tr: 'TRY', ja: 'JPY', ko: 'KRW', vi: 'VND', id: 'IDR' };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -34,14 +36,14 @@ const jsonLd = {
       "isAccessibleForFree": true,
       "inLanguage": page.locale.replace('_', '-'),
       "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": page.lang === 'fr' ? "EUR" : "USD" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": CURRENCY[page.lang] ?? "EUR" },
     },
     {
       "@type": "FAQPage",
       "mainEntity": page.faq.map(({ q, a }) => ({
         "@type": "Question",
         "name": q,
-        "acceptedAnswer": { "@type": "Answer", "text": a },
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') },
       })),
     },
     {

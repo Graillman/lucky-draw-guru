@@ -243,6 +243,31 @@ interface WinnerResultProps {
   drawNumber?: number;
   /** Text of the big button, when "spin again" does not fit (the roulette). */
   againLabel?: string;
+  /** Words of the banner, when the name shown is not a winner (elimination mode: the name that leaves). */
+  banner?: string;
+  /** A line under the name ("5 left"). */
+  note?: string;
+  /** A ranking under the winner (elimination mode): its title and the names from the second place on. */
+  ranking?: { title: string; names: string[] };
+  /** No rays behind the ticket: the name shown did not win. */
+  quiet?: boolean;
+  /** Text given to Copy, Share and X in place of the winners' sentence. */
+  shareText?: string;
+  /** When the draw took place, for a ticket shown again later. Left out: now. */
+  at?: Date;
+  /**
+   * Chained eliminations: the big button presses itself after this many
+   * milliseconds, and a bar fills along its edge meanwhile. Left out (or once
+   * the wait has been stopped): the button waits for a click.
+   */
+  autoMs?: number;
+  /** What the button does when it presses itself, when that differs from a click (left out: the same). */
+  onAuto?: () => void;
+  /** Stops that wait: the label of the small button under the big one, and what it does. */
+  holdLabel?: string;
+  onHold?: () => void;
+  /** The wait has been stopped on this ticket: the small button keeps its place, out of sight and out of reach. */
+  held?: boolean;
 }
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
@@ -262,13 +287,24 @@ const WinnerResult = ({
   accent,
   drawNumber,
   againLabel,
+  banner,
+  note,
+  ranking,
+  quiet = false,
+  shareText: shareOverride,
+  at,
+  autoMs,
+  onAuto,
+  holdLabel,
+  onHold,
+  held = false,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   // What the last Copy or Share did, written on that button for a moment.
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const feedbackTimer = useRef<number>();
   // Moment the result appeared: printed on the ticket.
-  const [stamp] = useState(() => new Date());
+  const [stamp] = useState(() => at ?? new Date());
 
   const extra = EXTRA_UI[language];
   const facts = TICKET_TEXT[language]
@@ -292,11 +328,30 @@ const WinnerResult = ({
     return alts.length ? `${head}${sep}${facts.backups}${shareText.colon} ${alts.join(", ")}` : head;
   };
   const resultText = () => {
+    if (shareOverride) return `${drawTitle ? `${drawTitle}\n` : ""}${shareOverride}\n\n${shareText.pickedOn}`;
     const head = `${winnerWord}${shareText.colon}\n${listText("\n")}\n\n${shareText.pickedOn}`;
     return drawTitle ? `🎉 ${drawTitle}\n${head}` : `🎉 ${head}`;
   };
 
   useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
+
+  // The big button takes the focus (Space or Enter presses it). On the wheel
+  // the page does not scroll for it: the ticket opens where the wheel is, and
+  // scrolling to its last button would push the winner's name out of view on
+  // a phone. An inline result is scrolled to, as before.
+  const againRef = useRef<HTMLButtonElement>(null);
+  // Chained eliminations: the big button presses itself after `autoMs`. The
+  // wait ends with the ticket (closed, replaced) or when it is stopped.
+  const relaunchRef = useRef(onRelaunch);
+  relaunchRef.current = onAuto ?? onRelaunch;
+  useEffect(() => {
+    if (!autoMs) return;
+    const id = window.setTimeout(() => relaunchRef.current(), autoMs);
+    return () => window.clearTimeout(id);
+  }, [autoMs]);
+  useEffect(() => {
+    againRef.current?.focus({ preventScroll: overlay });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showFeedback = (next: Feedback) => {
     window.clearTimeout(feedbackTimer.current);
@@ -309,7 +364,11 @@ const WinnerResult = ({
   };
 
   const handleTweet = () => {
-    const base = `🎉 ${drawTitle ? `${drawTitle} — ` : ""}${winnerWord}${shareText.colon} ${listText(", ")}`;
+    // A long ranking does not fit in a post: its first ten places, then an ellipsis.
+    const lines = shareOverride?.split("\n") ?? [];
+    const base = shareOverride
+      ? `${drawTitle ? `${drawTitle}\n` : ""}${lines.length > 11 ? [...lines.slice(0, 11), "…"].join("\n") : shareOverride}`
+      : `🎉 ${drawTitle ? `${drawTitle} — ` : ""}${winnerWord}${shareText.colon} ${listText(", ")}`;
     const tweet = `${base}\n\n${shareText.tweetTail}`;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank', 'noopener');
   };
@@ -351,9 +410,9 @@ const WinnerResult = ({
   };
 
   return (
-    <div className={overlay ? "ws-result" : "w-full flex justify-center"} style={winStyle} onClick={overlay ? onClose : undefined}>
-      {overlay && <div className="win-rays" aria-hidden="true" />}
-      <div className="ticket win-ticket" onClick={overlay ? (e) => e.stopPropagation() : undefined}>
+    <div className={overlay ? `ws-result ws-result-ticket${quiet ? " is-quiet" : ""}` : "w-full flex justify-center"} style={winStyle} onClick={overlay ? onClose : undefined}>
+      {overlay && !quiet && <div className="win-rays" aria-hidden="true" />}
+      <div className={`ticket win-ticket ${quiet ? "is-quiet" : ""}`} onClick={overlay ? (e) => e.stopPropagation() : undefined}>
         {overlay && onClose && (
           <button type="button" className="ws-result-close" onClick={onClose} aria-label={t.winnerModalClose}>
             <X className="w-4 h-4" aria-hidden="true" />
@@ -361,7 +420,9 @@ const WinnerResult = ({
         )}
         {/* The winners are announced; the buttons below have their own messages. */}
         <div className="ticket-main" role="status" aria-live="polite">
-          <p className="win-banner"><span aria-hidden="true">★</span>{isMultipleWinners ? win.many : win.one}<span aria-hidden="true">★</span></p>
+          {banner
+            ? <p className="win-banner">{banner}</p>
+            : <p className="win-banner"><span aria-hidden="true">★</span>{isMultipleWinners ? win.many : win.one}<span aria-hidden="true">★</span></p>}
           {drawTitle && <p className="ticket-kicker">{drawTitle}</p>}
           {isMultipleWinners ? (
             <ol className="ticket-names ticket-list">
@@ -378,11 +439,21 @@ const WinnerResult = ({
           ) : (
             <p className="ticket-name">{main[0]}</p>
           )}
+          {note && <p className="ticket-note">{note}</p>}
           {alts.length > 0 && (
             <div className="ticket-alts">
               <p className="ticket-alts-label">{facts.backups}</p>
               <ol start={main.length + 1}>
                 {alts.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
+              </ol>
+            </div>
+          )}
+          {ranking && ranking.names.length > 0 && (
+            <div className="ticket-alts ticket-ranking">
+              <p className="ticket-alts-label">{ranking.title}</p>
+              {/* A long ranking scrolls inside the ticket: the list can take the focus, so the arrow keys scroll it. */}
+              <ol start={2} tabIndex={ranking.names.length > 3 ? 0 : undefined} aria-label={ranking.title}>
+                {ranking.names.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
               </ol>
             </div>
           )}
@@ -396,11 +467,30 @@ const WinnerResult = ({
           </dl>
           <div className="win-actions">
             {/* The way on is to spin again: the biggest button, focused, Space or Enter presses it. */}
-            <button type="button" onClick={onRelaunch} className="win-again" autoFocus>
+            <button
+              ref={againRef}
+              type="button"
+              onClick={onRelaunch}
+              className={autoMs ? "win-again is-auto" : "win-again"}
+              style={autoMs ? ({ "--auto-ms": `${autoMs}ms` } as CSSProperties) : undefined}
+            >
               <RotateCw className="win-again-icon" aria-hidden="true" />
               <span>{againLabel ?? t.spinAgain}</span>
               <kbd className="win-key">{win.key}</kbd>
             </button>
+            {/* The wait can be stopped; the focus stays on the ticket, on the button that goes on. */}
+            {(autoMs || held) && onHold && holdLabel && (
+              <button
+                type="button"
+                className="win-remove win-hold"
+                style={held ? { visibility: "hidden" } : undefined}
+                tabIndex={held ? -1 : undefined}
+                aria-hidden={held || undefined}
+                onClick={() => { onHold(); againRef.current?.focus({ preventScroll: true }); }}
+              >
+                {holdLabel}
+              </button>
+            )}
             {canRemoveWinners && onRemoveWinnersAndRespin && (
               <button type="button" onClick={onRemoveWinnersAndRespin} className="win-remove">
                 {isMultipleWinners ? t.removeWinnersAndRespin : t.removeWinnerAndRespin}

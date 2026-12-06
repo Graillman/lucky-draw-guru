@@ -20,7 +20,7 @@ const ui: ExtraUI = {
     launchDraw: 'ルーレットを回す', localStorageSaved: 'リストはこのブラウザに保存されます。', moreParticipants: '人ほか',
     navAbout: '運営者情報', navBlog: 'ブログ', navClassroom: '授業用の指名ルーレット', navCoinFlip: 'コイントス', navDecisionWheel: '決断ルーレット',
     navExploreTools: 'その他のツール', navFullscreen: '全画面', navGiveaway: 'プレゼント抽選', navGiveawaySubtitle: 'インフルエンサーとクリエイター向け',
-    navHome: 'ホーム', navImport: '読み込み', navImportCsv: 'CSVを読み込む', navImportTxt: 'TXTを読み込む', navNumberPicker: '数字ルーレット',
+    navHome: 'ホーム', navImport: '読み込み', navImportCsv: 'CSVを読み込む', navImportTxt: 'TXTを読み込む', navNumberPicker: '乱数生成',
     navPartyWheel: 'パーティールーレット', navSpinBottle: 'ボトル回し', navSpinWheel: 'ルーレット', navTruthDare: '真実か挑戦か',
     navWeighted: '確率つきルーレット', navWeightedSubtitle: '項目ごとに確率を設定して抽選', navWheelOfNames: '名前ルーレット', navWheelOfNamesSubtitle: '定番の名前抽選',
     navYesNo: 'はい・いいえルーレット', onePerLine: '1行に1つ', participant: '人', participantList: '参加者リスト', participants: '人',
@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'プライバシーと Cookie の設定', terms: '利用規約', widget: 'ルーレットのウィジェット' },
   hub: ['回す', 'タップ', 'ルーレットを回す'],
   names: ['さくら', 'はると', 'ゆい', 'そうた', 'ひな', 'れん', 'あおい', 'みなと'],
+  elim: {
+    mode: '勝ち残りモード', hint: '当たった名前はルーレットから外れます。最後まで残った名前の勝ちです。', out: '脱落', colon: '：',
+    left: (n) => `残り ${n}`, next: '次へ', lastOut: (name) => `最後の脱落：${name}`, ranking: '最終順位',
+    restart: '最初からやり直す', restore: (n) => `脱落した名前を戻す（${n}）`, restored: 'すべての名前がルーレットに戻りました。', auto: '自動で回し続ける', hold: '一時停止',
+  },
 };
 export default ui;

@@ -138,7 +138,7 @@ const GlobalFooterInner = () => {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3">
-            <h4 className="font-semibold text-sm text-foreground">{t.footerTools}</h4>
+            <h2 className="font-semibold text-sm text-foreground">{t.footerTools}</h2>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               {tools.map(({ path, label }) => (
                 <a key={path} href={path} className="footer-link">{label}</a>
@@ -148,7 +148,7 @@ const GlobalFooterInner = () => {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-semibold text-sm text-foreground">{t.footerGiveaways}</h4>
+            <h2 className="font-semibold text-sm text-foreground">{t.footerGiveaways}</h2>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               {/* BUG FIX: this link previously pointed at /giveaway-picker
                   (the generic tool) instead of the dedicated Instagram page.
@@ -169,7 +169,7 @@ const GlobalFooterInner = () => {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-semibold text-sm text-foreground">{t.footerResources}</h4>
+            <h2 className="font-semibold text-sm text-foreground">{t.footerResources}</h2>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               <a href="/blog" className="footer-link">{t.navBlog}</a>
               <a href="/about" className="footer-link">{t.navAbout}</a>
@@ -182,7 +182,7 @@ const GlobalFooterInner = () => {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-semibold text-sm text-foreground">{localCol.title}</h4>
+            <h2 className="font-semibold text-sm text-foreground">{localCol.title}</h2>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
               {localCol.links.map(({ href, label }) => (
                 <a key={href} href={href} className="footer-link">{label}</a>

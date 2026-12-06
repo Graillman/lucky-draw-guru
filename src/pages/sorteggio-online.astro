@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 
 const title = "Sorteggio online gratis: ruota per estrazioni casuali";
 const description = "Incolla i nomi e gira la ruota: un vincitore estratto a caso in pochi secondi. Gratis, senza registrazione, con un'estrazione che puoi verificare.";
@@ -18,15 +19,21 @@ const principles = [{"t": "Casualità di livello crittografico", "d": "Ogni estr
 const uses = [{"t": "Giveaway su Instagram e TikTok", "d": "Incolla l'elenco dei partecipanti, un nome per riga, e gira la ruota registrando lo schermo: chi ti segue vede che il vincitore esce a caso."}, {"t": "In classe", "d": "Scegli chi viene interrogato, chi va alla lavagna o l'ordine delle presentazioni, senza che nessuno pensi a favoritismi."}, {"t": "Turni e ordine", "d": "Chi inizia la partita, chi parla per primo in riunione, a chi tocca la faccenda della settimana."}, {"t": "Decisioni di tutti i giorni", "d": "Cosa mangiare stasera, quale film guardare, dove andare nel fine settimana: decide la ruota e nessuno discute."}];
 
 // Each tool is shown by its small wheel: unequal slices for the weighted draw.
+// The draws that are not a wheel are shown on a sheet of paper: two teams, a numbered list, a ball.
+const PAPER = "hsl(var(--card))";
 const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }[] = [
+  { href: "/generatore-di-squadre-casuali", t: "Generatore di squadre casuali", d: "Dividi un elenco in squadre della stessa grandezza, per numero di squadre o per persone per squadra.", mw: PAPER, glyph: "teams" },
+  { href: "/ordine-casuale", t: "Ordine casuale", d: "Mescola un elenco e ottieni un ordine numerato, da mostrare, copiare o stampare.", mw: PAPER, glyph: "order" },
+  { href: "/generatore-di-numeri-casuali", t: "Generatore di numeri casuali", d: "Uno o più numeri tra due estremi, con o senza ripetizioni: tombola, numero vincente, dado.", mw: "var(--amber)", glyph: "number" },
   { href: "/ruota-con-percentuali", t: "Ruota con percentuali", d: "Dai a ogni opzione la sua probabilità, in percentuale o con un peso, ed estrai più vincitori senza ripetizioni.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
   { href: "/ruota-dei-nomi", t: "Ruota dei nomi", d: "Incolla un elenco di nomi ed estraine uno a caso: interrogazioni, ordine degli interventi, volontari." },
   { href: "/babbo-natale-segreto", t: "Babbo Natale segreto", d: "Nessuno pesca sé stesso, e ognuno riceve un link privato: senza email né registrazione.", mw: "conic-gradient(from -90deg, var(--rose) 0 90deg, var(--emerald) 0 180deg, var(--rose) 0 270deg, var(--emerald) 0)" },
   { href: "/ruota-si-o-no", t: "Ruota sì o no", d: "Fai una domanda e gira: sì o no con la stessa probabilità, e «forse» se vuoi.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
   { href: "/testa-o-croce", t: "Testa o croce", d: "Lancia una moneta online per scegliere tra due opzioni, esattamente 50/50.", mw: "var(--amber)", glyph: "coin" },
+  { href: "/ruota-delle-decisioni", t: "Ruota delle decisioni", d: "Scrivi le tue opzioni e gira: che cosa mangiare, quale film vedere, da dove cominciare.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
 ];
 
-const faq = [{"q": "Come si fa un sorteggio online?", "a": "Scrivi un nome per riga nell'elenco e clicca al centro della ruota. Si ferma su un nome estratto a caso. È gratis e senza registrazione."}, {"q": "L'estrazione è davvero casuale?", "a": "Sì. Il vincitore è scelto da crypto.getRandomValues(), il generatore crittografico del tuo browser, e non da una formula prevedibile. Ogni nome ha la stessa probabilità. Per dare probabilità diverse, usa la ruota con percentuali."}, {"q": "Che cos'è una ruota della fortuna online?", "a": "Una ruota divisa in spicchi, uno per opzione, che gira e si ferma su uno di essi. Serve a estrarre un nome, un premio, una domanda o una decisione davanti a tutti."}, {"q": "Si possono estrarre più vincitori?", "a": "Sì. Dopo ogni giro, «Rimuovi vincitore e rigira» toglie il nome dall'elenco e gira di nuovo: nessuno esce due volte. Per estrarre più vincitori in una volta, la ruota con percentuali permette di scegliere quanti."}, {"q": "I miei nomi vengono inviati da qualche parte?", "a": "No. L'elenco resta nel tuo browser. Il link di «Condividi» porta i nomi dopo il segno #, e questa parte dell'indirizzo non viene mai trasmessa a un server."}, {"q": "Un'azienda può usare la ruota per un concorso a premi?", "a": "In Italia i concorsi a premi promossi da un'azienda seguono il DPR 430/2001: tra l'altro, l'estrazione dei vincitori avviene davanti a un notaio o a un funzionario della Camera di commercio. La ruota va bene per la classe, il gruppo o un gioco tra amici, ma non sostituisce queste formalità."}];
+const faq = [{"q": "Come si fa un sorteggio online?", "a": "Scrivi un nome per riga nell'elenco e clicca al centro della ruota. Si ferma su un nome estratto a caso. È gratis e senza registrazione."}, {"q": "L'estrazione è davvero casuale?", "a": "Sì. Il vincitore è scelto da crypto.getRandomValues(), il generatore crittografico del tuo browser, e non da una formula prevedibile. Ogni nome ha la stessa probabilità. Per dare probabilità diverse, usa la ruota con percentuali."}, {"q": "Che cos'è una ruota della fortuna online?", "a": "Una ruota divisa in spicchi, uno per opzione, che gira e si ferma su uno di essi. Serve a estrarre un nome, un premio, una domanda o una decisione davanti a tutti."}, {"q": "Si possono estrarre più vincitori?", "a": "Sì. Dopo ogni giro, «Rimuovi vincitore e rigira» toglie il nome dall'elenco e gira di nuovo: nessuno esce due volte. Per estrarre più vincitori in una volta, la ruota con percentuali permette di scegliere quanti."}, {"q": "Come sorteggio squadre, un ordine o dei numeri?", "a": "Con gli strumenti fatti apposta, nei link sotto la ruota: «Squadre» divide un elenco in squadre della stessa grandezza, «Ordine» mescola l'elenco e lo numera, e «Numeri» estrae uno o più numeri tra due estremi."}, {"q": "I miei nomi vengono inviati da qualche parte?", "a": "No. L'elenco resta nel tuo browser. Il link di «Condividi» porta i nomi dopo il segno #, e questa parte dell'indirizzo non viene mai trasmessa a un server."}, {"q": "Un'azienda può usare la ruota per un concorso a premi?", "a": "In Italia i concorsi a premi promossi da un'azienda seguono il DPR 430/2001: tra l'altro, l'estrazione dei vincitori avviene davanti a un notaio o a un funzionario della Camera di commercio. La ruota va bene per la classe, il gruppo o un gioco tra amici, ma non sostituisce queste formalità."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -70,6 +77,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="it" />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="it" current="/sorteggio-online" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
@@ -116,11 +124,28 @@ const jsonLd = {
       </section>
 
       <section class="band is-tinted">
-        <h2 class="band-title">Una ruota per ogni occasione</h2>
+        <h2 class="band-title">Un sorteggio per ogni occasione</h2>
         <div class="tool-list">
           {tools.map(({ href, t, d, mw, glyph }) => (
             <a href={href} class="tool">
               <span class:list={["mini-wheel", glyph && "is-plain"]} style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true">
+                {glyph === "teams" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <g fill="var(--rose)"><circle cx="11" cy="14" r="3.6" /><circle cx="14.5" cy="22" r="3.6" /><circle cx="11" cy="29.5" r="3.6" /></g>
+                    <g fill="var(--sky)"><circle cx="29" cy="14" r="3.6" /><circle cx="25.5" cy="22" r="3.6" /><circle cx="29" cy="29.5" r="3.6" /></g>
+                  </svg>
+                )}
+                {glyph === "order" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="11.5" cy="13" r="3" fill="var(--rose)" /><circle cx="11.5" cy="20" r="3" fill="var(--sky)" /><circle cx="11.5" cy="27" r="3" fill="var(--amber)" />
+                    <path d="M18 13h11M18 20h11M18 27h7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                )}
+                {glyph === "number" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <text x="20" y="27.5" text-anchor="middle" font-size="21" font-weight="800" fill="#1d1b22" style="font-family: var(--wheel-font)">7</text>
+                  </svg>
+                )}
                 {glyph === "coin" && (
                   <svg viewBox="0 0 40 40" focusable="false">
                     <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />

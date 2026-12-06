@@ -1,8 +1,9 @@
 ---
 // The kinds of draw, as a row of links under the title of a draw page: the
-// wheel, teams, an order of passage, numbers, weighted odds, Secret Santa.
+// wheel, teams, an order of passage, an elimination, numbers, weighted odds,
+// Secret Santa.
 // The page being read is marked as the current one.
-interface Props { lang: 'fr' | 'en'; current: string }
+interface Props { lang: string; current: string }
 const { lang, current } = Astro.props;
 
 const NAV = {
@@ -12,6 +13,7 @@ const NAV = {
       { href: '/tirage-au-sort', text: 'Roue' },
       { href: '/tirage-au-sort-equipes', text: 'Équipes' },
       { href: '/ordre-de-passage-aleatoire', text: 'Ordre de passage' },
+      { href: '/tirage-au-sort-par-elimination', text: 'Élimination' },
       { href: '/tirage-au-sort-nombres', text: 'Nombres' },
       { href: '/tirage-au-sort-pondere', text: 'Pourcentages' },
       { href: '/secret-santa-tirage-au-sort', text: 'Secret Santa' },
@@ -23,19 +25,161 @@ const NAV = {
       { href: '/', text: 'Wheel' },
       { href: '/random-team-generator', text: 'Teams' },
       { href: '/list-randomizer', text: 'Order' },
+      { href: '/elimination-wheel', text: 'Elimination' },
       { href: '/random-number-generator', text: 'Numbers' },
       { href: '/weighted-random-picker', text: 'Weighted' },
       { href: '/secret-santa-generator', text: 'Secret Santa' },
     ],
   },
+  es: {
+    label: 'Tipos de sorteo',
+    items: [
+      { href: '/sorteo-online', text: 'Ruleta' },
+      { href: '/generador-de-equipos-aleatorios', text: 'Equipos' },
+      { href: '/orden-aleatorio', text: 'Orden' },
+      { href: '/ruleta-de-eliminacion', text: 'Eliminación' },
+      { href: '/generador-de-numeros-aleatorios', text: 'Números' },
+      { href: '/ruleta-con-porcentajes', text: 'Porcentajes' },
+      { href: '/amigo-invisible', text: 'Amigo invisible' },
+    ],
+  },
+  pt: {
+    label: 'Tipos de sorteio',
+    items: [
+      { href: '/sorteio-online', text: 'Roleta' },
+      { href: '/sorteador-de-times', text: 'Times' },
+      { href: '/embaralhar-lista', text: 'Ordem' },
+      { href: '/roleta-de-eliminacao', text: 'Eliminação' },
+      { href: '/sorteador-de-numeros', text: 'Números' },
+      { href: '/roleta-com-porcentagem', text: 'Porcentagem' },
+      { href: '/amigo-secreto', text: 'Amigo secreto' },
+    ],
+  },
+  de: {
+    label: 'Arten der Auslosung',
+    items: [
+      { href: '/zufallsgenerator', text: 'Glücksrad' },
+      { href: '/gruppen-einteilen', text: 'Teams' },
+      { href: '/liste-mischen', text: 'Reihenfolge' },
+      { href: '/gluecksrad-mit-ausscheiden', text: 'Ausscheiden' },
+      { href: '/zufallszahlengenerator', text: 'Zahlen' },
+      { href: '/gluecksrad-mit-prozent', text: 'Prozent' },
+      { href: '/wichteln-auslosen', text: 'Wichteln' },
+    ],
+  },
+  it: {
+    label: 'Tipi di sorteggio',
+    items: [
+      { href: '/sorteggio-online', text: 'Ruota' },
+      { href: '/generatore-di-squadre-casuali', text: 'Squadre' },
+      { href: '/ordine-casuale', text: 'Ordine' },
+      { href: '/ruota-a-eliminazione', text: 'Eliminazione' },
+      { href: '/generatore-di-numeri-casuali', text: 'Numeri' },
+      { href: '/ruota-con-percentuali', text: 'Percentuali' },
+      { href: '/babbo-natale-segreto', text: 'Babbo Natale segreto' },
+    ],
+  },
+  // <draw-lang ru> Russian
+  ru: {
+    label: 'Виды жеребьёвки',
+    items: [
+      { href: '/ru', text: 'Колесо' },
+      { href: '/razdelit-na-komandy', text: 'Команды' },
+      { href: '/peremeshat-spisok', text: 'Порядок' },
+      { href: '/generator-sluchainykh-chisel', text: 'Числа' },
+      { href: '/tainyi-santa', text: 'Тайный Санта' },
+    ],
+  },
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  pl: {
+    label: 'Rodzaje losowania',
+    items: [
+      { href: '/pl', text: 'Koło' },
+      { href: '/losowanie-druzyn', text: 'Drużyny' },
+      { href: '/losowa-kolejnosc', text: 'Kolejność' },
+      { href: '/losowanie-liczb', text: 'Liczby' },
+      { href: '/losowanie-mikolajkowe', text: 'Mikołajki' },
+    ],
+  },
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  tr: {
+    label: 'Çekiliş türleri',
+    items: [
+      { href: '/tr', text: 'Çark' },
+      { href: '/rastgele-takim-olusturma', text: 'Takımlar' },
+      { href: '/rastgele-siralama', text: 'Sıralama' },
+      { href: '/rastgele-sayi-uretici', text: 'Sayılar' },
+      { href: '/yilbasi-cekilisi', text: 'Yılbaşı çekilişi' },
+    ],
+  },
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  nl: {
+    label: 'Soorten loting',
+    items: [
+      { href: '/nl', text: 'Rad' },
+      { href: '/teams-maken', text: 'Teams' },
+      { href: '/willekeurige-volgorde', text: 'Volgorde' },
+      { href: '/random-nummer-generator', text: 'Getallen' },
+      { href: '/lootjes-trekken', text: 'Lootjes trekken' },
+    ],
+  },
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  ja: {
+    label: '抽選の種類',
+    items: [
+      { href: '/ja', text: 'ルーレット' },
+      { href: '/chiimu-wake', text: 'チーム分け' },
+      { href: '/junban-kime', text: '順番決め' },
+      { href: '/ransu-seisei', text: '乱数生成' },
+    ],
+  },
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  ko: {
+    label: '추첨 종류',
+    items: [
+      { href: '/ko', text: '돌림판' },
+      { href: '/tim-nanugi', text: '팀 나누기' },
+      { href: '/sunseo-jeonghagi', text: '순서 정하기' },
+      { href: '/raendeom-sutja-saengseonggi', text: '숫자 뽑기' },
+    ],
+  },
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  vi: {
+    label: 'Các kiểu bốc thăm',
+    items: [
+      { href: '/vi', text: 'Vòng quay' },
+      { href: '/chia-nhom-ngau-nhien', text: 'Chia nhóm' },
+      { href: '/sap-xep-ngau-nhien', text: 'Thứ tự' },
+      { href: '/quay-so-ngau-nhien', text: 'Quay số' },
+    ],
+  },
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  id: {
+    label: 'Jenis undian',
+    items: [
+      { href: '/id', text: 'Roda' },
+      { href: '/bagi-kelompok', text: 'Kelompok' },
+      { href: '/acak-urutan', text: 'Urutan' },
+      { href: '/angka-acak', text: 'Angka' },
+    ],
+  },
+  // </draw-lang id>
 };
-const nav = NAV[lang];
+// A language without its row shows none.
+const nav = (NAV as Record<string, { label: string; items: { href: string; text: string }[] }>)[lang];
 ---
-<nav class="draw-nav" aria-label={nav.label}>
+{nav && <nav class="draw-nav" aria-label={nav.label}>
   {nav.items.map(({ href, text }) => (
     <a href={href} aria-current={href === current ? 'page' : undefined}>{text}</a>
   ))}
-</nav>
+</nav>}
 <script is:inline>
   // On a phone the row scrolls sideways: start it with the current page's
   // link in view (the last ones would otherwise be off screen).

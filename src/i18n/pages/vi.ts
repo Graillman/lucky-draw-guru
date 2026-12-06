@@ -18,8 +18,11 @@ const page: LocalePage = {
     { t: 'Danh sách ở lại với bạn', d: 'Danh sách lưu trong trình duyệt của bạn, không lưu trên máy chủ của chúng tôi. Liên kết “Chia sẻ” đặt tên sau dấu #, phần địa chỉ này không bao giờ gửi tới máy chủ.' },
     { t: 'Kết quả kiểm tra được', d: 'Với minigame có giải thưởng, hãy dùng trang “Quay thưởng chính thức”: dấu vân tay hiện trước khi quay, ai cũng kiểm tra được chứng nhận.' },
   ],
-  toolsTitle: 'Vòng quay khác',
+  toolsTitle: 'Công cụ khác',
   tools: [
+    { href: '/chia-nhom-ngau-nhien', t: 'Chia nhóm ngẫu nhiên', d: 'Dán danh sách tên, chia thành các nhóm đều nhau chỉ trong vài giây.' },
+    { href: '/sap-xep-ngau-nhien', t: 'Sắp xếp ngẫu nhiên', d: 'Xáo trộn danh sách thành thứ tự có đánh số: thuyết trình, thi đấu, trực nhật.' },
+    { href: '/quay-so-ngau-nhien', t: 'Quay số ngẫu nhiên', d: 'Một hoặc nhiều số trong khoảng bạn chọn, có thể không trùng.' },
     { href: '/wheel-spinner-for-presentations', t: 'Quay thưởng chính thức có chứng nhận', d: 'Người thắng và dự bị lần lượt, chứng nhận kiểm tra được và ảnh đăng story (tiếng Anh).' },
     { href: '/weighted-random-picker', t: 'Vòng quay theo phần trăm', d: 'Đặt cho mỗi lựa chọn một tỉ lệ riêng tính bằng phần trăm (tiếng Anh).' },
     { href: '/instagram-giveaway-picker', t: 'Quay thưởng Instagram', d: 'Lấy toàn bộ bình luận của bài viết chỉ với một cú bấm, bỏ trùng lặp (tiếng Anh).' },

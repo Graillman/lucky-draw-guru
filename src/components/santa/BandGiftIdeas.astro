@@ -1,0 +1,24 @@
+---
+// Gift ideas in columns, each headed by a label on a paper tag: by budget
+// (price tags), or by kind for a coworker ("useful", "funny", "avoid": the
+// `advice` variant paints the last group as the one to avoid).
+import { bandClasses, type Tint } from "../bands/bandClasses";
+interface Tier { budget: string; items: string[] }
+interface Props { title: string; lede?: string; tiers: Tier[]; note?: string; tint?: Tint; id?: string; variant?: "budget" | "advice" }
+const { title, lede, tiers, note, tint, id, variant = "budget" } = Astro.props;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class:list={["xm-ideas", `is-${tiers.length}`, variant === "advice" && "is-advice"]}>
+    {tiers.map((tier) => (
+      <div class="xm-tier">
+        <h3 class="xm-price"><span>{tier.budget}</span></h3>
+        <ul>
+          {tier.items.map((item) => <li set:html={item} />)}
+        </ul>
+      </div>
+    ))}
+  </div>
+  {note && <p class="xm-ideas-note" set:html={note} />}
+</section>

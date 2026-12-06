@@ -1,0 +1,23 @@
+---
+// What to write on the card of a Secret Santa gift: groups of short lines,
+// each line written as on a small card, then two tips.
+import { bandClasses, type Tint } from "../bands/bandClasses";
+interface Group { title: string; lines: string[] }
+interface Props { title: string; lede?: string; groups: Group[]; note?: string; tint?: Tint; id?: string }
+const { title, lede, groups, note, tint, id } = Astro.props;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class="xm-words">
+    {groups.map((g) => (
+      <div class="xm-word-group">
+        <h3>{g.title}</h3>
+        <ul>
+          {g.lines.map((line) => <li><q>{line}</q></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+  {note && <p class="xm-words-note" set:html={note} />}
+</section>

@@ -1,21 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { SpinningWheel } from "@/components/SpinningWheel";
+import { SpinningWheel, type SliceMotif } from "@/components/SpinningWheel";
+import ChristmasWreath from "@/components/santa/ChristmasWreath";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { santaStrings, type SantaStrings } from "@/i18n/secretSanta";
+import ImportListButton, { importWords } from "@/components/ImportListButton";
+import type { ImportedEntry } from "@/lib/importList";
 import {
-  BUDGET_MAX, NOTE_MAX, SANTA_MAX, SANTA_MIN, TITLE_MAX, TICKET_PARAM,
-  decodeTicket, drawSanta, duplicateNames, encodeTicket, parseNames, sameName, ticketCodeFromHash, wheelFor,
+  BUDGET_MAX, NOTE_MAX, SANTA_MAX, SANTA_MIN, TITLE_MAX, TICKET_PARAM, WISH_MAX,
+  decodeTicket, drawSanta, duplicateNames, encodeTicket, nameKey, parseNames, sameName, ticketCodeFromHash, wheelFor,
   type Exclusion, type SantaTicket,
 } from "@/lib/secretSanta";
 
 // Secret Santa without a server.
 //
 // The organiser writes the names and draws. Each person then gets a private
-// link that carries, after its "#", the one name they drew: opening the link
-// shows a wheel that stops on that name. The organiser sends the links without
-// opening them, so nobody, organiser included, sees more than their own name.
+// link that carries, after its "#", what their page shows: their name, the
+// name they drew, other names of the group for the wheel and the event
+// details. Opening the link shows a wheel that stops on the name drawn. The
+// organiser sends the links without opening them, so nobody, organiser
+// included, sees more than the one name they drew.
 //
 // The page has two faces:
 //  - the organiser's (names, rules, the draw, the list of links);
@@ -30,8 +35,20 @@ import {
 const STORE_KEY = "rwp_secret_santa_v1";
 const SOUND_PREF_KEY = "rwp:sound-on";
 
+// A Christmas wheel: cranberry, snow, fir, gold, winter blue, clementine,
+// gingerbread and sage, each slice printed like wrapping paper. Dark and light
+// paints alternate, warm and cool too.
+const XMAS_COLORS = ["#b8283e", "#f5ecd9", "#1e6a4b", "#e7b450", "#24426f", "#ec8c3f", "#8d5432", "#a9c7a0"];
+const XMAS_MOTIFS: Record<string, SliceMotif> = {
+  "#b8283e": "dots", "#f5ecd9": "stripes", "#1e6a4b": "stars", "#e7b450": "dots",
+  "#24426f": "flakes", "#ec8c3f": "stripes", "#8d5432": "dots", "#a9c7a0": "stars",
+};
+const XMAS_FRAME = <ChristmasWreath />;
+
 interface Rule { a: string; b: string; both: boolean }
 interface Details { title: string; budget: string; date: string; note: string }
+/** Wishes, by person (nameKey): what they would like to receive. */
+type Wishes = Record<string, string>;
 interface StoredDraw {
   names: string[];
   to: number[];
@@ -42,12 +59,16 @@ interface StoredDraw {
   /** What the links were written with (names, rules and details), to notice later changes. */
   stamp: string;
 }
-interface Stored { names: string; rules: Rule[]; noSwaps: boolean; details: Details; draw: StoredDraw | null }
+interface Stored { names: string; rules: Rule[]; noSwaps: boolean; details: Details; draw: StoredDraw | null; wishes?: Wishes }
 
 const EMPTY_DETAILS: Details = { title: "", budget: "", date: "", note: "" };
 
-const stampOf = (names: string[], rules: Rule[], noSwaps: boolean, d: Details) =>
-  JSON.stringify([names, rules.map((r) => [r.a, r.b, r.both]), noSwaps, d.title.trim(), d.budget.trim(), d.date, d.note.trim()]);
+const stampOf = (names: string[], rules: Rule[], noSwaps: boolean, d: Details, wishes: Wishes) => {
+  const w = names.map((n) => (wishes[nameKey(n)] ?? "").trim());
+  // (without wishes, the stamp of a draw made before they existed)
+  const base = [names, rules.map((r) => [r.a, r.b, r.both]), noSwaps, d.title.trim(), d.budget.trim(), d.date, d.note.trim()];
+  return JSON.stringify(w.some(Boolean) ? [...base, w] : base);
+};
 
 function readStore(): Stored | null {
   try {
@@ -65,6 +86,9 @@ function readStore(): Stored | null {
       noSwaps: !!v.noSwaps,
       details: { ...EMPTY_DETAILS, ...(v.details ?? {}) },
       draw,
+      wishes: v.wishes && typeof v.wishes === "object"
+        ? Object.fromEntries(Object.entries(v.wishes).filter(([, w]) => typeof w === "string")) as Wishes
+        : {},
     };
   } catch {
     return null;
@@ -80,6 +104,70 @@ function longDate(iso: string | undefined, locale: string): string {
   } catch {
     return iso ?? "";
   }
+}
+
+/** Whole days from today to a yyyy-mm-dd date (negative once it has passed). */
+function daysUntil(iso: string | undefined): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
+  if (!m) return null;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - today) / 86400000);
+}
+
+/** An all-day calendar event (RFC 5545), with a reminder two days before. */
+function calendarFile(t: SantaStrings, ticket: SantaTicket, link: string): string {
+  const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  // Lines longer than 75 octets are folded: a space at the start of the next line.
+  const fold = (line: string) => {
+    const bytes = new TextEncoder().encode(line);
+    if (bytes.length <= 75) return line;
+    const out: string[] = [];
+    let cur = "";
+    let size = 0;
+    for (const ch of Array.from(line)) {
+      const n = new TextEncoder().encode(ch).length;
+      if (size + n > (out.length ? 74 : 75)) { out.push(cur); cur = ""; size = 0; }
+      cur += ch;
+      size += n;
+    }
+    out.push(cur);
+    return out.join("\r\n ");
+  };
+  const day = (ticket.date ?? "").replace(/-/g, "");
+  const next = (() => {
+    const [y, mo, d] = (ticket.date ?? "").split("-").map(Number);
+    const n = new Date(Date.UTC(y, mo - 1, d + 1));
+    return `${n.getUTCFullYear()}${String(n.getUTCMonth() + 1).padStart(2, "0")}${String(n.getUTCDate()).padStart(2, "0")}`;
+  })();
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  // (no colon after the labels: its spacing differs from language to language)
+  const about = [
+    ticket.budget ? `${t.rvBudget} – ${ticket.budget}` : "",
+    ticket.note ?? "",
+    `${t.icsLink}\n${link}`,
+  ].filter(Boolean).join("\n\n");
+  const uid = `${day}-${Math.random().toString(36).slice(2, 10)}@realwheelpicker.com`;
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Real Wheel Picker//Secret Santa//EN", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
+    `SUMMARY:${esc(ticket.title || t.rvKicker)}`, `DESCRIPTION:${esc(about)}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", `DESCRIPTION:${esc(t.icsAlarm)}`, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR", "",
+  ].map(fold).join("\r\n");
+}
+
+function downloadCalendar(text: string) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "secret-santa.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch { /* a browser that cannot save files */ }
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -113,14 +201,16 @@ const soundAllowed = () => {
 interface RevealProps {
   ticket: SantaTicket;
   t: SantaStrings;
+  /** The code of the private link (for the calendar file); absent on the organiser's device. */
+  code?: string;
   /** Shown on the organiser's device ("Show here"): the way back to the list; `seen` tells whether the name was shown. */
   onBack?: (seen: boolean) => void;
   /** For a participant who wants to organise a draw of their own: this page, without the ticket. */
   onOrganize?: () => void;
 }
 
-function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
-  const { playTick, playFanfare } = useWheelSound();
+function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
+  const { playTick, playMusicBox } = useWheelSound();
   const [spinning, setSpinning] = useState(false);
   const [shown, setShown] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -134,6 +224,19 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
   const participants = useMemo(() => ticket.wheel.map((pseudo) => ({ pseudo, weight: 1 })), [ticket.wheel]);
   const target = useMemo(() => Math.max(0, ticket.wheel.indexOf(ticket.to)), [ticket]);
   const when = longDate(ticket.date, t.locale);
+  const days = daysUntil(ticket.date);
+  // The gift ideas of the page, shown under a participant's wheel (system.css).
+  const [ideas, setIdeas] = useState(false);
+  useEffect(() => { setIdeas(!onBack && !!document.getElementById("ideas")); }, [onBack]);
+  const goIdeas = useCallback(() => {
+    setShown(false);
+    setAfterSpin(false);
+    // (a scroll, not a link to #ideas: the address keeps the ticket of this history entry)
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("ideas")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  }, []);
 
   const spin = useCallback(() => {
     if (spinning) return;
@@ -150,8 +253,8 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
     setShown(true);
     setSeen(true);
     setConfetti(true);
-    if (soundAllowed()) playFanfare();
-  }, [playFanfare]);
+    if (soundAllowed()) playMusicBox("jingle");
+  }, [playMusicBox]);
 
   const hide = useCallback(() => {
     setShown(false);
@@ -179,7 +282,7 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
           <p className="santa-rv-lead">{t.rvLead}</p>
         </header>
 
-        <section className="ws-stage santa-rv-stage" data-landed={landed || undefined}>
+        <section className={`ws-stage santa-rv-stage${spinning ? " is-spinning" : ""}`} data-landed={landed || undefined}>
           <SpinningWheel
             participants={participants}
             isSpinning={spinning}
@@ -190,6 +293,10 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
             winnersCount={1}
             landOnIndex={target}
             hubLabel={t.rvHub}
+            colors={XMAS_COLORS}
+            slicePatterns={XMAS_MOTIFS}
+            borderStyle="gold"
+            frame={XMAS_FRAME}
           />
         </section>
 
@@ -238,13 +345,32 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
                 {(ticket.budget || when) && (
                   <dl className="ticket-facts">
                     {ticket.budget && <div><dt>{t.rvBudget}</dt><dd>{ticket.budget}</dd></div>}
-                    {when && <div><dt>{t.rvDate}</dt><dd>{when}</dd></div>}
+                    {when && (
+                      <div>
+                        <dt>{t.rvDate}</dt>
+                        <dd>{when}</dd>
+                        {days !== null && days >= 0 && days <= 400 && <dd className="santa-days">{t.rvDays(days)}</dd>}
+                      </div>
+                    )}
                   </dl>
+                )}
+                {ticket.wish && (
+                  <p className="santa-note santa-wish"><span>{t.rvWish}</span>{ticket.wish}</p>
                 )}
                 {ticket.note && (
                   <p className="santa-note"><span>{t.rvNote}</span>{ticket.note}</p>
                 )}
+                {code && ticket.date && days !== null && days >= 0 && (
+                  <button
+                    type="button"
+                    className="santa-link santa-ics"
+                    onClick={() => downloadCalendar(calendarFile(t, ticket, `${window.location.origin}${window.location.pathname}#${TICKET_PARAM}=${code}`))}
+                  >
+                    {t.rvCalendar}
+                  </button>
+                )}
                 <p className="santa-secret">{t.rvSecret}</p>
+                {ideas && <button type="button" className="santa-link santa-ideas" onClick={goIdeas}>{t.rvIdeas}</button>}
                 <div className="win-actions">
                   <button type="button" className="win-again santa-hide" onClick={onBack ? () => onBack(true) : hide} autoFocus>
                     {onBack ? t.hoDone : t.rvHide}
@@ -256,7 +382,7 @@ function Reveal({ ticket, t, onBack, onOrganize }: RevealProps) {
           </div>
         )}
       </div>
-      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+      <ConfettiEffect active={confetti} variant="snow" onComplete={() => setConfetti(false)} />
     </>
   );
 }
@@ -277,7 +403,7 @@ function BadLink({ t, onOrganize }: { t: SantaStrings; onOrganize: () => void })
 
 // ── The organiser's side ────────────────────────────────────────────────────
 
-type Mode = { kind: "organize" } | { kind: "reveal"; ticket: SantaTicket } | { kind: "bad" };
+type Mode = { kind: "organize" } | { kind: "reveal"; ticket: SantaTicket; code: string } | { kind: "bad" };
 
 const SecretSantaInner = ({ lang }: { lang: string }) => {
   const t = santaStrings(lang);
@@ -287,6 +413,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   const [rules, setRules] = useState<Rule[]>([]);
   const [noSwaps, setNoSwaps] = useState(false);
   const [details, setDetails] = useState<Details>(EMPTY_DETAILS);
+  const [wishes, setWishes] = useState<Wishes>({});
   const [draw, setDraw] = useState<StoredDraw | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -297,6 +424,8 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   const [ask, setAsk] = useState<"" | "redraw" | "erase">("");
   const [spoiler, setSpoiler] = useState(false);
   const [copied, setCopied] = useState(-1);
+  const [groupCopied, setGroupCopied] = useState(false);
+  const { playMusicBox } = useWheelSound();
   const [canShare, setCanShare] = useState(false);
   const [handover, setHandover] = useState(-1);
   const [ruleA, setRuleA] = useState("");
@@ -345,7 +474,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     if (fromHash) code = fromHash;
     if (code !== undefined && code !== null) {
       const ticket = decodeTicket(code);
-      setMode(ticket ? { kind: "reveal", ticket } : { kind: "bad" });
+      setMode(ticket ? { kind: "reveal", ticket, code } : { kind: "bad" });
       document.documentElement.classList.add("santa-reveal");
     }
     const saved = readStore();
@@ -354,6 +483,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
       setRules(saved.rules);
       setNoSwaps(saved.noSwaps);
       setDetails(saved.details);
+      setWishes(saved.wishes ?? {});
       setDraw(saved.draw);
       if (saved.draw) setTab("links");
     }
@@ -366,7 +496,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
       if (!next) return;
       try { history.replaceState({ rwpSanta: next }, "", window.location.pathname + window.location.search); } catch { /* */ }
       const ticket = decodeTicket(next);
-      setMode(ticket ? { kind: "reveal", ticket } : { kind: "bad" });
+      setMode(ticket ? { kind: "reveal", ticket, code: next } : { kind: "bad" });
       document.documentElement.classList.add("santa-reveal");
       window.scrollTo(0, 0);
     };
@@ -378,21 +508,29 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   useEffect(() => {
     if (!loaded) return;
     try {
+      const kept = Object.fromEntries(Object.entries(wishes).filter(([, w]) => w.trim())) as Wishes;
       const empty = !namesText.trim() && !rules.length && !draw && !noSwaps
-        && !details.title && !details.budget && !details.date && !details.note;
+        && !details.title && !details.budget && !details.date && !details.note && !Object.keys(kept).length;
       if (empty) localStorage.removeItem(STORE_KEY);
-      else localStorage.setItem(STORE_KEY, JSON.stringify({ names: namesText, rules, noSwaps, details, draw } satisfies Stored));
+      else localStorage.setItem(STORE_KEY, JSON.stringify({ names: namesText, rules, noSwaps, details, draw, wishes: kept } satisfies Stored));
     } catch { /* private browsing, storage full */ }
-  }, [loaded, namesText, rules, noSwaps, details, draw]);
+  }, [loaded, namesText, rules, noSwaps, details, draw, wishes]);
 
   const names = useMemo(() => parseNames(namesText), [namesText]);
   const dupes = useMemo(() => duplicateNames(names), [names]);
+  // A file of names (Excel, CSV, text) replaces the list, one name per line.
+  // A comma or a semicolon inside a name would cut it in two here: it becomes a space.
+  const imp = importWords(lang);
+  const importNames = useCallback((entries: ImportedEntry[]) => {
+    setNamesText(entries.map((e) => e.pseudo.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n"));
+    setError("");
+  }, []);
   // Rules whose two people are still in the list.
   const liveRules = useMemo(
     () => rules.filter((r) => names.some((n) => sameName(n, r.a)) && names.some((n) => sameName(n, r.b))),
     [rules, names],
   );
-  const stamp = useMemo(() => stampOf(names, liveRules, noSwaps, details), [names, liveRules, noSwaps, details]);
+  const stamp = useMemo(() => stampOf(names, liveRules, noSwaps, details, wishes), [names, liveRules, noSwaps, details, wishes]);
   const stale = !!draw && draw.stamp !== stamp;
 
   const wheelNames = names.length > 0 ? names.slice(0, 60) : t.examples;
@@ -444,9 +582,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
       return;
     }
     const d = { title: details.title.trim(), budget: details.budget.trim(), date: details.date, note: details.note.trim() };
-    const codes = names.map((from, i) =>
-      encodeTicket({ from, to: names[result.to[i]], wheel: wheelFor(names, i, result.to[i]), ...d }),
-    );
+    const codes = names.map((from, i) => {
+      const to = names[result.to[i]];
+      return encodeTicket({ from, to, wheel: wheelFor(names, i, result.to[i]), ...d, wish: (wishes[nameKey(to)] ?? "").trim() });
+    });
     setDraw({ names, to: result.to, codes, sent: names.map(() => false), at: Date.now(), stamp });
     setError("");
     setAsk("");
@@ -454,8 +593,9 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     setTab("links");
     setDoneOpen(true);
     setConfetti(true);
+    if (soundAllowed()) playMusicBox("chime");
     showPanel();
-  }, [problem, names, liveRules, noSwaps, details, stamp, t, showPanel]);
+  }, [problem, names, liveRules, noSwaps, details, wishes, stamp, t, showPanel, playMusicBox]);
 
   // "Draw names": straight away the first time, after a confirmation once links exist.
   const launch = useCallback(() => {
@@ -473,6 +613,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     setRules([]);
     setNoSwaps(false);
     setDetails(EMPTY_DETAILS);
+    setWishes({});
     setDraw(null);
     setAsk("");
     setSpoiler(false);
@@ -515,6 +656,15 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
+  // One message for the group's chat, with the rules everyone shares.
+  const copyGroup = useCallback(async () => {
+    if (!draw) return;
+    const when = longDate(details.date, t.locale);
+    if (!(await copyText(t.groupMessage(details.title.trim(), details.budget.trim(), when, draw.names.length)))) return;
+    setGroupCopied(true);
+    window.setTimeout(() => setGroupCopied(false), 1800);
+  }, [draw, details, t]);
+
   const goLinks = useCallback(() => {
     setDoneOpen(false);
     setTab("links");
@@ -549,7 +699,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   if (mode.kind === "reveal") {
     return (
       <div className="santa santa-revealer">
-        <Reveal ticket={mode.ticket} t={t} onOrganize={organize} />
+        <Reveal ticket={mode.ticket} code={mode.code} t={t} onOrganize={organize} />
       </div>
     );
   }
@@ -599,6 +749,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
             mode="simple"
             winnersCount={1}
             hubLabel={t.hub}
+            colors={XMAS_COLORS}
+            slicePatterns={XMAS_MOTIFS}
+            borderStyle="gold"
+            frame={XMAS_FRAME}
           />
           {doneOpen && draw && (
             <div className="ws-result santa-veil" style={{ "--win-delay": "0s" } as CSSProperties} onClick={() => setDoneOpen(false)}>
@@ -638,7 +792,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
               <div className="santa-field ws-fill">
                 <div className="santa-label-row">
                   <label htmlFor="santa-names" className="santa-label">{t.namesLabel}</label>
-                  <span className="santa-count">{names.length > 0 ? t.count(names.length) : t.namesHint}</span>
+                  <span className="santa-label-side">
+                    <ImportListButton onImport={importNames} label={imp.label} title={imp.title} />
+                    <span className="santa-count">{names.length > 0 ? t.count(names.length) : t.namesHint}</span>
+                  </span>
                 </div>
                 <textarea
                   id="santa-names"
@@ -698,6 +855,37 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
               </details>
 
               <details className="santa-more">
+                <summary>
+                  {t.wishesTitle}
+                  {ruleChoices.some((n) => (wishes[nameKey(n)] ?? "").trim()) && (
+                    <span className="panel-tab-count">{ruleChoices.filter((n) => (wishes[nameKey(n)] ?? "").trim()).length}</span>
+                  )}
+                </summary>
+                <div className="santa-more-body">
+                  <p className="santa-fine">{ruleChoices.length < 1 ? t.exclEmpty : t.wishesHint}</p>
+                  {ruleChoices.length > 0 && (
+                    <ul className="santa-wishes">
+                      {ruleChoices.map((n, i) => (
+                        <li key={nameKey(n)}>
+                          <span className="santa-wish-name" aria-hidden="true">{n}</span>
+                          <input
+                            className="santa-input"
+                            value={wishes[nameKey(n)] ?? ""}
+                            maxLength={WISH_MAX}
+                            // (an example on the first line only: the same words on every line were noise)
+                            placeholder={i === 0 ? t.wishPh : undefined}
+                            aria-label={t.wishFor(n)}
+                            autoComplete="off"
+                            onChange={(e) => setWishes((w) => ({ ...w, [nameKey(n)]: e.target.value }))}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </details>
+
+              <details className="santa-more">
                 <summary>{t.detailsTitle}</summary>
                 <div className="santa-more-body">
                   <p className="santa-fine">{t.detailsHint}</p>
@@ -740,6 +928,9 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   </div>
                   <p className="santa-fine">{t.linksIntro}</p>
                   {stale && <p className="santa-stale" role="status">{t.stale}</p>}
+                  <button type="button" className="santa-btn santa-group" onClick={copyGroup}>
+                    <span aria-live="polite">{groupCopied ? t.groupCopied : t.groupCopy}</span>
+                  </button>
 
                   <ul className="santa-links">
                     {draw.names.map((name, i) => {
@@ -828,7 +1019,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
           )}
         </aside>
       </div>
-      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+      <ConfettiEffect active={confetti} variant="snow" onComplete={() => setConfetti(false)} />
     </div>
   );
 };

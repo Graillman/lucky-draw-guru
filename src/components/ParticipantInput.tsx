@@ -12,6 +12,7 @@ import { analyzePaste } from "@/lib/extractHandles";
 import type { IgPaste } from "@/lib/instagramComments";
 import { EXTRA_UI } from "@/i18n/extra";
 import ImportListButton from "@/components/ImportListButton";
+import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@/lib/sheetLink";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -60,6 +61,23 @@ const COUNT_WORDS: Record<string, Partial<Record<Intl.LDMLPluralRule, string>>> 
   ro: { one: "participant", few: "participanți", other: "de participanți" },
 };
 
+// A Google Sheets link pasted in the box: the names of the sheet fill the
+// list, and a line under the box offers to read the sheet again (lib/sheetLink.ts).
+interface SheetUi { loading: string; loaded: (n: number) => string; linked: string; refresh: string; unlink: string; share: string; empty: string; published: string; dismiss: string }
+const SHEET_TEXT: Record<string, SheetUi> = {
+  en: { loading: "Reading the sheet…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "entry" : "entries"} read`, linked: "Google Sheets linked", refresh: "Refresh", unlink: "Unlink", share: "This sheet could not be read. In Google Sheets, open Share and choose “Anyone with the link”, then paste the link again.", empty: "No name was found in this sheet.", published: "This link is for a sheet published to the web, which cannot be read from here. Paste the sheet's sharing link instead: in Google Sheets, open Share, choose “Anyone with the link” and copy the link.", dismiss: "Close" },
+  fr: { loading: "Lecture de la feuille…", loaded: (n) => `Google Sheets : ${n} ${n > 1 ? "entrées lues" : "entrée lue"}`, linked: "Feuille Google Sheets liée", refresh: "Actualiser", unlink: "Retirer le lien", share: "Impossible de lire cette feuille. Dans Google Sheets, ouvrez Partager et choisissez « Tous les utilisateurs disposant du lien », puis recollez le lien.", empty: "Aucun nom trouvé dans cette feuille.", published: "Ce lien est celui d'une feuille publiée sur le Web\u202f: il ne peut pas être lu ici. Collez plutôt le lien de partage de la feuille\u202f: dans Google Sheets, ouvrez Partager, choisissez «\u202fTous les utilisateurs disposant du lien\u202f» et copiez le lien.", dismiss: "Fermer" },
+  es: { loading: "Leyendo la hoja…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "entrada leída" : "entradas leídas"}`, linked: "Hoja de Google Sheets enlazada", refresh: "Actualizar", unlink: "Quitar el enlace", share: "No se ha podido leer esta hoja. En Google Sheets, abre Compartir y elige «Cualquier persona con el enlace», y vuelve a pegar el enlace.", empty: "No se ha encontrado ningún nombre en esta hoja.", published: "Este enlace es el de una hoja publicada en la Web y no se puede leer desde aquí. Pega en su lugar el enlace para compartir la hoja: en Google Sheets, abre Compartir, elige «Cualquier persona con el enlace» y copia el enlace.", dismiss: "Cerrar" },
+  pt: { loading: "Lendo a planilha…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "entrada lida" : "entradas lidas"}`, linked: "Planilha do Google Sheets vinculada", refresh: "Atualizar", unlink: "Remover o link", share: "Não foi possível ler esta planilha. No Google Sheets, abra Compartilhar e escolha “Qualquer pessoa com o link”, depois cole o link de novo.", empty: "Nenhum nome encontrado nesta planilha.", published: "Este link é o de uma planilha publicada na Web e não pode ser lido aqui. Em vez disso, cole o link de compartilhamento da planilha: no Google Sheets, abra Compartilhar, escolha “Qualquer pessoa com o link” e copie o link.", dismiss: "Fechar" },
+  de: { loading: "Tabelle wird gelesen…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "Eintrag" : "Einträge"} gelesen`, linked: "Google-Sheets-Tabelle verknüpft", refresh: "Aktualisieren", unlink: "Link entfernen", share: "Diese Tabelle konnte nicht gelesen werden. Öffne in Google Sheets „Freigeben“ und wähle „Jeder, der über den Link verfügt“, dann füge den Link noch einmal ein.", empty: "In dieser Tabelle wurde kein Name gefunden.", published: "Dieser Link gehört zu einer im Web veröffentlichten Tabelle und lässt sich von hier aus nicht lesen. Füge stattdessen den Freigabelink der Tabelle ein: Öffne in Google Sheets „Freigeben“, wähle „Jeder, der über den Link verfügt“ und kopiere den Link.", dismiss: "Schließen" },
+  it: { loading: "Lettura del foglio…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "voce letta" : "voci lette"}`, linked: "Foglio Google Sheets collegato", refresh: "Aggiorna", unlink: "Rimuovi il link", share: "Impossibile leggere questo foglio. In Google Sheets apri Condividi e scegli «Chiunque abbia il link», poi incolla di nuovo il link.", empty: "Nessun nome trovato in questo foglio.", published: "Questo link è quello di un foglio pubblicato sul Web e da qui non si può leggere. Incolla al suo posto il link di condivisione del foglio: in Google Sheets apri Condividi, scegli «Chiunque abbia il link» e copia il link.", dismiss: "Chiudi" },
+  nl: { loading: "Blad wordt gelezen…", loaded: (n) => `Google Sheets: ${n} ${n === 1 ? "naam" : "namen"} gelezen`, linked: "Google Sheets-blad gekoppeld", refresh: "Vernieuwen", unlink: "Link verwijderen", share: "Dit blad kon niet worden gelezen. Open in Google Sheets Delen en kies ‘Iedereen met de link’, plak daarna de link opnieuw.", empty: "Geen naam gevonden in dit blad.", published: "Deze link is van een blad dat op internet is gepubliceerd en kan hier niet worden gelezen. Plak in plaats daarvan de deellink van het blad: open in Google Sheets Delen, kies ‘Iedereen met de link’ en kopieer de link.", dismiss: "Sluiten" },
+  pl: { loading: "Wczytywanie arkusza…", loaded: (n) => `Google Sheets: wczytano ${n}`, linked: "Arkusz Google Sheets połączony", refresh: "Odśwież", unlink: "Usuń link", share: "Nie udało się odczytać tego arkusza. W Arkuszach Google otwórz Udostępnij i zezwól na dostęp każdemu, kto ma link, a potem wklej link ponownie.", empty: "W tym arkuszu nie znaleziono żadnej nazwy.", published: "To link do arkusza opublikowanego w internecie i nie da się go tutaj odczytać. Wklej zamiast niego link do udostępniania arkusza: w Arkuszach Google otwórz Udostępnij, zezwól na dostęp każdemu, kto ma link, i skopiuj link.", dismiss: "Zamknij" },
+  tr: { loading: "Tablo okunuyor…", loaded: (n) => `Google Sheets: ${n} giriş okundu`, linked: "Google Sheets tablosu bağlı", refresh: "Yenile", unlink: "Bağlantıyı kaldır", share: "Bu tablo okunamadı. Google E-Tablolar'da Paylaş'ı açıp bağlantıya sahip olan herkese erişim ver, sonra bağlantıyı yeniden yapıştır.", empty: "Bu tabloda isim bulunamadı.", published: "Bu bağlantı web'de yayınlanmış bir tabloya ait ve buradan okunamıyor. Onun yerine tablonun paylaşım bağlantısını yapıştır: Google E-Tablolar'da Paylaş'ı aç, bağlantıya sahip olan herkese erişim ver ve bağlantıyı kopyala.", dismiss: "Kapat" },
+};
+/** Where the link of the sheet behind this page's list is kept, so "Refresh" is still there after a reload. */
+const sheetKey = () => `rwp:sheet:${typeof location === "undefined" ? "" : location.pathname}`;
+
 // The example names shown in an empty box: those of the language's new wheel.
 const EXAMPLE_NAMES = ["Alice", "Bruno", "Clara"];
 
@@ -80,13 +98,16 @@ interface ParticipantInputProps {
   fill?: boolean;
   /** While a draw runs: the list can be read and copied, not changed (every tool is off). */
   disabled?: boolean;
+  /** What an empty box suggests, when the page's own examples are not names (the options of a decision wheel). */
+  examples?: string[];
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false, disabled = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false, disabled = false, examples }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = UNDO_TEXT[language] ?? EXTRA_UI[language]?.undo ?? UNDO_TEXT.en;
   const capText = CAP_TEXT[language] ?? CAP_TEXT.en;
-  const placeholder = [...(EXTRA_UI[language]?.names?.slice(0, 3) ?? EXAMPLE_NAMES), "..."].join("\n");
+  const sx = SHEET_TEXT[language] ?? SHEET_TEXT.en;
+  const placeholder = [...(examples?.slice(0, 3) ?? EXTRA_UI[language]?.names?.slice(0, 3) ?? EXAMPLE_NAMES), "..."].join("\n");
   // Shares as the language writes them ("12,5 %", "12.5%"…).
   const percent = useMemo(() => {
     const format = (digits: number) => {
@@ -157,6 +178,41 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     emit(parseParticipants(text));
   }, [parseParticipants, emit, disabled]);
 
+  // ── A list kept in Google Sheets ──
+  // "idle": a link remembered from an earlier visit, or a reply that came
+  // back while a draw was running: nothing was read, Refresh reads it.
+  const [sheet, setSheet] = useState<{ link: string; state: "loading" | "ok" | "idle" | SheetError; count: number } | null>(null);
+  const sheetRun = useRef(0);
+  // (The import itself is declared further down: it reads the list as it stands at that moment.)
+  const importRef = useRef<(entries: ImportedEntry[]) => number>(() => 0);
+  const disabledRef = useRef(disabled);
+  disabledRef.current = disabled;
+  useEffect(() => {
+    try {
+      const link = localStorage.getItem(sheetKey());
+      if (link && isSheetLink(link)) setSheet({ link, state: isPublishedSheetLink(link) ? "published" : "idle", count: 0 });
+    } catch { /* private mode */ }
+  }, []);
+  const loadSheet = useCallback(async (link: string) => {
+    if (disabledRef.current) return;
+    const run = ++sheetRun.current;
+    setPasteReport(null);
+    setUndoList(null);
+    setSheet({ link, state: "loading", count: 0 });
+    const result = await readSheet(link);
+    if (run !== sheetRun.current) return; // unlinked, or asked again, in the meantime
+    if ("error" in result) { setSheet({ link, state: result.error, count: 0 }); return; }
+    if (disabledRef.current) { setSheet({ link, state: "idle", count: 0 }); return; }
+    const count = importRef.current(result.entries);
+    setSheet({ link, state: count > 0 ? "ok" : "empty", count });
+    try { localStorage.setItem(sheetKey(), link); } catch { /* private mode, storage full */ }
+  }, []);
+  const unlinkSheet = useCallback(() => {
+    sheetRun.current++;
+    setSheet(null);
+    try { localStorage.removeItem(sheetKey()); } catch { /* private mode */ }
+  }, []);
+
   // A pasted page copy becomes a clean list of @usernames (see extractHandles),
   // with a way back to the text as pasted. A list pasted over the example
   // names replaces them.
@@ -164,6 +220,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     if (disabled) return;
     const raw = e.clipboardData.getData("text/plain");
     if (!raw) return;
+    // The address of a Google Sheets file: its names, not the address, go in the list.
+    if (isSheetLink(raw)) {
+      e.preventDefault();
+      void loadSheet(raw.trim());
+      return;
+    }
     const box = e.currentTarget;
     const before = box.value;
     const asPasted = exampleList ? raw.trim() : before.slice(0, box.selectionStart) + raw + before.slice(box.selectionEnd);
@@ -203,7 +265,27 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       e.preventDefault();
       applyText(asPasted);
     }
-  }, [smartPaste, exampleList, applyText, onInstagramPaste, disabled]);
+  }, [smartPaste, exampleList, applyText, onInstagramPaste, disabled, loadSheet]);
+
+  const sheetLine = sheet && (
+    <div className="sheet-line" role="status">
+      <p className={sheet.state === "share" || sheet.state === "empty" || sheet.state === "published" ? "sheet-line-text is-error" : "sheet-line-text"}>
+        {sheet.state === "loading" ? sx.loading
+          : sheet.state === "ok" ? sx.loaded(sheet.count)
+          : sheet.state === "share" ? sx.share
+          : sheet.state === "empty" ? sx.empty
+          : sheet.state === "published" ? sx.published
+          : sx.linked}
+      </p>
+      <div className="sheet-line-actions">
+        {/* a published link is never read: reading it again would say the same */}
+        {sheet.state !== "loading" && sheet.state !== "published" && (
+          <button type="button" disabled={disabled} className="sheet-line-main" onClick={() => void loadSheet(sheet.link)}>{sx.refresh}</button>
+        )}
+        <button type="button" onClick={unlinkSheet}>{sheet.state === "published" ? sx.dismiss : sx.unlink}</button>
+      </div>
+    </div>
+  );
 
   const pasteReportLine = pasteReport && (
     <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
@@ -380,8 +462,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   // A list from a file (the Import button reads it: lib/importList.ts). A
   // table gives one entry per row: its name column, and its weights when a
   // column holds them. The file's list replaces the one in the box.
-  const handleFileImport = useCallback((entries: ImportedEntry[]) => {
-    if (disabled) return;
+  const handleFileImport = useCallback((entries: ImportedEntry[]): number => {
+    if (disabled) return 0;
     const seen = new Set<string>();
     const parsed: ParticipantEntry[] = [];
     for (const entry of entries) {
@@ -396,7 +478,10 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       emit(parsed);
       setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
     }
+    return parsed.length;
   }, [participants, emit, disabled]);
+
+  importRef.current = handleFileImport;
 
   // Add a single participant by name
   const addSingle = useCallback((name: string) => {
@@ -482,6 +567,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         {capLine}
 
         {!fill && toolsRow}
+        {sheetLine}
         {pasteReportLine}
       </section>
     );
@@ -503,6 +589,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       />
       {capLine}
       {toolsRow}
+      {sheetLine}
       {pasteReportLine}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>

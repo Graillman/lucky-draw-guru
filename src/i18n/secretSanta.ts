@@ -2,7 +2,7 @@
 // set per language. The page around the tool has its own texts in
 // data/secretSantaPages.ts.
 
-export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl";
+export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "pl" | "tr" | "ru" | "uk" | "cs" | "sv" | "ro";
 
 export interface SantaStrings {
   /** BCP 47 tag used to write dates. */
@@ -97,6 +97,26 @@ export interface SantaStrings {
   hoTitle: (name: string) => string;
   hoBack: string;
   hoDone: string;
+  /** The wishes each person writes before the draw (shown to the one who draws them). */
+  wishesTitle: string;
+  wishesHint: string;
+  wishPh: string;
+  /** Read aloud for the field of one person. */
+  wishFor: (name: string) => string;
+  /** On the tag of the person who drew them. */
+  rvWish: string;
+  /** Days left before the exchange (n ≥ 0). */
+  rvDays: (n: number) => string;
+  rvCalendar: string;
+  /** Under the tag, where the page has gift ideas: it closes the tag and goes to them. */
+  rvIdeas: string;
+  /** In the calendar event: the private link, then the reminder two days before. */
+  icsLink: string;
+  icsAlarm: string;
+  groupCopy: string;
+  groupCopied: string;
+  /** One message for the group's chat: the draw is done, the rules (budget, date). */
+  groupMessage: (title: string, budget: string, when: string, n: number) => string;
   /** Names on the wheel before anything is typed (never drawn). */
   examples: string[];
 }
@@ -190,6 +210,20 @@ const en: SantaStrings = {
   hoTitle: (name) => `Hand this device to ${name}`,
   hoBack: "Back to the links",
   hoDone: "Hide and go back to the list",
+  wishesTitle: "Wishes (optional)",
+  wishesHint: "What each person would like. Whoever draws them sees it with their name.",
+  wishPh: "A book, tea, nothing to eat…",
+  wishFor: (name) => `Wishes of ${name}`,
+  rvWish: "Their wishes",
+  rvDays: (n) => (n === 0 ? "It's today" : n === 1 ? "It's tomorrow" : `${n} days to go`),
+  rvCalendar: "Add to my calendar",
+  rvIdeas: "Need gift ideas?",
+  icsLink: "Your private link (keep it to yourself)",
+  icsAlarm: "Time to get your Secret Santa gift",
+  groupCopy: "Copy a message for the group",
+  groupCopied: "Message copied",
+  groupMessage: (title, budget, when, n) =>
+    `The Secret Santa draw${title ? ` “${title}”` : ""} is done: ${n} names. Each of you will get a private link that shows one name, the person you give a gift to.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Exchange: ${when}.` : ""} Keep it secret!`,
   examples: ["Ana", "Ben", "Chloé", "David", "Emma", "Farid", "Grace", "Hugo"],
 };
 
@@ -283,6 +317,20 @@ const fr: SantaStrings = {
   hoTitle: (name) => `Passez l’appareil à ${name}`,
   hoBack: "Retour aux liens",
   hoDone: "Cacher et revenir à la liste",
+  wishesTitle: "Envies de chacun (facultatif)",
+  wishesHint: "Ce que chacun aimerait recevoir. La personne qui le tire le lira avec son prénom.",
+  wishPh: "Un livre, du thé, rien qui se mange…",
+  wishFor: (name) => `Envies de ${name}`,
+  rvWish: "Ses envies",
+  rvDays: (n) => (n === 0 ? "C’est aujourd’hui" : n === 1 ? "C’est demain" : `Plus que ${n} jours`),
+  rvCalendar: "Ajouter à mon agenda",
+  rvIdeas: "Besoin d’idées de cadeaux ?",
+  icsLink: "Votre lien privé (à garder pour vous)",
+  icsAlarm: "Pensez à votre cadeau Secret Santa",
+  groupCopy: "Copier un message pour le groupe",
+  groupCopied: "Message copié",
+  groupMessage: (title, budget, when, n) =>
+    `Le tirage du Secret Santa${title ? ` « ${title} »` : ""} est fait : ${n} prénoms. Chacun va recevoir un lien privé qui montre un seul prénom, celui de la personne à qui offrir un cadeau.${budget ? ` Budget : ${budget}.` : ""}${when ? ` Échange le ${when}.` : ""} Gardez le secret !`,
   examples: ["Léa", "Hugo", "Chloé", "Nathan", "Emma", "Karim", "Inès", "Louis"],
 };
 
@@ -375,6 +423,20 @@ const es: SantaStrings = {
   hoTitle: (name) => `Pásale el dispositivo a ${name}`,
   hoBack: "Volver a los enlaces",
   hoDone: "Ocultar y volver a la lista",
+  wishesTitle: "Deseos de cada uno (opcional)",
+  wishesHint: "Lo que a cada persona le gustaría recibir. Quien la saque lo verá junto a su nombre.",
+  wishPh: "Un libro, té, nada de comida…",
+  wishFor: (name) => `Deseos de ${name}`,
+  rvWish: "Sus deseos",
+  rvDays: (n) => (n === 0 ? "Es hoy" : n === 1 ? "Es mañana" : `Faltan ${n} días`),
+  rvCalendar: "Añadir a mi calendario",
+  rvIdeas: "¿Necesitas ideas de regalo?",
+  icsLink: "Tu enlace privado (guárdalo para ti)",
+  icsAlarm: "Acuérdate del regalo del amigo invisible",
+  groupCopy: "Copiar un mensaje para el grupo",
+  groupCopied: "Mensaje copiado",
+  groupMessage: (title, budget, when, n) =>
+    `¡El sorteo del amigo invisible${title ? ` «${title}»` : ""} está hecho! ${n} nombres. Cada uno recibirá un enlace privado que muestra un solo nombre: el de la persona a quien regala.${budget ? ` Presupuesto: ${budget}.` : ""}${when ? ` Intercambio: ${when}.` : ""} ¡Que nadie lo cuente!`,
   examples: ["Lucía", "Hugo", "Martina", "Pablo", "Sofía", "Daniel", "Valeria", "Mateo"],
 };
 
@@ -468,6 +530,20 @@ const pt: SantaStrings = {
   hoTitle: (name) => `Passe o aparelho para ${name}`,
   hoBack: "Voltar aos links",
   hoDone: "Esconder e voltar à lista",
+  wishesTitle: "Desejos de cada um (opcional)",
+  wishesHint: "O que cada pessoa gostaria de ganhar. Quem a tirar vai ver isso junto com o nome.",
+  wishPh: "Um livro, chá, nada de comida…",
+  wishFor: (name) => `Desejos de ${name}`,
+  rvWish: "Desejos",
+  rvDays: (n) => (n === 0 ? "É hoje" : n === 1 ? "É amanhã" : `Faltam ${n} dias`),
+  rvCalendar: "Adicionar à minha agenda",
+  rvIdeas: "Precisa de ideias de presente?",
+  icsLink: "Seu link privado (não compartilhe)",
+  icsAlarm: "Lembre-se do presente do amigo secreto",
+  groupCopy: "Copiar mensagem para o grupo",
+  groupCopied: "Mensagem copiada",
+  groupMessage: (title, budget, when, n) =>
+    `O sorteio do amigo secreto${title ? ` “${title}”` : ""} está feito: ${n} nomes. Cada um vai receber um link privado que mostra um só nome, o da pessoa que vai presentear.${budget ? ` Valor: ${budget}.` : ""}${when ? ` Troca de presentes: ${when}.` : ""} Guarde segredo!`,
   examples: ["Ana", "Lucas", "Beatriz", "Pedro", "Júlia", "Rafael", "Larissa", "Gabriel"],
 };
 
@@ -560,6 +636,20 @@ const de: SantaStrings = {
   hoTitle: (name) => `Gib das Gerät an ${name}`,
   hoBack: "Zurück zu den Links",
   hoDone: "Verbergen und zurück zur Liste",
+  wishesTitle: "Wünsche (optional)",
+  wishesHint: "Was sich jede Person wünscht. Wer sie zieht, sieht es zusammen mit dem Namen.",
+  wishPh: "Ein Buch, Tee, nichts zum Essen …",
+  wishFor: (name) => `Wünsche von ${name}`,
+  rvWish: "Wünsche",
+  rvDays: (n) => (n === 0 ? "Heute ist es so weit" : n === 1 ? "Morgen ist es so weit" : `Noch ${n} Tage`),
+  rvCalendar: "Zum Kalender hinzufügen",
+  rvIdeas: "Brauchst du Geschenkideen?",
+  icsLink: "Dein privater Link (nicht weitergeben)",
+  icsAlarm: "Denk an dein Wichtelgeschenk",
+  groupCopy: "Nachricht für die Gruppe kopieren",
+  groupCopied: "Nachricht kopiert",
+  groupMessage: (title, budget, when, n) =>
+    `Die Wichtel-Auslosung${title ? ` „${title}“` : ""} ist fertig: ${n} Namen. Alle bekommen einen privaten Link, der nur einen Namen zeigt: den der Person, die man beschenkt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Geschenketausch: ${when}.` : ""} Nicht verraten!`,
   examples: ["Anna", "Ben", "Clara", "David", "Emma", "Felix", "Hannah", "Jonas"],
 };
 
@@ -652,6 +742,20 @@ const it: SantaStrings = {
   hoTitle: (name) => `Passa il dispositivo a ${name}`,
   hoBack: "Torna ai link",
   hoDone: "Nascondi e torna alla lista",
+  wishesTitle: "Desideri di ciascuno (facoltativo)",
+  wishesHint: "Quello che ognuno vorrebbe ricevere. Chi lo estrae lo vedrà insieme al nome.",
+  wishPh: "Un libro, del tè, niente da mangiare…",
+  wishFor: (name) => `Desideri di ${name}`,
+  rvWish: "I suoi desideri",
+  rvDays: (n) => (n === 0 ? "È oggi" : n === 1 ? "È domani" : `Mancano ${n} giorni`),
+  rvCalendar: "Aggiungi al mio calendario",
+  rvIdeas: "Ti servono idee regalo?",
+  icsLink: "Il tuo link privato (tienilo per te)",
+  icsAlarm: "Ricordati del regalo del Babbo Natale segreto",
+  groupCopy: "Copia un messaggio per il gruppo",
+  groupCopied: "Messaggio copiato",
+  groupMessage: (title, budget, when, n) =>
+    `L’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""} è fatta: ${n} nomi. Ognuno riceverà un link privato che mostra un solo nome, quello della persona a cui fare il regalo.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Scambio dei regali: ${when}.` : ""} Acqua in bocca!`,
   examples: ["Giulia", "Marco", "Sofia", "Luca", "Chiara", "Matteo", "Elena", "Davide"],
 };
 
@@ -744,10 +848,891 @@ const nl: SantaStrings = {
   hoTitle: (name) => `Geef het toestel aan ${name}`,
   hoBack: "Terug naar de links",
   hoDone: "Verbergen en terug naar de lijst",
+  wishesTitle: "Verlanglijstjes (optioneel)",
+  wishesHint: "Wat iedereen graag zou krijgen. Wie die naam trekt, ziet het erbij.",
+  wishPh: "Een boek, thee, niets om te eten…",
+  wishFor: (name) => `Wensen van ${name}`,
+  rvWish: "Verlanglijstje",
+  rvDays: (n) => (n === 0 ? "Het is vandaag" : n === 1 ? "Het is morgen" : `Nog ${n} dagen`),
+  rvCalendar: "Toevoegen aan mijn agenda",
+  rvIdeas: "Cadeau-ideeën nodig?",
+  icsLink: "Je privélink (houd hem voor jezelf)",
+  icsAlarm: "Denk aan het cadeautje voor je lootje",
+  groupCopy: "Bericht voor de groep kopiëren",
+  groupCopied: "Bericht gekopieerd",
+  groupMessage: (title, budget, when, n) =>
+    `De lootjes${title ? ` voor ‘${title}’` : ""} zijn getrokken: ${n} namen. Iedereen krijgt een privélink die één naam laat zien: die van de persoon voor wie je een cadeau koopt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Cadeaus uitpakken: ${when}.` : ""} Niets verklappen!`,
   examples: ["Emma", "Daan", "Sophie", "Lucas", "Julia", "Sem", "Anna", "Finn"],
 };
 
-export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl };
+// ── Counted nouns ───────────────────────────────────────────────────────────
+
+/**
+ * Which of its three forms a Polish noun takes after a number:
+ * 0 for 1 (1 imię) · 1 for 2–4, 22–24, 32–34… but not 12–14 (3 imiona) ·
+ * 2 for everything else: 0, 5–21, 25–31… (5 imion).
+ */
+export const polishForm = (n: number): 0 | 1 | 2 => {
+  if (n === 1) return 0;
+  const ones = n % 10;
+  const tens = n % 100;
+  return ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? 1 : 2;
+};
+
+/** A number with its Polish noun: `polishCount(22, "imię", "imiona", "imion")` → "22 imiona". */
+export const polishCount = (n: number, one: string, few: string, many: string): string =>
+  `${n} ${[one, few, many][polishForm(n)]}`;
+
+/**
+ * A number with its Turkish noun. The noun stays singular after a number
+ * ("5 isim"), so there is one form; no suffix is ever hung on the number
+ * itself, since it would follow the vowels of the number as it is read aloud.
+ */
+export const turkishCount = (n: number, noun: string): string => `${n} ${noun}`;
+
+// Polish: informal "ty", written with a capital (Ty, Twój), as on the other
+// Polish pages; „…” quotation marks. A typed name is never declined: every
+// sentence keeps it in the nominative ("kupuje prezent dla: Ola"), and nothing
+// is said in the past tense about "you", which would need a gender.
+// The tradition: mikołajki (6 December) at school and at work, and the family
+// draw before Wigilia; people call the draw "losowanie mikołajkowe".
+const pl: SantaStrings = {
+  locale: "pl-PL",
+  tabGroup: "Grupa",
+  tabLinks: "Linki",
+  namesLabel: "Imiona",
+  namesHint: "Jedno w wierszu.",
+  count: (n) => polishCount(n, "imię", "imiona", "imion"),
+  needThree: "Dodaj co najmniej 3 imiona. Przy 2 osobach każdy wiedziałby, kto go wylosował.",
+  duplicate: (name) => `„${name}” jest na liście dwa razy. Dopisz nazwisko albo inicjał, żeby odróżnić te osoby.`,
+  tooMany: (max) => `Lista może mieć najwyżej ${polishCount(max, "imię", "imiona", "imion")}.`,
+  rulesTitle: "Zasady (opcjonalnie)",
+  exclTitle: "Kto kogo nie może wylosować",
+  exclHint: "Pary, domownicy, szef i jego zespół.",
+  exclGiver: "Osoba, która daje prezent",
+  exclReceiver: "Osoba, której nie może wylosować",
+  exclMid: "nie może wylosować osoby",
+  exclBoth: "i odwrotnie",
+  exclAdd: "Dodaj",
+  exclRemove: (a, b) => `Usuń zasadę ${a} – ${b}`,
+  exclEmpty: "Najpierw wpisz imiona: zasady wybiera się spośród nich.",
+  noSwaps: "Dwie osoby nie losują siebie nawzajem",
+  detailsTitle: "Szczegóły wydarzenia (opcjonalnie)",
+  detailsHint: "Każda osoba zobaczy je razem z wylosowanym imieniem.",
+  fTitle: "Nazwa wydarzenia",
+  fTitlePh: "Mikołajki w biurze",
+  fBudget: "Budżet",
+  fBudgetPh: "50 zł",
+  fDate: "Dzień wymiany",
+  fNote: "Wiadomość dla wszystkich",
+  fNotePh: "Prezenty pod choinkę do piątku.",
+  draw: "Losuj imiona",
+  drawFoot: "Losowanie odbywa się w Twojej przeglądarce. Nie zobaczysz, kto kogo wylosował.",
+  hub: ["LOSUJ", "imiona", "Losuj imiona"],
+  impossible: "Przy tych zasadach losowanie jest niemożliwe: komuś nie zostaje nikt do wylosowania. Usuń jedną zasadę i losuj ponownie.",
+  hard: "Nie udało się znaleźć losowania zgodnego z tymi zasadami. Usuń jedną zasadę i losuj ponownie.",
+  doneBanner: "Losowanie gotowe",
+  doneCount: (n) => polishCount(n, "imię wylosowane", "imiona wylosowane", "imion wylosowanych"),
+  doneText: "Nikt nie wylosował samego siebie, a Ty nie wiesz, kto kogo wylosował.",
+  goLinks: "Wyślij linki",
+  close: "Zamknij",
+  linksIntro: "Wyślij każdej osobie jej link. Link pokazuje jedno imię: nie otwieraj cudzych.",
+  sentCount: (sent, n) => `Wysłano ${sent} z ${n}`,
+  send: "Wyślij",
+  copy: "Kopiuj",
+  copied: "Skopiowano",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  showHere: "Pokaż tutaj",
+  markSent: (name) => `${name}: link wysłany`,
+  sentTag: "Wysłano",
+  message: (name, title, url) =>
+    `Cześć, ${name}! Losowanie mikołajkowe${title ? ` „${title}”` : ""} gotowe. Otwórz ten link, żeby zobaczyć, komu kupujesz prezent, i zachowaj to w tajemnicy: ${url}`,
+  mailSubject: (title) => `Losowanie mikołajkowe${title ? `: ${title}` : ""}`,
+  redraw: "Losuj ponownie",
+  redrawWarn: "Nowe losowanie zmienia wszystkie imiona. Wysłane już linki przestaną się zgadzać: każdy będzie potrzebować nowego linku.",
+  redrawYes: "Tak, losuj ponownie",
+  cancel: "Anuluj",
+  spoilerTitle: "Zobacz, kto kogo wylosował",
+  spoilerWarn: "Psujesz sobie niespodziankę. Przydaje się, gdy ktoś rezygnuje albo zgubi link.",
+  spoilerShow: "Pokaż całe losowanie",
+  arrow: "kupuje prezent dla:",
+  startOver: "Zacznij od nowa",
+  startOverWarn: "Imiona, zasady i losowanie zostaną usunięte z tej przeglądarki.",
+  startOverYes: "Tak, usuń wszystko",
+  stale: "Grupa zmieniła się od czasu tego losowania. Losuj ponownie, żeby uwzględnić zmiany.",
+  drawnAt: (when) => `Losowanie z ${when}`,
+  noLinksYet: "Linki pojawią się tutaj po losowaniu.",
+  rvKicker: "Losowanie mikołajkowe",
+  rvFor: (name) => `${name}, Twoje losowanie jest gotowe`,
+  rvLead: "Zakręć kołem i sprawdź, komu kupujesz prezent.",
+  rvSpin: (name) => `Jestem ${name}: kręcę`,
+  rvNotYou: (name) => `${name} to nie Ty? Ten link jest dla kogoś innego: zamknij tę stronę.`,
+  rvSkip: "Pokaż imię bez kręcenia",
+  rvHub: ["KRĘĆ", "i odkryj", "Zakręć kołem, żeby odkryć imię"],
+  rvBanner: "Wylosowana osoba",
+  rvSecret: "Zachowaj to w tajemnicy do wręczenia prezentów.",
+  rvBudget: "Budżet",
+  rvDate: "Data",
+  rvNote: "Od organizatora",
+  rvHide: "Ukryj imię",
+  rvHidden: "Imię jest ukryte.",
+  rvAgain: "Pokaż imię ponownie",
+  rvOwn: "Zorganizuj własne losowanie",
+  rvOwnText: "Za darmo, bez e-maila i bez rejestracji.",
+  rvBadTitle: "Ten link jest niepełny",
+  rvBadText: "Jego część zgubiła się po drodze. Poproś organizatora o ponowne wysłanie linku i otwórz go prosto z otrzymanej wiadomości.",
+  hoTitle: (name) => `Teraz ${name}: przekaż urządzenie`,
+  hoBack: "Wróć do linków",
+  hoDone: "Ukryj i wróć do listy",
+  wishesTitle: "Życzenia (opcjonalnie)",
+  wishesHint: "Co każdy chciałby dostać. Osoba, która go wylosuje, zobaczy to obok imienia.",
+  wishPh: "Książka, herbata, nic do jedzenia…",
+  wishFor: (name) => `Życzenia: ${name}`,
+  rvWish: "Życzenia",
+  rvDays: (n) => (n === 0 ? "To już dziś" : n === 1 ? "To już jutro" : `Jeszcze ${n} dni`),
+  rvCalendar: "Dodaj do kalendarza",
+  rvIdeas: "Potrzebujesz pomysłu na prezent?",
+  icsLink: "Twój prywatny link (zachowaj go dla siebie)",
+  icsAlarm: "Pamiętaj o prezencie mikołajkowym",
+  groupCopy: "Kopiuj wiadomość dla grupy",
+  groupCopied: "Skopiowano wiadomość",
+  groupMessage: (title, budget, when) =>
+    `Losowanie mikołajkowe${title ? ` „${title}”` : ""} gotowe! Każdy dostanie prywatny link, który pokazuje tylko jedno imię: osoby, której robi prezent.${budget ? ` Budżet: ${budget}.` : ""}${when ? ` Wymiana prezentów: ${when}.` : ""} Ani słowa nikomu!`,
+  examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip"],
+};
+
+// Turkish: informal "sen", as on the other Turkish pages; “…” quotation marks.
+// A typed name never takes a case ending (it would have to follow the vowels
+// of the name): every sentence keeps it bare ("şu kişiye hediye alacak: Elif").
+// The tradition is the New Year draw, "yılbaşı çekilişi", not a Christmas one.
+// Capitals: the buttons and banners are upper-cased by the style sheet, which
+// needs <html lang="tr"> to turn i into İ and ı into I; the hub words are
+// written in capitals here, with their dotted İ.
+const tr: SantaStrings = {
+  locale: "tr-TR",
+  tabGroup: "Grup",
+  tabLinks: "Bağlantılar",
+  namesLabel: "İsimler",
+  namesHint: "Her satıra bir isim.",
+  count: (n) => turkishCount(n, "isim"),
+  needThree: "En az 3 isim ekle. 2 kişi olursa herkes kendisini kimin çektiğini bilir.",
+  duplicate: (name) => `“${name}” iki kez yazılmış. Ayırt etmek için soyadı ya da baş harf ekle.`,
+  tooMany: (max) => `Bu çekilişe en fazla ${turkishCount(max, "kişi")} katılabilir.`,
+  rulesTitle: "Kurallar (isteğe bağlı)",
+  exclTitle: "Kim kimi çekmesin",
+  exclHint: "Çiftler, aynı evde yaşayanlar, bir yönetici ve ekibi.",
+  exclGiver: "Hediye veren kişi",
+  exclReceiver: "Çekmemesi gereken kişi",
+  exclMid: "şu kişiyi çekmesin:",
+  exclBoth: "ve tam tersi",
+  exclAdd: "Ekle",
+  exclRemove: (a, b) => `${a} – ${b} kuralını kaldır`,
+  exclEmpty: "Önce isimleri yaz: kurallar bu isimler arasından seçilir.",
+  noSwaps: "İki kişi birbirini çekmesin",
+  detailsTitle: "Etkinlik bilgileri (isteğe bağlı)",
+  detailsHint: "Herkes bunları kendisine çıkan isimle birlikte görür.",
+  fTitle: "Etkinlik adı",
+  fTitlePh: "Ofis yılbaşı partisi",
+  fBudget: "Bütçe",
+  fBudgetPh: "500 TL",
+  fDate: "Hediyeleşme tarihi",
+  fNote: "Herkese mesaj",
+  fNotePh: "Hediyeleri cumaya kadar ağacın altına bırakın.",
+  draw: "Çekilişi yap",
+  drawFoot: "Çekiliş tarayıcında yapılır. Kimin kime hediye alacağını sen de görmezsin.",
+  hub: ["ÇEK", "isimleri", "Çekilişi yap"],
+  impossible: "Bu kurallarla çekiliş yapılamaz: birinin çekebileceği kimse kalmıyor. Bir kuralı kaldırıp yeniden dene.",
+  hard: "Bu kurallara uyan bir çekiliş bulunamadı. Bir kuralı kaldırıp yeniden dene.",
+  doneBanner: "Çekiliş tamam",
+  doneCount: (n) => `${turkishCount(n, "isim")} çekildi`,
+  doneText: "Kimse kendine çıkmadı; kimin kime hediye alacağını sen de görmedin.",
+  goLinks: "Bağlantıları gönder",
+  close: "Kapat",
+  linksIntro: "Herkese kendi bağlantısını gönder. Bir bağlantı tek bir isim gösterir: başkalarının bağlantısını açma.",
+  sentCount: (sent, n) => `Gönderilen: ${sent}/${n}`,
+  send: "Gönder",
+  copy: "Kopyala",
+  copied: "Kopyalandı",
+  whatsapp: "WhatsApp",
+  email: "E-posta",
+  showHere: "Burada göster",
+  markSent: (name) => `${name}: bağlantı gönderildi`,
+  sentTag: "Gönderildi",
+  message: (name, title, url) =>
+    `Merhaba ${name}! ${title ? `“${title}” çekilişi` : "Yılbaşı çekilişi"} yapıldı. Kime hediye alacağını görmek için bu bağlantıyı aç ve kimseye söyleme: ${url}`,
+  mailSubject: (title) => `Yılbaşı çekilişi${title ? `: ${title}` : ""}`,
+  redraw: "Yeniden çek",
+  redrawWarn: "Yeni çekiliş bütün isimleri değiştirir. Daha önce gönderdiğin bağlantılar geçersiz olur: herkese yeni bağlantısını göndermen gerekir.",
+  redrawYes: "Evet, yeniden çek",
+  cancel: "Vazgeç",
+  spoilerTitle: "Kimin kime hediye alacağını gör",
+  spoilerWarn: "Sürpriz senin için bozulur. Biri çekilişten ayrılırsa ya da bağlantısını kaybederse işe yarar.",
+  spoilerShow: "Tüm eşleşmeleri göster",
+  arrow: "şu kişiye hediye alacak:",
+  startOver: "Baştan başla",
+  startOverWarn: "İsimler, kurallar ve çekiliş bu tarayıcıdan silinir.",
+  startOverYes: "Evet, hepsini sil",
+  stale: "Grup bu çekilişten sonra değişti. Değişikliklerin geçerli olması için yeniden çek.",
+  drawnAt: (when) => `${when} tarihli çekiliş`,
+  noLinksYet: "Bağlantılar çekiliş yapılınca burada görünür.",
+  rvKicker: "Yılbaşı çekilişi",
+  rvFor: (name) => `${name}, çekiliş sonucun hazır`,
+  rvLead: "Kime hediye alacağını öğrenmek için çarkı çevir.",
+  rvSpin: (name) => `Ben ${name}: çarkı çevir`,
+  rvNotYou: (name) => `${name} değil misin? Bu bağlantı başkasına ait: lütfen bu sayfayı kapat.`,
+  rvSkip: "İsmi çarkı çevirmeden göster",
+  rvHub: ["ÇEVİR", "ve öğren", "İsmi görmek için çarkı çevir"],
+  rvBanner: "Sana çıkan kişi",
+  rvSecret: "Hediyeleşme gününe kadar kimseye söyleme.",
+  rvBudget: "Bütçe",
+  rvDate: "Tarih",
+  rvNote: "Düzenleyenin notu",
+  rvHide: "İsmi gizle",
+  rvHidden: "İsim gizlendi.",
+  rvAgain: "İsmi yeniden göster",
+  rvOwn: "Kendi yılbaşı çekilişini düzenle",
+  rvOwnText: "Ücretsiz, e-postasız, üyeliksiz.",
+  rvBadTitle: "Bu bağlantı eksik",
+  rvBadText: "Bir kısmı yolda kaybolmuş. Düzenleyen kişiden bağlantıyı yeniden göndermesini iste ve bağlantıyı aldığın mesajdan aç.",
+  hoTitle: (name) => `Cihazı şimdi ${name} alsın`,
+  hoBack: "Bağlantılara dön",
+  hoDone: "Gizle ve listeye dön",
+  wishesTitle: "Dilekler (isteğe bağlı)",
+  wishesHint: "Herkesin almak istediği. Onu çeken kişi bunu ismin yanında görür.",
+  wishPh: "Bir kitap, çay, yiyecek olmasın…",
+  wishFor: (name) => `${name} için dilekler`,
+  rvWish: "Dilekleri",
+  rvDays: (n) => (n === 0 ? "Bugün" : n === 1 ? "Yarın" : `${n} gün kaldı`),
+  rvCalendar: "Takvimime ekle",
+  rvIdeas: "Hediye fikrine mi ihtiyacın var?",
+  icsLink: "Özel bağlantın (kimseyle paylaşma)",
+  icsAlarm: "Yılbaşı hediyeni unutma",
+  groupCopy: "Grup için mesajı kopyala",
+  groupCopied: "Mesaj kopyalandı",
+  groupMessage: (title, budget, when, n) =>
+    `Yılbaşı çekilişi${title ? ` “${title}”` : ""} yapıldı: ${n} kişi. Herkes yalnızca bir ismi gösteren özel bir bağlantı alacak: hediye alacağı kişinin ismini.${budget ? ` Bütçe: ${budget}.` : ""}${when ? ` Hediyeleşme: ${when}.` : ""} Sır olarak kalsın!`,
+  examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
+};
+
+// Russian, Ukrainian, Czech, Swedish, Romanian. Each language, with any helper
+// it needs, stays between its two markers.
+
+// <santa-lang ru> Russian
+// Russian: informal «ты», as on the Polish and Turkish pages; «…» quotation
+// marks; non-breaking spaces in 1 000 and before ₽. In Russia the gifts come
+// at New Year; the game is «Тайный Санта», the draw «жеребьёвка». A typed name
+// is never declined: every sentence keeps it in the nominative («Твой подарок
+// получит» above the name, «не может вытянуть имя Боря»), and nothing is said
+// in the past tense about «ты», which would need a gender. Buttons are
+// infinitives, as usual in Russian interfaces (and on the site's Russian wheel).
+
+/** The form of a Russian noun after a number: 1 имя, 2 имени, 5 имён (11–14: the last one). */
+const ruN = (n: number, one: string, few: string, many: string): string => {
+  const ones = n % 10;
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 14) return many;
+  if (ones === 1) return one;
+  return ones >= 2 && ones <= 4 ? few : many;
+};
+
+/** Ends a sentence: a long date («25 декабря 2026 г.») or a budget («1000 руб.») already ends with a period, which is not doubled. */
+const ruEnd = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+
+const ru: SantaStrings = {
+  locale: "ru-RU",
+  tabGroup: "Группа",
+  tabLinks: "Ссылки",
+  namesLabel: "Имена",
+  namesHint: "По одному имени в строке.",
+  count: (n) => `${n} ${ruN(n, "имя", "имени", "имён")}`,
+  needThree: "Добавь хотя бы 3 имени. Если вас двое, каждый будет знать, кто ему дарит.",
+  duplicate: (name) => `Имя «${name}» записано дважды. Добавь фамилию или инициал, чтобы их различать.`,
+  tooMany: (max) => `Максимум участников: ${max}.`,
+  rulesTitle: "Правила (необязательно)",
+  exclTitle: "Кто кому не дарит",
+  exclHint: "Пары, члены одной семьи, руководитель и его команда.",
+  exclGiver: "Кто дарит",
+  exclReceiver: "Чьё имя нельзя вытянуть",
+  exclMid: "не может вытянуть имя",
+  exclBoth: "и наоборот",
+  exclAdd: "Добавить",
+  exclRemove: (a, b) => `Удалить правило ${a} – ${b}`,
+  exclEmpty: "Сначала впиши имена: правила выбираются из них.",
+  noSwaps: "Никто не дарит тому, кто дарит ему",
+  detailsTitle: "О празднике (необязательно)",
+  detailsHint: "Каждый увидит это рядом с вытянутым именем.",
+  fTitle: "Название праздника",
+  fTitlePh: "Новогодний корпоратив",
+  fBudget: "Бюджет",
+  fBudgetPh: "1 000 ₽",
+  fDate: "Дата обмена подарками",
+  fNote: "Сообщение для всех",
+  fNotePh: "Подарки под ёлку до пятницы.",
+  draw: "Провести жеребьёвку",
+  drawFoot: "Жеребьёвка проходит в твоём браузере. Ты не увидишь, кто кому дарит.",
+  hub: ["ТЯНУТЬ", "жребий", "Провести жеребьёвку"],
+  impossible: "С такими правилами жеребьёвка невозможна: кому-то некому дарить. Убери одно правило и попробуй ещё раз.",
+  hard: "С такими правилами провести жеребьёвку не получилось. Убери одно правило и попробуй ещё раз.",
+  doneBanner: "Жеребьёвка готова",
+  doneCount: (n) => `${n} ${ruN(n, "участник", "участника", "участников")}`,
+  doneText: "Никто не вытянул собственное имя, а кто кому дарит, не знаешь даже ты.",
+  goLinks: "Отправить ссылки",
+  close: "Закрыть",
+  linksIntro: "Отправь каждому его личную ссылку. В каждой — одно имя: чужие ссылки не открывай.",
+  sentCount: (sent, n) => `Отправлено: ${sent} из ${n}`,
+  send: "Отправить",
+  copy: "Копировать",
+  copied: "Скопировано",
+  whatsapp: "WhatsApp",
+  email: "Почта",
+  showHere: "Показать здесь",
+  markSent: (name) => `${name}: ссылка отправлена`,
+  sentTag: "Отправлено",
+  message: (name, title, url) =>
+    `Привет, ${name}! Жеребьёвка Тайного Санты${title ? ` «${title}»` : ""} готова. Открой ссылку, чтобы узнать, кому ты даришь подарок, и никому не говори: ${url}`,
+  mailSubject: (title) => `Жеребьёвка Тайного Санты${title ? `: ${title}` : ""}`,
+  redraw: "Повторить жеребьёвку",
+  redrawWarn: "Новая жеребьёвка поменяет все имена. Уже отправленные ссылки устареют: каждому придётся отправить новую.",
+  redrawYes: "Да, повторить жеребьёвку",
+  cancel: "Отмена",
+  spoilerTitle: "Посмотреть, кто кому дарит",
+  spoilerWarn: "Для тебя сюрприза уже не будет. Пригодится, если кто-то выбыл или потерял ссылку.",
+  spoilerShow: "Показать все пары",
+  arrow: "дарит подарок:",
+  startOver: "Начать заново",
+  startOverWarn: "Имена, правила и жеребьёвка будут удалены из этого браузера.",
+  startOverYes: "Да, удалить всё",
+  stale: "После этой жеребьёвки группа изменилась. Проведи жеребьёвку заново, чтобы учесть изменения.",
+  drawnAt: (when) => `Жеребьёвка от ${when}`,
+  noLinksYet: "Ссылки появятся здесь после жеребьёвки.",
+  rvKicker: "Тайный Санта",
+  rvFor: (name) => `${name}, жребий брошен`,
+  rvLead: "Покрути колесо и узнай, кому ты даришь подарок.",
+  rvSpin: (name) => `Я — ${name}: крутить колесо`,
+  rvNotYou: (name) => `Ты не ${name}? Эта ссылка не для тебя: закрой, пожалуйста, страницу.`,
+  rvSkip: "Показать имя без колеса",
+  rvHub: ["КРУТИТЬ", "чтобы узнать", "Крутить колесо, чтобы узнать имя"],
+  rvBanner: "Твой подарок получит",
+  rvSecret: "Никому не говори до обмена подарками.",
+  rvBudget: "Бюджет",
+  rvDate: "Дата",
+  rvNote: "От организатора",
+  rvHide: "Скрыть имя",
+  rvHidden: "Имя скрыто.",
+  rvAgain: "Показать имя ещё раз",
+  rvOwn: "Организовать своего Тайного Санту",
+  rvOwnText: "Бесплатно, без почты и регистрации.",
+  rvBadTitle: "Ссылка неполная",
+  rvBadText: "Часть ссылки потерялась по дороге. Попроси организатора прислать её ещё раз и открой прямо из сообщения.",
+  hoTitle: (name) => `${name}, теперь твоя очередь`,
+  hoBack: "Назад к ссылкам",
+  hoDone: "Скрыть и вернуться к списку",
+  wishesTitle: "Пожелания (необязательно)",
+  wishesHint: "Что хотел бы получить каждый. Тот, кто вытянет это имя, увидит пожелания рядом с ним.",
+  wishPh: "Книга, чай, ничего съедобного…",
+  wishFor: (name) => `Пожелания: ${name}`,
+  rvWish: "Пожелания",
+  rvDays: (n) =>
+    n === 0 ? "Уже сегодня"
+      : n === 1 ? "Уже завтра"
+      : `${n % 10 === 1 && n % 100 !== 11 ? "Остался" : "Осталось"} ${n} ${ruN(n, "день", "дня", "дней")}`,
+  rvCalendar: "Добавить в календарь",
+  rvIdeas: "Нужны идеи подарков?",
+  icsLink: "Твоя личная ссылка (никому не показывай)",
+  icsAlarm: "Не забудь про подарок: ты чей-то Тайный Санта",
+  groupCopy: "Копировать сообщение для группы",
+  groupCopied: "Сообщение скопировано",
+  groupMessage: (title, budget, when, n) =>
+    `Жеребьёвка Тайного Санты${title ? ` «${title}»` : ""} готова: ${n} ${ruN(n, "участник", "участника", "участников")}. Каждый получит личную ссылку с одним именем — того, кому он дарит подарок.${budget ? ` Бюджет: ${ruEnd(budget)}` : ""}${when ? ` Обмен подарками: ${ruEnd(when)}` : ""} Никому ни слова!`,
+  examples: ["Аня", "Дима", "Катя", "Миша", "Лена", "Артём", "Оля", "Саша"],
+};
+// </santa-lang ru>
+
+// <santa-lang uk> Ukrainian
+// Ukrainian: informal «ти»; «…» quotation marks; the apostrophe inside words
+// is ’ (U+2019): ім’я, п’ятниця. Since 2023 Ukraine keeps Christmas on
+// 25 December and St Nicholas on 6 December: the examples speak of Різдво,
+// never of Дід Мороз. The game is «Таємний Санта», the draw «жеребкування».
+// A typed name is never declined: every sentence keeps it in the nominative
+// («Твій подарунок отримає» above the name, «не може витягнути ім’я Андрій»),
+// and nothing is said in the past tense about «ти», which would need a
+// gender. Buttons are infinitives, as on the site's Ukrainian wheel.
+
+/** The form of a Ukrainian noun after a number: 1 ім’я, 2 імені, 5 імен (11–14: the last one). */
+const ukN = (n: number, one: string, few: string, many: string): string => {
+  const ones = n % 10;
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 14) return many;
+  if (ones === 1) return one;
+  return ones >= 2 && ones <= 4 ? few : many;
+};
+
+/** Ends a sentence: a long date («25 грудня 2026 р.») or a budget («500 грн.») already ends with a period, which is not doubled. */
+const ukEnd = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+
+const uk: SantaStrings = {
+  locale: "uk-UA",
+  tabGroup: "Група",
+  tabLinks: "Посилання",
+  namesLabel: "Імена",
+  namesHint: "По одному імені в рядку.",
+  count: (n) => `${n} ${ukN(n, "ім’я", "імені", "імен")}`,
+  needThree: "Додай щонайменше 3 імені. Якщо вас двоє, кожен знатиме, хто йому дарує.",
+  duplicate: (name) => `Ім’я «${name}» записано двічі. Додай прізвище або ініціал, щоб їх розрізняти.`,
+  tooMany: (max) => `Максимум учасників: ${max}.`,
+  rulesTitle: "Правила (необов’язково)",
+  exclTitle: "Хто кому не дарує",
+  exclHint: "Пари, члени однієї сім’ї, керівник і його команда.",
+  exclGiver: "Хто дарує",
+  exclReceiver: "Чиє ім’я не можна витягнути",
+  exclMid: "не може витягнути ім’я",
+  exclBoth: "і навпаки",
+  exclAdd: "Додати",
+  exclRemove: (a, b) => `Видалити правило ${a} – ${b}`,
+  exclEmpty: "Спочатку впиши імена: правила обирають серед них.",
+  noSwaps: "Ніхто не дарує тому, хто дарує йому",
+  detailsTitle: "Про свято (необов’язково)",
+  detailsHint: "Кожен побачить це поруч із витягнутим ім’ям.",
+  fTitle: "Назва свята",
+  fTitlePh: "Різдвяний корпоратив",
+  fBudget: "Бюджет",
+  fBudgetPh: "500 грн",
+  fDate: "Дата обміну подарунками",
+  fNote: "Повідомлення для всіх",
+  fNotePh: "Подарунки під ялинку до п’ятниці.",
+  draw: "Провести жеребкування",
+  drawFoot: "Жеребкування відбувається у твоєму браузері. Ти не побачиш, хто кому дарує.",
+  hub: ["ТЯГНУТИ", "жереб", "Провести жеребкування"],
+  impossible: "З такими правилами жеребкування неможливе: комусь немає кому дарувати. Прибери одне правило й спробуй ще раз.",
+  hard: "З такими правилами провести жеребкування не вдалося. Прибери одне правило й спробуй ще раз.",
+  doneBanner: "Жеребкування готове",
+  doneCount: (n) => `${n} ${ukN(n, "учасник", "учасники", "учасників")}`,
+  doneText: "Ніхто не витягнув власного імені, а хто кому дарує, не знаєш навіть ти.",
+  goLinks: "Надіслати посилання",
+  close: "Закрити",
+  linksIntro: "Надішли кожному його особисте посилання. У кожному — одне ім’я: чужих посилань не відкривай.",
+  sentCount: (sent, n) => `Надіслано: ${sent} з ${n}`,
+  send: "Надіслати",
+  copy: "Копіювати",
+  copied: "Скопійовано",
+  whatsapp: "WhatsApp",
+  email: "Пошта",
+  showHere: "Показати тут",
+  markSent: (name) => `${name}: посилання надіслано`,
+  sentTag: "Надіслано",
+  message: (name, title, url) =>
+    `Привіт, ${name}! Жеребкування Таємного Санти${title ? ` «${title}»` : ""} готове. Відкрий посилання, щоб дізнатися, кому ти даруєш подарунок, і нікому не кажи: ${url}`,
+  mailSubject: (title) => `Жеребкування Таємного Санти${title ? `: ${title}` : ""}`,
+  redraw: "Повторити жеребкування",
+  redrawWarn: "Нове жеребкування змінить усі імена. Уже надіслані посилання застаріють: кожному доведеться надіслати нове.",
+  redrawYes: "Так, повторити жеребкування",
+  cancel: "Скасувати",
+  spoilerTitle: "Подивитися, хто кому дарує",
+  spoilerWarn: "Для тебе сюрпризу вже не буде. Знадобиться, якщо хтось вибув або загубив посилання.",
+  spoilerShow: "Показати всі пари",
+  arrow: "дарує подарунок:",
+  startOver: "Почати заново",
+  startOverWarn: "Імена, правила й жеребкування буде видалено з цього браузера.",
+  startOverYes: "Так, видалити все",
+  stale: "Після цього жеребкування група змінилася. Проведи жеребкування ще раз, щоб урахувати зміни.",
+  drawnAt: (when) => `Жеребкування від ${when}`,
+  noLinksYet: "Посилання з’являться тут після жеребкування.",
+  rvKicker: "Таємний Санта",
+  rvFor: (name) => `${name}, жереб кинуто`,
+  rvLead: "Покрути колесо й дізнайся, кому ти даруєш подарунок.",
+  rvSpin: (name) => `Я — ${name}: крутити колесо`,
+  rvNotYou: (name) => `Ти не ${name}? Це посилання не для тебе: будь ласка, закрий сторінку.`,
+  rvSkip: "Показати ім’я без колеса",
+  rvHub: ["КРУТИТИ", "щоб дізнатися", "Крутити колесо, щоб дізнатися ім’я"],
+  rvBanner: "Твій подарунок отримає",
+  rvSecret: "Нікому не кажи до обміну подарунками.",
+  rvBudget: "Бюджет",
+  rvDate: "Дата",
+  rvNote: "Від організатора",
+  rvHide: "Сховати ім’я",
+  rvHidden: "Ім’я сховано.",
+  rvAgain: "Показати ім’я ще раз",
+  rvOwn: "Організувати свого Таємного Санту",
+  rvOwnText: "Безкоштовно, без пошти й реєстрації.",
+  rvBadTitle: "Посилання неповне",
+  rvBadText: "Частина посилання загубилася дорогою. Попроси організатора надіслати його ще раз і відкрий безпосередньо з повідомлення.",
+  hoTitle: (name) => `${name}, тепер твоя черга`,
+  hoBack: "Назад до посилань",
+  hoDone: "Сховати й повернутися до списку",
+  wishesTitle: "Побажання (необов’язково)",
+  wishesHint: "Що кожен хотів би отримати. Той, хто витягне це ім’я, побачить побажання поруч із ним.",
+  wishPh: "Книжка, чай, нічого їстівного…",
+  wishFor: (name) => `Побажання: ${name}`,
+  rvWish: "Побажання",
+  rvDays: (n) =>
+    n === 0 ? "Уже сьогодні"
+      : n === 1 ? "Уже завтра"
+      : `${n % 10 === 1 && n % 100 !== 11 ? "Залишився" : "Залишилося"} ${n} ${ukN(n, "день", "дні", "днів")}`,
+  rvCalendar: "Додати до календаря",
+  rvIdeas: "Потрібні ідеї подарунків?",
+  icsLink: "Твоє особисте посилання (нікому не показуй)",
+  icsAlarm: "Не забудь про подарунок: ти чийсь Таємний Санта",
+  groupCopy: "Копіювати повідомлення для групи",
+  groupCopied: "Повідомлення скопійовано",
+  groupMessage: (title, budget, when, n) =>
+    `Жеребкування Таємного Санти${title ? ` «${title}»` : ""} готове: ${n} ${ukN(n, "учасник", "учасники", "учасників")}. Кожен отримає особисте посилання з одним ім’ям — того, кому він дарує подарунок.${budget ? ` Бюджет: ${ukEnd(budget)}` : ""}${when ? ` Обмін подарунками: ${ukEnd(when)}` : ""} Нікому ані слова!`,
+  examples: ["Оля", "Андрій", "Ірина", "Тарас", "Соломія", "Дмитро", "Оксана", "Богдан"],
+};
+// </santa-lang uk>
+
+// <santa-lang cs> Czech
+// Czech: polite "vy", as usual in Czech web interfaces, and nothing said in
+// the past tense about "you" (it would need a gender: viděl, viděla); „…“
+// quotation marks; a no-break space after the one-letter prepositions and
+// conjunctions (v, k, s, z, o, u, a, i) and inside "300 Kč". A typed name is
+// never declined, since its cases cannot be guessed: every sentence keeps it
+// in the nominative ("Na řadě je Petr", "Jsem Petr", "Váš dárek dostane",
+// "dává dárek: Jana"). The game: tajný Santa (tajného Santy, tajnému Santovi).
+/** Which form a Czech noun takes after a number: 1 jméno · 2, 3, 4 jména · 0, 5 and more jmen. */
+const csN = (n: number, one: string, few: string, many: string): string =>
+  n === 1 ? one : n >= 2 && n <= 4 ? few : many;
+const cs: SantaStrings = {
+  locale: "cs",
+  tabGroup: "Skupina",
+  tabLinks: "Odkazy",
+  namesLabel: "Jména",
+  namesHint: "Jedno na řádek.",
+  count: (n) => `${n} ${csN(n, "jméno", "jména", "jmen")}`,
+  needThree: "Přidejte aspoň 3 jména. Ve dvou by každý věděl, kdo si ho vylosoval.",
+  duplicate: (name) => `„${name}“ je v seznamu dvakrát. Přidejte příjmení nebo iniciálu, ať se dají rozlišit.`,
+  tooMany: (max) => `Losovat lze nejvýše ${max} ${csN(max, "jméno", "jména", "jmen")}.`,
+  rulesTitle: "Pravidla (nepovinné)",
+  exclTitle: "Kdo si koho nesmí vylosovat",
+  exclHint: "Páry, lidé z jedné domácnosti, vedoucí a jeho tým.",
+  exclGiver: "Kdo dává dárek",
+  exclReceiver: "Koho si nesmí vylosovat",
+  exclMid: "si nesmí vylosovat",
+  exclBoth: "a naopak",
+  exclAdd: "Přidat",
+  exclRemove: (a, b) => `Odebrat pravidlo ${a} – ${b}`,
+  exclEmpty: "Nejdřív napište jména: pravidla se vybírají z nich.",
+  noSwaps: "Dva lidé si nevylosují jeden druhého",
+  detailsTitle: "Podrobnosti o akci (nepovinné)",
+  detailsHint: "Každý je uvidí spolu se jménem, které si vylosoval.",
+  fTitle: "Název akce",
+  fTitlePh: "Firemní vánoční večírek",
+  fBudget: "Rozpočet",
+  fBudgetPh: "300 Kč",
+  fDate: "Datum předávání dárků",
+  fNote: "Zpráva pro všechny",
+  fNotePh: "Dárky pod stromeček do pátku.",
+  draw: "Losovat jména",
+  drawFoot: "Losování proběhne ve vašem prohlížeči. Neuvidíte, kdo komu dává dárek.",
+  hub: ["LOSOVAT", "jména", "Losovat jména"],
+  impossible: "S těmito pravidly losování nevyjde: někomu nezbývá nikdo, komu by dal dárek. Odeberte jedno pravidlo a losujte znovu.",
+  hard: "Losování, které by splnilo tato pravidla, se nepodařilo najít. Odeberte jedno pravidlo a losujte znovu.",
+  doneBanner: "Vylosováno",
+  doneCount: (n) => `${n} ${csN(n, "vylosované jméno", "vylosovaná jména", "vylosovaných jmen")}`,
+  doneText: "Nikdo si nevylosoval sám sebe a vy nevíte, kdo komu dává dárek.",
+  goLinks: "Poslat odkazy",
+  close: "Zavřít",
+  linksIntro: "Pošlete každému jeho vlastní odkaz. Odkaz ukazuje jediné jméno: cizí odkazy neotevírejte.",
+  sentCount: (sent, n) => `Odesláno ${sent} z ${n}`,
+  send: "Poslat",
+  copy: "Kopírovat",
+  copied: "Zkopírováno",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  showHere: "Zobrazit tady",
+  markSent: (name) => `${name}: odkaz odeslán`,
+  sentTag: "Odesláno",
+  message: (name, title, url) =>
+    `Losování tajného Santy${title ? ` „${title}“` : ""} je hotové! Tento odkaz patří ke jménu ${name} a ukáže, komu dáte dárek. Nikomu to neprozrazujte: ${url}`,
+  mailSubject: (title) => `Losování tajného Santy${title ? `: ${title}` : ""}`,
+  redraw: "Losovat znovu",
+  redrawWarn: "Nové losování změní všechna jména. Už odeslané odkazy přestanou platit: každý bude potřebovat nový odkaz.",
+  redrawYes: "Ano, losovat znovu",
+  cancel: "Zrušit",
+  spoilerTitle: "Zobrazit, kdo komu dává dárek",
+  spoilerWarn: "Tím si pokazíte překvapení. Hodí se, když někdo odstoupí nebo ztratí svůj odkaz.",
+  spoilerShow: "Zobrazit celé losování",
+  arrow: "dává dárek:",
+  startOver: "Začít znovu",
+  startOverWarn: "Jména, pravidla i losování se z tohoto prohlížeče vymažou.",
+  startOverYes: "Ano, vymazat vše",
+  stale: "Skupina se od tohoto losování změnila. Losujte znovu, aby se změny projevily.",
+  drawnAt: (when) => `Vylosováno ${when}`,
+  noLinksYet: "Odkazy se tu objeví po losování.",
+  rvKicker: "Tajný Santa",
+  rvFor: (name) => `Na řadě je ${name}`,
+  rvLead: "Zatočte kolem a zjistěte, komu dáte dárek.",
+  rvSpin: (name) => `Jsem ${name}: zatočit kolem`,
+  rvNotYou: (name) => `Nejste ${name}? Tento odkaz patří někomu jinému: zavřete prosím tuto stránku.`,
+  rvSkip: "Zobrazit jméno bez točení",
+  rvHub: ["ZATOČIT", "a odhalit", "Zatočit kolem a odhalit jméno"],
+  rvBanner: "Váš dárek dostane",
+  rvSecret: "Do předávání dárků to nikomu neříkejte.",
+  rvBudget: "Rozpočet",
+  rvDate: "Datum",
+  rvNote: "Vzkaz od organizátora",
+  rvHide: "Skrýt jméno",
+  rvHidden: "Jméno je skryté.",
+  rvAgain: "Znovu zobrazit jméno",
+  rvOwn: "Uspořádejte si vlastního tajného Santu",
+  rvOwnText: "Zdarma, bez e-mailu a bez registrace.",
+  rvBadTitle: "Tento odkaz je neúplný",
+  rvBadText: "Jeho část se cestou ztratila. Požádejte organizátora, ať vám ho pošle znovu, a otevřete ho přímo z přijaté zprávy.",
+  hoTitle: (name) => `Předejte zařízení: na řadě je ${name}`,
+  hoBack: "Zpět na odkazy",
+  hoDone: "Skrýt a vrátit se na seznam",
+  wishesTitle: "Přání (nepovinné)",
+  wishesHint: "Co by si kdo přál dostat. Kdo ho vylosuje, uvidí to u jeho jména.",
+  wishPh: "Knížka, čaj, nic k jídlu…",
+  wishFor: (name) => `Přání: ${name}`,
+  rvWish: "Co si přeje",
+  rvDays: (n) => (n === 0 ? "Už je to dnes" : n === 1 ? "Už zítra" : `${csN(n, "Zbývá", "Zbývají", "Zbývá")} ${n} ${csN(n, "den", "dny", "dní")}`),
+  rvCalendar: "Přidat do kalendáře",
+  rvIdeas: "Potřebujete nápad na dárek?",
+  icsLink: "Váš soukromý odkaz (nechte si ho pro sebe)",
+  icsAlarm: "Tajný Santa: nezapomeňte na dárek",
+  groupCopy: "Kopírovat zprávu pro skupinu",
+  groupCopied: "Zpráva zkopírována",
+  groupMessage: (title, budget, when, n) =>
+    `Losování tajného Santy${title ? ` „${title}“` : ""} je hotové: ${n} ${csN(n, "jméno", "jména", "jmen")}. Každý dostane soukromý odkaz, ve kterém uvidí jediné jméno: toho, komu dává dárek.${budget ? ` Rozpočet: ${budget}.` : ""}${when ? ` Předávání dárků: ${when}.` : ""} Pst, nikomu ani slovo!`,
+  examples: ["Tereza", "Jakub", "Lucie", "Petr", "Eliška", "Tomáš", "Kateřina", "Ondřej"],
+};
+// </santa-lang cs>
+
+// <santa-lang sv> Swedish
+// Swedish: informal "du"; ”…” quotation marks; budgets in kronor, with a
+// no-break space before "kr". "Namn" is the same in the singular and the
+// plural (ett namn, tre namn). The game is "hemlig tomte"; the draw is a
+// "lottning", and "lotta om" is to draw again. "Hen" is avoided: the
+// sentences say "personen", "den som" or "alla".
+const sv: SantaStrings = {
+  locale: "sv",
+  tabGroup: "Grupp",
+  tabLinks: "Länkar",
+  namesLabel: "Namn",
+  namesHint: "Ett per rad.",
+  count: (n) => `${n} namn`,
+  needThree: "Lägg till minst 3 namn. Med bara 2 skulle båda veta vem som har dragit dem.",
+  duplicate: (name) => `”${name}” står två gånger. Lägg till ett efternamn eller en initial så att de går att skilja åt.`,
+  tooMany: (max) => `Den här lottningen tar högst ${max} namn.`,
+  rulesTitle: "Regler (valfritt)",
+  exclTitle: "Vem som inte får dra vem",
+  exclHint: "Par, personer i samma hushåll, en chef och teamet.",
+  exclGiver: "Den som ger",
+  exclReceiver: "Den som inte får dras",
+  exclMid: "får inte dra",
+  exclBoth: "och tvärtom",
+  exclAdd: "Lägg till",
+  exclRemove: (a, b) => `Ta bort regeln ${a} – ${b}`,
+  exclEmpty: "Skriv in namnen först: reglerna väljs bland dem.",
+  noSwaps: "Inga två personer drar varandra",
+  detailsTitle: "Detaljer om julklappsbytet (valfritt)",
+  detailsHint: "Alla ser dem tillsammans med namnet de har dragit.",
+  fTitle: "Namn på julklappsbytet",
+  fTitlePh: "Julfest på kontoret",
+  fBudget: "Budget",
+  fBudgetPh: "200 kr",
+  fDate: "Datum för julklappsbytet",
+  fNote: "Meddelande till alla",
+  fNotePh: "Lägg klapparna under granen senast på fredag.",
+  draw: "Lotta namnen",
+  drawFoot: "Lottningen sker i din webbläsare. Du ser inte vem som ger till vem.",
+  hub: ["LOTTA", "namnen", "Lotta namnen"],
+  impossible: "Med de här reglerna går lottningen inte ihop: någon har ingen kvar att ge till. Ta bort en regel och lotta igen.",
+  hard: "Ingen lottning hittades med de här reglerna. Ta bort en regel och lotta igen.",
+  doneBanner: "Lottningen är klar",
+  doneCount: (n) => `${n} namn ${n === 1 ? "draget" : "dragna"}`,
+  doneText: "Ingen har dragit sitt eget namn, och du har inte sett vem som ger till vem.",
+  goLinks: "Skicka länkarna",
+  close: "Stäng",
+  linksIntro: "Skicka varje person sin egen länk. En länk visar bara ett namn: öppna inte de andras.",
+  sentCount: (sent, n) => `Skickat: ${sent} av ${n}`,
+  send: "Skicka",
+  copy: "Kopiera",
+  copied: "Kopierat",
+  whatsapp: "WhatsApp",
+  email: "E-post",
+  showHere: "Visa här",
+  markSent: (name) => `${name}: länken skickad`,
+  sentTag: "Skickad",
+  message: (name, title, url) =>
+    `Hej ${name}! Lottningen till hemlig tomte${title ? ` ”${title}”` : ""} är klar. Öppna länken för att se vem du ska ge en julklapp till, och håll det hemligt: ${url}`,
+  mailSubject: (title) => `Hemlig tomte${title ? `: ${title}` : ""} – vem fick du?`,
+  redraw: "Lotta om",
+  redrawWarn: "En ny lottning ändrar alla namn. Länkar som redan har skickats stämmer inte längre: alla behöver sin nya länk.",
+  redrawYes: "Ja, lotta om",
+  cancel: "Avbryt",
+  spoilerTitle: "Se vem som ger till vem",
+  spoilerWarn: "Då är överraskningen förstörd för din del. Bra om någon hoppar av eller tappar bort sin länk.",
+  spoilerShow: "Visa hela lottningen",
+  arrow: "ger till",
+  startOver: "Börja om",
+  startOverWarn: "Namnen, reglerna och lottningen raderas från den här webbläsaren.",
+  startOverYes: "Ja, radera allt",
+  stale: "Gruppen har ändrats sedan lottningen. Lotta om så att ändringarna kommer med.",
+  drawnAt: (when) => `Lottningen gjordes ${when}`,
+  noLinksYet: "Länkarna visas här när namnen är dragna.",
+  rvKicker: "Hemlig tomte",
+  rvFor: (name) => `${name}, lottningen är klar`,
+  rvLead: "Snurra hjulet för att se vem du ska ge en julklapp till.",
+  rvSpin: (name) => `Jag är ${name}: snurra hjulet`,
+  rvNotYou: (name) => `Är du inte ${name}? Då är länken inte din: stäng den här sidan.`,
+  rvSkip: "Visa namnet utan att snurra",
+  rvHub: ["SNURRA", "och se", "Snurra hjulet och se namnet"],
+  rvBanner: "Du är hemlig tomte åt",
+  rvSecret: "Håll det hemligt tills julklapparna delas ut.",
+  rvBudget: "Budget",
+  rvDate: "Datum",
+  rvNote: "Från arrangören",
+  rvHide: "Dölj namnet",
+  rvHidden: "Namnet är dolt.",
+  rvAgain: "Visa namnet igen",
+  rvOwn: "Gör en egen lottning",
+  rvOwnText: "Gratis, utan e-post och utan konto.",
+  rvBadTitle: "Länken är inte komplett",
+  rvBadText: "En del av den har fallit bort på vägen. Be arrangören skicka den igen och öppna den direkt från meddelandet du fick.",
+  hoTitle: (name) => `Lämna över enheten till ${name}`,
+  hoBack: "Tillbaka till länkarna",
+  hoDone: "Dölj och gå tillbaka till listan",
+  wishesTitle: "Önskelistor (valfritt)",
+  wishesHint: "Det var och en önskar sig. Den som drar personen ser det tillsammans med namnet.",
+  wishPh: "En bok, te, inget ätbart…",
+  wishFor: (name) => `Önskelista för ${name}`,
+  rvWish: "Önskelista",
+  rvDays: (n) => (n === 0 ? "Det är i dag" : n === 1 ? "Det är i morgon" : `${n} dagar kvar`),
+  rvCalendar: "Lägg till i min kalender",
+  rvIdeas: "Behöver du julklappstips?",
+  icsLink: "Din privata länk (behåll den för dig själv)",
+  icsAlarm: "Glöm inte julklappen: du är hemlig tomte!",
+  groupCopy: "Kopiera ett meddelande till gruppen",
+  groupCopied: "Meddelandet kopierat",
+  groupMessage: (title, budget, when, n) =>
+    `Lottningen till hemlig tomte${title ? ` ”${title}”` : ""} är klar: ${n} namn. Alla får en privat länk som visar ett enda namn, den person man ska ge en julklapp till.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Julklappsbyte: ${when}.` : ""} Säg inget till någon!`,
+  examples: ["Maja", "Erik", "Elsa", "Johan", "Sara", "Oskar", "Linnea", "Ali"],
+};
+// </santa-lang sv>
+
+// <santa-lang ro> Romanian
+// Romanian: informal "tu", „…” quotation marks, ș and ț with a comma below.
+// A typed name is never declined: the dative ("lui Andrei", "Ioanei") would
+// depend on the name, so every sentence keeps it after "pentru", which leaves
+// it as typed ("face cadou pentru Ioana"), or after a colon.
+// Numerals: from 20 on, a noun takes "de" ("20 de nume", "21 de zile"), and
+// again after 100 once the last two digits reach 20 ("120 de lei", but
+// "101 lei", "15 lei").
+
+/** A number with its Romanian noun: `roCount(20, "zi", "zile")` → "20 de zile". */
+const roCount = (n: number, one: string, many: string): string =>
+  n === 1 ? `1 ${one}` : n >= 20 && (n % 100 === 0 || n % 100 >= 20) ? `${n} de ${many}` : `${n} ${many}`;
+
+const ro: SantaStrings = {
+  locale: "ro-RO",
+  tabGroup: "Grup",
+  tabLinks: "Linkuri",
+  namesLabel: "Nume",
+  namesHint: "Câte unul pe rând.",
+  count: (n) => roCount(n, "nume", "nume"),
+  needThree: "Adaugă cel puțin 3 nume. Cu doar 2, fiecare ar ști cine i-a tras numele.",
+  duplicate: (name) => `„${name}” apare de două ori. Adaugă un nume de familie sau o inițială, ca să-i poți deosebi.`,
+  tooMany: (max) => `Tragerea acceptă cel mult ${roCount(max, "nume", "nume")}.`,
+  rulesTitle: "Reguli (opțional)",
+  exclTitle: "Cine cui nu face cadou",
+  exclHint: "Cupluri, oameni din aceeași casă, un șef și echipa lui.",
+  exclGiver: "Persoana care face cadoul",
+  exclReceiver: "Persoana căreia nu îi poate face cadou",
+  exclMid: "nu face cadou pentru",
+  exclBoth: "și invers",
+  exclAdd: "Adaugă",
+  exclRemove: (a, b) => `Elimină regula ${a} – ${b}`,
+  exclEmpty: "Scrie mai întâi numele: regulile se aleg dintre ele.",
+  noSwaps: "Două persoane nu își fac cadou una alteia",
+  detailsTitle: "Detaliile evenimentului (opțional)",
+  detailsHint: "Fiecare le vede alături de numele pe care l-a tras.",
+  fTitle: "Numele evenimentului",
+  fTitlePh: "Petrecerea de Crăciun a firmei",
+  fBudget: "Buget",
+  fBudgetPh: "50 de lei",
+  fDate: "Data schimbului de cadouri",
+  fNote: "Mesaj pentru toată lumea",
+  fNotePh: "Cadourile se pun sub brad până vineri.",
+  draw: "Trage la sorți",
+  drawFoot: "Tragerea se face în browserul tău. Nu vei vedea cine cui face cadou.",
+  hub: ["TRAGE", "la sorți", "Trage la sorți"],
+  impossible: "Cu aceste reguli nu există nicio tragere posibilă: cineva nu mai are cui să-i facă cadou. Elimină o regulă și încearcă din nou.",
+  hard: "Nu s-a găsit nicio tragere care să respecte aceste reguli. Elimină o regulă și încearcă din nou.",
+  doneBanner: "Tragerea e gata",
+  doneCount: (n) => roCount(n, "nume extras", "nume extrase"),
+  doneText: "Nimeni nu și-a tras propriul nume, iar tu nu ai văzut cine cui face cadou.",
+  goLinks: "Trimite linkurile",
+  close: "Închide",
+  linksIntro: "Trimite-i fiecăruia propriul link. Un link arată un singur nume: nu le deschide pe ale celorlalți.",
+  sentCount: (sent, n) => `Trimise: ${sent} din ${n}`,
+  send: "Trimite",
+  copy: "Copiază",
+  copied: "Copiat",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  showHere: "Arată aici",
+  markSent: (name) => `${name}: link trimis`,
+  sentTag: "Trimis",
+  message: (name, title, url) =>
+    `Bună, ${name}! Tragerea la sorți pentru Secret Santa${title ? ` „${title}”` : ""} e gata. Deschide linkul ca să afli cui îi faci cadou și păstrează secretul: ${url}`,
+  mailSubject: (title) => `Tragerea la sorți pentru Secret Santa${title ? `: ${title}` : ""}`,
+  redraw: "Refă tragerea",
+  redrawWarn: "O tragere nouă schimbă toate numele. Linkurile deja trimise nu vor mai fi valabile: fiecare va avea nevoie de noul său link.",
+  redrawYes: "Da, refă tragerea",
+  cancel: "Anulează",
+  spoilerTitle: "Vezi cine cui face cadou",
+  spoilerWarn: "Îți strici surpriza. Util dacă cineva renunță sau își pierde linkul.",
+  spoilerShow: "Arată toată tragerea",
+  arrow: "face cadou pentru",
+  startOver: "Șterge tot",
+  startOverWarn: "Numele, regulile și tragerea vor fi șterse din acest browser.",
+  startOverYes: "Da, șterge tot",
+  stale: "Grupul s-a schimbat de la această tragere. Refă tragerea ca să se țină cont de modificări.",
+  drawnAt: (when) => `Tragerea din ${when}`,
+  noLinksYet: "Linkurile apar aici după tragerea la sorți.",
+  rvKicker: "Secret Santa",
+  rvFor: (name) => `${name}, rezultatul tău e gata`,
+  rvLead: "Învârte roata ca să afli cui îi faci cadou.",
+  rvSpin: (name) => `Sunt ${name}: învârt roata`,
+  rvNotYou: (name) => `Nu ești ${name}? Linkul acesta nu e pentru tine: te rugăm să închizi pagina.`,
+  rvSkip: "Arată numele fără să învârți",
+  rvHub: ["ÎNVÂRTE", "și află", "Învârte roata ca să afli numele"],
+  rvBanner: "Cadoul tău e pentru",
+  rvSecret: "Păstrează secretul până la schimbul de cadouri.",
+  rvBudget: "Buget",
+  rvDate: "Data",
+  rvNote: "Mesaj de la organizator",
+  rvHide: "Ascunde numele",
+  rvHidden: "Numele e ascuns.",
+  rvAgain: "Arată din nou numele",
+  rvOwn: "Organizează-ți propriul Secret Santa",
+  rvOwnText: "Gratuit, fără e-mail, fără cont.",
+  rvBadTitle: "Linkul acesta e incomplet",
+  rvBadText: "O parte din el s-a pierdut pe drum. Roagă-l pe organizator să ți-l trimită din nou și deschide-l direct din mesajul primit.",
+  hoTitle: (name) => `Acum e rândul tău, ${name}`,
+  hoBack: "Înapoi la linkuri",
+  hoDone: "Ascunde și revino la listă",
+  wishesTitle: "Dorințe (opțional)",
+  wishesHint: "Ce și-ar dori fiecare să primească. Cine îi trage numele va vedea asta alături de el.",
+  wishPh: "O carte, ceai, nimic de mâncare…",
+  wishFor: (name) => `Dorințe: ${name}`,
+  rvWish: "Ce și-ar dori",
+  rvDays: (n) => (n === 0 ? "E chiar azi" : n === 1 ? "E mâine" : `Mai sunt ${roCount(n, "zi", "zile")}`),
+  rvCalendar: "Adaugă în calendar",
+  rvIdeas: "Ai nevoie de idei de cadouri?",
+  icsLink: "Linkul tău privat (păstrează-l doar pentru tine)",
+  icsAlarm: "Nu uita de cadoul pentru Secret Santa",
+  groupCopy: "Copiază un mesaj pentru grup",
+  groupCopied: "Mesaj copiat",
+  groupMessage: (title, budget, when, n) =>
+    `Tragerea la sorți pentru Secret Santa${title ? ` „${title}”` : ""} e gata, cu ${roCount(n, "participant", "participanți")}. Fiecare va primi un link privat care arată un singur nume: al persoanei căreia îi face cadou.${budget ? ` Buget: ${budget}.` : ""}${when ? ` Schimbul de cadouri: ${when}.` : ""} Păstrați secretul!`,
+  examples: ["Ioana", "Andrei", "Maria", "Mihai", "Elena", "Ștefan", "Ana", "Vlad"],
+};
+// </santa-lang ro>
+
+export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl, pl, tr, ru, uk, cs, sv, ro };
 
 export const santaStrings = (lang: string | undefined): SantaStrings =>
   SANTA_STRINGS[(lang ?? "en") as SantaLang] ?? en;

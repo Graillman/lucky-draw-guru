@@ -613,20 +613,27 @@ main:focus {
 }
 .ticket-alts ol {
   margin-top: 0.25rem;
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
   list-style: decimal;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;
-  text-align: left;
+  text-align: start;
   color: var(--wheel-ink);
 }
 
 .ticket-facts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 34px;
+  gap: 8px 34px;
   margin: 0 0 18px;
+}
+/* A date is never cut in two ("5 déc." over "2026"): on a narrow ticket the
+   facts close up, and the last one goes to a second line if it must. */
+.ticket-facts dd { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ticket-facts { gap: 8px 18px; }
 }
 
 .ticket-facts dt {
@@ -1163,6 +1170,32 @@ main:focus {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Under the list, when its names come from a Google Sheets link: what was
+   read, and the way to read the sheet again. */
+.sheet-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--foreground) / 0.05);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+.sheet-line-text { font-weight: 600; min-width: 0; }
+.sheet-line-text.is-error { font-weight: 500; }
+.sheet-line-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.sheet-line-actions button {
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sheet-line-actions button:hover:not(:disabled) { color: hsl(var(--foreground)); }
+.sheet-line-actions button:disabled { opacity: 0.4; cursor: default; }
+.sheet-line-actions .sheet-line-main { font-weight: 600; color: hsl(var(--foreground)); }
 .import-list { display: inline-flex; align-items: center; gap: 0.25rem; }
 /* What the last file gave: "+12", or "0" when no name could be read in it. */
 .import-list-note {
@@ -1385,6 +1418,9 @@ main li a.text-primary {
   background: hsl(var(--foreground) / 0.16);
 }
 .seg-item:disabled { cursor: default; opacity: 0.6; }
+/* Teams by number or by size: each side as wide as its words need, so
+   "Personnes par équipe" or "Persone per squadra" stays on one line. */
+.gd-settings > .seg { grid-auto-columns: auto; }
 /* In an option row: as tall as the other controls. */
 .seg.is-inline { flex: none; border-radius: 10px; }
 .seg.is-inline .seg-item { padding: 0.3125rem 0.75rem; border-radius: 7px; font-size: 0.8125rem; }
@@ -2051,6 +2087,20 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   gap: 0.75rem;
   padding-block: 0.25rem 0.5rem;
 }
+/* Beside a tall result (90 numbers, a long running order) the panel keeps its
+   own height: stretched to the bottom of the result, it sent the draw button
+   a screen or two down. The list no longer grows with the result but with
+   the window, and on a window tall enough to hold the panel whole, the panel
+   follows the reading, so "draw again" stays at hand. */
+@media (min-width: 1024px) {
+  .gd .ws-panel { align-self: start; }
+  .gd .ws-fill textarea { min-height: clamp(12.5rem, calc(100vh - 38rem), 24rem); }
+}
+@media (min-width: 1024px) and (min-height: 760px) {
+  /* never taller than the window: with extra lines in it (a paste report, a
+     linked sheet, long labels) it scrolls inside rather than hide its button */
+  .gd .ws-panel { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
+}
 .gd-summary {
   margin: 0;
   text-align: center;
@@ -2086,13 +2136,16 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 /* Les types de tirage, en une rangée de liens sous le titre. */
 .draw-nav {
   display: flex;
-  justify-content: center;
   gap: 0.375rem;
   padding: 0 0 0.875rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .draw-nav::-webkit-scrollbar { display: none; }
+/* Centred while the row fits; when it does not (a narrow tablet), it starts
+   from the left and scrolls, instead of losing its first links off screen. */
+.draw-nav a:first-child { margin-inline-start: auto; }
+.draw-nav a:last-child { margin-inline-end: auto; }
 .draw-nav a {
   flex: none;
   padding: 0.4rem 0.8rem;
@@ -2114,8 +2167,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   border-color: hsl(var(--foreground));
 }
 @media (max-width: 767.98px) {
-  /* six links do not fit a phone: the row scrolls, starting from the left */
-  .draw-nav { justify-content: flex-start; margin-inline: -1rem; padding-inline: 1rem; }
+  /* the links do not fit a phone: the row scrolls, from edge to edge of the screen */
+  .draw-nav { margin-inline: -1rem; padding-inline: 1rem; }
 }
 @media print { .draw-nav { display: none; } }
 
@@ -2442,6 +2495,97 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .dark .home-free::before { background: hsl(230 16% 12%); }
 @media (prefers-reduced-motion: reduce) { .home-free { animation: none; } }
 .stage-band .ws { --wheel-headroom: 186px !important; }
+/* A title too long to share its line with the subtitle (the elimination
+   wheel). The title runs as text, on one line or two: the price tag follows
+   its last word instead of dropping to a line of its own, and the subtitle
+   always takes the next line, so the height above the wheel is known. */
+.stage-band.has-long-title .home-h1 {
+  display: block;
+  /* the size of the title itself, so the tag centres on its letters */
+  font-size: clamp(1.7rem, 1.05rem + 1.9vw, 2.75rem);
+  line-height: 1.08;
+}
+.stage-band.has-long-title .home-free { margin-inline-start: 0.5rem; vertical-align: middle; }
+.stage-band.has-long-title .home-h1-sub { display: block; margin-top: 0.4rem; }
+@media (min-width: 1024px) {
+  .stage-band.has-long-title .ws { --wheel-headroom: 214px !important; }
+}
+
+/* A run of the elimination wheel, drawn under its steps: eight small wheels,
+   from eight slices to one, on a dashed thread. On a computer the row follows
+   the columns of the steps (two wheels under each of the four steps). */
+.elim-run { margin: 2.5rem 0 0; }
+.elim-run ol {
+  --gap: 0.5rem;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One column, as wide as the wheel: the number sits under its middle. */
+.elim-run li {
+  position: relative;
+  display: grid;
+  grid-template-columns: min(3.5rem, 100%);
+  justify-content: center;
+  justify-items: center;
+  row-gap: 0.5rem;
+  min-width: 0;
+}
+/* the thread, from the middle of a wheel to the middle of the next
+   (a margin in % is counted on the width, like the wheel's own size) */
+.elim-run li:not(.is-last)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: calc(100% + var(--gap));
+  margin-top: calc(min(3.5rem, 100%) / 2 - 1px);
+  border-top: 2px dashed hsl(var(--foreground) / 0.22);
+}
+.elim-run .mini-wheel {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  border-width: 2px;
+}
+/* a small hub: the slices are what the drawing is about */
+.elim-run .mini-wheel::after { inset: 40%; border-width: 1.5px; }
+.elim-run-n {
+  min-width: 1.75em;
+  padding: 0.2em 0.5em;
+  border-radius: 999px;
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+}
+.elim-run li.is-last .elim-run-n { color: #1d1b22; background: var(--amber); }
+.elim-run figcaption {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .elim-run ol { --gap: 1.5rem; }
+  .elim-run .mini-wheel { border-width: 3px; }
+  .elim-run .mini-wheel::after { border-width: 2px; }
+}
+@media (min-width: 1024px) {
+  /* four steps in four columns (gap 2rem): a wheel starts with each column */
+  .elim-run ol { --gap: 2rem; }
+  .elim-run li { justify-content: start; }
+  .elim-run li:not(.is-last)::before { left: calc(min(3.5rem, 100%) / 2); }
+}
 
 /* Title of the draw, above the wheel: a quiet button until there is a title. */
 .home-title {
@@ -2578,7 +2722,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .ws-bleed {
   /* a tool placed in a narrow page column still takes the width of the window */
   width: 100vw;
-  margin-left: calc(50% - 50vw);
+  /* (from the start edge: the right one on an Arabic page) */
+  margin-inline-start: calc(50% - 50vw);
   padding-inline: clamp(12px, 2.2vw, 36px);
 }
 .ws {
@@ -2591,6 +2736,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   max-width: 1500px;
   margin-inline: auto;
 }
+/* (the stage takes the focus for a moment between two chained eliminations: no ring around it) */
+.ws-stage:focus { outline: none; }
 .ws-stage {
   position: relative;
   container-type: inline-size;
@@ -2650,6 +2797,13 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   flex: 1 1 auto;
   min-height: 12.5rem;
 }
+/* Elimination mode adds rows under the list (its hint, its second switch, the
+   way back for the names out). Beside the wheel, the list gives them their
+   room, so the launch button stays in view on a small laptop; the list gets
+   shorter at each spin anyway. */
+@media (min-width: 1024px) {
+  .ws-panel-body:has(.elim-switch.is-on) .ws-fill textarea { min-height: 8.5rem; }
+}
 .ws-tools {
   display: flex;
   flex-wrap: wrap;
@@ -2684,6 +2838,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
 .ws-launch-desk div:has(> .btn-launch) { flex: 1 1 auto; }
 .ws-launch-mobile { display: flex; justify-content: center; width: 100%; }
+/* A 320 px screen: the launch button gives the x10 button the room it needs
+   (its fixed 260 px pushed the row past both edges of the page). */
+@media (max-width: 359px) {
+  .ws-launch-mobile div:has(> .btn-launch) { flex: 1 1 auto; min-width: 0; }
+  .ws-launch-mobile .btn-launch { width: 100%; min-width: 0; padding-inline: 14px; font-size: 17px; line-height: 1.1; }
+}
 
 @media (min-width: 1024px) {
   .ws {
@@ -2987,6 +3147,13 @@ body { overflow-x: clip; }
 }
 @keyframes win-rays { to { --rays-a: 360deg; } }
 .ws-result .ticket { z-index: 1; margin-block: auto; flex-shrink: 0; }
+/* One column (phone, tablet): the veil is at least the stage and grows with
+   the ticket, over the list below. A ticket taller than the wheel is whole;
+   it used to be cut at the stage's edge, its Copy and Share links out of
+   reach without scrolling inside the veil. */
+@media (max-width: 1023px) {
+  .ws-result-ticket { bottom: auto; min-height: 100%; overflow-x: clip; overflow-y: visible; }
+}
 
 /* overflow: the glint that crosses the name starts and ends outside the
    ticket; unclipped, it stayed visible on the veil as a pale band. */
@@ -3009,6 +3176,13 @@ body { overflow-x: clip; }
   background-color: var(--win, #e0452f);
   background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 12px, transparent 12px 24px);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
+}
+/* On a phone the ticket keeps less margin, so that date, time, entries and
+   draw number hold on one line. */
+@media (max-width: 480px) {
+  .win-ticket .ticket-main,
+  .win-ticket .ticket-stub { padding-inline: 20px; }
+  .win-banner { margin-inline: -20px; }
 }
 .win-banner span { font-size: 0.8em; animation: win-twinkle 1.2s ease-in-out infinite; }
 .win-banner span:last-child { animation-delay: 0.6s; }
@@ -3084,6 +3258,29 @@ body { overflow-x: clip; }
 }
 @media (pointer: coarse) { .win-key { display: none; } }
 @keyframes win-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.04); } 90% { transform: scale(0.99); } }
+/* Chained eliminations: the button presses itself when the bar along its
+   lower edge is full (the time is --auto-ms, set by the component that holds
+   the timer). No nudge meanwhile: the bar is the only thing that moves. */
+.win-again.is-auto { position: relative; overflow: hidden; animation: none; }
+.win-again.is-auto::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+  /* the only sign of the time left: dark enough on the amber to be seen */
+  background: rgb(29 27 34 / 0.6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: win-auto var(--auto-ms, 2600ms) linear forwards;
+}
+[dir="rtl"] .win-again.is-auto::after { transform-origin: right center; }
+@keyframes win-auto { to { transform: scaleX(1); } }
+/* Less motion asked for: the bar still tells the time, in five steps. */
+@media (prefers-reduced-motion: reduce) {
+  .win-again.is-auto::after { animation-timing-function: steps(5, end); }
+}
+/* "Pause", under it: the secondary button of the ticket, a little lower. */
+.win-remove.win-hold { padding-block: 10px; }
 .win-remove {
   width: 100%;
   padding: 12px 16px;
@@ -3100,6 +3297,152 @@ body { overflow-x: clip; }
   .win-rays, .win-banner span, .win-ticket .ticket-name, .win-ticket .ticket-name::after, .win-ticket .ticket-names, .win-again { animation: none !important; }
   .win-ticket .ticket-name::after { display: none; }
 }
+
+/* ============================================================================
+ * Mode élimination : chaque nom tiré quitte la roue, le dernier gagne.
+ * Le billet d'un nom qui sort reste sobre (voile neutre, bandeau sombre, nom
+ * barré de la couleur de sa part) : la fête est gardée pour le dernier.
+ * ========================================================================= */
+.ws-result.is-quiet { background: rgb(21 18 28 / 0.66); }
+.win-ticket.is-quiet .win-banner {
+  color: #fffdf8;
+  background-color: #1d1b22;
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 12px, transparent 12px 24px);
+  box-shadow: none;
+}
+.win-ticket.is-quiet .ticket-name {
+  font-size: clamp(34px, 1.3rem + 2.4vw, 60px);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.085em;
+  text-decoration-color: var(--win, #e0452f);
+  animation: elim-strike 0.3s ease-out calc(var(--win-delay, 0s) + 0.45s) both;
+}
+.win-ticket.is-quiet .ticket-name::after { display: none; }
+/* The cross sits on the banner: light on the dark one. */
+.win-ticket.is-quiet .ws-result-close { color: #fffdf8; background: rgb(255 255 255 / 0.14); }
+.win-ticket.is-quiet .ws-result-close:hover { background: rgb(255 255 255 / 0.26); }
+.win-ticket.is-quiet .win-again { animation: none; }
+@keyframes elim-strike { from { text-decoration-color: transparent; } }
+/* Sous le nom : ce qu'il reste à tirer, ou le dernier nom sorti. */
+.ticket-note {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #4a4854;
+  overflow-wrap: anywhere;
+}
+/* Le classement, de la deuxième place à la dernière : il défile dans le billet quand il est long. */
+.ticket-ranking ol {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 12.5rem;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-inline-end: 0.75rem;
+  /* The last line in view fades out while more names follow; the empty space
+     under the last name is what fades once the list is at its end. */
+  padding-bottom: 1.25rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+  overflow-wrap: anywhere;
+}
+.ticket-ranking ol:focus-visible { outline: 2px solid #1d1b22; outline-offset: 2px; }
+.win-ticket .ticket-main:has(.ticket-ranking) { padding-bottom: 8px; }
+/* Roue et liste côte à côte : la scène a la hauteur que laisse la fenêtre.
+   Le classement prend ce qu'il en reste, pour que le billet tienne entier. */
+@media (min-width: 1024px) {
+  .ticket-ranking ol { max-height: clamp(5.75rem, calc(100vh - 678px), 12.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-ticket.is-quiet .ticket-name { animation: none; }
+}
+
+/* L'interrupteur, sous la liste, et le retour des noms sortis. */
+.elim-opt {
+  display: grid;
+  gap: 0.25rem;
+}
+.elim-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.elim-switch-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.elim-switch-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.elim-switch-hint {
+  display: none;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+.elim-switch.is-on .elim-switch-hint { display: block; }
+/* Its second switch, shown while the mode is on: an option of the mode, so it
+   hangs from it (a rule on the side, a lighter label). */
+.elim-switch.is-sub {
+  min-height: 2.25rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid hsl(var(--foreground) / 0.14);
+}
+.elim-switch.is-sub .elim-switch-label { font-size: 0.8125rem; font-weight: 500; }
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.elim-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.elim-restore:hover { text-decoration-thickness: 2.5px; }
+.elim-restore:disabled { opacity: 0.5; cursor: default; }
+.elim-restore svg { flex: none; }
+/* Une fois le dernier nom seul sur la roue : « Recommencer », et le classement à relire. */
+.elim-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.elim-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.elim-rank:hover { text-decoration-thickness: 2.5px; }
+.elim-rank svg { flex: none; }
 
 /* ============================================================================
  * Pile ou face : une pièce de laiton lancée sur un tapis de feutre vert.
@@ -4169,8 +4512,10 @@ body { overflow-x: clip; }
 /* A private link is open: the organiser's side and the page's own text make
    way before anything is drawn (the class is set by a script in <head>). */
 html.santa-reveal .santa-organizer,
-html.santa-reveal .santa-hero,
-html.santa-reveal .santa-page-body { display: none !important; }
+html.santa-reveal .santa-hero { display: none !important; }
+/* …except the gift ideas: the person who just drew a name is the one who
+   needs them (the tag has a button that goes there). */
+html.santa-reveal .santa-page-body > :not(#ideas, #colleague, #words) { display: none !important; }
 /* …and the footer stays under the screen while the participant's wheel loads. */
 html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 
@@ -4186,7 +4531,9 @@ html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 }
 
 .santa-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
-.santa-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.santa-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+/* Beside the label: the file import, then the count. */
+.santa-label-side { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .santa-label { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
 .santa-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
 .santa-input {
@@ -4469,3 +4816,782 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
 .santa-own a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
 .santa-own span { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
 .santa-bad { display: grid; gap: 0.75rem; max-width: 34rem; margin: 3rem auto 4rem; padding: 0 1rem; text-align: center; }
+
+/* ===========================================================================
+ * Secret Santa: a winter night (components/SecretSantaPage.astro and
+ * components/santa/*). Warm light in a cold night: the night is blue, every
+ * light in it is gold. The objects are made by hand (a fir wreath, a wax
+ * seal, a paper tag on a string), never clip art. The motion is slow: snow
+ * that drifts, bulbs that breathe, and one crescendo, the name on its tag.
+ * ========================================================================= */
+@font-face {
+  /* Lora Italic, subset and renamed (OFL: public/fonts/conte-italic-OFL.txt) */
+  font-family: "RWP Conte";
+  src: url("/fonts/conte-italic-latin.woff") format("woff");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-017F, U+0218-021B, U+02BC, U+02C6, U+02DA, U+02DC, U+2010-205E, U+20AC, U+20BA, U+2122, U+2212;
+}
+/* Russian and Ukrainian: loaded only on a page that shows Cyrillic in this font */
+@font-face {
+  font-family: "RWP Conte";
+  src: url("/fonts/conte-italic-cyrillic.woff") format("woff");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+20B4, U+20BD, U+2116;
+}
+
+.santa-night {
+  --xm-conte: "RWP Conte", Georgia, "Times New Roman", serif;
+  --xm-snow: #fbf3e2;
+  --xm-gold: #f2cf7e;
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  padding-top: clamp(40px, 3.6vw, 52px);
+  color: #eef1f6;
+  background:
+    radial-gradient(1.2px 1.2px at 8% 22%, rgb(255 255 255 / 0.75), transparent 2px),
+    radial-gradient(1px 1px at 17% 9%, rgb(255 255 255 / 0.6), transparent 2px),
+    radial-gradient(1.4px 1.4px at 29% 31%, rgb(255 255 255 / 0.55), transparent 2px),
+    radial-gradient(1px 1px at 46% 12%, rgb(255 255 255 / 0.65), transparent 2px),
+    radial-gradient(1.3px 1.3px at 61% 26%, rgb(255 255 255 / 0.5), transparent 2px),
+    radial-gradient(1px 1px at 73% 8%, rgb(255 255 255 / 0.7), transparent 2px),
+    radial-gradient(1.5px 1.5px at 86% 19%, rgb(255 255 255 / 0.6), transparent 2px),
+    radial-gradient(1px 1px at 94% 34%, rgb(255 255 255 / 0.5), transparent 2px),
+    /* warm light behind the wheel, cold light of the moon on the right */
+    radial-gradient(55% 50% at 34% 52%, rgb(255 186 92 / 0.17), transparent 72%),
+    radial-gradient(36% 38% at 82% 24%, rgb(120 168 255 / 0.1), transparent 70%),
+    linear-gradient(180deg, #0b192c 0%, #0f2239 36%, #0f2830 74%, #0f2d29 100%);
+}
+/* (the snow sits behind everything in the night: a negative layer of its own
+   stacking context. Its island wrapper has no box of its own, so the canvas
+   is placed on the night, not on the wrapper.) */
+.santa-night .xm-snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* The sky: a moon, warm lights out of focus, and the sleigh that crosses it. */
+.santa-night .xm-sky { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.xm-moon {
+  position: absolute;
+  top: clamp(48px, 3.8vw, 56px);
+  right: clamp(4%, 9vw, 12%);
+  width: clamp(70px, 8vw, 118px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* soft grey seas, not spots */
+  background:
+    radial-gradient(ellipse 30% 24% at 34% 38%, rgb(190 176 140 / 0.22), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 62% 58%, rgb(190 176 140 / 0.18), transparent 70%),
+    radial-gradient(ellipse 18% 14% at 56% 30%, rgb(190 176 140 / 0.14), transparent 70%),
+    radial-gradient(circle at 40% 40%, #fffbea, #f5e7c3 62%, #e9d6a6);
+  box-shadow: 0 0 40px 10px rgb(255 236 186 / 0.28), 0 0 120px 40px rgb(255 226 160 / 0.12);
+}
+.xm-bokeh {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 196 110 / 0.16), rgb(255 196 110 / 0.06) 45%, transparent 70%);
+  animation: xm-drift 18s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+@keyframes xm-drift { to { transform: translate(18px, -14px) scale(1.08); } }
+.xm-sleigh {
+  position: absolute;
+  top: clamp(46px, 5.2vw, 72px);
+  left: 0;
+  width: clamp(150px, 21vw, 300px);
+  color: #07101d;
+  filter: drop-shadow(0 0 1.5px rgb(255 220 150 / 0.55));
+  opacity: 0;
+  animation: xm-fly 44s linear 2.5s infinite;
+}
+.xm-sleigh svg { position: relative; display: block; width: 100%; height: auto; }
+/* On a phone the title takes the width of the sky: no moon behind its letters. */
+@media (max-width: 639.98px) { .xm-moon { display: none; } }
+/* gold sparkles left behind by the sleigh */
+.xm-trail {
+  position: absolute;
+  top: 46%;
+  right: 96%;
+  width: 70%;
+  height: 26%;
+  background:
+    radial-gradient(circle, #ffe7a3 0 1px, transparent 1.6px) 0 0 / 11px 9px,
+    radial-gradient(circle, #fff6dc 0 0.8px, transparent 1.3px) 5px 4px / 13px 11px;
+  -webkit-mask: linear-gradient(to left, #000, transparent);
+  mask: linear-gradient(to left, #000, transparent);
+  animation: xm-twinkle 0.9s ease-in-out infinite;
+}
+@keyframes xm-fly {
+  0% { opacity: 0; transform: translate(-30vw, 70px) rotate(-3deg); }
+  2% { opacity: 1; }
+  48% { opacity: 1; transform: translate(105vw, -18px) rotate(-6deg); }
+  50%, 100% { opacity: 0; transform: translate(110vw, -24px) rotate(-6deg); }
+}
+
+/* The string of bulbs under the header. */
+.santa-night > .xm-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: clamp(44px, 3.6vw, 56px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.xm-garland svg { display: block; width: 100%; height: 100%; }
+.xm-glow { animation: xm-breathe 3.4s ease-in-out infinite; }
+@keyframes xm-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+.santa-hero { padding: 6px 16px 18px; text-align: center; }
+.santa-h1 { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
+.santa-h1-main {
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(31px, 1.55rem + 1.9vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  color: var(--xm-snow);
+  text-shadow: 0 2px 22px rgb(255 190 100 / 0.28);
+  text-wrap: balance;
+}
+.santa-h1-sub {
+  max-width: 40ch;
+  font-size: clamp(14.5px, 0.82rem + 0.35vw, 17px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgb(232 237 245 / 0.8);
+  text-wrap: balance;
+}
+.santa-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16px, 0.9rem + 0.3vw, 19px);
+  color: var(--xm-gold);
+}
+.santa-countdown[hidden] { display: none; }
+/* two small four-pointed sparkles around it */
+.santa-countdown::before,
+.santa-countdown::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* The tool in the night. */
+.santa-night .santa {
+  --wheel-rim: #8e1a2e;
+}
+.santa-night .ws-stage {
+  /* the wreath takes 18 % more than the wheel: the wheel is a little smaller */
+  --wheel-fit: 74cqw;
+  --wheel-headroom: 395px;
+  /* room for the wreath above the wheel, and for the bow under it */
+  padding-block: clamp(30px, 3.6vw, 48px) clamp(44px, 5vw, 66px);
+}
+.santa-night .santa-organizer .ws-stage { --wheel-cap: 620px; }
+@media (max-width: 1023.98px) {
+  /* On a phone the wheel in its wreath comes first, small, then the names. */
+  .santa-night .santa-organizer .ws-panel { order: 0; }
+  .santa-night .santa-organizer .ws-stage { --wheel-cap: 290px; padding-block: 22px 26px; }
+}
+/* The night starts right under the header (pages with a wheel tool otherwise
+   leave a little room above it). */
+main.santa-main:has(.ws) { padding-top: 0 !important; }
+html:not(.dark) .santa-night .ws-panel {
+  background: #fffbf3;
+  border-color: rgb(214 170 84 / 0.5);
+  box-shadow: 0 34px 70px -34px rgb(0 0 0 / 0.85), 0 0 0 5px rgb(255 255 255 / 0.04);
+}
+html:not(.dark) .santa-night .santa-input { background: #fff; }
+.santa-night .btn-launch {
+  background: linear-gradient(180deg, #c3293f, #9b1a30);
+  color: #fff8ea;
+  box-shadow: 0 4px 0 #5c0c19, 0 14px 26px -12px rgb(120 10 30 / 0.75);
+}
+.santa-night .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #cf3149, #a81d34); }
+
+/* The frame of a wheel (SpinningWheel `frame`): centred, 18 % larger. */
+.wheel-frame { position: absolute; inset: -9%; z-index: 0; pointer-events: none; }
+.wheel-frame::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow: 0 22px 48px -14px rgb(0 0 0 / 0.65);
+}
+.xm-wreath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xm-lights { position: absolute; inset: 0; }
+.xm-lights i {
+  position: absolute;
+  width: 2.2%;
+  aspect-ratio: 1;
+  margin: -1.1% 0 0 -1.1%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 0 28%, #ffe08f 52%, rgb(255 196 92 / 0) 74%);
+  box-shadow: 0 0 7px 2px rgb(255 204 110 / 0.55);
+  animation: xm-twinkle 2.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.41s);
+  will-change: opacity;
+}
+@keyframes xm-twinkle { 0%, 100% { opacity: 1; } 40% { opacity: 0.5; } 60% { opacity: 0.92; } }
+/* while a participant's wheel turns, the lights run */
+.is-spinning .xm-lights i { animation-duration: 0.75s; animation-delay: calc(var(--i) * -0.05s); }
+
+/* The hub is a red wax seal, its word stamped in it. */
+.santa-night .btn-spin-center {
+  width: 23.5%;
+  color: #fbe3b6;
+  background: radial-gradient(circle at 38% 30%, #e45863 0%, #ba2a3e 36%, #8f172a 70%, #6a0d1c 100%);
+  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  box-shadow:
+    inset 0 max(1px, 0.3cqi) max(2px, 0.5cqi) rgb(255 255 255 / 0.3),
+    inset 0 max(-2px, -0.6cqi) max(4px, 1.2cqi) rgb(0 0 0 / 0.38),
+    0 0 0 max(1.5px, 0.4cqi) #6a0d1c,
+    0 1.6cqi 3.2cqi -1cqi rgb(0 0 0 / 0.62);
+}
+.santa-night .btn-spin-center::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 max(1.5px, 0.42cqi) rgb(255 214 160 / 0.34),
+    inset 0 max(1px, 0.3cqi) max(1px, 0.3cqi) rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+.santa-night .btn-spin-center .spin-label {
+  letter-spacing: 0.07em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 -1px 0 rgb(255 255 255 / 0.1);
+}
+.santa-night .btn-spin-center .spin-sub { color: #f6d9a6; opacity: 0.85; }
+.santa-night .btn-spin-center:focus-visible { outline-color: var(--xm-gold); }
+
+/* The row of the other draws, on the night. */
+.santa-nav { padding-top: 6px; }
+/* the night already spans the screen: no bleed (it made phones scroll sideways) */
+.santa-nav .draw-nav { margin-inline: 0; }
+.santa-night .draw-nav a {
+  color: rgb(238 240 246 / 0.86);
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.2);
+}
+.santa-night .draw-nav a:hover { color: #fff; border-color: rgb(255 255 255 / 0.5); }
+.santa-night .draw-nav a[aria-current="page"] { color: #1d1b22; background: var(--xm-snow); border-color: var(--xm-snow); }
+
+/* The snowy ground where the page goes on, and three firs on the hill. */
+.santa-ground { position: relative; height: clamp(92px, 11vw, 160px); margin-top: clamp(4px, 1vw, 14px); }
+/* the village stands on the hills, which hide the bottom of its walls */
+.santa-village { position: absolute; left: 2.5%; bottom: 21%; width: clamp(170px, 23vw, 330px); height: auto; overflow: visible; }
+.xm-smoke circle { opacity: 0; animation: xm-smoke 6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xm-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  18% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate(-9px, -34px) scale(2.6); }
+}
+.santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
+.santa-firs { position: absolute; right: 5%; bottom: 26%; width: clamp(64px, 8vw, 128px); height: auto; fill: #0a2119; }
+
+/* A participant's page, in the night. */
+.santa-night .santa-kicker { color: var(--xm-gold); }
+.santa-night .santa-rv-title {
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--xm-snow);
+}
+.santa-night .santa-rv-lead,
+.santa-night .santa-rv-foot .santa-fine,
+.santa-night .santa-rv-foot .santa-link,
+.santa-night .santa-bad .santa-rv-lead { color: rgb(232 237 245 / 0.78); }
+.santa-night .santa-rv-foot .santa-link:hover:not(:disabled) { color: #fff; }
+.santa-night .santa-hidden { color: var(--xm-snow); }
+.santa-night .santa-own { border-top-color: rgb(255 255 255 / 0.16); }
+.santa-night .santa-own a { color: var(--xm-snow); }
+.santa-night .santa-own span { color: rgb(232 237 245 / 0.65); }
+.santa-night .santa-rv .santa-rv-stage { --wheel-cap: 500px; --wheel-headroom: 430px; }
+
+/* The name on a paper tag, tied with red and white twine. */
+.santa-night .santa-veil {
+  /* no box edge in the night: the veil fades out towards its sides */
+  background: radial-gradient(farthest-side, rgb(6 14 26 / 0.62), rgb(6 14 26 / 0.42) 62%, rgb(6 14 26 / 0.12));
+}
+html:not(.dark) .santa-night .santa-btn.is-main { border-color: #1d6648; background: #1d6648; color: #f6fbf7; }
+html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { background: #185a3f; }
+.santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
+.santa-ticket { --tag: #fffaf0; }
+.santa-ticket::before {
+  /* the twine, through the eyelet. Short, and fading out just above the
+     tag: a longer one crossed the line written above the tag on a phone. */
+  content: "";
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: -12px;
+  z-index: 3;
+  width: 3px;
+  height: 34px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #c62f44 0 6px, #fff3df 6px 11px);
+  -webkit-mask: linear-gradient(to top, #000 50%, transparent 92%);
+  mask: linear-gradient(to top, #000 50%, transparent 92%);
+  transform: rotate(9deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.santa-ticket::after {
+  /* the brass eyelet of the tag */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3.5px solid #d3a64f;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.santa-ticket .ticket-main {
+  padding-top: 40px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, var(--tag), #fdf4e3);
+  -webkit-mask: radial-gradient(circle at 50% 20px, transparent 6px, #000 6.5px);
+  mask: radial-gradient(circle at 50% 20px, transparent 6px, #000 6.5px);
+}
+.santa-ticket .ticket-stub {
+  border-top: 2px dashed rgb(160 120 60 / 0.35);
+  border-radius: 0 0 26px 26px;
+  background: #fbf1df;
+}
+.santa-ticket .win-banner.santa-banner {
+  gap: 0.45em;
+  margin: 0 0 4px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(19px, 1rem + 0.9vw, 27px);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #9c1c31;
+  box-shadow: none;
+}
+.santa-ticket .santa-banner span { font-style: normal; font-size: 0.7em; color: #d3a64f; }
+.santa-ticket .ticket-name {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(42px, 9vw, 76px);
+  letter-spacing: -0.01em;
+  color: #23192b;
+}
+.win-ticket.santa-ticket .ticket-name::after {
+  /* a gold flourish under the name (instead of the glint of other wheels) */
+  content: "";
+  position: static;
+  inset: auto;
+  display: block;
+  width: min(60%, 220px);
+  height: 2px;
+  margin: 10px auto 0;
+  background: linear-gradient(90deg, transparent, #d3a64f 20%, #d3a64f 80%, transparent);
+  mix-blend-mode: normal;
+  transform: none;
+  animation: none;
+}
+.santa-ticket .ticket-facts dt { color: #7a6f63; }
+.santa-days {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 10px 3px;
+  border-radius: 999px;
+  background: #1d6648;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f4fbf6;
+}
+.santa-wish { background: #fff; border-left: 3px solid #1d6648; }
+.santa-ics { margin: 0 auto 10px; display: block; color: #5b4c3e; }
+.santa-ideas { display: block; margin: -2px auto 12px; color: #9c1c31; font-weight: 600; }
+.santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
+.santa-ticket .santa-secret { font-style: italic; color: #6b5d50; }
+
+/* The organiser's wishes and the group message. */
+.santa-wishes { display: grid; gap: 0.45rem; }
+.santa-wishes li { display: grid; grid-template-columns: minmax(4.5rem, 32%) minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.santa-wish-name { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); overflow-wrap: anywhere; }
+.santa-wishes .santa-input { padding-block: 0.45rem; }
+.santa-group { align-self: flex-start; }
+
+/* Gift ideas by budget: one column per budget under a price on a paper tag. */
+.xm-ideas {
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 640px) { .xm-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xm-ideas.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* five budgets: five columns where they fit, otherwise two or three */
+@media (min-width: 900px) and (max-width: 1199.98px) { .xm-ideas.is-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .xm-ideas.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.75rem; } }
+.xm-price { margin-bottom: 0.875rem; font-size: inherit; font-weight: inherit; line-height: inherit; }
+.xm-price span {
+  /* a luggage tag: a rounded label with a punched hole on its left */
+  display: inline-block;
+  padding: 0.3rem 0.9rem 0.35rem 1.65rem;
+  border-radius: 6px 999px 999px 6px;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  color: #fff8ea;
+  background:
+    radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem),
+    #9e1d32;
+  box-shadow: 0 6px 12px -8px rgb(100 10 25 / 0.8);
+}
+.xm-tier:nth-child(2) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #1d6648; }
+.xm-tier:nth-child(3) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #24426f; }
+.xm-tier:nth-child(4) .xm-price span { color: #1d1b22; background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #e2ad48; }
+.xm-tier:nth-child(5) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #6b2a4a; }
+/* advice for a coworker: green for the safe ideas, gold for the funny ones, grey for what to avoid */
+.xm-ideas.is-advice .xm-tier:nth-child(1) .xm-price span { color: #fff8ea; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #1d6648; }
+.xm-ideas.is-advice .xm-tier:nth-child(2) .xm-price span { color: #1d1b22; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #e2ad48; }
+.xm-ideas.is-advice .xm-tier:nth-child(3) .xm-price span { color: #fff8ea; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #6f6a73; }
+.xm-ideas.is-advice .xm-tier:nth-child(3) li::before { clip-path: none; height: 2px; top: 0.7em; width: 0.5rem; background: #8a8590; }
+.xm-tier ul { display: grid; gap: 0.5rem; }
+.xm-tier li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+.xm-tier li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: #d3a64f;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.xm-ideas-note {
+  margin-top: 2rem;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  color: hsl(var(--foreground));
+}
+.dark .xm-price span { box-shadow: none; }
+
+/* The questionnaire: a sheet of questions, each with a dotted line to answer on. */
+.xm-quiz {
+  margin-top: 2rem;
+  max-width: 62rem;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: 0 14px 30px -24px rgb(0 0 0 / 0.45);
+}
+.xm-quiz-list { display: grid; gap: 1.15rem 2.75rem; counter-reset: quiz; }
+@media (min-width: 760px) {
+  .xm-quiz-list.is-two-cols { grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; }
+}
+.xm-quiz-list li {
+  position: relative;
+  padding-left: 2.35rem;
+  counter-increment: quiz;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.xm-quiz-list li::before {
+  content: counter(quiz);
+  position: absolute;
+  left: 0;
+  top: -0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #b8283e;
+  color: #fff8ec;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.xm-quiz-list li::after {
+  content: "";
+  display: block;
+  margin-top: 0.7rem;
+  border-bottom: 1.5px dotted hsl(var(--muted-foreground) / 0.45);
+}
+.xm-quiz-actions { margin-top: 1.6rem; }
+.xm-quiz-copy {
+  min-height: 44px;
+  padding: 0.65rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1e6a4b;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.xm-quiz-copy:hover { background: #17573d; }
+.xm-quiz-copy:focus-visible { outline: 3px solid #e7b450; outline-offset: 3px; }
+.xm-quiz-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.xm-quiz-print {
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border: 1.5px solid hsl(var(--border));
+  border-radius: 999px;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  cursor: pointer;
+}
+.xm-quiz-print:hover { background: hsl(var(--muted)); }
+.xm-quiz-print:focus-visible { outline: 3px solid #e7b450; outline-offset: 3px; }
+/* "Print the sheet": the questionnaire alone, black on white, room to answer. */
+@media print {
+  /* everything that neither holds the sheet nor is in it leaves the page */
+  html.print-quiz body *:not(:has(#questions)):not(#questions):not(#questions *) { display: none !important; }
+  html.print-quiz, html.print-quiz body, html.print-quiz body * { background: #fff !important; box-shadow: none !important; }
+  html.print-quiz, html.print-quiz body, html.print-quiz body :has(#questions) { margin: 0 !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; }
+  html.print-quiz #questions { padding: 0 !important; color: #000 !important; }
+  html.print-quiz #questions::before, html.print-quiz #questions::after { display: none !important; }
+  html.print-quiz #questions .band-title, html.print-quiz #questions .band-lede { color: #000 !important; }
+  html.print-quiz #questions .xm-quiz { border: 0; box-shadow: none; padding: 0; background: #fff !important; }
+  html.print-quiz #questions .xm-quiz-list { display: block; }
+  html.print-quiz #questions .xm-quiz-list li { margin-bottom: 1.6rem; break-inside: avoid; color: #000 !important; }
+  html.print-quiz #questions .xm-quiz-list li::after { margin-top: 1.4rem; border-bottom-color: #888; }
+  html.print-quiz #questions .xm-quiz-list li::before { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.print-quiz #questions .xm-quiz-actions, html.print-quiz #questions .xm-words-note { display: none !important; }
+}
+
+/* What to write on the card: each line on a small card, in the storybook italic. */
+.xm-words { display: grid; gap: 2rem 2.5rem; margin-top: 2.25rem; }
+@media (min-width: 640px) { .xm-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .xm-words { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.xm-word-group h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: hsl(var(--foreground)); }
+.xm-word-group ul { display: grid; gap: 0.625rem; margin-top: 0.75rem; }
+.xm-word-group li {
+  padding: 0.7rem 0.9rem;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 3px solid #c9a24a;
+  background: hsl(var(--card));
+  box-shadow: 0 6px 14px -12px rgb(0 0 0 / 0.5);
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.xm-word-group q { quotes: none; }
+.xm-words-note { margin-top: 1.75rem; max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+
+/* The same game around the world: the name of the custom first, in the
+   storybook italic, then the country, then what is special about it. */
+.xm-world {
+  display: grid;
+  gap: 1.75rem 3rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 768px) { .xm-world { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.xm-world li { padding-top: 1rem; border-top: 1px solid hsl(var(--border)); }
+.xm-custom {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: #9e1d32;
+}
+.dark .xm-custom { color: #f2a7b0; }
+.xm-custom a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.xm-custom a:hover { text-decoration-thickness: 2.5px; }
+.xm-place { margin-top: 0.2rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: hsl(var(--muted-foreground)); }
+.xm-text { margin-top: 0.5rem; max-width: 60ch; font-size: 0.9375rem; line-height: 1.6; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+
+/* The last scene: inside, by the fire (santa/Hearth.astro). The wall is
+   this background, so the scene itself can stay narrower than a wide screen. */
+main.santa-main:has(> .santa-hearth) { padding-bottom: 0; }
+.santa-hearth {
+  --xm-conte: "RWP Conte", Georgia, "Times New Roman", serif;
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-top: clamp(66px, 6vw, 88px);
+  overflow: hidden;
+  color: #f3e6ce;
+  text-align: center;
+  background:
+    radial-gradient(70% 62% at 40% 100%, rgb(255 140 60 / 0.2), transparent 72%),
+    repeating-linear-gradient(90deg, rgb(255 236 200 / 0.035) 0 2px, transparent 2px 46px),
+    linear-gradient(#22100f, #33171a 55%, #3c1c1c);
+  /* nothing to draw or animate while it is off screen */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+.santa-hearth > .xm-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: clamp(44px, 3.6vw, 56px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.hearth-copy { position: relative; z-index: 2; max-width: 40rem; margin: 0 auto; padding: 0 20px; }
+.hearth-title {
+  margin: 0;
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 1.15rem + 2.3vw, 2.75rem);
+  line-height: 1.14;
+  color: #f6d48a;
+  text-wrap: balance;
+  text-shadow: 0 2px 20px rgb(255 150 60 / 0.35);
+}
+.hearth-text { margin: 14px auto 0; max-width: 34rem; font-size: 1.0625rem; line-height: 1.62; color: #efe0c6; text-wrap: pretty; }
+.hearth-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#f7d892, #e8b858);
+  color: #3a1513;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgb(255 160 70 / 0.32), inset 0 -2px 0 rgb(120 60 10 / 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hearth-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgb(255 160 70 / 0.45), inset 0 -2px 0 rgb(120 60 10 / 0.25); }
+.hearth-cta:active { transform: translateY(0); }
+.hearth-cta:focus-visible { outline: 3px solid #fbf3e2; outline-offset: 3px; }
+/* a participant has nothing to draw */
+html.santa-reveal .hearth-cta { display: none; }
+.hearth-scene { position: relative; margin-top: clamp(4px, 1vw, 12px); overflow: hidden; }
+/* wider than a phone, and centred: the window and the armchair stay outside */
+.hearth-scene svg {
+  display: block;
+  position: relative;
+  left: 50%;
+  width: max(100%, 670px);
+  height: clamp(245px, 34vw, 440px);
+  transform: translateX(-50%);
+}
+.hh-flicker { animation: hh-flicker 2.6s ease-in-out infinite alternate; }
+.hh-flicker-soft { animation: hh-flicker 4.4s ease-in-out infinite alternate; }
+@keyframes hh-flicker {
+  0% { opacity: 0.78; }
+  30% { opacity: 1; }
+  55% { opacity: 0.86; }
+  80% { opacity: 0.97; }
+  100% { opacity: 0.82; }
+}
+.hh-flame, .hh-candle { transform-box: fill-box; transform-origin: 50% 100%; animation: hh-flame 1.7s ease-in-out infinite alternate; }
+.hh-f1 { animation-duration: 1.9s; }
+.hh-f2 { animation-duration: 1.45s; animation-delay: -0.6s; }
+.hh-f3 { animation-duration: 1.6s; animation-delay: -1.1s; }
+.hh-f4 { animation-duration: 1.3s; animation-delay: -0.3s; }
+.hh-f5 { animation-duration: 1.1s; animation-delay: -0.8s; }
+.hh-candle { animation-duration: 1.25s; }
+@keyframes hh-flame {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.96, 1.07) skewX(-2.5deg); }
+  50% { transform: scale(1.03, 0.94) skewX(1.5deg); }
+  75% { transform: scale(0.98, 1.05) skewX(-1deg); }
+  100% { transform: scale(1.01, 0.97) skewX(2deg); }
+}
+.hh-ember { opacity: 0; animation: hh-ember 3s ease-out infinite; }
+@keyframes hh-ember {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -78px); }
+}
+.hh-flake { animation: hh-snow 9s linear infinite; }
+@keyframes hh-snow { from { transform: translate(0, -12px); } to { transform: translate(8px, 214px); } }
+.hh-lights { animation: hh-twinkle 2.6s ease-in-out infinite; }
+.hh-p1 { animation-delay: -0.87s; }
+.hh-p2 { animation-delay: -1.73s; }
+@keyframes hh-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hh-star { transform-box: fill-box; transform-origin: center; animation: hh-star 3.2s ease-in-out infinite; }
+@keyframes hh-star { 0%, 100% { opacity: 0.7; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+.hh-cat { transform-box: fill-box; transform-origin: 50% 100%; animation: hh-breathe 4.2s ease-in-out infinite; }
+@keyframes hh-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+@media (max-width: 640px) {
+  .hearth-text { font-size: 1rem; }
+  /* off the edges of a phone anyway: not even a strip of curtain */
+  .hh-window, .hh-corner { display: none; }
+}
+
+/* A short laptop screen (768–860 px high): a tighter title, a shorter list,
+   so that the button under the names is not pushed below the screen. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .santa-night { padding-top: 38px; }
+  .santa-hero { padding-bottom: 6px; }
+  .santa-h1 { gap: 4px; }
+  .santa-h1-main { font-size: clamp(30px, 1.2rem + 1.6vw, 42px); }
+  .santa-countdown { margin-top: 6px; font-size: 15.5px; }
+  .santa-night .santa-names { min-height: 8rem; }
+  .santa-night .ws-stage { padding-block: 26px 40px; }
+  .xm-moon { top: 42px; width: clamp(70px, 7vw, 96px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-glow, .xm-lights i, .xm-bokeh, .xm-trail { animation: none; }
+  /* by the fire: a still picture, the snow resting at different heights */
+  .hh-flicker, .hh-flicker-soft, .hh-flame, .hh-candle, .hh-lights, .hh-star, .hh-cat, .hh-ember, .hh-flake { animation: none; }
+  .hh-flake { transform: translate(0, var(--y, 60px)); }
+  .hearth-cta { transition: none; }
+  .xm-glow { opacity: 0.8; }
+  .xm-smoke circle { animation: none; opacity: 0; }
+  /* the sleigh stays in front of the moon, as on an old Christmas card */
+  .xm-sleigh {
+    left: auto;
+    right: clamp(1%, 6vw, 9%);
+    top: clamp(70px, 7vw, 100px);
+    width: clamp(120px, 15vw, 220px);
+    opacity: 1;
+    animation: none;
+  }
+}

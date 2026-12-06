@@ -5,28 +5,35 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import DrawNav from '@/components/DrawNav.astro';
 
 const title = "Glücksrad online: kostenloser Zufallsgenerator zum Auslosen";
 const description = "Namen eingeben, Rad drehen: ein Gewinner per Zufall in Sekunden. Kostenloses Glücksrad ohne Anmeldung, mit einer Auslosung, die du überprüfen kannst.";
 const canonical = "/zufallsgenerator";
 const locale = "de_DE";
 
-const steps = [{"t": "Namen eingeben", "d": "Ein Name oder eine Option pro Zeile. Du kannst auch eine Liste aus Excel oder Google Sheets einfügen."}, {"t": "Rad drehen", "d": "Klick in die Mitte des Rads oder auf den Knopf. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen."}, {"t": "Ergebnis verkünden", "d": "Der Gewinner erscheint groß. „Gewinner entfernen & neu drehen“ nimmt ihn vor der nächsten Runde von der Liste, „Teilen“ kopiert den Link zum Rad, damit du es später wieder öffnen kannst."}];
+const steps = [{"t": "Namen eingeben", "d": "Ein Name oder eine Option pro Zeile. Du kannst auch eine Liste aus Excel oder Google Sheets einfügen."}, {"t": "Rad drehen", "d": "Klick in die Mitte des Rads oder auf den Knopf. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen."}, {"t": "Ergebnis verkünden", "d": "Der Gewinner erscheint groß. „Gewinner entfernen und neu drehen“ nimmt ihn vor der nächsten Runde von der Liste, „Teilen“ kopiert den Link zum Rad, damit du es später wieder öffnen kannst."}];
 
 const principles = [{"t": "Zufall in kryptografischer Qualität", "d": "Jede Auslosung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Das Ergebnis steht vor dem Drehen noch nicht fest."}, {"t": "Deine Namen bleiben bei dir", "d": "Die Liste wird in deinem Browser gespeichert, nicht auf unseren Servern. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, einem Teil der Adresse, der nie an einen Server geschickt wird."}, {"t": "Ein überprüfbares Ergebnis", "d": "Zweifel? Das Glücksrad mit Prozent simuliert 10.000 Drehungen und vergleicht die Ergebnisse mit den angegebenen Chancen.", "href": "/gluecksrad-mit-prozent", "cta": "Simulator öffnen"}];
 
 const uses = [{"t": "Gewinnspiele auf Instagram und TikTok", "d": "Füg die Liste der Teilnehmer ein, ein Name pro Zeile, und dreh das Rad bei laufender Bildschirmaufnahme: Deine Follower sehen, dass der Gewinner per Zufall gezogen wird."}, {"t": "Im Unterricht", "d": "Wer antwortet, wer an die Tafel kommt, in welcher Reihenfolge die Referate gehalten werden, ohne dass jemand Bevorzugung vermutet."}, {"t": "Reihenfolge und Dienste", "d": "Wer das Spiel beginnt, wer im Meeting zuerst spricht, wer diese Woche den Abwasch macht."}, {"t": "Alltagsentscheidungen", "d": "Was es heute zu essen gibt, welcher Film läuft, wohin es am Wochenende geht: Das Rad entscheidet, und keiner diskutiert."}];
 
 // Each tool is shown by its small wheel: unequal slices for the weighted draw.
+// The draws that are not a wheel are shown on a sheet of paper: two teams, a numbered list, a ball.
+const PAPER = "hsl(var(--card))";
 const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }[] = [
+  { href: "/gruppen-einteilen", t: "Gruppen einteilen", d: "Teil eine Liste in gleich große Teams auf, nach Anzahl der Teams oder nach Personen pro Team.", mw: PAPER, glyph: "teams" },
+  { href: "/liste-mischen", t: "Liste mischen", d: "Misch eine Liste und erhalte eine nummerierte Reihenfolge zum Zeigen, Kopieren oder Drucken.", mw: PAPER, glyph: "order" },
+  { href: "/zufallszahlengenerator", t: "Zufallszahlengenerator", d: "Eine oder mehrere Zahlen zwischen zwei Grenzen, mit oder ohne Wiederholung: Losnummer, Gewinnzahl, Würfel.", mw: "var(--amber)", glyph: "number" },
   { href: "/gluecksrad-mit-prozent", t: "Glücksrad mit Prozent", d: "Gib jeder Option ihre eigene Chance, in Prozent oder als Gewicht, und lose mehrere Gewinner ohne Wiederholung aus.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
   { href: "/namenrad", t: "Glücksrad mit Namen", d: "Füge eine Namensliste ein und lose einen Namen aus: Abfrage im Unterricht, Reihenfolge, Freiwillige." },
   { href: "/wichteln-auslosen", t: "Wichteln auslosen", d: "Niemand zieht sich selbst, und jede Person bekommt einen privaten Link: ohne E-Mail und Anmeldung.", mw: "conic-gradient(from -90deg, var(--rose) 0 90deg, var(--emerald) 0 180deg, var(--rose) 0 270deg, var(--emerald) 0)" },
   { href: "/ja-oder-nein", t: "Ja-oder-Nein-Rad", d: "Stell eine Frage und dreh: Ja oder Nein mit gleicher Chance, auf Wunsch mit „Vielleicht“.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
   { href: "/kopf-oder-zahl", t: "Kopf oder Zahl", d: "Wirf online eine Münze, um zwischen zwei Optionen zu entscheiden, exakt 50/50.", mw: "var(--amber)", glyph: "coin" },
+  { href: "/entscheidungsrad", t: "Entscheidungsrad", d: "Trag deine Optionen ein und dreh: was es zu essen gibt, welcher Film läuft, womit du anfängst.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
 ];
 
-const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen & neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nein. Die Liste bleibt in deinem Browser. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
+const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen und neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Wie lose ich Teams, eine Reihenfolge oder Zahlen aus?", "a": "Dafür gibt es eigene Werkzeuge, verlinkt unter dem Rad: „Teams“ teilt eine Liste in gleich große Teams ein, „Reihenfolge“ mischt die Liste und nummeriert sie, und „Zahlen“ zieht eine oder mehrere Zahlen zwischen zwei Grenzen."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nein. Die Liste bleibt in deinem Browser. Der Link von „Teilen“ trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -70,6 +77,7 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="de" />
+  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="de" current="/zufallsgenerator" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
@@ -116,11 +124,28 @@ const jsonLd = {
       </section>
 
       <section class="band is-tinted">
-        <h2 class="band-title">Ein Glücksrad für jede Situation</h2>
+        <h2 class="band-title">Für jede Situation die passende Auslosung</h2>
         <div class="tool-list">
           {tools.map(({ href, t, d, mw, glyph }) => (
             <a href={href} class="tool">
               <span class:list={["mini-wheel", glyph && "is-plain"]} style={mw ? `--mw: ${mw}` : undefined} aria-hidden="true">
+                {glyph === "teams" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <g fill="var(--rose)"><circle cx="11" cy="14" r="3.6" /><circle cx="14.5" cy="22" r="3.6" /><circle cx="11" cy="29.5" r="3.6" /></g>
+                    <g fill="var(--sky)"><circle cx="29" cy="14" r="3.6" /><circle cx="25.5" cy="22" r="3.6" /><circle cx="29" cy="29.5" r="3.6" /></g>
+                  </svg>
+                )}
+                {glyph === "order" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="11.5" cy="13" r="3" fill="var(--rose)" /><circle cx="11.5" cy="20" r="3" fill="var(--sky)" /><circle cx="11.5" cy="27" r="3" fill="var(--amber)" />
+                    <path d="M18 13h11M18 20h11M18 27h7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                )}
+                {glyph === "number" && (
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <text x="20" y="27.5" text-anchor="middle" font-size="21" font-weight="800" fill="#1d1b22" style="font-family: var(--wheel-font)">7</text>
+                  </svg>
+                )}
                 {glyph === "coin" && (
                   <svg viewBox="0 0 40 40" focusable="false">
                     <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />

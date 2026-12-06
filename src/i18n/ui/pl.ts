@@ -54,5 +54,10 @@ const ui: ExtraUI = {
   footer: { cookies: 'Prywatność i pliki cookie', terms: 'Regulamin', widget: 'Widżet koła' },
   hub: ['KRĘĆ', 'dotknij', 'Zakręć kołem'],
   names: ['Zuzanna', 'Jakub', 'Julia', 'Antoni', 'Maja', 'Szymon', 'Lena', 'Filip'],
+  elim: {
+    mode: 'Tryb eliminacji', hint: 'Każde wylosowane imię znika z koła. Wygrywa to, które zostanie jako ostatnie.', out: 'Eliminacja', colon: ': ',
+    left: (n) => `Zostało: ${n}`, next: 'Dalej', lastOut: (name) => `Ostatnia eliminacja: ${name}`, ranking: 'Klasyfikacja końcowa',
+    restart: 'Zacznij od nowa', restore: (n) => `Przywróć wyeliminowane imiona (${n})`, restored: 'Wszyscy wrócili na koło.', auto: 'Kręć dalej automatycznie', hold: 'Wstrzymaj',
+  },
 };
 export default ui;

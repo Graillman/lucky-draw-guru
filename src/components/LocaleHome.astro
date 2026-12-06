@@ -15,6 +15,12 @@ const p = LOCALE_PAGES[lang];
 const meta = LANG_META[lang];
 if (!p) throw new Error(`No page texts for ${lang}: add src/i18n/pages/${lang}.ts`);
 const url = 'https://realwheelpicker.com' + meta.home;
+// Currency of the free offer in the structured data: the one of the page's readers
+// (Arabic and Hindi pages are read in many countries: US dollars).
+const CURRENCY: Record<string, string> = {
+  ja: 'JPY', ko: 'KRW', zh: 'CNY', ru: 'RUB', pl: 'PLN', tr: 'TRY', nl: 'EUR', id: 'IDR',
+  vi: 'VND', th: 'THB', uk: 'UAH', sv: 'SEK', cs: 'CZK', ro: 'RON',
+};
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -27,7 +33,7 @@ const jsonLd = {
       operatingSystem: 'All',
       isAccessibleForFree: true,
       inLanguage: meta.hreflang ?? lang,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: CURRENCY[lang] ?? 'USD' },
     },
     {
       '@type': 'FAQPage',

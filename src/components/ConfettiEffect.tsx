@@ -26,7 +26,7 @@ interface Particle {
   vy: number;
   color: string;
   size: number;
-  shape: 'rect' | 'circle' | 'strip';
+  shape: 'rect' | 'circle' | 'strip' | 'star' | 'flake';
   rotation: number;
   rotSpeed: number;
   opacity: number;
@@ -39,7 +39,13 @@ const COLORS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a"
 interface ConfettiEffectProps {
   active: boolean;
   onComplete?: () => void;
+  /** "snow": a gentler fall of snowflakes, gold stars and white dots (Secret Santa). */
+  variant?: 'party' | 'snow';
 }
+
+// Snow, a few gold stars and the odd red berry.
+const SNOW_COLORS = ["#ffffff", "#ffffff", "#fff8e8", "#eef5ff", "#f3dc9c", "#e2b04a", "#c8283e"];
+const SNOW_SHAPES: Particle['shape'][] = ['circle', 'circle', 'flake', 'flake', 'star'];
 
 const SHAPES: Particle['shape'][] = ['rect', 'circle', 'strip'];
 
@@ -62,11 +68,38 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
       // Long thin streamer — adds movement variety
       ctx.fillRect(-p.size, -p.size / 4, p.size * 2, p.size / 2);
       break;
+    case 'star': {
+      const r = p.size / 2;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rr = i % 2 === 0 ? r : r * 0.45;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        if (i === 0) ctx.moveTo(rr * Math.cos(a), rr * Math.sin(a));
+        else ctx.lineTo(rr * Math.cos(a), rr * Math.sin(a));
+      }
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'flake': {
+      const r = p.size / 2;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(1, p.size / 9);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(-r * Math.cos(a), -r * Math.sin(a));
+        ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
+      }
+      ctx.stroke();
+      break;
+    }
   }
   ctx.restore();
 }
 
-export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
+export function ConfettiEffect({ active, onComplete, variant = 'party' }: ConfettiEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>();
   // The latest callback, read when the burst ends: parents pass a new inline
@@ -95,40 +128,43 @@ export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
     const cy = H * 0.4; // slightly above center where the wheel usually sits
 
     const particles: Particle[] = [];
+    const snow = variant === 'snow';
+    const palette = snow ? SNOW_COLORS : COLORS;
+    const shapes = snow ? SNOW_SHAPES : SHAPES;
 
-    // 1) Center radial burst (instant pop)
-    for (let i = 0; i < 60; i++) {
+    // 1) Center radial burst (instant pop; a soft puff of sparkles for snow)
+    for (let i = 0; i < (snow ? 40 : 60); i++) {
       const angle = (i / 60) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-      const speed = 6 + Math.random() * 9;
+      const speed = snow ? 3 + Math.random() * 6 : 6 + Math.random() * 9;
       particles.push({
         x: cx + (Math.random() - 0.5) * 10,
         y: cy + (Math.random() - 0.5) * 10,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 2, // slight upward bias
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        size: 7 + Math.random() * 9,
-        shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+        color: palette[Math.floor(Math.random() * palette.length)],
+        size: snow ? 5 + Math.random() * 9 : 7 + Math.random() * 9,
+        shape: shapes[Math.floor(Math.random() * shapes.length)],
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.25,
+        rotSpeed: (Math.random() - 0.5) * (snow ? 0.08 : 0.25),
         opacity: 1,
-        gravity: 0.18,
+        gravity: snow ? 0.07 : 0.18,
       });
     }
 
-    // 2) Top rain (sustained drift)
-    for (let i = 0; i < 120; i++) {
+    // 2) Top rain (sustained drift; slow flakes for snow)
+    for (let i = 0; i < (snow ? 110 : 120); i++) {
       particles.push({
         x: Math.random() * W,
         y: -30 - Math.random() * 250,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 2 + Math.random() * 5,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        size: 6 + Math.random() * 9,
-        shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+        vx: (Math.random() - 0.5) * (snow ? 1.6 : 4),
+        vy: snow ? 1 + Math.random() * 2.2 : 2 + Math.random() * 5,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        size: snow ? 4 + Math.random() * 9 : 6 + Math.random() * 9,
+        shape: shapes[Math.floor(Math.random() * shapes.length)],
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.18,
+        rotSpeed: (Math.random() - 0.5) * (snow ? 0.05 : 0.18),
         opacity: 1,
-        gravity: 0.08,
+        gravity: snow ? 0.012 : 0.08,
       });
     }
 
@@ -165,7 +201,7 @@ export function ConfettiEffect({ active, onComplete }: ConfettiEffectProps) {
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [active]); // the callback is read from its ref: a new one never restarts the burst
+  }, [active, variant]); // the callback is read from its ref: a new one never restarts the burst
 
   if (!active) return null;
 
