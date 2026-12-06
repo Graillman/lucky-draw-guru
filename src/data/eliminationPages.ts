@@ -17,6 +17,8 @@
 // address joins that word for the wheel to the word the tool shows for the
 // format (ELIM_UI), in the form of the site's other wheels in that language:
 // - es: "ruleta de eliminación" (the switch says "Modo eliminación").
+// - pt: "roleta de eliminação" (Brazilian wheels: "Roleta de Sorteio Online
+//   Grátis", "Roleta de Nomes Online Grátis"; the switch: "Modo eliminação").
 //
 // Every sentence describes what the tool does (components/HomepageIsland.tsx,
 // lib/drawnOut.ts) and quotes its buttons as they are shown in that language
@@ -27,7 +29,7 @@
 // it leaves at any given spin, or stays last, with probability 1/n.
 
 /** The languages this page exists in; the first one is the default of the hreflang cluster. */
-export const ELIM_LANGS = ['en', 'fr', 'es'] as const;
+export const ELIM_LANGS = ['en', 'fr', 'es', 'pt'] as const;
 export type ElimLang = (typeof ELIM_LANGS)[number];
 
 interface Item { title: string; text: string }
@@ -257,6 +259,70 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { href: "/generador-de-equipos-aleatorios", title: "Generador de equipos aleatorios", desc: "Equipos del mismo tamaño, hechos al azar." },
       { href: "/generador-de-numeros-aleatorios", title: "Generador de números aleatorios", desc: "Uno o varios números entre dos límites." },
       { href: "/ruleta-con-porcentajes", title: "Ruleta con porcentajes", desc: "Una ruleta en la que cada opción tiene su propia probabilidad." },
+    ],
+  },
+  pt: {
+    path: "/roleta-de-eliminacao",
+    locale: "pt_BR",
+    title: "Roleta de eliminação: ganha o último nome que sobrar",
+    description: "Gire a roleta: o nome sorteado é eliminado. Continue girando até sobrar um só nome, o vencedor, e veja a classificação completa. Grátis e sem cadastro.",
+    h1: "Roleta de eliminação",
+    free: "Grátis",
+    sub: "um nome sai a cada giro, ganha o último que sobrar",
+    homeLabel: "Sorteio online",
+    homePath: "/sorteio-online",
+    crumb: "Roleta de eliminação",
+    stepsTitle: "Como funciona a roleta de eliminação",
+    steps: [
+      { title: "Escreva os nomes", text: "Um nome por linha: digite os nomes, cole uma lista ou use “Importar” para carregar um arquivo. O modo eliminação já vem ativado." },
+      { title: "Gire a roleta", text: "O nome em que ela para é eliminado: sai da roleta e da lista, e o bilhete mostra quantos ainda restam." },
+      { title: "Clique em “Continuar”", text: "O próximo giro começa na hora, com um nome a menos. Repita até sobrar um só." },
+      { title: "O último nome ganha", text: "O bilhete dele mostra a classificação final: primeiro o vencedor, depois todos os outros, do último eliminado ao primeiro." },
+    ],
+    runCaption: "Oito nomes, sete giros, um vencedor: a roleta perde uma fatia a cada giro.",
+    factsTitle: "O que o modo eliminação faz, exatamente",
+    factsLede: "Nenhuma regra escondida: isto é tudo o que acontece entre o primeiro giro e o último.",
+    facts: [
+      { title: "Um nome sai a cada giro", text: "Cada giro sorteia um dos nomes que ainda estão na roleta, todos com a mesma chance, usando o gerador criptográfico do seu navegador (<code>crypto.getRandomValues</code>)." },
+      { title: "Uma classificação, não só um vencedor", text: "A ordem de eliminação classifica a lista inteira: o último eliminado fica em segundo lugar, o penúltimo em terceiro, e assim por diante. Com um único sorteio, dá para distribuir vários prêmios." },
+      { title: "Todo mundo pode voltar", text: "Abaixo da lista, um botão (por exemplo, “Devolver os 3 nomes eliminados”) põe cada nome de volta no seu lugar, entre dois giros. No fim do sorteio, “Recomeçar” faz a mesma coisa." },
+      { title: "A roleta pode girar sozinha", text: "Logo abaixo do “Modo eliminação”, ative “Continuar girando automaticamente”: depois de cada eliminação, o próximo giro começa sozinho, até sobrar um só nome. “Pausar”, no bilhete, interrompe a espera." },
+      { title: "O sorteio fica salvo", text: "Os nomes eliminados e a classificação final ficam salvos no seu navegador, no seu próprio aparelho. Recarregue a página ou feche a aba: o sorteio continua de onde você parou." },
+    ],
+    fairTitle: "Um sorteio por eliminação é justo?",
+    fair: [
+      "Sim, e a conta é rápida. Pegue oito nomes. No primeiro giro, cada um tem 1 chance em 8 de sair. Um nome que continua na roleta tem depois 1 chance em 7 no segundo giro, 1 em 6 no terceiro, e assim por diante.",
+      "Multiplique as etapas e todas as posições se equivalem: cada nome tem exatamente 1 chance em 8 de sair primeiro, 1 em 8 de terminar em segundo e 1 em 8 de ser o último que sobra. A classificação final é uma ordem aleatória da sua lista, em que todas as ordens são igualmente prováveis.",
+      "Ou seja, eliminar não muda a chance de ninguém em relação a um giro único. O que muda é o espetáculo: o suspense dura sete giros em vez de um, e no fim você tem uma classificação completa. Se você só precisa dessa ordem, sem os giros, dá para <a href=\"/embaralhar-lista\">embaralhar a lista</a> em um clique.",
+      "Uma coisa não altera as chances: escrever um nome duas vezes. Uma linha repetida conta uma vez só, então cada nome tem uma única fatia da roleta. O número que aparece acima da lista mostra quantos nomes estão no sorteio. Para duas pessoas com o mesmo nome, acrescente a inicial do sobrenome.",
+    ],
+    usesTitle: "Quando eliminar é melhor que um sorteio único",
+    uses: [
+      { title: "Sorteios e lives", text: "Quem assiste vê os nomes caírem um a um, e o último que sobra leva o prêmio. Com “Continuar girando automaticamente”, basta clicar uma vez em “Girar a roleta” para a eliminação inteira acontecer sozinha enquanto você comenta. Grave a tela: a gravação é a sua prova." },
+      { title: "Na sala de aula", text: "Use a ordem de eliminação como ordem das apresentações, ou deixe o último nome que sobrar escolher a próxima atividade. Ninguém sai duas vezes, ninguém fica esquecido." },
+      { title: "Escolher entre opções", text: "Filmes, restaurantes, nomes para um projeto: coloque todas as opções na roleta e vá eliminando uma por uma até sobrar só uma." },
+      { title: "Festas e desafios", text: "Uma rodada entre amigos em que ganha o último que sobrar, ou a regra ao contrário: os três primeiros eliminados lavam a louça." },
+    ],
+    faqTitle: "Perguntas sobre a roleta de eliminação",
+    faq: [
+      { q: "O último nome que sobra é mesmo sorteado ao acaso?", a: "Sim. Cada giro sorteia um dos nomes restantes com crypto.getRandomValues(), o gerador criptográfico embutido no seu navegador, e todos os nomes que ainda estão na roleta têm a mesma chance. A roleta não tem nenhuma configuração para proteger um nome ou para fazer outro sair." },
+      { q: "A ordem de eliminação favorece alguém?", a: "Não. Cada nome tem a mesma chance de ocupar cada posição: com 10 nomes, 1 chance em 10 de sair primeiro e 1 em 10 de ganhar. Escrever um nome duas vezes não muda nada: uma linha repetida conta uma vez só." },
+      { q: "A roleta consegue fazer a eliminação inteira sozinha?", a: "Sim. Logo abaixo do “Modo eliminação”, ative “Continuar girando automaticamente”: clique uma vez em “Girar a roleta” e ela vai eliminando os nomes, um depois do outro, até sobrar o vencedor. Cada nome eliminado fica alguns segundos na tela; “Pausar”, no bilhete, interrompe a espera e “Continuar” começa o próximo giro." },
+      { q: "Dá para trazer de volta os nomes eliminados?", a: "Sim, entre dois giros: abaixo da lista, um botão (por exemplo, “Devolver os 3 nomes eliminados”) põe cada um de volta no seu lugar. No fim do sorteio, “Recomeçar” faz o mesmo." },
+      { q: "Dá para ver a classificação de novo depois de fechar o bilhete do vencedor?", a: "Sim. Um link “Classificação final” aparece abaixo do botão “Recomeçar” e mostra a classificação de novo, mesmo depois de recarregar a página. No bilhete, você pode copiar a classificação ou compartilhá-la." },
+      { q: "E se eu escrever o mesmo nome duas vezes?", a: "A linha repetida conta uma vez só: o nome tem uma única fatia e a mesma chance que os outros. O número que aparece acima da lista mostra quantos nomes estão no sorteio. Para duas pessoas com o mesmo nome, acrescente a inicial do sobrenome para diferenciar uma da outra." },
+      { q: "Dá para desligar a eliminação?", a: "Sim, é só desativar o “Modo eliminação”, abaixo da lista. A partir daí, a roleta aponta um vencedor a cada giro e nenhum nome sai dela. A mesma opção existe na <a href=\"/sorteio-online\">roleta principal</a>, onde fica desativada até você ativá-la." },
+      { q: "Quanto tempo dura um sorteio por eliminação?", a: "Um giro para cada nome eliminado: 7 giros para 8 nomes, 29 para uma turma de 30. Para uma lista bem mais longa, dá para <a href=\"/embaralhar-lista\">embaralhar a lista</a> e ter a classificação completa em um clique." },
+      { q: "É grátis?", a: "Sim, e não precisa fazer cadastro. O site é mantido por anúncios." },
+    ],
+    linksTitle: "Outros sorteios",
+    links: [
+      { href: "/sorteio-online", title: "Sorteio online", desc: "A roleta principal: um vencedor a cada giro." },
+      { href: "/embaralhar-lista", title: "Embaralhar lista", desc: "A lista inteira em ordem aleatória, em um clique." },
+      { href: "/roleta-de-nomes", title: "Roleta de nomes", desc: "Cole uma lista de nomes e sorteie um ao acaso." },
+      { href: "/sorteador-de-times", title: "Sorteador de times", desc: "Times do mesmo tamanho, sorteados na hora." },
+      { href: "/sorteador-de-numeros", title: "Sorteador de números", desc: "Um ou vários números entre dois limites." },
+      { href: "/roleta-com-porcentagem", title: "Roleta com porcentagem", desc: "Uma roleta em que cada opção tem a sua própria chance." },
     ],
   },
 };
