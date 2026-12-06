@@ -1115,13 +1115,28 @@ const tr: SantaStrings = {
   examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
 };
 
-// Russian, Ukrainian, Czech, Swedish, Romanian: written by their own pass
-// (until then, the English words with the language's date format).
+// Russian, Ukrainian, Czech, Swedish, Romanian. Each language, with any helper
+// it needs, stays between its two markers.
+
+// <santa-lang ru> Russian
 const ru: SantaStrings = { ...en, locale: "ru" };
+// </santa-lang ru>
+
+// <santa-lang uk> Ukrainian
 const uk: SantaStrings = { ...en, locale: "uk" };
+// </santa-lang uk>
+
+// <santa-lang cs> Czech
 const cs: SantaStrings = { ...en, locale: "cs" };
+// </santa-lang cs>
+
+// <santa-lang sv> Swedish
 const sv: SantaStrings = { ...en, locale: "sv" };
+// </santa-lang sv>
+
+// <santa-lang ro> Romanian
 const ro: SantaStrings = { ...en, locale: "ro" };
+// </santa-lang ro>
 
 export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl, pl, tr, ru, uk, cs, sv, ro };
 
