@@ -31,6 +31,10 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
   //  2. Otherwise, that language's home page, which is entirely in it.
   //  3. Only when there is neither does the interface switch in place.
   const handleSelect = (lang: Language) => {
+    // A language picked here is the visitor's choice: the site's address opens
+    // in it from now on (the script of pages/index.astro), and a page in
+    // another language offers the version in this one (Layout.astro).
+    try { localStorage.setItem('rwp:lang', lang); } catch { /* storage off */ }
     const norm = (p: string) => p.replace(/\/$/, '') || '/';
     const here = norm(window.location.pathname);
     const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))

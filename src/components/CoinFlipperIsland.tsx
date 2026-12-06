@@ -1,3 +1,5 @@
+import { Volume2, VolumeX, RotateCcw } from "lucide-react";
+import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { createAudio } from "@/lib/wheel/core";
@@ -136,6 +138,7 @@ const CoinFlipperIsland = ({
   lang = "en",
 }: Props) => {
   const ui = UI[lang] ?? UI.en;
+  const act = actWords(lang);
   const nice = (s: Side) => (s === "heads" ? labelHeads : labelTails);
   const title = (s: Side) => { const w = nice(s).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
   // Letter on a chip of the history. Where both sides start with the same
@@ -249,10 +252,31 @@ const CoinFlipperIsland = ({
     </button>
   );
 
+  // The action bar: in the panel under the launch button on a computer, under
+  // the launch button on a phone (rendered twice, one copy hidden).
+  const actionBar = (
+    <>
+    {/* The action bar of every wheel of the site. */}
+    <ActBar label={act.group}>
+      <button type="button" className="ws-act" data-act="sound" onClick={toggleSound} aria-pressed={soundOn} title={soundOn ? ui.sound : ui.soundOff}>
+        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        <span>{act.sound}</span>
+      </button>
+      {history.length > 0 && (
+        <button type="button" className="ws-act" data-act="reset" onClick={reset}>
+          <RotateCcw aria-hidden="true" />
+          <span>{ui.reset}</span>
+        </button>
+      )}
+      <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
+    </ActBar>
+    </>
+  );
+
   return (
     <div className="ws-bleed">
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
-      <div className="ws" ref={rootRef}>
+      <div className="ws is-fit" ref={rootRef}>
         <section className="ws-stage cf-stage">
           <p className="cf-prompt">{prompt}</p>
           <div className="cf-mat">
@@ -275,6 +299,7 @@ const CoinFlipperIsland = ({
             )}
           </div>
           <div className="ws-launch-mobile">{launch}</div>
+          <div className="ws-acts-mobile">{actionBar}</div>
         </section>
 
         <aside className="ws-panel">
@@ -314,13 +339,10 @@ const CoinFlipperIsland = ({
               )}
             </div>
           </div>
-          <div className="ws-panel-foot">
+          <div className="ws-panel-foot is-desk-only">
             <div className="ws-launch-desk">{launch}</div>
-            <div className="ws-tools">
-              <button type="button" className="ws-tool" onClick={toggleSound} aria-pressed={soundOn}>{soundOn ? ui.sound : ui.soundOff}</button>
-              {history.length > 0 && <button type="button" className="ws-tool" onClick={reset}>{ui.reset}</button>}
-              <span className="ws-tool" aria-hidden="true"><kbd className="kbd-ed">{ui.key}</kbd></span>
-            </div>
+            <div className="ws-acts-desk">{actionBar}</div>
+            <p className="ws-acts-hint" aria-hidden="true"><kbd className="kbd-ed">{ui.key}</kbd></p>
           </div>
         </aside>
       </div>
