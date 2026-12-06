@@ -37,7 +37,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien' },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
-  id: {},
+  id: { '/random-number-picker': '/angka-acak', '/random-number-generator': '/angka-acak', '/random-team-generator': '/bagi-kelompok', '/list-randomizer': '/acak-urutan' },
   // </draw-lang id>
 };
 
@@ -130,7 +130,10 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   ],
   // </draw-lang vi>
   // <draw-lang id> Indonesian
-  id: [],
+  id: [
+    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, diundi acak', icon: 'teams' },
+    { path: '/acak-urutan', label: 'Acak urutan', subtitle: 'Daftar diacak dan diberi nomor', icon: 'order' },
+  ],
   // </draw-lang id>
 };
 

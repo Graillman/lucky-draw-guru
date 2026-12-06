@@ -257,6 +257,35 @@ const UI: Record<string, Ui> = {
   },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
+  id: {
+    names: "Daftar nama", count: (n) => `${n} nama`, placeholder: "Satu nama per baris", tooMany: `Daftar maksimal berisi ${LIST_MAX} nama.`,
+    importFile: "Impor", dedupe: (n) => `Hapus ${n} duplikat`, clear: "Kosongkan",
+    byCount: "Jumlah kelompok", bySize: "Orang per kelompok", settings: "Cara membagi kelompok", fewer: "Kurangi satu", more: "Tambah satu",
+    captains: "Pilih ketua untuk tiap kelompok", team: (i) => `Kelompok ${i + 1}`, captain: "ketua",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      const each = sizes.length === 1 ? ` berisi ${sizes[0]} orang` : `, masing-masing ${sizes[0]} orang`;
+      return `${n} nama · ${sizes.length} kelompok${even ? each : ` (${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} nama siap diacak urutannya`,
+    numbersSummary: (count, min, max, unique) => `${count} angka dari ${min} sampai ${max}${unique && count > 1 ? ", tanpa pengulangan" : ""}`,
+    launch: { teams: "Bagi kelompok", order: "Acak urutan", numbers: "Acak angka" },
+    again: { teams: "Bagi ulang", order: "Acak lagi", numbers: "Acak lagi" },
+    from: "Dari", to: "Sampai", howMany: "Jumlah", unique: "Tanpa pengulangan", sort: "Urutkan dari kecil ke besar",
+    presets: "Rentang umum", span: (lo, hi) => `${lo}–${hi}`,
+    errors: {
+      range: "Masukkan dua bilangan bulat, yang pertama lebih kecil dari yang kedua.",
+      count: `Antara 1 dan ${NUMBERS_MAX} angka per undian.`,
+      unique: "Rentang ini tidak berisi cukup angka untuk undian tanpa pengulangan.",
+    },
+    needTwo: "Tambahkan minimal 2 nama.",
+    copy: "Salin", copied: "Tersalin", link: "Salin tautan", linkCopied: "Tautan disalin", linkTooLong: "Terlalu panjang untuk tautan: salin teksnya saja.", print: "Cetak",
+    drawnAt: (d) => `Diundi pada ${d}`, shared: "Hasil dibuka dari tautan", ownDraw: "Undi sendiri",
+    orderHint: "Daftar sesuai urutan yang kamu tulis. Acak untuk mendapatkan urutan tampil.",
+    privacy: "Nama-namamu tetap di browser ini: tidak ada yang dikirim.", colon: ": ", locale: "id-ID",
+    importFailed: "Berkas ini tidak bisa dibaca. Coba berkas .txt, .csv, atau .xlsx.",
+    examples: ["Putri", "Rizky", "Ayu", "Dimas", "Dewi", "Fajar", "Nabila", "Budi", "Intan", "Bayu", "Sari", "Yusuf"],
+  },
   // </draw-lang id>
 };
 

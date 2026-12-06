@@ -91,6 +91,9 @@ export type DrawSlug =
   | 'quay-so-ngau-nhien'
   // </draw-lang vi>
   // <draw-lang id> Indonesian
+  | 'bagi-kelompok'
+  | 'acak-urutan'
+  | 'angka-acak'
   // </draw-lang id>
   ;
 
@@ -2922,6 +2925,392 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   }
   // </draw-lang vi>
   // <draw-lang id> Indonesian
+  , "bagi-kelompok": {
+    "lang": "id",
+    "tool": "teams",
+    "path": "/bagi-kelompok",
+    "locale": "id_ID",
+    "title": "Bagi kelompok acak: pembagi kelompok dari daftar nama",
+    "description": "Tempel daftar nama, pilih jumlah kelompok atau jumlah orang per kelompok: kelompok sama besar, dibagi secara acak. Salin, bagikan, atau cetak. Gratis.",
+    "h1": "Bagi kelompok acak",
+    "sub": "Kelompok sama besar, dibagi secara acak",
+    "homeLabel": "Beranda",
+    "crumb": "Bagi kelompok acak",
+    "stepsTitle": "Cara membagi kelompok secara acak",
+    "steps": [
+      {
+        "title": "Tempel daftar nama",
+        "text": "Satu nama per baris, atau klik “Impor” untuk mengambil nama dari berkas Excel, CSV, atau TXT. Daftar bisa berisi hingga 500 nama."
+      },
+      {
+        "title": "Pilih cara membagi",
+        "text": "“Jumlah kelompok” atau “Orang per kelompok”. Baris di atas kelompok sudah menunjukkan hasilnya sebelum diundi: “13 nama · 4 kelompok (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Bagi kelompoknya",
+        "text": "Klik “Bagi kelompok”: nama-nama diacak, lalu dibagikan satu per satu seperti membagi kartu. “Bagi ulang” mengundi semuanya dari awal."
+      },
+      {
+        "title": "Simpan hasilnya",
+        "text": "“Salin” mengambil daftar kelompok dalam bentuk teks, siap ditempel di grup WhatsApp kelas; “Salin tautan” membuat alamat yang membuka hasil ini lagi; “Cetak” untuk versi kertas."
+      }
+    ],
+    "factsTitle": "Cara kelompok diundi",
+    "factsLede": "Yang dilakukan alat ini saat kamu menekan tombol.",
+    "facts": [
+      {
+        "title": "Diacak, lalu dibagikan",
+        "text": "Seluruh daftar diacak dengan pengacak kriptografis browsermu, <code>crypto.getRandomValues()</code>, lalu nama-nama dibagikan bergiliran ke setiap kelompok. Setiap orang punya peluang yang sama untuk masuk ke kelompok mana pun."
+      },
+      {
+        "title": "Kelompok sama besar",
+        "text": "Ukuran kelompok tidak pernah berselisih lebih dari satu orang. Kalau kamu memilih jumlah orang per kelompok, tidak ada yang tersisa sendirian: 13 orang yang dibagi berpasangan menjadi lima pasang dan satu kelompok bertiga."
+      },
+      {
+        "title": "Acak, bukan berdasarkan kemampuan",
+        "text": "Alat ini tidak tahu siapa yang paling jago atau paling tua: ia hanya mengundi, tidak menyeimbangkan kekuatan. Di bawah ada cara untuk menyebar pemain terkuat."
+      },
+      {
+        "title": "Nama tetap di perangkatmu",
+        "text": "Daftar disimpan di browsermu dan tidak pernah dikirim. Tautan berbagi membawa hasil setelah tanda #, bagian alamat yang tidak dikirim browser ke server."
+      }
+    ],
+    "usesTitle": "Kapan perlu bagi kelompok acak",
+    "uses": [
+      {
+        "title": "PJOK dan futsal",
+        "text": "Tim terbentuk dalam sepuluh detik, tanpa momen pilih-pilih pemain sampai ada yang terpilih paling akhir."
+      },
+      {
+        "title": "Kerja kelompok dan presentasi",
+        "text": "Berpasangan, bertiga, atau berempat untuk diskusi, proyek, atau presentasi. Undian memecah kelompok yang itu-itu saja di kelas."
+      },
+      {
+        "title": "Lomba 17 Agustus dan mabar",
+        "text": "Tarik tambang, balap bakiak, atau Mobile Legends 5 lawan 5: tempel nama semua peserta, tentukan jumlah kelompok, tampilkan hasilnya di layar."
+      },
+      {
+        "title": "Outbound dan pelatihan",
+        "text": "Meja dengan jumlah orang yang sama untuk workshop atau ice breaking, mempertemukan orang yang biasanya jarang bekerja bersama."
+      }
+    ],
+    "textTitle": "Menyebar pemain terkuat: undi unggulan lebih dulu",
+    "text": [
+      "Undian murni bisa saja menaruh tiga pemain terbaik di tim yang sama. Kalau kemampuan penting, tiru cara undian turnamen: satu pot untuk setiap tingkat kemampuan. Undi dulu para unggulan, satu per tim, baru kemudian sisanya.",
+      "Dengan alat ini, tempel hanya nama pemain terkuat, sebanyak jumlah kelompok, lalu klik “Bagi kelompok”: setiap kelompok mendapat satu. Catat hasilnya, ulangi dengan pemain lainnya dan jumlah kelompok yang sama, lalu gabungkan hasil kedua undian sesuai nomor kelompok. Setiap kelompok punya satu pemain kuat, dan sisanya murni keberuntungan."
+    ],
+    "faqTitle": "Pertanyaan tentang bagi kelompok acak",
+    "faq": [
+      {
+        "q": "Bagaimana cara membagi kelompok secara acak?",
+        "a": "Tempel satu nama per baris, pilih jumlah kelompok atau jumlah orang per kelompok, lalu klik “Bagi kelompok”. Daftar diacak dan nama-nama dibagikan satu per satu. Gratis dan tanpa perlu mendaftar."
+      },
+      {
+        "q": "Bagaimana kalau jumlah orangnya tidak pas?",
+        "a": "Ukuran kelompok berselisih paling banyak satu orang. Kalau kamu memilih jumlah orang per kelompok, orang yang tersisa akan bergabung ke kelompok yang ada, atau membentuk satu kelompok lagi kalau jumlahnya cukup: tidak ada yang sendirian. Baris di atas kelompok menunjukkan ukuran setiap kelompok sebelum diundi."
+      },
+      {
+        "q": "Apakah kelompoknya seimbang dari segi kemampuan?",
+        "a": "Tidak. Undiannya murni acak dan tidak memperhitungkan kemampuan atau usia. Untuk menyebar pemain terkuat, undi mereka dulu secara terpisah, satu per kelompok, lalu undi sisanya."
+      },
+      {
+        "q": "Bisakah memilih ketua kelompok?",
+        "a": "Bisa: aktifkan “Pilih ketua untuk tiap kelompok”. Nama pertama yang dibagikan ke setiap kelompok ditandai sebagai ketua. Karena daftar diacak sebelum dibagikan, setiap orang punya peluang yang sama untuk menjadi ketua."
+      },
+      {
+        "q": "Bagaimana cara menyimpan atau membagikan hasilnya?",
+        "a": "“Salin” menyalin daftar kelompok ke papan klip, siap ditempel di pesan. “Salin tautan” membuat alamat yang membuka hasil ini lagi beserta tanggalnya. “Cetak” hanya mencetak kelompoknya."
+      },
+      {
+        "q": "Apakah tautan membuktikan undiannya jujur?",
+        "a": "Tidak: tautan berisi hasilnya, tetapi tidak menunjukkan berapa kali undian dilakukan sebelumnya. Kalau ada hadiah atau hal penting yang dipertaruhkan, lakukan undian di depan semua peserta."
+      },
+      {
+        "q": "Apakah nama-nama saya disimpan?",
+        "a": "Hanya di browsermu, supaya masih ada saat kamu kembali dan bisa dipakai di alat undian lainnya. Tidak ada yang dikirim ke server; tombol “Kosongkan” menghapus seluruh daftar."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/acak-urutan",
+        "title": "Acak urutan",
+        "desc": "Daftar yang sama, diacak dan diberi nomor."
+      },
+      {
+        "href": "/angka-acak",
+        "title": "Angka acak",
+        "desc": "Satu atau beberapa angka dalam rentang pilihanmu."
+      },
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Roda: satu pemenang acak dari daftarmu."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Lempar koin",
+        "desc": "Tim mana yang mulai duluan? Gambar atau angka, tepat 50/50 (bahasa Inggris)."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Pemilih murid di kelas",
+        "desc": "Panggil murid satu per satu, tidak ada yang dua kali (bahasa Inggris)."
+      }
+    ]
+  }
+  , "acak-urutan": {
+    "lang": "id",
+    "tool": "order",
+    "path": "/acak-urutan",
+    "locale": "id_ID",
+    "title": "Acak urutan nama: urutan acak untuk presentasi dan lomba",
+    "description": "Tempel daftar nama dan acak jadi urutan bernomor: urutan maju presentasi, giliran lomba, jadwal piket, urutan arisan. Salin, bagikan, atau cetak. Gratis.",
+    "h1": "Acak urutan",
+    "sub": "Acak daftar, dapatkan urutan bernomor",
+    "homeLabel": "Beranda",
+    "crumb": "Acak urutan",
+    "stepsTitle": "Cara mengacak urutan daftar",
+    "steps": [
+      {
+        "title": "Tempel daftarmu",
+        "text": "Satu nama per baris: murid, pembicara, tim, topik. Kamu juga bisa klik “Impor” untuk mengambil daftar dari berkas Excel, CSV, atau TXT."
+      },
+      {
+        "title": "Acak urutannya",
+        "text": "Klik “Acak urutan”. Seluruh daftar diacak sekaligus dan setiap nama mendapat nomor urut."
+      },
+      {
+        "title": "Tampilkan, salin, cetak",
+        "text": "Urutannya mudah dibaca di proyektor. “Salin” mengambil daftar bernomor, “Salin tautan” membuat alamat yang membuka hasil ini lagi, “Cetak” menghasilkan selembar kertas untuk ditempel di mading."
+      }
+    ],
+    "factsTitle": "Cara urutan diundi",
+    "factsLede": "Satu kali pengacakan penuh, bukan serangkaian undian terpisah.",
+    "facts": [
+      {
+        "title": "Pengacakan Fisher–Yates",
+        "text": "Alat ini memakai metode Fisher–Yates dengan pengacak kriptografis browser, <code>crypto.getRandomValues()</code>. Setiap urutan yang mungkin punya peluang yang sama: 120 urutan untuk 5 nama, lebih dari 3,6 juta untuk 10 nama."
+      },
+      {
+        "title": "Setiap nama tepat satu kali",
+        "text": "Ini undian tanpa pengembalian: tidak ada yang maju dua kali, tidak ada yang terlewat. Dua baris yang sama dihitung sebagai dua orang; kalau ada nama yang berulang, muncul tombol untuk menghapus duplikatnya."
+      },
+      {
+        "title": "Tidak ada posisi yang diuntungkan",
+        "text": "Berada di atas atau di bawah daftarmu tidak mengubah apa pun: setiap nama punya peluang yang sama untuk mendapat nomor berapa pun, pertama maupun terakhir."
+      },
+      {
+        "title": "Nama tetap di perangkatmu",
+        "text": "Daftar disimpan di browsermu dan tidak pernah dikirim. Tautan berbagi membawa hasil setelah tanda #, bagian alamat yang tidak dikirim browser ke server."
+      }
+    ],
+    "usesTitle": "Kapan perlu mengacak urutan",
+    "uses": [
+      {
+        "title": "Presentasi dan ujian lisan",
+        "text": "Urutan maju diundi di depan kelas: tidak ada lagi saling tunjuk siapa yang maju duluan."
+      },
+      {
+        "title": "Lomba dan pertandingan",
+        "text": "Urutan tampil lomba pidato, giliran main, atau pembagian lintasan, tanpa perlu gulungan kertas."
+      },
+      {
+        "title": "Jadwal piket",
+        "text": "Acak daftar kelas untuk membagi giliran piket dalam seminggu, supaya tidak ada yang merasa selalu kebagian hari Senin."
+      },
+      {
+        "title": "Urutan arisan",
+        "text": "Kelompok arisan yang menentukan urutan penerima di awal periode bisa mengacak daftar anggota sekali, lalu membagikan tautannya ke grup."
+      }
+    ],
+    "textTitle": "Semua urutan sekaligus, atau satu nama setiap kali?",
+    "text": [
+      "Dua cara mengundi ini sama acaknya. Mengundi seluruh urutan sekaligus cocok kalau jadwal harus diumumkan atau ditempel lebih dulu: semua orang tahu kapan gilirannya. Mengundi satu nama setiap kali dengan <a class=\"link-ink\" href=\"/id\">roda putar</a> dan tombol “Hapus pemenang & putar lagi” menjaga ketegangan: tidak ada yang tahu siapa berikutnya.",
+      "Secara matematis, keduanya sama-sama undian tanpa pengembalian: dengan cara mana pun, setiap urutan lengkap punya peluang yang sama. Pilih sesuai suasana yang kamu inginkan, bukan karena salah satunya lebih adil."
+    ],
+    "faqTitle": "Pertanyaan tentang acak urutan",
+    "faq": [
+      {
+        "q": "Bagaimana cara mengacak urutan daftar?",
+        "a": "Tempel satu nama per baris lalu klik “Acak urutan”. Seluruh daftar diacak dan diberi nomor. Gratis, tanpa perlu mendaftar, dan daftarnya tetap di browsermu."
+      },
+      {
+        "q": "Apakah urutannya benar-benar acak?",
+        "a": "Ya. Pengacakan memakai crypto.getRandomValues(), pengacak kriptografis browser, dengan metode Fisher–Yates: setiap urutan yang mungkin punya peluang yang persis sama."
+      },
+      {
+        "q": "Bisakah mengacak urutan beberapa kelompok?",
+        "a": "Bisa, satu kelompok setiap kali: tempel daftar kelompok pertama, acak, salin atau cetak hasilnya, lalu lanjut ke kelompok berikutnya. Untuk membagi orang ke dalam kelompok lebih dulu, pakai <a class=\"link-ink\" href=\"/bagi-kelompok\">bagi kelompok acak</a>."
+      },
+      {
+        "q": "Bisakah membagi topik secara acak?",
+        "a": "Bisa: acak urutan murid, lalu acak urutan topik, dan pasangkan kedua daftar sesuai nomornya. Murid nomor 1 mendapat topik nomor 1, dan seterusnya."
+      },
+      {
+        "q": "Bagaimana menampilkan urutan di proyektor atau mencetaknya?",
+        "a": "Hasilnya berupa lembar bernomor, dalam dua kolom kalau daftarnya panjang. “Cetak” hanya mencetak lembar itu, tanpa bagian lain dari halaman."
+      },
+      {
+        "q": "Bagaimana membuktikan urutannya hanya diundi sekali?",
+        "a": "Undi di depan orang-orang yang bersangkutan: itulah satu-satunya bukti yang berarti. Tautan berbagi membuka hasilnya lagi beserta tanggalnya, tetapi tidak menunjukkan berapa kali pengacakan dilakukan sebelumnya."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/bagi-kelompok",
+        "title": "Bagi kelompok acak",
+        "desc": "Daftar yang sama, dibagi menjadi kelompok sama besar."
+      },
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Satu nama setiap kali, biar tetap seru."
+      },
+      {
+        "href": "/angka-acak",
+        "title": "Angka acak",
+        "desc": "Satu atau beberapa angka dalam rentang pilihanmu."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Pemilih murid di kelas",
+        "desc": "Panggil murid satu per satu, tidak ada yang dua kali (bahasa Inggris)."
+      },
+      {
+        "href": "/wheel-spinner-for-presentations",
+        "title": "Undian resmi bersertifikat",
+        "desc": "Layar penuh dan hasil yang bisa diperiksa, untuk acara (bahasa Inggris)."
+      }
+    ]
+  }
+  , "angka-acak": {
+    "lang": "id",
+    "tool": "numbers",
+    "path": "/angka-acak",
+    "locale": "id_ID",
+    "title": "Angka acak: acak angka 1–100 atau rentang apa pun, gratis",
+    "description": "Acak satu atau beberapa angka di antara dua batas, dengan atau tanpa pengulangan: nomor doorprize, nomor absen, dadu. Gratis, tanpa perlu mendaftar.",
+    "h1": "Generator angka acak",
+    "sub": "Satu atau beberapa angka, di antara dua batas",
+    "homeLabel": "Beranda",
+    "crumb": "Generator angka acak",
+    "stepsTitle": "Cara mengacak angka",
+    "steps": [
+      {
+        "title": "Tentukan rentangnya",
+        "text": "Angka terkecil dan terbesar yang bisa keluar, keduanya ikut diundi: 1 sampai 100, 1 sampai 6 untuk dadu, 1 sampai jumlah kupon yang dibagikan untuk doorprize."
+      },
+      {
+        "title": "Pilih jumlah angka",
+        "text": "Bisa 1 sampai 100 angka sekali undi. “Tanpa pengulangan” memastikan angka yang sama tidak keluar dua kali."
+      },
+      {
+        "title": "Acak",
+        "text": "Klik “Acak angka”: bola-bola keluar satu per satu. “Urutkan dari kecil ke besar” merapikan urutannya; “Salin” mengambil daftar angkanya, “Salin tautan” membuat alamat yang membuka hasil ini lagi."
+      }
+    ],
+    "factsTitle": "Cara angka diundi",
+    "factsLede": "Yang membuat setiap angka punya peluang yang sama.",
+    "facts": [
+      {
+        "title": "Pengacak kriptografis",
+        "text": "Setiap angka berasal dari <code>crypto.getRandomValues()</code>, pengacak kriptografis browser, bukan dari rumus yang bisa ditebak."
+      },
+      {
+        "title": "Tidak ada angka yang diuntungkan",
+        "text": "Alat ini membuang nilai-nilai yang bisa membuat undian berat sebelah (disebut “bias modulo”): setiap angka dalam rentang punya peluang yang persis sama."
+      },
+      {
+        "title": "Dengan atau tanpa pengembalian",
+        "text": "“Tanpa pengulangan” berarti undian tanpa pengembalian: angka yang sudah keluar tidak bisa keluar lagi. Matikan untuk undian dengan pengembalian, seperti melempar dadu berkali-kali."
+      },
+      {
+        "title": "Tidak ada yang dikirim",
+        "text": "Undian berlangsung di browsermu. Pengaturanmu juga disimpan di sana untuk kunjungan berikutnya."
+      }
+    ],
+    "usesTitle": "Untuk apa angka acak",
+    "uses": [
+      {
+        "title": "Doorprize dan kupon undian",
+        "text": "Jalan sehat, family gathering, acara kantor: beri nomor pada kupon, atur rentang dari 1 sampai kupon terakhir yang dibagikan, lalu isi “Jumlah” sesuai banyaknya hadiah."
+      },
+      {
+        "title": "Nomor absen di kelas",
+        "text": "Acak satu angka dari 1 sampai jumlah murid, lalu panggil pemilik nomor absen itu: bukan selalu murid yang duduk paling depan yang ditunjuk."
+      },
+      {
+        "title": "Dadu ular tangga dan monopoli",
+        "text": "Tidak ada dadu? Atur rentang 1 sampai 6. Untuk dua dadu sekaligus, isi “Jumlah” dengan 2 dan matikan “Tanpa pengulangan”."
+      },
+      {
+        "title": "Nomor soal dan sampel",
+        "text": "Nomor soal latihan, halaman acak, atau sampel baris dari sebuah tabel."
+      }
+    ],
+    "textTitle": "Dengan atau tanpa pengembalian: pilih yang mana?",
+    "text": [
+      "Dalam undian tanpa pengembalian, setiap angka hanya bisa keluar sekali: seperti undian doorprize, satu kupon hanya memenangkan satu hadiah. Dalam undian dengan pengembalian, angka yang sudah keluar bisa keluar lagi: seperti dadu yang dilempar ulang, angka 6 bisa muncul tiga kali berturut-turut.",
+      "Perbedaan ini mengubah peluang. Mengambil 5 angka tanpa pengembalian dari 1 sampai 49 menghasilkan 1.906.884 kombinasi, semuanya sama mungkin. Dengan pengembalian, setiap undian tidak bergantung pada undian sebelumnya: angka yang baru keluar punya peluang yang sama untuk keluar lagi seperti angka lain."
+    ],
+    "faqTitle": "Pertanyaan tentang angka acak",
+    "faq": [
+      {
+        "q": "Bagaimana cara mengacak satu angka?",
+        "a": "Isi angka terkecil dan terbesar, biarkan “Jumlah” di angka 1, lalu klik “Acak angka”. Kedua batas ikut diundi."
+      },
+      {
+        "q": "Apakah hasilnya benar-benar acak?",
+        "a": "Ya. Angka-angkanya berasal dari crypto.getRandomValues(), pengacak kriptografis browser, dan alat ini mengoreksi bias modulo: setiap angka dalam rentang punya peluang yang persis sama."
+      },
+      {
+        "q": "Bisakah mengacak beberapa angka tanpa pengulangan?",
+        "a": "Bisa, sampai 100 angka per undian. Dengan “Tanpa pengulangan”, setiap angka hanya keluar sekali, jadi rentangnya harus berisi paling sedikit sebanyak angka yang kamu minta."
+      },
+      {
+        "q": "Bisakah memakai angka negatif atau angka yang sangat besar?",
+        "a": "Bisa: bilangan bulat, termasuk bilangan negatif, dalam rentang paling banyak satu miliar nilai. Bilangan desimal tidak didukung."
+      },
+      {
+        "q": "Bagaimana memilih pemenang giveaway dengan angka?",
+        "a": "Beri nomor pada peserta dalam urutan yang bisa diperiksa semua orang, misalnya urutan komentar, umumkan aturannya lebih dulu, lalu acak satu angka dari 1 sampai jumlah peserta. Untuk mengundi langsung dari daftar nama, pakai <a class=\"link-ink\" href=\"/id\">roda putar</a>."
+      },
+      {
+        "q": "Bisakah alat ini meramal angka yang akan keluar?",
+        "a": "Tidak. Alat ini mengacak angka: tidak ada alat yang bisa meramal hasil undian yang akan datang, dan angka yang sudah keluar tidak lebih besar atau lebih kecil peluangnya untuk keluar lagi."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Roda: satu pemenang acak dari daftarmu."
+      },
+      {
+        "href": "/bagi-kelompok",
+        "title": "Bagi kelompok acak",
+        "desc": "Daftar yang dibagi menjadi kelompok sama besar."
+      },
+      {
+        "href": "/acak-urutan",
+        "title": "Acak urutan",
+        "desc": "Daftar yang diacak dan diberi nomor."
+      },
+      {
+        "href": "/random-number-picker",
+        "title": "Roda angka",
+        "desc": "Rentang pendek di roda yang berputar, satu bagian per angka (bahasa Inggris)."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Lempar koin",
+        "desc": "Gambar atau angka, tepat 50/50 (bahasa Inggris)."
+      }
+    ]
+  }
   // </draw-lang id>
 };
 
