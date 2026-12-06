@@ -28,10 +28,10 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde' },
   // </draw-lang nl>
   // <draw-lang ja> Japanese
-  ja: {},
+  ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime' },
   // </draw-lang ja>
   // <draw-lang ko> Korean
-  ko: {},
+  ko: { '/random-number-picker': '/raendeom-sutja-saengseonggi', '/random-number-generator': '/raendeom-sutja-saengseonggi', '/random-team-generator': '/tim-nanugi', '/list-randomizer': '/sunseo-jeonghagi' },
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
   vi: {},
@@ -126,10 +126,16 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   sv: [SANTA.sv],
   ro: [SANTA.ro],
   // <draw-lang ja> Japanese
-  ja: [],
+  ja: [
+    { path: '/chiimu-wake', label: 'チーム分け', subtitle: '同じ人数のチームをランダムに作成', icon: 'teams' },
+    { path: '/junban-kime', label: '順番決め', subtitle: 'リストをシャッフルして番号順に', icon: 'order' },
+  ],
   // </draw-lang ja>
   // <draw-lang ko> Korean
-  ko: [],
+  ko: [
+    { path: '/tim-nanugi', label: '팀 나누기', subtitle: '인원을 맞춰 무작위로 팀 구성', icon: 'teams' },
+    { path: '/sunseo-jeonghagi', label: '순서 정하기', subtitle: '목록을 섞어 번호 순서대로', icon: 'order' },
+  ],
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
   vi: [],

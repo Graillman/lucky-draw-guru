@@ -20,6 +20,9 @@ const page: LocalePage = {
   ],
   toolsTitle: 'ほかのルーレット',
   tools: [
+    { href: '/chiimu-wake', t: 'チーム分け', d: '名前のリストを、人数の差が最大1人のチームにランダムに分けます。' },
+    { href: '/junban-kime', t: '順番決め', d: 'リストをシャッフルして、発表順などの順番をランダムに決めます。' },
+    { href: '/ransu-seisei', t: '乱数生成', d: '範囲を決めて、ランダムな数字を1つまたは複数引きます。重複なしも選べます。' },
     { href: '/wheel-spinner-for-presentations', t: '公式抽選（証明書つき）', d: '当選者と補欠を順番に抽選し、誰でも確認できる証明書とストーリー用の画像を作成します（英語）。' },
     { href: '/weighted-random-picker', t: '確率つきルーレット', d: '項目ごとに確率をパーセントで設定して抽選します（英語）。' },
     { href: '/instagram-giveaway-picker', t: 'Instagram プレゼント抽選', d: '投稿のコメントをまとめて読み込み、重複を除いて当選者を選びます（英語）。' },
