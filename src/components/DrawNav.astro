@@ -3,7 +3,7 @@
 // wheel, teams, an order of passage, an elimination, numbers, weighted odds,
 // Secret Santa.
 // The page being read is marked as the current one.
-interface Props { lang: keyof typeof NAV; current: string }
+interface Props { lang: string; current: string }
 const { lang, current } = Astro.props;
 
 const NAV = {
@@ -79,14 +79,31 @@ const NAV = {
       { href: '/babbo-natale-segreto', text: 'Babbo Natale segreto' },
     ],
   },
+  // <draw-lang ru> Russian
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  // </draw-lang id>
 };
-const nav = NAV[lang];
+// A language without its row shows none.
+const nav = (NAV as Record<string, { label: string; items: { href: string; text: string }[] }>)[lang];
 ---
-<nav class="draw-nav" aria-label={nav.label}>
+{nav && <nav class="draw-nav" aria-label={nav.label}>
   {nav.items.map(({ href, text }) => (
     <a href={href} aria-current={href === current ? 'page' : undefined}>{text}</a>
   ))}
-</nav>
+</nav>}
 <script is:inline>
   // On a phone the row scrolls sideways: start it with the current page's
   // link in view (the last ones would otherwise be off screen).

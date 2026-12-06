@@ -23,7 +23,7 @@ interface QA { q: string; a: string }
 interface Link { href: string; title: string; desc: string }
 
 /** The languages these pages exist in; the first one is the default of each hreflang cluster. */
-export const DRAW_LANGS = ['en', 'fr', 'es', 'pt', 'de', 'it'] as const;
+export const DRAW_LANGS = ['en', 'fr', 'es', 'pt', 'de', 'it', 'ru', 'pl', 'tr', 'nl', 'ja', 'ko', 'vi', 'id'] as const;
 export type DrawLang = (typeof DRAW_LANGS)[number];
 
 export interface DrawPage {
@@ -70,7 +70,26 @@ export type DrawSlug =
   | 'zufallszahlengenerator'
   | 'generatore-di-squadre-casuali'
   | 'ordine-casuale'
-  | 'generatore-di-numeri-casuali';
+  | 'generatore-di-numeri-casuali'
+  // Added languages: each one's slugs, and below each one's pages, stay
+  // between that language's two markers.
+  // <draw-lang ru> Russian
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  // </draw-lang id>
+  ;
 
 export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   "tirage-au-sort-equipes": {
@@ -2499,6 +2518,22 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       }
     ]
   }
+  // <draw-lang ru> Russian
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  // </draw-lang id>
 };
 
 const SITE = 'https://realwheelpicker.com';

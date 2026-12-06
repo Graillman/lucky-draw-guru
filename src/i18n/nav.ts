@@ -15,6 +15,30 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes', '/random-number-picker': '/sorteador-de-numeros', '/random-number-generator': '/sorteador-de-numeros', '/random-team-generator': '/sorteador-de-times', '/list-randomizer': '/embaralhar-lista', '/elimination-wheel': '/roleta-de-eliminacao' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni', '/random-number-picker': '/generatore-di-numeri-casuali', '/random-number-generator': '/generatore-di-numeri-casuali', '/random-team-generator': '/generatore-di-squadre-casuali', '/list-randomizer': '/ordine-casuale', '/elimination-wheel': '/ruota-a-eliminazione' },
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator', '/random-number-generator': '/zufallszahlengenerator', '/random-team-generator': '/gruppen-einteilen', '/list-randomizer': '/liste-mischen', '/elimination-wheel': '/gluecksrad-mit-ausscheiden' },
+  // <draw-lang ru> Russian
+  ru: {},
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  pl: {},
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  tr: {},
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  nl: {},
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  ja: {},
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  ko: {},
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  vi: {},
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  id: {},
+  // </draw-lang id>
 };
 
 /** Secret Santa has a page in nine languages, each under the name people search for. */
@@ -77,14 +101,34 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/ordine-casuale', label: 'Ordine casuale', subtitle: 'Un elenco mescolato e numerato', icon: 'order' },
     { path: '/ruota-a-eliminazione', label: 'Ruota a eliminazione', subtitle: "A ogni giro esce un nome, vince l'ultimo", icon: 'elimination' },
   ],
+  // <draw-lang nl> Dutch
   nl: [SANTA.nl],
+  // </draw-lang nl>
+  // <draw-lang pl> Polish
   pl: [SANTA.pl],
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
   tr: [SANTA.tr],
+  // </draw-lang tr>
+  // <draw-lang ru> Russian
   ru: [SANTA.ru],
+  // </draw-lang ru>
   uk: [SANTA.uk],
   cs: [SANTA.cs],
   sv: [SANTA.sv],
   ro: [SANTA.ro],
+  // <draw-lang ja> Japanese
+  ja: [],
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  ko: [],
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  vi: [],
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  id: [],
+  // </draw-lang id>
 };
 
 /** The tools present in every language, with the address of their English page, ordered by search traffic. */

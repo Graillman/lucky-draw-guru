@@ -20,7 +20,7 @@ const page = DRAW_PAGES[Astro.props.slug];
 const url = `https://realwheelpicker.com${page.path}`;
 const homeUrl = `https://realwheelpicker.com${homePath(page.lang)}`;
 // Currency of the free offer in the structured data: as on each language's home page.
-const CURRENCY: Record<string, string> = { en: 'USD', pt: 'BRL' };
+const CURRENCY: Record<string, string> = { en: 'USD', pt: 'BRL', ru: 'RUB', pl: 'PLN', tr: 'TRY', ja: 'JPY', ko: 'KRW', vi: 'VND', id: 'IDR' };
 
 const jsonLd = {
   "@context": "https://schema.org",

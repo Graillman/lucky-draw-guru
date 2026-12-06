@@ -212,6 +212,22 @@ const UI: Record<string, Ui> = {
     importFailed: "Impossibile leggere questo file. Prova con un file .txt, .csv o .xlsx.",
     examples: ["Sofia", "Leonardo", "Giulia", "Francesco", "Aurora", "Alessandro", "Ginevra", "Lorenzo", "Alice", "Mattia", "Emma", "Tommaso"],
   },
+  // <draw-lang ru> Russian
+  // </draw-lang ru>
+  // <draw-lang pl> Polish
+  // </draw-lang pl>
+  // <draw-lang tr> Turkish
+  // </draw-lang tr>
+  // <draw-lang nl> Dutch
+  // </draw-lang nl>
+  // <draw-lang ja> Japanese
+  // </draw-lang ja>
+  // <draw-lang ko> Korean
+  // </draw-lang ko>
+  // <draw-lang vi> Vietnamese
+  // </draw-lang vi>
+  // <draw-lang id> Indonesian
+  // </draw-lang id>
 };
 
 // The colours of the wheel, in turn; `ink` says which ones need dark text.
