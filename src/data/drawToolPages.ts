@@ -78,8 +78,14 @@ export type DrawSlug =
   // <draw-lang pl> Polish
   // </draw-lang pl>
   // <draw-lang tr> Turkish
+  | 'rastgele-takim-olusturma'
+  | 'rastgele-siralama'
+  | 'rastgele-sayi-uretici'
   // </draw-lang tr>
   // <draw-lang nl> Dutch
+  | 'teams-maken'
+  | 'willekeurige-volgorde'
+  | 'random-nummer-generator'
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   // </draw-lang ja>
@@ -2523,8 +2529,814 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   // <draw-lang pl> Polish
   // </draw-lang pl>
   // <draw-lang tr> Turkish
+  // A comma first: the page before this block ends without one.
+  ,
+  "rastgele-takim-olusturma": {
+    "lang": "tr",
+    "tool": "teams",
+    "path": "/rastgele-takim-olusturma",
+    "locale": "tr_TR",
+    "title": "Rastgele takım oluşturma: isimleri eşit takımlara ayır",
+    "description": "İsimleri yapıştır, takım sayısını ya da takım başına kişi sayısını seç: eşit büyüklükte takımlar kurayla belirlenir. Kopyala, paylaş, yazdır. Ücretsiz.",
+    "h1": "Rastgele takım oluşturma",
+    "sub": "Eşit büyüklükte takımlar, kurayla",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele takım oluşturma",
+    "stepsTitle": "Rastgele takımlar nasıl oluşturulur?",
+    "steps": [
+      {
+        "title": "İsimleri yapıştır",
+        "text": "Her satıra bir isim yaz ya da bir Excel, CSV veya metin dosyası içe aktar. Liste en fazla 500 isim alır."
+      },
+      {
+        "title": "Ayırma şeklini seç",
+        "text": "“Takım sayısı” ya da “Takım başına kişi”. Takımların üstündeki satır, kaç kişilik takımlar çıkacağını çekilişten önce gösterir: “13 isim · 4 takım (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Takımları oluştur",
+        "text": "“Takımları oluştur” düğmesine bas: isimler karıştırılır, sonra iskambil kâğıdı dağıtır gibi tek tek takımlara verilir. “Yeni takımlar oluştur” bütün çekilişi baştan yapar."
+      },
+      {
+        "title": "Sonucu sakla",
+        "text": "“Kopyala” takımları WhatsApp grubuna yapıştırmaya hazır bir metin olarak verir; “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres verir; “Yazdır” ise takımları yazıcıdan çıkarır."
+      }
+    ],
+    "factsTitle": "Takımlar nasıl belirlenir?",
+    "factsLede": "Düğmeye bastığında olanlar.",
+    "facts": [
+      {
+        "title": "Önce karıştırma, sonra dağıtma",
+        "text": "Listenin tamamı tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile karıştırılır, sonra isimler sırayla takımlara dağıtılır. Her takım için herkesin şansı aynıdır."
+      },
+      {
+        "title": "Eşit büyüklükte takımlar",
+        "text": "Takımların büyüklüğü arasındaki fark hiçbir zaman bir kişiyi geçmez. Takım başına kişi sayısı seçtiğinde kimse tek başına kalmaz: 13 kişi ikişer ikişer ayrılınca beş ikili ve bir üçlü çıkar."
+      },
+      {
+        "title": "Şans, seviye değil",
+        "text": "Araç oyuncuların yaşını da seviyesini de bilmez: kura çeker, güçleri dengelemez. Güçlü oyuncuları takımlara dağıtmanın bir yolu aşağıda."
+      },
+      {
+        "title": "İsimler sende kalır",
+        "text": "Liste tarayıcında saklanır ve hiçbir yere gönderilmez. Paylaşım bağlantısı sonucu # işaretinden sonra taşır; tarayıcılar adresin bu kısmını sunucuya göndermez."
+      }
+    ],
+    "usesTitle": "Takımları kurayla belirlemek ne işe yarar?",
+    "uses": [
+      {
+        "title": "Beden eğitimi dersi",
+        "text": "On saniyede kurulan takımlar; kaptanların sırayla oyuncu seçtiği ve birinin hep sona kaldığı o an olmadan."
+      },
+      {
+        "title": "Grup çalışmaları",
+        "text": "Proje ödevi, deney ya da sunum için ikili, üçlü ya da dörtlü gruplar. Kura, hep aynı arkadaşlarla çalışma alışkanlığını bozar."
+      },
+      {
+        "title": "Halı saha ve turnuvalar",
+        "text": "Halı saha maçı, voleybol, eşli okey, konsol turnuvası: isimleri yapıştır, takım sayısını belirle, sonucu ekrana yansıt."
+      },
+      {
+        "title": "Şirket etkinlikleri",
+        "text": "Bir atölye, bilgi yarışması ya da kaynaşma etkinliği için eşit masalar; birlikte çalışmaya alışık olmayan kişilerle."
+      }
+    ],
+    "textTitle": "Güçlü oyuncuları dağıtmak: torba usulü",
+    "text": [
+      "Tamamen şansa bırakılan bir kura, en iyi üç oyuncuyu aynı takıma düşürebilir. Seviye önemliyse büyük turnuvaların kura çekimlerindeki gibi yap: her seviye için bir torba. Önce seri başları çekilir, her takıma bir tane; sonra grubun geri kalanı.",
+      "Bu araçla şöyle yapılır: yalnızca en güçlü oyuncuları, takım sayısı kadar, yapıştır ve takımları oluştur; her takıma bir tane düşer. Sonucu not al, sonra kalan oyuncularla ve aynı takım sayısıyla yeniden çek, iki çekilişi birleştir. Her takımın bir güçlü oyuncusu olur, geri kalan her şeyi kura belirler."
+    ],
+    "faqTitle": "Rastgele takım oluşturma hakkında sorular",
+    "faq": [
+      {
+        "q": "Rastgele takımlar nasıl oluşturulur?",
+        "a": "Her satıra bir isim yapıştır, takım sayısını ya da takım başına kişi sayısını seç ve “Takımları oluştur” düğmesine bas. Liste karıştırılır ve isimler tek tek dağıtılır. Ücretsizdir, üyelik gerekmez."
+      },
+      {
+        "q": "Kişi sayısı tam bölünmezse ne olur?",
+        "a": "Takımların büyüklüğü en fazla bir kişi farklı olur. Takım başına kişi sayısı seçtiğinde artan kişiler takımlara katılır; yeterince çoklarsa bir takım daha kurarlar: kimse tek başına kalmaz. Takımların üstündeki satır, büyüklükleri çekilişten önce gösterir."
+      },
+      {
+        "q": "Takımlar seviyeye göre dengeleniyor mu?",
+        "a": "Hayır. Çekiliş tamamen şansa dayanır; ne seviyeyi ne de yaşı hesaba katar. En iyileri dağıtmak için önce onları kendi aralarında, her takıma bir kişi düşecek şekilde çek; sonra grubun geri kalanını çek."
+      },
+      {
+        "q": "Kaptan da seçilebilir mi?",
+        "a": "Evet: “Her takıma bir kaptan seç” seçeneğini aç. Her takıma dağıtılan ilk isim kaptan olarak işaretlenir. Liste dağıtımdan önce karıştırıldığı için herkesin kaptan olma şansı aynıdır."
+      },
+      {
+        "q": "Sonucu nasıl saklarım ya da paylaşırım?",
+        "a": "“Kopyala” takımları panoya metin olarak kopyalar; bir mesaja yapıştırmaya hazırdır. “Bağlantıyı kopyala” bu sonucu tarihiyle birlikte yeniden açan bir adres verir. “Yazdır” yalnızca takımları yazdırır."
+      },
+      {
+        "q": "Bağlantı, çekilişin dürüst yapıldığını kanıtlar mı?",
+        "a": "Hayır: bağlantı sonucu taşır ama ondan önce kaç çekiliş yapıldığını söylemez. Ortada bir ödül ya da önemli bir karar varsa çekilişi ilgili kişilerin önünde yap."
+      },
+      {
+        "q": "İsimlerim kaydediliyor mu?",
+        "a": "Yalnızca tarayıcında; böylece onları bir sonraki ziyaretinde ve diğer kura araçlarında yeniden bulursun. Hiçbir şey sunucuya gönderilmez; “Temizle” listeyi boşaltır."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/rastgele-siralama",
+        "title": "Rastgele sıralama",
+        "desc": "Aynı liste, karıştırılıp numaralandırılmış."
+      },
+      {
+        "href": "/rastgele-sayi-uretici",
+        "title": "Rastgele sayı üretici",
+        "desc": "İki sınır arasında bir ya da birkaç sayı."
+      },
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Sınıfın önünde, her seferinde bir isim."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Sınıfta öğrenci seçici",
+        "desc": "Öğrencileri tek tek çağır, kimse iki kez çıkmasın (İngilizce)."
+      }
+    ]
+  },
+  "rastgele-siralama": {
+    "lang": "tr",
+    "tool": "order",
+    "path": "/rastgele-siralama",
+    "locale": "tr_TR",
+    "title": "Rastgele sıralama: listeyi karıştır, sırayı kurayla belirle",
+    "description": "Listeni yapıştır, sırayı kurayla belirle: karıştırılmış ve numaralandırılmış bir liste. Sunumlar, sözlü sınavlar ve turnuvalar için. Ücretsiz, üyeliksiz.",
+    "h1": "Rastgele sıralama",
+    "sub": "Bir listeyi karıştır, numaralı bir sıra al",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele sıralama",
+    "stepsTitle": "Bir liste rastgele nasıl sıralanır?",
+    "steps": [
+      {
+        "title": "Listeni yapıştır",
+        "text": "Her satıra bir isim: öğrenciler, konuşmacılar, takımlar, konular. Bir Excel, CSV ya da metin dosyası da içe aktarabilirsin."
+      },
+      {
+        "title": "Sırayı belirle",
+        "text": "“Rastgele sırala” düğmesine bas. Listenin tamamı karıştırılır ve her isim kendi sırasını alır."
+      },
+      {
+        "title": "Göster, kopyala, yazdır",
+        "text": "Sıra akıllı tahtada rahatça okunur. “Kopyala” numaralı listeyi verir, “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres, “Yazdır” ise duvara asılacak bir sayfa."
+      }
+    ],
+    "factsTitle": "Sıra nasıl belirlenir?",
+    "factsLede": "Art arda çekilişler değil, tek seferde tam bir karıştırma.",
+    "facts": [
+      {
+        "title": "Fisher-Yates karıştırması",
+        "text": "Araç, tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile Fisher-Yates karıştırmasını uygular. Her olası sıranın çıkma şansı aynıdır: 5 isim için 120 sıra vardır, 10 isim için 3,6 milyondan fazla."
+      },
+      {
+        "title": "Her isim yalnızca bir kez",
+        "text": "Bu, iadesiz bir çekiliştir: kimse iki kez çıkmaz, kimse unutulmaz. Bir isim iki satırda yazılıysa iki kişi sayılır; isimler tekrar ettiğinde tekrarları kaldırmayı öneren bir düğme çıkar."
+      },
+      {
+        "title": "Hiçbir sıra avantajlı değil",
+        "text": "Listenin başında ya da sonunda olmak hiçbir şeyi değiştirmez: herkesin her sıraya düşme şansı aynıdır, birinci sıra için de son sıra için de."
+      },
+      {
+        "title": "İsimler sende kalır",
+        "text": "Liste tarayıcında saklanır ve hiçbir yere gönderilmez. Paylaşım bağlantısı sonucu # işaretinden sonra taşır; tarayıcılar adresin bu kısmını sunucuya göndermez."
+      }
+    ],
+    "usesTitle": "Rastgele sıralama ne zaman işe yarar?",
+    "uses": [
+      {
+        "title": "Sunumlar ve sözlü sınavlar",
+        "text": "Sunum sırası sınıfın gözü önünde kurayla belirlenir: kimin önce çıkacağı tartışması kalmaz."
+      },
+      {
+        "title": "Nöbet ve çay sırası",
+        "text": "Sınıf nöbeti, bulaşık ya da ofiste çay demleme sırası: kimin hangi gün yapacağı, herkesin gördüğü bir kurayla belirlenir."
+      },
+      {
+        "title": "Oyunlar ve turnuvalar",
+        "text": "Kimin önce oynayacağı, kimin servis atacağı, kimin hangi kulvara gireceği; katlanmış kâğıtlara gerek kalmadan."
+      },
+      {
+        "title": "Toplantılar",
+        "text": "Toplantıda söz sırası; hep aynı kişi başlamasın diye."
+      }
+    ],
+    "textTitle": "Bütün sıra bir kerede mi, her seferinde bir isim mi?",
+    "text": [
+      "İki yöntem de aynı ölçüde rastgeledir. Bütün sırayı tek seferde belirlemek, sıranın önceden duyurulması ya da asılması gerektiğinde işe yarar: herkes ne zaman çıkacağını bilir. Her seferinde bir isim çekmek ise, <a class=\"link-ink\" href=\"/sans-carki\">şans çarkı</a> ve “Kazananı çıkar ve çevir” düğmesiyle, merakı canlı tutar: kimse sıradakinin kim olacağını bilmez.",
+      "Matematiksel olarak ikisi de aynı iadesiz çekiliştir: iki durumda da her tam sıranın olasılığı aynıdır. Seçimini adalete göre değil, istediğin havaya göre yap."
+    ],
+    "faqTitle": "Rastgele sıralama hakkında sorular",
+    "faq": [
+      {
+        "q": "Bir liste rastgele nasıl sıralanır?",
+        "a": "Her satıra bir isim yapıştır ve “Rastgele sırala” düğmesine bas. Listenin tamamı karıştırılır ve numaralandırılır. Ücretsizdir, üyelik gerekmez ve liste tarayıcında kalır."
+      },
+      {
+        "q": "Sıra gerçekten rastgele mi?",
+        "a": "Evet. Karıştırma, tarayıcının kriptografik üreteci crypto.getRandomValues() ile Fisher-Yates yöntemini kullanır: olası bütün sıraların olasılığı tam olarak aynıdır."
+      },
+      {
+        "q": "Birkaç grubun sırası belirlenebilir mi?",
+        "a": "Evet, her seferinde bir grup: ilk grubun listesini yapıştır, sırala, sonucu kopyala ya da yazdır, sonra sıradaki gruba geç. Kişileri önce gruplara ayırmak için <a class=\"link-ink\" href=\"/rastgele-takim-olusturma\">rastgele takım oluşturma</a> aracını kullan."
+      },
+      {
+        "q": "Konular rastgele dağıtılabilir mi?",
+        "a": "Evet: önce öğrencilerin sırasını, sonra konuların sırasını belirle ve iki listeyi sıra sıra eşleştir. İlk öğrenci ilk konuyu alır, ikinci öğrenci ikinci konuyu; bu böyle devam eder."
+      },
+      {
+        "q": "Sıra akıllı tahtada nasıl gösterilir ya da nasıl yazdırılır?",
+        "a": "Sonuç numaralı bir sayfa olarak görünür; liste uzunsa iki sütun hâlinde. “Yazdır” sayfanın geri kalanını değil, yalnızca bu listeyi yazdırır."
+      },
+      {
+        "q": "Sıranın yalnızca bir kez belirlendiği nasıl kanıtlanır?",
+        "a": "Sırayı ilgili kişilerin önünde belirle: geçerli tek kanıt budur. Paylaşım bağlantısı sonucu tarihiyle birlikte yeniden açar ama ondan önce kaç kez sıralandığını söylemez."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/rastgele-takim-olusturma",
+        "title": "Rastgele takım oluşturma",
+        "desc": "Aynı liste, eşit büyüklükte takımlara ayrılmış."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Her seferinde bir isim, merak sürsün diye."
+      },
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/rastgele-sayi-uretici",
+        "title": "Rastgele sayı üretici",
+        "desc": "İki sınır arasında bir ya da birkaç sayı."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Sınıfta öğrenci seçici",
+        "desc": "Öğrencileri tek tek çağır, kimse iki kez çıkmasın (İngilizce)."
+      }
+    ]
+  },
+  "rastgele-sayi-uretici": {
+    "lang": "tr",
+    "tool": "numbers",
+    "path": "/rastgele-sayi-uretici",
+    "locale": "tr_TR",
+    "title": "Rastgele sayı üretici: iki sınır arasında sayı çek",
+    "description": "İki sınır arasında bir ya da birkaç rastgele sayı çek, tekrarlı ya da tekrarsız: tombala, çekiliş numarası, zar. Ücretsiz, üyeliksiz, anında sonuç.",
+    "h1": "Rastgele sayı üretici",
+    "sub": "İki sınır arasında bir ya da birkaç sayı",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele sayı üretici",
+    "stepsTitle": "Rastgele sayı nasıl çekilir?",
+    "steps": [
+      {
+        "title": "Aralığı belirle",
+        "text": "Çıkabilecek en küçük ve en büyük sayıyı gir; ikisi de dahildir. Örneğin 1–100, zar için 1–6, eşya piyangosu için 1 ile satılan bilet sayısı arası."
+      },
+      {
+        "title": "Kaç sayı çekeceğini seç",
+        "text": "Bir çekilişte en fazla 100 sayı. “Tekrarsız” açıkken aynı sayı iki kez çıkmaz."
+      },
+      {
+        "title": "Çek",
+        "text": "“Sayıları çek” düğmesine bas; toplar tek tek çıkar. “Küçükten büyüğe sırala” açıksa sayılar sıralı gelir. “Kopyala” listeyi verir, “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres."
+      }
+    ],
+    "factsTitle": "Sayılar nasıl çekilir?",
+    "factsLede": "Her sayıya aynı şansı veren şey.",
+    "facts": [
+      {
+        "title": "Kriptografik bir üreteç",
+        "text": "Her sayı, tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile üretilir; tahmin edilebilir bir formülle değil."
+      },
+      {
+        "title": "Hiçbir sayı öne çıkmaz",
+        "text": "Araç, bazı sayılara fazladan şans verecek değerleri eler (modulo yanlılığı): aralıktaki her sayının olasılığı tam olarak aynıdır."
+      },
+      {
+        "title": "İadeli ya da iadesiz",
+        "text": "“Tekrarsız” iadesiz bir çekiliştir: çıkan sayı bir daha çıkamaz. Bir zarı birkaç kez atmak gibi iadeli bir çekiliş için bu seçeneği kapat."
+      },
+      {
+        "title": "Hiçbir şey gönderilmez",
+        "text": "Çekiliş tarayıcında yapılır. Ayarların da bir sonraki ziyaretin için orada saklanır."
+      }
+    ],
+    "usesTitle": "Rastgele sayı ne işe yarar?",
+    "uses": [
+      {
+        "title": "Kermes ve eşya piyangosu",
+        "text": "Biletleri numaralandır, aralığı 1 ile satılan son bilet arasında belirle, ödül sayısı kadar sayı çek."
+      },
+      {
+        "title": "Çekiliş kazananı",
+        "text": "Katılımları geliş sırasına göre numaralandır, sonra bir sayı çek: çıkan numara kazananı gösterir."
+      },
+      {
+        "title": "Zar ve oyunlar",
+        "text": "Tavla için iki zar: aralığı 1–6 yap, “Kaç sayı” alanına 2 yaz ve “Tekrarsız” seçeneğini kapat. Rol yapma oyunları için 20 yüzlü zar da olur."
+      },
+      {
+        "title": "Yılbaşı tombalası",
+        "text": "1–90 aralığı, “Tekrarsız” açık ve “Küçükten büyüğe sırala” kapalı: 90 sayıyı tek seferde çek ve çıktıkları sırayla tek tek oku. Torbadan pul çekmenin dijital hâli."
+      }
+    ],
+    "textTitle": "İadeli mi, iadesiz mi: hangisini seçmeli?",
+    "text": [
+      "İadesiz bir çekilişte her sayı yalnızca bir kez çıkabilir: tombalada torbadan çekilen pul geri konmaz, piyangoda bir bilet tek bir ödül kazanır. İadeli bir çekilişte ise çıkan sayı yeniden çıkabilir: yeniden atılan bir zarda 6 üst üste üç kez gelebilir.",
+      "Bu fark olasılıkları değiştirir. 1 ile 49 arasından tekrarsız 6 sayı çekmenin 13.983.816 olası kombinasyonu vardır ve hepsinin olasılığı aynıdır. İadeli çekilişte ise her atış bir öncekinden bağımsızdır: az önce çıkan bir sayının yeniden çıkma şansı, diğer sayılarınkiyle aynıdır."
+    ],
+    "faqTitle": "Rastgele sayı üretici hakkında sorular",
+    "faq": [
+      {
+        "q": "Rastgele bir sayı nasıl çekilir?",
+        "a": "En küçük ve en büyük sayıyı gir, “Kaç sayı” alanını 1 olarak bırak ve “Sayıları çek” düğmesine bas. İki sınır da çekilişe dahildir."
+      },
+      {
+        "q": "Gerçekten rastgele mi?",
+        "a": "Evet. Sayılar tarayıcının kriptografik üreteci crypto.getRandomValues() ile üretilir ve araç modulo yanlılığını düzeltir: aralıktaki her sayının olasılığı tam olarak aynıdır."
+      },
+      {
+        "q": "Tekrarsız birkaç sayı çekilebilir mi?",
+        "a": "Evet, bir çekilişte en fazla 100 sayı. “Tekrarsız” açıkken bir sayı yalnızca bir kez çıkar; bu yüzden aralıkta en az istediğin kadar sayı bulunmalıdır."
+      },
+      {
+        "q": "Negatif ya da çok büyük sayılar kullanılabilir mi?",
+        "a": "Evet: negatifler dahil tam sayılar, en fazla bir milyar değer içeren bir aralıkta. Ondalıklı sayılar desteklenmez."
+      },
+      {
+        "q": "Bir çekilişin kazananı sayıyla nasıl belirlenir?",
+        "a": "Katılımcıları herkesin kontrol edebileceği bir sırayla numaralandır (örneğin yorumların sırası), kuralı önceden duyur, sonra 1 ile katılımcı sayısı arasında bir sayı çek. Doğrudan isimler arasından çekmek için <a class=\"link-ink\" href=\"/tr\">çark çevir</a> sayfasını kullan."
+      },
+      {
+        "q": "Bu araç loto numaralarını tahmin edebilir mi?",
+        "a": "Hayır. Rastgele sayılar çeker: hiçbir araç gelecekteki bir çekilişi önceden bilemez ve daha önce çıkmış bir sayının bir sonraki çekilişte çıkma olasılığı ne artar ne azalır."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/rastgele-takim-olusturma",
+        "title": "Rastgele takım oluşturma",
+        "desc": "Bir liste, eşit büyüklükte takımlara ayrılmış."
+      },
+      {
+        "href": "/rastgele-siralama",
+        "title": "Rastgele sıralama",
+        "desc": "Bir liste, karıştırılıp numaralandırılmış."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Listeni yapıştır, çark bir isim seçsin."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Yazı tura",
+        "desc": "Havaya atılan bir para, tam yarı yarıya (İngilizce)."
+      }
+    ]
+  }
   // </draw-lang tr>
   // <draw-lang nl> Dutch
+  // A comma first: the page before this block ends without one.
+  ,
+  "teams-maken": {
+    "lang": "nl",
+    "tool": "teams",
+    "path": "/teams-maken",
+    "locale": "nl_NL",
+    "title": "Teams maken: verdeel een groep willekeurig in gelijke teams",
+    "description": "Plak de namen, kies het aantal teams of het aantal personen per team en deel de groep willekeurig in gelijke teams in. Kopiëren, delen, printen. Gratis.",
+    "h1": "Teams maken",
+    "sub": "Even grote teams, willekeurig ingedeeld",
+    "homeLabel": "Home",
+    "crumb": "Teams maken",
+    "stepsTitle": "Zo maak je willekeurige teams",
+    "steps": [
+      {
+        "title": "Plak de namen",
+        "text": "Eén naam per regel, of importeer een Excel-, CSV- of tekstbestand. De lijst kan maximaal 500 namen bevatten."
+      },
+      {
+        "title": "Kies de verdeling",
+        "text": "‘Aantal teams’ of ‘Personen per team’. De regel boven de teams laat al vóór de loting zien hoe groot de teams worden: ‘13 namen · 4 teams (4, 3, 3, 3)’."
+      },
+      {
+        "title": "Maak de teams",
+        "text": "Druk op ‘Teams maken’: de namen worden geschud en daarna één voor één uitgedeeld, zoals kaarten. ‘Nieuwe teams maken’ doet de hele loting opnieuw."
+      },
+      {
+        "title": "Bewaar de uitslag",
+        "text": "‘Kopiëren’ geeft de teams als tekst, klaar om in de groepsapp te plakken; ‘Link kopiëren’ geeft een adres dat deze uitslag weer opent; ‘Afdrukken’ zet ze op papier."
+      }
+    ],
+    "factsTitle": "Zo worden de teams geloot",
+    "factsLede": "Wat er gebeurt als je op de knop drukt.",
+    "facts": [
+      {
+        "title": "Eerst schudden, dan uitdelen",
+        "text": "De hele lijst wordt geschud door de cryptografische generator van je browser, <code>crypto.getRandomValues()</code>, en daarna worden de namen om de beurt over de teams verdeeld. Voor elk team heeft iedereen dezelfde kans."
+      },
+      {
+        "title": "Even grote teams",
+        "text": "De teams verschillen nooit meer dan één persoon in grootte. Kies je een aantal personen per team, dan blijft niemand alleen over: 13 mensen in tweetallen worden vijf duo’s en één trio."
+      },
+      {
+        "title": "Toeval, geen niveau",
+        "text": "De tool weet niets van leeftijd of niveau: hij loot, hij maakt de teams niet even sterk. Verderop lees je hoe je de sterkste spelers verdeelt."
+      },
+      {
+        "title": "Je namen blijven bij jou",
+        "text": "De lijst wordt in je browser bewaard en nergens naartoe gestuurd. De deellink zet de uitslag achter het #-teken, en dat deel van een adres sturen browsers niet naar de server."
+      }
+    ],
+    "usesTitle": "Waarvoor je willekeurige teams gebruikt",
+    "uses": [
+      {
+        "title": "Gymles en sportclub",
+        "text": "Teams in tien seconden, zonder dat moment waarop de aanvoerders om de beurt kiezen en iemand als laatste overblijft."
+      },
+      {
+        "title": "Groepswerk",
+        "text": "Tweetallen, drietallen of groepjes van vier voor een werkstuk, een presentatie of een practicum. De loting doorbreekt de vaste groepjes in de klas."
+      },
+      {
+        "title": "Toernooien en spelavonden",
+        "text": "Zaalvoetbal, padel, klaverjassen, een pubquiz: plak de namen, kies het aantal teams en zet de uitslag op het scherm."
+      },
+      {
+        "title": "Teamuitjes en heidagen",
+        "text": "Even grote tafels voor een workshop of een ijsbreker, met mensen die normaal niet samenwerken."
+      }
+    ],
+    "textTitle": "De sterkste spelers verdelen: loten uit potten",
+    "text": [
+      "Een loting die puur op toeval draait, kan je drie beste spelers in hetzelfde team zetten. Telt het niveau mee, doe dan wat ze bij de loting van grote toernooien doen: één pot per niveau. Eerst worden de geplaatste spelers geloot, één per team, daarna de rest van de groep.",
+      "Met deze tool gaat dat zo: plak alleen de sterkste spelers, evenveel als er teams zijn, en maak de teams; elk team krijgt er één. Noteer de uitslag, loot daarna de overige spelers met hetzelfde aantal teams en voeg de twee lotingen samen. Elk team heeft zijn sterke speler, en de rest is aan het toeval overgelaten."
+    ],
+    "faqTitle": "Vragen over teams maken",
+    "faq": [
+      {
+        "q": "Hoe maak ik willekeurige teams?",
+        "a": "Plak één naam per regel, kies een aantal teams of een aantal personen per team en druk op ‘Teams maken’. De lijst wordt geschud en de namen worden één voor één uitgedeeld. Gratis en zonder account."
+      },
+      {
+        "q": "Wat als het aantal niet precies uitkomt?",
+        "a": "De teams verschillen hooguit één persoon in grootte. Kies je een aantal personen per team, dan sluiten de overgebleven mensen aan bij de teams, of vormen ze een extra team als het er genoeg zijn: niemand blijft alleen over. De regel boven de teams toont de groottes al vóór de loting."
+      },
+      {
+        "q": "Zijn de teams even sterk?",
+        "a": "Nee. De loting is puur toeval en houdt geen rekening met niveau of leeftijd. Wil je de sterkste spelers verdelen, loot die dan eerst apart, één per team, en loot daarna de rest van de groep."
+      },
+      {
+        "q": "Kan de tool aanvoerders aanwijzen?",
+        "a": "Ja: zet ‘Per team een aanvoerder aanwijzen’ aan. De eerste naam die aan elk team wordt uitgedeeld, wordt als aanvoerder gemarkeerd. Omdat de lijst vóór het uitdelen wordt geschud, heeft iedereen evenveel kans om aanvoerder te worden."
+      },
+      {
+        "q": "Hoe bewaar of deel ik de uitslag?",
+        "a": "‘Kopiëren’ zet de teams als tekst op het klembord, klaar om in een bericht te plakken. ‘Link kopiëren’ geeft een adres dat deze uitslag met datum en tijd weer opent. ‘Afdrukken’ drukt alleen de teams af."
+      },
+      {
+        "q": "Bewijst de link dat de loting eerlijk was?",
+        "a": "Nee: de link bevat de uitslag, maar zegt niet hoeveel lotingen eraan voorafgingen. Staat er iets op het spel, loot dan waar de betrokkenen bij zijn."
+      },
+      {
+        "q": "Worden mijn namen bewaard?",
+        "a": "Alleen in je browser, zodat je ze bij je volgende bezoek terugvindt, ook in de andere tools om te loten. Er wordt niets naar een server gestuurd; ‘Wissen’ maakt de lijst leeg."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/willekeurige-volgorde",
+        "title": "Willekeurige volgorde",
+        "desc": "Dezelfde lijst, gehusseld en genummerd."
+      },
+      {
+        "href": "/random-nummer-generator",
+        "title": "Random nummer generator",
+        "desc": "Eén of meer getallen tussen twee grenzen."
+      },
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Eén naam tegelijk, voor de hele klas."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Leerling kiezen in de klas",
+        "desc": "Roep leerlingen één voor één op, niemand twee keer (Engels)."
+      }
+    ]
+  },
+  "willekeurige-volgorde": {
+    "lang": "nl",
+    "tool": "order",
+    "path": "/willekeurige-volgorde",
+    "locale": "nl_NL",
+    "title": "Willekeurige volgorde: hussel een lijst met namen",
+    "description": "Plak een lijst en loot een willekeurige volgorde: namen gehusseld en genummerd, voor spreekbeurten, presentaties en toernooien. Kopiëren, delen, printen.",
+    "h1": "Willekeurige volgorde",
+    "sub": "Hussel een lijst, krijg een genummerde volgorde",
+    "homeLabel": "Home",
+    "crumb": "Willekeurige volgorde",
+    "stepsTitle": "Zo loot je een willekeurige volgorde",
+    "steps": [
+      {
+        "title": "Plak je lijst",
+        "text": "Eén naam per regel: leerlingen, sprekers, teams, onderwerpen. Je kunt ook een Excel-, CSV- of tekstbestand importeren."
+      },
+      {
+        "title": "Loot de volgorde",
+        "text": "Druk op ‘Volgorde loten’. De hele lijst wordt gehusseld en elke naam krijgt zijn plek."
+      },
+      {
+        "title": "Laat zien, kopieer, druk af",
+        "text": "De volgorde is goed te lezen op het digibord. ‘Kopiëren’ geeft de genummerde lijst, ‘Link kopiëren’ een adres dat deze uitslag weer opent, ‘Afdrukken’ een vel om op te hangen."
+      }
+    ],
+    "factsTitle": "Zo wordt de volgorde geloot",
+    "factsLede": "Eén volledige schudbeurt, geen reeks losse trekkingen.",
+    "facts": [
+      {
+        "title": "Geschud volgens Fisher-Yates",
+        "text": "De tool schudt de lijst met het Fisher-Yates-algoritme en de cryptografische generator van de browser, <code>crypto.getRandomValues()</code>. Elke mogelijke volgorde is even waarschijnlijk: 120 volgordes bij 5 namen, ruim 3,6 miljoen bij 10."
+      },
+      {
+        "title": "Elke naam precies één keer",
+        "text": "Het is een trekking zonder terugleggen: niemand komt twee keer aan de beurt, niemand wordt vergeten. Twee gelijke regels tellen als twee personen; staat een naam er dubbel in, dan verschijnt er een knop om de dubbele namen te verwijderen."
+      },
+      {
+        "title": "Geen enkele plek bevoordeeld",
+        "text": "Bovenaan of onderaan je lijst staan maakt niets uit: iedereen heeft dezelfde kans op elke plek, de eerste net zo goed als de laatste."
+      },
+      {
+        "title": "Je namen blijven bij jou",
+        "text": "De lijst wordt in je browser bewaard en nergens naartoe gestuurd. De deellink zet de uitslag achter het #-teken, en dat deel van een adres sturen browsers niet naar de server."
+      }
+    ],
+    "usesTitle": "Wanneer je een willekeurige volgorde loot",
+    "uses": [
+      {
+        "title": "Spreekbeurten en presentaties",
+        "text": "De volgorde, geloot waar de hele klas bij is: geen discussie meer over wie als eerste moet."
+      },
+      {
+        "title": "Corvee en taakjes",
+        "text": "Wie wanneer de vaatwasser uitruimt, koffie haalt of klassendienst heeft: een rooster dat iedereen heeft zien loten."
+      },
+      {
+        "title": "Spellen en toernooien",
+        "text": "Wie mag beginnen, wie serveert eerst, wie krijgt welke baan: zonder opgevouwen briefjes."
+      },
+      {
+        "title": "Vergaderingen",
+        "text": "De volgorde van een rondje langs de velden, zodat niet altijd dezelfde persoon begint."
+      }
+    ],
+    "textTitle": "De hele volgorde in één keer, of één naam tegelijk?",
+    "text": [
+      "Twee manieren van loten, allebei even willekeurig. De hele volgorde in één keer loten past als je hem vooraf moet aankondigen of ophangen: iedereen weet wanneer hij aan de beurt is. Eén naam tegelijk trekken, met het <a class=\"link-ink\" href=\"/rad-van-fortuin\">rad van fortuin</a> en de knop ‘Winnaar verwijderen en draaien’, houdt de spanning erin: niemand weet wie de volgende is.",
+      "Wiskundig is het dezelfde trekking zonder terugleggen: in beide gevallen is elke volledige volgorde even waarschijnlijk. Kies dus op de sfeer die je wilt, niet op eerlijkheid."
+    ],
+    "faqTitle": "Vragen over een willekeurige volgorde",
+    "faq": [
+      {
+        "q": "Hoe zet ik een lijst in willekeurige volgorde?",
+        "a": "Plak één naam per regel en druk op ‘Volgorde loten’. De hele lijst wordt gehusseld en genummerd. Gratis, zonder account, en de lijst blijft in je browser."
+      },
+      {
+        "q": "Is de volgorde echt willekeurig?",
+        "a": "Ja. Het husselen gebeurt met crypto.getRandomValues(), de cryptografische generator van de browser, volgens de methode van Fisher-Yates: elke mogelijke volgorde heeft precies dezelfde kans."
+      },
+      {
+        "q": "Kan ik de volgorde van meerdere groepen loten?",
+        "a": "Ja, één groep tegelijk: plak de lijst van de eerste groep, loot, kopieer of druk de uitslag af en ga door met de volgende. Wil je mensen eerst in groepen verdelen, <a class=\"link-ink\" href=\"/teams-maken\">maak dan willekeurige teams</a>."
+      },
+      {
+        "q": "Kan ik onderwerpen willekeurig verdelen?",
+        "a": "Ja: loot eerst de volgorde van de leerlingen, dan die van de onderwerpen, en leg de twee lijsten plek voor plek naast elkaar. De eerste leerling krijgt het eerste onderwerp, enzovoort."
+      },
+      {
+        "q": "Hoe laat ik de volgorde op het digibord zien, of druk ik hem af?",
+        "a": "De uitslag verschijnt als een genummerd vel, in twee kolommen als de lijst lang is. ‘Afdrukken’ drukt alleen dat vel af, zonder de rest van de pagina."
+      },
+      {
+        "q": "Hoe laat ik zien dat er maar één keer is geloot?",
+        "a": "Loot waar de betrokkenen bij zijn: dat is het enige echte bewijs. De deellink opent de uitslag opnieuw met datum en tijd, maar zegt niet hoeveel lotingen eraan voorafgingen."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/teams-maken",
+        "title": "Teams maken",
+        "desc": "Dezelfde lijst, verdeeld in even grote teams."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Eén naam tegelijk, voor de spanning."
+      },
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/random-nummer-generator",
+        "title": "Random nummer generator",
+        "desc": "Eén of meer getallen tussen twee grenzen."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Leerling kiezen in de klas",
+        "desc": "Roep leerlingen één voor één op, niemand twee keer (Engels)."
+      }
+    ]
+  },
+  "random-nummer-generator": {
+    "lang": "nl",
+    "tool": "numbers",
+    "path": "/random-nummer-generator",
+    "locale": "nl_NL",
+    "title": "Random nummer generator: trek een willekeurig getal",
+    "description": "Trek één of meer willekeurige getallen tussen twee grenzen, met of zonder herhaling: voor een verloting, een winnend nummer of dobbelstenen. Gratis.",
+    "h1": "Random nummer generator",
+    "sub": "Eén of meer getallen tussen twee grenzen",
+    "homeLabel": "Home",
+    "crumb": "Random nummer generator",
+    "stepsTitle": "Zo trek je willekeurige getallen",
+    "steps": [
+      {
+        "title": "Kies het bereik",
+        "text": "Het laagste en het hoogste getal dat kan vallen, allebei inbegrepen: 1 t/m 100, 1 t/m 6 voor een dobbelsteen, 1 t/m het aantal verkochte loten bij een verloting."
+      },
+      {
+        "title": "Kies hoeveel getallen",
+        "text": "Van 1 tot en met 100 getallen per trekking. ‘Zonder herhaling’ zorgt ervoor dat hetzelfde getal niet twee keer valt."
+      },
+      {
+        "title": "Trek",
+        "text": "Druk op ‘Getallen trekken’: de ballen rollen er één voor één uit. Staat ‘Van laag naar hoog sorteren’ aan, dan komen ze op volgorde; ‘Kopiëren’ geeft de lijst, ‘Link kopiëren’ een adres dat deze uitslag weer opent."
+      }
+    ],
+    "factsTitle": "Zo worden de getallen getrokken",
+    "factsLede": "Waarom elk getal dezelfde kans heeft.",
+    "facts": [
+      {
+        "title": "Een cryptografische generator",
+        "text": "Elk getal komt uit <code>crypto.getRandomValues()</code>, de cryptografische generator van de browser, en niet uit een voorspelbare formule."
+      },
+      {
+        "title": "Geen enkel getal voorgetrokken",
+        "text": "De tool gooit de waarden weg die de trekking scheef zouden trekken (de zogeheten modulo-bias): elk getal in het bereik heeft precies dezelfde kans."
+      },
+      {
+        "title": "Met of zonder terugleggen",
+        "text": "‘Zonder herhaling’ is een trekking zonder terugleggen: een getal dat gevallen is, kan niet nog eens vallen. Zet die optie uit voor een trekking met terugleggen, zoals een dobbelsteen die je een paar keer gooit."
+      },
+      {
+        "title": "Er wordt niets verstuurd",
+        "text": "De trekking gebeurt in je browser. Je instellingen worden daar bewaard voor je volgende bezoek."
+      }
+    ],
+    "usesTitle": "Waarvoor je willekeurige getallen trekt",
+    "uses": [
+      {
+        "title": "Verloting bij club of school",
+        "text": "Nummer de loten, stel het bereik in van 1 tot en met het laatste verkochte lot en trek evenveel getallen als er prijzen zijn."
+      },
+      {
+        "title": "Winnaar van een winactie",
+        "text": "Nummer de inzendingen in de volgorde waarin ze binnenkwamen en trek één getal: dat nummer wijst de winnaar aan."
+      },
+      {
+        "title": "Dobbelstenen en spellen",
+        "text": "Vijf dobbelstenen voor Yahtzee, een twintigzijdige voor een rollenspel: stel het bereik in en zet ‘Zonder herhaling’ uit om meerdere dobbelstenen tegelijk te gooien."
+      },
+      {
+        "title": "Bingo thuis",
+        "text": "Van 1 t/m 75 of 1 t/m 90, afhankelijk van je bingokaarten: vraag evenveel getallen als er ballen zijn, met ‘Zonder herhaling’ aan en ‘Van laag naar hoog sorteren’ uit, en roep ze één voor één af in de volgorde waarin ze vielen."
+      }
+    ],
+    "textTitle": "Met of zonder terugleggen: welke kies je?",
+    "text": [
+      "Bij een trekking zonder terugleggen kan elk getal maar één keer vallen: denk aan een verloting, waar één lot één prijs wint. Bij een trekking met terugleggen gaat het getrokken getal terug in de pot, zoals bij een dobbelsteen: drie keer achter elkaar een 6 gooien kan gewoon.",
+      "Dat verschil verandert de kansen. Trek je 6 getallen zonder herhaling uit 1 t/m 49, dan zijn er 13.983.816 mogelijke combinaties, allemaal even waarschijnlijk. Met terugleggen staat elke trekking los van de vorige: een getal dat net gevallen is, heeft net zoveel kans om opnieuw te vallen als elk ander getal."
+    ],
+    "faqTitle": "Vragen over de random nummer generator",
+    "faq": [
+      {
+        "q": "Hoe trek ik een willekeurig getal?",
+        "a": "Vul het laagste en het hoogste getal in, laat ‘Aantal’ op 1 staan en druk op ‘Getallen trekken’. Beide grenzen doen mee in de trekking."
+      },
+      {
+        "q": "Is het echt willekeurig?",
+        "a": "Ja. De getallen komen uit crypto.getRandomValues(), de cryptografische generator van de browser, en de tool corrigeert de modulo-bias: elk getal in het bereik heeft precies dezelfde kans."
+      },
+      {
+        "q": "Kan ik meerdere getallen zonder herhaling trekken?",
+        "a": "Ja, tot 100 per trekking. Met ‘Zonder herhaling’ valt elk getal maar één keer, dus het bereik moet minstens zoveel getallen bevatten als je vraagt."
+      },
+      {
+        "q": "Kan ik negatieve of heel grote getallen gebruiken?",
+        "a": "Ja: hele getallen, ook negatieve, in een bereik van hooguit een miljard waarden. Kommagetallen worden niet ondersteund."
+      },
+      {
+        "q": "Hoe wijs ik met een getal de winnaar van een winactie aan?",
+        "a": "Nummer de deelnemers in een volgorde die iedereen kan controleren, bijvoorbeeld die van de reacties, maak de regel vooraf bekend en trek een getal tussen 1 en het aantal deelnemers. Wil je direct uit namen loten, gebruik dan het <a class=\"link-ink\" href=\"/rad-van-fortuin\">rad van fortuin</a>."
+      },
+      {
+        "q": "Kan deze tool lottogetallen voorspellen?",
+        "a": "Nee. Hij trekt willekeurige getallen: geen enkele tool kan een toekomstige trekking voorzien, en een getal dat al gevallen is, heeft bij de volgende trekking niet meer en niet minder kans."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/teams-maken",
+        "title": "Teams maken",
+        "desc": "Een lijst, verdeeld in even grote teams."
+      },
+      {
+        "href": "/willekeurige-volgorde",
+        "title": "Willekeurige volgorde",
+        "desc": "Een lijst, gehusseld en genummerd."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Vul de namen in en draai."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Kop of munt",
+        "desc": "Een munt die opgegooid wordt, precies 50/50 (Engels)."
+      }
+    ]
+  }
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   // </draw-lang ja>

@@ -22,10 +22,10 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   pl: {},
   // </draw-lang pl>
   // <draw-lang tr> Turkish
-  tr: {},
+  tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama' },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
-  nl: {},
+  nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde' },
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   ja: {},
@@ -102,13 +102,21 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/ruota-a-eliminazione', label: 'Ruota a eliminazione', subtitle: "A ogni giro esce un nome, vince l'ultimo", icon: 'elimination' },
   ],
   // <draw-lang nl> Dutch
-  nl: [SANTA.nl],
+  nl: [
+    SANTA.nl,
+    { path: '/teams-maken', label: 'Teams maken', subtitle: 'Gelijke teams, willekeurig ingedeeld', icon: 'teams' },
+    { path: '/willekeurige-volgorde', label: 'Willekeurige volgorde', subtitle: 'Een lijst, gehusseld en genummerd', icon: 'order' },
+  ],
   // </draw-lang nl>
   // <draw-lang pl> Polish
   pl: [SANTA.pl],
   // </draw-lang pl>
   // <draw-lang tr> Turkish
-  tr: [SANTA.tr],
+  tr: [
+    SANTA.tr,
+    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams' },
+    { path: '/rastgele-siralama', label: 'Rastgele sıralama', subtitle: 'Karıştırılmış, numaralı bir liste', icon: 'order' },
+  ],
   // </draw-lang tr>
   // <draw-lang ru> Russian
   ru: [SANTA.ru],
