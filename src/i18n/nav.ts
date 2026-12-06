@@ -28,7 +28,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   nl: {},
   // </draw-lang nl>
   // <draw-lang ja> Japanese
-  ja: {},
+  ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime' },
   // </draw-lang ja>
   // <draw-lang ko> Korean
   ko: {},
@@ -118,7 +118,10 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   sv: [SANTA.sv],
   ro: [SANTA.ro],
   // <draw-lang ja> Japanese
-  ja: [],
+  ja: [
+    { path: '/chiimu-wake', label: 'チーム分け', subtitle: '同じ人数のチームをランダムに作成', icon: 'teams' },
+    { path: '/junban-kime', label: '順番決め', subtitle: 'リストをシャッフルして番号順に', icon: 'order' },
+  ],
   // </draw-lang ja>
   // <draw-lang ko> Korean
   ko: [],

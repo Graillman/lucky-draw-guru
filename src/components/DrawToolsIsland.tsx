@@ -221,6 +221,35 @@ const UI: Record<string, Ui> = {
   // <draw-lang nl> Dutch
   // </draw-lang nl>
   // <draw-lang ja> Japanese
+  ja: {
+    names: "名前リスト", count: (n) => `${n}人`, placeholder: "1行に1つずつ名前を入力", tooMany: `リストに入るのは${LIST_MAX}人までです。`,
+    importFile: "読み込み", dedupe: (n) => `重複を削除（${n}件）`, clear: "すべて消去",
+    byCount: "チーム数", bySize: "1チームの人数", settings: "チームの分け方", fewer: "1つ減らす", more: "1つ増やす",
+    captains: "各チームのリーダーを決める", team: (i) => `チーム${i + 1}`, captain: "リーダー",
+    teamsSummary: (n, sizes) => {
+      if (sizes.length === 1) return `${n}人で1チーム`;
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n}人を${sizes.length}チームに分けます（${even ? `各${sizes[0]}人` : sizes.map((s) => `${s}人`).join("・")}）`;
+    },
+    orderSummary: (n) => `${n}人の順番を決めます`,
+    numbersSummary: (count, min, max, unique) => `${min}〜${max}の中から${count}個${unique && count > 1 ? "（重複なし）" : ""}`,
+    launch: { teams: "チームを分ける", order: "順番を決める", numbers: "数字を抽選する" },
+    again: { teams: "チームを分け直す", order: "順番を決め直す", numbers: "もう一度抽選する" },
+    from: "最小値", to: "最大値", howMany: "個数", unique: "重複なし", sort: "小さい順に並べる",
+    presets: "よく使う範囲", span: (lo, hi) => `${lo}〜${hi}`,
+    errors: {
+      range: "整数を2つ入力し、最小値を最大値以下にしてください。",
+      count: `1回に引けるのは1〜${NUMBERS_MAX}個です。`,
+      unique: "この範囲には、重複なしで引けるだけの数字がありません。",
+    },
+    needTwo: "2人以上の名前を入力してください。",
+    copy: "コピー", copied: "コピーしました", link: "リンクをコピー", linkCopied: "リンクをコピーしました", linkTooLong: "リンクにするには長すぎます。テキストをコピーしてください。", print: "印刷",
+    drawnAt: (d) => `抽選日時：${d}`, shared: "リンクから開いた結果", ownDraw: "自分で抽選する",
+    orderHint: "入力したままの並びです。シャッフルすると順番が決まります。",
+    privacy: "名前はこのブラウザに保存され、どこにも送信されません。", colon: "：", locale: "ja-JP",
+    importFailed: "このファイルは読み込めませんでした。.txt、.csv、.xlsx のファイルをお試しください。",
+    examples: ["さくら", "はると", "ゆい", "そうた", "ひな", "れん", "あおい", "みなと", "ひまり", "ゆうま", "りん", "いつき"],
+  },
   // </draw-lang ja>
   // <draw-lang ko> Korean
   // </draw-lang ko>
