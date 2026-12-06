@@ -249,6 +249,97 @@ const isProd = import.meta.env.PROD;
     </script>
     <slot />
     {!bare && <CookieConsentBanner client:idle lang={langCode} />}
+    {!bare && (
+      <!-- A page in another language than the visitor's: a small card offers
+           the version in theirs (never a redirect: shared links stay as sent).
+           The visitor's language is the one picked in the menu, or else the
+           browser's first language that the site speaks. Closed once, it does
+           not come back; at most once per visit; not over the cookie notice. -->
+      <script is:inline>
+        (function () {
+          var T = {
+            en: ['This page is available in English.', 'Show in English', 'Close'],
+            fr: ['Cette page existe en français.', 'Afficher en français', 'Fermer'],
+            es: ['Esta página está disponible en español.', 'Ver en español', 'Cerrar'],
+            pt: ['Esta página está disponível em português.', 'Ver em português', 'Fechar'],
+            de: ['Diese Seite gibt es auch auf Deutsch.', 'Auf Deutsch anzeigen', 'Schließen'],
+            it: ['Questa pagina esiste in italiano.', 'Mostra in italiano', 'Chiudi'],
+            ja: ['このページは日本語でもご覧いただけます。', '日本語で表示', '閉じる'],
+            ko: ['이 페이지는 한국어로도 볼 수 있습니다.', '한국어로 보기', '닫기'],
+            zh: ['此页面有中文版本。', '以中文显示', '关闭'],
+            ru: ['Эта страница есть на русском языке.', 'Показать на русском', 'Закрыть'],
+            pl: ['Ta strona jest dostępna po polsku.', 'Pokaż po polsku', 'Zamknij'],
+            tr: ['Bu sayfa Türkçe olarak da var.', 'Türkçe göster', 'Kapat'],
+            nl: ['Deze pagina bestaat ook in het Nederlands.', 'Toon in het Nederlands', 'Sluiten'],
+            id: ['Halaman ini tersedia dalam bahasa Indonesia.', 'Tampilkan dalam bahasa Indonesia', 'Tutup'],
+            vi: ['Trang này có bản tiếng Việt.', 'Xem bằng tiếng Việt', 'Đóng'],
+            ar: ['هذه الصفحة متوفرة باللغة العربية.', 'عرض بالعربية', 'إغلاق'],
+            th: ['หน้านี้มีภาษาไทยด้วย', 'แสดงเป็นภาษาไทย', 'ปิด'],
+            hi: ['यह पेज हिन्दी में भी उपलब्ध है।', 'हिन्दी में देखें', 'बंद करें'],
+            uk: ['Ця сторінка є українською мовою.', 'Показати українською', 'Закрити'],
+            sv: ['Den här sidan finns på svenska.', 'Visa på svenska', 'Stäng'],
+            cs: ['Tato stránka je dostupná v češtině.', 'Zobrazit česky', 'Zavřít'],
+            ro: ['Această pagină există și în limba română.', 'Afișează în română', 'Închide'],
+          };
+          function run() {
+            try {
+              if (location.search || location.hash) return;
+              var root = document.documentElement;
+              if (root.classList.contains('santa-reveal')) return;
+              if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;
+              var ls = window.localStorage, ss = window.sessionStorage;
+              if (ls.getItem('rwp:lang-hint') === 'off' || ss.getItem('rwp:lang-hint')) return;
+              if (!ls.getItem('cookie_consent')) return;
+              var here = (root.lang || 'en').toLowerCase().split('-')[0];
+              var want = ls.getItem('rwp:lang');
+              if (!want) {
+                var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+                for (var i = 0; i < langs.length && !want; i++) {
+                  var b = String(langs[i]).toLowerCase().split('-')[0];
+                  if (T[b]) want = b;
+                }
+              }
+              if (!want || want === here || !T[want]) return;
+              var link = null;
+              document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(function (l) {
+                var h = (l.getAttribute('hreflang') || '').toLowerCase();
+                if (!link && h !== 'x-default' && h.split('-')[0] === want) link = l;
+              });
+              if (!link) return;
+              var url = new URL(link.href, location.href);
+              if (url.pathname === location.pathname) return;
+              ss.setItem('rwp:lang-hint', '1');
+              var t = T[want];
+              var box = document.createElement('div');
+              box.className = 'lang-hint';
+              box.setAttribute('role', 'region');
+              box.setAttribute('aria-label', t[0]);
+              box.lang = link.getAttribute('hreflang');
+              if (want === 'ar') box.dir = 'rtl';
+              var p = document.createElement('p');
+              p.textContent = t[0];
+              var go = document.createElement('a');
+              go.className = 'lang-hint-go';
+              go.href = url.pathname;
+              go.textContent = t[1];
+              go.addEventListener('click', function () { try { ls.setItem('rwp:lang', want); } catch (e) {} });
+              var x = document.createElement('button');
+              x.type = 'button';
+              x.className = 'lang-hint-x';
+              x.setAttribute('aria-label', t[2]);
+              x.textContent = '×';
+              x.addEventListener('click', function () { try { ls.setItem('rwp:lang-hint', 'off'); } catch (e) {} box.remove(); });
+              box.appendChild(p);
+              box.appendChild(go);
+              box.appendChild(x);
+              document.body.appendChild(box);
+            } catch (e) {}
+          }
+          if (document.readyState === 'complete') setTimeout(run, 1200);
+          else window.addEventListener('load', function () { setTimeout(run, 1200); });
+        })();
+      </script>
+    )}
 
     {isProd && !bare && (
       <!-- AdSense — deferred until after first paint to protect LCP / INP. Production only. -->

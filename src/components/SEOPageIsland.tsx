@@ -792,7 +792,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
       {/* The tool: the wheel as large as the screen allows, the list and the options beside it */}
       <div className="ws-bleed">
-        <div className="ws">
+        <div className="ws is-fit">
           <section ref={wheelSectionRef} className="ws-stage">
             {countdown !== null && (
               <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>

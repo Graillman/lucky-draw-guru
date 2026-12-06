@@ -2127,11 +2127,14 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .gd-shared-btn { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .gd-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem 0.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
 }
+.gd-actions .gd-note { text-align: center; }
 
 /* Les types de tirage, en une rangée de liens sous le titre. */
 .draw-nav {
@@ -2834,6 +2837,174 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .home-ws .ws-tools { gap: 0.125rem; }
 .home-ws .ws-tool { padding-inline: 0.5rem; }
 .home-ws .ws-tool:not(:has(> span)) { padding-inline: 0.375rem; }
+/* ---------------------------------------------------------------------------
+ * The action bar under the launch button (components/WheelActions.tsx).
+ * Every action is a real button with its word: flat links with weak
+ * signifiers cost users 22 % more time and 25 % more fixations (NN/g
+ * eye-tracking study, 2017), and an icon without a word is guessed wrong
+ * (NN/g, Icon Usability). The tiles take the launch button's language, one
+ * step down: a raised edge that sinks when pressed, and behind each icon a
+ * paint of the wheel. They share one grid of six columns, so the bar is
+ * symmetric whatever it holds: three to a row; two or four go two to a row;
+ * five go three, then two. Each tile is 56 px high or more (the icon over
+ * its word, centred), above the 44 px of Apple's HIG.
+ * ------------------------------------------------------------------------- */
+.ws-acts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.ws-acts > * { grid-column: span 2; min-width: 0; }
+.ws-acts > :only-child { grid-column: 1 / -1; }
+.ws-acts:has(> :nth-child(2):last-child) > *,
+.ws-acts:has(> :nth-child(4):last-child) > * { grid-column: span 3; }
+.ws-acts:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+
+.ws-act {
+  --act: #24212b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.25rem 0.4375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 0.78125rem;
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 2px 0 hsl(var(--foreground) / 0.16), 0 8px 14px -10px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-act > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+/* the icon on its chip of paint */
+.ws-act > svg {
+  flex: none;
+  box-sizing: border-box;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0.3125rem;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--act);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+.ws-act:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: hsl(var(--foreground) / 0.28);
+  box-shadow: 0 3px 0 hsl(var(--foreground) / 0.2), 0 12px 18px -12px rgb(0 0 0 / 0.4);
+}
+.ws-act:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 hsl(var(--foreground) / 0.16), 0 4px 8px -8px rgb(0 0 0 / 0.35);
+}
+.ws-act:focus-visible { outline: 2.5px solid hsl(var(--primary)); outline-offset: 2px; }
+.ws-act:disabled { opacity: 0.5; cursor: default; }
+/* The paints of the wheel, each action its own (deepened where white on the
+   paint would fall under 3:1, WCAG 1.4.11). */
+.ws-act[data-act="share"] { --act: #2d5cc8; }
+.ws-act[data-act="publish"] { --act: #178f66; }
+.ws-act[data-act="embed"] { --act: #5b47a8; }
+.ws-act[data-act="image"] { --act: #d9641a; }
+.ws-act[data-act="sound"] { --act: #e0452f; }
+.ws-act[data-act="fullscreen"] { --act: #24212b; }
+.ws-act[data-act="csv"] { --act: #178f66; }
+.ws-act[data-act="paste"] { --act: #5b47a8; }
+.ws-act[data-act="reset"] { --act: #d9641a; }
+.ws-act[data-act="copy"] { --act: #5b47a8; }
+.ws-act[data-act="print"] { --act: #24212b; }
+.ws-acts > .import-list > .ws-act { --act: #d9641a; }
+/* sound off: the chip goes grey (the button says so too: aria-pressed) */
+.ws-act[data-act="sound"][aria-pressed="false"] > svg { background: hsl(var(--muted-foreground)); }
+/* an open editor, full screen on: the tile stays pressed in */
+.ws-act[aria-expanded="true"],
+.ws-act[data-act="fullscreen"][aria-pressed="true"] {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.14);
+  background: hsl(var(--foreground) / 0.05);
+}
+.dark .ws-act { background: hsl(var(--foreground) / 0.05); box-shadow: 0 2px 0 rgb(0 0 0 / 0.55), 0 8px 14px -10px rgb(0 0 0 / 0.7); }
+.dark .ws-act:hover:not(:disabled) { background: hsl(var(--foreground) / 0.09); }
+.dark .ws-act[data-act="fullscreen"] { --act: #4b4658; }
+
+/* Where the bar stands: under the launch button in the panel on a computer;
+   on a phone, under the wheel's own launch button, so that it is seen before
+   the list (the panel's foot then holds nothing and is not drawn). */
+.ws-acts-mobile { width: 100%; max-width: 26rem; margin-inline: auto; }
+.ws-acts-desk { display: none; }
+@media (max-width: 1023.98px) {
+  .ws-panel-foot.is-desk-only { display: none; }
+}
+@media (min-width: 1024px) {
+  .ws-acts-mobile { display: none; }
+  .ws-acts-desk { display: block; }
+}
+
+/* The image tile, and the small cross that takes the image off the wheel. */
+.ws-act-wrap { position: relative; display: grid; }
+.ws-act[data-on]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald, #178f66);
+  box-shadow: 0 0 0 2px hsl(var(--card));
+}
+.ws-act-x {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid hsl(var(--card));
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  cursor: pointer;
+}
+.ws-act-x svg { width: 12px; height: 12px; }
+.ws-act-x:hover:not(:disabled) { background: #b3261e; color: #fff; }
+.ws-act-x:focus-visible { outline: 2.5px solid hsl(var(--primary)); outline-offset: 2px; }
+
+/* The import tile of the weighted picker: its count of names read floats on it. */
+.ws-acts > .import-list { position: relative; display: grid; gap: 0; }
+.ws-acts > .import-list > .import-list-note { position: absolute; top: -8px; inset-inline-end: -4px; z-index: 1; }
+
+/* The key that plays the tool (coin, bottle), under the bar. */
+.ws-acts-hint { margin: 0; text-align: center; color: hsl(var(--muted-foreground)); }
+
+/* The tabs of the panel and, after them, the tab that adds a wheel. */
+.panel-tabs { display: flex; align-items: stretch; }
+.panel-tab-add {
+  margin-inline-start: auto;
+  gap: 0.25rem;
+  padding-inline: 0.75rem 0.9rem;
+  color: hsl(var(--foreground) / 0.72);
+}
+.panel-tab-add svg { width: 15px; height: 15px; }
+.panel-tab-add:disabled { opacity: 0.45; cursor: default; }
+.panel-tab-add:focus-visible { outline: 2.5px solid hsl(var(--primary)); outline-offset: -3px; border-radius: 8px; }
+
 .ws-launch-desk { display: none; }
 .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
 .ws-launch-desk div:has(> .btn-launch) { flex: 1 1 auto; }
@@ -2866,6 +3037,33 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 @media (min-width: 1360px) {
   .ws { --ws-panel: 24rem; }
+}
+/* A tool whose panel takes the height of its wheel, not that of its own
+   content (is-fit): the launch button and the action bar stay on the first
+   screen whatever the length of the list, which scrolls inside the panel,
+   as on Wheel of Names. (Size containment: the panel's content no longer
+   sets the height of the row; the wheel's stage does.) */
+@media (min-width: 1024px) {
+  .ws.is-fit > .ws-panel { contain: size; min-height: 25rem; }
+  .ws.is-fit .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
+  .ws.is-fit .ws-fill textarea { min-height: 6.5rem; }
+}
+/* The title above a two-column tool is centred over the wheel, not over the
+   whole width (the home's rule, .stage-band .stage-title): it takes the width
+   of the window and leaves the panel's column free, on the right (on the
+   left in Arabic). */
+@media (min-width: 1024px) {
+  :is(div, section):not(.stage-title):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) {
+    --tt-gutter: max(clamp(12px, 2.2vw, 36px), (100vw - 1500px) / 2);
+    width: 100vw;
+    margin-inline-start: calc(50% - 50vw) !important;
+    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 22.5rem + 1.75rem) !important;
+  }
+}
+@media (min-width: 1360px) {
+  :is(div, section):not(.stage-title):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) {
+    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 24rem + 1.75rem) !important;
+  }
 }
 
 /* The result lies on the wheel, on a veil that closes it with a click. */
@@ -5564,17 +5762,84 @@ html.santa-reveal .hearth-cta { display: none; }
   .hh-window, .hh-corner { display: none; }
 }
 
+/* The first screen on a computer: the title, then the wheel in its wreath
+   and the panel, which share all the height left down to the bottom of the
+   window. The wheel is sized by that height (a size container), not by a
+   guess of the title's height: whatever the language and the length of its
+   title, nothing goes under the fold, and the wreath takes the height the
+   home's wheel takes. The panel has the same height as the wheel; its list
+   scrolls inside it. */
+@media (min-width: 1024px) {
+  .santa-night { --night-pt: 40px; padding-top: var(--night-pt); }
+  .santa-first:has(.santa-organizer > .ws) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: max(560px, calc(100svh - 49px - var(--night-pt)));
+    margin-top: 0 !important;
+    padding-bottom: 12px;
+  }
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero { flex: none; position: relative; }
+  .santa-first:has(.santa-organizer > .ws) > astro-island {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 0 !important;
+  }
+  .santa-first .santa-organizer:has(> .ws) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .santa-first .santa-organizer > .ws { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .santa-night .santa-first .santa-organizer .ws-stage {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    container-type: size;
+    padding-block: 0;
+  }
+  /* The wreath (the frame) is 18 % wider than the wheel and its bow hangs
+     5 % lower still: 1.235 wheels of height in all. The whole is raised a
+     little, so the bow, not the wreath, fills the room at the bottom. */
+  .santa-night .santa-first .santa-organizer .ws-stage .wheel-box.is-fluid {
+    width: min(76cqw, calc((100cqh - 18px) / 1.235), 880px);
+  }
+  .santa-night .santa-first .santa-organizer .ws-stage > .wheel-root { position: relative; top: -1.3%; }
+  .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; }
+  .santa-first .santa-organizer .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
+  .santa-first .santa-organizer .santa-names { min-height: 6rem; }
+  /* what follows starts under the fold, not as a sliver at its edge */
+  .santa-first:has(.santa-organizer > .ws) + * { margin-top: 28px; }
+
+  /* The title over the wheel (the rule of every tool, see above), the date
+     over the panel: a gold line on the same level as the title. */
+  .santa-night .santa-first > .santa-hero > .santa-countdown:not([hidden]) {
+    display: flex !important;
+    position: absolute;
+    top: 50%;
+    inset-inline-end: var(--tt-gutter);
+    width: 22.5rem;
+    justify-content: center;
+    margin: 0 !important;
+    transform: translateY(-50%);
+  }
+  /* the moon moves to the free sky on the left of the title */
+  .santa-night .xm-moon {
+    top: calc(var(--night-pt) + 8px);
+    right: auto;
+    left: max(18px, calc((100vw - 1500px) / 2 + 8px));
+    width: clamp(64px, 5.6vw, 92px);
+  }
+}
+@media (min-width: 1360px) {
+  .santa-night .santa-first > .santa-hero > .santa-countdown:not([hidden]) { width: 24rem; }
+}
+
 /* A short laptop screen (768–860 px high): a tighter title, a shorter list,
    so that the button under the names is not pushed below the screen. */
 @media (min-width: 1024px) and (max-height: 860px) {
-  .santa-night { padding-top: 38px; }
-  .santa-hero { padding-bottom: 6px; }
+  .santa-night { --night-pt: 36px; }
   .santa-h1 { gap: 4px; }
   .santa-h1-main { font-size: clamp(30px, 1.2rem + 1.6vw, 42px); }
-  .santa-countdown { margin-top: 6px; font-size: 15.5px; }
-  .santa-night .santa-names { min-height: 8rem; }
-  .santa-night .ws-stage { padding-block: 26px 40px; }
-  .xm-moon { top: 42px; width: clamp(70px, 7vw, 96px); }
+  .santa-countdown { font-size: 15.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5595,3 +5860,63 @@ html.santa-reveal .hearth-cta { display: none; }
     animation: none;
   }
 }
+
+/* ===========================================================================
+ * A page in another language than the visitor's: the card that offers theirs
+ * (Layout.astro). Bottom left on a computer, along the bottom on a phone.
+ * ========================================================================= */
+.lang-hint {
+  position: fixed;
+  z-index: 60;
+  bottom: 16px;
+  inset-inline-start: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 44px 12px 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45), 0 2px 0 hsl(var(--foreground) / 0.08);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  animation: lang-hint-in 0.35s ease-out both;
+}
+.lang-hint[dir="rtl"] { padding: 12px 16px 12px 44px; }
+.lang-hint p { margin: 0; flex: 1 1 14rem; }
+.lang-hint-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--wheel-rim, #24212b);
+  color: #fffdf8;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #0c0b10;
+}
+.lang-hint-go:hover { background: #2f2b38; }
+.lang-hint-go:focus-visible, .lang-hint-x:focus-visible { outline: 2.5px solid hsl(var(--primary)); outline-offset: 2px; }
+.dark .lang-hint-go { background: #fff; color: var(--wheel-ink, #16161d); box-shadow: 0 3px 0 #a9a9b6; }
+.lang-hint-x {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.lang-hint-x:hover { background: hsl(var(--foreground) / 0.07); color: hsl(var(--foreground)); }
+@keyframes lang-hint-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 639.98px) {
+  .lang-hint { inset-inline: 12px; bottom: 12px; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lang-hint { animation: none; } }

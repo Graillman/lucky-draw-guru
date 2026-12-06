@@ -13,7 +13,8 @@ import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig } from "@/components/CustomizePanel";
-import { Share2, Maximize2, Minimize2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy } from "lucide-react";
+import { Share2, BookMarked, ImagePlus, Plus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy } from "lucide-react";
+import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
 import { supabaseEnabled } from "@/lib/supabase";
@@ -158,34 +159,6 @@ const DEFAULT_NAMES: ParticipantEntry[] = [
 EXAMPLE_KEYS.add(DEFAULT_NAMES.map((p) => p.pseudo).join('|'));
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
-// Fullscreen toggle button
-function FullscreenButton({ onLabel, offLabel }: { onLabel: string; offLabel: string }) {
-  const [isFs, setIsFs] = useState(false);
-  useEffect(() => {
-    const h = () => setIsFs(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', h);
-    return () => document.removeEventListener('fullscreenchange', h);
-  }, []);
-  const toggle = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
-  };
-  return (
-    <button
-      onClick={toggle}
-      type="button"
-      title={isFs ? offLabel : onLabel}
-      aria-label={isFs ? offLabel : onLabel}
-      className="ws-tool"
-    >
-      {isFs
-        ? <Minimize2 aria-hidden="true" />
-        : <Maximize2 aria-hidden="true" />
-      }
-    </button>
-  );
-}
-
 // Odometer digit roller — digital clock style
 function OdometerDigit({ value, size = '2rem' }: { value: number; size?: string }) {
   return (
@@ -245,6 +218,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     removeWheel: REMOVE_WHEEL_EXTRA[language] ?? ((n: number) => `${t.removeWheel} ${t.wheelPrefix} ${n}`),
   };
   const entriesTab = ENTRIES_TAB_EXTRA[language] ?? ui.tEntries;
+  const act = actWords(language);
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
   const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
@@ -753,6 +727,83 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
   // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
   // it is disabled and says to add at least 2.
+  // The action bar: under the launch button in the panel on a computer, under
+  // the wheel's own launch button on a phone (the same element twice, one of
+  // them hidden, as the launch row itself).
+  const actionBar = (
+    <>
+      {/* Every action is a button with its word, on a symmetric grid
+          (sharing first, then what the wheel shows). */}
+      <ActBar label={act.group}>
+        <button type="button" onClick={handleShare} className="ws-act" data-act="share" title={t.shareWheelHint}>
+          <Share2 aria-hidden="true" />
+          <span>{act.share}</span>
+        </button>
+        {/* Publishing needs the database: without its settings in the
+            build, the button would always end on "could not save". */}
+        {supabaseEnabled && (
+          <button type="button" onClick={() => setConfirmPublish(true)} disabled={isSaving} className="ws-act" data-act="publish" title={ui.pubTitle}>
+            <BookMarked aria-hidden="true" />
+            <span>{isSaving ? t.toolbarSaving : act.publish}</span>
+          </button>
+        )}
+        <a
+          href={`/spin-wheel-widget?${embedQuery(
+            displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+            (drawTitle || "").trim().slice(0, 60),
+            isEmbedLang(language) ? language : "en",
+            false,
+          )}`}
+          target="_blank"
+          rel="noopener"
+          className="ws-act"
+          data-act="embed"
+          title={ui.embedTitle}
+        >
+          <Code aria-hidden="true" />
+          <span>{act.embed}</span>
+        </a>
+        <div className="ws-act-wrap">
+          <button
+            type="button"
+            onClick={() => imgInputRef.current?.click()}
+            disabled={busy}
+            className="ws-act"
+            data-act="image"
+            data-on={wheelBgImage ? "" : undefined}
+            title={wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
+          >
+            <ImagePlus aria-hidden="true" />
+            <span>{act.image}</span>
+          </button>
+          {wheelBgImage && (
+            <button
+              type="button"
+              onClick={() => setWheelBgImage(null)}
+              disabled={busy}
+              className="ws-act-x"
+              title={a11y.removeImage}
+              aria-label={a11y.removeImage}
+            ><X aria-hidden="true" /></button>
+          )}
+        </div>
+        {/* Same sound switch as every other wheel of the site. */}
+        <button
+          type="button"
+          onClick={toggleSound}
+          className="ws-act"
+          data-act="sound"
+          aria-pressed={soundOn}
+          title={soundOn ? t.soundOn : t.soundOff}
+        >
+          {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          <span>{act.sound}</span>
+        </button>
+        <FullscreenAct label={act.fullscreen} onLabel={a11y.fsOn} offLabel={a11y.fsOff} />
+      </ActBar>
+    </>
+  );
+
   const launchRow = elimDone ? (
                   // Elimination over: one name is left. The way on is to start again; the ranking can be read again.
                   <div className="elim-done">
@@ -897,7 +948,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
 
       <div className="ws-bleed">
-        <div className="ws home-ws">
+        <div className="ws home-ws is-fit">
 
           {/* The wheel (or the wheels, side by side) */}
           <section ref={stageRef} tabIndex={-1} className="ws-stage on-stage">
@@ -956,6 +1007,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             </div>
 
             {totalWheels === 1 && <div ref={launchMobileRef} className="ws-launch-mobile">{launchRow}</div>}
+            <div className="ws-acts-mobile">{actionBar}</div>
+            <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
 
             {/* The winning ticket lies on the wheel */}
             {showWinnerModal && winners.length > 0 && (
@@ -1030,7 +1083,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <aside className="ws-panel">
               {/* Tabs: one per wheel, then the results. With a single wheel the
                   first tab is simply called "Entries". */}
-              <div className="ws-panel-head" role="tablist">
+              <div className="ws-panel-head">
+                <div className="panel-tabs" role="tablist">
                 {Array.from({ length: totalWheels }, (_, idx) => (
                   <button
                     key={idx}
@@ -1051,6 +1105,15 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   {t.indexResultsTab}
                   {winnerHistory.length > 0 && <span className="panel-tab-count">{winnerHistory.length}</span>}
                 </button>
+                </div>
+                {/* One more wheel on the stage, as one more tab (not on the page
+                    of the elimination wheel: the mode needs a single wheel). */}
+                {totalWheels < 5 && !elimination && (
+                  <button type="button" onClick={addWheel} disabled={busy} className="panel-tab panel-tab-add" title={t.addWheel} aria-label={t.addWheel}>
+                    <Plus aria-hidden="true" />
+                    <span aria-hidden="true">{t.wheelPrefix}</span>
+                  </button>
+                )}
               </div>
 
 
@@ -1122,17 +1185,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     </button>
                   )}
 
-                  {/* Add wheel button (not on the page of the elimination wheel: the mode needs a single wheel) */}
-                  {totalWheels < 5 && !elimination && (
-                    <button
-                      onClick={addWheel}
-                      disabled={busy}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-border enabled:hover:border-foreground/40 enabled:hover:bg-foreground/[0.04] transition-colors text-[13px] font-medium text-muted-foreground enabled:hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      {t.addWheel}
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -1164,79 +1216,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 </div>
               )}
 
-              <div className="ws-panel-foot">
+              <div className="ws-panel-foot is-desk-only">
                 {totalWheels === 1 && <div ref={launchDeskRef} className="ws-launch-desk">{launchRow}</div>}
-                <div className="ws-tools">
-                {/* Publishing needs the database; the build has no Supabase settings yet,
-                    so the button would always end on "could not save". */}
-                {supabaseEnabled && (
-                <button
-                    onClick={() => setConfirmPublish(true)}
-                    disabled={isSaving}
-                    className="ws-tool"
-                    title={ui.pubTitle}
-                  >
-                    <BookMarked />
-                    <span>{isSaving ? t.toolbarSaving : t.toolbarSave}</span>
-                  </button>
-                )}
-                <button
-                  onClick={handleShare}
-                  className="ws-tool"
-                  title={t.shareWheelHint}
-                >
-                  <Share2 />
-                  <span>{t.share}</span>
-                </button>
-                <a
-                  href={`/spin-wheel-widget?${embedQuery(
-                    displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
-                    (drawTitle || "").trim().slice(0, 60),
-                    isEmbedLang(language) ? language : "en",
-                    false,
-                  )}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="ws-tool"
-                  title={ui.embedTitle}
-                >
-                  <Code aria-hidden="true" />
-                  <span>{ui.embed}</span>
-                </a>
-                <button
-                  onClick={() => imgInputRef.current?.click()}
-                  disabled={busy}
-                  className="ws-tool"
-                  title={wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
-                >
-                  <ImagePlus />
-                  <span>{wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}</span>
-                </button>
-                <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                {wheelBgImage && (
-                  <button
-                    onClick={() => setWheelBgImage(null)}
-                    disabled={busy}
-                    className="ws-tool"
-                    title={a11y.removeImage}
-                    aria-label={a11y.removeImage}
-                  ><span aria-hidden="true">✕</span></button>
-                )}
-                {/* Same sound switch as every other wheel of the site; icon only,
-                    like full screen, so the tool bar keeps to one line. */}
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  className="ws-tool"
-                  aria-pressed={soundOn}
-                  aria-label={soundOn ? t.soundOn : t.soundOff}
-                  title={soundOn ? t.soundOn : t.soundOff}
-                >
-                  {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-                </button>
-                  {/* Full screen is of no use on a phone (and iPhones do not offer it). */}
-                  <span className="hidden sm:inline-flex"><FullscreenButton onLabel={a11y.fsOn} offLabel={a11y.fsOff} /></span>
-                </div>
+                <div className="ws-acts-desk">{actionBar}</div>
               </div>
           </aside>
         </div>

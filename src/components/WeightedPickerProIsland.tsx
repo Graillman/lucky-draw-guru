@@ -19,6 +19,7 @@ import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { useHeaderImport } from '@/hooks/useHeaderImport';
+import { ActBar, actWords } from "@/components/WheelActions";
 import ImportListButton, { importWords } from '@/components/ImportListButton';
 
 // ───── Types ────────────────────────────────────────────────────────────────
@@ -768,10 +769,34 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
   );
   // Screen-reader text of the pie: every entry and its share.
   const pieLabel = `${L.pieAria}: ${items.map(i => `${i.name || '—'} ${fmt(parseFloat(getPct(i.weight)))}${L.pctSign}`).join(', ')}`;
+  // The action bar: in the panel under the launch button on a computer, under
+  // the launch button on a phone (rendered twice, one copy hidden).
+  const actionBar = (
+    <>
+    {/* The action bar of every wheel: four tiles, two to a row. The
+        word on each is its name; the longer description is its tooltip. */}
+    <ActBar label={actWords(wlang).group}>
+      <button type="button" onClick={handleShareConfig} className="ws-act" data-act="share" title={L.shareAria}>
+        <Share2 aria-hidden="true" />
+        <span>{L.share}</span>
+      </button>
+      <button type="button" onClick={handleExportCSV} className="ws-act" data-act="csv" title={L.csvAria}>
+        <Download aria-hidden="true" />
+        <span>{L.csv}</span>
+      </button>
+      <button type="button" onClick={() => setBulkOpen(b => !b)} className="ws-act" data-act="paste" aria-expanded={bulkOpen} title={L.bulkAria}>
+        <FileText aria-hidden="true" />
+        <span>{L.bulk}</span>
+      </button>
+      <ImportListButton onImport={importEntries} label={importWords(wlang).label} title={importWords(wlang).title} disabled={isSpinning} className="ws-act" iconClassName="" />
+    </ActBar>
+    </>
+  );
+
   return (
     <div className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
-      <div className="ws">
+      <div className="ws is-fit">
 
         {/* The wheel, the pie or the simulation, as large as the screen allows */}
         <section ref={wheelRef} className="ws-stage">
@@ -810,6 +835,7 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
                   showPercent
                 />
                 <div ref={launchMobileRef} className="ws-launch-mobile">{launch}</div>
+                <div className="ws-acts-mobile">{actionBar}</div>
                 {winners.length > 0 && !isSpinning && (
                   <WinnerResult
                     overlay
@@ -1057,20 +1083,9 @@ const WeightedPickerProInner = ({ lang, percentDefault }: { lang?: WLang; percen
             <Play className="w-4 h-4" aria-hidden="true" /> {L.spinFromList}
           </button>
           </div>
-          <div className="ws-panel-foot">
+          <div className="ws-panel-foot is-desk-only">
             <div ref={launchDeskRef} className="ws-launch-desk">{launch}</div>
-            <div className="ws-tools">
-          <button onClick={handleShareConfig} className="ws-tool" aria-label={L.shareAria}>
-            <Share2 aria-hidden="true" /> {L.share}
-          </button>
-          <button onClick={handleExportCSV} className="ws-tool" aria-label={L.csvAria}>
-            <Download aria-hidden="true" /> {L.csv}
-          </button>
-          <button onClick={() => setBulkOpen(b => !b)} className="ws-tool" aria-label={L.bulkAria}>
-            <FileText aria-hidden="true" /> {L.bulk}
-          </button>
-          <ImportListButton onImport={importEntries} label={importWords(wlang).label} title={importWords(wlang).title} disabled={isSpinning} className="ws-tool" iconClassName="" />
-            </div>
+            <div className="ws-acts-desk">{actionBar}</div>
           </div>
         </aside>
       </div>
