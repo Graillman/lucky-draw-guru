@@ -3060,11 +3060,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   /* the list starts at four lines and grows into the room the panel has */
   .ws.is-fit .ws-fill textarea { height: 6.5rem; min-height: 6.5rem; }
 }
-/* Pages where the row of draws (DrawNav) stands between the title and the
-   tool: the title and the row are both centred over the wheel or the result. */
+/* Pages where the row of draws (DrawNav, followed by its own little script)
+   stands between the title and the tool: the title and the row are both
+   centred over the wheel or the result. */
 @media (min-width: 1024px) {
-  :is(div, section):has(+ nav.draw-nav + astro-island .ws),
-  nav.draw-nav:has(+ astro-island .ws) {
+  :is(div, section):has(+ nav.draw-nav):has(~ astro-island .ws),
+  nav.draw-nav:has(~ astro-island .ws) {
     --tt-gutter: max(clamp(12px, 2.2vw, 36px), (100vw - 1500px) / 2);
     width: 100vw;
     margin-inline-start: calc(50% - 50vw);
@@ -3072,8 +3073,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   }
 }
 @media (min-width: 1360px) {
-  :is(div, section):has(+ nav.draw-nav + astro-island .ws),
-  nav.draw-nav:has(+ astro-island .ws) {
+  :is(div, section):has(+ nav.draw-nav):has(~ astro-island .ws),
+  nav.draw-nav:has(~ astro-island .ws) {
     padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 24rem + 1.75rem);
   }
 }
