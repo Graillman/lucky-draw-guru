@@ -15,6 +15,8 @@ interface QA { q: string; a: string }
 interface LinkItem { href: string; title: string; desc: string }
 /** Gift ideas for one budget. */
 interface IdeaTier { budget: string; items: string[] }
+/** Lines to write on the card, under a heading. */
+interface WordGroup { title: string; lines: string[] }
 /** A custom of another country: its name, where, what is special about it; a link where the site has that language. */
 interface Custom { name: string; place: string; text: string; lang?: string; href?: string; hreflang?: string }
 
@@ -49,6 +51,16 @@ export interface SantaPage {
   ideasLede?: string;
   ideas?: IdeaTier[];
   ideasNote?: string;
+  /** Gifts for a coworker: groups of ideas (useful, funny) and what to avoid. */
+  colleagueTitle?: string;
+  colleagueLede?: string;
+  colleague?: IdeaTier[];
+  colleagueNote?: string;
+  /** What to write on the card: groups of lines, and two tips. */
+  wordsTitle?: string;
+  wordsLede?: string;
+  words?: WordGroup[];
+  wordsNote?: string;
   /** Themes that make the exchange more fun or more tender. */
   themesTitle?: string;
   themes?: Item[];
@@ -107,16 +119,38 @@ const en: SantaPage = {
     { q: "How can each person say what they would like?", a: "Before the draw, open Wishes and note a few ideas next to each name: a book, tea, a size, things to avoid. The wishes travel in the link of the person who draws that name, and nowhere else. Ask the group for them in your chat before you draw." },
     { q: "Can I add the exchange date to my calendar?", a: "Yes. If the organizer set a date, each gift tag offers Add to my calendar: an .ics file that most calendars open (Apple Calendar, Outlook, Google Calendar on a computer), with a reminder two days before and the private link to find your name again." },
     { q: "How do we run a Secret Santa remotely?", a: "Just as in person: everyone gets their link by message and sees their name from home. For the exchange, set a date, have each gift delivered to the person who receives it, and open them together on a video call." },
+    { q: "What is a Secret Santa?", a: "A year-end gift exchange: each person draws the name of someone in the group and gives them a gift without saying it comes from them. The budget is the same for everyone, and people sometimes find out who their Secret Santa was on exchange day." },
+    { q: "How do you organize a Secret Santa at work?", a: "Suggest it a few weeks before the holidays, agree on a budget and a date, then draw the names here: everyone gets their private link through the team’s chat. On the day, the gifts go under the tree or are handed over with a note." },
+    { q: "How do you reveal who your Secret Santa was?", a: "Some groups never do. Others play it the Brazilian way: each person describes the one they drew, clue after clue, until the group guesses. You can also slip a clue into your note." },
+    { q: "What Secret Santa gift for a man or a woman?", a: "Start from their tastes rather than their gender: coffee or tea, reading, games, cooking, plants, sport. The ideas by budget on this page suit everyone. If you know nothing, ask someone close to them discreetly or read the wishes written before the draw." },
   ],
-  ideasTitle: "Gift ideas by budget",
+  ideasTitle: "Secret Santa gift ideas by budget",
   ideasLede: "Ideas that please almost anyone, for when you hardly know the person. If they wrote down wishes, those come first.",
   ideas: [
+    { budget: "Up to $5", items: ["Christmas chocolates in a pretty bag", "A jar of local honey or jam", "An illustrated card with a real note inside", "Homemade Christmas cookies", "A packet of flower or herb seeds", "A tree ornament picked to suit them"] },
     { budget: "Up to $10", items: ["A good notebook and a pen that writes well", "Tea or coffee from a local roaster", "Warm Christmas socks", "Homemade cookies or jam in a pretty jar", "A small potted succulent", "A deck of cards for family games"] },
     { budget: "Up to $20", items: ["A paperback picked for their taste", "A small party game", "A scented candle", "A box of chocolates from a local maker", "A mug with a few herbal teas", "A movie ticket, with a note"] },
     { budget: "Up to $30", items: ["A soft throw blanket", "An insulated bottle or travel mug", "A 1,000-piece puzzle", "An illustrated cookbook", "A kit to grow herbs on the windowsill", "Two movie tickets"] },
     { budget: "Up to $50", items: ["A class to try: pottery, cooking, tasting", "A big board game", "A small portable speaker", "A reading lamp", "A sturdy canvas tote", "A box of treats from their region"] },
   ],
   ideasNote: "Whatever the budget, add a handwritten note: it is often what people keep.",
+  colleagueTitle: "Secret Santa gift ideas for coworkers",
+  colleagueLede: "The safe bet at work: a gift anyone can open in front of everyone and use at the office or at home.",
+  colleague: [
+    { budget: "Useful and safe", items: ["An easy-going plant, such as a pothos or a succulent", "An insulated mug for meetings that run long", "A good notebook and a pen that writes well", "A selection of teas or coffees", "Chocolates or cookies from a local maker", "A phone stand or a small desk lamp"] },
+    { budget: "Funny but kind", items: ["A mug with a line that sounds like them", "A Monday-morning survival kit: coffee, cookies, a stress ball", "Gloriously tacky Christmas socks", "A “Coworker of the Year” trophy you award yourself", "A party game for the lunch break", "A reindeer headband to wear on exchange day"] },
+    { budget: "Best avoided", items: ["Perfume and cosmetics: too personal", "Clothes, in the right size… or not", "Alcohol, unless you know they drink", "Anything about diets, age or hair loss", "Jokes only you find funny", "A regifted present people will recognize"] },
+  ],
+  colleagueNote: "Don’t know their tastes? Ask a close coworker discreetly, or read the wishes written before the draw.",
+  wordsTitle: "What to write in a Secret Santa card",
+  wordsLede: "A few lines for the card or the gift tag, signed “Your Secret Santa”.",
+  words: [
+    { title: "To keep the mystery", lines: ["I know you better than you think. Guess who I am…", "This gift was chosen with care, and a little spying.", "Signed: someone you see more often than you think."] },
+    { title: "For a coworker", lines: ["Thanks for your good mood all year. Merry Christmas!", "For the person who makes Mondays a little softer.", "No chimney at the office, so I took the elevator. Happy holidays!"] },
+    { title: "For a friend or family", lines: ["A small gift for someone with a big place in my heart.", "May this Christmas be like you: warm and a little bit crazy.", "Open it gently: there is a lot of love inside."] },
+    { title: "To make them laugh", lines: ["Santa was swamped, so he handed me your file.", "Guarantee: no refunds, one hundred percent love.", "My reindeer did their best. Please don’t blame them."] },
+  ],
+  wordsNote: "To stay anonymous, write in capitals or print your note. And skip jokes about money, age, weight or love life.",
   themesTitle: "Six ideas for a Secret Santa people remember",
   themes: [
     { title: "The book swap", text: "In Iceland, people give each other books on the evening of December 24 and spend the night reading: it is called <em lang=\"is\">jólabókaflóð</em>, the Christmas book flood. Everyone gives a book they loved, with a note that says why." },
@@ -205,16 +239,38 @@ const fr: SantaPage = {
     { q: "Comment chacun peut-il dire ce qu’il aimerait recevoir ?", a: "Avant le tirage, ouvrez Envies de chacun et notez quelques idées à côté de chaque prénom : un livre, du thé, une taille, ce qu’il vaut mieux éviter. Ces envies voyagent dans le lien de la personne qui tire ce prénom, et nulle part ailleurs. Demandez-les au groupe dans votre discussion avant de lancer le tirage." },
     { q: "Peut-on ajouter la date de l’échange à son agenda ?", a: "Oui. Si l’organisateur a indiqué une date, l’étiquette de chacun propose Ajouter à mon agenda : un fichier .ics que la plupart des agendas savent ouvrir (Apple Calendrier, Outlook, Google Agenda sur ordinateur), avec un rappel deux jours avant et le lien privé pour retrouver son prénom." },
     { q: "Comment faire un Secret Santa à distance ?", a: "Comme sur place : chacun reçoit son lien par message et découvre son prénom depuis chez lui. Pour l’échange, fixez une date, faites livrer chaque cadeau chez la personne qui le reçoit, et ouvrez-les ensemble en appel vidéo." },
+    { q: "C’est quoi un Secret Santa ?", a: "Un échange de cadeaux de fin d’année : chaque participant tire au sort le nom d’une personne du groupe et lui offre un cadeau sans dire qu’il vient de lui. Le budget est le même pour tous, et l’on découvre parfois son Père Noël secret le jour de l’échange." },
+    { q: "Comment organiser un Secret Santa au bureau ?", a: "Proposez-le quelques semaines avant les fêtes, fixez ensemble un budget et une date, puis faites le tirage ici : chacun reçoit son lien privé par la messagerie de l’équipe. Le jour venu, les cadeaux sont posés sous le sapin ou remis en main propre, avec un mot." },
+    { q: "Comment révéler qui était son Père Noël secret ?", a: "Certains groupes ne le révèlent jamais. D’autres jouent à la brésilienne : chacun décrit la personne qu’il a tirée, indice après indice, jusqu’à ce que le groupe devine. On peut aussi glisser un indice dans son mot." },
+    { q: "Quelle idée de cadeau Secret Santa pour un homme ou pour une femme ?", a: "Partez de ses goûts plutôt que de son genre : café ou thé, lecture, jeux, cuisine, plantes, sport. Les idées par budget de cette page conviennent à tout le monde. Si vous ne savez rien, demandez discrètement à un proche ou lisez les envies notées avant le tirage." },
   ],
-  ideasTitle: "Idées de cadeaux selon le budget",
+  ideasTitle: "Idées de cadeaux Secret Santa par budget",
   ideasLede: "Des idées qui plaisent à presque tout le monde, quand on connaît peu la personne. Si elle a noté des envies, elles passent avant.",
   ideas: [
+    { budget: "Jusqu’à 5 €", items: ["Des chocolats de Noël dans un joli sachet", "Un pot de miel ou de confiture d’un producteur local", "Une carte illustrée avec un vrai mot dedans", "Des biscuits de Noël faits maison", "Un sachet de graines de fleurs ou d’herbes à semer", "Une décoration de sapin choisie pour lui ressembler"] },
     { budget: "Jusqu’à 10 €", items: ["Un beau carnet et un stylo qui écrit bien", "Un thé ou un café d’un torréfacteur du coin", "Des chaussettes de Noël bien chaudes", "Des biscuits ou une confiture faits maison, dans un joli bocal", "Une petite plante grasse en pot", "Un jeu de cartes à sortir en famille"] },
     { budget: "Jusqu’à 20 €", items: ["Un livre de poche choisi selon ses goûts", "Un jeu de société d’ambiance en petit format", "Une bougie parfumée", "Un coffret de chocolats d’artisan", "Un mug et sa sélection de tisanes", "Une place de cinéma, avec un mot"] },
     { budget: "Jusqu’à 30 €", items: ["Un plaid tout doux", "Une gourde ou un mug isotherme", "Un puzzle de 1 000 pièces", "Un livre de cuisine illustré", "Un kit pour faire pousser des herbes aromatiques", "Deux places de cinéma"] },
     { budget: "Jusqu’à 50 €", items: ["Un atelier à vivre : poterie, cuisine, dégustation", "Un grand jeu de société", "Une petite enceinte portable", "Une lampe de lecture", "Un beau sac en toile épaisse", "Un coffret de produits de sa région"] },
   ],
   ideasNote: "Et quel que soit le budget, un mot écrit à la main : c’est souvent ce qu’on garde.",
+  colleagueTitle: "Idées de cadeaux Secret Santa pour un collègue",
+  colleagueLede: "La valeur sûre au bureau : un cadeau qu’on peut ouvrir devant tout le monde et utiliser au travail comme à la maison.",
+  colleague: [
+    { budget: "Utiles et sûrs", items: ["Une plante facile à vivre, comme un pothos ou une succulente", "Un mug isotherme pour les réunions qui s’éternisent", "Un beau carnet et un stylo qui écrit bien", "Un assortiment de thés ou de cafés", "Des chocolats ou des biscuits d’artisan", "Un support de téléphone ou une petite lampe de bureau"] },
+    { budget: "Drôles mais gentils", items: ["Un mug avec une phrase qui lui ressemble", "Un kit de survie du lundi matin : café, biscuits, balle anti-stress", "Des chaussettes de Noël bien kitsch", "Un trophée du « collègue de l’année » à décerner vous-même", "Un jeu d’ambiance pour la pause déjeuner", "Un serre-tête de renne à porter le jour de l’échange"] },
+    { budget: "À éviter", items: ["Le parfum et les cosmétiques : trop personnels", "Les vêtements, à la bonne taille… ou pas", "L’alcool, si vous ne savez pas s’il en boit", "Tout ce qui parle de régime, d’âge ou de calvitie", "Les blagues qui ne font rire que vous", "Le cadeau recyclé qu’on reconnaît"] },
+  ],
+  colleagueNote: "Vous ne connaissez pas ses goûts ? Demandez discrètement à un collègue proche, ou lisez les envies notées avant le tirage.",
+  wordsTitle: "Idées de mots pour un Secret Santa",
+  wordsLede: "Quelques lignes à écrire sur la carte ou l’étiquette du cadeau, à signer « Ton Père Noël secret ».",
+  words: [
+    { title: "Pour garder le mystère", lines: ["Je te connais mieux que tu ne le crois. Devine qui je suis…", "Ce cadeau a été choisi avec soin, et avec un peu d’espionnage.", "Signé : quelqu’un que tu croises plus souvent que tu ne penses."] },
+    { title: "Pour un collègue", lines: ["Merci pour ta bonne humeur toute l’année. Joyeux Noël !", "Pour la personne qui rend les lundis un peu plus doux.", "Pas de cheminée au bureau : j’ai pris l’ascenseur. Joyeuses fêtes !"] },
+    { title: "Pour un ami ou la famille", lines: ["Un petit cadeau pour quelqu’un qui a une grande place dans mon cœur.", "Que ce Noël te ressemble : chaleureux et un peu fou.", "Ouvre-le doucement : il y a beaucoup d’affection dedans."] },
+    { title: "Pour faire rire", lines: ["Le Père Noël était débordé, il m’a confié ton dossier.", "Garantie : zéro remboursement, cent pour cent d’amour.", "Mes rennes ont fait de leur mieux. Ne leur en veux pas."] },
+  ],
+  wordsNote: "Pour rester anonyme, écrivez en capitales ou imprimez le mot. Et évitez les plaisanteries sur l’argent, l’âge, le poids ou la vie amoureuse.",
   themesTitle: "Six idées pour un Secret Santa qui marque",
   themes: [
     { title: "Le Secret Santa des livres", text: "En Islande, on s’offre des livres le soir du 24 décembre et on passe la nuit à lire : c’est le <em lang=\"is\">jólabókaflóð</em>, le « déluge de livres de Noël ». Chacun offre un livre qu’il a aimé, avec un mot qui dit pourquoi." },

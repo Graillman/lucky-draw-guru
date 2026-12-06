@@ -4515,7 +4515,7 @@ html.santa-reveal .santa-organizer,
 html.santa-reveal .santa-hero { display: none !important; }
 /* …except the gift ideas: the person who just drew a name is the one who
    needs them (the tag has a button that goes there). */
-html.santa-reveal .santa-page-body > :not(#ideas) { display: none !important; }
+html.santa-reveal .santa-page-body > :not(#ideas, #colleague, #words) { display: none !important; }
 /* …and the footer stays under the screen while the participant's wheel loads. */
 html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 
@@ -5238,8 +5238,14 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
   margin-top: 2.25rem;
 }
 @media (min-width: 640px) { .xm-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.xm-price { margin-bottom: 0.875rem; }
+@media (min-width: 1024px) {
+  .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xm-ideas.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* five budgets: five columns where they fit, otherwise two or three */
+@media (min-width: 900px) and (max-width: 1199.98px) { .xm-ideas.is-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .xm-ideas.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.75rem; } }
+.xm-price { margin-bottom: 0.875rem; font-size: inherit; font-weight: inherit; line-height: inherit; }
 .xm-price span {
   /* a luggage tag: a rounded label with a punched hole on its left */
   display: inline-block;
@@ -5259,6 +5265,12 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .xm-tier:nth-child(2) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #1d6648; }
 .xm-tier:nth-child(3) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #24426f; }
 .xm-tier:nth-child(4) .xm-price span { color: #1d1b22; background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #e2ad48; }
+.xm-tier:nth-child(5) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #6b2a4a; }
+/* advice for a coworker: green for the safe ideas, gold for the funny ones, grey for what to avoid */
+.xm-ideas.is-advice .xm-tier:nth-child(1) .xm-price span { color: #fff8ea; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #1d6648; }
+.xm-ideas.is-advice .xm-tier:nth-child(2) .xm-price span { color: #1d1b22; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #e2ad48; }
+.xm-ideas.is-advice .xm-tier:nth-child(3) .xm-price span { color: #fff8ea; background: radial-gradient(circle at 0.75rem 50%, hsl(var(--background)) 0 0.22rem, transparent 0.27rem), #6f6a73; }
+.xm-ideas.is-advice .xm-tier:nth-child(3) li::before { clip-path: none; height: 2px; top: 0.7em; width: 0.5rem; background: #8a8590; }
 .xm-tier ul { display: grid; gap: 0.5rem; }
 .xm-tier li {
   position: relative;
@@ -5285,6 +5297,27 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
   color: hsl(var(--foreground));
 }
 .dark .xm-price span { box-shadow: none; }
+
+/* What to write on the card: each line on a small card, in the storybook italic. */
+.xm-words { display: grid; gap: 2rem 2.5rem; margin-top: 2.25rem; }
+@media (min-width: 640px) { .xm-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .xm-words { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.xm-word-group h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: hsl(var(--foreground)); }
+.xm-word-group ul { display: grid; gap: 0.625rem; margin-top: 0.75rem; }
+.xm-word-group li {
+  padding: 0.7rem 0.9rem;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 3px solid #c9a24a;
+  background: hsl(var(--card));
+  box-shadow: 0 6px 14px -12px rgb(0 0 0 / 0.5);
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.xm-word-group q { quotes: none; }
+.xm-words-note { margin-top: 1.75rem; max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; color: hsl(var(--muted-foreground)); }
 
 /* The same game around the world: the name of the custom first, in the
    storybook italic, then the country, then what is special about it. */
