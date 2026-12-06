@@ -19,6 +19,11 @@
 // - es: "ruleta de eliminación" (the switch says "Modo eliminación").
 // - pt: "roleta de eliminação" (Brazilian wheels: "Roleta de Sorteio Online
 //   Grátis", "Roleta de Nomes Online Grátis"; the switch: "Modo eliminação").
+// - de: "Glücksrad mit Ausscheiden" (German wheels: "Glücksrad online
+//   erstellen und drehen", "Namens-Generator Glücksrad"; the switch:
+//   "Ausscheidungsmodus"). "Spiele mit / ohne Ausscheiden" is how German
+//   speakers sort party and school games; the address follows
+//   /gluecksrad-mit-prozent. ("Ausscheidung" alone also means excretion.)
 //
 // Every sentence describes what the tool does (components/HomepageIsland.tsx,
 // lib/drawnOut.ts) and quotes its buttons as they are shown in that language
@@ -29,7 +34,7 @@
 // it leaves at any given spin, or stays last, with probability 1/n.
 
 /** The languages this page exists in; the first one is the default of the hreflang cluster. */
-export const ELIM_LANGS = ['en', 'fr', 'es', 'pt'] as const;
+export const ELIM_LANGS = ['en', 'fr', 'es', 'pt', 'de'] as const;
 export type ElimLang = (typeof ELIM_LANGS)[number];
 
 interface Item { title: string; text: string }
@@ -323,6 +328,70 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { href: "/sorteador-de-times", title: "Sorteador de times", desc: "Times do mesmo tamanho, sorteados na hora." },
       { href: "/sorteador-de-numeros", title: "Sorteador de números", desc: "Um ou vários números entre dois limites." },
       { href: "/roleta-com-porcentagem", title: "Roleta com porcentagem", desc: "Uma roleta em que cada opção tem a sua própria chance." },
+    ],
+  },
+  de: {
+    path: "/gluecksrad-mit-ausscheiden",
+    locale: "de_DE",
+    title: "Glücksrad mit Ausscheiden: Wer zuletzt übrig bleibt, gewinnt",
+    description: "Dreh das Rad: Der gezogene Name scheidet aus. Dreh weiter, bis nur noch einer übrig ist: der Gewinner. Mit komplettem Endstand, kostenlos, ohne Anmeldung.",
+    h1: "Glücksrad mit Ausscheiden",
+    free: "Kostenlos",
+    sub: "pro Drehung scheidet ein Name aus, der letzte gewinnt",
+    homeLabel: "Zufallsgenerator",
+    homePath: "/zufallsgenerator",
+    crumb: "Glücksrad mit Ausscheiden",
+    stepsTitle: "So funktioniert das Glücksrad mit Ausscheiden",
+    steps: [
+      { title: "Namen eingeben", text: "Ein Name pro Zeile: Tipp die Namen ein, füg eine Liste ein oder lade über „Importieren“ eine Datei. Der Ausscheidungsmodus ist schon eingeschaltet." },
+      { title: "Rad drehen", text: "Der Name, auf dem es stehen bleibt, scheidet aus: Er verschwindet vom Rad und aus der Liste, und das Ticket zeigt, wie viele noch übrig sind." },
+      { title: "Auf „Weiter“ klicken", text: "Die nächste Drehung startet sofort, mit einem Namen weniger. Wiederhol das, bis nur noch einer übrig ist." },
+      { title: "Der letzte Name gewinnt", text: "Sein Ticket zeigt den Endstand: zuerst den Gewinner, dann alle anderen, vom zuletzt ausgeschiedenen Namen bis zum ersten." },
+    ],
+    runCaption: "Acht Namen, sieben Drehungen, ein Gewinner: Mit jeder Drehung verliert das Rad ein Feld.",
+    factsTitle: "Was der Ausscheidungsmodus genau macht",
+    factsLede: "Keine versteckte Regel: Das ist alles, was zwischen der ersten und der letzten Drehung passiert.",
+    facts: [
+      { title: "Pro Drehung scheidet ein Name aus", text: "Jede Drehung zieht einen der Namen, die noch auf dem Rad sind, und alle haben dieselbe Chance. Dafür sorgt der kryptografische Zufallsgenerator deines Browsers (<code>crypto.getRandomValues</code>)." },
+      { title: "Eine Rangliste, nicht nur ein Gewinner", text: "Die Reihenfolge des Ausscheidens ordnet die ganze Liste: Der zuletzt ausgeschiedene Name landet auf Platz 2, der davor auf Platz 3 und so weiter. So vergibst du mit einer einzigen Auslosung mehrere Preise." },
+      { title: "Alle können zurück", text: "Unter der Liste holt ein Knopf (zum Beispiel „Die 3 ausgeschiedenen Namen zurückholen“) jeden Namen zwischen zwei Drehungen an seinen Platz zurück. Am Ende einer Runde macht „Neu starten“ dasselbe." },
+      { title: "Das Rad dreht auch allein weiter", text: "Schalte direkt unter „Ausscheidungsmodus“ die Option „Automatisch weiterdrehen“ ein: Nach jedem Ausscheiden startet die nächste Drehung von selbst, bis nur noch ein Name übrig ist. „Pause“ auf dem Ticket hält das Warten an." },
+      { title: "Die Runde bleibt gespeichert", text: "Die ausgeschiedenen Namen und der Endstand werden in deinem Browser gespeichert, auf deinem eigenen Gerät. Lade die Seite neu oder schließ den Tab: Die Runde geht da weiter, wo du aufgehört hast." },
+    ],
+    fairTitle: "Ist eine Auslosung mit Ausscheiden fair?",
+    fair: [
+      "Ja, und die Rechnung ist kurz. Nimm acht Namen. Bei der ersten Drehung scheidet jeder mit einer Wahrscheinlichkeit von 1/8 aus. Einen Namen, der bleibt, trifft es bei der zweiten Drehung dann mit 1/7, bei der dritten mit 1/6 und so weiter.",
+      "Multipliziert man die Schritte, kommt für jeden Platz dasselbe heraus: Jeder Name scheidet mit genau 1/8 als Erster aus, landet mit 1/8 auf Platz 2 und bleibt mit 1/8 als Letzter übrig. Der Endstand ist eine zufällige Reihenfolge deiner Liste, in der jede Reihenfolge gleich wahrscheinlich ist.",
+      "Das Ausscheiden ändert also niemandes Chancen im Vergleich zu einer einzigen Drehung. Was sich ändert, ist die Show: Die Spannung dauert sieben Drehungen statt nur einer, und am Ende hast du einen vollständigen Endstand. Brauchst du nur diese Reihenfolge, ohne die Drehungen, liefert sie dir das Tool <a href=\"/liste-mischen\">Liste mischen</a> mit einem Klick.",
+      "Eines ändert die Chancen garantiert nicht: einen Namen doppelt zu schreiben. Eine wiederholte Zeile zählt nur einmal, also hat jeder Name genau ein Feld auf dem Rad. Die Zahl über der Liste zeigt, wie viele Namen im Spiel sind. Haben zwei Personen denselben Vornamen, häng einfach eine Initiale an.",
+    ],
+    usesTitle: "Wann Ausscheiden besser ist als eine einzelne Auslosung",
+    uses: [
+      { title: "Gewinnspiele und Livestreams", text: "Deine Zuschauer sehen die Namen einen nach dem anderen ausscheiden, und wer zuletzt übrig bleibt, bekommt den Preis. Mit „Automatisch weiterdrehen“ reicht ein einziger Klick auf „Rad drehen“, und die ganze Runde läuft von selbst, während du kommentierst. Nimm den Bildschirm auf: Die Aufnahme ist dein Beweis." },
+      { title: "Im Unterricht", text: "Nimm die Reihenfolge des Ausscheidens als Reihenfolge für die Referate, oder lass den letzten verbleibenden Namen die nächste Aktivität aussuchen. Niemand kommt doppelt dran, niemand wird vergessen." },
+      { title: "Zwischen Optionen wählen", text: "Filme, Restaurants, Namen für ein Projekt: Schreib alle Optionen aufs Rad und lass sie eine nach der anderen ausscheiden, bis nur noch eine übrig ist." },
+      { title: "Partyspiele und Pfänder", text: "Eine Runde unter Freunden, in der gewinnt, wer übrig bleibt, oder die umgekehrte Regel: Die ersten drei, die ausscheiden, müssen abspülen." },
+    ],
+    faqTitle: "Fragen zum Glücksrad mit Ausscheiden",
+    faq: [
+      { q: "Wird der letzte Name wirklich zufällig bestimmt?", a: "Ja. Jede Drehung zieht einen der übrigen Namen mit crypto.getRandomValues(), dem kryptografisch sicheren Zufallsgenerator in deinem Browser, und jeder Name, der noch auf dem Rad ist, hat dieselbe Chance. Das Rad hat keine Einstellung, die einen Namen schützt oder einen anderen gezielt ausscheiden lässt." },
+      { q: "Bevorzugt die Reihenfolge des Ausscheidens jemanden?", a: "Nein. Jeder Name hat für jeden Platz dieselbe Chance: Bei 10 Namen scheidet er mit 1/10 als Erster aus und gewinnt mit 1/10. Einen Namen doppelt zu schreiben ändert nichts: Eine wiederholte Zeile zählt nur einmal." },
+      { q: "Kann das Rad die ganze Runde allein durchziehen?", a: "Ja. Schalte unter „Ausscheidungsmodus“ die Option „Automatisch weiterdrehen“ ein: Ein Klick auf „Rad drehen“, und das Rad lässt einen Namen nach dem anderen ausscheiden, bis der Gewinner feststeht. Jeder ausgeschiedene Name bleibt ein paar Sekunden zu sehen; „Pause“ auf dem Ticket hält das Warten an, und „Weiter“ startet die nächste Drehung." },
+      { q: "Kann ich ausgeschiedene Namen zurückholen?", a: "Ja, zwischen zwei Drehungen: Unter der Liste holt ein Knopf (zum Beispiel „Die 3 ausgeschiedenen Namen zurückholen“) jeden an seinen Platz zurück. Am Ende einer Runde macht „Neu starten“ dasselbe." },
+      { q: "Kann ich den Endstand noch einmal sehen, nachdem ich das Ticket geschlossen habe?", a: "Ja. Unter dem Knopf „Neu starten“ erscheint ein Link „Endstand“, der die Rangliste wieder öffnet, auch nachdem du die Seite neu geladen hast. Auf dem Ticket kannst du den Endstand kopieren oder teilen." },
+      { q: "Was passiert, wenn ich denselben Namen zweimal eingebe?", a: "Die wiederholte Zeile zählt nur einmal: Der Name hat ein einziges Feld und dieselbe Chance wie alle anderen. Die Zahl über der Liste zeigt, wie viele Namen im Spiel sind. Haben zwei Personen denselben Vornamen, häng eine Initiale an, um sie zu unterscheiden." },
+      { q: "Kann ich das Ausscheiden abschalten?", a: "Ja, mit dem Schalter „Ausscheidungsmodus“ unter der Liste. Das Rad zieht dann bei jeder Drehung einen Gewinner, und kein Name scheidet aus. Denselben Schalter gibt es beim <a href=\"/zufallsgenerator\">Glücksrad auf der Startseite</a>; dort ist er aus, bis du ihn einschaltest." },
+      { q: "Wie lange dauert eine Runde?", a: "Eine Drehung pro ausgeschiedenem Namen: 7 Drehungen bei 8 Namen, 29 bei einer Klasse mit 30 Schülern. Für eine viel längere Liste liefert das Tool <a href=\"/liste-mischen\">Liste mischen</a> die komplette Reihenfolge mit einem Klick." },
+      { q: "Ist das kostenlos?", a: "Ja, und du musst kein Konto anlegen. Die Seite finanziert sich über Werbung." },
+    ],
+    linksTitle: "Weitere Auslosungen",
+    links: [
+      { href: "/zufallsgenerator", title: "Glücksrad online", desc: "Das Hauptrad: ein Gewinner pro Drehung." },
+      { href: "/liste-mischen", title: "Liste mischen", desc: "Die ganze Liste in zufälliger Reihenfolge, mit einem Klick." },
+      { href: "/namenrad", title: "Glücksrad mit Namen", desc: "Eine Namensliste einfügen und einen Namen zufällig ziehen." },
+      { href: "/gruppen-einteilen", title: "Gruppen einteilen", desc: "Gleich große Teams, per Zufall." },
+      { href: "/zufallszahlengenerator", title: "Zufallszahlengenerator", desc: "Eine oder mehrere Zahlen zwischen zwei Grenzen." },
+      { href: "/gluecksrad-mit-prozent", title: "Glücksrad mit Prozent", desc: "Ein Rad, auf dem jede Option ihre eigene Chance hat." },
     ],
   },
 };

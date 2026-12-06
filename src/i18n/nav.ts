@@ -14,7 +14,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   es: { '/': '/sorteo-online', '/wheel-of-names': '/rueda-de-la-suerte', '/weighted-random-picker': '/ruleta-con-porcentajes', '/yes-no-wheel': '/ruleta-si-o-no', '/coin-flip': '/cara-o-cruz', '/decision-wheel': '/ruleta-de-decisiones', '/random-number-picker': '/generador-de-numeros-aleatorios', '/random-number-generator': '/generador-de-numeros-aleatorios', '/random-team-generator': '/generador-de-equipos-aleatorios', '/list-randomizer': '/orden-aleatorio', '/elimination-wheel': '/ruleta-de-eliminacion' },
   pt: { '/': '/sorteio-online', '/wheel-of-names': '/roleta-de-nomes', '/weighted-random-picker': '/roleta-com-porcentagem', '/yes-no-wheel': '/roleta-sim-ou-nao', '/coin-flip': '/cara-ou-coroa', '/decision-wheel': '/roleta-de-decisoes', '/random-number-picker': '/sorteador-de-numeros', '/random-number-generator': '/sorteador-de-numeros', '/random-team-generator': '/sorteador-de-times', '/list-randomizer': '/embaralhar-lista', '/elimination-wheel': '/roleta-de-eliminacao' },
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni', '/random-number-picker': '/generatore-di-numeri-casuali', '/random-number-generator': '/generatore-di-numeri-casuali', '/random-team-generator': '/generatore-di-squadre-casuali', '/list-randomizer': '/ordine-casuale' },
-  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator', '/random-number-generator': '/zufallszahlengenerator', '/random-team-generator': '/gruppen-einteilen', '/list-randomizer': '/liste-mischen' },
+  de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator', '/random-number-generator': '/zufallszahlengenerator', '/random-team-generator': '/gruppen-einteilen', '/list-randomizer': '/liste-mischen', '/elimination-wheel': '/gluecksrad-mit-ausscheiden' },
 };
 
 /** Secret Santa has a page in nine languages, each under the name people search for. */
@@ -35,7 +35,7 @@ const SANTA: Record<string, ToolLink> = {
   ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
 };
 
-/** Tools outside the list common to every language: Secret Santa (nine languages), teams and order of passage (English, French, Spanish, Portuguese, German, Italian), the elimination wheel (English, French, Spanish, Portuguese), the presentation and fantasy wheels (English and French). */
+/** Tools outside the list common to every language: Secret Santa (nine languages), teams and order of passage (English, French, Spanish, Portuguese, German, Italian), the elimination wheel (English, French, Spanish, Portuguese, German), the presentation and fantasy wheels (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,
@@ -69,6 +69,7 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     SANTA.de,
     { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Teams, per Zufall', icon: 'teams' },
     { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Eine Liste, gemischt und nummeriert', icon: 'order' },
+    { path: '/gluecksrad-mit-ausscheiden', label: 'Glücksrad mit Ausscheiden', subtitle: 'Pro Drehung scheidet einer aus, der Letzte gewinnt', icon: 'elimination' },
   ],
   it: [
     SANTA.it,
