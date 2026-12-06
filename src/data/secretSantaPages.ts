@@ -1001,7 +1001,127 @@ const sv: SantaPage = { ...en, lang: "sv", locale: "sv_SE", hreflang: "sv", path
 // </santa-lang sv>
 
 // <santa-lang ro> Romanian
-const ro: SantaPage = { ...en, lang: "ro", locale: "ro_RO", hreflang: "ro", path: "/mos-craciun-secret" };
+// Romanian: people say Secret Santa (at work above all) and Moș Crăciun
+// secret; the draw is a "tragere la sorți". Moș Nicolae leaves small gifts in
+// boots on the night of 5 to 6 December, Moș Crăciun brings the presents at
+// Christmas. Informal "tu", „…” quotation marks, ș and ț with a comma below;
+// "20 de lei" but "15 lei". A person is never named in the dative: "cadou
+// pentru Ioana", not "Ioanei".
+const ro: SantaPage = {
+  lang: "ro",
+  locale: "ro_RO",
+  hreflang: "ro",
+  path: "/mos-craciun-secret",
+  title: "Secret Santa (Moș Crăciun secret): tragere la sorți online",
+  description:
+    "Tragere la sorți Secret Santa (Moș Crăciun secret): scrie numele, adaugă excluderi și trimite-i fiecăruia linkul lui privat. Gratuit, fără cont, fără e-mail.",
+  h1: "Tragere la sorți Secret Santa",
+  h1Sub: "Un link privat pentru fiecare, fără e-mail și fără cont",
+  homeLabel: "Acasă",
+  crumb: "Tragere la sorți Secret Santa",
+  stepsTitle: "Cum faci tragerea la sorți pentru Secret Santa",
+  steps: [
+    { title: "Scrie numele", text: "Câte unul pe rând, cel puțin trei persoane. Roata se umple pe măsură ce scrii." },
+    { title: "Adaugă reguli și dorințe, dacă e nevoie", text: "Deschide <em>Reguli</em> ca două persoane să nu-și poată face cadou una alteia: un cuplu, colegi de apartament, un șef și echipa lui. La <em>Dorințe</em>, notează ce și-ar dori fiecare: cine îi trage numele va vedea asta alături de el." },
+    { title: "Trage la sorți", text: "Apasă <em>Trage la sorți</em>. Tragerea se face în browserul tău, iar pagina nu îți arată cine cui face cadou." },
+    { title: "Trimite-i fiecăruia linkul lui", text: "Lângă fiecare nume găsești butonul <em>Copiază</em> și, în funcție de dispozitiv, <em>Trimite</em> sau WhatsApp și E-mail. Persoana deschide linkul, învârte roata și descoperă singurul nume pe care l-a tras, pe o etichetă care amintește bugetul, data și dorințele, cu un buton care adaugă data în calendar." },
+  ],
+  factsTitle: "Cum funcționează acest Moș Crăciun secret",
+  factsLede: "Ce se întâmplă când apeși Trage la sorți.",
+  facts: [
+    { title: "O amestecare cinstită", text: "Numele sunt amestecate cu <code>crypto.getRandomValues()</code>, generatorul criptografic al browserului tău. Se păstrează prima amestecare care respectă toate regulile, așa că fiecare tragere valabilă are aceeași șansă. Nimeni nu își trage propriul nume." },
+    { title: "Fără cont, fără adrese de e-mail", text: "Nu strângi adresa nimănui. Fiecare își primește linkul prin aplicația pe care grupul o folosește deja: WhatsApp, SMS, e-mail sau aplicația de mesagerie de la birou." },
+    { title: "Numele călătorește în link", text: "Tot ce arată un link e scris chiar în link, după semnul #: numele celui care îl primește, numele pe care l-a tras, celelalte nume de pe roata lui și detaliile evenimentului. Browserele nu trimit niciodată această parte a unei adrese către un server. Serverul nostru nu primește numele." },
+    { title: "Păstrat în browserul tău", text: "Grupul și tragerea rămân în memoria acestui browser, așa că poți reveni să copiezi din nou un link. <em>Șterge tot</em> le elimină." },
+  ],
+  seeTitle: "Poate organizatorul să vadă cine cui face cadou?",
+  see: [
+    "Doar dacă vrea. Lista de linkuri arată nume și butoane, niciodată numele trase, iar fiecare link e codificat: numele nu se poate citi în adresă. Dar un link e o cheie, nu un seif: oricine îl deschide vede numele din el, inclusiv organizatorul. Dacă participi și tu la tragere, trimite linkurile fără să le deschizi și deschide-l doar pe al tău.",
+    "Cineva renunță sau și-a pierdut linkul? <em>Vezi cine cui face cadou</em> arată toată tragerea, după un avertisment.",
+  ],
+  faqTitle: "Întrebări despre tragerea la sorți Secret Santa",
+  faq: [
+    { q: "Cum faci un Secret Santa online fără adrese de e-mail?", a: "Scrie numele și apasă Trage la sorți. Pagina face tragerea în browserul tău și îți dă câte un link privat pentru fiecare persoană. Trimiți tu fiecare link, pe WhatsApp, prin SMS sau pe e-mail. Nimeni nu își face cont și nu se cere nicio adresă de e-mail." },
+    { q: "Poate organizatorul să participe fără să știe cine cui face cadou?", a: "Da. Pagina nu îți arată niciodată cine cui face cadou, decât dacă ceri asta. Trimite fiecare link fără să-l deschizi și deschide-l doar pe al tău: vei vedea singurul nume pe care l-ai tras, ca toată lumea." },
+    { q: "Pot împiedica un cuplu sau rudele apropiate să-și facă cadou între ei?", a: "Da. Deschide Reguli, alege două persoane și adaugă regula. Implicit, ea se aplică în ambele sensuri. Dacă regulile fac tragerea imposibilă, de exemplu la trei persoane dintre care două formează un cuplu, pagina te anunță." },
+    { q: "Tragerea este cu adevărat aleatorie?", a: "Da. Numele sunt amestecate cu crypto.getRandomValues(), generatorul criptografic al browserului, și se păstrează prima amestecare care respectă toate regulile: fiecare tragere valabilă are aceeași șansă. Când regulile sunt atât de stricte încât aproape nicio amestecare nu trece, tragerea se construiește persoană cu persoană, tot la întâmplare." },
+    { q: "Ce faci dacă cineva își pierde linkul?", a: "Deschide din nou această pagină în browserul cu care ai făcut tragerea: fila Linkuri păstrează toate linkurile, iar pe cel al persoanei respective îl poți copia din nou. Linkul unei persoane nu se schimbă cât timp nu refaci tragerea." },
+    { q: "Câte persoane pot participa?", a: "De la 3 la 100. La 2 persoane nu mai e nimic de ținut secret: fiecare ar ști cine are numele lui." },
+    { q: "Linkurile expiră? Numele sunt salvate pe un server?", a: "Nu, în ambele cazuri. Un link își poartă singur informațiile și funcționează cât timp există această pagină. Numele rămân în browserul tău și în linkurile pe care le trimiți; nu sunt trimise la serverul nostru." },
+    { q: "Ce buget stabilim pentru Secret Santa?", a: "O sumă pe care și-o poate permite toată lumea: de obicei 50–100 de lei între colegi, ceva mai mult în familie sau între prieteni apropiați. Stabilește-o înainte de tragere, în Detaliile evenimentului: apare pe eticheta fiecăruia. De altfel, un cadou mai scump nu bucură mai mult, potrivit studiilor pe această temă." },
+    { q: "Cum poate spune fiecare ce și-ar dori?", a: "Înainte de tragere, deschide Dorințe și notează câteva idei lângă fiecare nume: o carte, ceai, o mărime, ce e mai bine de evitat. Dorințele călătoresc în linkul persoanei care trage acel nume, și nicăieri altundeva. Întreabă-i pe toți, pe grupul vostru, înainte de tragere." },
+    { q: "Pot adăuga data schimbului de cadouri în calendar?", a: "Da. Dacă organizatorul a pus o dată, pe eticheta fiecăruia apare butonul Adaugă în calendar: un fișier .ics pe care îl deschid majoritatea calendarelor (Apple Calendar, Outlook, Google Calendar pe calculator), cu un memento cu două zile înainte și linkul privat, ca să-ți regăsești numele." },
+    { q: "Cum facem un Secret Santa la distanță?", a: "La fel ca față în față: fiecare își primește linkul prin mesaj și își descoperă numele de acasă. Pentru schimbul de cadouri, stabiliți o dată, trimiteți fiecare cadou prin curier direct la cel care îl primește și deschideți-le împreună, într-un apel video." },
+    { q: "Ce este Secret Santa?", a: "Un schimb de cadouri de sfârșit de an: fiecare participant trage la sorți numele cuiva din grup și îi face un cadou fără să spună că e de la el. Bugetul e același pentru toți, iar uneori afli abia în ziua schimbului cine ți-a fost Moș Crăciun secret." },
+    { q: "Cum organizezi un Secret Santa la birou?", a: "Propune-l cu câteva săptămâni înainte de sărbători, stabiliți împreună un buget și o dată, apoi fă tragerea aici: fiecare își primește linkul privat pe grupul echipei. În ziua stabilită, cadourile se pun sub brad sau se dau personal, cu un bilețel." },
+    { q: "Cum afli cine ți-a fost Moș Crăciun secret?", a: "Unele grupuri nu dezvăluie asta niciodată. Altele se joacă în stil brazilian: fiecare o descrie pe persoana pe care a tras-o la sorți, indiciu după indiciu, până când grupul ghicește. Poți strecura și un indiciu în bilețelul tău." },
+    { q: "Ce cadou de Secret Santa să iei pentru un bărbat sau pentru o femeie?", a: "Pornește de la gusturile persoanei, nu de la gen: cafea sau ceai, lectură, jocuri, gătit, plante, sport. Ideile pe bugete de pe această pagină se potrivesc oricui. Dacă nu știi nimic despre ea, întreabă discret pe cineva apropiat sau citește dorințele notate înainte de tragere." },
+  ],
+  ideasTitle: "Idei de cadouri Secret Santa pe bugete",
+  ideasLede: "Idei care plac aproape oricui, când nu cunoști prea bine persoana. Dacă și-a notat dorințele, ele au întâietate. Cadourile mici din primul buget încap și în ghetuțe, de Moș Nicolae, în noaptea de 5 spre 6 decembrie.",
+  ideas: [
+    { budget: "Până la 25 de lei", items: ["Bomboane de ciocolată de Crăciun, într-o pungă frumoasă", "Un borcan de miere sau de dulceață de la un producător local", "O felicitare ilustrată, cu un mesaj adevărat înăuntru", "Turtă dulce sau fursecuri de Crăciun făcute în casă", "Un plic cu semințe de flori sau de plante aromatice", "Un glob pentru brad, ales să i se potrivească"] },
+    { budget: "Până la 50 de lei", items: ["Un carnet frumos și un pix care scrie bine", "Cafea de la o prăjitorie locală sau un ceai bun", "Șosete groase cu model de Crăciun", "Un cozonac de casă sau de la brutăria din cartier", "O suculentă mică, în ghiveci", "Un pachet de cărți de joc pentru serile în familie"] },
+    { budget: "Până la 100 de lei", items: ["O carte aleasă după gusturile persoanei", "Un joc de societate mic, de petrecere", "O lumânare parfumată", "O cutie de bomboane de ciocolată artizanale", "O cană cu câteva ceaiuri de plante", "Un bilet la film, însoțit de câteva rânduri"] },
+    { budget: "Până la 150 de lei", items: ["Un pled moale", "Un termos sau o cană termoizolantă", "Un puzzle de 1.000 de piese", "O carte de bucate ilustrată", "Un kit de plante aromatice de crescut pe pervaz", "Două bilete la film"] },
+    { budget: "Până la 250 de lei", items: ["Un atelier de încercat: olărit, gătit, degustare", "Un joc de societate mare", "O boxă portabilă mică", "O lampă de citit", "O sacoșă rezistentă din pânză groasă", "Un coș cu produse tradiționale din zona de unde vine"] },
+  ],
+  ideasNote: "Oricare ar fi bugetul, adaugă un bilețel scris de mână: de multe ori, el e cel care se păstrează.",
+  colleagueTitle: "Idei de cadouri Secret Santa pentru colegi",
+  colleagueLede: "Varianta sigură la birou: un cadou care poate fi desfăcut în fața tuturor și folosit la birou sau acasă.",
+  colleague: [
+    { budget: "Utile și sigure", items: ["O plantă ușor de îngrijit, ca un potos sau o suculentă", "O cană termoizolantă pentru ședințele care se lungesc", "Un carnet frumos și un pix care scrie bine", "Un sortiment de ceaiuri sau de cafea", "Ciocolată sau biscuiți de la o cofetărie din oraș", "Un suport de telefon sau o lampă mică de birou"] },
+    { budget: "Amuzante, dar drăguțe", items: ["O cană cu o replică ce i se potrivește", "Un kit de supraviețuire pentru luni dimineața: cafea, biscuiți, o minge antistres", "Șosete de Crăciun de un kitsch desăvârșit", "Un trofeu „Colegul anului”, decernat chiar de tine", "Un joc de petrecere pentru pauza de prânz", "O bentiță cu coarne de ren, de purtat în ziua schimbului"] },
+    { budget: "De evitat", items: ["Parfumurile și cosmeticele: prea personale", "Hainele, pe măsură… sau nu", "Alcoolul, dacă nu știi sigur că bea", "Orice aluzie la diete, vârstă sau chelie", "Glumele care te amuză doar pe tine", "Cadoul primit și dat mai departe, pe care cineva îl recunoaște"] },
+  ],
+  colleagueNote: "Nu-i știi gusturile? Întreabă discret un coleg apropiat sau citește dorințele notate înainte de tragere.",
+  wordsTitle: "Ce să scrii pe felicitarea de Secret Santa",
+  wordsLede: "Câteva rânduri pentru felicitare sau pentru eticheta cadoului, semnate „Al tău Moș Crăciun secret”.",
+  words: [
+    { title: "Ca să păstrezi misterul", lines: ["Te cunosc mai bine decât crezi. Ghicește cine sunt…", "Cadoul ăsta a fost ales cu grijă și cu un pic de spionaj.", "Semnat: cineva pe care îl vezi mai des decât ți-ai închipui."] },
+    { title: "Pentru un coleg", lines: ["Mulțumesc pentru buna dispoziție de tot anul. Crăciun fericit!", "Pentru omul care face zilele de luni mai ușoare.", "La birou nu avem horn, așa că am luat liftul. Sărbători fericite!"] },
+    { title: "Pentru prieteni și familie", lines: ["Un cadou mic pentru cineva care are un loc mare în inima mea.", "Să ai un Crăciun ca tine: cald și cu un strop de nebunie.", "Deschide-l cu grijă: e plin de drag."] },
+    { title: "Pentru o porție de râs", lines: ["Moș Crăciun a avut prea mult de lucru, așa că mi-a dat mie dosarul tău.", "Garanție: zero rambursări, sută la sută dragoste.", "Renii mei au făcut tot ce au putut. Nu te supăra pe ei."] },
+  ],
+  wordsNote: "Ca să rămâi anonim, scrie cu majuscule sau tipărește bilețelul. Și evită glumele despre bani, vârstă, kilograme sau viața amoroasă.",
+  themesTitle: "Șase idei pentru un Secret Santa de neuitat",
+  themes: [
+    { title: "Secret Santa cu cărți", text: "În Islanda, oamenii își dăruiesc cărți în seara de 24 decembrie și petrec noaptea citind: se numește <em lang=\"is\">jólabókaflóð</em>, „potopul de cărți de Crăciun”. Fiecare dăruiește o carte care i-a plăcut, cu un bilețel care spune de ce." },
+    { title: "Făcut în casă", text: "Fursecuri, dulceață, ceva tricotat, un desen, o listă de melodii: bugetul aproape că nu mai contează, timpul dăruit face cadoul." },
+    { title: "Puloverul urât", text: "Fiecare dăruiește cel mai țipător pulover de Crăciun pe care îl găsește, iar tot grupul îl poartă la schimbul de cadouri. Poza de grup merită din plin." },
+    { title: "O experiență în dar", text: "Un atelier, două bilete la film, un mic dejun împreună: experiențele dăruite îi apropie pe oameni mai mult decât obiectele, potrivit unui studiu din 2017 (vezi mai jos)." },
+    { title: "Mici provocări, ca în Filipine", text: "Monito Monita durează câteva săptămâni: în fiecare săptămână, un mic cadou pe o temă (ceva moale, ceva roșu, ceva dulce), apoi adevăratul cadou, în ziua în care fiecare dezvăluie pe cine a tras la sorți. Perfect pentru birou." },
+    { title: "Un Crăciun solidar", text: "Grupul poate pregăti și cutii de Crăciun pentru oameni singuri sau fără adăpost: ceva călduros, ceva bun de mâncat, ceva cu care să-și treacă timpul, un produs de igienă și un bilețel cu vorbe bune, de dus la un punct de colectare din apropiere." },
+  ],
+  worldTitle: "Același joc, în toată lumea",
+  worldLede: "Să tragi la sorți cui să-i faci cadou e o tradiție de sfârșit de an în multe țări, fiecare cu stilul ei. Acolo unde avem tragerea în limba lor, numele te duce la ea.",
+  world: [
+    { name: "Wichteln", place: "Germania, Austria, Elveția", text: "Tragerea poartă numele spiridușilor, <em lang=\"de\">Wichtel</em>. O variantă foarte îndrăgită e <em lang=\"de\">Schrottwichteln</em>: fiecare dăruiește cel mai inutil lucru pe care îl are acasă.", lang: "de", href: "/wichteln-auslosen", hreflang: "de" },
+    { name: "Julklapp", place: "Suedia, nordul Germaniei", text: "Pe vremuri, cineva bătea la ușă, arunca înăuntru cadoul, însoțit de o mică poezie, și fugea. În suedeză, <em lang=\"sv\">julklapp</em> înseamnă și azi „cadou de Crăciun”.", lang: "sv", href: "/hemlig-tomte", hreflang: "sv" },
+    { name: "Lootjes trekken", place: "Țările de Jos", text: "Pentru Sfântul Nicolae, pe 5 decembrie, fiecare trage un <em lang=\"nl\">lootje</em>. Cadoul vine ascuns într-o „surpriză” meșterită de mână, cu o poezie cu rimă despre persoana respectivă.", lang: "nl", href: "/lootjes-trekken", hreflang: "nl" },
+    { name: "Mikołajki", place: "Polonia", text: "Pe 6 decembrie, de Sfântul Nicolae, școlile și birourile trag la sorți cui să facă un mic cadou.", lang: "pl", href: "/losowanie-mikolajkowe", hreflang: "pl" },
+    { name: "Père Noël secret", place: "Franța", text: "Și francezii spun Secret Santa, iar tragerea la sorți are loc adesea în primele săptămâni din decembrie, la birou sau pentru masa în familie.", lang: "fr", href: "/secret-santa-tirage-au-sort", hreflang: "fr" },
+    { name: "Amigo invisible", place: "Spania", text: "Un clasic al meselor de sfârșit de an cu colegii sau cu prietenii; în familie, unii își schimbă cadourile de Ziua Regilor Magi, pe 6 ianuarie.", lang: "es", href: "/amigo-invisible", hreflang: "es" },
+    { name: "Amigo secreto", place: "Brazilia", text: "În ziua schimbului, fiecare o descrie pe persoana pe care a tras-o la sorți, indiciu după indiciu, până când grupul ghicește despre cine e vorba.", lang: "pt", href: "/amigo-secreto", hreflang: "pt" },
+    { name: "Babbo Natale segreto", place: "Italia", text: "Moș Crăciun secret în varianta italiană, între colegi sau între prieteni. Copiii o așteaptă și pe Befana, care aduce dulciuri pe 6 ianuarie.", lang: "it", href: "/babbo-natale-segreto", hreflang: "it" },
+    { name: "Yılbaşı çekilişi", place: "Turcia", text: "Tragerea se face de Anul Nou, nu de Crăciun: cadourile se schimbă în jurul datei de 31 decembrie.", lang: "tr", href: "/yilbasi-cekilisi", hreflang: "tr" },
+    { name: "Monito Monita", place: "Filipine", text: "Săptămâni întregi de mici cadouri pe teme, înainte de ziua cea mare, când fiecare dezvăluie, în sfârșit, pe cine a tras la sorți.", lang: "fil" },
+    { name: "Kris Kindle", place: "Irlanda", text: "Numele irlandez al jocului Secret Santa, la birou sau în familie. În Regatul Unit și în Statele Unite i se spune simplu Secret Santa.", lang: "en", href: "/secret-santa-generator", hreflang: "en" },
+  ],
+  scienceTitle: "Ce spun studiile despre cadouri",
+  scienceLede: "Patru rezultate care te ajută să alegi bine, fără să cheltuiești prea mult.",
+  science: [
+    { title: "Să dăruiești te face fericit", text: "Într-un experiment publicat în <em>Science</em> în 2008, unor studenți li s-au dat 5 sau 20 de dolari de cheltuit în aceeași zi. Cei care i-au cheltuit pentru altcineva erau seara mai fericiți decât cei care i-au cheltuit pentru ei înșiși, iar suma nu a schimbat nimic (Dunn, Aknin și Norton)." },
+    { title: "Cadoul cerut bucură mai mult", text: "Oamenii apreciază mai mult un cadou pe care l-au cerut decât unul surpriză, în timp ce cei care dăruiesc cred contrariul (Gino și Flynn, 2011). De aceea, această tragere lasă loc pentru dorințele fiecăruia." },
+    { title: "Prețul contează mai puțin decât crezi", text: "Cei care dăruiesc cred că un cadou mai scump va fi mai apreciat; cei care îl primesc nu simt la fel (Flynn și Adams, 2009). Un buget mic, același pentru toți, nu strică nimic." },
+    { title: "Experiențele apropie", text: "Un cadou-experiență (un atelier, un concert, o masă în oraș) apropie mai mult decât un obiect, chiar și atunci când nu e trăit împreună, pentru că stârnește mai multe emoții (Chan și Mogilner, 2017)." },
+  ],
+  linksTitle: "Alte roți",
+  links: [
+    { href: "/ro", title: "Roata norocului online", desc: "Orice listă, unul sau mai mulți câștigători." },
+    { href: "/templates/christmas-gift-wheel", title: "Roata cadourilor de Crăciun", desc: "Nu știi ce cadou să alegi? Învârte roata și primești o idee (în engleză)." },
+  ],
+};
 // </santa-lang ro>
 
 export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl, pl, tr, ru, uk, cs, sv, ro };
