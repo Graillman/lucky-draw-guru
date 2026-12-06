@@ -2,7 +2,7 @@
 
 > Real Wheel Picker (realwheelpicker.com) is a free online spinning wheel and random picker: a wheel of names, giveaway winner pickers for each social platform, a weighted (percentage) wheel, a no-repeat picker, a coin flip, a yes/no wheel, ready-made wheel templates and guides. Every draw is made in the visitor's browser with crypto.getRandomValues() (the Web Crypto API), not Math.random(). No account is needed.
 
-Updated: 2026-12-05
+Updated: 2026-12-06
 Terms: https://realwheelpicker.com/terms-of-service
 Privacy: https://realwheelpicker.com/privacy-policy
 Contact: https://realwheelpicker.com/contact

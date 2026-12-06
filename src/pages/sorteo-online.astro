@@ -18,16 +18,14 @@ const principles = [{"t": "Azar de calidad criptográfica", "d": "Cada sorteo us
 
 const uses = [{"t": "Sorteos en Instagram y TikTok", "d": "Pega la lista de participantes, un nombre por línea, y gira la ruleta grabando la pantalla: tus seguidores ven que el ganador sale al azar."}, {"t": "En clase", "d": "Elige quién responde, quién sale a la pizarra o en qué orden se exponen los trabajos, sin que nadie piense que hay favoritos."}, {"t": "Turnos y orden", "d": "Quién empieza la partida, quién habla primero en la reunión, a quién le toca la tarea de la semana."}, {"t": "Decisiones del día a día", "d": "Qué cenar, qué película ver, adónde ir el fin de semana: la ruleta decide y nadie discute."}];
 
-// Each tool is shown by its small wheel: a slice missing for the elimination wheel.
+// Each tool is shown by its small wheel: unequal slices for the weighted draw.
 // The draws that are not a wheel are shown on a sheet of paper: two teams, a numbered list, a ball.
-// Nine tiles, three full rows: the wheel with percentages has no tile, it is
-// linked by the row of draws under the wheel and by "Abrir el simulador" above.
 const PAPER = "hsl(var(--card))";
 const tools: { href: string; t: string; d: string; mw?: string; glyph?: string }[] = [
   { href: "/generador-de-equipos-aleatorios", t: "Generador de equipos aleatorios", d: "Reparte una lista en equipos del mismo tamaño, por número de equipos o por personas por equipo.", mw: PAPER, glyph: "teams" },
   { href: "/orden-aleatorio", t: "Orden aleatorio", d: "Baraja una lista y obtén un orden numerado, para enseñar, copiar o imprimir.", mw: PAPER, glyph: "order" },
   { href: "/generador-de-numeros-aleatorios", t: "Generador de números aleatorios", d: "Uno o varios números entre dos límites, con o sin repetición: rifa, número ganador, dado.", mw: "var(--amber)", glyph: "number" },
-  { href: "/ruleta-de-eliminacion", t: "Ruleta de eliminación", d: "Un nombre sale de la ruleta en cada giro y gana el último que queda, con la clasificación completa.", mw: `conic-gradient(from -90deg, var(--rose) 0 72deg, var(--amber) 0 144deg, var(--sky) 0 216deg, var(--emerald) 0 288deg, ${PAPER} 0)` },
+  { href: "/ruleta-con-porcentajes", t: "Ruleta con porcentajes", d: "Da a cada opción su propia probabilidad, en porcentaje o en peso, y saca varios ganadores sin repetir.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--emerald) 0 270deg, var(--amber) 0 330deg, var(--rose) 0)" },
   { href: "/rueda-de-la-suerte", t: "Ruleta de nombres", d: "Pega una lista de nombres y elige uno al azar: preguntas en clase, orden de los turnos, voluntarios." },
   { href: "/amigo-invisible", t: "Amigo invisible", d: "A nadie le toca su propio nombre, y cada persona recibe un enlace privado: sin correo ni registro.", mw: "conic-gradient(from -90deg, var(--rose) 0 90deg, var(--emerald) 0 180deg, var(--rose) 0 270deg, var(--emerald) 0)" },
   { href: "/ruleta-si-o-no", t: "Ruleta sí o no", d: "Haz una pregunta y gira: sí o no, con la misma probabilidad, y «quizás» si quieres.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
