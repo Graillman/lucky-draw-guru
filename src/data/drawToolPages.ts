@@ -74,8 +74,14 @@ export type DrawSlug =
   // Added languages: each one's slugs, and below each one's pages, stay
   // between that language's two markers.
   // <draw-lang ru> Russian
+  | 'razdelit-na-komandy'
+  | 'peremeshat-spisok'
+  | 'generator-sluchainykh-chisel'
   // </draw-lang ru>
   // <draw-lang pl> Polish
+  | 'losowanie-druzyn'
+  | 'losowa-kolejnosc'
+  | 'losowanie-liczb'
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   | 'rastgele-takim-olusturma'
@@ -2537,8 +2543,812 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
     ]
   }
   // <draw-lang ru> Russian
+  ,
+  "razdelit-na-komandy": {
+    "lang": "ru",
+    "tool": "teams",
+    "path": "/razdelit-na-komandy",
+    "locale": "ru_RU",
+    "title": "Разделить на команды онлайн — генератор случайных команд",
+    "description": "Впишите имена, выберите число команд или сколько человек будет в каждой, и жребий составит равные команды. Капитаны по желанию. Бесплатно и без регистрации.",
+    "h1": "Разделить на команды",
+    "sub": "Команды одного размера, составленные по жребию",
+    "homeLabel": "Главная",
+    "crumb": "Разделить на команды",
+    "stepsTitle": "Как разделить людей на команды случайно",
+    "steps": [
+      {
+        "title": "Впишите имена",
+        "text": "По одному имени на строку. Можно и загрузить файл Excel, CSV или TXT кнопкой «Импорт». В списке помещается до 500\u00A0имён."
+      },
+      {
+        "title": "Выберите, как делить",
+        "text": "Число команд или число человек в команде. Строка над командами заранее показывает, что получится: «13 имён · 4 команды (4, 3, 3, 3)»."
+      },
+      {
+        "title": "Разделите на команды",
+        "text": "Нажмите «Разделить на команды»: имена перемешиваются и раздаются по одному, как карты. «Разделить заново» проводит всю жеребьёвку с нуля."
+      },
+      {
+        "title": "Сохраните результат",
+        "text": "«Копировать» даёт составы текстом, который можно вставить в чат класса или команды, «Копировать ссылку»\u00A0— адрес, по которому откроется этот же результат, а «Распечатать» выводит команды на бумагу."
+      }
+    ],
+    "factsTitle": "Как составляются команды",
+    "factsLede": "Что делает инструмент, когда вы нажимаете кнопку.",
+    "facts": [
+      {
+        "title": "Сначала перемешать, потом раздать",
+        "text": "Весь список перемешивает криптографический генератор вашего браузера, <code>crypto.getRandomValues()</code>, а затем имена раздаются командам по очереди. У каждого человека одинаковые шансы попасть в любую из команд."
+      },
+      {
+        "title": "Команды одного размера",
+        "text": "Размеры команд отличаются не больше чем на одного человека. Если задано число человек в команде, никто не останется один: 13\u00A0человек по двое\u00A0— это пять пар и одна тройка."
+      },
+      {
+        "title": "Случай, а не уровень игры",
+        "text": "Инструмент ничего не знает о возрасте и силе игроков: он тянет жребий, а не уравнивает силы. Ниже описан способ развести сильнейших по разным командам."
+      },
+      {
+        "title": "Имена остаются у вас",
+        "text": "Список хранится в вашем браузере и никуда не отправляется. Ссылка на результат хранит его после знака #, а эту часть адреса браузер не передаёт серверу."
+      }
+    ],
+    "usesTitle": "Когда пригодится деление на команды",
+    "uses": [
+      {
+        "title": "Физкультура и секции",
+        "text": "Команды за десять секунд, без капитанов, которые по очереди выбирают игроков, пока кто-то не останется последним."
+      },
+      {
+        "title": "Групповые проекты",
+        "text": "Пары, тройки или четвёрки для проекта, доклада или лабораторной. Жеребьёвка разбивает привычные компании."
+      },
+      {
+        "title": "Игры с друзьями",
+        "text": "Футбол во дворе, волейбол, настольные игры, квиз или киберспорт: впишите имена, задайте число команд и покажите результат на экране."
+      },
+      {
+        "title": "Тренинги и корпоративы",
+        "text": "Равные группы за столами для тренинга, тимбилдинга или игры на знакомство: за одним столом окажутся люди, которые обычно не работают вместе."
+      }
+    ],
+    "textTitle": "Как развести сильнейших: жеребьёвка по корзинам",
+    "text": [
+      "Чистый жребий может собрать трёх лучших игроков в одной команде. Если уровень важен, сделайте как на жеребьёвке турниров: по корзине на каждый уровень. Сначала по командам распределяют сеяных, по одному на команду, а затем всех остальных.",
+      "С этим инструментом это делается так: впишите только самых сильных игроков, столько же, сколько будет команд, и нажмите «Разделить на команды»\u00A0— каждой команде достанется по одному. Запишите результат, повторите жеребьёвку для остальных игроков с тем же числом команд и объедините оба результата. У каждой команды будет свой сильный игрок, а всё остальное решит случай."
+    ],
+    "faqTitle": "Вопросы о делении на команды",
+    "faq": [
+      {
+        "q": "Как разделить людей на команды случайным образом?",
+        "a": "Впишите по одному имени на строку, выберите число команд или число человек в команде и нажмите «Разделить на команды». Список перемешается, и имена раздадутся по одному. Это бесплатно и без регистрации."
+      },
+      {
+        "q": "Что будет, если люди не делятся поровну?",
+        "a": "Размеры команд отличаются максимум на одного человека. Если задано число человек в команде, лишние присоединяются к командам или, когда их достаточно, образуют ещё одну: никто не останется один. Строка над командами показывает размеры ещё до жеребьёвки."
+      },
+      {
+        "q": "Команды получаются равными по силе?",
+        "a": "Нет. Жеребьёвка\u00A0— чистый случай: она не учитывает ни уровень, ни возраст. Чтобы развести сильнейших, сначала разыграйте их отдельно, по одному в команду, а потом всех остальных."
+      },
+      {
+        "q": "Можно ли назначить капитанов?",
+        "a": "Да: включите «Назначить капитанов». Первое имя, попавшее в каждую команду, отмечается как капитан. Список перемешивается до раздачи, поэтому шансы стать капитаном у всех одинаковые."
+      },
+      {
+        "q": "Как сохранить или отправить результат?",
+        "a": "«Копировать» кладёт составы команд в буфер обмена\u00A0— готовый текст для сообщения. «Копировать ссылку» даёт адрес, по которому этот результат откроется снова, вместе с датой. «Распечатать» печатает только команды."
+      },
+      {
+        "q": "Доказывает ли ссылка, что жеребьёвка была честной?",
+        "a": "Нет: ссылка содержит результат, но не говорит, сколько жеребьёвок было до него. Если на кону что-то важное, проводите жеребьёвку на глазах у участников."
+      },
+      {
+        "q": "Мои имена где-то сохраняются?",
+        "a": "Только в вашем браузере: при следующем визите список будет на месте, а чтобы <a class=\"link-ink\" href=\"/peremeshat-spisok\">перемешать его в случайном порядке</a>, не придётся вводить имена заново. На сервер ничего не отправляется; «Очистить» стирает список."
+      }
+    ],
+    "linksTitle": "Другие способы жеребьёвки",
+    "links": [
+      {
+        "href": "/peremeshat-spisok",
+        "title": "Перемешать список",
+        "desc": "Тот же список в случайном порядке, с номерами."
+      },
+      {
+        "href": "/generator-sluchainykh-chisel",
+        "title": "Генератор случайных чисел",
+        "desc": "Одно или несколько чисел в заданном диапазоне."
+      },
+      {
+        "href": "/ru",
+        "title": "Колесо фортуны онлайн",
+        "desc": "Колесо: один победитель из вашего списка."
+      },
+      {
+        "href": "/tainyi-santa",
+        "title": "Тайный Санта",
+        "desc": "Кто кому дарит подарок: личная ссылка для каждого."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Кого спросить на уроке",
+        "desc": "Колесо для класса: по одному ученику, без повторов (на английском)."
+      },
+      {
+        "href": "/weighted-random-picker",
+        "title": "Колесо с процентами",
+        "desc": "Когда у одного варианта должно быть больше шансов, чем у другого (на английском)."
+      }
+    ]
+  },
+  "peremeshat-spisok": {
+    "lang": "ru",
+    "tool": "order",
+    "path": "/peremeshat-spisok",
+    "locale": "ru_RU",
+    "title": "Перемешать список онлайн — случайный порядок имён",
+    "description": "Впишите имена и перемешайте список: случайный порядок с номерами для докладов, ответов у доски и турниров. Скопируйте, отправьте ссылкой или распечатайте.",
+    "h1": "Перемешать список",
+    "sub": "Случайный порядок с номерами",
+    "homeLabel": "Главная",
+    "crumb": "Перемешать список",
+    "stepsTitle": "Как перемешать список в случайном порядке",
+    "steps": [
+      {
+        "title": "Впишите список",
+        "text": "По одному на строку: ученики, выступающие, команды, темы. Можно и загрузить файл Excel, CSV или TXT."
+      },
+      {
+        "title": "Перемешайте",
+        "text": "Нажмите «Перемешать список». Весь список перемешивается, и каждое имя получает свой номер."
+      },
+      {
+        "title": "Покажите, скопируйте, распечатайте",
+        "text": "Порядок хорошо видно на проекторе или интерактивной доске. «Копировать» даёт нумерованный список, «Копировать ссылку»\u00A0— адрес, по которому откроется этот результат, «Распечатать»\u00A0— лист, который можно повесить в классе."
+      }
+    ],
+    "factsTitle": "Как определяется порядок",
+    "factsLede": "Одно полное перемешивание, а не серия отдельных жеребьёвок.",
+    "facts": [
+      {
+        "title": "Тасование Фишера — Йетса",
+        "text": "Инструмент перемешивает список алгоритмом Фишера\u00A0— Йетса с криптографическим генератором браузера, <code>crypto.getRandomValues()</code>. Все возможные порядки равновероятны: для 5\u00A0имён их 120, для 10\u00A0— больше 3,6\u00A0миллиона."
+      },
+      {
+        "title": "Каждое имя — ровно один раз",
+        "text": "Это жеребьёвка без возвращения: вытянутое имя в шапку не возвращается, поэтому никто не выступит дважды и никого не забудут. Две одинаковые строки считаются двумя людьми; если имя повторяется, появляется кнопка, которая убирает повторы."
+      },
+      {
+        "title": "Ни у одного места нет преимущества",
+        "text": "Неважно, где имя стоит в вашем списке, вверху или внизу: у каждого одинаковые шансы получить любой номер, хоть первый, хоть последний."
+      },
+      {
+        "title": "Имена остаются у вас",
+        "text": "Список хранится в вашем браузере и никуда не отправляется. Ссылка на результат хранит его после знака #, а эту часть адреса браузер не передаёт серверу."
+      }
+    ],
+    "usesTitle": "Когда пригодится случайный порядок",
+    "uses": [
+      {
+        "title": "Доклады и защиты проектов",
+        "text": "Очерёдность выступлений, определённая на глазах у всего класса: больше никаких споров, кто идёт первым."
+      },
+      {
+        "title": "Ответы у доски и зачёты",
+        "text": "Порядок, в котором ученики выходят к доске или студенты заходят на зачёт,\u00A0— объявленный заранее или показанный на экране."
+      },
+      {
+        "title": "Игры и турниры",
+        "text": "Кто ходит первым, кто подаёт, кому какая дорожка\u00A0— без бумажек, вытянутых из шапки."
+      },
+      {
+        "title": "Планёрки и совещания",
+        "text": "Порядок выступлений на планёрке, чтобы не начинал всегда один и тот же человек."
+      }
+    ],
+    "textTitle": "Весь порядок сразу или по одному имени?",
+    "text": [
+      "Оба способа одинаково случайны. Перемешать весь список сразу удобно, когда порядок нужно объявить или вывесить заранее: каждый знает, когда его очередь. Тянуть по одному имени на <a class=\"link-ink\" href=\"/ru\">колесе фортуны</a> с кнопкой «Убрать победителя и крутить»\u00A0— значит сохранить интригу: никто не знает, кто следующий.",
+      "Математически это одна и та же жеребьёвка без возвращения: в обоих случаях все полные порядки равновероятны. Выбирайте по настроению, а не ради честности."
+    ],
+    "faqTitle": "Вопросы о случайном порядке",
+    "faq": [
+      {
+        "q": "Как перемешать список в случайном порядке?",
+        "a": "Впишите по одному имени на строку и нажмите «Перемешать список». Весь список перемешается и получит номера. Это бесплатно, без регистрации, а список остаётся в вашем браузере."
+      },
+      {
+        "q": "Порядок действительно случайный?",
+        "a": "Да. Для перемешивания используется crypto.getRandomValues(), криптографический генератор браузера, и алгоритм Фишера\u00A0— Йетса: у всех возможных порядков в точности одинаковая вероятность."
+      },
+      {
+        "q": "Можно ли определить порядок для нескольких групп?",
+        "a": "Да, по одной группе: впишите список первой группы, перемешайте, скопируйте или распечатайте результат и переходите к следующей. Если людей сначала нужно разбить на группы, <a class=\"link-ink\" href=\"/razdelit-na-komandy\">разделите их на команды</a>."
+      },
+      {
+        "q": "Можно ли случайно распределить темы?",
+        "a": "Да: перемешайте список учеников, затем список тем и сопоставьте их по номерам. Первый ученик получает первую тему, второй\u00A0— вторую и так далее."
+      },
+      {
+        "q": "Как показать порядок на проекторе или распечатать?",
+        "a": "Результат выводится нумерованным листом, длинный список\u00A0— в две колонки. «Распечатать» печатает только этот лист, без остальной страницы."
+      },
+      {
+        "q": "Как доказать, что список перемешали только один раз?",
+        "a": "Перемешайте его на глазах у всех, кого это касается: это единственное настоящее доказательство. Ссылка открывает результат с датой, но не говорит, сколько раз список перемешивали до этого."
+      }
+    ],
+    "linksTitle": "Другие способы жеребьёвки",
+    "links": [
+      {
+        "href": "/razdelit-na-komandy",
+        "title": "Разделить на команды",
+        "desc": "Тот же список, разбитый на команды одного размера."
+      },
+      {
+        "href": "/ru",
+        "title": "Колесо фортуны онлайн",
+        "desc": "По одному имени за раз, чтобы сохранить интригу."
+      },
+      {
+        "href": "/generator-sluchainykh-chisel",
+        "title": "Генератор случайных чисел",
+        "desc": "Одно или несколько чисел в заданном диапазоне."
+      },
+      {
+        "href": "/tainyi-santa",
+        "title": "Тайный Санта",
+        "desc": "Кто кому дарит подарок: личная ссылка для каждого."
+      },
+      {
+        "href": "/random-picker-no-repeat",
+        "title": "Выбор без повторов",
+        "desc": "Имена выпадают по одному, пока не выпадут все (на английском)."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Кого спросить на уроке",
+        "desc": "Колесо для класса: по одному ученику, без повторов (на английском)."
+      }
+    ]
+  },
+  "generator-sluchainykh-chisel": {
+    "lang": "ru",
+    "tool": "numbers",
+    "path": "/generator-sluchainykh-chisel",
+    "locale": "ru_RU",
+    "title": "Генератор случайных чисел онлайн — рандомайзер чисел",
+    "description": "Случайные числа в любом диапазоне, с повторами или без: победитель розыгрыша, лотерея, бросок кубика. Работает в браузере, бесплатно и без регистрации.",
+    "h1": "Генератор случайных чисел",
+    "sub": "Одно или несколько чисел в заданном диапазоне",
+    "homeLabel": "Главная",
+    "crumb": "Генератор случайных чисел",
+    "stepsTitle": "Как получить случайные числа",
+    "steps": [
+      {
+        "title": "Задайте диапазон",
+        "text": "Наименьшее и наибольшее возможное число, оба включительно: от 1\u00A0до 100, от 1\u00A0до 6\u00A0для кубика, от 1\u00A0до числа проданных билетов для лотереи."
+      },
+      {
+        "title": "Выберите количество",
+        "text": "От 1\u00A0до 100\u00A0чисел за раз. «Без повторов» гарантирует, что одно и то же число не выпадет дважды."
+      },
+      {
+        "title": "Сгенерируйте",
+        "text": "Шары выпадают по одному. «Сортировать по возрастанию» выстраивает их по порядку; «Копировать» даёт список чисел, «Копировать ссылку»\u00A0— адрес, по которому откроется этот результат."
+      }
+    ],
+    "factsTitle": "Как выбираются числа",
+    "factsLede": "Почему у каждого числа одинаковые шансы.",
+    "facts": [
+      {
+        "title": "Криптографический генератор",
+        "text": "Каждое число берётся из <code>crypto.getRandomValues()</code>, криптографического генератора браузера, а не из предсказуемой формулы."
+      },
+      {
+        "title": "Ни одно число не в выигрыше",
+        "text": "Инструмент отбрасывает значения, которые перекосили бы результат (так называемое смещение по модулю): каждое число диапазона выпадает ровно с той же вероятностью, что и остальные."
+      },
+      {
+        "title": "С возвращением или без",
+        "text": "«Без повторов»\u00A0— это выборка без возвращения: выпавшее число больше не выпадет. Выключите этот переключатель, и получится выборка с возвращением, как при нескольких бросках кубика."
+      },
+      {
+        "title": "Ничего не отправляется",
+        "text": "Числа генерируются в вашем браузере. Там же до следующего визита сохраняются ваши настройки."
+      }
+    ],
+    "usesTitle": "Для чего нужен генератор случайных чисел",
+    "uses": [
+      {
+        "title": "Розыгрыши в соцсетях",
+        "text": "Пронумеруйте участников розыгрыша во ВКонтакте или в Telegram по порядку комментариев и сгенерируйте одно число: выпавший номер и есть победитель."
+      },
+      {
+        "title": "Лотерея на празднике",
+        "text": "Пронумеруйте билеты, задайте диапазон от 1\u00A0до последнего проданного и сгенерируйте столько чисел, сколько призов. Подойдёт для школьной ярмарки или корпоратива."
+      },
+      {
+        "title": "Кубики и игры",
+        "text": "Кубик на 6, 20\u00A0или 100\u00A0граней: задайте диапазон и выключите «Без повторов», чтобы бросить сразу несколько кубиков."
+      },
+      {
+        "title": "Билеты, задачи, выборки",
+        "text": "Номер экзаменационного билета или задачи из сборника, случайная страница, выборка строк из таблицы."
+      }
+    ],
+    "textTitle": "С повторами или без: что выбрать?",
+    "text": [
+      "В выборке без возвращения каждое число может выпасть только один раз: так устроена лотерея, где один билет выигрывает один приз. В выборке с возвращением выпавшее число снова участвует в игре: это кубик, который бросают ещё раз, и шестёрка может выпасть три раза подряд.",
+      "От этого зависят вероятности. Выбрать 6\u00A0разных чисел из 45, как в лотерее «6 из 45», можно 8\u00A0145\u00A0060\u00A0способами, и все комбинации одинаково вероятны. В выборке с возвращением каждый бросок не зависит от предыдущего: только что выпавшее число может выпасть снова с той же вероятностью, что и любое другое."
+    ],
+    "faqTitle": "Вопросы о генераторе случайных чисел",
+    "faq": [
+      {
+        "q": "Как выбрать случайное число?",
+        "a": "Введите наименьшее и наибольшее число, оставьте в поле «Количество» единицу и нажмите «Сгенерировать числа». Обе границы участвуют в розыгрыше."
+      },
+      {
+        "q": "Числа действительно случайные?",
+        "a": "Да. Числа берутся из crypto.getRandomValues(), криптографического генератора браузера, а инструмент устраняет смещение по модулю: у каждого числа диапазона в точности одинаковая вероятность."
+      },
+      {
+        "q": "Можно ли получить несколько чисел без повторов?",
+        "a": "Да, до 100\u00A0за раз. Если включено «Без повторов», каждое число выпадает только один раз, поэтому в диапазоне должно быть не меньше чисел, чем вы просите."
+      },
+      {
+        "q": "Можно ли использовать отрицательные или очень большие числа?",
+        "a": "Да: целые числа, в том числе отрицательные, в диапазоне до миллиарда значений. Дробные числа не поддерживаются."
+      },
+      {
+        "q": "Как выбрать победителя розыгрыша по номеру?",
+        "a": "Пронумеруйте участников в порядке, который может проверить любой, например по порядку комментариев, заранее объявите правило и сгенерируйте число от 1\u00A0до числа участников. Чтобы тянуть жребий прямо среди имён, воспользуйтесь <a class=\"link-ink\" href=\"/ru\">колесом фортуны</a>."
+      },
+      {
+        "q": "Можно ли с его помощью угадать числа в лотерее?",
+        "a": "Генератор выдаст случайный набор, например 6\u00A0чисел без повторов от 1\u00A0до 45, но ничего не предсказывает: ни один инструмент не может угадать будущий тираж, а число, которое уже выпадало, не становится ни более, ни менее вероятным."
+      }
+    ],
+    "linksTitle": "Другие способы жеребьёвки",
+    "links": [
+      {
+        "href": "/ru",
+        "title": "Колесо фортуны онлайн",
+        "desc": "Колесо: один победитель из вашего списка."
+      },
+      {
+        "href": "/razdelit-na-komandy",
+        "title": "Разделить на команды",
+        "desc": "Список, разбитый на команды одного размера."
+      },
+      {
+        "href": "/peremeshat-spisok",
+        "title": "Перемешать список",
+        "desc": "Список в случайном порядке, с номерами."
+      },
+      {
+        "href": "/tainyi-santa",
+        "title": "Тайный Санта",
+        "desc": "Кто кому дарит подарок: личная ссылка для каждого."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Орёл или решка",
+        "desc": "Монетка онлайн, ровно 50\u00A0на 50 (на английском)."
+      },
+      {
+        "href": "/yes-no-wheel",
+        "title": "Колесо «Да или нет»",
+        "desc": "Вопрос и случайный ответ (на английском)."
+      }
+    ]
+  }
   // </draw-lang ru>
   // <draw-lang pl> Polish
+  ,
+  "losowanie-druzyn": {
+    "lang": "pl",
+    "tool": "teams",
+    "path": "/losowanie-druzyn",
+    "locale": "pl_PL",
+    "title": "Losowanie drużyn online – losowy podział na grupy",
+    "description": "Wpisz imiona, wybierz liczbę drużyn albo liczbę osób w drużynie i losuj: równe drużyny, kapitanowie na życzenie, wynik do skopiowania. Za darmo.",
+    "h1": "Losowanie drużyn",
+    "sub": "Drużyny równej wielkości, wylosowane z listy",
+    "homeLabel": "Strona główna",
+    "crumb": "Losowanie drużyn",
+    "stepsTitle": "Jak wylosować drużyny",
+    "steps": [
+      {
+        "title": "Wpisz imiona",
+        "text": "Jedno imię w\u00A0wierszu. Możesz też wczytać plik Excel, CSV lub TXT przyciskiem „Importuj”. Lista mieści do 500\u00A0imion."
+      },
+      {
+        "title": "Wybierz sposób podziału",
+        "text": "Liczba drużyn albo liczba osób w\u00A0drużynie. Wiersz nad drużynami już przed losowaniem pokazuje, co wyjdzie: „13 imion · 4 drużyny (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Wylosuj drużyny",
+        "text": "Naciśnij „Losuj drużyny”: imiona zostają przetasowane i\u00A0rozdane po jednym, jak karty. „Losuj nowe drużyny” przeprowadza całe losowanie od nowa."
+      },
+      {
+        "title": "Zachowaj wynik",
+        "text": "„Kopiuj” daje składy jako tekst do wklejenia na grupę klasową albo czat drużyny, „Kopiuj link”\u00A0– adres, który ponownie otwiera ten wynik, a\u00A0„Drukuj” przenosi drużyny na papier."
+      }
+    ],
+    "factsTitle": "Jak losowane są drużyny",
+    "factsLede": "Co robi narzędzie, kiedy naciskasz przycisk.",
+    "facts": [
+      {
+        "title": "Najpierw tasowanie, potem rozdanie",
+        "text": "Całą listę tasuje kryptograficzny generator Twojej przeglądarki, <code>crypto.getRandomValues()</code>, a\u00A0potem imiona trafiają do drużyn po kolei. Każda osoba ma taką samą szansę trafić do każdej z\u00A0drużyn."
+      },
+      {
+        "title": "Drużyny równej wielkości",
+        "text": "Drużyny różnią się liczebnością najwyżej o\u00A0jedną osobę. Przy podziale według liczby osób w\u00A0drużynie nikt nie zostaje sam: 13\u00A0osób w\u00A0parach to pięć par i\u00A0jedna trójka."
+      },
+      {
+        "title": "Los, a nie poziom",
+        "text": "Narzędzie nic nie wie o\u00A0wieku ani umiejętnościach graczy: losuje, a\u00A0nie wyrównuje siły. Niżej znajdziesz sposób na rozdzielenie najlepszych."
+      },
+      {
+        "title": "Imiona zostają u Ciebie",
+        "text": "Lista jest zapisana w\u00A0Twojej przeglądarce i\u00A0nigdzie nie jest wysyłana. Link do wyniku przechowuje go po znaku #, a\u00A0tej części adresu przeglądarka nie wysyła na serwer."
+      }
+    ],
+    "usesTitle": "Do czego przydaje się losowanie drużyn",
+    "uses": [
+      {
+        "title": "WF i treningi",
+        "text": "Drużyny gotowe w\u00A0dziesięć sekund, bez wybierania składów przez kapitanów, przy którym ktoś zawsze zostaje ostatni."
+      },
+      {
+        "title": "Praca w grupach",
+        "text": "Pary, trójki albo czwórki do projektu, referatu czy doświadczenia na lekcji. Losowanie rozbija stałe paczki."
+      },
+      {
+        "title": "Gry ze znajomymi",
+        "text": "Mecz na orliku, siatkówka, planszówki, quiz w\u00A0pubie: wpisz imiona, ustaw liczbę drużyn i\u00A0pokaż wynik na ekranie."
+      },
+      {
+        "title": "Szkolenia i integracja",
+        "text": "Równe grupy przy stolikach na warsztatach, szkoleniu albo wyjeździe integracyjnym: przy jednym stoliku siądą osoby, które na co dzień ze sobą nie pracują."
+      }
+    ],
+    "textTitle": "Jak rozdzielić najlepszych: losowanie z\u00A0koszyków",
+    "text": [
+      "Czyste losowanie może wrzucić trzech najlepszych graczy do jednej drużyny. Jeśli poziom ma znaczenie, zrób tak jak przy losowaniu grup na mistrzostwach: jeden koszyk na każdy poziom. Najpierw do drużyn trafiają rozstawieni, po jednym do każdej, a\u00A0potem cała reszta.",
+      "W\u00A0tym narzędziu wygląda to tak: wpisz tylko najlepszych graczy, tylu, ile ma być drużyn, i\u00A0naciśnij „Losuj drużyny”\u00A0– każda drużyna dostanie jednego. Zapisz wynik, powtórz losowanie z\u00A0pozostałymi graczami i\u00A0tą samą liczbą drużyn, a\u00A0potem połącz oba wyniki. Każda drużyna ma swojego mocnego gracza, a\u00A0o\u00A0całej reszcie decyduje los."
+    ],
+    "faqTitle": "Pytania o\u00A0losowanie drużyn",
+    "faq": [
+      {
+        "q": "Jak losowo podzielić osoby na drużyny?",
+        "a": "Wpisz jedno imię w\u00A0wierszu, wybierz liczbę drużyn albo liczbę osób w\u00A0drużynie i\u00A0naciśnij „Losuj drużyny”. Lista zostaje przetasowana, a\u00A0imiona są rozdawane po jednym. Za darmo i\u00A0bez rejestracji."
+      },
+      {
+        "q": "Co, jeśli osób nie da się podzielić po równo?",
+        "a": "Drużyny różnią się liczebnością najwyżej o\u00A0jedną osobę. Przy podziale według liczby osób w\u00A0drużynie pozostałe osoby dołączają do drużyn albo, gdy jest ich dość, tworzą jeszcze jedną drużynę: nikt nie zostaje sam. Wiersz nad drużynami pokazuje ich wielkość jeszcze przed losowaniem."
+      },
+      {
+        "q": "Czy drużyny są wyrównane pod względem poziomu?",
+        "a": "Nie. Losowanie to czysty przypadek i\u00A0nie bierze pod uwagę ani poziomu, ani wieku. Żeby rozdzielić najlepszych, wylosuj ich najpierw osobno, po jednym do drużyny, a\u00A0potem resztę grupy."
+      },
+      {
+        "q": "Czy można wyznaczyć kapitanów?",
+        "a": "Tak: włącz „Wyznacz kapitanów”. Pierwsza osoba przydzielona do każdej drużyny zostaje oznaczona jako kapitan. Lista jest tasowana przed rozdaniem, więc każdy ma taką samą szansę, że nim zostanie."
+      },
+      {
+        "q": "Jak zachować albo udostępnić wynik?",
+        "a": "„Kopiuj” zapisuje składy w\u00A0schowku jako tekst gotowy do wklejenia w\u00A0wiadomości. „Kopiuj link” daje adres, który ponownie otwiera ten wynik razem z\u00A0datą. „Drukuj” drukuje tylko drużyny."
+      },
+      {
+        "q": "Czy link dowodzi, że losowanie było uczciwe?",
+        "a": "Nie: link zawiera wynik, ale nie mówi, ile losowań było przed nim. Gdy coś jest stawką, losuj na oczach uczestników."
+      },
+      {
+        "q": "Czy moje imiona są gdzieś zapisywane?",
+        "a": "Tylko w\u00A0Twojej przeglądarce: lista poczeka na Ciebie do następnej wizyty, a\u00A0żeby <a class=\"link-ink\" href=\"/losowa-kolejnosc\">wylosować kolejność</a>, nie trzeba wpisywać imion od nowa. Nic nie trafia na serwer; „Wyczyść” opróżnia listę."
+      }
+    ],
+    "linksTitle": "Inne losowania",
+    "links": [
+      {
+        "href": "/losowa-kolejnosc",
+        "title": "Losowa kolejność",
+        "desc": "Ta sama lista, przetasowana i\u00A0ponumerowana."
+      },
+      {
+        "href": "/losowanie-liczb",
+        "title": "Losowanie liczb",
+        "desc": "Jedna lub kilka liczb z\u00A0wybranego zakresu."
+      },
+      {
+        "href": "/pl",
+        "title": "Koło fortuny online",
+        "desc": "Koło: jeden zwycięzca z\u00A0Twojej listy."
+      },
+      {
+        "href": "/losowanie-online",
+        "title": "Losowanie online",
+        "desc": "Koło imion: wklej listę i\u00A0wylosuj jedną osobę."
+      },
+      {
+        "href": "/losowanie-mikolajkowe",
+        "title": "Losowanie mikołajkowe",
+        "desc": "Kto komu kupuje prezent: prywatny link dla każdej osoby."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Losowanie ucznia",
+        "desc": "Koło dla klasy: po jednym uczniu, nikt dwa razy (po angielsku)."
+      }
+    ]
+  },
+  "losowa-kolejnosc": {
+    "lang": "pl",
+    "tool": "order",
+    "path": "/losowa-kolejnosc",
+    "locale": "pl_PL",
+    "title": "Losowa kolejność online – przetasuj listę imion",
+    "description": "Wpisz imiona i wylosuj kolejność: ponumerowana lista na odpowiedzi przy tablicy, prezentacje i turnieje. Skopiuj, udostępnij linkiem albo wydrukuj.",
+    "h1": "Losowa kolejność",
+    "sub": "Przetasuj listę i dostań ponumerowaną kolejność",
+    "homeLabel": "Strona główna",
+    "crumb": "Losowa kolejność",
+    "stepsTitle": "Jak wylosować kolejność",
+    "steps": [
+      {
+        "title": "Wpisz listę",
+        "text": "Jedno imię w\u00A0wierszu: uczniowie, prelegenci, drużyny, tematy. Możesz też wczytać plik Excel, CSV lub TXT."
+      },
+      {
+        "title": "Wylosuj kolejność",
+        "text": "Naciśnij „Losuj kolejność”. Cała lista zostaje przetasowana, a\u00A0każde imię dostaje swój numer."
+      },
+      {
+        "title": "Pokaż, skopiuj, wydrukuj",
+        "text": "Kolejność dobrze widać na rzutniku i\u00A0tablicy interaktywnej. „Kopiuj” daje ponumerowaną listę, „Kopiuj link”\u00A0– adres, który ponownie otwiera ten wynik, a\u00A0„Drukuj”\u00A0– kartkę do powieszenia w\u00A0klasie."
+      }
+    ],
+    "factsTitle": "Jak losowana jest kolejność",
+    "factsLede": "Jedno pełne tasowanie, a\u00A0nie seria osobnych losowań.",
+    "facts": [
+      {
+        "title": "Tasowanie Fishera-Yatesa",
+        "text": "Narzędzie tasuje listę algorytmem Fishera-Yatesa z\u00A0kryptograficznym generatorem przeglądarki, <code>crypto.getRandomValues()</code>. Każda możliwa kolejność jest tak samo prawdopodobna: dla 5\u00A0imion jest ich 120, dla 10\u00A0ponad 3,6\u00A0miliona."
+      },
+      {
+        "title": "Każde imię dokładnie raz",
+        "text": "To losowanie bez zwracania: wylosowane imię nie wraca do puli, więc nikt nie wystąpi dwa razy i\u00A0nikt nie zostanie pominięty. Dwa identyczne wiersze to dwie osoby; gdy imię się powtarza, pojawia się przycisk, który usuwa duplikaty."
+      },
+      {
+        "title": "Żadne miejsce nie ma przewagi",
+        "text": "Nie ma znaczenia, czy imię stoi na górze, czy na dole listy: każda osoba ma taką samą szansę na każde miejsce, pierwsze czy ostatnie."
+      },
+      {
+        "title": "Imiona zostają u Ciebie",
+        "text": "Lista jest zapisana w\u00A0Twojej przeglądarce i\u00A0nigdzie nie jest wysyłana. Link do wyniku przechowuje go po znaku #, a\u00A0tej części adresu przeglądarka nie wysyła na serwer."
+      }
+    ],
+    "usesTitle": "Kiedy losować kolejność",
+    "uses": [
+      {
+        "title": "Odpowiedzi i prezentacje",
+        "text": "Kolejność odpowiedzi przy tablicy albo prezentacji wylosowana przy całej klasie: koniec sporów o\u00A0to, kto zaczyna."
+      },
+      {
+        "title": "Egzaminy ustne i zaliczenia",
+        "text": "Kolejność wchodzenia na egzamin ustny albo zaliczenie, ogłoszona wcześniej lub pokazana na ekranie."
+      },
+      {
+        "title": "Gry i turnieje",
+        "text": "Kto zaczyna, kto serwuje, kto dostaje który tor\u00A0– bez karteczek wyciąganych z\u00A0czapki."
+      },
+      {
+        "title": "Zebrania i daily",
+        "text": "Kolejność wypowiedzi na zebraniu albo porannym daily, żeby nie zaczynała zawsze ta sama osoba."
+      }
+    ],
+    "textTitle": "Cała kolejność naraz czy imię po imieniu?",
+    "text": [
+      "Oba sposoby są tak samo losowe. Wylosowanie całej kolejności naraz sprawdza się, gdy trzeba ją ogłosić albo powiesić z\u00A0wyprzedzeniem: każdy wie, kiedy przyjdzie jego kolej. Losowanie po jednym imieniu na <a class=\"link-ink\" href=\"/losowanie-online\">kole fortuny</a> z\u00A0przyciskiem „Usuń zwycięzcę i kręć” trzyma w\u00A0napięciu: nikt nie wie, kto będzie następny.",
+      "Matematycznie to to samo losowanie bez zwracania: w\u00A0obu przypadkach każda pełna kolejność jest tak samo prawdopodobna. Wybierz według nastroju, a\u00A0nie ze względu na uczciwość."
+    ],
+    "faqTitle": "Pytania o\u00A0losową kolejność",
+    "faq": [
+      {
+        "q": "Jak ustawić listę w\u00A0losowej kolejności?",
+        "a": "Wpisz jedno imię w\u00A0wierszu i\u00A0naciśnij „Losuj kolejność”. Cała lista zostaje przetasowana i\u00A0ponumerowana. Za darmo, bez rejestracji, a\u00A0lista zostaje w\u00A0Twojej przeglądarce."
+      },
+      {
+        "q": "Czy kolejność jest naprawdę losowa?",
+        "a": "Tak. Tasowanie korzysta z\u00A0crypto.getRandomValues(), kryptograficznego generatora przeglądarki, i\u00A0z\u00A0algorytmu Fishera-Yatesa: każda możliwa kolejność ma dokładnie takie samo prawdopodobieństwo."
+      },
+      {
+        "q": "Czy można wylosować kolejność dla kilku grup?",
+        "a": "Tak, po jednej grupie: wpisz listę pierwszej grupy, wylosuj, skopiuj albo wydrukuj wynik i\u00A0przejdź do następnej. Żeby najpierw podzielić osoby na grupy, użyj <a class=\"link-ink\" href=\"/losowanie-druzyn\">losowania drużyn</a>."
+      },
+      {
+        "q": "Czy można losowo przydzielić tematy?",
+        "a": "Tak: wylosuj kolejność uczniów, potem kolejność tematów i\u00A0połącz obie listy numer po numerze. Pierwszy uczeń dostaje pierwszy temat, drugi\u00A0– drugi i\u00A0tak dalej."
+      },
+      {
+        "q": "Jak pokazać kolejność na rzutniku albo ją wydrukować?",
+        "a": "Wynik to ponumerowana kartka, przy długiej liście w\u00A0dwóch kolumnach. „Drukuj” drukuje tylko tę kartkę, bez reszty strony."
+      },
+      {
+        "q": "Jak udowodnić, że kolejność wylosowano tylko raz?",
+        "a": "Losuj przy osobach, których to dotyczy: to jedyny prawdziwy dowód. Link otwiera wynik z\u00A0datą, ale nie mówi, ile losowań było przed nim."
+      }
+    ],
+    "linksTitle": "Inne losowania",
+    "links": [
+      {
+        "href": "/losowanie-druzyn",
+        "title": "Losowanie drużyn",
+        "desc": "Ta sama lista, podzielona na drużyny równej wielkości."
+      },
+      {
+        "href": "/losowanie-online",
+        "title": "Losowanie online",
+        "desc": "Jedno imię naraz, żeby trzymać wszystkich w\u00A0napięciu."
+      },
+      {
+        "href": "/pl",
+        "title": "Koło fortuny online",
+        "desc": "Koło: jeden zwycięzca z\u00A0Twojej listy."
+      },
+      {
+        "href": "/losowanie-liczb",
+        "title": "Losowanie liczb",
+        "desc": "Jedna lub kilka liczb z\u00A0wybranego zakresu."
+      },
+      {
+        "href": "/losowanie-mikolajkowe",
+        "title": "Losowanie mikołajkowe",
+        "desc": "Kto komu kupuje prezent: prywatny link dla każdej osoby."
+      },
+      {
+        "href": "/random-picker-no-repeat",
+        "title": "Losowanie bez powtórzeń",
+        "desc": "Imiona po kolei, aż wypadną wszystkie (po angielsku)."
+      }
+    ]
+  },
+  "losowanie-liczb": {
+    "lang": "pl",
+    "tool": "numbers",
+    "path": "/losowanie-liczb",
+    "locale": "pl_PL",
+    "title": "Losowanie liczb – generator liczb losowych online",
+    "description": "Wylosuj jedną lub kilka liczb z dowolnego zakresu, z powtórzeniami albo bez: numer zwycięzcy, loteria fantowa, rzut kostką. Za darmo, bez rejestracji.",
+    "h1": "Losowanie liczb",
+    "sub": "Jedna lub kilka liczb z wybranego zakresu",
+    "homeLabel": "Strona główna",
+    "crumb": "Losowanie liczb",
+    "stepsTitle": "Jak wylosować liczby",
+    "steps": [
+      {
+        "title": "Ustaw zakres",
+        "text": "Najmniejsza i\u00A0największa możliwa liczba, obie włącznie: od 1\u00A0do 100, od 1\u00A0do 6\u00A0jak na kostce, od 1\u00A0do liczby sprzedanych losów na loterii fantowej."
+      },
+      {
+        "title": "Wybierz, ile liczb",
+        "text": "Od 1\u00A0do 100\u00A0liczb w\u00A0jednym losowaniu. „Bez powtórzeń” gwarantuje, że ta sama liczba nie wypadnie dwa razy."
+      },
+      {
+        "title": "Losuj",
+        "text": "Kule wypadają jedna po drugiej. „Sortuj rosnąco” układa je od najmniejszej; „Kopiuj” daje listę liczb, a\u00A0„Kopiuj link”\u00A0– adres, który ponownie otwiera ten wynik."
+      }
+    ],
+    "factsTitle": "Jak losowane są liczby",
+    "factsLede": "Dlaczego każda liczba ma taką samą szansę.",
+    "facts": [
+      {
+        "title": "Generator kryptograficzny",
+        "text": "Każda liczba pochodzi z\u00A0<code>crypto.getRandomValues()</code>, kryptograficznego generatora przeglądarki, a\u00A0nie z\u00A0przewidywalnego wzoru."
+      },
+      {
+        "title": "Żadna liczba nie ma przewagi",
+        "text": "Narzędzie odrzuca wartości, które przechyliłyby wynik (tak zwane obciążenie modulo): każda liczba z\u00A0zakresu ma dokładnie takie samo prawdopodobieństwo."
+      },
+      {
+        "title": "Ze zwracaniem albo bez",
+        "text": "„Bez powtórzeń” to losowanie bez zwracania: liczba, która już wypadła, nie wypadnie ponownie. Wyłącz tę opcję, żeby losować ze zwracaniem, jak przy kilku rzutach kostką."
+      },
+      {
+        "title": "Nic nie jest wysyłane",
+        "text": "Losowanie odbywa się w\u00A0Twojej przeglądarce. Twoje ustawienia zostają w\u00A0niej do następnej wizyty."
+      }
+    ],
+    "usesTitle": "Do czego przydaje się losowanie liczb",
+    "uses": [
+      {
+        "title": "Loteria fantowa",
+        "text": "Ponumeruj losy, ustaw zakres od 1\u00A0do ostatniego sprzedanego i\u00A0wylosuj tyle liczb, ile jest fantów. Sprawdzi się na szkolnym festynie albo firmowej imprezie."
+      },
+      {
+        "title": "Zwycięzca konkursu",
+        "text": "Ponumeruj zgłoszenia w\u00A0kolejności nadesłania i\u00A0wylosuj jedną liczbę: wylosowany numer wskazuje zwycięzcę."
+      },
+      {
+        "title": "Kości i gry",
+        "text": "Kostka K6, K20\u00A0albo K100: ustaw zakres i\u00A0wyłącz „Bez powtórzeń”, żeby rzucić kilkoma kośćmi naraz."
+      },
+      {
+        "title": "Pytania, zadania, próby",
+        "text": "Numer pytania albo zadania ze zbioru, losowa strona w\u00A0podręczniku, losowa próba wierszy z\u00A0tabeli."
+      }
+    ],
+    "textTitle": "Z\u00A0powtórzeniami czy bez: co wybrać?",
+    "text": [
+      "W\u00A0losowaniu bez zwracania każda liczba może wypaść tylko raz: tak działa loteria fantowa, w\u00A0której jeden los wygrywa jeden fant. W\u00A0losowaniu ze zwracaniem wylosowana liczba wraca do puli: to kostka, którą rzucasz jeszcze raz, i\u00A0szóstka może wypaść trzy razy z\u00A0rzędu.",
+      "Od tego zależą prawdopodobieństwa. Sześć różnych liczb z\u00A049, jak w\u00A0Lotto, można wylosować na 13\u00A0983\u00A0816\u00A0sposobów i\u00A0wszystkie kombinacje są tak samo prawdopodobne. Przy losowaniu ze zwracaniem każde losowanie jest niezależne od poprzedniego: liczba, która właśnie wypadła, ma takie same szanse jak każda inna."
+    ],
+    "faqTitle": "Pytania o\u00A0losowanie liczb",
+    "faq": [
+      {
+        "q": "Jak wylosować liczbę?",
+        "a": "Wpisz najmniejszą i\u00A0największą liczbę, zostaw 1\u00A0w\u00A0polu „Ile liczb” i\u00A0naciśnij „Losuj liczby”. Obie granice biorą udział w\u00A0losowaniu."
+      },
+      {
+        "q": "Czy losowanie jest naprawdę losowe?",
+        "a": "Tak. Liczby pochodzą z\u00A0crypto.getRandomValues(), kryptograficznego generatora przeglądarki, a\u00A0narzędzie usuwa obciążenie modulo: każda liczba z\u00A0zakresu ma dokładnie takie samo prawdopodobieństwo."
+      },
+      {
+        "q": "Czy można wylosować kilka liczb bez powtórzeń?",
+        "a": "Tak, do 100\u00A0w\u00A0jednym losowaniu. Z\u00A0opcją „Bez powtórzeń” każda liczba wypada tylko raz, więc w\u00A0zakresie musi być co najmniej tyle liczb, ile chcesz wylosować."
+      },
+      {
+        "q": "Czy można losować liczby ujemne albo bardzo duże?",
+        "a": "Tak: liczby całkowite, także ujemne, w\u00A0zakresie do miliarda wartości. Ułamki nie są obsługiwane."
+      },
+      {
+        "q": "Jak wybrać zwycięzcę konkursu za pomocą liczby?",
+        "a": "Ponumeruj uczestników w\u00A0kolejności, którą każdy może sprawdzić, na przykład według kolejności komentarzy, ogłoś zasadę z\u00A0wyprzedzeniem i\u00A0wylosuj liczbę od 1\u00A0do liczby uczestników. Żeby losować bezpośrednio z\u00A0imion, użyj <a class=\"link-ink\" href=\"/losowanie-online\">koła fortuny</a>."
+      },
+      {
+        "q": "Czy to narzędzie wytypuje liczby w\u00A0Lotto?",
+        "a": "Wylosuje zestaw, na przykład 6\u00A0liczb bez powtórzeń od 1\u00A0do 49, ale niczego nie przewiduje: żadne narzędzie nie zna wyniku przyszłego losowania, a\u00A0liczba, która już padła, nie jest następnym razem ani bardziej, ani mniej prawdopodobna."
+      }
+    ],
+    "linksTitle": "Inne losowania",
+    "links": [
+      {
+        "href": "/pl",
+        "title": "Koło fortuny online",
+        "desc": "Koło: jeden zwycięzca z\u00A0Twojej listy."
+      },
+      {
+        "href": "/losowanie-druzyn",
+        "title": "Losowanie drużyn",
+        "desc": "Lista podzielona na drużyny równej wielkości."
+      },
+      {
+        "href": "/losowa-kolejnosc",
+        "title": "Losowa kolejność",
+        "desc": "Lista przetasowana i\u00A0ponumerowana."
+      },
+      {
+        "href": "/losowanie-online",
+        "title": "Losowanie online",
+        "desc": "Koło imion: wklej listę i\u00A0wylosuj jedną osobę."
+      },
+      {
+        "href": "/losowanie-mikolajkowe",
+        "title": "Losowanie mikołajkowe",
+        "desc": "Kto komu kupuje prezent: prywatny link dla każdej osoby."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Rzut monetą",
+        "desc": "Orzeł czy reszka, dokładnie 50/50 (po angielsku)."
+      }
+    ]
+  }
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   // A comma first: the page before this block ends without one.

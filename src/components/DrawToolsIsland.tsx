@@ -213,8 +213,84 @@ const UI: Record<string, Ui> = {
     examples: ["Sofia", "Leonardo", "Giulia", "Francesco", "Aurora", "Alessandro", "Ginevra", "Lorenzo", "Alice", "Mattia", "Emma", "Tommaso"],
   },
   // <draw-lang ru> Russian
+  // Formal «вы», as on /ru. Plurals: 1, 21, 31… имя; 2–4, 22–24… имени; 0, 5–20, 25–30… имён.
+  ru: ((): Ui => {
+    const plural = (n: number, one: string, few: string, many: string) => {
+      const d = n % 10, h = n % 100;
+      return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+    };
+    const names = (n: number) => `${n} ${plural(n, "имя", "имени", "имён")}`;
+    return {
+      names: "Имена", count: names, placeholder: "По одному имени на строку", tooMany: `В списке может быть не больше ${LIST_MAX} имён.`,
+      importFile: "Импорт", dedupe: (n) => `Убрать ${n} ${plural(n, "повтор", "повтора", "повторов")}`, clear: "Очистить",
+      byCount: "Число команд", bySize: "Человек в команде", settings: "Как разделить группу", fewer: "Уменьшить", more: "Увеличить",
+      captains: "Назначить капитанов", team: (i) => `Команда ${i + 1}`, captain: "капитан",
+      // "12 имён · 3 команды по 4"; one team needs no size (it holds every name).
+      teamsSummary: (n, sizes) => {
+        const even = sizes.every((s) => s === sizes[0]);
+        const teams = `${sizes.length} ${plural(sizes.length, "команда", "команды", "команд")}`;
+        return `${names(n)} · ${teams}${sizes.length === 1 ? "" : even ? ` по ${sizes[0]}` : ` (${sizes.join(", ")})`}`;
+      },
+      orderSummary: (n) => `${names(n)}: порядок решит жребий`,
+      numbersSummary: (count, min, max, unique) => `${count} ${plural(count, "число", "числа", "чисел")} от ${min} до ${max}${unique && count > 1 ? ", без повторов" : ""}`,
+      launch: { teams: "Разделить на команды", order: "Перемешать список", numbers: "Сгенерировать числа" },
+      again: { teams: "Разделить заново", order: "Перемешать ещё раз", numbers: "Сгенерировать ещё раз" },
+      from: "От", to: "До", howMany: "Количество", unique: "Без повторов", sort: "Сортировать по возрастанию",
+      presets: "Популярные диапазоны", span: (lo, hi) => `${lo}–${hi}`,
+      errors: {
+        range: "Введите два целых числа: первое не больше второго, а в диапазоне не больше миллиарда чисел.",
+        count: `От 1 до ${NUMBERS_MAX} чисел за раз.`,
+        unique: "В этом диапазоне не хватит чисел, чтобы обойтись без повторов.",
+      },
+      needTwo: "Добавьте хотя бы 2 имени.",
+      copy: "Копировать", copied: "Скопировано", link: "Копировать ссылку", linkCopied: "Ссылка скопирована", linkTooLong: "Результат слишком длинный для ссылки: скопируйте текст.", print: "Распечатать",
+      drawnAt: (d) => `Результат от ${d}`, shared: "Результат открыт по ссылке", ownDraw: "Провести свою жеребьёвку",
+      orderHint: "Список в том виде, в каком вы его ввели. Перемешайте его, чтобы получить очерёдность.",
+      privacy: "Имена остаются в этом браузере: ничего не отправляется.", colon: ": ", locale: "ru",
+      importFailed: "Не удалось прочитать файл. Попробуйте файл .txt, .csv или .xlsx.",
+      examples: ["Анна", "Иван", "Мария", "Дмитрий", "Алиса", "Максим", "София", "Артём", "Полина", "Михаил", "Ева", "Лев"],
+    };
+  })(),
   // </draw-lang ru>
   // <draw-lang pl> Polish
+  // Informal "ty", as on /pl. Plurals: 1 imię; 2–4, 22–24… imiona; 0, 5–21, 25… imion.
+  pl: ((): Ui => {
+    const plural = (n: number, one: string, few: string, many: string) => {
+      const d = n % 10, h = n % 100;
+      return n === 1 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+    };
+    const names = (n: number) => `${n} ${plural(n, "imię", "imiona", "imion")}`;
+    return {
+      names: "Imiona", count: names, placeholder: "Jedno imię w wierszu", tooMany: `Lista mieści najwyżej ${LIST_MAX} imion.`,
+      importFile: "Importuj", dedupe: (n) => `Usuń ${n} ${plural(n, "duplikat", "duplikaty", "duplikatów")}`, clear: "Wyczyść",
+      byCount: "Liczba drużyn", bySize: "Osób w drużynie", settings: "Jak podzielić grupę", fewer: "Zmniejsz", more: "Zwiększ",
+      captains: "Wyznacz kapitanów", team: (i) => `Drużyna ${i + 1}`, captain: "kapitan",
+      // "12 imion · 3 drużyny po 4"; one team needs no size (it holds every name).
+      teamsSummary: (n, sizes) => {
+        const even = sizes.every((s) => s === sizes[0]);
+        const teams = `${sizes.length} ${plural(sizes.length, "drużyna", "drużyny", "drużyn")}`;
+        return `${names(n)} · ${teams}${sizes.length === 1 ? "" : even ? ` po ${sizes[0]}` : ` (${sizes.join(", ")})`}`;
+      },
+      orderSummary: (n) => `${names(n)}: o kolejności zdecyduje los`,
+      numbersSummary: (count, min, max, unique) => `${count} ${plural(count, "liczba", "liczby", "liczb")} od ${min} do ${max}${unique && count > 1 ? ", bez powtórzeń" : ""}`,
+      launch: { teams: "Losuj drużyny", order: "Losuj kolejność", numbers: "Losuj liczby" },
+      again: { teams: "Losuj nowe drużyny", order: "Losuj nową kolejność", numbers: "Losuj jeszcze raz" },
+      from: "Od", to: "Do", howMany: "Ile liczb", unique: "Bez powtórzeń", sort: "Sortuj rosnąco",
+      presets: "Popularne zakresy", span: (lo, hi) => `${lo}–${hi}`,
+      errors: {
+        range: "Wpisz dwie liczby całkowite: pierwsza nie może być większa od drugiej, a zakres nie może przekraczać miliarda liczb.",
+        count: `Od 1 do ${NUMBERS_MAX} liczb w jednym losowaniu.`,
+        unique: "W tym zakresie jest za mało liczb, żeby losować bez powtórzeń.",
+      },
+      needTwo: "Dodaj co najmniej 2 imiona.",
+      copy: "Kopiuj", copied: "Skopiowano", link: "Kopiuj link", linkCopied: "Link skopiowany", linkTooLong: "Wynik jest za długi na link: skopiuj tekst.", print: "Drukuj",
+      drawnAt: (d) => `Wylosowano: ${d}`, shared: "Wynik otwarty z linku", ownDraw: "Zrób własne losowanie",
+      orderHint: "Lista w kolejności, w jakiej została wpisana. Wylosuj kolejność, żeby wiedzieć, kto jest pierwszy.",
+      privacy: "Imiona zostają w tej przeglądarce: nic nie jest wysyłane.", colon: ": ", locale: "pl",
+      importFailed: "Nie udało się odczytać tego pliku. Spróbuj z plikiem .txt, .csv lub .xlsx.",
+      examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip", "Zofia", "Jan", "Hanna", "Aleksander"],
+    };
+  })(),
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   // Informal "sen", as on the other Turkish pages; “…” quotation marks. A noun
