@@ -185,7 +185,7 @@ const UI: Record<string, Ui> = {
     examples: ["Emma", "Noah", "Mia", "Leon", "Hannah", "Paul", "Lena", "Felix", "Marie", "Jonas", "Clara", "Max"],
   },
   it: {
-    names: "I tuoi nomi", count: (n) => `${n} ${n === 1 ? "nome" : "nomi"}`, placeholder: "Un nome per riga", tooMany: `L'elenco si ferma a ${LIST_MAX} nomi.`,
+    names: "I tuoi nomi", count: (n) => `${n} ${n === 1 ? "nome" : "nomi"}`, placeholder: "Un nome per riga", tooMany: `L'elenco può contenere al massimo ${LIST_MAX} nomi.`,
     importFile: "Importa", dedupe: (n) => `Rimuovi ${n} ${n === 1 ? "duplicato" : "duplicati"}`, clear: "Svuota",
     byCount: "Numero di squadre", bySize: "Persone per squadra", settings: "Come dividere il gruppo", fewer: "Uno in meno", more: "Uno in più",
     captains: "Scegli un capitano per squadra", team: (i) => `Squadra ${i + 1}`, captain: "capitano",

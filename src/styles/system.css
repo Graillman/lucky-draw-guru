@@ -2097,7 +2097,9 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   .gd .ws-fill textarea { min-height: clamp(12.5rem, calc(100vh - 38rem), 24rem); }
 }
 @media (min-width: 1024px) and (min-height: 760px) {
-  .gd .ws-panel { position: sticky; top: 72px; }
+  /* never taller than the window: with extra lines in it (a paste report, a
+     linked sheet, long labels) it scrolls inside rather than hide its button */
+  .gd .ws-panel { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
 }
 .gd-summary {
   margin: 0;
@@ -2734,6 +2736,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   max-width: 1500px;
   margin-inline: auto;
 }
+/* (the stage takes the focus for a moment between two chained eliminations: no ring around it) */
+.ws-stage:focus { outline: none; }
 .ws-stage {
   position: relative;
   container-type: inline-size;
@@ -3263,13 +3267,18 @@ body { overflow-x: clip; }
   position: absolute;
   inset: auto 0 0 0;
   height: 6px;
-  background: rgb(29 27 34 / 0.34);
+  /* the only sign of the time left: dark enough on the amber to be seen */
+  background: rgb(29 27 34 / 0.6);
   transform: scaleX(0);
   transform-origin: left center;
   animation: win-auto var(--auto-ms, 2600ms) linear forwards;
 }
 [dir="rtl"] .win-again.is-auto::after { transform-origin: right center; }
 @keyframes win-auto { to { transform: scaleX(1); } }
+/* Less motion asked for: the bar still tells the time, in five steps. */
+@media (prefers-reduced-motion: reduce) {
+  .win-again.is-auto::after { animation-timing-function: steps(5, end); }
+}
 /* "Pause", under it: the secondary button of the ticket, a little lower. */
 .win-remove.win-hold { padding-block: 10px; }
 .win-remove {

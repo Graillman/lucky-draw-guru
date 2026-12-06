@@ -99,7 +99,7 @@ type HomeA11y = { fsOn: string; fsOff: string; removeImage: string; removeWheel:
 // Elimination mode: each name drawn leaves the wheel, the last one left wins.
 // (The added languages keep these words in i18n/ui/<code>.ts.)
 const ELIM_UI: Record<string, ElimUi> = {
-  en: { mode: "Elimination mode", hint: "Each name drawn leaves the wheel. The last one left wins.", out: "Eliminated", colon: ": ", left: (n) => `${n} left`, next: "Continue", lastOut: (name) => `Last one out: ${name}`, ranking: "Final ranking", restart: "Start again", restore: (n) => `Put back the ${n} eliminated ${n === 1 ? "name" : "names"}`, restored: "Everyone is back on the wheel.", auto: "Keep spinning automatically", hold: "Pause" },
+  en: { mode: "Elimination mode", hint: "Each name drawn leaves the wheel. The last one left wins.", out: "Eliminated", colon: ": ", left: (n) => `${n} left`, next: "Continue", lastOut: (name) => `Last one out: ${name}`, ranking: "Final ranking", restart: "Start again", restore: (n) => (n === 1 ? "Put back the eliminated name" : `Put back the ${n} eliminated names`), restored: "Everyone is back on the wheel.", auto: "Keep spinning automatically", hold: "Pause" },
   fr: { mode: "Mode élimination", hint: "Chaque nom tiré quitte la roue. Le dernier qui reste gagne.", out: "Élimination", colon: "\u202f: ", left: (n) => `Il en reste ${n}`, next: "Continuer", lastOut: (name) => `Dernière élimination : ${name}`, ranking: "Classement final", restart: "Recommencer", restore: (n) => (n > 1 ? `Remettre les ${n} noms éliminés` : "Remettre le nom éliminé"), restored: "Tout le monde est de retour sur la roue.", auto: "Enchaîner les lancers automatiquement", hold: "Pause" },
   es: { mode: "Modo eliminación", hint: "Cada nombre que sale deja la ruleta. Gana el último que queda.", out: "Eliminación", colon: ": ", left: (n) => (n === 1 ? "Queda 1" : `Quedan ${n}`), next: "Continuar", lastOut: (name) => `Última eliminación: ${name}`, ranking: "Clasificación final", restart: "Empezar de nuevo", restore: (n) => (n === 1 ? "Devolver el nombre eliminado" : `Devolver los ${n} nombres eliminados`), restored: "Todos han vuelto a la ruleta.", auto: "Seguir girando automáticamente", hold: "Pausar" },
   pt: { mode: "Modo eliminação", hint: "Cada nome sorteado sai da roleta. Ganha o último que ficar.", out: "Eliminação", colon: ": ", left: (n) => (n === 1 ? "Resta 1" : `Restam ${n}`), next: "Continuar", lastOut: (name) => `Última eliminação: ${name}`, ranking: "Classificação final", restart: "Recomeçar", restore: (n) => (n === 1 ? "Devolver o nome eliminado" : `Devolver os ${n} nomes eliminados`), restored: "Todos voltaram para a roleta.", auto: "Continuar girando automaticamente", hold: "Pausar" },
@@ -502,27 +502,40 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const header = document.querySelector("header")?.getBoundingClientRect();
     const top = header && header.top <= 0 && header.bottom > 0 ? header.bottom : 0;
     const height = window.innerHeight;
-    // (a few pixels under the header or under the fold are not worth a move)
-    if (box.top >= top - 24 && box.bottom <= height + 40) return 0;
     const room = height - top;
-    const by = box.height >= room - 16 ? box.top - top - 8 : box.top - top - (room - box.height) / 2;
+    const fits = box.height <= room - 16;
+    // A stage that fits is shown whole (a few pixels under the header or under the fold are
+    // not worth a move). One that does not fit (a phone held sideways) only needs its wheel
+    // in view: moving the page each time would push away the button just pressed.
+    const wheel = stage.querySelector(".wheel-box")?.getBoundingClientRect() ?? box;
+    if (fits ? box.top >= top - 24 && box.bottom <= height + 40 : wheel.top >= top - 8 && wheel.bottom <= height + 8) return 0;
+    const by = fits ? box.top - top - (room - box.height) / 2 : box.top - top - 8;
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
     return reduce ? 0 : 300;
   }, []);
+  // While the page moves, the launch is on its way: a second press does not start another
+  // move, and the list is read again when the wheel starts (it is not locked meanwhile).
+  const pendingLaunchRef = useRef(false);
+  const entriesRef = useRef<(idx: number) => number>(() => 0);
+  entriesRef.current = (idx) => wheelEntries(idx).length;
+  const launchAfterScroll = useCallback((idx: number, wait: number) => {
+    const start = () => {
+      pendingLaunchRef.current = false;
+      if (entriesRef.current(idx) < 2) return;
+      setWheelIsSpinning(prev => { const a = [...prev]; a[idx] = true; return a; });
+    };
+    if (!wait) { start(); return; }
+    pendingLaunchRef.current = true;
+    window.setTimeout(start, wait);
+  }, []);
 
   // Spin a specific wheel (never one with fewer than 2 entries)
   const handleWheelSpin = useCallback((idx: number) => {
-    if (wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
-    const start = () => setWheelIsSpinning(prev => {
-      const a = [...prev];
-      a[idx] = true;
-      return a;
-    });
+    if (pendingLaunchRef.current || wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
     // (with several wheels the one whose hub was pressed is in view: the page stays put)
-    const wait = totalWheels === 1 ? scrollToStage() : 0;
-    if (wait) window.setTimeout(start, wait); else start();
-  }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels]);
+    launchAfterScroll(idx, totalWheels === 1 ? scrollToStage() : 0);
+  }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels, launchAfterScroll]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
   // Colour of the winning slice (of the first wheel), for the ticket.
@@ -565,7 +578,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setElimTicket({ out: name, left, ranking: last ? [next[0].pseudo, ...namesOut(next, out).reverse()] : null });
       setElimHold(false);
       setElimAt(last ? new Date() : null);
-      setElimSaid("");
+      // Said in a region that stays in the page: the ticket's own is inserted already filled
+      // and, when the wheel goes on by itself, removed a moment later.
+      setElimSaid(last ? "" : `${el.out}${el.colon}${name}. ${el.left(left)}`);
       setWinners([last ? next[0].pseudo : name]);
       setWinnersForRemoval([]);
       setSpinCount(increment());
@@ -598,11 +613,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Primary wheel draw (button below wheel)
   const handleDraw = useCallback(() => {
-    if (wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
-    const start = () => setWheelIsSpinning(prev => { const a = [...prev]; a[0] = true; return a; });
-    const wait = totalWheels === 1 ? scrollToStage() : 0;
-    if (wait) window.setTimeout(start, wait); else start();
-  }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels]);
+    if (pendingLaunchRef.current || wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
+    launchAfterScroll(0, totalWheels === 1 ? scrollToStage() : 0);
+  }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels, launchAfterScroll]);
 
   // Spin again from the ticket: every wheel on the stage.
   const spinAgainRef = useRef<() => void>(() => {});
@@ -671,6 +684,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const toggleElim = useCallback((on: boolean) => {
     if (busyRef.current) return;
     setElimOn(on);
+    // Its option goes off with the mode: nothing stays on out of sight.
+    if (!on) setElimAuto(false);
     // The x10… draws count results; they have no meaning when each draw removes a name.
     if (on) { setMultiplierIdx(0); setShowMultiplierDropdown(false); }
   }, []);
@@ -885,7 +900,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         <div className="ws home-ws">
 
           {/* The wheel (or the wheels, side by side) */}
-          <section ref={stageRef} className="ws-stage on-stage">
+          <section ref={stageRef} tabIndex={-1} className="ws-stage on-stage">
+            {/* What the elimination mode has to say, whatever tab of the panel is open. */}
+            <p className="sr-only elim-said" role="status">{elimSaid}</p>
             {/* Title of the draw, above the wheel */}
             {editingTitle ? (
               <input
@@ -976,10 +993,17 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     shareText={`${el.out}${el.colon}${elimTicket.out}\n${el.left(elimTicket.left)}`}
                     againLabel={el.next}
                     onRelaunch={() => { closeTicket(); window.setTimeout(spinAgain, 60); }}
-                    autoMs={elimAuto && !elimHold ? ELIM_AUTO_MS : undefined}
-                    onAuto={() => { closeTicket(); window.setTimeout(() => { quietLaunchRef.current = true; spinAgain(); quietLaunchRef.current = false; }, 60); }}
+                    autoMs={elim && elimAuto && !elimHold ? ELIM_AUTO_MS : undefined}
+                    held={elim && elimAuto && elimHold}
+                    onAuto={() => {
+                      // The ticket goes with the button that had the focus: it is kept on the
+                      // stage meanwhile, so a keyboard does not start again from the top of the page.
+                      stageRef.current?.focus({ preventScroll: true });
+                      closeTicket();
+                      window.setTimeout(() => { quietLaunchRef.current = true; spinAgain(); quietLaunchRef.current = false; }, 60);
+                    }}
                     holdLabel={el.hold}
-                    onHold={() => setElimHold(true)}
+                    onHold={() => { setElimHold(true); setElimSaid(el.hold); }}
                   />
                 )
               ) : (
@@ -1068,7 +1092,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                             role="switch"
                             className="switch"
                             checked={elimAuto}
-                            disabled={busy}
                             onChange={(e) => setElimAuto(e.target.checked)}
                           />
                         </label>
@@ -1079,7 +1102,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                           {el.restore(outCount)}
                         </button>
                       )}
-                      <p className="sr-only" role="status">{elimSaid}</p>
                     </div>
                   )}
                   {/* With several wheels there is no launch button to say it. */}
@@ -1100,8 +1122,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     </button>
                   )}
 
-                  {/* Add wheel button */}
-                  {totalWheels < 5 && (
+                  {/* Add wheel button (not on the page of the elimination wheel: the mode needs a single wheel) */}
+                  {totalWheels < 5 && !elimination && (
                     <button
                       onClick={addWheel}
                       disabled={busy}

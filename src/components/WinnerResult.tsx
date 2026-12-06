@@ -266,6 +266,8 @@ interface WinnerResultProps {
   /** Stops that wait: the label of the small button under the big one, and what it does. */
   holdLabel?: string;
   onHold?: () => void;
+  /** The wait has been stopped on this ticket: the small button keeps its place, out of sight and out of reach. */
+  held?: boolean;
 }
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
@@ -295,6 +297,7 @@ const WinnerResult = ({
   onAuto,
   holdLabel,
   onHold,
+  held = false,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   // What the last Copy or Share did, written on that button for a moment.
@@ -476,8 +479,15 @@ const WinnerResult = ({
               <kbd className="win-key">{win.key}</kbd>
             </button>
             {/* The wait can be stopped; the focus stays on the ticket, on the button that goes on. */}
-            {autoMs && onHold && holdLabel && (
-              <button type="button" className="win-remove win-hold" onClick={() => { onHold(); againRef.current?.focus({ preventScroll: true }); }}>
+            {(autoMs || held) && onHold && holdLabel && (
+              <button
+                type="button"
+                className="win-remove win-hold"
+                style={held ? { visibility: "hidden" } : undefined}
+                tabIndex={held ? -1 : undefined}
+                aria-hidden={held || undefined}
+                onClick={() => { onHold(); againRef.current?.focus({ preventScroll: true }); }}
+              >
                 {holdLabel}
               </button>
             )}

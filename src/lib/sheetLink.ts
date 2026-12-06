@@ -33,13 +33,14 @@ function sheetAddress(link: string): URL | null {
   } catch {
     return null;
   }
-  return url.protocol === "https:" && url.hostname === "docs.google.com" ? url : null;
+  // (an address copied as http:// is the same sheet: it is asked for over https)
+  return (url.protocol === "https:" || url.protocol === "http:") && url.hostname === "docs.google.com" ? url : null;
 }
 
 /** The text is the link of a sheet "published to the web" (…/spreadsheets/d/e/…): recognised, not read. */
 export function isPublishedSheetLink(link: string): boolean {
   const url = sheetAddress(link);
-  return !!url && new RegExp(`^/spreadsheets/d/e/(${ID})(?:/|$)`).test(url.pathname);
+  return !!url && new RegExp(`^/spreadsheets/(?:u/\\d+/)?d/e/(${ID})(?:/|$)`).test(url.pathname);
 }
 
 /**
@@ -52,7 +53,8 @@ export function sheetCsvUrl(link: string): string | null {
   if (!url || isPublishedSheetLink(link)) return null;
   // The tab: "gid" after the # (the address bar) or in the query (a shared link).
   const gid = (url.hash.match(/(?:^#|&)gid=(\d+)/) ?? url.search.match(/[?&]gid=(\d+)/))?.[1];
-  const sheet = url.pathname.match(new RegExp(`^/spreadsheets/d/(${ID})(?:/|$)`));
+  // (…/spreadsheets/u/1/d/…: the address bar of someone signed in to several accounts; the sheet is the same)
+  const sheet = url.pathname.match(new RegExp(`^/spreadsheets/(?:u/\\d+/)?d/(${ID})(?:/|$)`));
   if (!sheet) return null;
   return `https://docs.google.com/spreadsheets/d/${sheet[1]}/gviz/tq?tqx=out:csv&headers=0${gid ? `&gid=${gid}` : ""}`;
 }

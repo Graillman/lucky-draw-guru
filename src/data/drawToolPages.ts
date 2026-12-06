@@ -1795,7 +1795,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "q": "Werden meine Namen gespeichert?",
-        "a": "Nur in deinem Browser, damit du sie beim nächsten Besuch und in den anderen Auslosungen wiederfindest. An einen Server wird nichts gesendet; „Leeren“ leert die Liste."
+        "a": "Nur in deinem Browser, damit du sie beim nächsten Besuch und in den anderen Auslosungen wiederfindest. An einen Server wird nichts gesendet; „Leeren“ löscht die ganze Liste."
       }
     ],
     "linksTitle": "Weitere Auslosungen",
@@ -2017,7 +2017,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "title": "Gewinner eines Gewinnspiels",
-        "text": "Nummerier die Teilnahmen in der Reihenfolge ihres Eingangs und zieh eine Zahl: Ihr Platz bestimmt den Gewinner."
+        "text": "Nummerier die Teilnahmen in der Reihenfolge ihres Eingangs und zieh eine Zahl: Die gezogene Nummer bestimmt den Gewinner."
       },
       {
         "title": "Würfel und Spiele",
@@ -2140,7 +2140,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "text": "Lo strumento non sa nulla di età o di livello: estrae a sorte, non bilancia le forze. Più sotto trovi un metodo per distribuire i più forti."
       },
       {
-        "title": "I tuoi nomi restano a te",
+        "title": "I tuoi nomi restano con te",
         "text": "L'elenco è salvato nel tuo browser e non viene inviato da nessuna parte. Il link di condivisione porta il risultato dopo il segno #, una parte dell'indirizzo che il browser non trasmette al server."
       }
     ],
@@ -2176,7 +2176,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "q": "Che cosa succede se i conti non tornano?",
-        "a": "Le dimensioni differiscono al massimo di una persona. Se scegli le persone per squadra, chi avanza si aggiunge a una squadra, oppure forma una squadra in più quando si è in abbastanza: nessuno resta solo. La riga sopra le squadre indica le dimensioni prima dell'estrazione."
+        "a": "Le dimensioni differiscono al massimo di una persona. Se scegli le persone per squadra, chi avanza si aggiunge a una squadra, oppure forma una squadra in più quando sono abbastanza: nessuno resta solo. La riga sopra le squadre indica le dimensioni prima dell'estrazione."
       },
       {
         "q": "Posso sorteggiare delle coppie?",
@@ -2279,7 +2279,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
         "text": "Essere in cima o in fondo al tuo elenco non cambia nulla: ogni nome ha la stessa probabilità di occupare ogni posto, il primo come l'ultimo."
       },
       {
-        "title": "I tuoi nomi restano a te",
+        "title": "I tuoi nomi restano con te",
         "text": "L'elenco è salvato nel tuo browser e non viene inviato da nessuna parte. Il link di condivisione porta il risultato dopo il segno #, una parte dell'indirizzo che il browser non trasmette al server."
       }
     ],

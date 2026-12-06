@@ -57,7 +57,7 @@ const ui: ExtraUI = {
   elim: {
     mode: 'Mode eliminasi', hint: 'Setiap nama yang terpilih keluar dari roda. Yang terakhir tersisa menang.', out: 'Tereliminasi', colon: ': ',
     left: (n) => `Tersisa ${n}`, next: 'Lanjut', lastOut: (name) => `Tereliminasi terakhir: ${name}`, ranking: 'Peringkat akhir',
-    restart: 'Mulai lagi', restore: (n) => `Kembalikan nama yang tereliminasi (${n})`, restored: 'Semua nama kembali ke roda.', auto: 'Lanjutkan putaran otomatis', hold: 'Jeda',
+    restart: 'Mulai lagi', restore: (n) => `Kembalikan nama yang tereliminasi (${n})`, restored: 'Semua nama kembali ke roda.', auto: 'Putar terus secara otomatis', hold: 'Jeda',
   },
 };
 export default ui;
