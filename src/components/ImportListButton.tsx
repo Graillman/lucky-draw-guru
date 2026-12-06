@@ -22,6 +22,12 @@ const WORDS: Record<string, { label: string; title: string }> = {
   nl: { label: "Importeren", title: "Bestand importeren (CSV, TXT, Excel)" },
   pl: { label: "Importuj", title: "Importuj plik (CSV, TXT, Excel)" },
   tr: { label: "İçe aktar", title: "Dosya içe aktar (CSV, TXT, Excel)" },
+  // the word of each home's own import menu (i18n/ui/*.ts)
+  ru: { label: "Импорт", title: "Загрузить файл (CSV, TXT, Excel)" },
+  uk: { label: "Імпорт", title: "Завантажити файл (CSV, TXT, Excel)" },
+  cs: { label: "Import", title: "Importovat soubor (CSV, TXT, Excel)" },
+  sv: { label: "Importera", title: "Importera en fil (CSV, TXT, Excel)" },
+  ro: { label: "Importă", title: "Importă un fișier (CSV, TXT, Excel)" },
 };
 
 /** The button's words in a language (English when the language has none here). */

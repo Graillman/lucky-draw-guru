@@ -5138,18 +5138,19 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
 .santa-ticket { --tag: #fffaf0; }
 .santa-ticket::before {
-  /* the twine, through the eyelet */
+  /* the twine, through the eyelet. Short, and fading out just above the
+     tag: a longer one crossed the line written above the tag on a phone. */
   content: "";
   position: absolute;
   left: calc(50% - 1.5px);
-  top: -54px;
+  top: -12px;
   z-index: 3;
   width: 3px;
-  height: 76px;
+  height: 34px;
   border-radius: 2px;
   background: repeating-linear-gradient(180deg, #c62f44 0 6px, #fff3df 6px 11px);
-  -webkit-mask: linear-gradient(to top, #000 55%, transparent);
-  mask: linear-gradient(to top, #000 55%, transparent);
+  -webkit-mask: linear-gradient(to top, #000 50%, transparent 92%);
+  mask: linear-gradient(to top, #000 50%, transparent 92%);
   transform: rotate(9deg);
   transform-origin: 50% 100%;
   pointer-events: none;
