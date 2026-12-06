@@ -217,6 +217,37 @@ const UI: Record<string, Ui> = {
   // <draw-lang pl> Polish
   // </draw-lang pl>
   // <draw-lang tr> Turkish
+  // Informal "sen", as on the other Turkish pages; “…” quotation marks. A noun
+  // stays singular after a number (5 isim, 3 takım), and no suffix is hung on
+  // a number, since it would follow the vowels of the number read aloud.
+  tr: {
+    names: "İsimler", count: (n) => `${n} isim`, placeholder: "Her satıra bir isim", tooMany: `Liste en fazla ${LIST_MAX} isim alır.`,
+    importFile: "İçe aktar", dedupe: (n) => `${n} tekrarı kaldır`, clear: "Temizle",
+    byCount: "Takım sayısı", bySize: "Takım başına kişi", settings: "Grubu takımlara ayırma şekli", fewer: "Bir azalt", more: "Bir artır",
+    captains: "Her takıma bir kaptan seç", team: (i) => `${i + 1}. Takım`, captain: "kaptan",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n} isim · ${even ? `${sizes[0]} kişilik ${sizes.length} takım` : `${sizes.length} takım (${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `Sıralanacak ${n} isim`,
+    numbersSummary: (count, min, max, unique) => `${min} ile ${max} arasında ${count} sayı${unique && count > 1 ? ", tekrarsız" : ""}`,
+    launch: { teams: "Takımları oluştur", order: "Rastgele sırala", numbers: "Sayıları çek" },
+    again: { teams: "Yeni takımlar oluştur", order: "Yeniden sırala", numbers: "Yeniden çek" },
+    from: "En küçük", to: "En büyük", howMany: "Kaç sayı", unique: "Tekrarsız", sort: "Küçükten büyüğe sırala",
+    presets: "Sık kullanılan aralıklar", span: (lo, hi) => `${lo}–${hi}`,
+    errors: {
+      range: "İki tam sayı gir; ilki ikincisinden küçük olsun.",
+      count: `Bir çekilişte en az 1, en çok ${NUMBERS_MAX} sayı çekilebilir.`,
+      unique: "Bu aralıkta tekrarsız bir çekiliş için yeterli sayı yok.",
+    },
+    needTwo: "En az 2 isim ekle.",
+    copy: "Kopyala", copied: "Kopyalandı", link: "Bağlantıyı kopyala", linkCopied: "Bağlantı kopyalandı", linkTooLong: "Bağlantı için çok uzun: metni kopyala.", print: "Yazdır",
+    drawnAt: (d) => `Çekiliş tarihi: ${d}`, shared: "Bağlantıyla açılan sonuç", ownDraw: "Kendi çekilişimi yap",
+    orderHint: "Liste şimdilik yazdığın sırada. Sırayı kurayla belirlemek için “Rastgele sırala” düğmesine bas.",
+    privacy: "İsimler bu tarayıcıda kalır: hiçbir şey gönderilmez.", colon: ": ", locale: "tr",
+    importFailed: "Bu dosya okunamadı. Bir .txt, .csv ya da .xlsx dosyası dene.",
+    examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Ayşe", "Kerem", "Azra", "Ömer", "İrem", "Can"],
+  },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
   // </draw-lang nl>

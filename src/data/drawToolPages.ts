@@ -78,6 +78,9 @@ export type DrawSlug =
   // <draw-lang pl> Polish
   // </draw-lang pl>
   // <draw-lang tr> Turkish
+  | 'rastgele-takim-olusturma'
+  | 'rastgele-siralama'
+  | 'rastgele-sayi-uretici'
   // </draw-lang tr>
   // <draw-lang nl> Dutch
   // </draw-lang nl>
@@ -2523,6 +2526,409 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   // <draw-lang pl> Polish
   // </draw-lang pl>
   // <draw-lang tr> Turkish
+  // A comma first: the page before this block ends without one.
+  ,
+  "rastgele-takim-olusturma": {
+    "lang": "tr",
+    "tool": "teams",
+    "path": "/rastgele-takim-olusturma",
+    "locale": "tr_TR",
+    "title": "Rastgele takım oluşturma: isimleri eşit takımlara ayır",
+    "description": "İsimleri yapıştır, takım sayısını ya da takım başına kişi sayısını seç: eşit büyüklükte takımlar kurayla belirlenir. Kopyala, paylaş, yazdır. Ücretsiz.",
+    "h1": "Rastgele takım oluşturma",
+    "sub": "Eşit büyüklükte takımlar, kurayla",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele takım oluşturma",
+    "stepsTitle": "Rastgele takımlar nasıl oluşturulur?",
+    "steps": [
+      {
+        "title": "İsimleri yapıştır",
+        "text": "Her satıra bir isim yaz ya da bir Excel, CSV veya metin dosyası içe aktar. Liste en fazla 500 isim alır."
+      },
+      {
+        "title": "Ayırma şeklini seç",
+        "text": "“Takım sayısı” ya da “Takım başına kişi”. Takımların üstündeki satır, kaç kişilik takımlar çıkacağını çekilişten önce gösterir: “13 isim · 4 takım (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Takımları oluştur",
+        "text": "“Takımları oluştur” düğmesine bas: isimler karıştırılır, sonra iskambil kâğıdı dağıtır gibi tek tek takımlara verilir. “Yeni takımlar oluştur” bütün çekilişi baştan yapar."
+      },
+      {
+        "title": "Sonucu sakla",
+        "text": "“Kopyala” takımları WhatsApp grubuna yapıştırmaya hazır bir metin olarak verir; “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres verir; “Yazdır” ise takımları yazıcıdan çıkarır."
+      }
+    ],
+    "factsTitle": "Takımlar nasıl belirlenir?",
+    "factsLede": "Düğmeye bastığında olanlar.",
+    "facts": [
+      {
+        "title": "Önce karıştırma, sonra dağıtma",
+        "text": "Listenin tamamı tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile karıştırılır, sonra isimler sırayla takımlara dağıtılır. Her takım için herkesin şansı aynıdır."
+      },
+      {
+        "title": "Eşit büyüklükte takımlar",
+        "text": "Takımların büyüklüğü arasındaki fark hiçbir zaman bir kişiyi geçmez. Takım başına kişi sayısı seçtiğinde kimse tek başına kalmaz: 13 kişi ikişer ikişer ayrılınca beş ikili ve bir üçlü çıkar."
+      },
+      {
+        "title": "Şans, seviye değil",
+        "text": "Araç oyuncuların yaşını da seviyesini de bilmez: kura çeker, güçleri dengelemez. Güçlü oyuncuları takımlara dağıtmanın bir yolu aşağıda."
+      },
+      {
+        "title": "İsimler sende kalır",
+        "text": "Liste tarayıcında saklanır ve hiçbir yere gönderilmez. Paylaşım bağlantısı sonucu # işaretinden sonra taşır; tarayıcılar adresin bu kısmını sunucuya göndermez."
+      }
+    ],
+    "usesTitle": "Takımları kurayla belirlemek ne işe yarar?",
+    "uses": [
+      {
+        "title": "Beden eğitimi dersi",
+        "text": "On saniyede kurulan takımlar; kaptanların sırayla oyuncu seçtiği ve birinin hep sona kaldığı o an olmadan."
+      },
+      {
+        "title": "Grup çalışmaları",
+        "text": "Proje ödevi, deney ya da sunum için ikili, üçlü ya da dörtlü gruplar. Kura, hep aynı arkadaşlarla çalışma alışkanlığını bozar."
+      },
+      {
+        "title": "Halı saha ve turnuvalar",
+        "text": "Halı saha maçı, voleybol, eşli okey, konsol turnuvası: isimleri yapıştır, takım sayısını belirle, sonucu ekrana yansıt."
+      },
+      {
+        "title": "Şirket etkinlikleri",
+        "text": "Bir atölye, bilgi yarışması ya da kaynaşma etkinliği için eşit masalar; birlikte çalışmaya alışık olmayan kişilerle."
+      }
+    ],
+    "textTitle": "Güçlü oyuncuları dağıtmak: torba usulü",
+    "text": [
+      "Tamamen şansa bırakılan bir kura, en iyi üç oyuncuyu aynı takıma düşürebilir. Seviye önemliyse büyük turnuvaların kura çekimlerindeki gibi yap: her seviye için bir torba. Önce seri başları çekilir, her takıma bir tane; sonra grubun geri kalanı.",
+      "Bu araçla şöyle yapılır: yalnızca en güçlü oyuncuları, takım sayısı kadar, yapıştır ve takımları oluştur; her takıma bir tane düşer. Sonucu not al, sonra kalan oyuncularla ve aynı takım sayısıyla yeniden çek, iki çekilişi birleştir. Her takımın bir güçlü oyuncusu olur, geri kalan her şeyi kura belirler."
+    ],
+    "faqTitle": "Rastgele takım oluşturma hakkında sorular",
+    "faq": [
+      {
+        "q": "Rastgele takımlar nasıl oluşturulur?",
+        "a": "Her satıra bir isim yapıştır, takım sayısını ya da takım başına kişi sayısını seç ve “Takımları oluştur” düğmesine bas. Liste karıştırılır ve isimler tek tek dağıtılır. Ücretsizdir, üyelik gerekmez."
+      },
+      {
+        "q": "Kişi sayısı tam bölünmezse ne olur?",
+        "a": "Takımların büyüklüğü en fazla bir kişi farklı olur. Takım başına kişi sayısı seçtiğinde artan kişiler takımlara katılır; yeterince çoklarsa bir takım daha kurarlar: kimse tek başına kalmaz. Takımların üstündeki satır, büyüklükleri çekilişten önce gösterir."
+      },
+      {
+        "q": "Takımlar seviyeye göre dengeleniyor mu?",
+        "a": "Hayır. Çekiliş tamamen şansa dayanır; ne seviyeyi ne de yaşı hesaba katar. En iyileri dağıtmak için önce onları kendi aralarında, her takıma bir kişi düşecek şekilde çek; sonra grubun geri kalanını çek."
+      },
+      {
+        "q": "Kaptan da seçilebilir mi?",
+        "a": "Evet: “Her takıma bir kaptan seç” seçeneğini aç. Her takıma dağıtılan ilk isim kaptan olarak işaretlenir. Liste dağıtımdan önce karıştırıldığı için herkesin kaptan olma şansı aynıdır."
+      },
+      {
+        "q": "Sonucu nasıl saklarım ya da paylaşırım?",
+        "a": "“Kopyala” takımları panoya metin olarak kopyalar; bir mesaja yapıştırmaya hazırdır. “Bağlantıyı kopyala” bu sonucu tarihiyle birlikte yeniden açan bir adres verir. “Yazdır” yalnızca takımları yazdırır."
+      },
+      {
+        "q": "Bağlantı, çekilişin dürüst yapıldığını kanıtlar mı?",
+        "a": "Hayır: bağlantı sonucu taşır ama ondan önce kaç çekiliş yapıldığını söylemez. Ortada bir ödül ya da önemli bir karar varsa çekilişi ilgili kişilerin önünde yap."
+      },
+      {
+        "q": "İsimlerim kaydediliyor mu?",
+        "a": "Yalnızca tarayıcında; böylece onları bir sonraki ziyaretinde ve diğer kura araçlarında yeniden bulursun. Hiçbir şey sunucuya gönderilmez; “Temizle” listeyi boşaltır."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/rastgele-siralama",
+        "title": "Rastgele sıralama",
+        "desc": "Aynı liste, karıştırılıp numaralandırılmış."
+      },
+      {
+        "href": "/rastgele-sayi-uretici",
+        "title": "Rastgele sayı üretici",
+        "desc": "İki sınır arasında bir ya da birkaç sayı."
+      },
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Sınıfın önünde, her seferinde bir isim."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Sınıfta öğrenci seçici",
+        "desc": "Öğrencileri tek tek çağır, kimse iki kez çıkmasın (İngilizce)."
+      }
+    ]
+  },
+  "rastgele-siralama": {
+    "lang": "tr",
+    "tool": "order",
+    "path": "/rastgele-siralama",
+    "locale": "tr_TR",
+    "title": "Rastgele sıralama: listeyi karıştır, sırayı kurayla belirle",
+    "description": "Listeni yapıştır, sırayı kurayla belirle: karıştırılmış ve numaralandırılmış bir liste. Sunumlar, sözlü sınavlar ve turnuvalar için. Ücretsiz, üyeliksiz.",
+    "h1": "Rastgele sıralama",
+    "sub": "Bir listeyi karıştır, numaralı bir sıra al",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele sıralama",
+    "stepsTitle": "Bir liste rastgele nasıl sıralanır?",
+    "steps": [
+      {
+        "title": "Listeni yapıştır",
+        "text": "Her satıra bir isim: öğrenciler, konuşmacılar, takımlar, konular. Bir Excel, CSV ya da metin dosyası da içe aktarabilirsin."
+      },
+      {
+        "title": "Sırayı belirle",
+        "text": "“Rastgele sırala” düğmesine bas. Listenin tamamı karıştırılır ve her isim kendi sırasını alır."
+      },
+      {
+        "title": "Göster, kopyala, yazdır",
+        "text": "Sıra akıllı tahtada rahatça okunur. “Kopyala” numaralı listeyi verir, “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres, “Yazdır” ise duvara asılacak bir sayfa."
+      }
+    ],
+    "factsTitle": "Sıra nasıl belirlenir?",
+    "factsLede": "Art arda çekilişler değil, tek seferde tam bir karıştırma.",
+    "facts": [
+      {
+        "title": "Fisher-Yates karıştırması",
+        "text": "Araç, tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile Fisher-Yates karıştırmasını uygular. Her olası sıranın çıkma şansı aynıdır: 5 isim için 120 sıra vardır, 10 isim için 3,6 milyondan fazla."
+      },
+      {
+        "title": "Her isim yalnızca bir kez",
+        "text": "Bu, iadesiz bir çekiliştir: kimse iki kez çıkmaz, kimse unutulmaz. Bir isim iki satırda yazılıysa iki kişi sayılır; isimler tekrar ettiğinde tekrarları kaldırmayı öneren bir düğme çıkar."
+      },
+      {
+        "title": "Hiçbir sıra avantajlı değil",
+        "text": "Listenin başında ya da sonunda olmak hiçbir şeyi değiştirmez: herkesin her sıraya düşme şansı aynıdır, birinci sıra için de son sıra için de."
+      },
+      {
+        "title": "İsimler sende kalır",
+        "text": "Liste tarayıcında saklanır ve hiçbir yere gönderilmez. Paylaşım bağlantısı sonucu # işaretinden sonra taşır; tarayıcılar adresin bu kısmını sunucuya göndermez."
+      }
+    ],
+    "usesTitle": "Rastgele sıralama ne zaman işe yarar?",
+    "uses": [
+      {
+        "title": "Sunumlar ve sözlü sınavlar",
+        "text": "Sunum sırası sınıfın gözü önünde kurayla belirlenir: kimin önce çıkacağı tartışması kalmaz."
+      },
+      {
+        "title": "Nöbet ve çay sırası",
+        "text": "Sınıf nöbeti, bulaşık ya da ofiste çay demleme sırası: kimin hangi gün yapacağı, herkesin gördüğü bir kurayla belirlenir."
+      },
+      {
+        "title": "Oyunlar ve turnuvalar",
+        "text": "Kimin önce oynayacağı, kimin servis atacağı, kimin hangi kulvara gireceği; katlanmış kâğıtlara gerek kalmadan."
+      },
+      {
+        "title": "Toplantılar",
+        "text": "Toplantıda söz sırası; hep aynı kişi başlamasın diye."
+      }
+    ],
+    "textTitle": "Bütün sıra bir kerede mi, her seferinde bir isim mi?",
+    "text": [
+      "İki yöntem de aynı ölçüde rastgeledir. Bütün sırayı tek seferde belirlemek, sıranın önceden duyurulması ya da asılması gerektiğinde işe yarar: herkes ne zaman çıkacağını bilir. Her seferinde bir isim çekmek ise, <a class=\"link-ink\" href=\"/sans-carki\">şans çarkı</a> ve “Kazananı çıkar ve çevir” düğmesiyle, merakı canlı tutar: kimse sıradakinin kim olacağını bilmez.",
+      "Matematiksel olarak ikisi de aynı iadesiz çekiliştir: iki durumda da her tam sıranın olasılığı aynıdır. Seçimini adalete göre değil, istediğin havaya göre yap."
+    ],
+    "faqTitle": "Rastgele sıralama hakkında sorular",
+    "faq": [
+      {
+        "q": "Bir liste rastgele nasıl sıralanır?",
+        "a": "Her satıra bir isim yapıştır ve “Rastgele sırala” düğmesine bas. Listenin tamamı karıştırılır ve numaralandırılır. Ücretsizdir, üyelik gerekmez ve liste tarayıcında kalır."
+      },
+      {
+        "q": "Sıra gerçekten rastgele mi?",
+        "a": "Evet. Karıştırma, tarayıcının kriptografik üreteci crypto.getRandomValues() ile Fisher-Yates yöntemini kullanır: olası bütün sıraların olasılığı tam olarak aynıdır."
+      },
+      {
+        "q": "Birkaç grubun sırası belirlenebilir mi?",
+        "a": "Evet, her seferinde bir grup: ilk grubun listesini yapıştır, sırala, sonucu kopyala ya da yazdır, sonra sıradaki gruba geç. Kişileri önce gruplara ayırmak için <a class=\"link-ink\" href=\"/rastgele-takim-olusturma\">rastgele takım oluşturma</a> aracını kullan."
+      },
+      {
+        "q": "Konular rastgele dağıtılabilir mi?",
+        "a": "Evet: önce öğrencilerin sırasını, sonra konuların sırasını belirle ve iki listeyi sıra sıra eşleştir. İlk öğrenci ilk konuyu alır, ikinci öğrenci ikinci konuyu; bu böyle devam eder."
+      },
+      {
+        "q": "Sıra akıllı tahtada nasıl gösterilir ya da nasıl yazdırılır?",
+        "a": "Sonuç numaralı bir sayfa olarak görünür; liste uzunsa iki sütun hâlinde. “Yazdır” sayfanın geri kalanını değil, yalnızca bu listeyi yazdırır."
+      },
+      {
+        "q": "Sıranın yalnızca bir kez belirlendiği nasıl kanıtlanır?",
+        "a": "Sırayı ilgili kişilerin önünde belirle: geçerli tek kanıt budur. Paylaşım bağlantısı sonucu tarihiyle birlikte yeniden açar ama ondan önce kaç kez sıralandığını söylemez."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/rastgele-takim-olusturma",
+        "title": "Rastgele takım oluşturma",
+        "desc": "Aynı liste, eşit büyüklükte takımlara ayrılmış."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Her seferinde bir isim, merak sürsün diye."
+      },
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/rastgele-sayi-uretici",
+        "title": "Rastgele sayı üretici",
+        "desc": "İki sınır arasında bir ya da birkaç sayı."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Sınıfta öğrenci seçici",
+        "desc": "Öğrencileri tek tek çağır, kimse iki kez çıkmasın (İngilizce)."
+      }
+    ]
+  },
+  "rastgele-sayi-uretici": {
+    "lang": "tr",
+    "tool": "numbers",
+    "path": "/rastgele-sayi-uretici",
+    "locale": "tr_TR",
+    "title": "Rastgele sayı üretici: iki sınır arasında sayı çek",
+    "description": "İki sınır arasında bir ya da birkaç rastgele sayı çek, tekrarlı ya da tekrarsız: tombala, çekiliş numarası, zar. Ücretsiz, üyeliksiz, anında sonuç.",
+    "h1": "Rastgele sayı üretici",
+    "sub": "İki sınır arasında bir ya da birkaç sayı",
+    "homeLabel": "Ana sayfa",
+    "crumb": "Rastgele sayı üretici",
+    "stepsTitle": "Rastgele sayı nasıl çekilir?",
+    "steps": [
+      {
+        "title": "Aralığı belirle",
+        "text": "Çıkabilecek en küçük ve en büyük sayıyı gir; ikisi de dahildir. Örneğin 1–100, zar için 1–6, eşya piyangosu için 1 ile satılan bilet sayısı arası."
+      },
+      {
+        "title": "Kaç sayı çekeceğini seç",
+        "text": "Bir çekilişte en fazla 100 sayı. “Tekrarsız” açıkken aynı sayı iki kez çıkmaz."
+      },
+      {
+        "title": "Çek",
+        "text": "“Sayıları çek” düğmesine bas; toplar tek tek çıkar. “Küçükten büyüğe sırala” açıksa sayılar sıralı gelir. “Kopyala” listeyi verir, “Bağlantıyı kopyala” bu sonucu yeniden açan bir adres."
+      }
+    ],
+    "factsTitle": "Sayılar nasıl çekilir?",
+    "factsLede": "Her sayıya aynı şansı veren şey.",
+    "facts": [
+      {
+        "title": "Kriptografik bir üreteç",
+        "text": "Her sayı, tarayıcının kriptografik üreteci <code>crypto.getRandomValues()</code> ile üretilir; tahmin edilebilir bir formülle değil."
+      },
+      {
+        "title": "Hiçbir sayı öne çıkmaz",
+        "text": "Araç, bazı sayılara fazladan şans verecek değerleri eler (modulo yanlılığı): aralıktaki her sayının olasılığı tam olarak aynıdır."
+      },
+      {
+        "title": "İadeli ya da iadesiz",
+        "text": "“Tekrarsız” iadesiz bir çekiliştir: çıkan sayı bir daha çıkamaz. Bir zarı birkaç kez atmak gibi iadeli bir çekiliş için bu seçeneği kapat."
+      },
+      {
+        "title": "Hiçbir şey gönderilmez",
+        "text": "Çekiliş tarayıcında yapılır. Ayarların da bir sonraki ziyaretin için orada saklanır."
+      }
+    ],
+    "usesTitle": "Rastgele sayı ne işe yarar?",
+    "uses": [
+      {
+        "title": "Kermes ve eşya piyangosu",
+        "text": "Biletleri numaralandır, aralığı 1 ile satılan son bilet arasında belirle, ödül sayısı kadar sayı çek."
+      },
+      {
+        "title": "Çekiliş kazananı",
+        "text": "Katılımları geliş sırasına göre numaralandır, sonra bir sayı çek: çıkan numara kazananı gösterir."
+      },
+      {
+        "title": "Zar ve oyunlar",
+        "text": "Tavla için iki zar: aralığı 1–6 yap, “Kaç sayı” alanına 2 yaz ve “Tekrarsız” seçeneğini kapat. Rol yapma oyunları için 20 yüzlü zar da olur."
+      },
+      {
+        "title": "Yılbaşı tombalası",
+        "text": "1–90 aralığı, “Tekrarsız” açık ve “Küçükten büyüğe sırala” kapalı: 90 sayıyı tek seferde çek ve çıktıkları sırayla tek tek oku. Torbadan pul çekmenin dijital hâli."
+      }
+    ],
+    "textTitle": "İadeli mi, iadesiz mi: hangisini seçmeli?",
+    "text": [
+      "İadesiz bir çekilişte her sayı yalnızca bir kez çıkabilir: tombalada torbadan çekilen pul geri konmaz, piyangoda bir bilet tek bir ödül kazanır. İadeli bir çekilişte ise çıkan sayı yeniden çıkabilir: yeniden atılan bir zarda 6 üst üste üç kez gelebilir.",
+      "Bu fark olasılıkları değiştirir. 1 ile 49 arasından tekrarsız 6 sayı çekmenin 13.983.816 olası kombinasyonu vardır ve hepsinin olasılığı aynıdır. İadeli çekilişte ise her atış bir öncekinden bağımsızdır: az önce çıkan bir sayının yeniden çıkma şansı, diğer sayılarınkiyle aynıdır."
+    ],
+    "faqTitle": "Rastgele sayı üretici hakkında sorular",
+    "faq": [
+      {
+        "q": "Rastgele bir sayı nasıl çekilir?",
+        "a": "En küçük ve en büyük sayıyı gir, “Kaç sayı” alanını 1 olarak bırak ve “Sayıları çek” düğmesine bas. İki sınır da çekilişe dahildir."
+      },
+      {
+        "q": "Gerçekten rastgele mi?",
+        "a": "Evet. Sayılar tarayıcının kriptografik üreteci crypto.getRandomValues() ile üretilir ve araç modulo yanlılığını düzeltir: aralıktaki her sayının olasılığı tam olarak aynıdır."
+      },
+      {
+        "q": "Tekrarsız birkaç sayı çekilebilir mi?",
+        "a": "Evet, bir çekilişte en fazla 100 sayı. “Tekrarsız” açıkken bir sayı yalnızca bir kez çıkar; bu yüzden aralıkta en az istediğin kadar sayı bulunmalıdır."
+      },
+      {
+        "q": "Negatif ya da çok büyük sayılar kullanılabilir mi?",
+        "a": "Evet: negatifler dahil tam sayılar, en fazla bir milyar değer içeren bir aralıkta. Ondalıklı sayılar desteklenmez."
+      },
+      {
+        "q": "Bir çekilişin kazananı sayıyla nasıl belirlenir?",
+        "a": "Katılımcıları herkesin kontrol edebileceği bir sırayla numaralandır (örneğin yorumların sırası), kuralı önceden duyur, sonra 1 ile katılımcı sayısı arasında bir sayı çek. Doğrudan isimler arasından çekmek için <a class=\"link-ink\" href=\"/tr\">çark çevir</a> sayfasını kullan."
+      },
+      {
+        "q": "Bu araç loto numaralarını tahmin edebilir mi?",
+        "a": "Hayır. Rastgele sayılar çeker: hiçbir araç gelecekteki bir çekilişi önceden bilemez ve daha önce çıkmış bir sayının bir sonraki çekilişte çıkma olasılığı ne artar ne azalır."
+      }
+    ],
+    "linksTitle": "Diğer çekiliş araçları",
+    "links": [
+      {
+        "href": "/tr",
+        "title": "Çark çevir",
+        "desc": "Çark: listenden rastgele bir kazanan."
+      },
+      {
+        "href": "/rastgele-takim-olusturma",
+        "title": "Rastgele takım oluşturma",
+        "desc": "Bir liste, eşit büyüklükte takımlara ayrılmış."
+      },
+      {
+        "href": "/rastgele-siralama",
+        "title": "Rastgele sıralama",
+        "desc": "Bir liste, karıştırılıp numaralandırılmış."
+      },
+      {
+        "href": "/sans-carki",
+        "title": "Şans çarkı",
+        "desc": "Listeni yapıştır, çark bir isim seçsin."
+      },
+      {
+        "href": "/yilbasi-cekilisi",
+        "title": "Yılbaşı çekilişi",
+        "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Yazı tura",
+        "desc": "Havaya atılan bir para, tam yarı yarıya (İngilizce)."
+      }
+    ]
+  }
   // </draw-lang tr>
   // <draw-lang nl> Dutch
   // </draw-lang nl>

@@ -22,7 +22,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   pl: {},
   // </draw-lang pl>
   // <draw-lang tr> Turkish
-  tr: {},
+  tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama' },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
   nl: {},
@@ -108,7 +108,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   pl: [SANTA.pl],
   // </draw-lang pl>
   // <draw-lang tr> Turkish
-  tr: [SANTA.tr],
+  tr: [
+    SANTA.tr,
+    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams' },
+    { path: '/rastgele-siralama', label: 'Rastgele sıralama', subtitle: 'Karıştırılmış, numaralı bir liste', icon: 'order' },
+  ],
   // </draw-lang tr>
   // <draw-lang ru> Russian
   ru: [SANTA.ru],
