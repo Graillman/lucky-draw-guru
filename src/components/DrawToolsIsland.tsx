@@ -252,6 +252,35 @@ const UI: Record<string, Ui> = {
   },
   // </draw-lang ja>
   // <draw-lang ko> Korean
+  ko: {
+    names: "이름 목록", count: (n) => `${n}명`, placeholder: "한 줄에 이름 하나씩", tooMany: `목록에는 ${LIST_MAX}명까지 넣을 수 있습니다.`,
+    importFile: "가져오기", dedupe: (n) => `중복 ${n}개 제거`, clear: "모두 지우기",
+    byCount: "팀 수", bySize: "팀당 인원", settings: "팀 나누는 방식", fewer: "하나 줄이기", more: "하나 늘리기",
+    captains: "팀마다 팀장 정하기", team: (i) => `${i + 1}팀`, captain: "팀장",
+    teamsSummary: (n, sizes) => {
+      if (sizes.length === 1) return `${n}명이 한 팀이 됩니다`;
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n}명을 ${sizes.length}팀으로 나눕니다 (${even ? `팀당 ${sizes[0]}명` : sizes.map((s) => `${s}명`).join(", ")})`;
+    },
+    orderSummary: (n) => `${n}명의 순서를 정합니다`,
+    numbersSummary: (count, min, max, unique) => `${min}~${max}에서 숫자 ${count}개${unique && count > 1 ? " (중복 없이)" : ""}`,
+    launch: { teams: "팀 나누기", order: "순서 정하기", numbers: "숫자 뽑기" },
+    again: { teams: "다시 나누기", order: "다시 정하기", numbers: "다시 뽑기" },
+    from: "최소", to: "최대", howMany: "개수", unique: "중복 없이", sort: "작은 수부터 정렬",
+    presets: "자주 쓰는 범위", span: (lo, hi) => `${lo}~${hi}`,
+    errors: {
+      range: "정수 두 개를 입력하세요. 최소는 최대보다 클 수 없습니다.",
+      count: `한 번에 1~${NUMBERS_MAX}개까지 뽑을 수 있습니다.`,
+      unique: "이 범위에는 중복 없이 뽑을 만큼 숫자가 많지 않습니다.",
+    },
+    needTwo: "이름을 2개 이상 입력하세요.",
+    copy: "복사", copied: "복사됨", link: "링크 복사", linkCopied: "링크 복사됨", linkTooLong: "링크로 만들기에는 너무 깁니다. 텍스트를 복사하세요.", print: "인쇄",
+    drawnAt: (d) => `추첨 일시: ${d}`, shared: "링크로 받은 결과", ownDraw: "직접 추첨하기",
+    orderHint: "입력한 그대로의 목록입니다. 섞으면 순서가 정해집니다.",
+    privacy: "이름은 이 브라우저에만 저장되며 어디로도 전송되지 않습니다.", colon: ": ", locale: "ko-KR",
+    importFailed: "이 파일을 읽지 못했습니다. .txt, .csv, .xlsx 파일로 다시 시도하세요.",
+    examples: ["지민", "서준", "하은", "도윤", "서연", "민준", "지우", "예준", "수아", "시우", "하윤", "주원"],
+  },
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
   // </draw-lang vi>
