@@ -1,0 +1,52 @@
+---
+// A string of old-fashioned Christmas bulbs hung across the top of the
+// Secret Santa night. One SVG, scaled on its height and cropped at the sides
+// ("slice"), so the bulbs keep their size on every screen. The glow behind
+// each bulb breathes slowly (system.css, .xm-garland); not with reduced motion.
+const SW = 180; // one swag of cable
+const H = 58;
+const N = 18; // enough swags for a 3000 px wide screen
+const TOP = 5;
+const SAG = 40;
+// red, amber, green, blue and warm white, like the bulbs of a family tree
+const COLORS = ['#ef4a3d', '#f6b73c', '#3faf6c', '#4b90e6', '#fff0c0'];
+
+const point = (t: number) => {
+  // quadratic curve of one swag: (0, TOP) → (SW/2, TOP + SAG) → (SW, TOP)
+  const x = 2 * (1 - t) * t * (SW / 2) + t * t * SW;
+  const y = (1 - t) * (1 - t) * TOP + 2 * (1 - t) * t * (TOP + SAG) + t * t * TOP;
+  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+};
+const cable = Array.from({ length: N }, (_, k) => `${k === 0 ? `M0 ${TOP}` : ''} Q${k * SW + SW / 2} ${TOP + SAG} ${(k + 1) * SW} ${TOP}`).join(' ');
+const bulbs: { x: number; y: number; c: number; d: number }[] = [];
+for (let k = 0; k < N; k++) {
+  [0.24, 0.5, 0.76].forEach((t, j) => {
+    const [x, y] = point(t);
+    const i = k * 3 + j;
+    // the delays are spread so that neighbours never breathe together
+    bulbs.push({ x: k * SW + x, y, c: i % COLORS.length, d: ((i * 7) % 11) * 0.43 });
+  });
+}
+---
+<div class="xm-garland" aria-hidden="true">
+  <svg viewBox={`0 0 ${SW * N} ${H}`} preserveAspectRatio="xMidYMin slice" focusable="false">
+    <defs>
+      {COLORS.map((c, i) => (
+        <radialGradient id={`xm-glow-${i}`}>
+          <stop offset="0" stop-color={c} stop-opacity="0.75" />
+          <stop offset="0.45" stop-color={c} stop-opacity="0.28" />
+          <stop offset="1" stop-color={c} stop-opacity="0" />
+        </radialGradient>
+      ))}
+    </defs>
+    <path d={cable} fill="none" stroke="#0d2a1e" stroke-width="2.4" stroke-linecap="round" />
+    {bulbs.map((b) => (
+      <g transform={`translate(${b.x} ${b.y})`}>
+        <circle class="xm-glow" cx="0" cy="14" r="17" fill={`url(#xm-glow-${b.c})`} style={`animation-delay:-${b.d}s`} />
+        <rect x="-3.1" y="-1" width="6.2" height="7" rx="1.4" fill="#21402f" />
+        <path d="M-4.7 6 C-6.8 11 -5.4 18.5 0 23.5 C5.4 18.5 6.8 11 4.7 6 Z" fill={COLORS[b.c]} />
+        <ellipse cx="-1.7" cy="11" rx="1.2" ry="2.8" fill="#fff" opacity="0.55" />
+      </g>
+    ))}
+  </svg>
+</div>

@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState, useMemo } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
@@ -135,6 +135,97 @@ interface SpinningWheelProps {
   landOnIndex?: number;
   /** Words on the hub button instead of the language's "SPIN": [word, line under it, label read aloud]. */
   hubLabel?: [string, string, string];
+  /**
+   * Drawn behind the wheel, centred on it, in the wheel's box (it may reach
+   * beyond it): a frame that does not turn, such as a wreath around a
+   * Christmas wheel. Purely decorative.
+   */
+  frame?: ReactNode;
+  /** A small printed motif on the slices of a colour, like wrapping paper: colour → motif. */
+  slicePatterns?: Record<string, SliceMotif>;
+}
+
+/** Motifs printed on a slice: polka dots, candy stripes, little stars, snowflakes. */
+export type SliceMotif = 'dots' | 'stripes' | 'stars' | 'flakes';
+
+// One tile of a motif, drawn once per size and reused as a fill (cheap during
+// a spin). `ink` is the motif's colour; the tile is transparent elsewhere.
+function motifTile(kind: SliceMotif, ink: string, cssSize: number, dpr: number): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const px = Math.max(8, Math.round(cssSize * dpr));
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = px;
+  const c = tile.getContext('2d');
+  if (!c) return null;
+  c.fillStyle = ink;
+  c.strokeStyle = ink;
+  const u = px / 24; // the tile is designed on a 24-unit grid
+  const star = (x: number, y: number, r: number) => {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      if (i === 0) c.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+      else c.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+    }
+    c.closePath();
+    c.fill();
+  };
+  const flake = (x: number, y: number, r: number) => {
+    c.lineWidth = Math.max(1, 1.1 * u);
+    c.lineCap = 'round';
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI) / 3;
+      c.moveTo(x - r * Math.cos(a), y - r * Math.sin(a));
+      c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+    }
+    c.stroke();
+  };
+  switch (kind) {
+    case 'dots':
+      // staggered polka dots: the corners and the centre make a diagonal grid
+      for (const [x, y] of [[6, 6], [18, 18]]) { c.beginPath(); c.arc(x * u, y * u, 2.3 * u, 0, Math.PI * 2); c.fill(); }
+      break;
+    case 'stripes':
+      // candy stripes at 45°, drawn over the edges so they join from tile to tile
+      c.lineWidth = 4.2 * u;
+      c.beginPath();
+      for (let k = -24; k <= 48; k += 12) { c.moveTo(k * u, 0); c.lineTo((k + 24) * u, 24 * u); }
+      c.stroke();
+      break;
+    case 'stars':
+      star(6 * u, 6.5 * u, 3.2 * u);
+      star(18 * u, 18.5 * u, 2.4 * u);
+      break;
+    case 'flakes':
+      flake(6 * u, 6 * u, 3.4 * u);
+      flake(18 * u, 18 * u, 2.6 * u);
+      break;
+  }
+  return tile;
+}
+
+/** The fill of a motif on a slice of `color`, made once per motif, colour, size and density. */
+function motifFill(
+  cache: Map<string, CanvasPattern | null>, ctx: CanvasRenderingContext2D,
+  kind: SliceMotif, color: string, scale: number, dpr: number,
+): CanvasPattern | null {
+  const key = `${kind}|${color}|${scale.toFixed(3)}|${dpr}`;
+  if (cache.has(key)) return cache.get(key) ?? null;
+  if (cache.size > 64) cache.clear();
+  // Light paper takes a red print, dark paper a white one; both stay faint
+  // enough for the names written over them.
+  const ink = needsDarkText(color) ? 'rgba(168, 30, 52, 0.17)' : 'rgba(255, 250, 238, 0.2)';
+  let fill: CanvasPattern | null = null;
+  const tile = motifTile(kind, ink, 26 * scale, dpr);
+  if (tile) {
+    fill = ctx.createPattern(tile, 'repeat');
+    // the tile was drawn at the screen's density: shown at its size in CSS pixels
+    try { fill?.setTransform(new DOMMatrix().scale(1 / dpr)); } catch { /* old browsers: a coarser print */ }
+  }
+  cache.set(key, fill);
+  return fill;
 }
 
 // Paint, not neon: eight enamel colours of a painted fairground wheel. Dark and
@@ -285,7 +376,7 @@ export function SpinningWheel({
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
   size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize, landOnIndex, hubLabel,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
@@ -416,6 +507,8 @@ export function SpinningWheel({
   // ─── Draw function — extracted from the useEffect so we can call it directly
   // during the spin animation (bypassing React state and avoiding 60fps re-renders).
   const drawRef = useRef<((rotation: number) => void) | null>(null);
+  // Motif fills, made once per motif, colour and wheel size.
+  const motifCacheRef = useRef<Map<string, CanvasPattern | null>>(new Map());
   // Winning slice flash, read by the draw function.
   const highlightRef = useRef<{ index: number; alpha: number } | null>(null);
   const flashRafRef = useRef<number>();
@@ -479,6 +572,12 @@ export function SpinningWheel({
       // With a picture, slices are white so the image drawn afterwards covers them.
       ctx.fillStyle = hasImage ? 'rgba(255,255,255,1)' : segment.color;
       ctx.fill();
+      // A printed motif, like wrapping paper (same path, filled with the tile).
+      const motif = !hasImage && slicePatterns ? slicePatterns[segment.color] : undefined;
+      if (motif) {
+        const fill = motifFill(motifCacheRef.current, ctx, motif, segment.color, scale, dpr);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      }
     });
     // The winning slice flashes when the wheel stops (labels stay on top).
     const hl = highlightRef.current;
@@ -870,7 +969,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin, showPercent]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin, showPercent, slicePatterns]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself
@@ -1174,6 +1273,7 @@ export function SpinningWheel({
           ? { width: displaySize, height: displaySize }
           : compact ? { width: `${canvasDisplaySize}px`, height: `${canvasDisplaySize}px` } : undefined}
       >
+        {frame && <div className="wheel-frame" aria-hidden="true">{frame}</div>}
         <div className={compact ? 'wheel-disc' : 'wheel-disc has-shadow'}>
           <canvas
             ref={canvasRef}

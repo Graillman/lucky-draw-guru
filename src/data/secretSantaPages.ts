@@ -13,6 +13,10 @@ import type { SantaLang } from "@/i18n/secretSanta";
 interface Item { title: string; text: string }
 interface QA { q: string; a: string }
 interface LinkItem { href: string; title: string; desc: string }
+/** Gift ideas for one budget. */
+interface IdeaTier { budget: string; items: string[] }
+/** A custom of another country: its name, where, what is special about it; a link where the site has that language. */
+interface Custom { name: string; place: string; text: string; lang?: string; href?: string; hreflang?: string }
 
 export interface SantaPage {
   lang: SantaLang;
@@ -40,6 +44,22 @@ export interface SantaPage {
   faq: QA[];
   linksTitle: string;
   links: LinkItem[];
+  /** Gift ideas by budget (written language by language: a page without them shows no such band). */
+  ideasTitle?: string;
+  ideasLede?: string;
+  ideas?: IdeaTier[];
+  ideasNote?: string;
+  /** Themes that make the exchange more fun or more tender. */
+  themesTitle?: string;
+  themes?: Item[];
+  /** The same game in other countries. */
+  worldTitle?: string;
+  worldLede?: string;
+  world?: Custom[];
+  /** What research says about gifts (each item names its study). */
+  scienceTitle?: string;
+  scienceLede?: string;
+  science?: Item[];
 }
 
 const en: SantaPage = {
@@ -57,9 +77,9 @@ const en: SantaPage = {
   stepsTitle: "How to draw names for Secret Santa",
   steps: [
     { title: "Write the names", text: "One per line, three people or more. The wheel fills in as you type." },
-    { title: "Add rules, if you need them", text: "Open <em>Rules</em> to stop two people from drawing each other: a couple, housemates, a manager and their team. You can also forbid direct swaps." },
+    { title: "Add rules and wishes, if you need them", text: "Open <em>Rules</em> to stop two people from drawing each other: a couple, housemates, a manager and their team. In <em>Wishes</em>, note what each person would like: whoever draws them will see it with their name." },
     { title: "Draw the names", text: "Press <em>Draw names</em>. The draw is made in your browser, and the page does not show you who gives to whom." },
-    { title: "Send each person their link", text: "Next to each name is a <em>Copy</em> button and, depending on your device, <em>Send</em> or WhatsApp and Email. The person opens the link, spins the wheel and sees the one name they drew." },
+    { title: "Send each person their link", text: "Next to each name is a <em>Copy</em> button and, depending on your device, <em>Send</em> or WhatsApp and Email. The person opens the link, spins the wheel and sees the one name they drew, on a gift tag that recalls the budget, the date and the wishes, with a button to add it to their calendar." },
   ],
   factsTitle: "How this Secret Santa works",
   factsLede: "What happens when you press Draw names.",
@@ -83,6 +103,50 @@ const en: SantaPage = {
     { q: "What if someone loses their link?", a: "Open this page again in the browser you used for the draw: the Links tab still holds every link, and you can copy theirs again. A person’s link does not change unless you draw again." },
     { q: "How many people can take part?", a: "From 3 to 100. With 2 people there is nothing to keep secret: each would know who has their name." },
     { q: "Do the links expire? Are the names stored on a server?", a: "No to both. A link holds its own information and works for as long as this page exists. The names stay in your browser and in the links you send; they are not sent to our server." },
+    { q: "What budget should we set for a Secret Santa?", a: "An amount everyone can afford: often $10 to $20 among colleagues, a little more for family or close friends. Set it before the draw in Event details: it appears on everyone’s gift tag. A pricier gift does not please more anyway, according to research on the subject." },
+    { q: "How can each person say what they would like?", a: "Before the draw, open Wishes and note a few ideas next to each name: a book, tea, a size, things to avoid. The wishes travel in the link of the person who draws that name, and nowhere else. Ask the group for them in your chat before you draw." },
+    { q: "Can I add the exchange date to my calendar?", a: "Yes. If the organizer set a date, each gift tag offers Add to my calendar: an .ics file that most calendars open (Apple Calendar, Outlook, Google Calendar on a computer), with a reminder two days before and the private link to find your name again." },
+    { q: "How do we run a Secret Santa remotely?", a: "Just as in person: everyone gets their link by message and sees their name from home. For the exchange, set a date, have each gift delivered to the person who receives it, and open them together on a video call." },
+  ],
+  ideasTitle: "Gift ideas by budget",
+  ideasLede: "Ideas that please almost anyone, for when you hardly know the person. If they wrote down wishes, those come first.",
+  ideas: [
+    { budget: "Up to $10", items: ["A good notebook and a pen that writes well", "Tea or coffee from a local roaster", "Warm Christmas socks", "Homemade cookies or jam in a pretty jar", "A small potted succulent", "A deck of cards for family games"] },
+    { budget: "Up to $20", items: ["A paperback picked for their taste", "A small party game", "A scented candle", "A box of chocolates from a local maker", "A mug with a few herbal teas", "A movie ticket, with a note"] },
+    { budget: "Up to $30", items: ["A soft throw blanket", "An insulated bottle or travel mug", "A 1,000-piece puzzle", "An illustrated cookbook", "A kit to grow herbs on the windowsill", "Two movie tickets"] },
+    { budget: "Up to $50", items: ["A class to try: pottery, cooking, tasting", "A big board game", "A small portable speaker", "A reading lamp", "A sturdy canvas tote", "A box of treats from their region"] },
+  ],
+  ideasNote: "Whatever the budget, add a handwritten note: it is often what people keep.",
+  themesTitle: "Six ideas for a Secret Santa people remember",
+  themes: [
+    { title: "The book swap", text: "In Iceland, people give each other books on the evening of December 24 and spend the night reading: it is called <em lang=\"is\">jólabókaflóð</em>, the Christmas book flood. Everyone gives a book they loved, with a note that says why." },
+    { title: "Homemade", text: "Cookies, jam, knitting, a drawing, a playlist: the budget hardly matters, the time spent makes the gift." },
+    { title: "The ugly sweater", text: "Everyone gives the most garish Christmas sweater they can find, and the whole group wears them for the exchange. Take the group photo." },
+    { title: "A gift to live", text: "A class, two movie tickets, a breakfast to share: gifts you live through bring people closer than objects, according to a 2017 study (see below)." },
+    { title: "Small challenges, the Filipino way", text: "Monito Monita lasts several weeks: each week a small gift on a theme (something soft, something red, something sweet), then the real gift on the day everyone reveals who they drew. Great at the office." },
+    { title: "A Christmas that gives", text: "The group can also fill Christmas boxes for people who are alone or homeless: something warm, something tasty, something to pass the time, a toiletry and a kind note, to drop at a local collection point or shelter." },
+  ],
+  worldTitle: "The same game around the world",
+  worldLede: "Drawing names to give a gift is a year-end tradition in many countries, each with its own twist. Where we have the draw in that language, the name takes you there.",
+  world: [
+    { name: "Wichteln", place: "Germany, Austria, Switzerland", text: "The draw is named after the elves, the <em lang=\"de\">Wichtel</em>. A favourite variant is <em lang=\"de\">Schrottwichteln</em>: everyone gives the most useless thing they own.", lang: "de", href: "/wichteln-auslosen", hreflang: "de" },
+    { name: "Julklapp", place: "Sweden, northern Germany", text: "People used to knock on a door, throw the gift inside with a little rhyme and run away. In Swedish, <em lang=\"sv\">julklapp</em> still means a Christmas present.", lang: "sv" },
+    { name: "Lootjes trekken", place: "Netherlands", text: "For Saint Nicholas, on December 5, everyone draws a “lootje”. The gift comes hidden in a handmade “surprise”, with a rhyming poem about the person.", lang: "nl", href: "/lootjes-trekken", hreflang: "nl" },
+    { name: "Mikołajki", place: "Poland", text: "On December 6, Saint Nicholas Day, schools and offices draw names for a small gift.", lang: "pl", href: "/losowanie-mikolajkowe", hreflang: "pl" },
+    { name: "Père Noël secret", place: "France", text: "The French also say Secret Santa, and the draw often happens over the first weeks of December, at the office or for the family dinner.", lang: "fr", href: "/secret-santa-tirage-au-sort", hreflang: "fr" },
+    { name: "Amigo invisible", place: "Spain", text: "A classic of year-end dinners with colleagues or friends; some families exchange gifts on Three Kings’ Day, January 6.", lang: "es", href: "/amigo-invisible", hreflang: "es" },
+    { name: "Amigo secreto", place: "Brazil", text: "On exchange day, each person describes the one they drew, clue after clue, until the group guesses who it is.", lang: "pt", href: "/amigo-secreto", hreflang: "pt" },
+    { name: "Babbo Natale segreto", place: "Italy", text: "The Italian Secret Santa, among colleagues and friends. Children also wait for the Befana, who brings sweets on January 6.", lang: "it", href: "/babbo-natale-segreto", hreflang: "it" },
+    { name: "Yılbaşı çekilişi", place: "Turkey", text: "The draw is for New Year rather than Christmas: gifts are exchanged around December 31.", lang: "tr", href: "/yilbasi-cekilisi", hreflang: "tr" },
+    { name: "Monito Monita", place: "Philippines", text: "Weeks of small themed gifts before the big day, when everyone finally reveals who they drew.", lang: "fil" },
+  ],
+  scienceTitle: "What research says about gifts",
+  scienceLede: "Four findings that help you choose well without overspending.",
+  science: [
+    { title: "Giving makes you happy", text: "In an experiment published in <em>Science</em> in 2008, students were given $5 or $20 to spend that day. Those who spent it on someone else were happier that evening than those who spent it on themselves, and the amount made no difference (Dunn, Aknin and Norton)." },
+    { title: "A requested gift pleases more", text: "People appreciate a gift they asked for more than a surprise, while givers believe the opposite (Gino and Flynn, 2011). That is why this draw keeps room for everyone’s wishes." },
+    { title: "Price matters less than you think", text: "Givers expect a pricier gift to be more appreciated; recipients do not feel it that way (Flynn and Adams, 2009). A small budget, the same for all, spoils nothing." },
+    { title: "Moments bring people closer", text: "A gift to live through (a class, a concert, a meal) brings people closer than an object, even when they do not share it, because it stirs more emotion (Chan and Mogilner, 2017)." },
   ],
   linksTitle: "More for the party",
   links: [
@@ -111,9 +175,9 @@ const fr: SantaPage = {
   stepsTitle: "Comment faire le tirage au sort d’un Secret Santa",
   steps: [
     { title: "Écrivez les prénoms", text: "Un par ligne, trois personnes au minimum. La roue se remplit à mesure que vous écrivez." },
-    { title: "Ajoutez des règles, si besoin", text: "Ouvrez <em>Règles</em> pour empêcher deux personnes de se tirer : un couple, des colocataires, un responsable et son équipe. Vous pouvez aussi interdire les échanges croisés." },
+    { title: "Ajoutez des règles et des envies, si besoin", text: "Ouvrez <em>Règles</em> pour empêcher deux personnes de se tirer : un couple, des colocataires, un responsable et son équipe. Dans <em>Envies de chacun</em>, notez ce que chacun aimerait recevoir : la personne qui le tirera le lira avec son prénom." },
     { title: "Lancez le tirage", text: "Appuyez sur <em>Lancer le tirage</em>. Le tirage se fait dans votre navigateur, et la page ne vous montre pas qui offre à qui." },
-    { title: "Envoyez à chacun son lien", text: "À côté de chaque prénom se trouvent le bouton <em>Copier</em> et, selon votre appareil, <em>Envoyer</em> ou WhatsApp et E-mail. La personne ouvre le lien, lance la roue et découvre le seul prénom qu’elle a tiré." },
+    { title: "Envoyez à chacun son lien", text: "À côté de chaque prénom se trouvent le bouton <em>Copier</em> et, selon votre appareil, <em>Envoyer</em> ou WhatsApp et E-mail. La personne ouvre le lien, lance la roue et découvre le seul prénom qu’elle a tiré, sur une étiquette qui rappelle le budget, la date et ses envies, avec un bouton pour l’ajouter à son agenda." },
   ],
   factsTitle: "Comment fonctionne ce Père Noël secret",
   factsLede: "Ce qui se passe quand vous lancez le tirage.",
@@ -137,6 +201,50 @@ const fr: SantaPage = {
     { q: "Que faire si quelqu’un perd son lien ?", a: "Rouvrez cette page dans le navigateur qui a servi au tirage : l’onglet Liens contient toujours tous les liens, et vous pouvez recopier le sien. Le lien d’une personne ne change pas tant que vous ne refaites pas le tirage." },
     { q: "Combien de personnes peuvent participer ?", a: "De 3 à 100. À 2, il n’y a rien à garder secret : chacun saurait qui a son prénom." },
     { q: "Les liens expirent-ils ? Les prénoms sont-ils enregistrés sur un serveur ?", a: "Non, dans les deux cas. Un lien contient ses propres informations et fonctionne tant que cette page existe. Les prénoms restent dans votre navigateur et dans les liens que vous envoyez ; ils ne sont pas envoyés à notre serveur." },
+    { q: "Quel budget fixer pour un Secret Santa ?", a: "Un montant que tout le monde peut se permettre : souvent 10 à 20 € entre collègues, un peu plus en famille ou entre amis proches. Fixez-le avant le tirage dans Détails de l’événement : il s’affiche sur l’étiquette de chacun. Un cadeau plus cher ne fait d’ailleurs pas davantage plaisir, selon les études sur le sujet." },
+    { q: "Comment chacun peut-il dire ce qu’il aimerait recevoir ?", a: "Avant le tirage, ouvrez Envies de chacun et notez quelques idées à côté de chaque prénom : un livre, du thé, une taille, ce qu’il vaut mieux éviter. Ces envies voyagent dans le lien de la personne qui tire ce prénom, et nulle part ailleurs. Demandez-les au groupe dans votre discussion avant de lancer le tirage." },
+    { q: "Peut-on ajouter la date de l’échange à son agenda ?", a: "Oui. Si l’organisateur a indiqué une date, l’étiquette de chacun propose Ajouter à mon agenda : un fichier .ics que la plupart des agendas savent ouvrir (Apple Calendrier, Outlook, Google Agenda sur ordinateur), avec un rappel deux jours avant et le lien privé pour retrouver son prénom." },
+    { q: "Comment faire un Secret Santa à distance ?", a: "Comme sur place : chacun reçoit son lien par message et découvre son prénom depuis chez lui. Pour l’échange, fixez une date, faites livrer chaque cadeau chez la personne qui le reçoit, et ouvrez-les ensemble en appel vidéo." },
+  ],
+  ideasTitle: "Idées de cadeaux selon le budget",
+  ideasLede: "Des idées qui plaisent à presque tout le monde, quand on connaît peu la personne. Si elle a noté des envies, elles passent avant.",
+  ideas: [
+    { budget: "Jusqu’à 10 €", items: ["Un beau carnet et un stylo qui écrit bien", "Un thé ou un café d’un torréfacteur du coin", "Des chaussettes de Noël bien chaudes", "Des biscuits ou une confiture faits maison, dans un joli bocal", "Une petite plante grasse en pot", "Un jeu de cartes à sortir en famille"] },
+    { budget: "Jusqu’à 20 €", items: ["Un livre de poche choisi selon ses goûts", "Un jeu de société d’ambiance en petit format", "Une bougie parfumée", "Un coffret de chocolats d’artisan", "Un mug et sa sélection de tisanes", "Une place de cinéma, avec un mot"] },
+    { budget: "Jusqu’à 30 €", items: ["Un plaid tout doux", "Une gourde ou un mug isotherme", "Un puzzle de 1 000 pièces", "Un livre de cuisine illustré", "Un kit pour faire pousser des herbes aromatiques", "Deux places de cinéma"] },
+    { budget: "Jusqu’à 50 €", items: ["Un atelier à vivre : poterie, cuisine, dégustation", "Un grand jeu de société", "Une petite enceinte portable", "Une lampe de lecture", "Un beau sac en toile épaisse", "Un coffret de produits de sa région"] },
+  ],
+  ideasNote: "Et quel que soit le budget, un mot écrit à la main : c’est souvent ce qu’on garde.",
+  themesTitle: "Six idées pour un Secret Santa qui marque",
+  themes: [
+    { title: "Le Secret Santa des livres", text: "En Islande, on s’offre des livres le soir du 24 décembre et on passe la nuit à lire : c’est le <em lang=\"is\">jólabókaflóð</em>, le « déluge de livres de Noël ». Chacun offre un livre qu’il a aimé, avec un mot qui dit pourquoi." },
+    { title: "Fait maison", text: "Biscuits, confiture, tricot, dessin, playlist : le budget ne compte presque plus, le temps passé fait le cadeau." },
+    { title: "Le pull moche", text: "Chacun offre le pull de Noël le plus kitsch qu’il trouve, et tout le monde le porte pour l’échange. La photo de groupe vaut le détour." },
+    { title: "Un cadeau à vivre", text: "Un atelier, deux places de cinéma, un petit-déjeuner à partager : les cadeaux à vivre rapprochent davantage que les objets, selon une étude de 2017 (voir plus bas)." },
+    { title: "Des petits défis, comme aux Philippines", text: "Le Monito Monita dure plusieurs semaines : chaque semaine, un petit cadeau sur un thème (quelque chose de doux, de rouge, de sucré), puis le vrai cadeau le jour où chacun révèle qui il avait tiré. Idéal au bureau." },
+    { title: "Un Noël solidaire", text: "Le groupe peut aussi préparer des boîtes de Noël solidaires pour des personnes seules ou à la rue : un truc chaud, un truc bon, un loisir, un produit d’hygiène et un mot doux, à déposer dans un point de collecte près de chez vous." },
+  ],
+  worldTitle: "Le même jeu, partout dans le monde",
+  worldLede: "Tirer au sort à qui faire un cadeau est une tradition de fin d’année dans bien des pays. Chacun y met sa touche ; quand nous avons le tirage dans leur langue, le nom y mène.",
+  world: [
+    { name: "Wichteln", place: "Allemagne, Autriche, Suisse", text: "Le tirage porte le nom des lutins, les <em lang=\"de\">Wichtel</em>. Variante très drôle : le <em lang=\"de\">Schrottwichteln</em>, où l’on offre l’objet le plus inutile qu’on ait chez soi.", lang: "de", href: "/wichteln-auslosen", hreflang: "de" },
+    { name: "Julklapp", place: "Suède, nord de l’Allemagne", text: "Autrefois, on frappait à la porte, on lançait le cadeau à l’intérieur avec un petit poème, puis on s’enfuyait. En suédois, <em lang=\"sv\">julklapp</em> veut encore dire « cadeau de Noël ».", lang: "sv" },
+    { name: "Lootjes trekken", place: "Pays-Bas", text: "Pour la Saint-Nicolas, le 5 décembre, chacun tire un « lootje ». Le cadeau arrive caché dans une « surprise » fabriquée à la main, avec un poème rimé sur la personne.", lang: "nl", href: "/lootjes-trekken", hreflang: "nl" },
+    { name: "Mikołajki", place: "Pologne", text: "Le 6 décembre, jour de la Saint-Nicolas, écoles et bureaux tirent au sort à qui faire un petit cadeau.", lang: "pl", href: "/losowanie-mikolajkowe", hreflang: "pl" },
+    { name: "Amigo invisible", place: "Espagne", text: "Un classique des dîners de fin d’année entre collègues ou entre amis ; en famille, certains échangent leurs cadeaux le jour des Rois, le 6 janvier.", lang: "es", href: "/amigo-invisible", hreflang: "es" },
+    { name: "Amigo secreto", place: "Brésil", text: "Le jour de l’échange, chacun décrit la personne qu’il a tirée, indice après indice, jusqu’à ce que le groupe devine de qui il parle.", lang: "pt", href: "/amigo-secreto", hreflang: "pt" },
+    { name: "Babbo Natale segreto", place: "Italie", text: "Le Père Noël secret à l’italienne, entre collègues comme entre amis. Les enfants, eux, attendent aussi la Befana, qui apporte des friandises le 6 janvier.", lang: "it", href: "/babbo-natale-segreto", hreflang: "it" },
+    { name: "Yılbaşı çekilişi", place: "Turquie", text: "On tire au sort pour le Nouvel An plutôt que pour Noël : les cadeaux s’échangent autour du 31 décembre.", lang: "tr", href: "/yilbasi-cekilisi", hreflang: "tr" },
+    { name: "Monito Monita", place: "Philippines", text: "Plusieurs semaines de petits cadeaux à thème avant le grand jour, où chacun révèle enfin qui il avait tiré.", lang: "fil" },
+    { name: "Kris Kindle", place: "Irlande", text: "Le nom irlandais du Secret Santa, au bureau comme en famille. Au Royaume-Uni et aux États-Unis, on dit simplement Secret Santa.", lang: "en", href: "/secret-santa-generator", hreflang: "en" },
+  ],
+  scienceTitle: "Ce que disent les études sur les cadeaux",
+  scienceLede: "Quatre résultats de recherche qui aident à bien choisir, sans trop dépenser.",
+  science: [
+    { title: "Offrir rend heureux", text: "Dans une expérience publiée dans <em>Science</em> en 2008, des étudiants recevaient 5 ou 20 dollars à dépenser dans la journée. Ceux qui les avaient dépensés pour quelqu’un d’autre étaient plus heureux le soir que ceux qui les avaient dépensés pour eux, et la somme ne changeait rien (Dunn, Aknin et Norton)." },
+    { title: "Le cadeau demandé fait plus plaisir", text: "On apprécie davantage un cadeau qu’on a demandé qu’un cadeau surprise, alors que ceux qui offrent pensent l’inverse (Gino et Flynn, 2011). C’est pour cela que ce tirage garde une place pour les envies de chacun." },
+    { title: "Le prix compte moins qu’on le croit", text: "Ceux qui offrent pensent qu’un cadeau plus cher sera plus apprécié ; ceux qui reçoivent ne le ressentent pas ainsi (Flynn et Adams, 2009). Un petit budget, le même pour tous, ne gâche rien." },
+    { title: "Les moments rapprochent", text: "Un cadeau à vivre (un atelier, un concert, un repas) rapproche davantage qu’un objet, même quand on ne le vit pas ensemble, parce qu’il fait éprouver plus d’émotions (Chan et Mogilner, 2017)." },
   ],
   linksTitle: "Pour la fête, aussi",
   links: [

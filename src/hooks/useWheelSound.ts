@@ -164,5 +164,84 @@ export function useWheelSound() {
     }
   }, []);
 
-  return { playTick, playFanfare };
+  // A music box, for the Secret Santa: "jingle" is the refrain of Jingle Bells
+  // (James Lord Pierpont, 1857, in the public domain), "chime" four rising
+  // notes. Each note is a tine: a sine with a bright partial that fades fast,
+  // and a soft click. A few sleigh bells shake on the beats.
+  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle") => {
+    try {
+      const ctx = getCtx();
+      if (!ctx) return;
+      const out = ctx.createGain();
+      out.gain.value = 0.9;
+      out.connect(ctx.destination);
+      const t0 = ctx.currentTime + 0.05;
+      const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      const tine = (freq: number, at: number, peak: number, ring: number) => {
+        const partials: [number, number, number][] = [[1, peak, ring], [2, peak * 0.16, ring * 0.45], [4.02, peak * 0.22, 0.22]];
+        for (const [mult, gainPeak, decay] of partials) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq * mult;
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(gainPeak, at + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0008, at + decay);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(at);
+          osc.stop(at + decay + 0.02);
+        }
+      };
+      const bells = (at: number, level: number) => {
+        // a shake: a few short grains of high noise
+        for (let k = 0; k < 4; k++) {
+          const src = ctx.createBufferSource();
+          src.buffer = noise;
+          const band = ctx.createBiquadFilter();
+          band.type = "bandpass";
+          band.frequency.value = 7600 + k * 900;
+          band.Q.value = 2.2;
+          const g = ctx.createGain();
+          const s0 = at + k * 0.017;
+          g.gain.setValueAtTime(0, s0);
+          g.gain.linearRampToValueAtTime(level, s0 + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0006, s0 + 0.07);
+          src.connect(band);
+          band.connect(g);
+          g.connect(out);
+          src.start(s0, Math.random() * 0.02);
+          src.stop(s0 + 0.08);
+        }
+      };
+
+      const G4 = 392, D5 = 587.33, G5 = 783.99, A5 = 880, B5 = 987.77, D6 = 1174.66, G6 = 1567.98;
+      if (tune === "chime") {
+        [G5, B5, D6, G6].forEach((f, i) => tine(f, t0 + i * 0.1, 0.11, 1.3));
+        bells(t0, 0.028);
+        bells(t0 + 0.2, 0.02);
+        return;
+      }
+      const beat = 0.21;
+      const melody: [number, number, number][] = [
+        [B5, 0, 1], [B5, 1, 1], [B5, 2, 2],
+        [B5, 4, 1], [B5, 5, 1], [B5, 6, 2],
+        [B5, 8, 1], [D6, 9, 1], [G5, 10, 1.5], [A5, 11.5, 0.5],
+        [B5, 12, 4],
+      ];
+      for (const [f, at, len] of melody) tine(f, t0 + at * beat, 0.12, Math.min(1.8, 0.5 + len * 0.35));
+      // the low tines of the box: the chord under each phrase
+      for (const at of [0, 4, 8]) tine(G4, t0 + at * beat, 0.07, 1.1);
+      tine(G4, t0 + 12 * beat, 0.07, 2);
+      tine(D5, t0 + 12 * beat + 0.02, 0.05, 2);
+      for (let b = 0; b < 13; b++) bells(t0 + b * beat, b % 2 === 0 ? 0.024 : 0.014);
+    } catch {
+      // Audio API unavailable
+    }
+  }, []);
+
+  return { playTick, playFanfare, playMusicBox };
 }

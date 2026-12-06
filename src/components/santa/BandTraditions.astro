@@ -1,0 +1,28 @@
+---
+// "The same game around the world": the names and customs of the Secret Santa
+// draw in other countries. Where the site has the draw in that language, the
+// name of the custom links to it (with its language marked for readers and
+// search engines).
+import { bandClasses, type Tint } from "../bands/bandClasses";
+/** `lang`: the language of the name; `hreflang`: the language of the page it links to. */
+interface Custom { name: string; place: string; text: string; lang?: string; href?: string; hreflang?: string }
+interface Props { title: string; lede?: string; customs: Custom[]; tint?: Tint; id?: string }
+const { title, lede, customs, tint, id } = Astro.props;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <ul class="xm-world">
+    {customs.map((c) => (
+      <li>
+        <p class="xm-custom">
+          {c.href
+            ? <a href={c.href} hreflang={c.hreflang} lang={c.lang ?? c.hreflang}>{c.name}</a>
+            : <span lang={c.lang}>{c.name}</span>}
+        </p>
+        <p class="xm-place">{c.place}</p>
+        <p class="xm-text" set:html={c.text} />
+      </li>
+    ))}
+  </ul>
+</section>

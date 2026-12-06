@@ -4814,3 +4814,439 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
 .santa-own a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
 .santa-own span { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
 .santa-bad { display: grid; gap: 0.75rem; max-width: 34rem; margin: 3rem auto 4rem; padding: 0 1rem; text-align: center; }
+
+/* ===========================================================================
+ * Secret Santa: a winter night (components/SecretSantaPage.astro and
+ * components/santa/*). Warm light in a cold night: the night is blue, every
+ * light in it is gold. The objects are made by hand (a fir wreath, a wax
+ * seal, a paper tag on a string), never clip art. The motion is slow: snow
+ * that drifts, bulbs that breathe, and one crescendo, the name on its tag.
+ * ========================================================================= */
+@font-face {
+  /* Lora Italic, subset and renamed (OFL: public/fonts/conte-italic-OFL.txt) */
+  font-family: "RWP Conte";
+  src: url("/fonts/conte-italic-latin.woff") format("woff");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+.santa-night {
+  --xm-conte: "RWP Conte", Georgia, "Times New Roman", serif;
+  --xm-snow: #fbf3e2;
+  --xm-gold: #f2cf7e;
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  padding-top: clamp(40px, 3.6vw, 52px);
+  color: #eef1f6;
+  background:
+    radial-gradient(1.2px 1.2px at 8% 22%, rgb(255 255 255 / 0.75), transparent 2px),
+    radial-gradient(1px 1px at 17% 9%, rgb(255 255 255 / 0.6), transparent 2px),
+    radial-gradient(1.4px 1.4px at 29% 31%, rgb(255 255 255 / 0.55), transparent 2px),
+    radial-gradient(1px 1px at 46% 12%, rgb(255 255 255 / 0.65), transparent 2px),
+    radial-gradient(1.3px 1.3px at 61% 26%, rgb(255 255 255 / 0.5), transparent 2px),
+    radial-gradient(1px 1px at 73% 8%, rgb(255 255 255 / 0.7), transparent 2px),
+    radial-gradient(1.5px 1.5px at 86% 19%, rgb(255 255 255 / 0.6), transparent 2px),
+    radial-gradient(1px 1px at 94% 34%, rgb(255 255 255 / 0.5), transparent 2px),
+    /* warm light behind the wheel, cold light of the moon on the right */
+    radial-gradient(55% 50% at 34% 52%, rgb(255 186 92 / 0.17), transparent 72%),
+    radial-gradient(36% 38% at 82% 24%, rgb(120 168 255 / 0.1), transparent 70%),
+    linear-gradient(180deg, #0b192c 0%, #0f2239 36%, #0f2830 74%, #0f2d29 100%);
+}
+/* (the snow sits behind everything in the night: a negative layer of its own
+   stacking context. Its island wrapper has no box of its own, so the canvas
+   is placed on the night, not on the wrapper.) */
+.santa-night .xm-snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* The string of bulbs under the header. */
+.santa-night > .xm-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: clamp(44px, 3.6vw, 56px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.xm-garland svg { display: block; width: 100%; height: 100%; }
+.xm-glow { animation: xm-breathe 3.4s ease-in-out infinite; }
+@keyframes xm-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+.santa-hero { padding: 6px 16px 18px; text-align: center; }
+.santa-h1 { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
+.santa-h1-main {
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(31px, 1.55rem + 1.9vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  color: var(--xm-snow);
+  text-shadow: 0 2px 22px rgb(255 190 100 / 0.28);
+  text-wrap: balance;
+}
+.santa-h1-sub {
+  max-width: 40ch;
+  font-size: clamp(14.5px, 0.82rem + 0.35vw, 17px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgb(232 237 245 / 0.8);
+  text-wrap: balance;
+}
+.santa-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16px, 0.9rem + 0.3vw, 19px);
+  color: var(--xm-gold);
+}
+.santa-countdown[hidden] { display: none; }
+/* two small four-pointed sparkles around it */
+.santa-countdown::before,
+.santa-countdown::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* The tool in the night. */
+.santa-night .santa {
+  --wheel-rim: #8e1a2e;
+}
+.santa-night .ws-stage {
+  /* the wreath takes 18 % more than the wheel: the wheel is a little smaller */
+  --wheel-fit: 74cqw;
+  --wheel-headroom: 395px;
+  /* room for the wreath above the wheel, and for the bow under it */
+  padding-block: clamp(30px, 3.6vw, 48px) clamp(44px, 5vw, 66px);
+}
+.santa-night .santa-organizer .ws-stage { --wheel-cap: 620px; }
+@media (max-width: 1023.98px) {
+  /* On a phone the wheel in its wreath comes first, small, then the names. */
+  .santa-night .santa-organizer .ws-panel { order: 0; }
+  .santa-night .santa-organizer .ws-stage { --wheel-cap: 290px; padding-block: 22px 26px; }
+}
+/* The night starts right under the header (pages with a wheel tool otherwise
+   leave a little room above it). */
+main.santa-main:has(.ws) { padding-top: 0 !important; }
+html:not(.dark) .santa-night .ws-panel {
+  background: #fffbf3;
+  border-color: rgb(214 170 84 / 0.5);
+  box-shadow: 0 34px 70px -34px rgb(0 0 0 / 0.85), 0 0 0 5px rgb(255 255 255 / 0.04);
+}
+html:not(.dark) .santa-night .santa-input { background: #fff; }
+.santa-night .btn-launch {
+  background: linear-gradient(180deg, #c3293f, #9b1a30);
+  color: #fff8ea;
+  box-shadow: 0 4px 0 #5c0c19, 0 14px 26px -12px rgb(120 10 30 / 0.75);
+}
+.santa-night .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #cf3149, #a81d34); }
+
+/* The frame of a wheel (SpinningWheel `frame`): centred, 18 % larger. */
+.wheel-frame { position: absolute; inset: -9%; z-index: 0; pointer-events: none; }
+.wheel-frame::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow: 0 22px 48px -14px rgb(0 0 0 / 0.65);
+}
+.xm-wreath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xm-lights { position: absolute; inset: 0; }
+.xm-lights i {
+  position: absolute;
+  width: 2.2%;
+  aspect-ratio: 1;
+  margin: -1.1% 0 0 -1.1%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 0 28%, #ffe08f 52%, rgb(255 196 92 / 0) 74%);
+  box-shadow: 0 0 7px 2px rgb(255 204 110 / 0.55);
+  animation: xm-twinkle 2.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.41s);
+  will-change: opacity;
+}
+@keyframes xm-twinkle { 0%, 100% { opacity: 1; } 40% { opacity: 0.5; } 60% { opacity: 0.92; } }
+/* while a participant's wheel turns, the lights run */
+.is-spinning .xm-lights i { animation-duration: 0.75s; animation-delay: calc(var(--i) * -0.05s); }
+
+/* The hub is a red wax seal, its word stamped in it. */
+.santa-night .btn-spin-center {
+  width: 23.5%;
+  color: #fbe3b6;
+  background: radial-gradient(circle at 38% 30%, #e45863 0%, #ba2a3e 36%, #8f172a 70%, #6a0d1c 100%);
+  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  box-shadow:
+    inset 0 max(1px, 0.3cqi) max(2px, 0.5cqi) rgb(255 255 255 / 0.3),
+    inset 0 max(-2px, -0.6cqi) max(4px, 1.2cqi) rgb(0 0 0 / 0.38),
+    0 0 0 max(1.5px, 0.4cqi) #6a0d1c,
+    0 1.6cqi 3.2cqi -1cqi rgb(0 0 0 / 0.62);
+}
+.santa-night .btn-spin-center::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 max(1.5px, 0.42cqi) rgb(255 214 160 / 0.34),
+    inset 0 max(1px, 0.3cqi) max(1px, 0.3cqi) rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+.santa-night .btn-spin-center .spin-label {
+  letter-spacing: 0.07em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 -1px 0 rgb(255 255 255 / 0.1);
+}
+.santa-night .btn-spin-center .spin-sub { color: #f6d9a6; opacity: 0.85; }
+.santa-night .btn-spin-center:focus-visible { outline-color: var(--xm-gold); }
+
+/* The row of the other draws, on the night. */
+.santa-nav { padding-top: 6px; }
+.santa-night .draw-nav a {
+  color: rgb(238 240 246 / 0.86);
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.2);
+}
+.santa-night .draw-nav a:hover { color: #fff; border-color: rgb(255 255 255 / 0.5); }
+.santa-night .draw-nav a[aria-current="page"] { color: #1d1b22; background: var(--xm-snow); border-color: var(--xm-snow); }
+
+/* The snowy ground where the page goes on, and three firs on the hill. */
+.santa-ground { position: relative; height: clamp(48px, 6vw, 96px); margin-top: clamp(8px, 1.6vw, 22px); }
+.santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
+.santa-firs { position: absolute; right: 5%; bottom: 22%; width: clamp(64px, 8vw, 128px); height: auto; fill: #0a2119; }
+
+/* A participant's page, in the night. */
+.santa-night .santa-kicker { color: var(--xm-gold); }
+.santa-night .santa-rv-title {
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--xm-snow);
+}
+.santa-night .santa-rv-lead,
+.santa-night .santa-rv-foot .santa-fine,
+.santa-night .santa-rv-foot .santa-link,
+.santa-night .santa-bad .santa-rv-lead { color: rgb(232 237 245 / 0.78); }
+.santa-night .santa-rv-foot .santa-link:hover:not(:disabled) { color: #fff; }
+.santa-night .santa-hidden { color: var(--xm-snow); }
+.santa-night .santa-own { border-top-color: rgb(255 255 255 / 0.16); }
+.santa-night .santa-own a { color: var(--xm-snow); }
+.santa-night .santa-own span { color: rgb(232 237 245 / 0.65); }
+.santa-night .santa-rv .santa-rv-stage { --wheel-cap: 500px; --wheel-headroom: 430px; }
+
+/* The name on a paper tag, tied with red and white twine. */
+.santa-night .santa-veil {
+  /* no box edge in the night: the veil fades out towards its sides */
+  background: radial-gradient(farthest-side, rgb(6 14 26 / 0.62), rgb(6 14 26 / 0.42) 62%, rgb(6 14 26 / 0.12));
+}
+html:not(.dark) .santa-night .santa-btn.is-main { border-color: #1d6648; background: #1d6648; color: #f6fbf7; }
+html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { background: #185a3f; }
+.santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
+.santa-ticket { --tag: #fffaf0; }
+.santa-ticket::before {
+  /* the twine, through the eyelet */
+  content: "";
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: -54px;
+  z-index: 3;
+  width: 3px;
+  height: 76px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #c62f44 0 6px, #fff3df 6px 11px);
+  -webkit-mask: linear-gradient(to top, #000 55%, transparent);
+  mask: linear-gradient(to top, #000 55%, transparent);
+  transform: rotate(9deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.santa-ticket::after {
+  /* the brass eyelet of the tag */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3.5px solid #d3a64f;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.santa-ticket .ticket-main {
+  padding-top: 40px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, var(--tag), #fdf4e3);
+  -webkit-mask: radial-gradient(circle at 50% 20px, transparent 6px, #000 6.5px);
+  mask: radial-gradient(circle at 50% 20px, transparent 6px, #000 6.5px);
+}
+.santa-ticket .ticket-stub {
+  border-top: 2px dashed rgb(160 120 60 / 0.35);
+  border-radius: 0 0 26px 26px;
+  background: #fbf1df;
+}
+.santa-ticket .win-banner.santa-banner {
+  gap: 0.45em;
+  margin: 0 0 4px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(19px, 1rem + 0.9vw, 27px);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #9c1c31;
+  box-shadow: none;
+}
+.santa-ticket .santa-banner span { font-style: normal; font-size: 0.7em; color: #d3a64f; }
+.santa-ticket .ticket-name {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(42px, 9vw, 76px);
+  letter-spacing: -0.01em;
+  color: #23192b;
+}
+.win-ticket.santa-ticket .ticket-name::after {
+  /* a gold flourish under the name (instead of the glint of other wheels) */
+  content: "";
+  position: static;
+  inset: auto;
+  display: block;
+  width: min(60%, 220px);
+  height: 2px;
+  margin: 10px auto 0;
+  background: linear-gradient(90deg, transparent, #d3a64f 20%, #d3a64f 80%, transparent);
+  mix-blend-mode: normal;
+  transform: none;
+  animation: none;
+}
+.santa-ticket .ticket-facts dt { color: #7a6f63; }
+.santa-days {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 10px 3px;
+  border-radius: 999px;
+  background: #1d6648;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f4fbf6;
+}
+.santa-wish { background: #fff; border-left: 3px solid #1d6648; }
+.santa-ics { margin: 0 auto 10px; display: block; color: #5b4c3e; }
+.santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
+.santa-ticket .santa-secret { font-style: italic; color: #6b5d50; }
+
+/* The organiser's wishes and the group message. */
+.santa-wishes { display: grid; gap: 0.45rem; }
+.santa-wishes li { display: grid; grid-template-columns: minmax(4.5rem, 32%) minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.santa-wish-name { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); overflow-wrap: anywhere; }
+.santa-wishes .santa-input { padding-block: 0.45rem; }
+.santa-group { align-self: flex-start; }
+
+/* Gift ideas by budget: one column per budget under a price on a paper tag. */
+.xm-ideas {
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 640px) { .xm-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.xm-price { margin-bottom: 0.875rem; }
+.xm-price span {
+  /* a luggage tag: a rounded label with a punched hole on its left */
+  display: inline-block;
+  padding: 0.3rem 0.9rem 0.35rem 1.65rem;
+  border-radius: 6px 999px 999px 6px;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  color: #fff8ea;
+  background:
+    radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem),
+    #9e1d32;
+  box-shadow: 0 6px 12px -8px rgb(100 10 25 / 0.8);
+}
+.xm-tier:nth-child(2) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #1d6648; }
+.xm-tier:nth-child(3) .xm-price span { background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #24426f; }
+.xm-tier:nth-child(4) .xm-price span { color: #1d1b22; background: radial-gradient(circle at 0.75rem 50%, var(--band-tint, #fdf3dc) 0 0.22rem, transparent 0.27rem), #e2ad48; }
+.xm-tier ul { display: grid; gap: 0.5rem; }
+.xm-tier li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+.xm-tier li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: #d3a64f;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.xm-ideas-note {
+  margin-top: 2rem;
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  color: hsl(var(--foreground));
+}
+.dark .xm-price span { box-shadow: none; }
+
+/* The same game around the world: the name of the custom first, in the
+   storybook italic, then the country, then what is special about it. */
+.xm-world {
+  display: grid;
+  gap: 1.75rem 3rem;
+  margin-top: 2.25rem;
+}
+@media (min-width: 768px) { .xm-world { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.xm-world li { padding-top: 1rem; border-top: 1px solid hsl(var(--border)); }
+.xm-custom {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: #9e1d32;
+}
+.dark .xm-custom { color: #f2a7b0; }
+.xm-custom a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.xm-custom a:hover { text-decoration-thickness: 2.5px; }
+.xm-place { margin-top: 0.2rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: hsl(var(--muted-foreground)); }
+.xm-text { margin-top: 0.5rem; max-width: 60ch; font-size: 0.9375rem; line-height: 1.6; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+
+/* A short laptop screen (768–860 px high): a tighter title, a shorter list,
+   so that the button under the names is not pushed below the screen. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .santa-night { padding-top: 38px; }
+  .santa-hero { padding-bottom: 6px; }
+  .santa-h1 { gap: 4px; }
+  .santa-h1-main { font-size: clamp(30px, 1.2rem + 1.6vw, 42px); }
+  .santa-countdown { margin-top: 6px; font-size: 15.5px; }
+  .santa-night .santa-names { min-height: 8rem; }
+  .santa-night .ws-stage { padding-block: 26px 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-glow, .xm-lights i { animation: none; }
+  .xm-glow { opacity: 0.8; }
+}

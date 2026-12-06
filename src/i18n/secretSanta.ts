@@ -97,6 +97,24 @@ export interface SantaStrings {
   hoTitle: (name: string) => string;
   hoBack: string;
   hoDone: string;
+  /** The wishes each person writes before the draw (shown to the one who draws them). */
+  wishesTitle: string;
+  wishesHint: string;
+  wishPh: string;
+  /** Read aloud for the field of one person. */
+  wishFor: (name: string) => string;
+  /** On the tag of the person who drew them. */
+  rvWish: string;
+  /** Days left before the exchange (n ≥ 0). */
+  rvDays: (n: number) => string;
+  rvCalendar: string;
+  /** In the calendar event: the private link, then the reminder two days before. */
+  icsLink: string;
+  icsAlarm: string;
+  groupCopy: string;
+  groupCopied: string;
+  /** One message for the group's chat: the draw is done, the rules (budget, date). */
+  groupMessage: (title: string, budget: string, when: string, n: number) => string;
   /** Names on the wheel before anything is typed (never drawn). */
   examples: string[];
 }
@@ -190,6 +208,19 @@ const en: SantaStrings = {
   hoTitle: (name) => `Hand this device to ${name}`,
   hoBack: "Back to the links",
   hoDone: "Hide and go back to the list",
+  wishesTitle: "Wishes (optional)",
+  wishesHint: "What each person would like. Whoever draws them sees it with their name.",
+  wishPh: "A book, tea, nothing to eat…",
+  wishFor: (name) => `Wishes of ${name}`,
+  rvWish: "Their wishes",
+  rvDays: (n) => (n === 0 ? "It's today" : n === 1 ? "It's tomorrow" : `${n} days to go`),
+  rvCalendar: "Add to my calendar",
+  icsLink: "Your private link (keep it to yourself)",
+  icsAlarm: "Time to get your Secret Santa gift",
+  groupCopy: "Copy a message for the group",
+  groupCopied: "Message copied",
+  groupMessage: (title, budget, when, n) =>
+    `The Secret Santa draw${title ? ` “${title}”` : ""} is done: ${n} names. Each of you will get a private link that shows one name, the person you give a gift to.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Exchange: ${when}.` : ""} Keep it secret!`,
   examples: ["Ana", "Ben", "Chloé", "David", "Emma", "Farid", "Grace", "Hugo"],
 };
 
@@ -283,6 +314,19 @@ const fr: SantaStrings = {
   hoTitle: (name) => `Passez l’appareil à ${name}`,
   hoBack: "Retour aux liens",
   hoDone: "Cacher et revenir à la liste",
+  wishesTitle: "Envies de chacun (facultatif)",
+  wishesHint: "Ce que chacun aimerait recevoir. La personne qui le tire le lira avec son prénom.",
+  wishPh: "Un livre, du thé, rien qui se mange…",
+  wishFor: (name) => `Envies de ${name}`,
+  rvWish: "Ses envies",
+  rvDays: (n) => (n === 0 ? "C’est aujourd’hui" : n === 1 ? "C’est demain" : `Plus que ${n} jours`),
+  rvCalendar: "Ajouter à mon agenda",
+  icsLink: "Votre lien privé (à garder pour vous)",
+  icsAlarm: "Pensez à votre cadeau Secret Santa",
+  groupCopy: "Copier un message pour le groupe",
+  groupCopied: "Message copié",
+  groupMessage: (title, budget, when, n) =>
+    `Le tirage du Secret Santa${title ? ` « ${title} »` : ""} est fait : ${n} prénoms. Chacun va recevoir un lien privé qui montre un seul prénom, celui de la personne à qui offrir un cadeau.${budget ? ` Budget : ${budget}.` : ""}${when ? ` Échange le ${when}.` : ""} Gardez le secret !`,
   examples: ["Léa", "Hugo", "Chloé", "Nathan", "Emma", "Karim", "Inès", "Louis"],
 };
 
@@ -375,6 +419,19 @@ const es: SantaStrings = {
   hoTitle: (name) => `Pásale el dispositivo a ${name}`,
   hoBack: "Volver a los enlaces",
   hoDone: "Ocultar y volver a la lista",
+  wishesTitle: "Deseos de cada uno (opcional)",
+  wishesHint: "Lo que a cada persona le gustaría recibir. Quien la saque lo verá junto a su nombre.",
+  wishPh: "Un libro, té, nada de comida…",
+  wishFor: (name) => `Deseos de ${name}`,
+  rvWish: "Sus deseos",
+  rvDays: (n) => (n === 0 ? "Es hoy" : n === 1 ? "Es mañana" : `Faltan ${n} días`),
+  rvCalendar: "Añadir a mi calendario",
+  icsLink: "Tu enlace privado (guárdalo para ti)",
+  icsAlarm: "Acuérdate del regalo del amigo invisible",
+  groupCopy: "Copiar un mensaje para el grupo",
+  groupCopied: "Mensaje copiado",
+  groupMessage: (title, budget, when, n) =>
+    `¡El sorteo del amigo invisible${title ? ` «${title}»` : ""} está hecho! ${n} nombres. Cada uno recibirá un enlace privado que muestra un solo nombre: el de la persona a quien regala.${budget ? ` Presupuesto: ${budget}.` : ""}${when ? ` Intercambio: ${when}.` : ""} ¡Que nadie lo cuente!`,
   examples: ["Lucía", "Hugo", "Martina", "Pablo", "Sofía", "Daniel", "Valeria", "Mateo"],
 };
 
@@ -468,6 +525,19 @@ const pt: SantaStrings = {
   hoTitle: (name) => `Passe o aparelho para ${name}`,
   hoBack: "Voltar aos links",
   hoDone: "Esconder e voltar à lista",
+  wishesTitle: "Desejos de cada um (opcional)",
+  wishesHint: "O que cada pessoa gostaria de ganhar. Quem a tirar vai ver isso junto com o nome.",
+  wishPh: "Um livro, chá, nada de comida…",
+  wishFor: (name) => `Desejos de ${name}`,
+  rvWish: "Desejos",
+  rvDays: (n) => (n === 0 ? "É hoje" : n === 1 ? "É amanhã" : `Faltam ${n} dias`),
+  rvCalendar: "Adicionar à minha agenda",
+  icsLink: "Seu link privado (não compartilhe)",
+  icsAlarm: "Lembre-se do presente do amigo secreto",
+  groupCopy: "Copiar mensagem para o grupo",
+  groupCopied: "Mensagem copiada",
+  groupMessage: (title, budget, when, n) =>
+    `O sorteio do amigo secreto${title ? ` “${title}”` : ""} está feito: ${n} nomes. Cada um vai receber um link privado que mostra um só nome, o da pessoa que vai presentear.${budget ? ` Valor: ${budget}.` : ""}${when ? ` Troca de presentes: ${when}.` : ""} Guarde segredo!`,
   examples: ["Ana", "Lucas", "Beatriz", "Pedro", "Júlia", "Rafael", "Larissa", "Gabriel"],
 };
 
@@ -560,6 +630,19 @@ const de: SantaStrings = {
   hoTitle: (name) => `Gib das Gerät an ${name}`,
   hoBack: "Zurück zu den Links",
   hoDone: "Verbergen und zurück zur Liste",
+  wishesTitle: "Wünsche (optional)",
+  wishesHint: "Was sich jede Person wünscht. Wer sie zieht, sieht es zusammen mit dem Namen.",
+  wishPh: "Ein Buch, Tee, nichts zum Essen …",
+  wishFor: (name) => `Wünsche von ${name}`,
+  rvWish: "Wünsche",
+  rvDays: (n) => (n === 0 ? "Heute ist es so weit" : n === 1 ? "Morgen ist es so weit" : `Noch ${n} Tage`),
+  rvCalendar: "Zum Kalender hinzufügen",
+  icsLink: "Dein privater Link (nicht weitergeben)",
+  icsAlarm: "Denk an dein Wichtelgeschenk",
+  groupCopy: "Nachricht für die Gruppe kopieren",
+  groupCopied: "Nachricht kopiert",
+  groupMessage: (title, budget, when, n) =>
+    `Die Wichtel-Auslosung${title ? ` „${title}“` : ""} ist fertig: ${n} Namen. Alle bekommen einen privaten Link, der nur einen Namen zeigt: den der Person, die man beschenkt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Geschenketausch: ${when}.` : ""} Nicht verraten!`,
   examples: ["Anna", "Ben", "Clara", "David", "Emma", "Felix", "Hannah", "Jonas"],
 };
 
@@ -652,6 +735,19 @@ const it: SantaStrings = {
   hoTitle: (name) => `Passa il dispositivo a ${name}`,
   hoBack: "Torna ai link",
   hoDone: "Nascondi e torna alla lista",
+  wishesTitle: "Desideri di ciascuno (facoltativo)",
+  wishesHint: "Quello che ognuno vorrebbe ricevere. Chi lo estrae lo vedrà insieme al nome.",
+  wishPh: "Un libro, del tè, niente da mangiare…",
+  wishFor: (name) => `Desideri di ${name}`,
+  rvWish: "I suoi desideri",
+  rvDays: (n) => (n === 0 ? "È oggi" : n === 1 ? "È domani" : `Mancano ${n} giorni`),
+  rvCalendar: "Aggiungi al mio calendario",
+  icsLink: "Il tuo link privato (tienilo per te)",
+  icsAlarm: "Ricordati del regalo del Babbo Natale segreto",
+  groupCopy: "Copia un messaggio per il gruppo",
+  groupCopied: "Messaggio copiato",
+  groupMessage: (title, budget, when, n) =>
+    `L’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""} è fatta: ${n} nomi. Ognuno riceverà un link privato che mostra un solo nome, quello della persona a cui fare il regalo.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Scambio dei regali: ${when}.` : ""} Acqua in bocca!`,
   examples: ["Giulia", "Marco", "Sofia", "Luca", "Chiara", "Matteo", "Elena", "Davide"],
 };
 
@@ -744,6 +840,19 @@ const nl: SantaStrings = {
   hoTitle: (name) => `Geef het toestel aan ${name}`,
   hoBack: "Terug naar de links",
   hoDone: "Verbergen en terug naar de lijst",
+  wishesTitle: "Verlanglijstjes (optioneel)",
+  wishesHint: "Wat iedereen graag zou krijgen. Wie die naam trekt, ziet het erbij.",
+  wishPh: "Een boek, thee, niets om te eten…",
+  wishFor: (name) => `Wensen van ${name}`,
+  rvWish: "Verlanglijstje",
+  rvDays: (n) => (n === 0 ? "Het is vandaag" : n === 1 ? "Het is morgen" : `Nog ${n} dagen`),
+  rvCalendar: "Toevoegen aan mijn agenda",
+  icsLink: "Je privélink (houd hem voor jezelf)",
+  icsAlarm: "Denk aan het cadeautje voor je lootje",
+  groupCopy: "Bericht voor de groep kopiëren",
+  groupCopied: "Bericht gekopieerd",
+  groupMessage: (title, budget, when, n) =>
+    `De lootjes${title ? ` voor ‘${title}’` : ""} zijn getrokken: ${n} namen. Iedereen krijgt een privélink die één naam laat zien: die van de persoon voor wie je een cadeau koopt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Cadeaus uitpakken: ${when}.` : ""} Niets verklappen!`,
   examples: ["Emma", "Daan", "Sophie", "Lucas", "Julia", "Sem", "Anna", "Finn"],
 };
 
@@ -867,6 +976,19 @@ const pl: SantaStrings = {
   hoTitle: (name) => `Teraz ${name}: przekaż urządzenie`,
   hoBack: "Wróć do linków",
   hoDone: "Ukryj i wróć do listy",
+  wishesTitle: "Życzenia (opcjonalnie)",
+  wishesHint: "Co każdy chciałby dostać. Osoba, która go wylosuje, zobaczy to obok imienia.",
+  wishPh: "Książka, herbata, nic do jedzenia…",
+  wishFor: (name) => `Życzenia: ${name}`,
+  rvWish: "Życzenia",
+  rvDays: (n) => (n === 0 ? "To już dziś" : n === 1 ? "To już jutro" : `Jeszcze ${n} dni`),
+  rvCalendar: "Dodaj do kalendarza",
+  icsLink: "Twój prywatny link (zachowaj go dla siebie)",
+  icsAlarm: "Pamiętaj o prezencie mikołajkowym",
+  groupCopy: "Kopiuj wiadomość dla grupy",
+  groupCopied: "Skopiowano wiadomość",
+  groupMessage: (title, budget, when) =>
+    `Losowanie mikołajkowe${title ? ` „${title}”` : ""} gotowe! Każdy dostanie prywatny link, który pokazuje tylko jedno imię: osoby, której robi prezent.${budget ? ` Budżet: ${budget}.` : ""}${when ? ` Wymiana prezentów: ${when}.` : ""} Ani słowa nikomu!`,
   examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip"],
 };
 
@@ -966,6 +1088,19 @@ const tr: SantaStrings = {
   hoTitle: (name) => `Cihazı şimdi ${name} alsın`,
   hoBack: "Bağlantılara dön",
   hoDone: "Gizle ve listeye dön",
+  wishesTitle: "Dilekler (isteğe bağlı)",
+  wishesHint: "Herkesin almak istediği. Onu çeken kişi bunu ismin yanında görür.",
+  wishPh: "Bir kitap, çay, yiyecek olmasın…",
+  wishFor: (name) => `${name} için dilekler`,
+  rvWish: "Dilekleri",
+  rvDays: (n) => (n === 0 ? "Bugün" : n === 1 ? "Yarın" : `${n} gün kaldı`),
+  rvCalendar: "Takvimime ekle",
+  icsLink: "Özel bağlantın (kimseyle paylaşma)",
+  icsAlarm: "Yılbaşı hediyeni unutma",
+  groupCopy: "Grup için mesajı kopyala",
+  groupCopied: "Mesaj kopyalandı",
+  groupMessage: (title, budget, when, n) =>
+    `Yılbaşı çekilişi${title ? ` “${title}”` : ""} yapıldı: ${n} kişi. Herkes yalnızca bir ismi gösteren özel bir bağlantı alacak: hediye alacağı kişinin ismini.${budget ? ` Bütçe: ${budget}.` : ""}${when ? ` Hediyeleşme: ${when}.` : ""} Sır olarak kalsın!`,
   examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
 };
 

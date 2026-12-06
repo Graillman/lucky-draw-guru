@@ -9,6 +9,8 @@ export const NAME_MAX = 40;
 export const TITLE_MAX = 60;
 export const BUDGET_MAX = 24;
 export const NOTE_MAX = 200;
+/** What a person would like to receive, shown to the one who draws them. */
+export const WISH_MAX = 140;
 /** Names on the wheel a person spins to reveal theirs. */
 export const WHEEL_MAX = 24;
 
@@ -91,6 +93,8 @@ export function duplicateNames(names: string[]): string[] {
 }
 
 export const sameName = (a: string, b: string) => fold(a) === fold(b);
+/** The key under which something about a person is kept (their wishes): the same for two spellings sameName treats as one. */
+export const nameKey = (name: string) => fold(name.trim());
 
 // ── The draw ────────────────────────────────────────────────────────────────
 
@@ -248,6 +252,8 @@ export interface SantaTicket {
   /** yyyy-mm-dd */
   date?: string;
   note?: string;
+  /** The wishes of `to`, as the organiser wrote them before the draw. */
+  wish?: string;
 }
 
 /** The names a person sees on their wheel: the one they drew, among up to 23 others, in random order. */
@@ -340,6 +346,9 @@ export function encodeTicket(ticket: SantaTicket, rng: Rng = cryptoRng()): strin
     clip(ticket.budget, BUDGET_MAX),
     /^\d{4}-\d{2}-\d{2}$/.test(ticket.date ?? "") ? ticket.date : "",
     clip(ticket.note, NOTE_MAX),
+    // (added later, at the end: links written before it are read the same way,
+    // and pages that predate it ignore it)
+    clip(ticket.wish, WISH_MAX),
   ]);
   const text = new TextEncoder().encode(body);
   const sum = check(text);
@@ -374,7 +383,7 @@ export function decodeTicket(code: string): SantaTicket | null {
     return null;
   }
   if (!Array.isArray(data) || data[0] !== 1) return null;
-  const [, from, wheel, toIndex, title, budget, date, note] = data as unknown[];
+  const [, from, wheel, toIndex, title, budget, date, note, wish] = data as unknown[];
   const isText = (v: unknown): v is string => typeof v === "string";
   if (!isText(from) || !from || !Array.isArray(wheel) || !wheel.every(isText)) return null;
   if (typeof toIndex !== "number" || !Number.isInteger(toIndex) || toIndex < 0 || toIndex >= wheel.length) return null;
@@ -387,6 +396,7 @@ export function decodeTicket(code: string): SantaTicket | null {
     budget: isText(budget) && budget ? clip(budget, BUDGET_MAX) : undefined,
     date: isText(date) && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
     note: isText(note) && note ? clip(note, NOTE_MAX) : undefined,
+    wish: isText(wish) && wish ? clip(wish, WISH_MAX) : undefined,
   };
 }
 
