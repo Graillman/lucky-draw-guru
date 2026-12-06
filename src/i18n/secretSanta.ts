@@ -1119,7 +1119,134 @@ const tr: SantaStrings = {
 // it needs, stays between its two markers.
 
 // <santa-lang ru> Russian
-const ru: SantaStrings = { ...en, locale: "ru" };
+// Russian: informal «ты», as on the Polish and Turkish pages; «…» quotation
+// marks; non-breaking spaces in 1 000 and before ₽. In Russia the gifts come
+// at New Year; the game is «Тайный Санта», the draw «жеребьёвка». A typed name
+// is never declined: every sentence keeps it in the nominative («Твой подарок
+// получит» above the name, «не может вытянуть имя Боря»), and nothing is said
+// in the past tense about «ты», which would need a gender. Buttons are
+// infinitives, as usual in Russian interfaces (and on the site's Russian wheel).
+
+/** The form of a Russian noun after a number: 1 имя, 2 имени, 5 имён (11–14: the last one). */
+const ruN = (n: number, one: string, few: string, many: string): string => {
+  const ones = n % 10;
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 14) return many;
+  if (ones === 1) return one;
+  return ones >= 2 && ones <= 4 ? few : many;
+};
+
+/** Ends a sentence: a long date («25 декабря 2026 г.») or a budget («1000 руб.») already ends with a period, which is not doubled. */
+const ruEnd = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+
+const ru: SantaStrings = {
+  locale: "ru-RU",
+  tabGroup: "Группа",
+  tabLinks: "Ссылки",
+  namesLabel: "Имена",
+  namesHint: "По одному имени в строке.",
+  count: (n) => `${n} ${ruN(n, "имя", "имени", "имён")}`,
+  needThree: "Добавь хотя бы 3 имени. Если вас двое, каждый будет знать, кто ему дарит.",
+  duplicate: (name) => `Имя «${name}» записано дважды. Добавь фамилию или инициал, чтобы их различать.`,
+  tooMany: (max) => `Максимум участников: ${max}.`,
+  rulesTitle: "Правила (необязательно)",
+  exclTitle: "Кто кому не дарит",
+  exclHint: "Пары, члены одной семьи, руководитель и его команда.",
+  exclGiver: "Кто дарит",
+  exclReceiver: "Чьё имя нельзя вытянуть",
+  exclMid: "не может вытянуть имя",
+  exclBoth: "и наоборот",
+  exclAdd: "Добавить",
+  exclRemove: (a, b) => `Удалить правило ${a} – ${b}`,
+  exclEmpty: "Сначала впиши имена: правила выбираются из них.",
+  noSwaps: "Никто не дарит тому, кто дарит ему",
+  detailsTitle: "О празднике (необязательно)",
+  detailsHint: "Каждый увидит это рядом с вытянутым именем.",
+  fTitle: "Название праздника",
+  fTitlePh: "Новогодний корпоратив",
+  fBudget: "Бюджет",
+  fBudgetPh: "1 000 ₽",
+  fDate: "Дата обмена подарками",
+  fNote: "Сообщение для всех",
+  fNotePh: "Подарки под ёлку до пятницы.",
+  draw: "Провести жеребьёвку",
+  drawFoot: "Жеребьёвка проходит в твоём браузере. Ты не увидишь, кто кому дарит.",
+  hub: ["ТЯНУТЬ", "жребий", "Провести жеребьёвку"],
+  impossible: "С такими правилами жеребьёвка невозможна: кому-то некому дарить. Убери одно правило и попробуй ещё раз.",
+  hard: "С такими правилами провести жеребьёвку не получилось. Убери одно правило и попробуй ещё раз.",
+  doneBanner: "Жеребьёвка готова",
+  doneCount: (n) => `${n} ${ruN(n, "участник", "участника", "участников")}`,
+  doneText: "Никто не вытянул собственное имя, а кто кому дарит, не знаешь даже ты.",
+  goLinks: "Отправить ссылки",
+  close: "Закрыть",
+  linksIntro: "Отправь каждому его личную ссылку. В каждой — одно имя: чужие ссылки не открывай.",
+  sentCount: (sent, n) => `Отправлено: ${sent} из ${n}`,
+  send: "Отправить",
+  copy: "Копировать",
+  copied: "Скопировано",
+  whatsapp: "WhatsApp",
+  email: "Почта",
+  showHere: "Показать здесь",
+  markSent: (name) => `${name}: ссылка отправлена`,
+  sentTag: "Отправлено",
+  message: (name, title, url) =>
+    `Привет, ${name}! Жеребьёвка Тайного Санты${title ? ` «${title}»` : ""} готова. Открой ссылку, чтобы узнать, кому ты даришь подарок, и никому не говори: ${url}`,
+  mailSubject: (title) => `Жеребьёвка Тайного Санты${title ? `: ${title}` : ""}`,
+  redraw: "Повторить жеребьёвку",
+  redrawWarn: "Новая жеребьёвка поменяет все имена. Уже отправленные ссылки устареют: каждому придётся отправить новую.",
+  redrawYes: "Да, повторить жеребьёвку",
+  cancel: "Отмена",
+  spoilerTitle: "Посмотреть, кто кому дарит",
+  spoilerWarn: "Для тебя сюрприза уже не будет. Пригодится, если кто-то выбыл или потерял ссылку.",
+  spoilerShow: "Показать все пары",
+  arrow: "дарит подарок:",
+  startOver: "Начать заново",
+  startOverWarn: "Имена, правила и жеребьёвка будут удалены из этого браузера.",
+  startOverYes: "Да, удалить всё",
+  stale: "После этой жеребьёвки группа изменилась. Проведи жеребьёвку заново, чтобы учесть изменения.",
+  drawnAt: (when) => `Жеребьёвка от ${when}`,
+  noLinksYet: "Ссылки появятся здесь после жеребьёвки.",
+  rvKicker: "Тайный Санта",
+  rvFor: (name) => `${name}, жребий брошен`,
+  rvLead: "Покрути колесо и узнай, кому ты даришь подарок.",
+  rvSpin: (name) => `Я — ${name}: крутить колесо`,
+  rvNotYou: (name) => `Ты не ${name}? Эта ссылка не для тебя: закрой, пожалуйста, страницу.`,
+  rvSkip: "Показать имя без колеса",
+  rvHub: ["КРУТИТЬ", "чтобы узнать", "Крутить колесо, чтобы узнать имя"],
+  rvBanner: "Твой подарок получит",
+  rvSecret: "Никому не говори до обмена подарками.",
+  rvBudget: "Бюджет",
+  rvDate: "Дата",
+  rvNote: "От организатора",
+  rvHide: "Скрыть имя",
+  rvHidden: "Имя скрыто.",
+  rvAgain: "Показать имя ещё раз",
+  rvOwn: "Организовать своего Тайного Санту",
+  rvOwnText: "Бесплатно, без почты и регистрации.",
+  rvBadTitle: "Ссылка неполная",
+  rvBadText: "Часть ссылки потерялась по дороге. Попроси организатора прислать её ещё раз и открой прямо из сообщения.",
+  hoTitle: (name) => `${name}, теперь твоя очередь`,
+  hoBack: "Назад к ссылкам",
+  hoDone: "Скрыть и вернуться к списку",
+  wishesTitle: "Пожелания (необязательно)",
+  wishesHint: "Что хотел бы получить каждый. Тот, кто вытянет это имя, увидит пожелания рядом с ним.",
+  wishPh: "Книга, чай, ничего съедобного…",
+  wishFor: (name) => `Пожелания: ${name}`,
+  rvWish: "Пожелания",
+  rvDays: (n) =>
+    n === 0 ? "Уже сегодня"
+      : n === 1 ? "Уже завтра"
+      : `${n % 10 === 1 && n % 100 !== 11 ? "Остался" : "Осталось"} ${n} ${ruN(n, "день", "дня", "дней")}`,
+  rvCalendar: "Добавить в календарь",
+  rvIdeas: "Нужны идеи подарков?",
+  icsLink: "Твоя личная ссылка (никому не показывай)",
+  icsAlarm: "Не забудь про подарок: ты чей-то Тайный Санта",
+  groupCopy: "Копировать сообщение для группы",
+  groupCopied: "Сообщение скопировано",
+  groupMessage: (title, budget, when, n) =>
+    `Жеребьёвка Тайного Санты${title ? ` «${title}»` : ""} готова: ${n} ${ruN(n, "участник", "участника", "участников")}. Каждый получит личную ссылку с одним именем — того, кому он дарит подарок.${budget ? ` Бюджет: ${ruEnd(budget)}` : ""}${when ? ` Обмен подарками: ${ruEnd(when)}` : ""} Никому ни слова!`,
+  examples: ["Аня", "Дима", "Катя", "Миша", "Лена", "Артём", "Оля", "Саша"],
+};
 // </santa-lang ru>
 
 // <santa-lang uk> Ukrainian
