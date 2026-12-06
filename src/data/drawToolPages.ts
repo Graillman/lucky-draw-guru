@@ -83,6 +83,9 @@ export type DrawSlug =
   | 'rastgele-sayi-uretici'
   // </draw-lang tr>
   // <draw-lang nl> Dutch
+  | 'teams-maken'
+  | 'willekeurige-volgorde'
+  | 'random-nummer-generator'
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   // </draw-lang ja>
@@ -2931,6 +2934,409 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   }
   // </draw-lang tr>
   // <draw-lang nl> Dutch
+  // A comma first: the page before this block ends without one.
+  ,
+  "teams-maken": {
+    "lang": "nl",
+    "tool": "teams",
+    "path": "/teams-maken",
+    "locale": "nl_NL",
+    "title": "Teams maken: verdeel een groep willekeurig in gelijke teams",
+    "description": "Plak de namen, kies het aantal teams of het aantal personen per team en deel de groep willekeurig in gelijke teams in. Kopiëren, delen, printen. Gratis.",
+    "h1": "Teams maken",
+    "sub": "Even grote teams, willekeurig ingedeeld",
+    "homeLabel": "Home",
+    "crumb": "Teams maken",
+    "stepsTitle": "Zo maak je willekeurige teams",
+    "steps": [
+      {
+        "title": "Plak de namen",
+        "text": "Eén naam per regel, of importeer een Excel-, CSV- of tekstbestand. De lijst kan maximaal 500 namen bevatten."
+      },
+      {
+        "title": "Kies de verdeling",
+        "text": "‘Aantal teams’ of ‘Personen per team’. De regel boven de teams laat al vóór de loting zien hoe groot de teams worden: ‘13 namen · 4 teams (4, 3, 3, 3)’."
+      },
+      {
+        "title": "Maak de teams",
+        "text": "Druk op ‘Teams maken’: de namen worden geschud en daarna één voor één uitgedeeld, zoals kaarten. ‘Nieuwe teams maken’ doet de hele loting opnieuw."
+      },
+      {
+        "title": "Bewaar de uitslag",
+        "text": "‘Kopiëren’ geeft de teams als tekst, klaar om in de groepsapp te plakken; ‘Link kopiëren’ geeft een adres dat deze uitslag weer opent; ‘Afdrukken’ zet ze op papier."
+      }
+    ],
+    "factsTitle": "Zo worden de teams geloot",
+    "factsLede": "Wat er gebeurt als je op de knop drukt.",
+    "facts": [
+      {
+        "title": "Eerst schudden, dan uitdelen",
+        "text": "De hele lijst wordt geschud door de cryptografische generator van je browser, <code>crypto.getRandomValues()</code>, en daarna worden de namen om de beurt over de teams verdeeld. Voor elk team heeft iedereen dezelfde kans."
+      },
+      {
+        "title": "Even grote teams",
+        "text": "De teams verschillen nooit meer dan één persoon in grootte. Kies je een aantal personen per team, dan blijft niemand alleen over: 13 mensen in tweetallen worden vijf duo’s en één trio."
+      },
+      {
+        "title": "Toeval, geen niveau",
+        "text": "De tool weet niets van leeftijd of niveau: hij loot, hij maakt de teams niet even sterk. Verderop lees je hoe je de sterkste spelers verdeelt."
+      },
+      {
+        "title": "Je namen blijven bij jou",
+        "text": "De lijst wordt in je browser bewaard en nergens naartoe gestuurd. De deellink zet de uitslag achter het #-teken, en dat deel van een adres sturen browsers niet naar de server."
+      }
+    ],
+    "usesTitle": "Waarvoor je willekeurige teams gebruikt",
+    "uses": [
+      {
+        "title": "Gymles en sportclub",
+        "text": "Teams in tien seconden, zonder dat moment waarop de aanvoerders om de beurt kiezen en iemand als laatste overblijft."
+      },
+      {
+        "title": "Groepswerk",
+        "text": "Tweetallen, drietallen of groepjes van vier voor een werkstuk, een presentatie of een practicum. De loting doorbreekt de vaste groepjes in de klas."
+      },
+      {
+        "title": "Toernooien en spelavonden",
+        "text": "Zaalvoetbal, padel, klaverjassen, een pubquiz: plak de namen, kies het aantal teams en zet de uitslag op het scherm."
+      },
+      {
+        "title": "Teamuitjes en heidagen",
+        "text": "Even grote tafels voor een workshop of een ijsbreker, met mensen die normaal niet samenwerken."
+      }
+    ],
+    "textTitle": "De sterkste spelers verdelen: loten uit potten",
+    "text": [
+      "Een loting die puur op toeval draait, kan je drie beste spelers in hetzelfde team zetten. Telt het niveau mee, doe dan wat ze bij de loting van grote toernooien doen: één pot per niveau. Eerst worden de geplaatste spelers geloot, één per team, daarna de rest van de groep.",
+      "Met deze tool gaat dat zo: plak alleen de sterkste spelers, evenveel als er teams zijn, en maak de teams; elk team krijgt er één. Noteer de uitslag, loot daarna de overige spelers met hetzelfde aantal teams en voeg de twee lotingen samen. Elk team heeft zijn sterke speler, en de rest is aan het toeval overgelaten."
+    ],
+    "faqTitle": "Vragen over teams maken",
+    "faq": [
+      {
+        "q": "Hoe maak ik willekeurige teams?",
+        "a": "Plak één naam per regel, kies een aantal teams of een aantal personen per team en druk op ‘Teams maken’. De lijst wordt geschud en de namen worden één voor één uitgedeeld. Gratis en zonder account."
+      },
+      {
+        "q": "Wat als het aantal niet precies uitkomt?",
+        "a": "De teams verschillen hooguit één persoon in grootte. Kies je een aantal personen per team, dan sluiten de overgebleven mensen aan bij de teams, of vormen ze een extra team als het er genoeg zijn: niemand blijft alleen over. De regel boven de teams toont de groottes al vóór de loting."
+      },
+      {
+        "q": "Zijn de teams even sterk?",
+        "a": "Nee. De loting is puur toeval en houdt geen rekening met niveau of leeftijd. Wil je de sterkste spelers verdelen, loot die dan eerst apart, één per team, en loot daarna de rest van de groep."
+      },
+      {
+        "q": "Kan de tool aanvoerders aanwijzen?",
+        "a": "Ja: zet ‘Per team een aanvoerder aanwijzen’ aan. De eerste naam die aan elk team wordt uitgedeeld, wordt als aanvoerder gemarkeerd. Omdat de lijst vóór het uitdelen wordt geschud, heeft iedereen evenveel kans om aanvoerder te worden."
+      },
+      {
+        "q": "Hoe bewaar of deel ik de uitslag?",
+        "a": "‘Kopiëren’ zet de teams als tekst op het klembord, klaar om in een bericht te plakken. ‘Link kopiëren’ geeft een adres dat deze uitslag met datum en tijd weer opent. ‘Afdrukken’ drukt alleen de teams af."
+      },
+      {
+        "q": "Bewijst de link dat de loting eerlijk was?",
+        "a": "Nee: de link bevat de uitslag, maar zegt niet hoeveel lotingen eraan voorafgingen. Staat er iets op het spel, loot dan waar de betrokkenen bij zijn."
+      },
+      {
+        "q": "Worden mijn namen bewaard?",
+        "a": "Alleen in je browser, zodat je ze bij je volgende bezoek terugvindt, ook in de andere tools om te loten. Er wordt niets naar een server gestuurd; ‘Wissen’ maakt de lijst leeg."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/willekeurige-volgorde",
+        "title": "Willekeurige volgorde",
+        "desc": "Dezelfde lijst, gehusseld en genummerd."
+      },
+      {
+        "href": "/random-nummer-generator",
+        "title": "Random nummer generator",
+        "desc": "Eén of meer getallen tussen twee grenzen."
+      },
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Eén naam tegelijk, voor de hele klas."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Leerling kiezen in de klas",
+        "desc": "Roep leerlingen één voor één op, niemand twee keer (Engels)."
+      }
+    ]
+  },
+  "willekeurige-volgorde": {
+    "lang": "nl",
+    "tool": "order",
+    "path": "/willekeurige-volgorde",
+    "locale": "nl_NL",
+    "title": "Willekeurige volgorde: hussel een lijst met namen",
+    "description": "Plak een lijst en loot een willekeurige volgorde: namen gehusseld en genummerd, voor spreekbeurten, presentaties en toernooien. Kopiëren, delen, printen.",
+    "h1": "Willekeurige volgorde",
+    "sub": "Hussel een lijst, krijg een genummerde volgorde",
+    "homeLabel": "Home",
+    "crumb": "Willekeurige volgorde",
+    "stepsTitle": "Zo loot je een willekeurige volgorde",
+    "steps": [
+      {
+        "title": "Plak je lijst",
+        "text": "Eén naam per regel: leerlingen, sprekers, teams, onderwerpen. Je kunt ook een Excel-, CSV- of tekstbestand importeren."
+      },
+      {
+        "title": "Loot de volgorde",
+        "text": "Druk op ‘Volgorde loten’. De hele lijst wordt gehusseld en elke naam krijgt zijn plek."
+      },
+      {
+        "title": "Laat zien, kopieer, druk af",
+        "text": "De volgorde is goed te lezen op het digibord. ‘Kopiëren’ geeft de genummerde lijst, ‘Link kopiëren’ een adres dat deze uitslag weer opent, ‘Afdrukken’ een vel om op te hangen."
+      }
+    ],
+    "factsTitle": "Zo wordt de volgorde geloot",
+    "factsLede": "Eén volledige schudbeurt, geen reeks losse trekkingen.",
+    "facts": [
+      {
+        "title": "Geschud volgens Fisher-Yates",
+        "text": "De tool schudt de lijst met het Fisher-Yates-algoritme en de cryptografische generator van de browser, <code>crypto.getRandomValues()</code>. Elke mogelijke volgorde is even waarschijnlijk: 120 volgordes bij 5 namen, ruim 3,6 miljoen bij 10."
+      },
+      {
+        "title": "Elke naam precies één keer",
+        "text": "Het is een trekking zonder terugleggen: niemand komt twee keer aan de beurt, niemand wordt vergeten. Twee gelijke regels tellen als twee personen; staat een naam er dubbel in, dan verschijnt er een knop om de dubbele namen te verwijderen."
+      },
+      {
+        "title": "Geen enkele plek bevoordeeld",
+        "text": "Bovenaan of onderaan je lijst staan maakt niets uit: iedereen heeft dezelfde kans op elke plek, de eerste net zo goed als de laatste."
+      },
+      {
+        "title": "Je namen blijven bij jou",
+        "text": "De lijst wordt in je browser bewaard en nergens naartoe gestuurd. De deellink zet de uitslag achter het #-teken, en dat deel van een adres sturen browsers niet naar de server."
+      }
+    ],
+    "usesTitle": "Wanneer je een willekeurige volgorde loot",
+    "uses": [
+      {
+        "title": "Spreekbeurten en presentaties",
+        "text": "De volgorde, geloot waar de hele klas bij is: geen discussie meer over wie als eerste moet."
+      },
+      {
+        "title": "Corvee en taakjes",
+        "text": "Wie wanneer de vaatwasser uitruimt, koffie haalt of klassendienst heeft: een rooster dat iedereen heeft zien loten."
+      },
+      {
+        "title": "Spellen en toernooien",
+        "text": "Wie mag beginnen, wie serveert eerst, wie krijgt welke baan: zonder opgevouwen briefjes."
+      },
+      {
+        "title": "Vergaderingen",
+        "text": "De volgorde van een rondje langs de velden, zodat niet altijd dezelfde persoon begint."
+      }
+    ],
+    "textTitle": "De hele volgorde in één keer, of één naam tegelijk?",
+    "text": [
+      "Twee manieren van loten, allebei even willekeurig. De hele volgorde in één keer loten past als je hem vooraf moet aankondigen of ophangen: iedereen weet wanneer hij aan de beurt is. Eén naam tegelijk trekken, met het <a class=\"link-ink\" href=\"/rad-van-fortuin\">rad van fortuin</a> en de knop ‘Winnaar verwijderen en draaien’, houdt de spanning erin: niemand weet wie de volgende is.",
+      "Wiskundig is het dezelfde trekking zonder terugleggen: in beide gevallen is elke volledige volgorde even waarschijnlijk. Kies dus op de sfeer die je wilt, niet op eerlijkheid."
+    ],
+    "faqTitle": "Vragen over een willekeurige volgorde",
+    "faq": [
+      {
+        "q": "Hoe zet ik een lijst in willekeurige volgorde?",
+        "a": "Plak één naam per regel en druk op ‘Volgorde loten’. De hele lijst wordt gehusseld en genummerd. Gratis, zonder account, en de lijst blijft in je browser."
+      },
+      {
+        "q": "Is de volgorde echt willekeurig?",
+        "a": "Ja. Het husselen gebeurt met crypto.getRandomValues(), de cryptografische generator van de browser, volgens de methode van Fisher-Yates: elke mogelijke volgorde heeft precies dezelfde kans."
+      },
+      {
+        "q": "Kan ik de volgorde van meerdere groepen loten?",
+        "a": "Ja, één groep tegelijk: plak de lijst van de eerste groep, loot, kopieer of druk de uitslag af en ga door met de volgende. Wil je mensen eerst in groepen verdelen, <a class=\"link-ink\" href=\"/teams-maken\">maak dan willekeurige teams</a>."
+      },
+      {
+        "q": "Kan ik onderwerpen willekeurig verdelen?",
+        "a": "Ja: loot eerst de volgorde van de leerlingen, dan die van de onderwerpen, en leg de twee lijsten plek voor plek naast elkaar. De eerste leerling krijgt het eerste onderwerp, enzovoort."
+      },
+      {
+        "q": "Hoe laat ik de volgorde op het digibord zien, of druk ik hem af?",
+        "a": "De uitslag verschijnt als een genummerd vel, in twee kolommen als de lijst lang is. ‘Afdrukken’ drukt alleen dat vel af, zonder de rest van de pagina."
+      },
+      {
+        "q": "Hoe laat ik zien dat er maar één keer is geloot?",
+        "a": "Loot waar de betrokkenen bij zijn: dat is het enige echte bewijs. De deellink opent de uitslag opnieuw met datum en tijd, maar zegt niet hoeveel lotingen eraan voorafgingen."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/teams-maken",
+        "title": "Teams maken",
+        "desc": "Dezelfde lijst, verdeeld in even grote teams."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Eén naam tegelijk, voor de spanning."
+      },
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/random-nummer-generator",
+        "title": "Random nummer generator",
+        "desc": "Eén of meer getallen tussen twee grenzen."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Leerling kiezen in de klas",
+        "desc": "Roep leerlingen één voor één op, niemand twee keer (Engels)."
+      }
+    ]
+  },
+  "random-nummer-generator": {
+    "lang": "nl",
+    "tool": "numbers",
+    "path": "/random-nummer-generator",
+    "locale": "nl_NL",
+    "title": "Random nummer generator: trek een willekeurig getal",
+    "description": "Trek één of meer willekeurige getallen tussen twee grenzen, met of zonder herhaling: voor een verloting, een winnend nummer of dobbelstenen. Gratis.",
+    "h1": "Random nummer generator",
+    "sub": "Eén of meer getallen tussen twee grenzen",
+    "homeLabel": "Home",
+    "crumb": "Random nummer generator",
+    "stepsTitle": "Zo trek je willekeurige getallen",
+    "steps": [
+      {
+        "title": "Kies het bereik",
+        "text": "Het laagste en het hoogste getal dat kan vallen, allebei inbegrepen: 1 t/m 100, 1 t/m 6 voor een dobbelsteen, 1 t/m het aantal verkochte loten bij een verloting."
+      },
+      {
+        "title": "Kies hoeveel getallen",
+        "text": "Van 1 tot en met 100 getallen per trekking. ‘Zonder herhaling’ zorgt ervoor dat hetzelfde getal niet twee keer valt."
+      },
+      {
+        "title": "Trek",
+        "text": "Druk op ‘Getallen trekken’: de ballen rollen er één voor één uit. Staat ‘Van laag naar hoog sorteren’ aan, dan komen ze op volgorde; ‘Kopiëren’ geeft de lijst, ‘Link kopiëren’ een adres dat deze uitslag weer opent."
+      }
+    ],
+    "factsTitle": "Zo worden de getallen getrokken",
+    "factsLede": "Waarom elk getal dezelfde kans heeft.",
+    "facts": [
+      {
+        "title": "Een cryptografische generator",
+        "text": "Elk getal komt uit <code>crypto.getRandomValues()</code>, de cryptografische generator van de browser, en niet uit een voorspelbare formule."
+      },
+      {
+        "title": "Geen enkel getal voorgetrokken",
+        "text": "De tool gooit de waarden weg die de trekking scheef zouden trekken (de zogeheten modulo-bias): elk getal in het bereik heeft precies dezelfde kans."
+      },
+      {
+        "title": "Met of zonder terugleggen",
+        "text": "‘Zonder herhaling’ is een trekking zonder terugleggen: een getal dat gevallen is, kan niet nog eens vallen. Zet die optie uit voor een trekking met terugleggen, zoals een dobbelsteen die je een paar keer gooit."
+      },
+      {
+        "title": "Er wordt niets verstuurd",
+        "text": "De trekking gebeurt in je browser. Je instellingen worden daar bewaard voor je volgende bezoek."
+      }
+    ],
+    "usesTitle": "Waarvoor je willekeurige getallen trekt",
+    "uses": [
+      {
+        "title": "Verloting bij club of school",
+        "text": "Nummer de loten, stel het bereik in van 1 tot en met het laatste verkochte lot en trek evenveel getallen als er prijzen zijn."
+      },
+      {
+        "title": "Winnaar van een winactie",
+        "text": "Nummer de inzendingen in de volgorde waarin ze binnenkwamen en trek één getal: dat nummer wijst de winnaar aan."
+      },
+      {
+        "title": "Dobbelstenen en spellen",
+        "text": "Vijf dobbelstenen voor Yahtzee, een twintigzijdige voor een rollenspel: stel het bereik in en zet ‘Zonder herhaling’ uit om meerdere dobbelstenen tegelijk te gooien."
+      },
+      {
+        "title": "Bingo thuis",
+        "text": "Van 1 t/m 75 of 1 t/m 90, afhankelijk van je bingokaarten: vraag evenveel getallen als er ballen zijn, met ‘Zonder herhaling’ aan en ‘Van laag naar hoog sorteren’ uit, en roep ze één voor één af in de volgorde waarin ze vielen."
+      }
+    ],
+    "textTitle": "Met of zonder terugleggen: welke kies je?",
+    "text": [
+      "Bij een trekking zonder terugleggen kan elk getal maar één keer vallen: denk aan een verloting, waar één lot één prijs wint. Bij een trekking met terugleggen gaat het getrokken getal terug in de pot, zoals bij een dobbelsteen: drie keer achter elkaar een 6 gooien kan gewoon.",
+      "Dat verschil verandert de kansen. Trek je 6 getallen zonder herhaling uit 1 t/m 49, dan zijn er 13.983.816 mogelijke combinaties, allemaal even waarschijnlijk. Met terugleggen staat elke trekking los van de vorige: een getal dat net gevallen is, heeft net zoveel kans om opnieuw te vallen als elk ander getal."
+    ],
+    "faqTitle": "Vragen over de random nummer generator",
+    "faq": [
+      {
+        "q": "Hoe trek ik een willekeurig getal?",
+        "a": "Vul het laagste en het hoogste getal in, laat ‘Aantal’ op 1 staan en druk op ‘Getallen trekken’. Beide grenzen doen mee in de trekking."
+      },
+      {
+        "q": "Is het echt willekeurig?",
+        "a": "Ja. De getallen komen uit crypto.getRandomValues(), de cryptografische generator van de browser, en de tool corrigeert de modulo-bias: elk getal in het bereik heeft precies dezelfde kans."
+      },
+      {
+        "q": "Kan ik meerdere getallen zonder herhaling trekken?",
+        "a": "Ja, tot 100 per trekking. Met ‘Zonder herhaling’ valt elk getal maar één keer, dus het bereik moet minstens zoveel getallen bevatten als je vraagt."
+      },
+      {
+        "q": "Kan ik negatieve of heel grote getallen gebruiken?",
+        "a": "Ja: hele getallen, ook negatieve, in een bereik van hooguit een miljard waarden. Kommagetallen worden niet ondersteund."
+      },
+      {
+        "q": "Hoe wijs ik met een getal de winnaar van een winactie aan?",
+        "a": "Nummer de deelnemers in een volgorde die iedereen kan controleren, bijvoorbeeld die van de reacties, maak de regel vooraf bekend en trek een getal tussen 1 en het aantal deelnemers. Wil je direct uit namen loten, gebruik dan het <a class=\"link-ink\" href=\"/rad-van-fortuin\">rad van fortuin</a>."
+      },
+      {
+        "q": "Kan deze tool lottogetallen voorspellen?",
+        "a": "Nee. Hij trekt willekeurige getallen: geen enkele tool kan een toekomstige trekking voorzien, en een getal dat al gevallen is, heeft bij de volgende trekking niet meer en niet minder kans."
+      }
+    ],
+    "linksTitle": "Meer manieren om te loten",
+    "links": [
+      {
+        "href": "/nl",
+        "title": "Draai aan het rad",
+        "desc": "Het rad: één winnaar, willekeurig gekozen uit je lijst."
+      },
+      {
+        "href": "/teams-maken",
+        "title": "Teams maken",
+        "desc": "Een lijst, verdeeld in even grote teams."
+      },
+      {
+        "href": "/willekeurige-volgorde",
+        "title": "Willekeurige volgorde",
+        "desc": "Een lijst, gehusseld en genummerd."
+      },
+      {
+        "href": "/rad-van-fortuin",
+        "title": "Rad van fortuin",
+        "desc": "Vul de namen in en draai."
+      },
+      {
+        "href": "/lootjes-trekken",
+        "title": "Lootjes trekken",
+        "desc": "Wie koopt voor wie: één privélink per persoon."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Kop of munt",
+        "desc": "Een munt die opgegooid wordt, precies 50/50 (Engels)."
+      }
+    ]
+  }
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   // </draw-lang ja>

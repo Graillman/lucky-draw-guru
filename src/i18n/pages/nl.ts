@@ -20,12 +20,13 @@ const page: LocalePage = {
   ],
   toolsTitle: 'Meer raderen',
   tools: [
+    { href: '/teams-maken', t: 'Teams maken', d: 'Plak de namen en deel de groep willekeurig in gelijke teams in.' },
+    { href: '/willekeurige-volgorde', t: 'Willekeurige volgorde', d: 'Wie is wanneer aan de beurt: een gehusselde, genummerde lijst.' },
+    { href: '/random-nummer-generator', t: 'Random nummer generator', d: 'Eén of meer getallen tussen twee grenzen, met of zonder herhaling.' },
     { href: '/rad-van-fortuin', t: 'Namenrad', d: 'Plak een lijst met namen en kies er willekeurig één.' },
     { href: '/lootjes-trekken', t: 'Lootjes trekken', d: 'Wie koopt voor wie: één privélink per persoon, zonder e-mail en zonder account.' },
     { href: '/wheel-spinner-for-presentations', t: 'Officiële loting met certificaat', d: 'Winnaars en reserves één voor één, een controleerbaar certificaat en een afbeelding voor je story (Engels).' },
-    { href: '/weighted-random-picker', t: 'Rad met percentages', d: 'Geef elke optie een eigen kans in procenten (Engels).' },
     { href: '/instagram-giveaway-picker', t: 'Instagram-winactie', d: 'Alle reacties op een bericht in één klik, zonder dubbele (Engels).' },
-    { href: '/random-number-generator', t: 'Willekeurig getal', d: 'Eén of meer getallen tussen twee grenzen, met of zonder herhaling (Engels).' },
   ],
   faqTitle: 'Veelgestelde vragen',
   faq: [

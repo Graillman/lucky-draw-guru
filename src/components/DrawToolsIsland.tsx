@@ -250,6 +250,38 @@ const UI: Record<string, Ui> = {
   },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
+  // Informal "je", as on the other Dutch pages; ‘…’ quotation marks. A range
+  // reads "1 t/m 100" (tot en met: both bounds included). "Lootjes trekken"
+  // stays the name of the Sinterklaas draw: here teams and an order are
+  // "geloot", numbers "getrokken".
+  nl: {
+    names: "Je namen", count: (n) => `${n} ${n === 1 ? "naam" : "namen"}`, placeholder: "Eén naam per regel", tooMany: `De lijst kan maximaal ${LIST_MAX} namen bevatten.`,
+    importFile: "Importeren", dedupe: (n) => `${n} ${n === 1 ? "dubbele naam" : "dubbele namen"} verwijderen`, clear: "Wissen",
+    byCount: "Aantal teams", bySize: "Personen per team", settings: "Verdeling van de groep", fewer: "Eén minder", more: "Eén meer",
+    captains: "Per team een aanvoerder aanwijzen", team: (i) => `Team ${i + 1}`, captain: "aanvoerder",
+    teamsSummary: (n, sizes) => {
+      const even = sizes.every((s) => s === sizes[0]);
+      return `${n} ${n === 1 ? "naam" : "namen"} · ${sizes.length} ${sizes.length === 1 ? "team" : "teams"} ${even ? `van ${sizes[0]}` : `(${sizes.join(", ")})`}`;
+    },
+    orderSummary: (n) => `${n} ${n === 1 ? "naam" : "namen"}, klaar om te loten`,
+    numbersSummary: (count, min, max, unique) => `${count} ${count === 1 ? "getal" : "getallen"} van ${min} t/m ${max}${unique && count > 1 ? ", zonder herhaling" : ""}`,
+    launch: { teams: "Teams maken", order: "Volgorde loten", numbers: "Getallen trekken" },
+    again: { teams: "Nieuwe teams maken", order: "Opnieuw loten", numbers: "Opnieuw trekken" },
+    from: "Van", to: "Tot en met", howMany: "Aantal", unique: "Zonder herhaling", sort: "Van laag naar hoog sorteren",
+    presets: "Veelgebruikte bereiken", span: (lo, hi) => `${lo} t/m ${hi}`,
+    errors: {
+      range: "Vul twee hele getallen in, het eerste lager dan het tweede.",
+      count: `Kies per trekking 1 tot en met ${NUMBERS_MAX} getallen.`,
+      unique: "Dit bereik bevat niet genoeg getallen voor een trekking zonder herhaling.",
+    },
+    needTwo: "Voeg minstens 2 namen toe.",
+    copy: "Kopiëren", copied: "Gekopieerd", link: "Link kopiëren", linkCopied: "Link gekopieerd", linkTooLong: "Te lang voor een link: kopieer de tekst.", print: "Afdrukken",
+    drawnAt: (d) => `Trekking van ${d}`, shared: "Uitslag geopend via een link", ownDraw: "Zelf loten",
+    orderHint: "De lijst zoals je hem hebt ingevuld. Loot de volgorde om te zien wie begint.",
+    privacy: "Je namen blijven in deze browser: er wordt niets verstuurd.", colon: ": ", locale: "nl",
+    importFailed: "Dit bestand kon niet worden gelezen. Probeer een .txt-, .csv- of .xlsx-bestand.",
+    examples: ["Emma", "Daan", "Julia", "Sem", "Sophie", "Lucas", "Tess", "Finn", "Mila", "Noah", "Saar", "Luuk"],
+  },
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   // </draw-lang ja>
