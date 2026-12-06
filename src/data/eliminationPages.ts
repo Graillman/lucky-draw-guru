@@ -1,7 +1,19 @@
-// The elimination wheel, in English and in French: the texts of each page
-// (components/EliminationPage.astro). Both pages show the home's wheel with
-// its elimination mode switched on (HomepageIsland, prop `elimination`): each
-// name drawn leaves the wheel and the last one left wins, with the ranking.
+// The elimination wheel, in each of its languages (ELIM_LANGS below): the
+// texts of each page (components/EliminationPage.astro). Every page shows the
+// home's wheel with its elimination mode switched on (HomepageIsland, prop
+// `elimination`): each name drawn leaves the wheel and the last one left
+// wins, with the ranking.
+//
+// The pages added after English and French are written for their own readers
+// (their classroom words, their party games), not translated line by line,
+// and speak to the reader as the rest of the site does in that language. They
+// say what the list does with a name typed twice: identical lines count once
+// (ParticipantInput keeps each name once), so nobody has two slices.
+//
+// Addresses: no competing tool was found with a page of its own for this draw
+// in these languages (search by page titles, December 2026), so each address
+// uses the words its speakers have for the format and follows the names of
+// the site's other wheels in that language: "ruleta de eliminación".
 //
 // Every sentence describes what the tool does (components/HomepageIsland.tsx,
 // lib/drawnOut.ts) and quotes its buttons as they are shown in that language
@@ -11,7 +23,9 @@
 // each spin, a name is still there after k spins with probability (n-k)/n, so
 // it leaves at any given spin, or stays last, with probability 1/n.
 
-export type ElimLang = 'en' | 'fr';
+/** The languages this page exists in; the first one is the default of the hreflang cluster. */
+export const ELIM_LANGS = ['en', 'fr', 'es'] as const;
+export type ElimLang = (typeof ELIM_LANGS)[number];
 
 interface Item { title: string; text: string }
 interface QA { q: string; a: string }
@@ -178,11 +192,74 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { href: "/tirage-au-sort-pondere", title: "Roue de la chance avec pourcentage", desc: "Une roue où chaque part a sa propre chance." },
     ],
   },
+  es: {
+    path: "/ruleta-de-eliminacion",
+    locale: "es_ES",
+    title: "Ruleta de eliminación: gana el último nombre que queda",
+    description: "Gira la ruleta: el nombre que sale queda eliminado. Sigue girando hasta que quede uno, el ganador, con la clasificación completa. Gratis, sin registro.",
+    h1: "Ruleta de eliminación",
+    free: "Gratis",
+    sub: "un nombre fuera en cada giro, gana el último que queda",
+    homeLabel: "Sorteo online",
+    homePath: "/sorteo-online",
+    crumb: "Ruleta de eliminación",
+    stepsTitle: "Cómo funciona la ruleta de eliminación",
+    steps: [
+      { title: "Escribe los nombres", text: "Un nombre por línea: escríbelos, pega una lista o usa «Importar» para cargar un archivo. El modo eliminación ya está activado." },
+      { title: "Gira la ruleta", text: "El nombre en el que se detiene queda eliminado: sale de la ruleta y de la lista, y el ticket te dice cuántos quedan." },
+      { title: "Pulsa «Continuar»", text: "El siguiente giro arranca al momento, con un nombre menos. Repite hasta que solo quede uno." },
+      { title: "Gana el último nombre", text: "Su ticket muestra la clasificación final: primero el ganador y después todos los demás, del último eliminado al primero." },
+    ],
+    runCaption: "Ocho nombres, siete giros, un ganador: la ruleta pierde una porción en cada giro.",
+    factsTitle: "Qué hace exactamente el modo eliminación",
+    factsLede: "Sin reglas ocultas: esto es todo lo que pasa entre el primer giro y el último.",
+    facts: [
+      { title: "Un nombre fuera en cada giro", text: "Cada giro saca uno de los nombres que siguen en la ruleta, todos con la misma probabilidad, gracias al generador criptográfico de tu navegador (<code>crypto.getRandomValues</code>)." },
+      { title: "Una clasificación, no solo un ganador", text: "El orden de eliminación clasifica toda la lista. El último eliminado queda segundo, el anterior, tercero, y así sucesivamente: suficiente para repartir varios premios en un solo sorteo." },
+      { title: "Todos pueden volver", text: "Debajo de la lista, un botón (por ejemplo, «Devolver los 3 nombres eliminados») devuelve cada nombre a su sitio, entre dos giros. Al terminar el sorteo, «Empezar de nuevo» hace lo mismo." },
+      { title: "Puede girar sola", text: "Debajo del interruptor del modo, activa «Seguir girando automáticamente»: después de cada eliminación, el siguiente giro arranca solo, hasta que queda un único nombre. «Pausar», en el ticket, detiene la espera." },
+      { title: "El sorteo se guarda", text: "Los nombres eliminados y la clasificación final se guardan en tu navegador, en tu propio dispositivo. Recarga la página o cierra la pestaña: el sorteo sigue donde lo dejaste." },
+    ],
+    fairTitle: "¿Es justo un sorteo por eliminación?",
+    fair: [
+      "Sí, y la cuenta es corta. Pongamos ocho nombres. En el primer giro, cada uno tiene 1 posibilidad entre 8 de quedar eliminado. Un nombre que sigue en la ruleta tiene después 1 entre 7 en el segundo giro, 1 entre 6 en el tercero, y así sucesivamente.",
+      "Multiplica los pasos y todos los puestos salen iguales: cada nombre tiene exactamente 1 posibilidad entre 8 de caer el primero, 1 entre 8 de quedar segundo y 1 entre 8 de ser el último en pie. La clasificación final es un orden al azar de tu lista, y todos los órdenes posibles son igual de probables.",
+      "Así que eliminar no cambia las probabilidades de nadie respecto a un único giro. Lo que cambia es el espectáculo: la emoción dura siete giros en lugar de uno, y al final tienes una clasificación completa. Si solo necesitas ese orden, sin los giros, el <a href=\"/orden-aleatorio\">orden aleatorio</a> te lo da en un clic.",
+      "Tampoco cambia nada escribir un nombre dos veces: dos líneas idénticas cuentan como una, y el contador que hay encima de la lista te dice cuántos nombres entran en el sorteo. Si dos personas se llaman igual, distínguelas, por ejemplo con la inicial del apellido.",
+    ],
+    usesTitle: "Cuándo eliminar es mejor que un solo sorteo",
+    uses: [
+      { title: "Sorteos y directos", text: "Tu público ve caer los nombres uno a uno, y el último en pie se lleva el premio. Con «Seguir girando automáticamente», basta con pulsar una vez «Girar la ruleta» para que toda la eliminación se haga sola mientras tú la comentas. Graba la pantalla: la grabación es tu prueba." },
+      { title: "En clase", text: "Usa el orden de eliminación como orden de las exposiciones, o deja que el último nombre que quede elija la siguiente actividad. Nadie sale dos veces y nadie se queda sin salir." },
+      { title: "Elegir entre varias opciones", text: "Películas, restaurantes, nombres para el equipo: pon todas las opciones en la ruleta y ve descartándolas una a una hasta que solo quede una." },
+      { title: "Fiestas y castigos", text: "Una ronda entre amigos en la que gana el último en pie, o la regla al revés: los tres primeros eliminados friegan los platos." },
+    ],
+    faqTitle: "Preguntas sobre la ruleta de eliminación",
+    faq: [
+      { q: "¿El último nombre que queda se elige de verdad al azar?", a: "Sí. Cada giro saca uno de los nombres que quedan con crypto.getRandomValues(), el generador criptográfico integrado en tu navegador, y todos los nombres que siguen en la ruleta tienen la misma probabilidad. La ruleta no tiene ningún ajuste para proteger un nombre ni para hacer que salga otro." },
+      { q: "¿El orden de eliminación favorece a alguien?", a: "No. Cada nombre tiene la misma probabilidad de ocupar cada puesto: con 10 nombres, 1 posibilidad entre 10 de caer el primero y 1 entre 10 de ganar. Escribir un nombre en varias líneas tampoco la cambia: las líneas idénticas cuentan como una sola." },
+      { q: "¿Puede la ruleta hacer sola toda la eliminación?", a: "Sí. Debajo del interruptor «Modo eliminación», activa «Seguir girando automáticamente»: pulsa una vez «Girar la ruleta» y la ruleta elimina los nombres uno tras otro hasta dar con el ganador. Cada nombre eliminado se queda unos segundos en pantalla; «Pausar», en el ticket, detiene la espera y «Continuar» lanza el siguiente giro." },
+      { q: "¿Puedo recuperar los nombres eliminados?", a: "Sí, entre dos giros: debajo de la lista, un botón (por ejemplo, «Devolver los 3 nombres eliminados») devuelve cada uno a su sitio. Al terminar el sorteo, «Empezar de nuevo» hace lo mismo." },
+      { q: "¿Puedo volver a ver la clasificación después de cerrar el ticket del ganador?", a: "Sí. Debajo del botón «Empezar de nuevo» aparece un enlace «Clasificación final» que la vuelve a abrir, incluso después de recargar la página. Desde el ticket puedes copiar la clasificación o compartirla." },
+      { q: "¿Qué pasa si escribo el mismo nombre dos veces?", a: "Cuenta una sola vez: dos líneas idénticas son un único nombre para la ruleta, con una sola porción y la misma probabilidad que los demás. Si hay dos personas con el mismo nombre, añade algo que las distinga, como la inicial del apellido: así serán dos nombres en la ruleta." },
+      { q: "¿Se puede desactivar la eliminación?", a: "Sí, con el interruptor «Modo eliminación», debajo de la lista. A partir de ahí la ruleta señala un ganador en cada giro y ningún nombre sale de ella. El mismo interruptor está en la <a href=\"/sorteo-online\">ruleta principal</a>, donde está apagado hasta que tú lo actives." },
+      { q: "¿Cuánto dura un sorteo por eliminación?", a: "Un giro por cada nombre eliminado: 7 giros para 8 nombres, 29 para una clase de 30. Para una lista mucho más larga, el <a href=\"/orden-aleatorio\">orden aleatorio</a> da la clasificación completa en un clic." },
+      { q: "¿Es gratis?", a: "Sí, y no hay que crear ninguna cuenta. La web se financia con publicidad." },
+    ],
+    linksTitle: "Otros sorteos",
+    links: [
+      { href: "/sorteo-online", title: "Sorteo online", desc: "La ruleta principal: un ganador en cada giro." },
+      { href: "/orden-aleatorio", title: "Orden aleatorio", desc: "Toda la lista en un orden al azar, en un clic." },
+      { href: "/rueda-de-la-suerte", title: "Ruleta de nombres", desc: "Pega una lista de nombres y saca uno al azar." },
+      { href: "/generador-de-equipos-aleatorios", title: "Generador de equipos aleatorios", desc: "Equipos del mismo tamaño, hechos al azar." },
+      { href: "/generador-de-numeros-aleatorios", title: "Generador de números aleatorios", desc: "Uno o varios números entre dos límites." },
+      { href: "/ruleta-con-porcentajes", title: "Ruleta con porcentajes", desc: "Una ruleta en la que cada opción tiene su propia probabilidad." },
+    ],
+  },
 };
 
-/** The two pages are language versions of each other. */
-export const ELIMINATION_HREFLANG = [
-  { hreflang: 'en', href: SITE + ELIMINATION_PAGES.en.path },
-  { hreflang: 'fr', href: SITE + ELIMINATION_PAGES.fr.path },
-  { hreflang: 'x-default', href: SITE + ELIMINATION_PAGES.en.path },
+/** The pages are language versions of each other: each one names them all, and the English page is the default. */
+export const ELIMINATION_HREFLANG: { hreflang: string; href: string }[] = [
+  ...ELIM_LANGS.map((lang) => ({ hreflang: lang as string, href: SITE + ELIMINATION_PAGES[lang].path })),
+  { hreflang: 'x-default', href: SITE + ELIMINATION_PAGES[ELIM_LANGS[0]].path },
 ];
