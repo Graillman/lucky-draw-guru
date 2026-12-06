@@ -253,6 +253,44 @@ const UI: Record<string, Ui> = {
   })(),
   // </draw-lang ru>
   // <draw-lang pl> Polish
+  // Informal "ty", as on /pl. Plurals: 1 imię; 2–4, 22–24… imiona; 0, 5–21, 25… imion.
+  pl: ((): Ui => {
+    const plural = (n: number, one: string, few: string, many: string) => {
+      const d = n % 10, h = n % 100;
+      return n === 1 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+    };
+    const names = (n: number) => `${n} ${plural(n, "imię", "imiona", "imion")}`;
+    return {
+      names: "Imiona", count: names, placeholder: "Jedno imię w wierszu", tooMany: `Lista mieści najwyżej ${LIST_MAX} imion.`,
+      importFile: "Importuj", dedupe: (n) => `Usuń ${n} ${plural(n, "duplikat", "duplikaty", "duplikatów")}`, clear: "Wyczyść",
+      byCount: "Liczba drużyn", bySize: "Osób w drużynie", settings: "Jak podzielić grupę", fewer: "Zmniejsz", more: "Zwiększ",
+      captains: "Wyznacz kapitanów", team: (i) => `Drużyna ${i + 1}`, captain: "kapitan",
+      // "12 imion · 3 drużyny po 4"; one team needs no size (it holds every name).
+      teamsSummary: (n, sizes) => {
+        const even = sizes.every((s) => s === sizes[0]);
+        const teams = `${sizes.length} ${plural(sizes.length, "drużyna", "drużyny", "drużyn")}`;
+        return `${names(n)} · ${teams}${sizes.length === 1 ? "" : even ? ` po ${sizes[0]}` : ` (${sizes.join(", ")})`}`;
+      },
+      orderSummary: (n) => `${names(n)}: o kolejności zdecyduje los`,
+      numbersSummary: (count, min, max, unique) => `${count} ${plural(count, "liczba", "liczby", "liczb")} od ${min} do ${max}${unique && count > 1 ? ", bez powtórzeń" : ""}`,
+      launch: { teams: "Losuj drużyny", order: "Losuj kolejność", numbers: "Losuj liczby" },
+      again: { teams: "Losuj nowe drużyny", order: "Losuj nową kolejność", numbers: "Losuj jeszcze raz" },
+      from: "Od", to: "Do", howMany: "Ile liczb", unique: "Bez powtórzeń", sort: "Sortuj rosnąco",
+      presets: "Popularne zakresy", span: (lo, hi) => `${lo}–${hi}`,
+      errors: {
+        range: "Wpisz dwie liczby całkowite: pierwsza nie może być większa od drugiej, a zakres nie może przekraczać miliarda liczb.",
+        count: `Od 1 do ${NUMBERS_MAX} liczb w jednym losowaniu.`,
+        unique: "W tym zakresie jest za mało liczb, żeby losować bez powtórzeń.",
+      },
+      needTwo: "Dodaj co najmniej 2 imiona.",
+      copy: "Kopiuj", copied: "Skopiowano", link: "Kopiuj link", linkCopied: "Link skopiowany", linkTooLong: "Wynik jest za długi na link: skopiuj tekst.", print: "Drukuj",
+      drawnAt: (d) => `Wylosowano: ${d}`, shared: "Wynik otwarty z linku", ownDraw: "Zrób własne losowanie",
+      orderHint: "Lista w kolejności, w jakiej została wpisana. Wylosuj kolejność, żeby wiedzieć, kto jest pierwszy.",
+      privacy: "Imiona zostają w tej przeglądarce: nic nie jest wysyłane.", colon: ": ", locale: "pl",
+      importFailed: "Nie udało się odczytać tego pliku. Spróbuj z plikiem .txt, .csv lub .xlsx.",
+      examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip", "Zofia", "Jan", "Hanna", "Aleksander"],
+    };
+  })(),
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   // </draw-lang tr>

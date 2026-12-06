@@ -19,7 +19,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ru: { '/random-number-picker': '/generator-sluchainykh-chisel', '/random-number-generator': '/generator-sluchainykh-chisel', '/random-team-generator': '/razdelit-na-komandy', '/list-randomizer': '/peremeshat-spisok' },
   // </draw-lang ru>
   // <draw-lang pl> Polish
-  pl: {},
+  pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc' },
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   tr: {},
@@ -105,7 +105,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   nl: [SANTA.nl],
   // </draw-lang nl>
   // <draw-lang pl> Polish
-  pl: [SANTA.pl],
+  pl: [
+    SANTA.pl,
+    { path: '/losowanie-druzyn', label: 'Losowanie drużyn', subtitle: 'Równe drużyny z listy imion', icon: 'teams' },
+    { path: '/losowa-kolejnosc', label: 'Losowa kolejność', subtitle: 'Lista przetasowana i ponumerowana', icon: 'order' },
+  ],
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   tr: [SANTA.tr],
