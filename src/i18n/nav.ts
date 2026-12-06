@@ -28,6 +28,11 @@ const SANTA: Record<string, ToolLink> = {
   nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
   pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdej osoby', icon: 'santa' },
   tr: { path: '/yilbasi-cekilisi', label: 'Yılbaşı çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
+  ru: { path: '/tainyi-santa', label: 'Тайный Санта', subtitle: 'Личная ссылка для каждого', icon: 'santa' },
+  uk: { path: '/taiemnyi-santa', label: 'Таємний Санта', subtitle: 'Особисте посилання для кожного', icon: 'santa' },
+  cs: { path: '/tajny-santa', label: 'Tajný Santa', subtitle: 'Soukromý odkaz pro každého', icon: 'santa' },
+  sv: { path: '/hemlig-tomte', label: 'Hemlig tomte', subtitle: 'En privat länk per person', icon: 'santa' },
+  ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
 };
 
 /** Tools outside the list common to every language: Secret Santa (nine languages), teams and order of passage (English, French, Spanish, Portuguese, German, Italian), the elimination wheel, the presentation and fantasy wheels (English and French). */
@@ -71,6 +76,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   nl: [SANTA.nl],
   pl: [SANTA.pl],
   tr: [SANTA.tr],
+  ru: [SANTA.ru],
+  uk: [SANTA.uk],
+  cs: [SANTA.cs],
+  sv: [SANTA.sv],
+  ro: [SANTA.ro],
 };
 
 /** The tools present in every language, with the address of their English page, ordered by search traffic. */

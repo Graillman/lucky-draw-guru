@@ -2,7 +2,7 @@
 // set per language. The page around the tool has its own texts in
 // data/secretSantaPages.ts.
 
-export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "pl" | "tr";
+export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "pl" | "tr" | "ru" | "uk" | "cs" | "sv" | "ro";
 
 export interface SantaStrings {
   /** BCP 47 tag used to write dates. */
@@ -1115,7 +1115,15 @@ const tr: SantaStrings = {
   examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
 };
 
-export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl, pl, tr };
+// Russian, Ukrainian, Czech, Swedish, Romanian: written by their own pass
+// (until then, the English words with the language's date format).
+const ru: SantaStrings = { ...en, locale: "ru" };
+const uk: SantaStrings = { ...en, locale: "uk" };
+const cs: SantaStrings = { ...en, locale: "cs" };
+const sv: SantaStrings = { ...en, locale: "sv" };
+const ro: SantaStrings = { ...en, locale: "ro" };
+
+export const SANTA_STRINGS: Record<SantaLang, SantaStrings> = { en, fr, es, pt, de, it, nl, pl, tr, ru, uk, cs, sv, ro };
 
 export const santaStrings = (lang: string | undefined): SantaStrings =>
   SANTA_STRINGS[(lang ?? "en") as SantaLang] ?? en;

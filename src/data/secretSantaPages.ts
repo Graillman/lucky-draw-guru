@@ -673,7 +673,15 @@ const tr: SantaPage = {
   ],
 };
 
-export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl, pl, tr };
+// Russian, Ukrainian, Czech, Swedish, Romanian: placeholders until their
+// texts are written (never published as they are).
+const ru: SantaPage = { ...en, lang: "ru", locale: "ru_RU", hreflang: "ru", path: "/tainyi-santa" };
+const uk: SantaPage = { ...en, lang: "uk", locale: "uk_UA", hreflang: "uk", path: "/taiemnyi-santa" };
+const cs: SantaPage = { ...en, lang: "cs", locale: "cs_CZ", hreflang: "cs", path: "/tajny-santa" };
+const sv: SantaPage = { ...en, lang: "sv", locale: "sv_SE", hreflang: "sv", path: "/hemlig-tomte" };
+const ro: SantaPage = { ...en, lang: "ro", locale: "ro_RO", hreflang: "ro", path: "/mos-craciun-secret" };
+
+export const SANTA_PAGES: Record<SantaLang, SantaPage> = { en, fr, es, pt, de, it, nl, pl, tr, ru, uk, cs, sv, ro };
 
 const BASE = "https://realwheelpicker.com";
 
