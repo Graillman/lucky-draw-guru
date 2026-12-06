@@ -1,0 +1,63 @@
+---
+// The Secret Santa questionnaire: questions to send the group before the
+// draw, on a sheet with a line under each one, and a button that copies them
+// as plain text, numbered, for a group chat.
+import { bandClasses, type Tint } from "../bands/bandClasses";
+interface Props {
+  title: string;
+  lede?: string;
+  questions: string[];
+  note?: string;
+  /** First line of the copied text, before the questions. */
+  intro?: string;
+  copy: string;
+  copied: string;
+  tint?: Tint;
+  id?: string;
+}
+const { title, lede, questions, note, intro, copy, copied, tint, id } = Astro.props;
+const text = [intro, intro ? "" : undefined, ...questions.map((q, i) => `${i + 1}. ${q}`)]
+  .filter((l) => l !== undefined)
+  .join("\n");
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class="xm-quiz">
+    <ol class:list={["xm-quiz-list", questions.length > 6 && "is-two-cols"]} style={`--rows: ${Math.ceil(questions.length / 2)}`}>
+      {questions.map((q) => <li>{q}</li>)}
+    </ol>
+    <div class="xm-quiz-actions">
+      <button type="button" class="xm-quiz-copy" data-quiz-copy data-text={text} data-done={copied}>{copy}</button>
+      <span class="sr-only" role="status" data-quiz-status></span>
+    </div>
+  </div>
+  {note && <p class="xm-words-note" set:html={note} />}
+  <script is:inline>
+    (function () {
+      var section = document.currentScript.parentNode;
+      var button = section.querySelector('[data-quiz-copy]');
+      var status = section.querySelector('[data-quiz-status]');
+      if (!button) return;
+      var label = button.textContent;
+      function done() {
+        button.textContent = button.getAttribute('data-done');
+        if (status) status.textContent = button.getAttribute('data-done');
+        setTimeout(function () { button.textContent = label; if (status) status.textContent = ''; }, 2200);
+      }
+      function fallback(text) {
+        var t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+        document.body.removeChild(t);
+      }
+      button.addEventListener('click', function () {
+        var text = button.getAttribute('data-text');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(text); });
+        } else fallback(text);
+      });
+    })();
+  </script>
+</section>

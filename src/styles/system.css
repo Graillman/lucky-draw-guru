@@ -5311,6 +5311,64 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 }
 .dark .xm-price span { box-shadow: none; }
 
+/* The questionnaire: a sheet of questions, each with a dotted line to answer on. */
+.xm-quiz {
+  margin-top: 2rem;
+  max-width: 62rem;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: 0 14px 30px -24px rgb(0 0 0 / 0.45);
+}
+.xm-quiz-list { display: grid; gap: 1.15rem 2.75rem; counter-reset: quiz; }
+@media (min-width: 760px) {
+  .xm-quiz-list.is-two-cols { grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; }
+}
+.xm-quiz-list li {
+  position: relative;
+  padding-left: 2.35rem;
+  counter-increment: quiz;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.xm-quiz-list li::before {
+  content: counter(quiz);
+  position: absolute;
+  left: 0;
+  top: -0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #b8283e;
+  color: #fff8ec;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.xm-quiz-list li::after {
+  content: "";
+  display: block;
+  margin-top: 0.7rem;
+  border-bottom: 1.5px dotted hsl(var(--muted-foreground) / 0.45);
+}
+.xm-quiz-actions { margin-top: 1.6rem; }
+.xm-quiz-copy {
+  min-height: 44px;
+  padding: 0.65rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1e6a4b;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.xm-quiz-copy:hover { background: #17573d; }
+.xm-quiz-copy:focus-visible { outline: 3px solid #e7b450; outline-offset: 3px; }
+
 /* What to write on the card: each line on a small card, in the storybook italic. */
 .xm-words { display: grid; gap: 2rem 2.5rem; margin-top: 2.25rem; }
 @media (min-width: 640px) { .xm-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

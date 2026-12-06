@@ -56,6 +56,15 @@ export interface SantaPage {
   colleagueLede?: string;
   colleague?: IdeaTier[];
   colleagueNote?: string;
+  /** Questions to send the group before the draw, and a button that copies them. */
+  questionsTitle?: string;
+  questionsLede?: string;
+  questions?: string[];
+  questionsNote?: string;
+  /** First line of the copied text. */
+  questionsIntro?: string;
+  questionsCopy?: string;
+  questionsCopied?: string;
   /** What to write on the card: groups of lines, and two tips. */
   wordsTitle?: string;
   wordsLede?: string;
@@ -142,6 +151,24 @@ const en: SantaPage = {
     { budget: "Best avoided", items: ["Perfume and cosmetics: too personal", "Clothes, in the right size… or not", "Alcohol, unless you know they drink", "Anything about diets, age or hair loss", "Jokes only you find funny", "A regifted present people will recognize"] },
   ],
   colleagueNote: "Don’t know their tastes? Ask a close coworker discreetly, or read the wishes written before the draw.",
+  questionsTitle: "Secret Santa questionnaire",
+  questionsLede: "Ten questions to send the group before the draw. Each answer helps whoever draws that name find something they will really use.",
+  questions: [
+    "What are your favorite colors?",
+    "Which snack or sweet treat do you love?",
+    "Coffee, tea or hot chocolate?",
+    "What do you like to do on weekends?",
+    "A book, film, show or band you love?",
+    "Do you collect anything?",
+    "Anything you can’t eat, drink or use (allergies, diet)?",
+    "Your size, if clothes or socks are welcome?",
+    "Something you would love but never buy for yourself?",
+    "What would you rather not get (one more mug, a candle…)?",
+  ],
+  questionsNote: "Gather the answers, cut each one down to a line and paste it next to the name in the Wishes section of the draw (140 characters): only the person who draws that name will see it.",
+  questionsIntro: "Secret Santa: a few questions so your Santa knows what you like.",
+  questionsCopy: "Copy the questions",
+  questionsCopied: "Questions copied",
   wordsTitle: "What to write in a Secret Santa card",
   wordsLede: "A few lines for the card or the gift tag, signed “Your Secret Santa”.",
   words: [
@@ -262,6 +289,24 @@ const fr: SantaPage = {
     { budget: "À éviter", items: ["Le parfum et les cosmétiques : trop personnels", "Les vêtements, à la bonne taille… ou pas", "L’alcool, si vous ne savez pas s’il en boit", "Tout ce qui parle de régime, d’âge ou de calvitie", "Les blagues qui ne font rire que vous", "Le cadeau recyclé qu’on reconnaît"] },
   ],
   colleagueNote: "Vous ne connaissez pas ses goûts ? Demandez discrètement à un collègue proche, ou lisez les envies notées avant le tirage.",
+  questionsTitle: "Questionnaire Secret Santa",
+  questionsLede: "Dix questions à envoyer au groupe avant le tirage. Chaque réponse aide celui qui tirera ce prénom à trouver un cadeau qui servira vraiment.",
+  questions: [
+    "Vos couleurs préférées ?",
+    "Un en-cas ou une gourmandise que vous adorez ?",
+    "Café, thé ou chocolat chaud ?",
+    "Ce que vous aimez faire le week-end ?",
+    "Un livre, un film, une série ou un groupe que vous aimez ?",
+    "Vous collectionnez quelque chose ?",
+    "Ce que vous ne pouvez pas manger, boire ou utiliser (allergies, régime) ?",
+    "Votre taille, si un vêtement ou des chaussettes vous feraient plaisir ?",
+    "Une chose qui vous ferait plaisir mais que vous ne vous offririez jamais ?",
+    "Ce que vous préférez ne pas recevoir (encore un mug, une bougie…) ?",
+  ],
+  questionsNote: "Rassemblez les réponses, résumez chacune en une ligne et collez-la à côté du prénom, dans la partie « Envies de chacun » du tirage (140 caractères) : seule la personne qui tire ce prénom la verra.",
+  questionsIntro: "Secret Santa : quelques questions pour que votre Santa sache ce qui vous plaît.",
+  questionsCopy: "Copier les questions",
+  questionsCopied: "Questions copiées",
   wordsTitle: "Idées de mots pour un Secret Santa",
   wordsLede: "Quelques lignes à écrire sur la carte ou l’étiquette du cadeau, à signer « Ton Père Noël secret ».",
   words: [
