@@ -113,7 +113,7 @@ function CookieConsentBannerInner() {
       <button
         onClick={() => setCollapsed(false)}
         aria-label={t.cookieTitle}
-        className="fixed bottom-3 right-3 z-[9999] px-3 py-1.5 rounded-full bg-card border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        className="fixed bottom-3 left-3 rtl:left-auto rtl:right-3 z-[9999] px-3 py-1.5 rounded-full bg-card border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
       >
         {t.cookieTitle}
       </button>
@@ -122,13 +122,15 @@ function CookieConsentBannerInner() {
 
   // Compact on purpose: on a phone the previous card (title, close button, text,
   // buttons) was 190px tall and covered the launch button. Two answers of equal
-  // weight, one tap each.
+  // weight, one tap each. On a computer it stands in the bottom corner on the
+  // wheel's side (left; right in Arabic), never over the panel's launch button
+  // and action bar.
   return (
     <div
       role="dialog"
       aria-label={t.cookieTitle}
       aria-live="polite"
-      className="fixed bottom-2 left-2 right-2 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
+      className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto sm:rtl:left-auto sm:rtl:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
     >
       <p className="text-xs text-muted-foreground leading-relaxed">
         {t.cookieMessageBefore}{gap}
