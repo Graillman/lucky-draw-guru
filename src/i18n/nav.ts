@@ -34,10 +34,10 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ko: { '/random-number-picker': '/raendeom-sutja-saengseonggi', '/random-number-generator': '/raendeom-sutja-saengseonggi', '/random-team-generator': '/tim-nanugi', '/list-randomizer': '/sunseo-jeonghagi' },
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
-  vi: {},
+  vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien' },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
-  id: {},
+  id: { '/random-number-picker': '/angka-acak', '/random-number-generator': '/angka-acak', '/random-team-generator': '/bagi-kelompok', '/list-randomizer': '/acak-urutan' },
   // </draw-lang id>
 };
 
@@ -138,10 +138,16 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   ],
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
-  vi: [],
+  vi: [
+    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau, chia ngẫu nhiên', icon: 'teams' },
+    { path: '/sap-xep-ngau-nhien', label: 'Sắp xếp ngẫu nhiên', subtitle: 'Danh sách xáo trộn, có đánh số', icon: 'order' },
+  ],
   // </draw-lang vi>
   // <draw-lang id> Indonesian
-  id: [],
+  id: [
+    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, diundi acak', icon: 'teams' },
+    { path: '/acak-urutan', label: 'Acak urutan', subtitle: 'Daftar diacak dan diberi nomor', icon: 'order' },
+  ],
   // </draw-lang id>
 };
 

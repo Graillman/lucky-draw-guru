@@ -98,8 +98,14 @@ export type DrawSlug =
   | 'raendeom-sutja-saengseonggi'
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
+  | 'chia-nhom-ngau-nhien'
+  | 'sap-xep-ngau-nhien'
+  | 'quay-so-ngau-nhien'
   // </draw-lang vi>
   // <draw-lang id> Indonesian
+  | 'bagi-kelompok'
+  | 'acak-urutan'
+  | 'angka-acak'
   // </draw-lang id>
   ;
 
@@ -4121,8 +4127,780 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
   }
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
+  , "chia-nhom-ngau-nhien": {
+    "lang": "vi",
+    "tool": "teams",
+    "path": "/chia-nhom-ngau-nhien",
+    "locale": "vi_VN",
+    "title": "Chia nhóm ngẫu nhiên: chia đội đều nhau từ danh sách tên",
+    "description": "Dán danh sách tên, chọn số nhóm hoặc số người mỗi nhóm: các nhóm đều nhau, chia ngẫu nhiên. Sao chép, chia sẻ hoặc in kết quả. Miễn phí, không cần đăng ký.",
+    "h1": "Chia nhóm ngẫu nhiên",
+    "sub": "Các nhóm đều nhau, chia hoàn toàn ngẫu nhiên",
+    "homeLabel": "Trang chủ",
+    "crumb": "Chia nhóm ngẫu nhiên",
+    "stepsTitle": "Cách chia nhóm ngẫu nhiên",
+    "steps": [
+      {
+        "title": "Dán danh sách tên",
+        "text": "Mỗi dòng một tên, hoặc bấm “Nhập tệp” để lấy tên từ tệp Excel, CSV hay TXT. Danh sách nhận tối đa 500 tên."
+      },
+      {
+        "title": "Chọn cách chia",
+        "text": "“Số nhóm” hoặc “Số người mỗi nhóm”. Dòng phía trên các nhóm cho biết trước kết quả: “13 tên · 4 nhóm (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Chia nhóm",
+        "text": "Bấm “Chia nhóm”: danh sách được xáo trộn rồi chia lần lượt từng tên một, như chia bài. “Chia lại nhóm” bốc thăm lại từ đầu."
+      },
+      {
+        "title": "Lưu kết quả",
+        "text": "“Sao chép” lấy danh sách các nhóm ở dạng văn bản, để dán ngay vào nhóm Zalo của lớp; “Sao chép liên kết” tạo một địa chỉ mở lại đúng kết quả này; “In” để in ra giấy."
+      }
+    ],
+    "factsTitle": "Các nhóm được chia như thế nào",
+    "factsLede": "Những gì công cụ làm khi bạn bấm nút.",
+    "facts": [
+      {
+        "title": "Xáo trộn rồi chia lần lượt",
+        "text": "Cả danh sách được xáo trộn bằng bộ sinh số ngẫu nhiên mật mã của trình duyệt, <code>crypto.getRandomValues()</code>, rồi các tên được chia lần lượt cho từng nhóm. Ai cũng có cơ hội như nhau để vào bất kỳ nhóm nào."
+      },
+      {
+        "title": "Các nhóm đều nhau",
+        "text": "Các nhóm không bao giờ chênh nhau quá một người. Khi chọn số người mỗi nhóm, không ai bị lẻ ra một mình: 13 người chia nhóm đôi sẽ thành năm nhóm 2 người và một nhóm 3 người."
+      },
+      {
+        "title": "Ngẫu nhiên, không xét trình độ",
+        "text": "Công cụ không biết ai chơi giỏi hơn hay ai lớn tuổi hơn: nó chỉ bốc thăm, không cân bằng lực lượng. Bên dưới có cách để rải đều những người giỏi nhất."
+      },
+      {
+        "title": "Danh sách tên ở lại với bạn",
+        "text": "Danh sách được lưu trong trình duyệt của bạn và không bao giờ được gửi đi. Liên kết chia sẻ chứa kết quả sau dấu #, phần địa chỉ mà trình duyệt không gửi tới máy chủ."
+      }
+    ],
+    "usesTitle": "Chia nhóm ngẫu nhiên để làm gì",
+    "uses": [
+      {
+        "title": "Giờ thể dục và đá bóng",
+        "text": "Chia đội trong mười giây, không còn cảnh hai đội trưởng chọn qua chọn lại và có bạn bị gọi tên sau cùng."
+      },
+      {
+        "title": "Học nhóm và thuyết trình",
+        "text": "Nhóm đôi, nhóm ba hay nhóm bốn cho giờ thảo luận, dự án hay bài thuyết trình. Bốc thăm giúp tách những nhóm bạn lúc nào cũng ngồi chung."
+      },
+      {
+        "title": "Giải đấu với bạn bè",
+        "text": "Cầu lông đôi, pickleball, board game hay Liên Quân 5 đấu 5: dán tên cả hội, chọn số nhóm rồi chiếu kết quả lên màn hình."
+      },
+      {
+        "title": "Team building và hội thảo",
+        "text": "Các bàn có số người bằng nhau cho buổi workshop hay trò chơi phá băng, ghép những người thường ngày ít khi làm việc cùng nhau."
+      }
+    ],
+    "textTitle": "Rải đều người giỏi: bốc thăm hạt giống trước",
+    "text": [
+      "Bốc thăm thuần túy có thể dồn ba người giỏi nhất vào cùng một đội. Nếu trình độ quan trọng, hãy làm như các lễ bốc thăm chia bảng bóng đá: xếp người chơi theo từng mức trình độ, bốc các hạt giống trước, mỗi đội một người, rồi mới bốc những người còn lại.",
+      "Với công cụ này, chỉ dán tên những người giỏi nhất, đúng bằng số nhóm, rồi bấm “Chia nhóm”: mỗi nhóm nhận một người. Ghi lại kết quả, làm lại với những người còn lại và giữ nguyên số nhóm, rồi ghép kết quả hai lần bốc thăm theo số nhóm. Nhóm nào cũng có một người giỏi, phần còn lại hoàn toàn do may rủi."
+    ],
+    "faqTitle": "Câu hỏi về chia nhóm ngẫu nhiên",
+    "faq": [
+      {
+        "q": "Làm sao để chia nhóm ngẫu nhiên?",
+        "a": "Dán mỗi dòng một tên, chọn số nhóm hoặc số người mỗi nhóm, rồi bấm “Chia nhóm”. Danh sách được xáo trộn và các tên được chia lần lượt từng người một. Miễn phí, không cần đăng ký."
+      },
+      {
+        "q": "Nếu số người không chia hết thì sao?",
+        "a": "Các nhóm chênh nhau tối đa một người. Khi chọn số người mỗi nhóm, những người dư ra sẽ được xếp thêm vào các nhóm, hoặc lập thêm một nhóm khi đủ đông: không ai phải đứng một mình. Dòng phía trên các nhóm cho biết số người của từng nhóm trước khi bốc thăm."
+      },
+      {
+        "q": "Các nhóm có cân bằng về trình độ không?",
+        "a": "Không. Kết quả hoàn toàn ngẫu nhiên, không tính đến trình độ hay tuổi tác. Muốn rải đều người giỏi, hãy bốc thăm riêng họ trước, mỗi nhóm một người, rồi bốc thăm những người còn lại."
+      },
+      {
+        "q": "Có chọn được nhóm trưởng không?",
+        "a": "Có: bật “Chọn nhóm trưởng cho mỗi nhóm”. Tên đầu tiên được chia vào mỗi nhóm sẽ được đánh dấu là nhóm trưởng. Vì danh sách đã được xáo trộn trước khi chia, ai cũng có cơ hội như nhau."
+      },
+      {
+        "q": "Làm sao lưu hoặc gửi kết quả?",
+        "a": "“Sao chép” đưa danh sách các nhóm vào bộ nhớ tạm, dán được ngay vào tin nhắn. “Sao chép liên kết” tạo một địa chỉ mở lại kết quả này kèm thời điểm bốc thăm. “In” chỉ in các nhóm."
+      },
+      {
+        "q": "Liên kết có chứng minh bốc thăm công bằng không?",
+        "a": "Không: liên kết chứa kết quả, nhưng không cho biết trước đó đã bốc thăm bao nhiêu lần. Nếu có giải thưởng hay quyền lợi đi kèm, hãy bốc thăm ngay trước mặt mọi người."
+      },
+      {
+        "q": "Danh sách tên có bị lưu lại không?",
+        "a": "Chỉ trong trình duyệt của bạn, để lần sau mở lại vẫn còn và dùng được ở các công cụ bốc thăm khác. Không có gì được gửi lên máy chủ; “Xóa hết” làm trống danh sách."
+      }
+    ],
+    "linksTitle": "Các kiểu bốc thăm khác",
+    "links": [
+      {
+        "href": "/sap-xep-ngau-nhien",
+        "title": "Sắp xếp ngẫu nhiên",
+        "desc": "Cùng danh sách đó, được xáo trộn và đánh số thứ tự."
+      },
+      {
+        "href": "/quay-so-ngau-nhien",
+        "title": "Quay số ngẫu nhiên",
+        "desc": "Một hoặc nhiều số trong khoảng bạn chọn."
+      },
+      {
+        "href": "/vi",
+        "title": "Vòng quay may mắn",
+        "desc": "Vòng quay: một người thắng ngẫu nhiên từ danh sách của bạn."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Tung đồng xu",
+        "desc": "Đội nào giao bóng trước? Sấp hay ngửa, đúng 50/50 (tiếng Anh)."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Gọi tên học sinh",
+        "desc": "Gọi từng học sinh một, không ai bị gọi hai lần (tiếng Anh)."
+      }
+    ]
+  }
+  , "sap-xep-ngau-nhien": {
+    "lang": "vi",
+    "tool": "order",
+    "path": "/sap-xep-ngau-nhien",
+    "locale": "vi_VN",
+    "title": "Sắp xếp ngẫu nhiên: xáo trộn danh sách, bốc thăm thứ tự",
+    "description": "Dán danh sách rồi xáo trộn thành thứ tự ngẫu nhiên có đánh số: thứ tự thuyết trình, thi đấu, trực nhật. Sao chép, chia sẻ hoặc in. Miễn phí, không cần đăng ký.",
+    "h1": "Sắp xếp ngẫu nhiên",
+    "sub": "Xáo trộn danh sách, nhận thứ tự có đánh số",
+    "homeLabel": "Trang chủ",
+    "crumb": "Sắp xếp ngẫu nhiên",
+    "stepsTitle": "Cách sắp xếp danh sách theo thứ tự ngẫu nhiên",
+    "steps": [
+      {
+        "title": "Dán danh sách",
+        "text": "Mỗi dòng một mục: học sinh, người thuyết trình, đội thi, đề tài. Bạn cũng có thể bấm “Nhập tệp” để lấy danh sách từ tệp Excel, CSV hay TXT."
+      },
+      {
+        "title": "Xáo trộn",
+        "text": "Bấm “Xáo trộn danh sách”. Cả danh sách được xáo trộn một lần và mỗi tên nhận một số thứ tự."
+      },
+      {
+        "title": "Trình chiếu, sao chép, in",
+        "text": "Thứ tự hiện rõ trên máy chiếu. “Sao chép” lấy danh sách có đánh số, “Sao chép liên kết” tạo một địa chỉ mở lại kết quả này, “In” ra một tờ giấy để dán lên bảng tin lớp."
+      }
+    ],
+    "factsTitle": "Thứ tự được bốc thăm như thế nào",
+    "factsLede": "Một lần xáo trộn trọn vẹn, không phải nhiều lần bốc rời rạc.",
+    "facts": [
+      {
+        "title": "Thuật toán Fisher–Yates",
+        "text": "Công cụ xáo trộn bằng thuật toán Fisher–Yates với bộ sinh số ngẫu nhiên mật mã của trình duyệt, <code>crypto.getRandomValues()</code>. Mọi thứ tự có thể xảy ra đều có xác suất như nhau: 120 thứ tự với 5 tên, hơn 3,6 triệu thứ tự với 10 tên."
+      },
+      {
+        "title": "Mỗi tên đúng một lần",
+        "text": "Đây là bốc thăm không hoàn lại: không ai lên hai lần, không ai bị bỏ sót. Hai dòng giống nhau được tính là hai người; khi có tên trùng, một nút sẽ hiện ra để xóa các tên trùng."
+      },
+      {
+        "title": "Không vị trí nào được ưu tiên",
+        "text": "Đứng đầu hay cuối danh sách bạn nhập cũng không thay đổi gì: mỗi tên có cùng cơ hội nhận bất kỳ số thứ tự nào, từ đầu tiên đến cuối cùng."
+      },
+      {
+        "title": "Danh sách tên ở lại với bạn",
+        "text": "Danh sách được lưu trong trình duyệt của bạn và không bao giờ được gửi đi. Liên kết chia sẻ chứa kết quả sau dấu #, phần địa chỉ mà trình duyệt không gửi tới máy chủ."
+      }
+    ],
+    "usesTitle": "Khi nào cần sắp xếp ngẫu nhiên",
+    "uses": [
+      {
+        "title": "Thuyết trình và kiểm tra miệng",
+        "text": "Thứ tự lên bảng được bốc ngay trước lớp: không còn cảnh đùn đẩy xem ai lên trước."
+      },
+      {
+        "title": "Thứ tự thi đấu",
+        "text": "Ai chơi trước, ai giao bóng, ai chạy làn nào, mà không cần gấp giấy bốc thăm."
+      },
+      {
+        "title": "Họp giao ban",
+        "text": "Thứ tự phát biểu trong buổi họp, để không phải lúc nào cũng là một người mở lời."
+      },
+      {
+        "title": "Lịch trực nhật",
+        "text": "Xáo trộn danh sách tổ để chia lượt trực nhật trong tuần: ai cũng thấy công bằng, không ai phải thắc mắc vì sao mình bị xếp đầu."
+      }
+    ],
+    "textTitle": "Cả thứ tự một lần, hay từng tên một?",
+    "text": [
+      "Hai cách bốc thăm này ngẫu nhiên như nhau. Bốc cả thứ tự một lần hợp với lúc cần công bố hay dán lịch từ trước: ai cũng biết khi nào đến lượt mình. Bốc từng tên một bằng <a class=\"link-ink\" href=\"/vi\">vòng quay may mắn</a> với nút “Loại người thắng & quay lại” thì giữ được sự hồi hộp: không ai biết người tiếp theo là ai.",
+      "Về mặt toán học, đó vẫn là cùng một kiểu bốc thăm không hoàn lại: trong cả hai cách, mỗi thứ tự đầy đủ đều có xác suất như nhau. Hãy chọn theo không khí bạn muốn, chứ không phải vì cách nào công bằng hơn."
+    ],
+    "faqTitle": "Câu hỏi về sắp xếp ngẫu nhiên",
+    "faq": [
+      {
+        "q": "Làm sao để sắp xếp danh sách theo thứ tự ngẫu nhiên?",
+        "a": "Dán mỗi dòng một tên rồi bấm “Xáo trộn danh sách”. Cả danh sách được xáo trộn và đánh số. Miễn phí, không cần đăng ký, và danh sách vẫn nằm trong trình duyệt của bạn."
+      },
+      {
+        "q": "Thứ tự có thật sự ngẫu nhiên không?",
+        "a": "Có. Việc xáo trộn dùng crypto.getRandomValues(), bộ sinh số ngẫu nhiên mật mã của trình duyệt, theo thuật toán Fisher–Yates: mọi thứ tự có thể xảy ra đều có xác suất đúng như nhau."
+      },
+      {
+        "q": "Có xáo trộn được nhiều nhóm không?",
+        "a": "Được, lần lượt từng nhóm một: dán danh sách nhóm đầu tiên, xáo trộn, sao chép hoặc in kết quả, rồi làm tiếp với nhóm sau. Nếu cần chia người thành nhóm trước, hãy dùng công cụ <a class=\"link-ink\" href=\"/chia-nhom-ngau-nhien\">chia nhóm ngẫu nhiên</a>."
+      },
+      {
+        "q": "Có chia đề tài ngẫu nhiên được không?",
+        "a": "Được: xáo trộn danh sách học sinh, rồi xáo trộn danh sách đề tài, và ghép hai danh sách theo cùng số thứ tự. Học sinh số 1 nhận đề tài số 1, cứ thế tiếp tục."
+      },
+      {
+        "q": "Làm sao chiếu thứ tự lên máy chiếu hoặc in ra?",
+        "a": "Kết quả là một bảng có đánh số, chia hai cột khi danh sách dài. “In” chỉ in bảng đó, không in phần còn lại của trang."
+      },
+      {
+        "q": "Làm sao chứng minh thứ tự chỉ được bốc một lần?",
+        "a": "Hãy bốc ngay trước mặt những người liên quan: đó là bằng chứng duy nhất có giá trị. Liên kết chia sẻ mở lại kết quả kèm thời điểm bốc thăm, nhưng không cho biết trước đó đã xáo trộn bao nhiêu lần."
+      }
+    ],
+    "linksTitle": "Các kiểu bốc thăm khác",
+    "links": [
+      {
+        "href": "/chia-nhom-ngau-nhien",
+        "title": "Chia nhóm ngẫu nhiên",
+        "desc": "Cùng danh sách đó, chia thành các nhóm đều nhau."
+      },
+      {
+        "href": "/vi",
+        "title": "Vòng quay may mắn",
+        "desc": "Từng tên một, để giữ sự hồi hộp."
+      },
+      {
+        "href": "/quay-so-ngau-nhien",
+        "title": "Quay số ngẫu nhiên",
+        "desc": "Một hoặc nhiều số trong khoảng bạn chọn."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Gọi tên học sinh",
+        "desc": "Gọi từng học sinh một, không ai bị gọi hai lần (tiếng Anh)."
+      },
+      {
+        "href": "/wheel-spinner-for-presentations",
+        "title": "Quay thưởng chính thức",
+        "desc": "Toàn màn hình, kết quả kiểm tra được, dành cho sự kiện (tiếng Anh)."
+      }
+    ]
+  }
+  , "quay-so-ngau-nhien": {
+    "lang": "vi",
+    "tool": "numbers",
+    "path": "/quay-so-ngau-nhien",
+    "locale": "vi_VN",
+    "title": "Quay số ngẫu nhiên: random số không trùng, miễn phí",
+    "description": "Quay một hoặc nhiều số ngẫu nhiên trong khoảng bạn chọn, có hoặc không trùng: quay số trúng thưởng, lô tô, gọi học sinh, xúc xắc. Miễn phí, không cần đăng ký.",
+    "h1": "Quay số ngẫu nhiên",
+    "sub": "Một hoặc nhiều số, trong khoảng bạn chọn",
+    "homeLabel": "Trang chủ",
+    "crumb": "Quay số ngẫu nhiên",
+    "stepsTitle": "Cách quay số ngẫu nhiên",
+    "steps": [
+      {
+        "title": "Đặt khoảng số",
+        "text": "Số nhỏ nhất và số lớn nhất có thể ra, tính cả hai đầu: từ 1 đến 100, từ 1 đến 6 như xúc xắc, từ 1 đến số phiếu đã phát trong buổi quay thưởng."
+      },
+      {
+        "title": "Chọn số lượng",
+        "text": "Từ 1 đến 100 số mỗi lượt quay. “Không trùng số” bảo đảm một số không ra hai lần."
+      },
+      {
+        "title": "Quay số",
+        "text": "Bấm “Quay số”: từng quả bóng lần lượt hiện ra. “Sắp xếp từ nhỏ đến lớn” xếp lại các số; “Sao chép” lấy danh sách số, “Sao chép liên kết” tạo một địa chỉ mở lại kết quả này."
+      }
+    ],
+    "factsTitle": "Các số được quay như thế nào",
+    "factsLede": "Điều giúp mọi số đều có cơ hội như nhau.",
+    "facts": [
+      {
+        "title": "Bộ sinh số mật mã",
+        "text": "Mỗi số đến từ <code>crypto.getRandomValues()</code>, bộ sinh số ngẫu nhiên mật mã của trình duyệt, chứ không phải từ một công thức đoán trước được."
+      },
+      {
+        "title": "Không số nào được ưu tiên",
+        "text": "Công cụ loại bỏ những giá trị có thể làm lệch kết quả (gọi là “độ lệch modulo”): mọi số trong khoảng đều có xác suất đúng như nhau."
+      },
+      {
+        "title": "Có hoặc không hoàn lại",
+        "text": "“Không trùng số” là bốc thăm không hoàn lại: số đã ra thì không ra lại nữa. Tắt tùy chọn này để bốc có hoàn lại, như gieo xúc xắc nhiều lần."
+      },
+      {
+        "title": "Không có gì được gửi đi",
+        "text": "Việc quay số diễn ra ngay trong trình duyệt của bạn. Các thiết lập cũng được lưu ở đó cho lần sau."
+      }
+    ],
+    "usesTitle": "Quay số ngẫu nhiên dùng để làm gì",
+    "uses": [
+      {
+        "title": "Quay số trúng thưởng",
+        "text": "Tiệc tất niên, hội chợ, sự kiện: đánh số phiếu bốc thăm, đặt khoảng từ 1 đến số phiếu cuối cùng đã phát, rồi quay số với “Số lượng” bằng số giải thưởng."
+      },
+      {
+        "title": "Gọi học sinh kiểm tra bài cũ",
+        "text": "Quay một số từ 1 đến sĩ số lớp rồi gọi bạn có số thứ tự đó trong danh sách lớp: không còn cảnh chỉ gọi những bạn ngồi bàn đầu."
+      },
+      {
+        "title": "Xúc xắc và trò chơi",
+        "text": "Xúc xắc 6, 20 hay 100 mặt: đặt khoảng số và tắt “Không trùng số” để gieo nhiều viên cùng lúc."
+      },
+      {
+        "title": "Lô tô ngày Tết",
+        "text": "Từ 1 đến 90 như bộ lô tô quen thuộc: đặt “Số lượng” là 90, giữ “Không trùng số”, rồi hô lần lượt theo đúng thứ tự các số hiện ra."
+      }
+    ],
+    "textTitle": "Có hoàn lại hay không hoàn lại: chọn cách nào?",
+    "text": [
+      "Khi bốc không hoàn lại, mỗi số chỉ ra được một lần: như khi quay số trúng thưởng, mỗi phiếu chỉ trúng một giải. Khi bốc có hoàn lại, số vừa ra vẫn có thể ra tiếp: như gieo xúc xắc, mặt 6 có thể ra ba lần liền.",
+      "Sự khác biệt này làm thay đổi xác suất. Chọn 6 số không trùng từ 1 đến 45, như vé Mega 6/45 của Vietlott, cho 8.145.060 tổ hợp, tổ hợp nào cũng có khả năng như nhau. Khi bốc có hoàn lại, mỗi lần bốc độc lập với lần trước: số vừa ra có cùng cơ hội ra lại như mọi số khác."
+    ],
+    "faqTitle": "Câu hỏi về quay số ngẫu nhiên",
+    "faq": [
+      {
+        "q": "Làm sao để quay một số ngẫu nhiên?",
+        "a": "Nhập số nhỏ nhất và số lớn nhất, để “Số lượng” là 1 rồi bấm “Quay số”. Cả hai số ở hai đầu khoảng đều có thể ra."
+      },
+      {
+        "q": "Kết quả có thật sự ngẫu nhiên không?",
+        "a": "Có. Các số đến từ crypto.getRandomValues(), bộ sinh số ngẫu nhiên mật mã của trình duyệt, và công cụ đã khử độ lệch modulo: mọi số trong khoảng đều có xác suất đúng như nhau."
+      },
+      {
+        "q": "Có quay nhiều số không trùng được không?",
+        "a": "Được, tối đa 100 số mỗi lượt. Khi bật “Không trùng số”, mỗi số chỉ ra một lần, nên khoảng số phải có ít nhất bằng số lượng bạn yêu cầu."
+      },
+      {
+        "q": "Có dùng được số âm hoặc số rất lớn không?",
+        "a": "Được: số nguyên, kể cả số âm, trong một khoảng tối đa một tỉ giá trị. Công cụ không hỗ trợ số thập phân."
+      },
+      {
+        "q": "Làm sao chọn người thắng minigame bằng một con số?",
+        "a": "Đánh số người tham gia theo một thứ tự ai cũng kiểm tra được, ví dụ thứ tự bình luận, công bố luật từ trước, rồi quay một số từ 1 đến tổng số người tham gia. Muốn bốc thăm trực tiếp từ danh sách tên, hãy dùng <a class=\"link-ink\" href=\"/vi\">vòng quay may mắn</a>."
+      },
+      {
+        "q": "Công cụ có đoán trước được kết quả xổ số không?",
+        "a": "Không. Công cụ chỉ quay số ngẫu nhiên: không công cụ nào đoán trước được một kỳ quay sắp tới, và một số vừa ra cũng không dễ ra hơn hay khó ra hơn ở kỳ sau."
+      }
+    ],
+    "linksTitle": "Các kiểu bốc thăm khác",
+    "links": [
+      {
+        "href": "/vi",
+        "title": "Vòng quay may mắn",
+        "desc": "Vòng quay: một người thắng ngẫu nhiên từ danh sách của bạn."
+      },
+      {
+        "href": "/chia-nhom-ngau-nhien",
+        "title": "Chia nhóm ngẫu nhiên",
+        "desc": "Một danh sách chia thành các nhóm đều nhau."
+      },
+      {
+        "href": "/sap-xep-ngau-nhien",
+        "title": "Sắp xếp ngẫu nhiên",
+        "desc": "Một danh sách được xáo trộn và đánh số."
+      },
+      {
+        "href": "/random-number-picker",
+        "title": "Vòng quay số",
+        "desc": "Khoảng số nhỏ trên một vòng quay, mỗi số một ô (tiếng Anh)."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Tung đồng xu",
+        "desc": "Sấp hay ngửa, đúng 50/50 (tiếng Anh)."
+      }
+    ]
+  }
   // </draw-lang vi>
   // <draw-lang id> Indonesian
+  , "bagi-kelompok": {
+    "lang": "id",
+    "tool": "teams",
+    "path": "/bagi-kelompok",
+    "locale": "id_ID",
+    "title": "Bagi kelompok acak: pembagi kelompok dari daftar nama",
+    "description": "Tempel daftar nama, pilih jumlah kelompok atau jumlah orang per kelompok: kelompok sama besar, dibagi secara acak. Salin, bagikan, atau cetak. Gratis.",
+    "h1": "Bagi kelompok acak",
+    "sub": "Kelompok sama besar, dibagi secara acak",
+    "homeLabel": "Beranda",
+    "crumb": "Bagi kelompok acak",
+    "stepsTitle": "Cara membagi kelompok secara acak",
+    "steps": [
+      {
+        "title": "Tempel daftar nama",
+        "text": "Satu nama per baris, atau klik “Impor” untuk mengambil nama dari berkas Excel, CSV, atau TXT. Daftar bisa berisi hingga 500 nama."
+      },
+      {
+        "title": "Pilih cara membagi",
+        "text": "“Jumlah kelompok” atau “Orang per kelompok”. Baris di atas kelompok sudah menunjukkan hasilnya sebelum diundi: “13 nama · 4 kelompok (4, 3, 3, 3)”."
+      },
+      {
+        "title": "Bagi kelompoknya",
+        "text": "Klik “Bagi kelompok”: nama-nama diacak, lalu dibagikan satu per satu seperti membagi kartu. “Bagi ulang” mengundi semuanya dari awal."
+      },
+      {
+        "title": "Simpan hasilnya",
+        "text": "“Salin” mengambil daftar kelompok dalam bentuk teks, siap ditempel di grup WhatsApp kelas; “Salin tautan” membuat alamat yang membuka hasil ini lagi; “Cetak” untuk versi kertas."
+      }
+    ],
+    "factsTitle": "Cara kelompok diundi",
+    "factsLede": "Yang dilakukan alat ini saat kamu menekan tombol.",
+    "facts": [
+      {
+        "title": "Diacak, lalu dibagikan",
+        "text": "Seluruh daftar diacak dengan pengacak kriptografis browsermu, <code>crypto.getRandomValues()</code>, lalu nama-nama dibagikan bergiliran ke setiap kelompok. Setiap orang punya peluang yang sama untuk masuk ke kelompok mana pun."
+      },
+      {
+        "title": "Kelompok sama besar",
+        "text": "Ukuran kelompok tidak pernah berselisih lebih dari satu orang. Kalau kamu memilih jumlah orang per kelompok, tidak ada yang tersisa sendirian: 13 orang yang dibagi berpasangan menjadi lima pasang dan satu kelompok bertiga."
+      },
+      {
+        "title": "Acak, bukan berdasarkan kemampuan",
+        "text": "Alat ini tidak tahu siapa yang paling jago atau paling tua: ia hanya mengundi, tidak menyeimbangkan kekuatan. Di bawah ada cara untuk menyebar pemain terkuat."
+      },
+      {
+        "title": "Nama tetap di perangkatmu",
+        "text": "Daftar disimpan di browsermu dan tidak pernah dikirim. Tautan berbagi membawa hasil setelah tanda #, bagian alamat yang tidak dikirim browser ke server."
+      }
+    ],
+    "usesTitle": "Kapan perlu bagi kelompok acak",
+    "uses": [
+      {
+        "title": "PJOK dan futsal",
+        "text": "Tim terbentuk dalam sepuluh detik, tanpa momen pilih-pilih pemain sampai ada yang terpilih paling akhir."
+      },
+      {
+        "title": "Kerja kelompok dan presentasi",
+        "text": "Berpasangan, bertiga, atau berempat untuk diskusi, proyek, atau presentasi. Undian memecah kelompok yang itu-itu saja di kelas."
+      },
+      {
+        "title": "Lomba 17 Agustus dan mabar",
+        "text": "Tarik tambang, balap bakiak, atau Mobile Legends 5 lawan 5: tempel nama semua peserta, tentukan jumlah kelompok, tampilkan hasilnya di layar."
+      },
+      {
+        "title": "Outbound dan pelatihan",
+        "text": "Meja dengan jumlah orang yang sama untuk workshop atau ice breaking, mempertemukan orang yang biasanya jarang bekerja bersama."
+      }
+    ],
+    "textTitle": "Menyebar pemain terkuat: undi unggulan lebih dulu",
+    "text": [
+      "Undian murni bisa saja menaruh tiga pemain terbaik di tim yang sama. Kalau kemampuan penting, tiru cara undian turnamen: satu pot untuk setiap tingkat kemampuan. Undi dulu para unggulan, satu per tim, baru kemudian sisanya.",
+      "Dengan alat ini, tempel hanya nama pemain terkuat, sebanyak jumlah kelompok, lalu klik “Bagi kelompok”: setiap kelompok mendapat satu. Catat hasilnya, ulangi dengan pemain lainnya dan jumlah kelompok yang sama, lalu gabungkan hasil kedua undian sesuai nomor kelompok. Setiap kelompok punya satu pemain kuat, dan sisanya murni keberuntungan."
+    ],
+    "faqTitle": "Pertanyaan tentang bagi kelompok acak",
+    "faq": [
+      {
+        "q": "Bagaimana cara membagi kelompok secara acak?",
+        "a": "Tempel satu nama per baris, pilih jumlah kelompok atau jumlah orang per kelompok, lalu klik “Bagi kelompok”. Daftar diacak dan nama-nama dibagikan satu per satu. Gratis dan tanpa perlu mendaftar."
+      },
+      {
+        "q": "Bagaimana kalau jumlah orangnya tidak pas?",
+        "a": "Ukuran kelompok berselisih paling banyak satu orang. Kalau kamu memilih jumlah orang per kelompok, orang yang tersisa akan bergabung ke kelompok yang ada, atau membentuk satu kelompok lagi kalau jumlahnya cukup: tidak ada yang sendirian. Baris di atas kelompok menunjukkan ukuran setiap kelompok sebelum diundi."
+      },
+      {
+        "q": "Apakah kelompoknya seimbang dari segi kemampuan?",
+        "a": "Tidak. Undiannya murni acak dan tidak memperhitungkan kemampuan atau usia. Untuk menyebar pemain terkuat, undi mereka dulu secara terpisah, satu per kelompok, lalu undi sisanya."
+      },
+      {
+        "q": "Bisakah memilih ketua kelompok?",
+        "a": "Bisa: aktifkan “Pilih ketua untuk tiap kelompok”. Nama pertama yang dibagikan ke setiap kelompok ditandai sebagai ketua. Karena daftar diacak sebelum dibagikan, setiap orang punya peluang yang sama untuk menjadi ketua."
+      },
+      {
+        "q": "Bagaimana cara menyimpan atau membagikan hasilnya?",
+        "a": "“Salin” menyalin daftar kelompok ke papan klip, siap ditempel di pesan. “Salin tautan” membuat alamat yang membuka hasil ini lagi beserta tanggalnya. “Cetak” hanya mencetak kelompoknya."
+      },
+      {
+        "q": "Apakah tautan membuktikan undiannya jujur?",
+        "a": "Tidak: tautan berisi hasilnya, tetapi tidak menunjukkan berapa kali undian dilakukan sebelumnya. Kalau ada hadiah atau hal penting yang dipertaruhkan, lakukan undian di depan semua peserta."
+      },
+      {
+        "q": "Apakah nama-nama saya disimpan?",
+        "a": "Hanya di browsermu, supaya masih ada saat kamu kembali dan bisa dipakai di alat undian lainnya. Tidak ada yang dikirim ke server; tombol “Kosongkan” menghapus seluruh daftar."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/acak-urutan",
+        "title": "Acak urutan",
+        "desc": "Daftar yang sama, diacak dan diberi nomor."
+      },
+      {
+        "href": "/angka-acak",
+        "title": "Angka acak",
+        "desc": "Satu atau beberapa angka dalam rentang pilihanmu."
+      },
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Roda: satu pemenang acak dari daftarmu."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Lempar koin",
+        "desc": "Tim mana yang mulai duluan? Gambar atau angka, tepat 50/50 (bahasa Inggris)."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Pemilih murid di kelas",
+        "desc": "Panggil murid satu per satu, tidak ada yang dua kali (bahasa Inggris)."
+      }
+    ]
+  }
+  , "acak-urutan": {
+    "lang": "id",
+    "tool": "order",
+    "path": "/acak-urutan",
+    "locale": "id_ID",
+    "title": "Acak urutan nama: urutan acak untuk presentasi dan lomba",
+    "description": "Tempel daftar nama dan acak jadi urutan bernomor: urutan maju presentasi, giliran lomba, jadwal piket, urutan arisan. Salin, bagikan, atau cetak. Gratis.",
+    "h1": "Acak urutan",
+    "sub": "Acak daftar, dapatkan urutan bernomor",
+    "homeLabel": "Beranda",
+    "crumb": "Acak urutan",
+    "stepsTitle": "Cara mengacak urutan daftar",
+    "steps": [
+      {
+        "title": "Tempel daftarmu",
+        "text": "Satu nama per baris: murid, pembicara, tim, topik. Kamu juga bisa klik “Impor” untuk mengambil daftar dari berkas Excel, CSV, atau TXT."
+      },
+      {
+        "title": "Acak urutannya",
+        "text": "Klik “Acak urutan”. Seluruh daftar diacak sekaligus dan setiap nama mendapat nomor urut."
+      },
+      {
+        "title": "Tampilkan, salin, cetak",
+        "text": "Urutannya mudah dibaca di proyektor. “Salin” mengambil daftar bernomor, “Salin tautan” membuat alamat yang membuka hasil ini lagi, “Cetak” menghasilkan selembar kertas untuk ditempel di mading."
+      }
+    ],
+    "factsTitle": "Cara urutan diundi",
+    "factsLede": "Satu kali pengacakan penuh, bukan serangkaian undian terpisah.",
+    "facts": [
+      {
+        "title": "Pengacakan Fisher–Yates",
+        "text": "Alat ini memakai metode Fisher–Yates dengan pengacak kriptografis browser, <code>crypto.getRandomValues()</code>. Setiap urutan yang mungkin punya peluang yang sama: 120 urutan untuk 5 nama, lebih dari 3,6 juta untuk 10 nama."
+      },
+      {
+        "title": "Setiap nama tepat satu kali",
+        "text": "Ini undian tanpa pengembalian: tidak ada yang maju dua kali, tidak ada yang terlewat. Dua baris yang sama dihitung sebagai dua orang; kalau ada nama yang berulang, muncul tombol untuk menghapus duplikatnya."
+      },
+      {
+        "title": "Tidak ada posisi yang diuntungkan",
+        "text": "Berada di atas atau di bawah daftarmu tidak mengubah apa pun: setiap nama punya peluang yang sama untuk mendapat nomor berapa pun, pertama maupun terakhir."
+      },
+      {
+        "title": "Nama tetap di perangkatmu",
+        "text": "Daftar disimpan di browsermu dan tidak pernah dikirim. Tautan berbagi membawa hasil setelah tanda #, bagian alamat yang tidak dikirim browser ke server."
+      }
+    ],
+    "usesTitle": "Kapan perlu mengacak urutan",
+    "uses": [
+      {
+        "title": "Presentasi dan ujian lisan",
+        "text": "Urutan maju diundi di depan kelas: tidak ada lagi saling tunjuk siapa yang maju duluan."
+      },
+      {
+        "title": "Lomba dan pertandingan",
+        "text": "Urutan tampil lomba pidato, giliran main, atau pembagian lintasan, tanpa perlu gulungan kertas."
+      },
+      {
+        "title": "Jadwal piket",
+        "text": "Acak daftar kelas untuk membagi giliran piket dalam seminggu, supaya tidak ada yang merasa selalu kebagian hari Senin."
+      },
+      {
+        "title": "Urutan arisan",
+        "text": "Kelompok arisan yang menentukan urutan penerima di awal periode bisa mengacak daftar anggota sekali, lalu membagikan tautannya ke grup."
+      }
+    ],
+    "textTitle": "Semua urutan sekaligus, atau satu nama setiap kali?",
+    "text": [
+      "Dua cara mengundi ini sama acaknya. Mengundi seluruh urutan sekaligus cocok kalau jadwal harus diumumkan atau ditempel lebih dulu: semua orang tahu kapan gilirannya. Mengundi satu nama setiap kali dengan <a class=\"link-ink\" href=\"/id\">roda putar</a> dan tombol “Hapus pemenang & putar lagi” menjaga ketegangan: tidak ada yang tahu siapa berikutnya.",
+      "Secara matematis, keduanya sama-sama undian tanpa pengembalian: dengan cara mana pun, setiap urutan lengkap punya peluang yang sama. Pilih sesuai suasana yang kamu inginkan, bukan karena salah satunya lebih adil."
+    ],
+    "faqTitle": "Pertanyaan tentang acak urutan",
+    "faq": [
+      {
+        "q": "Bagaimana cara mengacak urutan daftar?",
+        "a": "Tempel satu nama per baris lalu klik “Acak urutan”. Seluruh daftar diacak dan diberi nomor. Gratis, tanpa perlu mendaftar, dan daftarnya tetap di browsermu."
+      },
+      {
+        "q": "Apakah urutannya benar-benar acak?",
+        "a": "Ya. Pengacakan memakai crypto.getRandomValues(), pengacak kriptografis browser, dengan metode Fisher–Yates: setiap urutan yang mungkin punya peluang yang persis sama."
+      },
+      {
+        "q": "Bisakah mengacak urutan beberapa kelompok?",
+        "a": "Bisa, satu kelompok setiap kali: tempel daftar kelompok pertama, acak, salin atau cetak hasilnya, lalu lanjut ke kelompok berikutnya. Untuk membagi orang ke dalam kelompok lebih dulu, pakai <a class=\"link-ink\" href=\"/bagi-kelompok\">bagi kelompok acak</a>."
+      },
+      {
+        "q": "Bisakah membagi topik secara acak?",
+        "a": "Bisa: acak urutan murid, lalu acak urutan topik, dan pasangkan kedua daftar sesuai nomornya. Murid nomor 1 mendapat topik nomor 1, dan seterusnya."
+      },
+      {
+        "q": "Bagaimana menampilkan urutan di proyektor atau mencetaknya?",
+        "a": "Hasilnya berupa lembar bernomor, dalam dua kolom kalau daftarnya panjang. “Cetak” hanya mencetak lembar itu, tanpa bagian lain dari halaman."
+      },
+      {
+        "q": "Bagaimana membuktikan urutannya hanya diundi sekali?",
+        "a": "Undi di depan orang-orang yang bersangkutan: itulah satu-satunya bukti yang berarti. Tautan berbagi membuka hasilnya lagi beserta tanggalnya, tetapi tidak menunjukkan berapa kali pengacakan dilakukan sebelumnya."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/bagi-kelompok",
+        "title": "Bagi kelompok acak",
+        "desc": "Daftar yang sama, dibagi menjadi kelompok sama besar."
+      },
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Satu nama setiap kali, biar tetap seru."
+      },
+      {
+        "href": "/angka-acak",
+        "title": "Angka acak",
+        "desc": "Satu atau beberapa angka dalam rentang pilihanmu."
+      },
+      {
+        "href": "/classroom-picker",
+        "title": "Pemilih murid di kelas",
+        "desc": "Panggil murid satu per satu, tidak ada yang dua kali (bahasa Inggris)."
+      },
+      {
+        "href": "/wheel-spinner-for-presentations",
+        "title": "Undian resmi bersertifikat",
+        "desc": "Layar penuh dan hasil yang bisa diperiksa, untuk acara (bahasa Inggris)."
+      }
+    ]
+  }
+  , "angka-acak": {
+    "lang": "id",
+    "tool": "numbers",
+    "path": "/angka-acak",
+    "locale": "id_ID",
+    "title": "Angka acak: acak angka 1–100 atau rentang apa pun, gratis",
+    "description": "Acak satu atau beberapa angka di antara dua batas, dengan atau tanpa pengulangan: nomor doorprize, nomor absen, dadu. Gratis, tanpa perlu mendaftar.",
+    "h1": "Generator angka acak",
+    "sub": "Satu atau beberapa angka, di antara dua batas",
+    "homeLabel": "Beranda",
+    "crumb": "Generator angka acak",
+    "stepsTitle": "Cara mengacak angka",
+    "steps": [
+      {
+        "title": "Tentukan rentangnya",
+        "text": "Angka terkecil dan terbesar yang bisa keluar, keduanya ikut diundi: 1 sampai 100, 1 sampai 6 untuk dadu, 1 sampai jumlah kupon yang dibagikan untuk doorprize."
+      },
+      {
+        "title": "Pilih jumlah angka",
+        "text": "Bisa 1 sampai 100 angka sekali undi. “Tanpa pengulangan” memastikan angka yang sama tidak keluar dua kali."
+      },
+      {
+        "title": "Acak",
+        "text": "Klik “Acak angka”: bola-bola keluar satu per satu. “Urutkan dari kecil ke besar” merapikan urutannya; “Salin” mengambil daftar angkanya, “Salin tautan” membuat alamat yang membuka hasil ini lagi."
+      }
+    ],
+    "factsTitle": "Cara angka diundi",
+    "factsLede": "Yang membuat setiap angka punya peluang yang sama.",
+    "facts": [
+      {
+        "title": "Pengacak kriptografis",
+        "text": "Setiap angka berasal dari <code>crypto.getRandomValues()</code>, pengacak kriptografis browser, bukan dari rumus yang bisa ditebak."
+      },
+      {
+        "title": "Tidak ada angka yang diuntungkan",
+        "text": "Alat ini membuang nilai-nilai yang bisa membuat undian berat sebelah (disebut “bias modulo”): setiap angka dalam rentang punya peluang yang persis sama."
+      },
+      {
+        "title": "Dengan atau tanpa pengembalian",
+        "text": "“Tanpa pengulangan” berarti undian tanpa pengembalian: angka yang sudah keluar tidak bisa keluar lagi. Matikan untuk undian dengan pengembalian, seperti melempar dadu berkali-kali."
+      },
+      {
+        "title": "Tidak ada yang dikirim",
+        "text": "Undian berlangsung di browsermu. Pengaturanmu juga disimpan di sana untuk kunjungan berikutnya."
+      }
+    ],
+    "usesTitle": "Untuk apa angka acak",
+    "uses": [
+      {
+        "title": "Doorprize dan kupon undian",
+        "text": "Jalan sehat, family gathering, acara kantor: beri nomor pada kupon, atur rentang dari 1 sampai kupon terakhir yang dibagikan, lalu isi “Jumlah” sesuai banyaknya hadiah."
+      },
+      {
+        "title": "Nomor absen di kelas",
+        "text": "Acak satu angka dari 1 sampai jumlah murid, lalu panggil pemilik nomor absen itu: bukan selalu murid yang duduk paling depan yang ditunjuk."
+      },
+      {
+        "title": "Dadu ular tangga dan monopoli",
+        "text": "Tidak ada dadu? Atur rentang 1 sampai 6. Untuk dua dadu sekaligus, isi “Jumlah” dengan 2 dan matikan “Tanpa pengulangan”."
+      },
+      {
+        "title": "Nomor soal dan sampel",
+        "text": "Nomor soal latihan, halaman acak, atau sampel baris dari sebuah tabel."
+      }
+    ],
+    "textTitle": "Dengan atau tanpa pengembalian: pilih yang mana?",
+    "text": [
+      "Dalam undian tanpa pengembalian, setiap angka hanya bisa keluar sekali: seperti undian doorprize, satu kupon hanya memenangkan satu hadiah. Dalam undian dengan pengembalian, angka yang sudah keluar bisa keluar lagi: seperti dadu yang dilempar ulang, angka 6 bisa muncul tiga kali berturut-turut.",
+      "Perbedaan ini mengubah peluang. Mengambil 5 angka tanpa pengembalian dari 1 sampai 49 menghasilkan 1.906.884 kombinasi, semuanya sama mungkin. Dengan pengembalian, setiap undian tidak bergantung pada undian sebelumnya: angka yang baru keluar punya peluang yang sama untuk keluar lagi seperti angka lain."
+    ],
+    "faqTitle": "Pertanyaan tentang angka acak",
+    "faq": [
+      {
+        "q": "Bagaimana cara mengacak satu angka?",
+        "a": "Isi angka terkecil dan terbesar, biarkan “Jumlah” di angka 1, lalu klik “Acak angka”. Kedua batas ikut diundi."
+      },
+      {
+        "q": "Apakah hasilnya benar-benar acak?",
+        "a": "Ya. Angka-angkanya berasal dari crypto.getRandomValues(), pengacak kriptografis browser, dan alat ini mengoreksi bias modulo: setiap angka dalam rentang punya peluang yang persis sama."
+      },
+      {
+        "q": "Bisakah mengacak beberapa angka tanpa pengulangan?",
+        "a": "Bisa, sampai 100 angka per undian. Dengan “Tanpa pengulangan”, setiap angka hanya keluar sekali, jadi rentangnya harus berisi paling sedikit sebanyak angka yang kamu minta."
+      },
+      {
+        "q": "Bisakah memakai angka negatif atau angka yang sangat besar?",
+        "a": "Bisa: bilangan bulat, termasuk bilangan negatif, dalam rentang paling banyak satu miliar nilai. Bilangan desimal tidak didukung."
+      },
+      {
+        "q": "Bagaimana memilih pemenang giveaway dengan angka?",
+        "a": "Beri nomor pada peserta dalam urutan yang bisa diperiksa semua orang, misalnya urutan komentar, umumkan aturannya lebih dulu, lalu acak satu angka dari 1 sampai jumlah peserta. Untuk mengundi langsung dari daftar nama, pakai <a class=\"link-ink\" href=\"/id\">roda putar</a>."
+      },
+      {
+        "q": "Bisakah alat ini meramal angka yang akan keluar?",
+        "a": "Tidak. Alat ini mengacak angka: tidak ada alat yang bisa meramal hasil undian yang akan datang, dan angka yang sudah keluar tidak lebih besar atau lebih kecil peluangnya untuk keluar lagi."
+      }
+    ],
+    "linksTitle": "Undian lainnya",
+    "links": [
+      {
+        "href": "/id",
+        "title": "Roda putar",
+        "desc": "Roda: satu pemenang acak dari daftarmu."
+      },
+      {
+        "href": "/bagi-kelompok",
+        "title": "Bagi kelompok acak",
+        "desc": "Daftar yang dibagi menjadi kelompok sama besar."
+      },
+      {
+        "href": "/acak-urutan",
+        "title": "Acak urutan",
+        "desc": "Daftar yang diacak dan diberi nomor."
+      },
+      {
+        "href": "/random-number-picker",
+        "title": "Roda angka",
+        "desc": "Rentang pendek di roda yang berputar, satu bagian per angka (bahasa Inggris)."
+      },
+      {
+        "href": "/coin-flip",
+        "title": "Lempar koin",
+        "desc": "Gambar atau angka, tepat 50/50 (bahasa Inggris)."
+      }
+    ]
+  }
   // </draw-lang id>
 };
 
