@@ -5368,6 +5368,35 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 }
 .xm-quiz-copy:hover { background: #17573d; }
 .xm-quiz-copy:focus-visible { outline: 3px solid #e7b450; outline-offset: 3px; }
+.xm-quiz-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.xm-quiz-print {
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border: 1.5px solid hsl(var(--border));
+  border-radius: 999px;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  cursor: pointer;
+}
+.xm-quiz-print:hover { background: hsl(var(--muted)); }
+.xm-quiz-print:focus-visible { outline: 3px solid #e7b450; outline-offset: 3px; }
+/* "Print the sheet": the questionnaire alone, black on white, room to answer. */
+@media print {
+  /* everything that neither holds the sheet nor is in it leaves the page */
+  html.print-quiz body *:not(:has(#questions)):not(#questions):not(#questions *) { display: none !important; }
+  html.print-quiz, html.print-quiz body, html.print-quiz body * { background: #fff !important; box-shadow: none !important; }
+  html.print-quiz, html.print-quiz body, html.print-quiz body :has(#questions) { margin: 0 !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; }
+  html.print-quiz #questions { padding: 0 !important; color: #000 !important; }
+  html.print-quiz #questions::before, html.print-quiz #questions::after { display: none !important; }
+  html.print-quiz #questions .band-title, html.print-quiz #questions .band-lede { color: #000 !important; }
+  html.print-quiz #questions .xm-quiz { border: 0; box-shadow: none; padding: 0; background: #fff !important; }
+  html.print-quiz #questions .xm-quiz-list { display: block; }
+  html.print-quiz #questions .xm-quiz-list li { margin-bottom: 1.6rem; break-inside: avoid; color: #000 !important; }
+  html.print-quiz #questions .xm-quiz-list li::after { margin-top: 1.4rem; border-bottom-color: #888; }
+  html.print-quiz #questions .xm-quiz-list li::before { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.print-quiz #questions .xm-quiz-actions, html.print-quiz #questions .xm-words-note { display: none !important; }
+}
 
 /* What to write on the card: each line on a small card, in the storybook italic. */
 .xm-words { display: grid; gap: 2rem 2.5rem; margin-top: 2.25rem; }

@@ -65,6 +65,7 @@ export interface SantaPage {
   questionsIntro?: string;
   questionsCopy?: string;
   questionsCopied?: string;
+  questionsPrint?: string;
   /** What to write on the card: groups of lines, and two tips. */
   wordsTitle?: string;
   wordsLede?: string;
@@ -169,6 +170,7 @@ const en: SantaPage = {
   questionsIntro: "Secret Santa: a few questions so your Santa knows what you like.",
   questionsCopy: "Copy the questions",
   questionsCopied: "Questions copied",
+  questionsPrint: "Print the sheet",
   wordsTitle: "What to write in a Secret Santa card",
   wordsLede: "A few lines for the card or the gift tag, signed “Your Secret Santa”.",
   words: [
@@ -307,6 +309,7 @@ const fr: SantaPage = {
   questionsIntro: "Secret Santa : quelques questions pour que votre Santa sache ce qui vous plaît.",
   questionsCopy: "Copier les questions",
   questionsCopied: "Questions copiées",
+  questionsPrint: "Imprimer la fiche",
   wordsTitle: "Idées de mots pour un Secret Santa",
   wordsLede: "Quelques lignes à écrire sur la carte ou l’étiquette du cadeau, à signer « Ton Père Noël secret ».",
   words: [

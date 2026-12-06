@@ -12,10 +12,12 @@ interface Props {
   intro?: string;
   copy: string;
   copied: string;
+  /** Prints the sheet alone, with a line to answer under each question. */
+  print?: string;
   tint?: Tint;
   id?: string;
 }
-const { title, lede, questions, note, intro, copy, copied, tint, id } = Astro.props;
+const { title, lede, questions, note, intro, copy, copied, print, tint, id } = Astro.props;
 const text = [intro, intro ? "" : undefined, ...questions.map((q, i) => `${i + 1}. ${q}`)]
   .filter((l) => l !== undefined)
   .join("\n");
@@ -29,6 +31,7 @@ const text = [intro, intro ? "" : undefined, ...questions.map((q, i) => `${i + 1
     </ol>
     <div class="xm-quiz-actions">
       <button type="button" class="xm-quiz-copy" data-quiz-copy data-text={text} data-done={copied}>{copy}</button>
+      {print && <button type="button" class="xm-quiz-print" data-quiz-print>{print}</button>}
       <span class="sr-only" role="status" data-quiz-status></span>
     </div>
   </div>
@@ -52,6 +55,15 @@ const text = [intro, intro ? "" : undefined, ...questions.map((q, i) => `${i + 1
         try { if (document.execCommand('copy')) done(); } catch (e) {}
         document.body.removeChild(t);
       }
+      var printer = section.querySelector('[data-quiz-print]');
+      if (printer) printer.addEventListener('click', function () {
+        // only this sheet on paper (see .print-quiz in system.css)
+        document.documentElement.classList.add('print-quiz');
+        var off = function () { document.documentElement.classList.remove('print-quiz'); window.removeEventListener('afterprint', off); };
+        window.addEventListener('afterprint', off);
+        window.print();
+        setTimeout(off, 1000);
+      });
       button.addEventListener('click', function () {
         var text = button.getAttribute('data-text');
         if (navigator.clipboard && navigator.clipboard.writeText) {
