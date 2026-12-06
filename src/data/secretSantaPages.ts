@@ -689,7 +689,128 @@ const cs: SantaPage = { ...en, lang: "cs", locale: "cs_CZ", hreflang: "cs", path
 // </santa-lang cs>
 
 // <santa-lang sv> Swedish
-const sv: SantaPage = { ...en, lang: "sv", locale: "sv_SE", hreflang: "sv", path: "/hemlig-tomte" };
+// Swedish: "hemlig tomte" is the usual name (people also say Secret Santa);
+// the draw is a "lottning" and the gifts are opened on julafton, 24 December.
+// The julklappsrim, the little rhyme on the parcel that hints at what is
+// inside, belongs to the Swedish Christmas: it has its place in the lines to
+// write. Informal "du"; ”…” quotation marks; budgets in kronor, with a no-break
+// space before "kr". "Hen" is avoided: the sentences say "personen" or "alla".
+// Julklapp is the custom of this page: it has no link here.
+const sv: SantaPage = {
+  lang: "sv",
+  locale: "sv_SE",
+  hreflang: "sv",
+  path: "/hemlig-tomte",
+  title: "Hemlig tomte: gratis lottning online, utan e-post och konto",
+  description:
+    "Lottning till hemlig tomte (Secret Santa): skriv in namnen, lägg till undantag och skicka var och en sin privata länk. Gratis, utan e-post och utan konto.",
+  h1: "Hemlig tomte",
+  h1Sub: "Lotta namnen online: en privat länk per person, utan e-post",
+  homeLabel: "Startsida",
+  crumb: "Hemlig tomte",
+  stepsTitle: "Så lottar du hemlig tomte",
+  steps: [
+    { title: "Skriv in namnen", text: "Ett per rad, minst tre personer. Hjulet fylls på medan du skriver." },
+    { title: "Lägg till regler och önskelistor om det behövs", text: "Öppna <em>Regler</em> om två personer inte ska dra varandra: ett par, några som bor ihop, en chef och teamet. Under <em>Önskelistor</em> skriver du vad var och en önskar sig: den som drar personen ser det tillsammans med namnet." },
+    { title: "Lotta namnen", text: "Tryck på <em>Lotta namnen</em>. Lottningen sker i din webbläsare, och sidan visar dig inte vem som ger till vem." },
+    { title: "Skicka varje person sin länk", text: "Bredvid varje namn finns knappen <em>Kopiera</em> och, beroende på enhet, <em>Skicka</em> eller WhatsApp och E-post. Var och en öppnar sin länk, snurrar hjulet och får se ett enda namn: det man har dragit. Det står på en julklappsetikett med budget, datum och önskelista, och en knapp lägger in dagen i kalendern." },
+  ],
+  factsTitle: "Så fungerar lottningen",
+  factsLede: "Det här händer när du trycker på Lotta namnen.",
+  facts: [
+    { title: "En rättvis blandning", text: "Namnen blandas med <code>crypto.getRandomValues()</code>, webbläsarens kryptografiska slumpgenerator. Den första blandningen som följer alla regler behålls, så varje giltig lottning har samma chans. Ingen drar sitt eget namn." },
+    { title: "Inget konto, inga e-postadresser", text: "Du samlar inte in någons e-postadress. Var och en får sin länk i appen som gruppen redan använder: WhatsApp, sms, e-post eller chatten på jobbet." },
+    { title: "Namnet följer med i länken", text: "Allt som en länk visar står i själva länken, efter tecknet #: namnet på den som länken är till, namnet den personen har dragit, de andra namnen på hjulet och detaljerna om julklappsbytet. Webbläsare skickar aldrig den delen av en adress till en server. Vår server får inte namnen." },
+    { title: "Sparas i din webbläsare", text: "Gruppen och lottningen ligger kvar i den här webbläsaren, så du kan komma tillbaka och kopiera en länk igen. <em>Börja om</em> raderar dem." },
+  ],
+  seeTitle: "Kan arrangören se vem som fått vem?",
+  see: [
+    "Bara om arrangören själv vill. Listan med länkar visar namn och knappar, aldrig de dragna namnen, och varje länk är förvrängd så att namnet inte går att läsa i adressen. Men en länk är en nyckel, inte ett kassaskåp: den som öppnar den ser namnet som finns i den, även arrangören. Är du själv med i lottningen, skicka länkarna utan att öppna dem och öppna bara din egen.",
+    "Har någon hoppat av eller tappat bort sin länk? <em>Se vem som ger till vem</em> visar hela lottningen, efter en varning.",
+  ],
+  faqTitle: "Frågor om hemlig tomte",
+  faq: [
+    { q: "Hur lottar man hemlig tomte online utan e-post?", a: "Skriv in namnen och tryck på Lotta namnen. Sidan lottar i din webbläsare och ger dig en privat länk per person. Du skickar varje länk själv, via WhatsApp, sms eller e-post. Ingen behöver skapa ett konto och ingen e-postadress efterfrågas." },
+    { q: "Kan arrangören vara med utan att veta vem som fått vem?", a: "Ja. Sidan visar aldrig vem som ger till vem om du inte ber om det. Skicka varje länk utan att öppna den och öppna bara din egen: du ser det enda namn du har dragit, precis som alla andra." },
+    { q: "Kan man hindra par eller familjemedlemmar från att dra varandra?", a: "Ja. Öppna Regler, välj två personer och lägg till regeln. Den gäller åt båda hållen som standard. Om reglerna gör lottningen omöjlig, till exempel tre personer där två är ett par, säger sidan till." },
+    { q: "Är lottningen verkligen slumpmässig?", a: "Ja. Namnen blandas med crypto.getRandomValues(), webbläsarens kryptografiska slumpgenerator, och den första blandningen som följer alla regler behålls: varje giltig lottning har samma chans. När reglerna är så snäva att nästan ingen blandning går igenom byggs lottningen i stället upp en person i taget, fortfarande slumpmässigt." },
+    { q: "Vad gör man om någon tappar bort sin länk?", a: "Öppna sidan igen i webbläsaren som du lottade i: fliken Länkar har kvar alla länkar, och du kan kopiera personens länk en gång till. En persons länk ändras inte så länge du inte lottar om." },
+    { q: "Hur många kan vara med?", a: "Från 3 till 100. Med 2 finns det inget att hålla hemligt: båda skulle veta vem som har deras namn." },
+    { q: "Slutar länkarna att fungera? Sparas namnen på en server?", a: "Nej på båda frågorna. En länk bär sin egen information och fungerar så länge den här sidan finns. Namnen stannar i din webbläsare och i länkarna du skickar; de skickas inte till vår server." },
+    { q: "Vilken budget ska man ha för hemlig tomte?", a: "Ett belopp som alla har råd med: ofta 100–200 kr bland kollegor, lite mer i familjen eller bland nära vänner. Bestäm det före lottningen under Detaljer om julklappsbytet: då står det på allas julklappsetikett. En dyrare julklapp gör dessutom inte mer glädje, enligt forskningen på området." },
+    { q: "Hur kan alla tala om vad de önskar sig?", a: "Öppna Önskelistor före lottningen och skriv några idéer bredvid varje namn: en bok, te, en storlek, sådant som personen helst slipper. Önskningarna följer bara med i länken till den som drar det namnet, ingen annanstans. Fråga gruppen i er chatt innan du lottar." },
+    { q: "Kan man lägga in datumet för julklappsbytet i kalendern?", a: "Ja. Om arrangören har angett ett datum finns Lägg till i min kalender på allas julklappsetikett: en .ics-fil som de flesta kalendrar kan öppna (Apple Kalender, Outlook, Google Kalender på datorn), med en påminnelse två dagar innan och den privata länken för att hitta namnet igen." },
+    { q: "Hur kör man hemlig tomte på distans?", a: "Precis som på plats: alla får sin länk i ett meddelande och ser sitt namn hemifrån. Bestäm ett datum för julklappsbytet, skicka varje julklapp hem till den som ska få den och öppna dem tillsammans i ett videosamtal." },
+    { q: "Vad är hemlig tomte?", a: "Ett julklappsspel där alla drar namnet på någon i gruppen och ger den personen en julklapp utan att avslöja vem den kommer från. Budgeten är densamma för alla, och ibland får man veta vem som var ens hemliga tomte när julklapparna delas ut. På engelska heter leken Secret Santa." },
+    { q: "Hur ordnar man hemlig tomte på jobbet?", a: "Föreslå det några veckor före helgerna, kom överens om budget och datum och lotta sedan namnen här: alla får sin privata länk i teamets chatt. På dagen läggs julklapparna under granen eller lämnas över personligen, med en hälsning." },
+    { q: "Hur avslöjar man vem som var ens hemliga tomte?", a: "Vissa grupper gör det aldrig. Andra kör på brasilianskt vis: alla beskriver i tur och ordning personen de har dragit, ledtråd för ledtråd, tills gruppen gissar rätt. Man kan också gömma en ledtråd i sin hälsning." },
+    { q: "Vilken julklapp till hemlig tomte passar en man eller en kvinna?", a: "Utgå från intressena snarare än könet: kaffe eller te, läsning, spel, matlagning, växter, träning. Tipsen efter budget på den här sidan passar alla. Vet du ingenting, fråga i smyg någon som står personen nära eller läs önskelistan som skrevs före lottningen." },
+  ],
+  ideasTitle: "Julklappstips till hemlig tomte, efter budget",
+  ideasLede: "Tips som passar nästan alla, när man inte känner personen så väl. Finns det en önskelista har den förtur.",
+  ideas: [
+    { budget: "Upp till 50 kr", items: ["Julgodis i en fin påse", "En liten burk honung eller lingonsylt", "Ett illustrerat kort med en riktig hälsning i", "Hembakade pepparkakor", "En fröpåse med blommor eller kryddväxter", "En julgransprydnad som passar personen"] },
+    { budget: "Upp till 100 kr", items: ["En fin anteckningsbok och en penna som skriver bra", "Te eller kaffe från ett lokalt rosteri", "Ett par varma julsockor", "Hembakade kakor eller hemkokt sylt i en fin burk", "En liten suckulent i kruka", "En kortlek för familjens spelkvällar"] },
+    { budget: "Upp till 200 kr", items: ["En pocketbok som passar personens smak", "Ett litet sällskapsspel", "Ett doftljus", "En ask choklad från ett lokalt chokladeri", "En mugg med några sorters örtte", "En biobiljett, med en hälsning"] },
+    { budget: "Upp till 300 kr", items: ["En mjuk pläd", "En termosmugg eller en termosflaska", "Ett pussel med 1 000 bitar", "En illustrerad kokbok", "En odlingssats för kryddor i fönstret", "Två biobiljetter"] },
+    { budget: "Upp till 500 kr", items: ["En prova-på-kurs: keramik, matlagning, provsmakning", "Ett stort sällskapsspel", "En liten bärbar högtalare", "En läslampa", "En rejäl tygkasse", "En låda med delikatesser från personens hemtrakt"] },
+  ],
+  ideasNote: "Oavsett budget: skriv några rader för hand. Det är ofta dem man sparar.",
+  colleagueTitle: "Julklappstips till en kollega",
+  colleagueLede: "Det säkra kortet på jobbet: en julklapp som går att öppna inför alla och använda både på kontoret och hemma.",
+  colleague: [
+    { budget: "Användbart och säkert", items: ["En lättskött växt, som en gullranka eller en suckulent", "En termosmugg för möten som drar ut på tiden", "En fin anteckningsbok och en penna som skriver bra", "Ett urval av te eller kaffe", "Choklad eller kakor från ett lokalt bageri", "Ett mobilställ eller en liten skrivbordslampa"] },
+    { budget: "Roligt men snällt", items: ["En mugg med en text som är typisk för personen", "Ett överlevnadskit för måndagsmorgnar: kaffe, kakor, en stressboll", "Härligt fula julstrumpor", "En pokal för ”Årets kollega” som du delar ut själv", "Ett sällskapsspel för lunchrasten", "Ett diadem med renhorn att bära på bytesdagen"] },
+    { budget: "Undvik helst", items: ["Parfym och smink: för personligt", "Kläder, i rätt storlek… eller inte", "Alkohol, om du inte vet att personen dricker", "Allt som handlar om bantning, ålder eller håravfall", "Skämt som bara du tycker är roliga", "Fjolårets julklapp, som någon känner igen"] },
+  ],
+  colleagueNote: "Vet du inte vad personen gillar? Fråga en nära kollega i smyg, eller läs önskelistan som skrevs före lottningen.",
+  wordsTitle: "Vad ska man skriva på julklappen?",
+  wordsLede: "Några rader till kortet eller julklappsetiketten, undertecknade ”Din hemliga tomte”. Eller skriv ett julklappsrim: några rimmade rader på paketet som antyder vad det innehåller, utan att avslöja för mycket.",
+  words: [
+    { title: "För att hålla det hemligt", lines: ["Jag känner dig bättre än du tror. Gissa vem jag är…", "Vem som skickat detta paket är något bara tomten vet.", "Från någon du ser oftare än du anar."] },
+    { title: "Till en kollega", lines: ["Tack för ditt goda humör hela året. God jul!", "Till den som gör måndagarna lite lättare.", "Ingen skorsten på kontoret, så jag tog hissen. God jul och gott nytt år!"] },
+    { title: "Till en vän eller familjen", lines: ["En liten klapp till någon med en stor plats i mitt hjärta.", "Må din jul bli som du: varm och lite galen.", "Öppna försiktigt: här inne finns massor av kärlek."] },
+    { title: "För ett gott skratt", lines: ["Tomten hade fullt upp, så han lämnade över ditt ärende till mig.", "Garanti: inga pengar tillbaka, men hundra procent kärlek.", "Mina renar gjorde sitt bästa. Var inte arg på dem."] },
+  ],
+  wordsNote: "Vill du vara anonym, skriv med versaler eller skriv ut hälsningen. Och hoppa över skämt om pengar, ålder, vikt eller kärleksliv.",
+  themesTitle: "Sex idéer för en hemlig tomte som alla minns",
+  themes: [
+    { title: "Bokbytet", text: "På Island ger man varandra böcker på julaftonskvällen, den 24 december, och läser sedan hela natten: det kallas <em lang=\"is\">jólabókaflóð</em>, julbokfloden. Alla ger bort en bok de själva tyckt om, med en rad om varför." },
+    { title: "Hemgjort", text: "Pepparkakor, sylt, något stickat, en teckning, en spellista: budgeten spelar nästan ingen roll, det är tiden du lägger ner som gör julklappen." },
+    { title: "Den fula jultröjan", text: "Alla ger bort den mest gräsliga jultröja de kan hitta, och hela gruppen har dem på sig vid julklappsbytet. Glöm inte gruppfotot." },
+    { title: "En upplevelse i present", text: "En kurs, två biobiljetter, en frukost att dela: upplevelser för människor närmare varandra än saker gör, enligt en studie från 2017 (se nedan)." },
+    { title: "Små utmaningar, som i Filippinerna", text: "Monito Monita pågår i flera veckor: varje vecka en liten present på ett tema (något mjukt, något rött, något sött), sedan den riktiga julklappen på dagen då alla avslöjar vem de har dragit. Perfekt på jobbet." },
+    { title: "En jul som delar med sig", text: "Gruppen kan också fylla julklappslådor till människor som är ensamma eller hemlösa: något varmt, något gott, något att fördriva tiden med, en hygienartikel och en vänlig hälsning, att lämna på en insamlingsplats nära dig." },
+  ],
+  worldTitle: "Samma lek runt om i världen",
+  worldLede: "Att lotta vem man ska ge en julklapp till är en tradition i många länder, och alla gör det på sitt sätt. Där vi har lottningen på landets språk leder namnet dit.",
+  world: [
+    { name: "Wichteln", place: "Tyskland, Österrike, Schweiz", text: "Lottningen har fått sitt namn efter de små tomtenissarna, <em lang=\"de\">Wichtel</em>. En populär variant är <em lang=\"de\">Schrottwichteln</em>: alla ger bort det mest onödiga de har hemma.", lang: "de", href: "/wichteln-auslosen", hreflang: "de" },
+    { name: "Julklapp", place: "Sverige, norra Tyskland", text: "Förr knackade man på en dörr, kastade in klappen tillsammans med ett litet rim och sprang sin väg. Ordet julklapp lever kvar, och julklappsrimmet likaså.", lang: "sv" },
+    { name: "Lootjes trekken", place: "Nederländerna", text: "Inför Sankt Nikolaus den 5 december drar alla ett ”lootje”, en lapp med ett namn. Julklappen kommer gömd i en hemgjord ”surprise”, med en rimmad dikt om personen.", lang: "nl", href: "/lootjes-trekken", hreflang: "nl" },
+    { name: "Mikołajki", place: "Polen", text: "Den 6 december, Sankt Nikolaus dag, lottar skolor och arbetsplatser vem som ska ge vem en liten present.", lang: "pl", href: "/losowanie-mikolajkowe", hreflang: "pl" },
+    { name: "Père Noël secret", place: "Frankrike", text: "Fransmännen säger också Secret Santa, och lottningen görs ofta under de första veckorna i december, på jobbet eller inför familjemiddagen.", lang: "fr", href: "/secret-santa-tirage-au-sort", hreflang: "fr" },
+    { name: "Amigo invisible", place: "Spanien", text: "En klassiker på årets sista middagar med kollegor eller vänner; en del familjer byter julklappar på trettondagen, den 6 januari.", lang: "es", href: "/amigo-invisible", hreflang: "es" },
+    { name: "Amigo secreto", place: "Brasilien", text: "På bytesdagen beskriver alla i tur och ordning personen de har dragit, ledtråd för ledtråd, tills gruppen gissar vem det är.", lang: "pt", href: "/amigo-secreto", hreflang: "pt" },
+    { name: "Babbo Natale segreto", place: "Italien", text: "Italiens hemliga tomte, bland kollegor och vänner. Barnen väntar också på Befana, som kommer med godis den 6 januari.", lang: "it", href: "/babbo-natale-segreto", hreflang: "it" },
+    { name: "Yılbaşı çekilişi", place: "Turkiet", text: "Lottningen görs till nyår snarare än till jul: presenterna byts runt den 31 december.", lang: "tr", href: "/yilbasi-cekilisi", hreflang: "tr" },
+    { name: "Monito Monita", place: "Filippinerna", text: "Flera veckor av små presenter på olika teman före den stora dagen, då alla till slut avslöjar vem de har dragit.", lang: "fil" },
+    { name: "Kris Kindle", place: "Irland", text: "Det irländska namnet på Secret Santa, på jobbet och i familjen. I Storbritannien och USA säger man helt enkelt Secret Santa.", lang: "en", href: "/secret-santa-generator", hreflang: "en" },
+  ],
+  scienceTitle: "Vad forskningen säger om presenter",
+  scienceLede: "Fyra resultat som hjälper dig att välja rätt utan att lägga för mycket pengar.",
+  science: [
+    { title: "Att ge gör dig lycklig", text: "I ett experiment som publicerades i <em>Science</em> 2008 fick studenter 5 eller 20 dollar att göra av med under dagen. De som lade pengarna på någon annan var lyckligare på kvällen än de som lade dem på sig själva, och summan spelade ingen roll (Dunn, Aknin och Norton)." },
+    { title: "En önskad present gör mer glädje", text: "Vi uppskattar en present som vi har önskat oss mer än en överraskning, medan givarna tror motsatsen (Gino och Flynn, 2011). Därför finns det plats för allas önskelistor i den här lottningen." },
+    { title: "Priset betyder mindre än man tror", text: "Givare tror att en dyrare present uppskattas mer; mottagarna upplever det inte så (Flynn och Adams, 2009). En liten budget, samma för alla, förstör ingenting." },
+    { title: "Upplevelser för oss närmare", text: "En present att uppleva (en kurs, en konsert, en middag) för människor närmare varandra än en sak, även när de inte upplever den tillsammans, eftersom den väcker starkare känslor (Chan och Mogilner, 2017)." },
+  ],
+  linksTitle: "Mer till festen",
+  links: [
+    { href: "/sv", title: "Lyckohjul online", desc: "Vilken lista som helst, en eller flera vinnare." },
+    { href: "/templates/christmas-gift-wheel", title: "Julklappshjul", desc: "Vet du inte vad du ska köpa? Snurra fram en idé (på engelska)." },
+  ],
+};
 // </santa-lang sv>
 
 // <santa-lang ro> Romanian
