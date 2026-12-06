@@ -685,7 +685,129 @@ const uk: SantaPage = { ...en, lang: "uk", locale: "uk_UA", hreflang: "uk", path
 // </santa-lang uk>
 
 // <santa-lang cs> Czech
-const cs: SantaPage = { ...en, lang: "cs", locale: "cs_CZ", hreflang: "cs", path: "/tajny-santa" };
+// Czech: people say "tajný Santa" (tajného Santy, tajnému Santovi, tajného
+// Santu) or simply Secret Santa, mostly for the office; at home the presents
+// come from Ježíšek on Štědrý den, 24 December. Polite "vy", and nothing said
+// in the past tense about "you" (it would need a gender); the lines to write
+// on the card use "ty", as cards between colleagues and friends do. „…“
+// quotation marks; budgets in Kč; a no-break space after the one-letter
+// prepositions and conjunctions (v, k, s, z, o, u, a, i), inside "300 Kč" and
+// "24. prosince".
+const cs: SantaPage = {
+  lang: "cs",
+  locale: "cs_CZ",
+  hreflang: "cs",
+  path: "/tajny-santa",
+  title: "Tajný Santa: losování online, zdarma a bez e-mailu",
+  description:
+    "Tajný Santa (Secret Santa) online: napište jména, přidejte výjimky a pošlete každému soukromý odkaz. Kolo mu ukáže, komu dá dárek. Zdarma a bez registrace.",
+  h1: "Tajný Santa",
+  h1Sub: "Losování online: soukromý odkaz pro každého, bez e-mailu a registrace",
+  homeLabel: "Domů",
+  crumb: "Tajný Santa",
+  stepsTitle: "Jak na losování tajného Santy",
+  steps: [
+    { title: "Napište jména", text: "Jedno na řádek, aspoň tři lidé. Kolo se plní, zatímco píšete." },
+    { title: "Podle potřeby přidejte pravidla a přání", text: "Otevřete <em>Pravidla</em>, aby si dva lidé nemohli vylosovat jeden druhého: pár, spolubydlící, vedoucí a jeho tým. V části <em>Přání</em> napište, co by si kdo přál: kdo ho vylosuje, uvidí to u jeho jména." },
+    { title: "Vylosujte jména", text: "Klikněte na <em>Losovat jména</em>. Losování proběhne ve vašem prohlížeči a stránka vám neukáže, kdo komu dává dárek." },
+    { title: "Pošlete každému jeho odkaz", text: "U každého jména je tlačítko <em>Kopírovat</em> a podle zařízení také <em>Poslat</em>, nebo WhatsApp a E-mail. Každý otevře svůj odkaz, zatočí kolem a uvidí jediné jméno, které si vylosoval, na dárkové visačce s rozpočtem, datem a přáním. Tlačítkem si pak může den předávání přidat do kalendáře." },
+  ],
+  factsTitle: "Jak tento tajný Santa funguje",
+  factsLede: "Co se stane, když kliknete na Losovat jména.",
+  facts: [
+    { title: "Férové míchání", text: "Jména zamíchá <code>crypto.getRandomValues()</code>, kryptografický generátor vašeho prohlížeče. Platí první zamíchání, které splní všechna pravidla, takže každé platné losování má stejnou šanci. Nikdo si nevylosuje sám sebe." },
+    { title: "Žádný účet, žádné e-mailové adresy", text: "Od nikoho nesbíráte e-mailovou adresu. Každý dostane svůj odkaz přes aplikaci, kterou skupina už používá: WhatsApp, SMS, e-mail nebo pracovní chat." },
+    { title: "Jméno putuje v odkazu", text: "Všechno, co odkaz ukazuje, je zapsané přímo v něm, za znakem #: jméno toho, komu odkaz patří, jméno, které si vylosoval, ostatní jména na jeho kole a podrobnosti o akci. Prohlížeče tuto část adresy nikdy neposílají na server. Náš server jména nedostává." },
+    { title: "Uloženo ve vašem prohlížeči", text: "Skupina i losování zůstávají v paměti tohoto prohlížeče, takže se můžete vrátit a odkaz zkopírovat znovu. <em>Začít znovu</em> je smaže." },
+  ],
+  seeTitle: "Vidí organizátor, kdo si koho vylosoval?",
+  see: [
+    "Jen pokud chce. Seznam odkazů ukazuje jména a tlačítka, nikdy vylosovaná jména, a každý odkaz je zakódovaný, takže jméno v adrese nepřečtete. Jenže odkaz je klíč, ne trezor: kdo ho otevře, uvidí jméno, které obsahuje, organizátor nevyjímaje. Pokud se losování účastníte i vy, rozešlete odkazy bez otevírání a otevřete jen ten svůj.",
+    "Někdo odstoupil nebo ztratil odkaz? <em>Zobrazit, kdo komu dává dárek</em> po upozornění ukáže celé losování.",
+  ],
+  faqTitle: "Otázky k tajnému Santovi",
+  faq: [
+    { q: "Jak udělat tajného Santu online bez e-mailu?", a: "Napište jména a klikněte na Losovat jména. Stránka losuje ve vašem prohlížeči a dá vám soukromý odkaz pro každého. Odkazy pak rozešlete přes WhatsApp, SMS nebo e-mail. Nikdo si nezakládá účet a nikdo nezadává e-mailovou adresu." },
+    { q: "Může se organizátor zúčastnit, aniž by věděl, kdo komu dává dárek?", a: "Ano. Stránka vám nikdy neukáže, kdo komu dává dárek, pokud o to nepožádáte. Každý odkaz pošlete bez otevírání a otevřete jen ten svůj: uvidíte jediné jméno, které vám padlo, stejně jako ostatní." },
+    { q: "Dá se zabránit tomu, aby si páry nebo příbuzní vylosovali navzájem?", a: "Ano. Otevřete Pravidla, vyberte dva lidi a přidejte pravidlo. Ve výchozím nastavení platí oběma směry. Pokud pravidla losování znemožní, například u tří lidí, z nichž dva tvoří pár, stránka vás upozorní." },
+    { q: "Je losování opravdu náhodné?", a: "Ano. Jména míchá crypto.getRandomValues(), kryptografický generátor prohlížeče, a platí první zamíchání, které splní všechna pravidla: každé platné losování má stejnou šanci. Když jsou pravidla tak přísná, že téměř žádné zamíchání neprojde, losování se místo toho skládá člověk po člověku, stále náhodně." },
+    { q: "Co když někdo ztratí svůj odkaz?", a: "Otevřete tuto stránku znovu v prohlížeči, ve kterém losování proběhlo: na kartě Odkazy jsou pořád všechny odkazy a jeho odkaz můžete zkopírovat znovu. Odkaz konkrétního člověka se nezmění, dokud nebudete losovat znovu." },
+    { q: "Kolik lidí se může zúčastnit?", a: "Od 3 do 100. Ve dvou není co tajit: každý by věděl, kdo má jeho jméno." },
+    { q: "Vyprší platnost odkazů? Ukládají se jména na server?", a: "Ne a ne. Odkaz nese vlastní údaje a funguje, dokud tato stránka existuje. Jména zůstávají ve vašem prohlížeči a v odkazech, které posíláte; na náš server se neposílají." },
+    { q: "Jaký rozpočet zvolit pro tajného Santu?", a: "Částku, kterou si může dovolit každý: mezi kolegy často 200 až 300 Kč, v rodině nebo mezi blízkými přáteli o něco víc. Stanovte ji před losováním v části Podrobnosti o akci: zobrazí se na visačce každého účastníka. Dražší dárek navíc podle výzkumů nepotěší víc." },
+    { q: "Jak může každý říct, co by si přál?", a: "Před losováním otevřete Přání a ke každému jménu napište pár nápadů: knížku, čaj, velikost, co raději ne. Přání putují jen v odkazu toho, kdo si dané jméno vylosuje, a nikde jinde. Zeptejte se na ně skupiny v chatu ještě před losováním." },
+    { q: "Dá se datum předávání přidat do kalendáře?", a: "Ano. Pokud organizátor zadal datum, nabízí visačka každého tlačítko Přidat do kalendáře: soubor .ics, který otevře většina kalendářů (Apple Kalendář, Outlook, Google Kalendář v počítači), s připomínkou dva dny předem a se soukromým odkazem, přes který své jméno najdete znovu." },
+    { q: "Jak uspořádat tajného Santu na dálku?", a: "Stejně jako naživo: každý dostane odkaz zprávou a své jméno uvidí z domova. Pro předávání stanovte datum, nechte každý dárek doručit domů tomu, kdo ho má dostat, a rozbalte je společně na videohovoru." },
+    { q: "Co je tajný Santa?", a: "Předvánoční výměna dárků: každý si vylosuje jméno někoho ze skupiny a dá mu dárek, aniž by prozradil, že je od něj. Rozpočet je pro všechny stejný a v den předávání se někdy prozradí, kdo byl čí tajný Santa. Hře se říká také Secret Santa." },
+    { q: "Jak zorganizovat tajného Santu v práci?", a: "Navrhněte ho pár týdnů před svátky, domluvte se na rozpočtu a datu a pak vylosujte jména tady: každý dostane soukromý odkaz přes týmový chat. V den předávání se dárky položí pod stromeček nebo se předají osobně, s přáníčkem." },
+    { q: "Jak prozradit, kdo byl čí tajný Santa?", a: "Některé skupiny to neprozradí nikdy. Jiné hrají po brazilsku: každý popisuje toho, koho si vylosoval, nápovědu po nápovědě, dokud skupina neuhodne, o koho jde. Nápovědu můžete schovat i do přáníčka." },
+    { q: "Jaký dárek k tajnému Santovi vybrat pro muže a jaký pro ženu?", a: "Vycházejte z koníčků, ne z pohlaví: káva nebo čaj, čtení, hry, vaření, rostliny, sport. Nápady podle rozpočtu na této stránce se hodí pro každého. Pokud o dotyčném nic nevíte, nenápadně se zeptejte někoho, kdo ho dobře zná, nebo si přečtěte přání napsaná před losováním." },
+  ],
+  ideasTitle: "Tipy na dárky k tajnému Santovi podle rozpočtu",
+  ideasLede: "Velké dárky nosí Ježíšek na Štědrý den, 24. prosince. Od tajného Santy stačí drobnost: tyhle nápady potěší skoro každého, i když obdarovaného moc neznáte. Pokud napsal přání, mají přednost.",
+  ideas: [
+    { budget: "Do 100 Kč", items: ["Vánoční čokoládky v pěkném sáčku", "Sklenička medu nebo marmelády od místního výrobce", "Ilustrované přáníčko se skutečným vzkazem", "Domácí vánoční cukroví", "Sáček semínek květin nebo bylinek", "Ozdoba na stromeček vybraná přesně pro něj"] },
+    { budget: "Do 200 Kč", items: ["Pěkný zápisník a pero, které dobře píše", "Čaj nebo káva z místní pražírny", "Teplé vánoční ponožky", "Domácí sušenky nebo marmeláda v hezké sklenici", "Malý sukulent v květináči", "Balíček karet na rodinné hraní"] },
+    { budget: "Do 300 Kč", items: ["Knížka v měkké vazbě podle jeho vkusu", "Malá společenská hra", "Vonná svíčka", "Bonboniéra od místního čokoládovníka", "Hrnek a výběr bylinných čajů", "Lístek do kina, s přáníčkem"] },
+    { budget: "Do 500 Kč", items: ["Hebká deka", "Termoska nebo termohrnek", "Puzzle s 1 000 dílky", "Ilustrovaná kuchařka", "Sada na pěstování bylinek za oknem", "Dva lístky do kina"] },
+    { budget: "Do 1 000 Kč", items: ["Kurz na vyzkoušení: keramika, vaření, degustace", "Velká společenská hra", "Malý přenosný reproduktor", "Lampička na čtení", "Pevná plátěná taška", "Balíček dobrot z jeho kraje"] },
+  ],
+  ideasNote: "A ať je rozpočet jakýkoli, přidejte pár slov psaných rukou: ta si lidé často schovají.",
+  colleagueTitle: "Tipy na dárky pro kolegu nebo kolegyni",
+  colleagueLede: "Jistota v práci: dárek, který se dá rozbalit před všemi a použít v kanceláři i doma.",
+  colleague: [
+    { budget: "Užitečné a bezpečné", items: ["Nenáročná pokojová rostlina, třeba potos nebo sukulent", "Termohrnek na porady, které se táhnou", "Pěkný zápisník a pero, které dobře píše", "Výběr čajů nebo káv", "Čokoláda nebo sušenky od místního výrobce", "Stojánek na telefon nebo malá stolní lampička"] },
+    { budget: "Vtipné, ale milé", items: ["Hrnek s nápisem, který k němu sedí", "Balíček pro přežití pondělního rána: káva, sušenky, antistresový míček", "Krásně kýčovité vánoční ponožky", "Trofej „Kolega roku“, kterou mu předáte osobně", "Společenská hra na polední pauzu", "Čelenka se sobími parůžky na den předávání"] },
+    { budget: "Raději ne", items: ["Parfémy a kosmetika: příliš osobní", "Oblečení, ve správné velikosti… nebo taky ne", "Alkohol, pokud nevíte, že pije", "Cokoli o dietách, věku nebo plešatění", "Vtipy, které baví jen vás", "Loňský dárek, který někdo pozná"] },
+  ],
+  colleagueNote: "Neznáte jeho vkus? Nenápadně se zeptejte blízkého kolegy, nebo si přečtěte přání napsaná před losováním.",
+  wordsTitle: "Co napsat na přáníčko k dárku",
+  wordsLede: "Pár řádků na přáníčko nebo visačku dárku, s podpisem „Tvůj tajný Santa“.",
+  words: [
+    { title: "Aby tajemství vydrželo", lines: ["Znám tě líp, než si myslíš. Hádej, kdo jsem…", "Tenhle dárek byl vybraný pečlivě a s trochou špionáže.", "Podpis: někdo, koho potkáváš častěji, než tušíš."] },
+    { title: "Pro kolegu", lines: ["Díky za dobrou náladu po celý rok. Veselé Vánoce!", "Pro toho, kdo dělá pondělky o kousek snesitelnější.", "V kanceláři nemáme komín, tak dárek přijel výtahem. Krásné svátky!"] },
+    { title: "Pro kamaráda nebo rodinu", lines: ["Malý dárek pro někoho, kdo má v mém srdci velké místo.", "Ať jsou tvoje Vánoce jako ty: hřejivé a trochu bláznivé.", "Rozbaluj opatrně: je v tom spousta lásky."] },
+    { title: "Pro zasmání", lines: ["Ježíšek toho měl moc, tak tvou složku předal mně.", "Záruka: peníze nevracíme, zato láska je stoprocentní.", "Moji sobi se snažili, jak mohli. Nezlob se na ně."] },
+  ],
+  wordsNote: "Chcete-li zůstat v anonymitě, pište tiskacím písmem nebo vzkaz vytiskněte. A vynechte vtipy o penězích, věku, váze nebo milostném životě.",
+  themesTitle: "Šest nápadů na tajného Santu, na kterého se nezapomíná",
+  themes: [
+    { title: "Knižní tajný Santa", text: "Na Islandu si lidé na Štědrý večer, 24. prosince, dávají knihy a pak celou noc čtou: říká se tomu <em lang=\"is\">jólabókaflóð</em>, vánoční záplava knih. Každý daruje knihu, která ho bavila, s pár slovy o tom, proč." },
+    { title: "Domácí výroba", text: "Cukroví, marmeláda, pletení, kresba, seznam skladeb: na rozpočtu skoro nezáleží, dárek dělá čas, který mu věnujete." },
+    { title: "Ošklivý svetr", text: "Každý daruje ten nejkýčovitější vánoční svetr, jaký najde, a celá skupina si je na předávání oblékne. Nezapomeňte na společnou fotku." },
+    { title: "Zážitek místo věci", text: "Kurz, dva lístky do kina, snídaně ve dvou: zážitky lidi sblíží víc než věci, podle studie z roku 2017 (viz níže)." },
+    { title: "Malé výzvy jako na Filipínách", text: "Monito Monita trvá několik týdnů: každý týden malý dárek na dané téma (něco měkkého, něco červeného, něco sladkého) a nakonec ten pravý dárek v den, kdy každý prozradí, koho si vylosoval. Ideální do práce." },
+    { title: "Vánoce, které pomáhají", text: "Skupina může také naplnit vánoční krabice pro lidi, kteří jsou sami nebo bez domova: něco teplého, něco dobrého, něco pro zábavu, něco z drogerie a milý vzkaz. Krabice pak odneste na sběrné místo ve svém okolí." },
+  ],
+  worldTitle: "Stejná hra po celém světě",
+  worldLede: "Losovat, komu dát dárek, je předvánoční zvyk v mnoha zemích a každá země si ho upravila po svém. Kde máme losování v daném jazyce, vede na něj odkaz v názvu.",
+  world: [
+    { name: "Wichteln", place: "Německo, Rakousko, Švýcarsko", text: "Losování je pojmenované po skřítcích, <em lang=\"de\">Wichtel</em>. Oblíbenou variantou je <em lang=\"de\">Schrottwichteln</em>: každý daruje tu nejzbytečnější věc, kterou doma má.", lang: "de", href: "/wichteln-auslosen", hreflang: "de" },
+    { name: "Julklapp", place: "Švédsko, severní Německo", text: "Kdysi se zaklepalo na dveře, dárek se s krátkou básničkou hodil dovnitř a dárce utekl. Ve švédštině <em lang=\"sv\">julklapp</em> dodnes znamená vánoční dárek.", lang: "sv", href: "/hemlig-tomte", hreflang: "sv" },
+    { name: "Lootjes trekken", place: "Nizozemsko", text: "Na svatého Mikuláše, 5. prosince, si každý vylosuje „lootje“. Dárek přijde schovaný v ručně vyrobeném „surprise“ a s rýmovanou básní o obdarovaném.", lang: "nl", href: "/lootjes-trekken", hreflang: "nl" },
+    { name: "Mikołajki", place: "Polsko", text: "V den svatého Mikuláše, 6. prosince, se ve školách a kancelářích losuje, kdo komu dá malý dárek.", lang: "pl", href: "/losowanie-mikolajkowe", hreflang: "pl" },
+    { name: "Père Noël secret", place: "Francie", text: "Francouzi také říkají Secret Santa a losuje se často během prvních prosincových týdnů, v práci nebo na rodinnou večeři.", lang: "fr", href: "/secret-santa-tirage-au-sort", hreflang: "fr" },
+    { name: "Amigo invisible", place: "Španělsko", text: "Klasika předvánočních večeří s kolegy nebo s přáteli; některé rodiny si dávají dárky na Tři krále, 6. ledna.", lang: "es", href: "/amigo-invisible", hreflang: "es" },
+    { name: "Amigo secreto", place: "Brazílie", text: "V den předávání každý popisuje toho, koho si vylosoval, nápovědu po nápovědě, dokud skupina neuhodne, o koho jde.", lang: "pt", href: "/amigo-secreto", hreflang: "pt" },
+    { name: "Babbo Natale segreto", place: "Itálie", text: "Italský tajný Santa, mezi kolegy i přáteli. Děti navíc čekají na Befanu, která 6. ledna nosí sladkosti.", lang: "it", href: "/babbo-natale-segreto", hreflang: "it" },
+    { name: "Yılbaşı çekilişi", place: "Turecko", text: "Losuje se na Nový rok, ne na Vánoce: dárky se předávají kolem 31. prosince.", lang: "tr", href: "/yilbasi-cekilisi", hreflang: "tr" },
+    { name: "Monito Monita", place: "Filipíny", text: "Několik týdnů malých dárků na různá témata před velkým dnem, kdy každý konečně prozradí, koho si vylosoval.", lang: "fil" },
+    { name: "Kris Kindle", place: "Irsko", text: "Irský název pro Secret Santa, v práci i v rodině. Ve Spojeném království a v USA se říká prostě Secret Santa.", lang: "en", href: "/secret-santa-generator", hreflang: "en" },
+  ],
+  scienceTitle: "Co o dárcích říká výzkum",
+  scienceLede: "Čtyři zjištění, která pomáhají dobře vybrat a zbytečně neutrácet.",
+  science: [
+    { title: "Kdo dává, je šťastnější", text: "V experimentu, který v roce 2008 vyšel v časopise <em>Science</em>, dostali studenti 5 nebo 20 dolarů, které měli ten den utratit. Ti, kdo je utratili za někoho jiného, byli večer šťastnější než ti, kdo je utratili za sebe, a na výši částky nezáleželo (Dunn, Aknin a Norton)." },
+    { title: "Dárek na přání potěší víc", text: "Lidé si víc cení dárku, o který požádali, než překvapení, zatímco dárci si myslí opak (Gino a Flynn, 2011). Proto má v tomto losování místo i přání každého." },
+    { title: "Cena hraje menší roli, než si myslíme", text: "Dárci čekají, že dražší dárek bude víc oceněn; obdarovaní to tak necítí (Flynn a Adams, 2009). Malý rozpočet, stejný pro všechny, nic nezkazí." },
+    { title: "Zážitky sbližují", text: "Darovaný zážitek (kurz, koncert, jídlo) sblíží lidi víc než věc, i když ho neprožijí spolu, protože vyvolá silnější emoce (Chan a Mogilner, 2017)." },
+  ],
+  linksTitle: "Další nástroje",
+  links: [
+    { href: "/cs", title: "Kolo štěstí online", desc: "Jakýkoli seznam, jeden nebo více vítězů." },
+    { href: "/templates/christmas-gift-wheel", title: "Vánoční kolo dárků", desc: "Nevíte, co koupit? Zatočte a máte nápad (anglicky)." },
+  ],
+};
 // </santa-lang cs>
 
 // <santa-lang sv> Swedish
