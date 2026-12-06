@@ -16,7 +16,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   it: { '/': '/sorteggio-online', '/wheel-of-names': '/ruota-dei-nomi', '/weighted-random-picker': '/ruota-con-percentuali', '/yes-no-wheel': '/ruota-si-o-no', '/coin-flip': '/testa-o-croce', '/decision-wheel': '/ruota-delle-decisioni', '/random-number-picker': '/generatore-di-numeri-casuali', '/random-number-generator': '/generatore-di-numeri-casuali', '/random-team-generator': '/generatore-di-squadre-casuali', '/list-randomizer': '/ordine-casuale', '/elimination-wheel': '/ruota-a-eliminazione' },
   de: { '/': '/zufallsgenerator', '/wheel-of-names': '/namenrad', '/weighted-random-picker': '/gluecksrad-mit-prozent', '/yes-no-wheel': '/ja-oder-nein', '/coin-flip': '/kopf-oder-zahl', '/decision-wheel': '/entscheidungsrad', '/random-number-picker': '/zufallszahlengenerator', '/random-number-generator': '/zufallszahlengenerator', '/random-team-generator': '/gruppen-einteilen', '/list-randomizer': '/liste-mischen', '/elimination-wheel': '/gluecksrad-mit-ausscheiden' },
   // <draw-lang ru> Russian
-  ru: {},
+  ru: { '/random-number-picker': '/generator-sluchainykh-chisel', '/random-number-generator': '/generator-sluchainykh-chisel', '/random-team-generator': '/razdelit-na-komandy', '/list-randomizer': '/peremeshat-spisok' },
   // </draw-lang ru>
   // <draw-lang pl> Polish
   pl: {},
@@ -111,7 +111,11 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   tr: [SANTA.tr],
   // </draw-lang tr>
   // <draw-lang ru> Russian
-  ru: [SANTA.ru],
+  ru: [
+    SANTA.ru,
+    { path: '/razdelit-na-komandy', label: 'Разделить на команды', subtitle: 'Равные команды по жребию', icon: 'teams' },
+    { path: '/peremeshat-spisok', label: 'Перемешать список', subtitle: 'Случайный порядок с номерами', icon: 'order' },
+  ],
   // </draw-lang ru>
   uk: [SANTA.uk],
   cs: [SANTA.cs],

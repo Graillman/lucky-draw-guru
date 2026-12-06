@@ -213,6 +213,44 @@ const UI: Record<string, Ui> = {
     examples: ["Sofia", "Leonardo", "Giulia", "Francesco", "Aurora", "Alessandro", "Ginevra", "Lorenzo", "Alice", "Mattia", "Emma", "Tommaso"],
   },
   // <draw-lang ru> Russian
+  // Formal «вы», as on /ru. Plurals: 1, 21, 31… имя; 2–4, 22–24… имени; 0, 5–20, 25–30… имён.
+  ru: ((): Ui => {
+    const plural = (n: number, one: string, few: string, many: string) => {
+      const d = n % 10, h = n % 100;
+      return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+    };
+    const names = (n: number) => `${n} ${plural(n, "имя", "имени", "имён")}`;
+    return {
+      names: "Имена", count: names, placeholder: "По одному имени на строку", tooMany: `В списке может быть не больше ${LIST_MAX} имён.`,
+      importFile: "Импорт", dedupe: (n) => `Убрать ${n} ${plural(n, "повтор", "повтора", "повторов")}`, clear: "Очистить",
+      byCount: "Число команд", bySize: "Человек в команде", settings: "Как разделить группу", fewer: "Уменьшить", more: "Увеличить",
+      captains: "Назначить капитанов", team: (i) => `Команда ${i + 1}`, captain: "капитан",
+      // "12 имён · 3 команды по 4"; one team needs no size (it holds every name).
+      teamsSummary: (n, sizes) => {
+        const even = sizes.every((s) => s === sizes[0]);
+        const teams = `${sizes.length} ${plural(sizes.length, "команда", "команды", "команд")}`;
+        return `${names(n)} · ${teams}${sizes.length === 1 ? "" : even ? ` по ${sizes[0]}` : ` (${sizes.join(", ")})`}`;
+      },
+      orderSummary: (n) => `${names(n)}: порядок решит жребий`,
+      numbersSummary: (count, min, max, unique) => `${count} ${plural(count, "число", "числа", "чисел")} от ${min} до ${max}${unique && count > 1 ? ", без повторов" : ""}`,
+      launch: { teams: "Разделить на команды", order: "Перемешать список", numbers: "Сгенерировать числа" },
+      again: { teams: "Разделить заново", order: "Перемешать ещё раз", numbers: "Сгенерировать ещё раз" },
+      from: "От", to: "До", howMany: "Количество", unique: "Без повторов", sort: "Сортировать по возрастанию",
+      presets: "Популярные диапазоны", span: (lo, hi) => `${lo}–${hi}`,
+      errors: {
+        range: "Введите два целых числа: первое не больше второго, а в диапазоне не больше миллиарда чисел.",
+        count: `От 1 до ${NUMBERS_MAX} чисел за раз.`,
+        unique: "В этом диапазоне не хватит чисел, чтобы обойтись без повторов.",
+      },
+      needTwo: "Добавьте хотя бы 2 имени.",
+      copy: "Копировать", copied: "Скопировано", link: "Копировать ссылку", linkCopied: "Ссылка скопирована", linkTooLong: "Результат слишком длинный для ссылки: скопируйте текст.", print: "Распечатать",
+      drawnAt: (d) => `Результат от ${d}`, shared: "Результат открыт по ссылке", ownDraw: "Провести свою жеребьёвку",
+      orderHint: "Список в том виде, в каком вы его ввели. Перемешайте его, чтобы получить очерёдность.",
+      privacy: "Имена остаются в этом браузере: ничего не отправляется.", colon: ": ", locale: "ru",
+      importFailed: "Не удалось прочитать файл. Попробуйте файл .txt, .csv или .xlsx.",
+      examples: ["Анна", "Иван", "Мария", "Дмитрий", "Алиса", "Максим", "София", "Артём", "Полина", "Михаил", "Ева", "Лев"],
+    };
+  })(),
   // </draw-lang ru>
   // <draw-lang pl> Polish
   // </draw-lang pl>
