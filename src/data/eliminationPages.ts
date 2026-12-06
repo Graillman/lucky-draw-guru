@@ -24,6 +24,9 @@
 //   "Ausscheidungsmodus"). "Spiele mit / ohne Ausscheiden" is how German
 //   speakers sort party and school games; the address follows
 //   /gluecksrad-mit-prozent. ("Ausscheidung" alone also means excretion.)
+// - it: "ruota a eliminazione" (Italian wheels: "Gira la ruota online", "Ruota
+//   della fortuna", "Ruota dei nomi"; the switch: "Modalità eliminazione"),
+//   "a eliminazione" being the Italian form for games and tournaments.
 //
 // Every sentence describes what the tool does (components/HomepageIsland.tsx,
 // lib/drawnOut.ts) and quotes its buttons as they are shown in that language
@@ -34,7 +37,7 @@
 // it leaves at any given spin, or stays last, with probability 1/n.
 
 /** The languages this page exists in; the first one is the default of the hreflang cluster. */
-export const ELIM_LANGS = ['en', 'fr', 'es', 'pt', 'de'] as const;
+export const ELIM_LANGS = ['en', 'fr', 'es', 'pt', 'de', 'it'] as const;
 export type ElimLang = (typeof ELIM_LANGS)[number];
 
 interface Item { title: string; text: string }
@@ -392,6 +395,70 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { href: "/gruppen-einteilen", title: "Gruppen einteilen", desc: "Gleich große Teams, per Zufall." },
       { href: "/zufallszahlengenerator", title: "Zufallszahlengenerator", desc: "Eine oder mehrere Zahlen zwischen zwei Grenzen." },
       { href: "/gluecksrad-mit-prozent", title: "Glücksrad mit Prozent", desc: "Ein Rad, auf dem jede Option ihre eigene Chance hat." },
+    ],
+  },
+  it: {
+    path: "/ruota-a-eliminazione",
+    locale: "it_IT",
+    title: "Ruota a eliminazione: vince l'ultimo nome rimasto",
+    description: "Gira la ruota: il nome estratto viene eliminato. Continua finché ne resta uno solo, il vincitore, con la classifica completa. Gratis e senza registrazione.",
+    h1: "Ruota a eliminazione",
+    free: "Gratis",
+    sub: "a ogni giro esce un nome, vince l'ultimo rimasto",
+    homeLabel: "Sorteggio online",
+    homePath: "/sorteggio-online",
+    crumb: "Ruota a eliminazione",
+    stepsTitle: "Come funziona la ruota a eliminazione",
+    steps: [
+      { title: "Scrivi i nomi", text: "Un nome per riga: digitali, incolla un elenco o usa «Importa» per caricare un file. La modalità eliminazione è già attiva." },
+      { title: "Gira la ruota", text: "Il nome su cui si ferma viene eliminato: esce dalla ruota e dall'elenco, e il biglietto ti dice quanti ne restano." },
+      { title: "Premi «Continua»", text: "Il giro successivo parte subito, con un nome in meno. Ripeti finché ne resta uno solo." },
+      { title: "Vince l'ultimo nome", text: "Il suo biglietto mostra la classifica finale: prima il vincitore, poi tutti gli altri, dall'ultimo eliminato al primo." },
+    ],
+    runCaption: "Otto nomi, sette giri, un vincitore: a ogni giro la ruota perde uno spicchio.",
+    factsTitle: "Cosa fa, esattamente, la modalità eliminazione",
+    factsLede: "Nessuna regola nascosta: ecco tutto quello che succede tra il primo giro e l'ultimo.",
+    facts: [
+      { title: "Un nome esce a ogni giro", text: "Ogni giro estrae uno dei nomi ancora sulla ruota, tutti con la stessa probabilità, grazie al generatore crittografico del tuo browser (<code>crypto.getRandomValues</code>)." },
+      { title: "Una classifica, non solo un vincitore", text: "L'ordine di eliminazione mette in classifica tutto l'elenco: l'ultimo eliminato arriva secondo, il penultimo terzo, e così via. Con una sola estrazione puoi assegnare più premi." },
+      { title: "Tutti possono rientrare", text: "Sotto l'elenco, un pulsante (per esempio «Rimetti i 3 nomi eliminati») rimette ogni nome al suo posto, tra un giro e l'altro. Alla fine dell'estrazione, «Ricomincia» fa la stessa cosa." },
+      { title: "La ruota può girare da sola", text: "Subito sotto «Modalità eliminazione», attiva «Continua a girare in automatico»: dopo ogni eliminazione il giro successivo parte da solo, finché resta un solo nome. «Pausa», sul biglietto, ferma l'attesa." },
+      { title: "L'estrazione resta salvata", text: "I nomi eliminati e la classifica finale vengono salvati nel tuo browser, sul tuo dispositivo. Ricarica la pagina o chiudi la scheda: ritrovi l'estrazione dove l'avevi lasciata." },
+    ],
+    fairTitle: "Un'estrazione a eliminazione è equa?",
+    fair: [
+      "Sì, e il calcolo è breve. Prendi otto nomi. Al primo giro ognuno ha 1 probabilità su 8 di uscire. Un nome che resta sulla ruota ha poi 1 probabilità su 7 al secondo giro, 1 su 6 al terzo, e così via.",
+      "Moltiplica i passaggi e tutti i posti si equivalgono: ogni nome ha esattamente 1 probabilità su 8 di uscire per primo, 1 su 8 di arrivare secondo e 1 su 8 di essere l'ultimo rimasto. La classifica finale è un ordine casuale del tuo elenco, in cui tutti gli ordini sono ugualmente probabili.",
+      "Eliminare, quindi, non cambia le probabilità di nessuno rispetto a un giro solo. Quello che cambia è lo spettacolo: la suspense dura sette giri invece di uno, e alla fine hai una classifica completa. Se ti serve solo quell'ordine, senza i giri, l'<a href=\"/ordine-casuale\">ordine casuale</a> te lo dà in un clic.",
+      "C'è una cosa che non cambia le probabilità: scrivere un nome due volte. Una riga ripetuta conta una sola volta, quindi ogni nome ha un solo spicchio della ruota. Il numero sopra l'elenco indica quanti nomi sono in gioco. Per due persone con lo stesso nome, aggiungi l'iniziale del cognome.",
+    ],
+    usesTitle: "Quando eliminare è meglio di un'estrazione sola",
+    uses: [
+      { title: "Giveaway e dirette", text: "Il pubblico vede cadere i nomi uno a uno, e l'ultimo rimasto si porta a casa il premio. Con «Continua a girare in automatico» basta premere una volta «Gira la ruota» e tutta l'eliminazione va avanti da sola mentre commenti. Registra lo schermo: la registrazione è la tua prova." },
+      { title: "In classe", text: "Usa l'ordine di eliminazione come ordine delle interrogazioni o delle esposizioni, oppure lascia che l'ultimo nome rimasto scelga la prossima attività. Nessuno esce due volte, nessuno viene dimenticato." },
+      { title: "Scegliere tra più opzioni", text: "Film, ristoranti, nomi per un progetto: metti tutte le opzioni sulla ruota ed eliminale una alla volta finché ne resta una sola." },
+      { title: "Feste e penitenze", text: "Una sfida tra amici in cui vince l'ultimo rimasto, o la regola al contrario: i primi tre eliminati lavano i piatti." },
+    ],
+    faqTitle: "Domande sulla ruota a eliminazione",
+    faq: [
+      { q: "L'ultimo nome rimasto è davvero estratto a caso?", a: "Sì. Ogni giro estrae uno dei nomi rimasti con crypto.getRandomValues(), il generatore crittografico integrato nel tuo browser, e tutti i nomi ancora sulla ruota hanno la stessa probabilità. La ruota non ha nessuna impostazione per proteggere un nome o per farne uscire un altro." },
+      { q: "L'ordine di eliminazione favorisce qualcuno?", a: "No. Ogni nome ha la stessa probabilità di occupare ogni posto: con 10 nomi, 1 su 10 di uscire per primo e 1 su 10 di vincere. Scrivere un nome due volte non cambia nulla: una riga ripetuta conta una sola volta." },
+      { q: "La ruota può fare da sola tutta l'eliminazione?", a: "Sì. Subito sotto «Modalità eliminazione», attiva «Continua a girare in automatico»: premi una volta «Gira la ruota» e i nomi verranno eliminati uno dopo l'altro, finché resta solo il vincitore. Ogni nome eliminato resta sullo schermo per qualche secondo; «Pausa», sul biglietto, ferma l'attesa e «Continua» fa partire il giro successivo." },
+      { q: "Posso far rientrare i nomi eliminati?", a: "Sì, tra un giro e l'altro: sotto l'elenco, un pulsante (per esempio «Rimetti i 3 nomi eliminati») rimette ognuno al suo posto. Alla fine dell'estrazione lo fa anche «Ricomincia»." },
+      { q: "Posso rivedere la classifica dopo aver chiuso il biglietto del vincitore?", a: "Sì. Sotto il pulsante «Ricomincia» compare un link «Classifica finale» che la riapre, anche dopo aver ricaricato la pagina. Dal biglietto puoi copiare la classifica o condividerla." },
+      { q: "Che succede se scrivo due volte lo stesso nome?", a: "La riga ripetuta conta una sola volta: il nome ha un solo spicchio e la stessa probabilità degli altri. Il numero sopra l'elenco indica quanti nomi sono in gioco. Per due persone con lo stesso nome, aggiungi l'iniziale del cognome per distinguerle." },
+      { q: "Posso disattivare l'eliminazione?", a: "Sì, con l'interruttore «Modalità eliminazione», sotto l'elenco. A quel punto la ruota indica un vincitore a ogni giro e nessun nome esce. Lo stesso interruttore si trova sulla <a href=\"/sorteggio-online\">ruota principale</a>, dove resta spento finché non lo attivi." },
+      { q: "Quanto dura un'estrazione a eliminazione?", a: "Un giro per ogni nome eliminato: 7 giri per 8 nomi, 29 per una classe di 30. Per un elenco molto più lungo, l'<a href=\"/ordine-casuale\">ordine casuale</a> ti dà la classifica completa in un clic." },
+      { q: "È gratis?", a: "Sì, e non c'è nessun account da creare. Il sito si mantiene con la pubblicità." },
+    ],
+    linksTitle: "Altri sorteggi",
+    links: [
+      { href: "/sorteggio-online", title: "Sorteggio online", desc: "La ruota principale: un vincitore a ogni giro." },
+      { href: "/ordine-casuale", title: "Ordine casuale", desc: "Tutto l'elenco in un ordine casuale, in un clic." },
+      { href: "/ruota-dei-nomi", title: "Ruota dei nomi", desc: "Incolla un elenco di nomi ed estraine uno a caso." },
+      { href: "/generatore-di-squadre-casuali", title: "Generatore di squadre casuali", desc: "Squadre della stessa grandezza, formate a caso." },
+      { href: "/generatore-di-numeri-casuali", title: "Generatore di numeri casuali", desc: "Uno o più numeri tra due estremi." },
+      { href: "/ruota-con-percentuali", title: "Ruota con percentuali", desc: "Una ruota in cui ogni opzione ha la sua probabilità." },
     ],
   },
 };
