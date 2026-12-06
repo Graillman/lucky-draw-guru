@@ -108,6 +108,8 @@ export interface SantaStrings {
   /** Days left before the exchange (n ≥ 0). */
   rvDays: (n: number) => string;
   rvCalendar: string;
+  /** Under the tag, where the page has gift ideas: it closes the tag and goes to them. */
+  rvIdeas: string;
   /** In the calendar event: the private link, then the reminder two days before. */
   icsLink: string;
   icsAlarm: string;
@@ -215,6 +217,7 @@ const en: SantaStrings = {
   rvWish: "Their wishes",
   rvDays: (n) => (n === 0 ? "It's today" : n === 1 ? "It's tomorrow" : `${n} days to go`),
   rvCalendar: "Add to my calendar",
+  rvIdeas: "Need gift ideas?",
   icsLink: "Your private link (keep it to yourself)",
   icsAlarm: "Time to get your Secret Santa gift",
   groupCopy: "Copy a message for the group",
@@ -321,6 +324,7 @@ const fr: SantaStrings = {
   rvWish: "Ses envies",
   rvDays: (n) => (n === 0 ? "C’est aujourd’hui" : n === 1 ? "C’est demain" : `Plus que ${n} jours`),
   rvCalendar: "Ajouter à mon agenda",
+  rvIdeas: "Besoin d’idées de cadeaux ?",
   icsLink: "Votre lien privé (à garder pour vous)",
   icsAlarm: "Pensez à votre cadeau Secret Santa",
   groupCopy: "Copier un message pour le groupe",
@@ -426,6 +430,7 @@ const es: SantaStrings = {
   rvWish: "Sus deseos",
   rvDays: (n) => (n === 0 ? "Es hoy" : n === 1 ? "Es mañana" : `Faltan ${n} días`),
   rvCalendar: "Añadir a mi calendario",
+  rvIdeas: "¿Necesitas ideas de regalo?",
   icsLink: "Tu enlace privado (guárdalo para ti)",
   icsAlarm: "Acuérdate del regalo del amigo invisible",
   groupCopy: "Copiar un mensaje para el grupo",
@@ -532,6 +537,7 @@ const pt: SantaStrings = {
   rvWish: "Desejos",
   rvDays: (n) => (n === 0 ? "É hoje" : n === 1 ? "É amanhã" : `Faltam ${n} dias`),
   rvCalendar: "Adicionar à minha agenda",
+  rvIdeas: "Precisa de ideias de presente?",
   icsLink: "Seu link privado (não compartilhe)",
   icsAlarm: "Lembre-se do presente do amigo secreto",
   groupCopy: "Copiar mensagem para o grupo",
@@ -637,6 +643,7 @@ const de: SantaStrings = {
   rvWish: "Wünsche",
   rvDays: (n) => (n === 0 ? "Heute ist es so weit" : n === 1 ? "Morgen ist es so weit" : `Noch ${n} Tage`),
   rvCalendar: "Zum Kalender hinzufügen",
+  rvIdeas: "Brauchst du Geschenkideen?",
   icsLink: "Dein privater Link (nicht weitergeben)",
   icsAlarm: "Denk an dein Wichtelgeschenk",
   groupCopy: "Nachricht für die Gruppe kopieren",
@@ -742,6 +749,7 @@ const it: SantaStrings = {
   rvWish: "I suoi desideri",
   rvDays: (n) => (n === 0 ? "È oggi" : n === 1 ? "È domani" : `Mancano ${n} giorni`),
   rvCalendar: "Aggiungi al mio calendario",
+  rvIdeas: "Ti servono idee regalo?",
   icsLink: "Il tuo link privato (tienilo per te)",
   icsAlarm: "Ricordati del regalo del Babbo Natale segreto",
   groupCopy: "Copia un messaggio per il gruppo",
@@ -847,6 +855,7 @@ const nl: SantaStrings = {
   rvWish: "Verlanglijstje",
   rvDays: (n) => (n === 0 ? "Het is vandaag" : n === 1 ? "Het is morgen" : `Nog ${n} dagen`),
   rvCalendar: "Toevoegen aan mijn agenda",
+  rvIdeas: "Cadeau-ideeën nodig?",
   icsLink: "Je privélink (houd hem voor jezelf)",
   icsAlarm: "Denk aan het cadeautje voor je lootje",
   groupCopy: "Bericht voor de groep kopiëren",
@@ -983,6 +992,7 @@ const pl: SantaStrings = {
   rvWish: "Życzenia",
   rvDays: (n) => (n === 0 ? "To już dziś" : n === 1 ? "To już jutro" : `Jeszcze ${n} dni`),
   rvCalendar: "Dodaj do kalendarza",
+  rvIdeas: "Potrzebujesz pomysłu na prezent?",
   icsLink: "Twój prywatny link (zachowaj go dla siebie)",
   icsAlarm: "Pamiętaj o prezencie mikołajkowym",
   groupCopy: "Kopiuj wiadomość dla grupy",
@@ -1095,6 +1105,7 @@ const tr: SantaStrings = {
   rvWish: "Dilekleri",
   rvDays: (n) => (n === 0 ? "Bugün" : n === 1 ? "Yarın" : `${n} gün kaldı`),
   rvCalendar: "Takvimime ekle",
+  rvIdeas: "Hediye fikrine mi ihtiyacın var?",
   icsLink: "Özel bağlantın (kimseyle paylaşma)",
   icsAlarm: "Yılbaşı hediyeni unutma",
   groupCopy: "Grup için mesajı kopyala",

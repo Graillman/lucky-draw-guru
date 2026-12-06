@@ -4512,8 +4512,10 @@ body { overflow-x: clip; }
 /* A private link is open: the organiser's side and the page's own text make
    way before anything is drawn (the class is set by a script in <head>). */
 html.santa-reveal .santa-organizer,
-html.santa-reveal .santa-hero,
-html.santa-reveal .santa-page-body { display: none !important; }
+html.santa-reveal .santa-hero { display: none !important; }
+/* …except the gift ideas: the person who just drew a name is the one who
+   needs them (the tag has a button that goes there). */
+html.santa-reveal .santa-page-body > :not(#ideas) { display: none !important; }
 /* …and the footer stays under the screen while the participant's wheel loads. */
 html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 
@@ -4860,6 +4862,70 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
    is placed on the night, not on the wrapper.) */
 .santa-night .xm-snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
+/* The sky: a moon, warm lights out of focus, and the sleigh that crosses it. */
+.santa-night .xm-sky { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.xm-moon {
+  position: absolute;
+  top: clamp(48px, 3.8vw, 56px);
+  right: clamp(4%, 9vw, 12%);
+  width: clamp(70px, 8vw, 118px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* soft grey seas, not spots */
+  background:
+    radial-gradient(ellipse 30% 24% at 34% 38%, rgb(190 176 140 / 0.22), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 62% 58%, rgb(190 176 140 / 0.18), transparent 70%),
+    radial-gradient(ellipse 18% 14% at 56% 30%, rgb(190 176 140 / 0.14), transparent 70%),
+    radial-gradient(circle at 40% 40%, #fffbea, #f5e7c3 62%, #e9d6a6);
+  box-shadow: 0 0 40px 10px rgb(255 236 186 / 0.28), 0 0 120px 40px rgb(255 226 160 / 0.12);
+}
+.xm-bokeh {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 196 110 / 0.16), rgb(255 196 110 / 0.06) 45%, transparent 70%);
+  animation: xm-drift 18s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+@keyframes xm-drift { to { transform: translate(18px, -14px) scale(1.08); } }
+.xm-sleigh {
+  position: absolute;
+  top: clamp(46px, 5.2vw, 72px);
+  left: 0;
+  width: clamp(150px, 21vw, 300px);
+  color: #07101d;
+  filter: drop-shadow(0 0 1.5px rgb(255 220 150 / 0.55));
+  opacity: 0;
+  animation: xm-fly 44s linear 2.5s infinite;
+}
+.xm-sleigh svg { position: relative; display: block; width: 100%; height: auto; }
+/* On a phone the title takes the width of the sky: no moon behind its letters. */
+@media (max-width: 639.98px) { .xm-moon { display: none; } }
+/* gold sparkles left behind by the sleigh */
+.xm-trail {
+  position: absolute;
+  top: 46%;
+  right: 96%;
+  width: 70%;
+  height: 26%;
+  background:
+    radial-gradient(circle, #ffe7a3 0 1px, transparent 1.6px) 0 0 / 11px 9px,
+    radial-gradient(circle, #fff6dc 0 0.8px, transparent 1.3px) 5px 4px / 13px 11px;
+  -webkit-mask: linear-gradient(to left, #000, transparent);
+  mask: linear-gradient(to left, #000, transparent);
+  animation: xm-twinkle 0.9s ease-in-out infinite;
+}
+@keyframes xm-fly {
+  0% { opacity: 0; transform: translate(-30vw, 70px) rotate(-3deg); }
+  2% { opacity: 1; }
+  48% { opacity: 1; transform: translate(105vw, -18px) rotate(-6deg); }
+  50%, 100% { opacity: 0; transform: translate(110vw, -24px) rotate(-6deg); }
+}
+
 /* The string of bulbs under the header. */
 .santa-night > .xm-garland {
   position: absolute;
@@ -5018,9 +5084,17 @@ html:not(.dark) .santa-night .santa-input { background: #fff; }
 .santa-night .draw-nav a[aria-current="page"] { color: #1d1b22; background: var(--xm-snow); border-color: var(--xm-snow); }
 
 /* The snowy ground where the page goes on, and three firs on the hill. */
-.santa-ground { position: relative; height: clamp(48px, 6vw, 96px); margin-top: clamp(8px, 1.6vw, 22px); }
+.santa-ground { position: relative; height: clamp(92px, 11vw, 160px); margin-top: clamp(4px, 1vw, 14px); }
+/* the village stands on the hills, which hide the bottom of its walls */
+.santa-village { position: absolute; left: 2.5%; bottom: 21%; width: clamp(170px, 23vw, 330px); height: auto; overflow: visible; }
+.xm-smoke circle { opacity: 0; animation: xm-smoke 6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xm-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  18% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate(-9px, -34px) scale(2.6); }
+}
 .santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
-.santa-firs { position: absolute; right: 5%; bottom: 22%; width: clamp(64px, 8vw, 128px); height: auto; fill: #0a2119; }
+.santa-firs { position: absolute; right: 5%; bottom: 26%; width: clamp(64px, 8vw, 128px); height: auto; fill: #0a2119; }
 
 /* A participant's page, in the night. */
 .santa-night .santa-kicker { color: var(--xm-gold); }
@@ -5146,6 +5220,7 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 }
 .santa-wish { background: #fff; border-left: 3px solid #1d6648; }
 .santa-ics { margin: 0 auto 10px; display: block; color: #5b4c3e; }
+.santa-ideas { display: block; margin: -2px auto 12px; color: #9c1c31; font-weight: 600; }
 .santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
 .santa-ticket .santa-secret { font-style: italic; color: #6b5d50; }
 
@@ -5244,9 +5319,20 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
   .santa-countdown { margin-top: 6px; font-size: 15.5px; }
   .santa-night .santa-names { min-height: 8rem; }
   .santa-night .ws-stage { padding-block: 26px 40px; }
+  .xm-moon { top: 42px; width: clamp(70px, 7vw, 96px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xm-glow, .xm-lights i { animation: none; }
+  .xm-glow, .xm-lights i, .xm-bokeh, .xm-trail { animation: none; }
   .xm-glow { opacity: 0.8; }
+  .xm-smoke circle { animation: none; opacity: 0; }
+  /* the sleigh stays in front of the moon, as on an old Christmas card */
+  .xm-sleigh {
+    left: auto;
+    right: clamp(1%, 6vw, 9%);
+    top: clamp(70px, 7vw, 100px);
+    width: clamp(120px, 15vw, 220px);
+    opacity: 1;
+    animation: none;
+  }
 }

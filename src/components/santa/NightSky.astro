@@ -1,0 +1,46 @@
+---
+// The sky of the Secret Santa night, behind everything (and behind the snow):
+// a big moon, a few warm lights out of focus, and, now and then, the sleigh
+// and its four reindeer crossing the sky in front of the moon, with a trail of
+// gold sparkles. A silhouette in the old style of the Christmas cards. With
+// reduced motion the sleigh stays still in front of the moon.
+---
+<div class="xm-sky" aria-hidden="true">
+  <span class="xm-bokeh" style="--x:6%;--y:58%;--s:180px;--d:0s"></span>
+  <span class="xm-bokeh" style="--x:22%;--y:84%;--s:120px;--d:-7s"></span>
+  <span class="xm-bokeh" style="--x:48%;--y:66%;--s:220px;--d:-3s"></span>
+  <span class="xm-bokeh" style="--x:71%;--y:88%;--s:140px;--d:-11s"></span>
+  <span class="xm-bokeh" style="--x:93%;--y:62%;--s:200px;--d:-5s"></span>
+  <span class="xm-moon"></span>
+  <div class="xm-sleigh">
+    <span class="xm-trail"></span>
+    <svg viewBox="-6 -16 262 72" focusable="false">
+      <defs>
+        <g id="xm-deer" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 9 C1 4 7 2 13 3 C18 3.5 22 4 24 6 C26 8 25.5 13 23 14.5 C18 16.5 7 16.5 3 14.5 C1 13.5 1 11 1 9 Z" />
+          <path d="M19 6 L24 -2 C25 -4 28 -5 30 -4 L34 -2 L30.5 0 L27 0 L24.5 7 Z" />
+          <path d="M27 -4 L24 -11 M25.4 -7.5 L21.5 -8.5 M29 -4.5 L29.5 -12 M29.3 -8.5 L32.5 -10.8" fill="none" stroke-width="1.1" />
+          <path d="M21 14 L27 19.5 L29.5 19 M18.5 15 L23 22.5" fill="none" stroke-width="1.6" />
+          <path d="M5 14.5 L-1 19 L-3.5 18.3 M8 15.5 L3 23" fill="none" stroke-width="1.6" />
+          <path d="M1.5 8 L-1.5 6.5" fill="none" stroke-width="1.5" />
+        </g>
+      </defs>
+      <g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 25 C13 16 19 9 26 11 C30 12 32 18 31 25 Z" stroke="none" />
+        <path d="M30 26 C29 18 34 13 40 13 C46 13 49 18 49 26 Z" stroke="none" />
+        <circle cx="40" cy="9.5" r="4.4" stroke="none" />
+        <path d="M35.8 7.6 C36.3 1.8 41 -0.4 45.5 0.6 C48.6 1.4 49.8 4.6 47.8 6.6 C46 5.6 44 5.8 44.6 7.6 Z" stroke="none" />
+        <circle cx="48.2" cy="7" r="1.8" stroke="none" />
+        <path d="M43 18 L53 20.5" fill="none" stroke-width="2.6" />
+        <path d="M6 30 C2 22 4 14 10 13 C14 12.5 15 16 13 18 C12 20 13 24 18 25 L50 25 C56 25 58 29 57 34 L54 43 L15 43 C9 43 7 38 6 30 Z" stroke="none" />
+        <path d="M3 49 L52 49 C61 49 66 45 66 40 C66 36 61 35 59.5 38" fill="none" stroke-width="2.2" />
+        <path d="M17 43 L15.5 49 M45 43 L45.5 49" fill="none" stroke-width="1.9" />
+        <path d="M53 20.5 C80 19 110 14 228 2" fill="none" stroke-width="0.8" />
+        <use href="#xm-deer" transform="translate(80 14)" />
+        <use href="#xm-deer" transform="translate(118 10)" />
+        <use href="#xm-deer" transform="translate(156 6)" />
+        <use href="#xm-deer" transform="translate(194 2)" />
+      </g>
+    </svg>
+  </div>
+</div>

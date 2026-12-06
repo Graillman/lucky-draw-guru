@@ -225,6 +225,18 @@ function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
   const target = useMemo(() => Math.max(0, ticket.wheel.indexOf(ticket.to)), [ticket]);
   const when = longDate(ticket.date, t.locale);
   const days = daysUntil(ticket.date);
+  // The gift ideas of the page, shown under a participant's wheel (system.css).
+  const [ideas, setIdeas] = useState(false);
+  useEffect(() => { setIdeas(!onBack && !!document.getElementById("ideas")); }, [onBack]);
+  const goIdeas = useCallback(() => {
+    setShown(false);
+    setAfterSpin(false);
+    // (a scroll, not a link to #ideas: the address keeps the ticket of this history entry)
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("ideas")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  }, []);
 
   const spin = useCallback(() => {
     if (spinning) return;
@@ -358,6 +370,7 @@ function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
                   </button>
                 )}
                 <p className="santa-secret">{t.rvSecret}</p>
+                {ideas && <button type="button" className="santa-link santa-ideas" onClick={goIdeas}>{t.rvIdeas}</button>}
                 <div className="win-actions">
                   <button type="button" className="win-again santa-hide" onClick={onBack ? () => onBack(true) : hide} autoFocus>
                     {onBack ? t.hoDone : t.rvHide}
