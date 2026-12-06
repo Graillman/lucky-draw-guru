@@ -239,8 +239,8 @@ export function resultCodeFromHash(hash: string): string | null {
  * A result as plain text, ready to paste in a message. `colon` is what the
  * language puts between a team's name and its members (": ", or " : " in French).
  */
-export function resultAsText(r: SharedResult, teamLabel: (i: number) => string, colon = ': '): string {
-  if (r.tool === 'teams') return r.teams.map((team, i) => `${teamLabel(i)}${colon}${team.join(', ')}`).join('\n');
+export function resultAsText(r: SharedResult, teamLabel: (i: number) => string, colon = ': ', sep = ', '): string {
+  if (r.tool === 'teams') return r.teams.map((team, i) => `${teamLabel(i)}${colon}${team.join(sep)}`).join('\n');
   if (r.tool === 'order') return r.order.map((name, i) => `${i + 1}. ${name}`).join('\n');
-  return r.numbers.join(', ');
+  return r.numbers.join(sep);
 }

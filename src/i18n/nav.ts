@@ -41,7 +41,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   // </draw-lang id>
 };
 
-/** Secret Santa has a page in nine languages, each under the name people search for. */
+/** Secret Santa has a page in fourteen languages, each under the name people search for. */
 const SANTA: Record<string, ToolLink> = {
   en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'Draw names, one private link each', icon: 'santa' },
   fr: { path: '/secret-santa-tirage-au-sort', label: 'Secret Santa', subtitle: 'Un lien privé par personne', icon: 'santa' },
@@ -59,7 +59,7 @@ const SANTA: Record<string, ToolLink> = {
   ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
 };
 
-/** Tools outside the list common to every language: Secret Santa (nine languages), teams and order of passage (English, French, Spanish, Portuguese, German, Italian), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels (English and French). */
+/** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,

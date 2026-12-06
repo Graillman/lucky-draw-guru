@@ -1,6 +1,7 @@
 // Teams, order of passage, numbers: the texts of each page, in English, French,
-// Spanish, Portuguese (Brazil), German and Italian (components/DrawToolPage.astro;
-// the tool is components/DrawToolsIsland.tsx).
+// Spanish, Portuguese (Brazil), German and Italian, then Russian, Polish,
+// Turkish, Dutch, Japanese, Korean, Vietnamese and Indonesian
+// (components/DrawToolPage.astro; the tool is components/DrawToolsIsland.tsx).
 //
 // Written from what the tool does (lib/groupDraw.ts): a Fisher–Yates shuffle
 // driven by crypto.getRandomValues, team sizes that differ by one at most,

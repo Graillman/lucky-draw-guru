@@ -18,7 +18,7 @@ const page: LocalePage = {
     { t: 'Liste sende kalır', d: 'Liste tarayıcında saklanır, sunucularımızda değil. “Paylaş” bağlantısı isimleri # işaretinden sonra taşır; adresin bu kısmı sunucuya hiç gitmez.' },
     { t: 'Doğrulanabilir sonuç', d: 'Ödüllü çekilişler için “Resmi çekiliş” sayfası var: çevirmeden önce parmak izini gösterir ve herkesin doğrulayabileceği bir sertifika verir.' },
   ],
-  toolsTitle: 'Diğer çarklar',
+  toolsTitle: 'Diğer araçlar',
   tools: [
     { href: '/rastgele-takim-olusturma', t: 'Rastgele takım oluşturma', d: 'İsimleri yapıştır, grubu kurayla eşit takımlara ayır.' },
     { href: '/rastgele-siralama', t: 'Rastgele sıralama', d: 'Sunum ya da oyun sırası: karıştırılmış, numaralı bir liste.' },

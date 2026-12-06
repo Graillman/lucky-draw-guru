@@ -18,7 +18,7 @@ const page: LocalePage = {
     { t: 'Je lijst blijft bij jou', d: 'De lijst staat in je browser, niet op onze servers. De link van “Delen” zet de namen achter het #-teken, en dat deel van een adres gaat nooit naar een server.' },
     { t: 'Een controleerbare uitslag', d: 'Voor winacties is er de pagina “Officiële loting”: die toont vóór het draaien een vingerafdruk en geeft een certificaat dat iedereen kan controleren.' },
   ],
-  toolsTitle: 'Meer raderen',
+  toolsTitle: 'Meer hulpmiddelen',
   tools: [
     { href: '/teams-maken', t: 'Teams maken', d: 'Plak de namen en deel de groep willekeurig in gelijke teams in.' },
     { href: '/willekeurige-volgorde', t: 'Willekeurige volgorde', d: 'Wie is wanneer aan de beurt: een gehusselde, genummerde lijst.' },

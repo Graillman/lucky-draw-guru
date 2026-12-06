@@ -521,6 +521,8 @@ function readPrefs(): Prefs {
 
 const DrawToolsIsland = ({ tool, lang = "en" }: { tool: DrawTool; lang?: string }) => {
   const ui = UI[lang] ?? UI.en;
+  // Japanese lists names with 、 (its colon is the full-width ：).
+  const listSep = ui.colon.trim() === "：" ? "、" : ", ";
   const [text, setText] = useState(() => ui.examples.join("\n"));
   const [by, setBy] = useState<TeamsBy>("count");
   const [value, setValue] = useState(tool === "teams" ? 3 : 2);
@@ -633,7 +635,7 @@ const DrawToolsIsland = ({ tool, lang = "en" }: { tool: DrawTool; lang?: string 
 
   const copyText = useCallback(async () => {
     if (!result) return;
-    try { await navigator.clipboard.writeText(resultAsText(result, ui.team, ui.colon)); setFlash("copy"); } catch { /* clipboard refused */ }
+    try { await navigator.clipboard.writeText(resultAsText(result, ui.team, ui.colon, listSep)); setFlash("copy"); } catch { /* clipboard refused */ }
   }, [result, ui]);
 
   const copyLink = useCallback(async () => {
@@ -680,7 +682,7 @@ const DrawToolsIsland = ({ tool, lang = "en" }: { tool: DrawTool; lang?: string 
     </button>
   );
 
-  const live = shown ? `${ui.drawnAt(when)}. ${resultAsText(shown, ui.team, ui.colon).replace(/\n/g, ". ")}` : "";
+  const live = shown ? `${ui.drawnAt(when)}. ${resultAsText(shown, ui.team, ui.colon, listSep).replace(/\n/g, ". ")}` : "";
 
   return (
     <div className="ws-bleed">

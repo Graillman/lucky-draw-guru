@@ -20,7 +20,7 @@ const ui: ExtraUI = {
     launchDraw: 'ルーレットを回す', localStorageSaved: 'リストはこのブラウザに保存されます。', moreParticipants: '人ほか',
     navAbout: '運営者情報', navBlog: 'ブログ', navClassroom: '授業用の指名ルーレット', navCoinFlip: 'コイントス', navDecisionWheel: '決断ルーレット',
     navExploreTools: 'その他のツール', navFullscreen: '全画面', navGiveaway: 'プレゼント抽選', navGiveawaySubtitle: 'インフルエンサーとクリエイター向け',
-    navHome: 'ホーム', navImport: '読み込み', navImportCsv: 'CSVを読み込む', navImportTxt: 'TXTを読み込む', navNumberPicker: '数字ルーレット',
+    navHome: 'ホーム', navImport: '読み込み', navImportCsv: 'CSVを読み込む', navImportTxt: 'TXTを読み込む', navNumberPicker: '乱数生成',
     navPartyWheel: 'パーティールーレット', navSpinBottle: 'ボトル回し', navSpinWheel: 'ルーレット', navTruthDare: '真実か挑戦か',
     navWeighted: '確率つきルーレット', navWeightedSubtitle: '項目ごとに確率を設定して抽選', navWheelOfNames: '名前ルーレット', navWheelOfNamesSubtitle: '定番の名前抽選',
     navYesNo: 'はい・いいえルーレット', onePerLine: '1行に1つ', participant: '人', participantList: '参加者リスト', participants: '人',

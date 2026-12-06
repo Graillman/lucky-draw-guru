@@ -18,7 +18,7 @@ const page: LocalePage = {
     { t: 'Lista zostaje u Ciebie', d: 'Lista jest zapisana w Twojej przeglądarce, nie na naszych serwerach. Link „Udostępnij” niesie imiona po znaku #, a ta część adresu nigdy nie trafia na serwer.' },
     { t: 'Wynik do sprawdzenia', d: 'Do konkursów z nagrodami służy strona „Oficjalne losowanie”: pokazuje odcisk przed zakręceniem i wystawia certyfikat, który każdy może sprawdzić.' },
   ],
-  toolsTitle: 'Więcej kół',
+  toolsTitle: 'Więcej narzędzi',
   tools: [
     { href: '/losowanie-druzyn', t: 'Losowanie drużyn', d: 'Podziel listę na drużyny równej wielkości: według liczby drużyn albo liczby osób w drużynie.' },
     { href: '/losowa-kolejnosc', t: 'Losowa kolejność', d: 'Przetasuj listę i dostań ponumerowaną kolejność do pokazania na ekranie, skopiowania albo wydruku.' },
