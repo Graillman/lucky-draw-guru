@@ -20,6 +20,7 @@ const page: LocalePage = {
   ],
   toolsTitle: 'Alte roți',
   tools: [
+    { href: '/mos-craciun-secret', t: 'Secret Santa', d: 'Tragere la sorți online pentru schimbul de cadouri: fiecare primește un link privat cu numele celui căruia îi face cadou.' },
     { href: '/wheel-spinner-for-presentations', t: 'Tragere oficială cu certificat', d: 'Câștigători și rezerve pe rând, certificat verificabil și imagine pentru story (în engleză).' },
     { href: '/weighted-random-picker', t: 'Roată cu procente', d: 'Dă fiecărei opțiuni propria șansă, în procente (în engleză).' },
     { href: '/instagram-giveaway-picker', t: 'Concurs pe Instagram', d: 'Toate comentariile unei postări dintr-un clic, fără dubluri (în engleză).' },

@@ -26,14 +26,18 @@ const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: s
 // footer): every language falls back to its own home page (/ja, /pl…), never
 // to the English one.
 import { EXTRA_UI } from "@/i18n/extra";
-import { homePath, toolLinks as buildMenu } from "@/i18n/nav";
-import { ToolIcon } from "@/components/ToolIcon";
+import { homePath, santaLink, toolLinks as buildMenu } from "@/i18n/nav";
+import { Glyph, ToolIcon } from "@/components/ToolIcon";
 
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
   const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
   const homeHref = homePath(language);
   const toolLinks = buildMenu(t, language);
+  // From November to Christmas, the Secret Santa of the page's language sits
+  // in the bar, on every page: the season's most searched tool, one click away.
+  const now = new Date();
+  const santa = now.getMonth() === 10 || (now.getMonth() === 11 && now.getDate() <= 25) ? santaLink(language) : undefined;
   const [toolsOpen, setToolsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   // Import only makes sense where a list tool can receive it: the menu stays
@@ -142,6 +146,13 @@ const HeaderIsland = () => {
           >
             {t.navHome}
           </a>
+
+          {santa && (
+            <a href={santa.path} className="nav-santa" aria-current={isActive(santa.path) ? "page" : undefined} title={santa.label}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><Glyph name="santa" /></svg>
+              <span className="nav-santa-label">{santa.label}</span>
+            </a>
+          )}
 
           {/* Explorer dropdown */}
           <div ref={dropdownRef} className="tools-wrap relative min-w-0">

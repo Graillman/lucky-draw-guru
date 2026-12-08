@@ -59,6 +59,9 @@ const SANTA: Record<string, ToolLink> = {
   ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
 };
 
+/** The Secret Santa page of a language, if it has one (fourteen languages). */
+export const santaLink = (lang: string): ToolLink | undefined => SANTA[lang];
+
 /** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [

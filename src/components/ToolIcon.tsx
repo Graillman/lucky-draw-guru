@@ -20,7 +20,7 @@ const TILE: Record<ToolIconName, string> = {
   teams: "#e7edfb", order: "#fdf3dc", elimination: "#fde9e5",
 };
 
-function Glyph({ name }: { name: ToolIconName }) {
+export function Glyph({ name }: { name: ToolIconName }) {
   switch (name) {
     case "wheel":
       return (
