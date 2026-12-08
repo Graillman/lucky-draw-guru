@@ -280,6 +280,8 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 .fw-stage { position: relative; width: 100%; max-width: 680px; margin: 0 auto; aspect-ratio: 1 / 1; }
 @media (min-width: 901px) {
   .fw-stage { max-width: min(760px, calc(100vh - 276px)); max-width: min(760px, calc(100svh - 276px)); }
+  /* measured (Layout): the wheel takes the height left under its top, less the hint line under it */
+  .fw-stage[style*="--fw-top"] { max-width: min(1080px, calc(100svh - var(--fw-top) - 46px)); }
 }
 .fw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* a finger can still scroll the page up and down over the wheel (and zoom); a sideways drag spins it (core.ts) */
@@ -368,7 +370,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
     width: var(--fw-w);
     margin-inline-start: calc(50% - var(--fw-w) / 2);
   }
-  .fw:not(.is-stage) .fw-main { --fw-side: clamp(17rem, 24vw, 26rem); grid-template-columns: var(--fw-side) minmax(0, 1fr) var(--fw-side); }
+  .fw:not(.is-stage) .fw-main { --fw-side: clamp(15.5rem, 22.5vw, 26rem); grid-template-columns: var(--fw-side) minmax(0, 1fr) var(--fw-side); }
   .fw:not(.is-stage) .fw-stagecol { grid-column: 2; }
   .fw:not(.is-stage) .fw-rail { grid-column: 3; }
 }

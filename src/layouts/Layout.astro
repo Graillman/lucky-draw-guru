@@ -265,6 +265,59 @@ const isProd = import.meta.env.PROD;
     </script>
     <slot />
     {!bare && (
+      <script is:inline>
+        // The wheel is as large as the window allows. Measured here and given
+        // to the stylesheet: what stands above the tool (header, page title:
+        // --ws-top) and the rows of its stage that are not the wheel, the coin
+        // or the table (title of the wheel, tabs, launch row on a phone:
+        // --ws-extra). The wheel takes the rest of the height (see .ws).
+        (function () {
+          var MAIN = '.wheel-root, .cf-mat, .stb-table';
+          // (a tool that wakes after this script is watched from its first measure)
+          var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(); }) : null;
+          function fit() {
+            var all = document.querySelectorAll('.ws');
+            for (var i = 0; i < all.length; i++) {
+              var ws = all[i], st = null;
+              for (var c = ws.firstElementChild; c; c = c.nextElementSibling) {
+                if (c.classList.contains('ws-stage')) { st = c; break; }
+              }
+              if (!st || !ws.getClientRects().length) continue;
+              if (ro) ro.observe(st);
+              var cs = getComputedStyle(st);
+              var extra = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), n = 0;
+              for (var k = st.firstElementChild; k; k = k.nextElementSibling) {
+                if (!k.getClientRects().length) continue;
+                var pos = getComputedStyle(k).position;
+                if (pos === 'absolute' || pos === 'fixed') continue;
+                // the action bar of a phone may wait below the fold
+                if (k.classList.contains('ws-acts-mobile')) continue;
+                n++;
+                if (k.matches(MAIN) || k.querySelector(MAIN)) continue;
+                extra += k.getBoundingClientRect().height;
+              }
+              extra += Math.max(0, n - 1) * (parseFloat(cs.rowGap) || 0);
+              var top = Math.round(ws.getBoundingClientRect().top + window.scrollY) + 'px';
+              extra = Math.ceil(extra) + 'px';
+              if (ws.style.getPropertyValue('--ws-top') !== top) ws.style.setProperty('--ws-top', top);
+              if (ws.style.getPropertyValue('--ws-extra') !== extra) ws.style.setProperty('--ws-extra', extra);
+            }
+            // the fantasy wheel has its own book: only its top is needed
+            var fw = document.querySelectorAll('.fw:not(.is-stage) .fw-stage');
+            for (var f = 0; f < fw.length; f++) {
+              if (!fw[f].getClientRects().length) continue;
+              var ft = Math.round(fw[f].getBoundingClientRect().top + window.scrollY) + 'px';
+              if (fw[f].style.getPropertyValue('--fw-top') !== ft) fw[f].style.setProperty('--fw-top', ft);
+            }
+          }
+          fit();
+          window.addEventListener('load', fit);
+          window.addEventListener('resize', fit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        })();
+      </script>
+    )}
+    {!bare && (
       <!-- On a computer the first screen ends with the tool (wheel and panel):
            what follows it starts under the fold, never as a strip of text cut
            by the bottom of the window. The room left under the tool depends on

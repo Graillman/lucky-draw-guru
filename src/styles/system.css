@@ -235,8 +235,8 @@ main:focus {
   container-type: inline-size;
 }
 .wheel-box.is-fluid {
-  width: min(var(--wheel-fit, 84vw), max(260px, calc(100vh - var(--wheel-headroom, 190px))), var(--wheel-cap, 880px));
-  width: min(var(--wheel-fit, 84vw), max(260px, calc(100svh - var(--wheel-headroom, 190px))), var(--wheel-cap, 880px));
+  width: min(var(--wheel-fit, 84vw), max(260px, calc(100vh - var(--wheel-headroom, 190px))), var(--wheel-cap, 1080px));
+  width: min(var(--wheel-fit, 84vw), max(260px, calc(100svh - var(--wheel-headroom, 190px))), var(--wheel-cap, 1080px));
 }
 
 .wheel-disc {
@@ -266,8 +266,8 @@ main:focus {
 .wheel-flapper {
   position: absolute;
   top: 50%;
-  right: -7.4%;
-  width: 11%;
+  right: -6%;
+  width: 9.6%;
   transform: translateY(-50%);
   z-index: 5;
   color: var(--wheel-rim);
@@ -2762,8 +2762,9 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   justify-content: center;
   gap: 0.875rem;
   min-width: 0;
-  /* the wheel leaves room on its right for the flapper */
-  --wheel-fit: 88cqw;
+  /* the wheel leaves room on its right for the flapper, which reaches 6% of
+     the wheel beyond its rim and may take 6px of the gutter beside the stage */
+  --wheel-fit: calc((100cqw + 12px) / 1.12);
 }
 /* a row of tabs above the wheel (weighted picker) takes some of the height */
 .ws-stage:has(> [role="tablist"]) { --wheel-headroom: 214px !important; }
@@ -3052,7 +3053,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   :root {
     --ws-gutter: 16px;
     --ws-max: 2000px;
-    --ws-panel-w: clamp(17rem, 24vw, 26rem);
+    --ws-panel-w: clamp(15.5rem, 22.5vw, 26rem);
     --ws-left-w: var(--ws-panel-w);
     /* from the window's edge to the panel's outer edge */
     --ws-edge: calc(var(--ws-gutter) + max(0px, (100vw - var(--sbw, 0px) - 2 * var(--ws-gutter) - var(--ws-max)) / 2));
@@ -3063,7 +3064,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
     --wheel-headroom: 168px;
     grid-template-columns: var(--ws-left-w) minmax(0, 1fr) var(--ws-panel);
     align-items: stretch;
-    column-gap: 1rem;
+    column-gap: 0.75rem;
     max-width: var(--ws-max);
   }
   .ws > .ws-stage { grid-column: 2; }
@@ -3075,7 +3076,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
      width, and the panel, as tall as the stage, has room for the list. */
   .ws-stage {
     min-height: min(
-      calc(var(--wheel-cap, 880px) + var(--stage-extra, 0px)),
+      calc(var(--wheel-cap, 1080px) + var(--stage-extra, 0px)),
       calc(max(260px, 100svh - var(--wheel-headroom, 190px)) + var(--stage-extra, 0px))
     );
   }
@@ -3085,7 +3086,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
      options run on below (giveaway pickers, weighted picker): the wheel is
      whole on arrival and stays in view during the spin. */
   .ws-stage {
-    --wheel-fit: 90cqw;
+    --wheel-fit: calc((100cqw + 12px) / 1.12);
     align-self: start;
     position: sticky;
     top: 64px;
@@ -3704,8 +3705,8 @@ body { overflow-x: clip; }
   position: relative;
   display: grid;
   place-items: center;
-  width: min(62cqw, calc(100vh - 330px), 500px);
-  width: min(62cqw, calc(100svh - 330px), 500px);
+  width: min(90cqw, max(240px, calc(100vh - var(--wheel-headroom, 330px))), 760px);
+  width: min(90cqw, max(240px, calc(100svh - var(--wheel-headroom, 330px))), 760px);
   min-width: 240px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -3729,7 +3730,7 @@ body { overflow-x: clip; }
 }
 .cf-shadow {
   position: absolute;
-  width: 58%;
+  width: 62%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 70%, transparent);
@@ -3740,7 +3741,7 @@ body { overflow-x: clip; }
 .cf-coin-btn {
   position: relative;
   z-index: 1;
-  width: 60%;
+  width: 64%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -3821,8 +3822,8 @@ body { overflow-x: clip; }
 .stb-stage { gap: 0.75rem; }
 .stb-table {
   position: relative;
-  width: min(78cqw, calc(100vh - 270px), 640px);
-  width: min(78cqw, calc(100svh - 270px), 640px);
+  width: min(94cqw, max(280px, calc(100vh - var(--wheel-headroom, 270px))), 860px);
+  width: min(94cqw, max(280px, calc(100svh - var(--wheel-headroom, 270px))), 860px);
   min-width: 280px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -5964,3 +5965,175 @@ html.santa-reveal .hearth-cta { display: none; }
   .lang-hint { inset-inline: 12px; bottom: 12px; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lang-hint { animation: none; } }
+
+/* ============================================================================
+ * La roue au maximum (9 déc. 2026). La page mesure ce qui se trouve au-dessus
+ * de l'outil (--ws-top) et les rangées de la scène qui ne sont pas la roue, la
+ * pièce ou la table (--ws-extra) : la roue prend tout le reste de la hauteur,
+ * moins une marge en bas. Sans la mesure (JavaScript coupé), les anciennes
+ * valeurs restent.
+ * ========================================================================= */
+.ws.ws[style*="--ws-top"] {
+  --wheel-headroom: calc(var(--ws-top) + var(--ws-extra, 0px) + var(--ws-foot, 14px)) !important;
+}
+.ws.ws[style*="--ws-top"] > .ws-stage {
+  --wheel-headroom: inherit !important;
+  --stage-extra: var(--ws-extra, 0px) !important;
+}
+@media (min-width: 1024px) {
+  .ws.ws[style*="--ws-top"] { --ws-foot: 16px; }
+}
+/* the coin and the bottle, before the measure */
+.ws:not([style*="--ws-top"]) > .cf-stage { --wheel-headroom: 330px; }
+.ws:not([style*="--ws-top"]) > .stb-stage { --wheel-headroom: 270px; }
+/* a narrow panel (a window of 1024 to 1100 px): the tiles keep their words */
+@container ws-panel (max-width: 260px) {
+  .ws-act { font-size: 0.71875rem; padding-inline: 2px; }
+}
+
+/* ============================================================================
+ * L'annonce du gagnant, compacte (9 déc. 2026) : un billet plus petit posé sur
+ * le bas de la roue, sous un voile léger. La roue reste visible derrière, avec
+ * la part gagnante sous le clapet, à droite. Un clic sur le voile le ferme.
+ * ========================================================================= */
+.ws-result.ws-result-ticket {
+  padding: 0.75rem 0.75rem clamp(0.5rem, 3cqi, 1.5rem);
+  background: rgb(18 16 24 / 0.14);
+}
+.ws-result-ticket .win-rays { display: none; }
+.ws-result-ticket .ticket {
+  --notch: 8px;
+  width: min(100%, 25rem);
+  /* at the bottom of the wheel when there is room; a long ticket starts at the top and the veil scrolls */
+  margin-block: auto 0;
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.4));
+}
+.ws-result-ticket .win-ticket .ticket-main { padding: 0 16px 8px; }
+.ws-result-ticket .win-banner {
+  margin: 0 -16px 6px;
+  padding: 7px 40px 6px;
+  border-radius: 16px 16px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.ws-result-ticket .ticket-main { border-radius: 16px 16px 0 0; }
+.ws-result-ticket .ticket-stub { padding: 8px 16px 10px; border-radius: 0 0 16px 16px; }
+.ws-result-ticket .ticket-kicker { font-size: 12.5px; }
+.ws-result-ticket .win-ticket .ticket-name { margin-top: 0; font-size: clamp(26px, 0.9rem + 4cqi, 52px); }
+.ws-result-ticket .win-ticket .ticket-names { margin-top: 2px; font-size: clamp(19px, 0.75rem + 2.2cqi, 30px); }
+.ws-result-ticket .ticket-alts { margin-top: 0.5rem; }
+.ws-result-ticket .ticket-facts { gap: 2px 12px; }
+.ws-result-ticket .ticket-facts dt { font-size: 10.5px; }
+.ws-result-ticket .ticket-facts dd { font-size: 12.5px; }
+.ws-result-ticket .win-actions { gap: 6px; margin-top: 8px; }
+.ws-result-ticket .win-again { padding: 11px 14px 10px; border-radius: 12px; font-size: 15px; }
+.ws-result-ticket .win-again-icon { width: 17px; height: 17px; }
+.ws-result-ticket .win-remove { padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.ws-result-ticket .ticket-links { margin-top: 6px; }
+.ws-result-ticket .ticket-issuer { margin-top: 4px; font-size: 10.5px; }
+.ws-result-ticket .ws-result-close { top: 3px; right: 6px; width: 26px; height: 26px; color: var(--win-ink, #fffdf8); background: rgb(0 0 0 / 0.16); }
+.ws-result-ticket .ws-result-close:hover { background: rgb(0 0 0 / 0.28); }
+/* room for two buttons side by side: spin again, and take the winner out */
+@container (min-width: 400px) {
+  .ws-result-ticket .win-actions:has(> :nth-child(2)) { grid-template-columns: 1.25fr 1fr; align-items: stretch; }
+  .ws-result-ticket .win-actions > .win-remove { line-height: 1.2; }
+}
+/* the answer of the yes/no wheel: the same light veil and a smaller card */
+.ws-result:has(> .yn-answer) {
+  padding: 0.75rem 0.75rem clamp(0.5rem, 3cqi, 1.5rem);
+  background: rgb(18 16 24 / 0.14);
+}
+.ws-result > .yn-answer {
+  margin-block: auto 0 !important;
+  min-width: 0;
+  max-width: min(100%, 22rem);
+  padding: 8px 20px 10px;
+}
+.ws-result > .yn-answer .yn-answer-word {
+  font-size: min(clamp(38px, 0.8rem + 6cqi, 72px), calc(min(100cqi - 88px, 20rem) / (var(--yn-chars, 5) * 0.68)));
+}
+
+/* The coin's result lies on the felt, under the coin. */
+.cf-mat > .cf-result {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cf-mat > .cf-result:empty { display: none; }
+.cf-mat > .cf-result .cf-result-word {
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: clamp(16px, 0.6rem + 2.2cqi, 26px);
+  background: #fffdf8;
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.55);
+}
+.cf-mat > .cf-result .cf-verdict { padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+
+/* The bottle's result lies in the middle of the table: the players around it stay in view. */
+.stb-table > .stb-result {
+  position: absolute;
+  inset: 21%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  pointer-events: none;
+}
+.stb-table > .stb-result > * { pointer-events: auto; }
+.stb-table .stb-card {
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0.6rem 0.9rem 0.75rem;
+  border-radius: 16px;
+  background: rgb(255 253 248 / 0.95);
+  box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.6);
+}
+.dark .stb-table .stb-card { background: hsl(var(--card) / 0.95); }
+.stb-table .stb-card-name { font-size: clamp(1.25rem, 0.8rem + 2cqi, 2rem); }
+.stb-table .stb-prompt p { font-size: 0.9375rem; }
+/* the facts of the compact ticket on one line each (label, then value), the
+   shortcut key left out (Space still spins again) */
+.ws-result-ticket .ticket-facts { justify-content: center; }
+.ws-result-ticket .ticket-facts > div { display: flex; align-items: baseline; gap: 4px; }
+.ws-result-ticket .win-key { display: none; }
+.ws-result-ticket .win-again { letter-spacing: 0.02em; }
+/* a narrow panel: the two counts of the coin one under the other */
+.cf-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cf-count { min-width: 0; }
+@container ws-panel (max-width: 300px) {
+  .cf-stats { grid-template-columns: minmax(0, 1fr); }
+}
+/* A narrow panel (a window of 1024 to 1250 px): the option rows wrap their
+   control under their label when both do not fit, and the rows of the
+   weighted list take less room, so nothing runs past the panel. */
+@container ws-panel (max-width: 300px) {
+  .opt-row { flex-wrap: wrap; row-gap: 0.375rem; padding-block: 0.375rem; }
+  .opt-label { flex: 1 1 auto; min-width: 0; }
+  .opt-row > :last-child { margin-inline-start: auto; }
+  .ws-scroll-list { padding: 4px; }
+  .ws-scroll-list > div { gap: 5px; padding: 5px 6px; }
+  .ws-scroll-list input.w-16 { width: 3.25rem; }
+}
+/* no veil over the wheel: only the ticket or the answer card stands on it */
+.ws-result.ws-result-ticket,
+.ws-result:has(> .yn-answer) { background: transparent; }
+.ws-result > .yn-answer { min-width: min(100%, 14rem); }
+/* The draw tools have no wheel to make room for: their settings keep the
+   wider panel (presets on one row in every language). */
+@media (min-width: 1024px) {
+  .ws.gd { --ws-panel: clamp(17rem, 24vw, 26rem); --ws-left-w: clamp(17rem, 24vw, 26rem); column-gap: 1rem; }
+}
+@container ws-panel (max-width: 320px) {
+  .gd-presets { gap: 0.3rem; }
+  .gd-preset { padding-inline: 0.5rem; }
+}
