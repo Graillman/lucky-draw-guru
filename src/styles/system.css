@@ -2494,6 +2494,10 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 @keyframes free-swing { 0%, 100% { transform: rotate(-5deg); } 30% { transform: rotate(-11deg); } 60% { transform: rotate(-2deg); } }
 .home-h1-sub {
+  /* always its own line under the title and its tag: the title, not the
+     group, sits on the wheel's centre line, and the height above the wheel
+     stays the one its size is measured with */
+  flex-basis: 100%;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;

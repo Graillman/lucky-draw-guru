@@ -264,6 +264,31 @@ const isProd = import.meta.env.PROD;
       });
     </script>
     <slot />
+    {!bare && (
+      <!-- On a computer the first screen ends with the tool (wheel and panel):
+           what follows it starts under the fold, never as a strip of text cut
+           by the bottom of the window. The room left under the tool depends on
+           the title above it (its language, its length): measured here, and
+           again when the tool's height changes (fonts, the island waking). -->
+      <script is:inline>
+        (function () {
+          var tool = document.querySelector('.ws-bleed');
+          // (the Secret Santa's first screen has a set height and its own margin)
+          if (!tool || !window.matchMedia || tool.closest('.santa-first')) return;
+          var wide = window.matchMedia('(min-width: 1024px)');
+          function fit() {
+            tool.style.marginBottom = '';
+            if (!wide.matches) return;
+            var room = window.innerHeight - (tool.getBoundingClientRect().bottom + window.scrollY);
+            if (room > 0 && room < 160) tool.style.marginBottom = Math.ceil(room + 16) + 'px';
+          }
+          fit();
+          window.addEventListener('load', fit);
+          window.addEventListener('resize', fit);
+          if (window.ResizeObserver) new ResizeObserver(fit).observe(tool);
+        })();
+      </script>
+    )}
     {!bare && <CookieConsentBanner client:idle lang={langCode} />}
     {!bare && (
       <!-- A page in another language than the visitor's: a small card offers
