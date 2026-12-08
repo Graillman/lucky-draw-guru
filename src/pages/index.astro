@@ -1,5 +1,5 @@
 ---
-import { HOME_ALTERNATES } from '@/i18n/langs';
+import { HOME_ALTERNATES, LANG_META } from '@/i18n/langs';
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
@@ -132,6 +132,38 @@ const jsonLd = {
   jsonLd={jsonLd}
   hreflangLinks={HOME_ALTERNATES}
 >
+  {/* The address of the site opens in the visitor's language: the browser's
+      first language that the site speaks, or the language they picked in the
+      menu (kept on this device). Only this page, the x-default of the homes
+      (as Google asks of a home that redirects), only on arrival from outside
+      (not while browsing the site), never with a shared wheel in the address,
+      and never for robots, which index the English home as it is. */}
+  <Fragment slot="head">
+    <script is:inline define:vars={{ homes: Object.fromEntries(Object.entries(LANG_META).map(([code, m]) => [code, m.home])) }}>
+      (function () {
+        try {
+          if (location.search || location.hash) return;
+          if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;
+          var pick = null;
+          var saved = null;
+          try { saved = localStorage.getItem('rwp:lang'); } catch (e) {}
+          if (saved) pick = saved;
+          else {
+            if (document.referrer) {
+              try { if (new URL(document.referrer).origin === location.origin) return; } catch (e) {}
+            }
+            var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+            for (var i = 0; i < langs.length; i++) {
+              var base = String(langs[i]).toLowerCase().split('-')[0];
+              if (base === 'en') return;
+              if (homes[base]) { pick = base; break; }
+            }
+          }
+          if (pick && pick !== 'en' && homes[pick] && homes[pick] !== '/') location.replace(homes[pick]);
+        } catch (e) {}
+      })();
+    </script>
+  </Fragment>
   <HeaderIsland client:load />
 
   {/* The page title is visible: a hidden (sr-only) H1 tells visitors nothing

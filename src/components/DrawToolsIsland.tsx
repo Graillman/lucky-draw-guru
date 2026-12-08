@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Copy, Check, Link2, Upload, Trash2, Minus, Plus } from "lucide-react";
+import { Copy, Check, Link2, Upload, Trash2, Minus, Plus, Printer } from "lucide-react";
+import { ActBar, actWords } from "@/components/WheelActions";
 import {
   cryptoRng, parseNames, countDuplicates, withoutDuplicates, shuffled, teamSizes, dealTeams,
   checkNumbers, drawNumbers, encodeResult, decodeResult, resultCodeFromHash, resultAsText,
@@ -758,15 +759,21 @@ const DrawToolsIsland = ({ tool, lang = "en" }: { tool: DrawTool; lang?: string 
 
           {shown && (
             <div className="gd-actions">
-              <button type="button" className="ws-tool" onClick={copyText}>
-                {flash === "copy" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                <span>{flash === "copy" ? ui.copied : ui.copy}</span>
-              </button>
-              <button type="button" className="ws-tool" onClick={copyLink}>
-                {flash === "link" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-                <span>{flash === "link" ? ui.linkCopied : ui.link}</span>
-              </button>
-              <button type="button" className="ws-tool" onClick={() => window.print()}><span>{ui.print}</span></button>
+              {/* What to do with the result: the action bar of every tool. */}
+              <ActBar label={actWords(lang).group}>
+                <button type="button" className="ws-act" data-act="copy" onClick={copyText}>
+                  {flash === "copy" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  <span>{flash === "copy" ? ui.copied : ui.copy}</span>
+                </button>
+                <button type="button" className="ws-act" data-act="share" onClick={copyLink}>
+                  {flash === "link" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+                  <span>{flash === "link" ? ui.linkCopied : ui.link}</span>
+                </button>
+                <button type="button" className="ws-act" data-act="print" onClick={() => window.print()}>
+                  <Printer aria-hidden="true" />
+                  <span>{ui.print}</span>
+                </button>
+              </ActBar>
               {flash === "long" && <span className="gd-note" role="status">{ui.linkTooLong}</span>}
             </div>
           )}

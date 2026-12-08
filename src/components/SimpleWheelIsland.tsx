@@ -1,5 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { Share2, Check, Volume2, VolumeX, Trash2, RotateCcw } from "lucide-react";
+import { Share2, Check, Volume2, VolumeX, Trash2, RotateCcw, Code } from "lucide-react";
+import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
+import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { SpinningWheel, DEFAULT_COLORS } from "@/components/SpinningWheel";
 import DrawButton from "@/components/DrawButton";
@@ -25,6 +27,16 @@ import {
 } from "@/lib/winnerHistory";
 import { recordSpin } from "@/lib/spinCounter";
 import { EXTRA_UI } from "@/i18n/extra";
+
+// Tooltip of the embed tile.
+const EMBED_TITLE: Record<string, string> = {
+  en: "Put this wheel on your website",
+  fr: "Mettre cette roue sur votre site",
+  es: "Poner esta ruleta en tu web",
+  pt: "Colocar esta roleta no seu site",
+  de: "Dieses Rad auf deiner Website zeigen",
+  it: "Metti questa ruota sul tuo sito",
+};
 
 interface Participant {
   pseudo: string;
@@ -331,6 +343,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const pagePalette = colors && colors.length > 0 ? colors : DEFAULT_COLORS;
   const pageSwatch = `conic-gradient(${pagePalette.slice(0, 8).map((c, i, a) => `${c} ${(i * 360) / a.length}deg ${((i + 1) * 360) / a.length}deg`).join(", ")})`;
   const pageColorsLabel = PAGE_COLORS[language] ?? PAGE_COLORS.en;
+  const act = actWords(language);
   const swatchClass = (active: boolean) =>
     `shrink-0 w-6 h-6 rounded-full border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-foreground scale-110" : "border-border enabled:hover:border-foreground/40"}`;
 
@@ -347,10 +360,49 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     />
   );
 
+  // The action bar: in the panel under the launch button on a computer, under
+  // the wheel's launch button on a phone (rendered twice, one copy hidden).
+  const actionBar = (
+    <>
+    {/* The same action bar as the home: share, embed, sound, full screen. */}
+    <ActBar label={act.group}>
+      <button type="button" onClick={handleShare} className="ws-act" data-act="share" title={t.shareWheelHint}>
+        {shareNotice ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
+        <span>{shareNotice ?? act.share}</span>
+      </button>
+      <a
+        href={`/spin-wheel-widget?${embedQuery(
+          participants.map((p) => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+          "",
+          isEmbedLang(language) ? language : "en",
+          false,
+        )}`}
+        target="_blank"
+        rel="noopener"
+        className="ws-act"
+        data-act="embed"
+        title={EMBED_TITLE[language] ?? EMBED_TITLE.en}
+      >
+        <Code aria-hidden="true" />
+        <span>{act.embed}</span>
+      </a>
+      <button type="button" onClick={handleToggleSound} className="ws-act" data-act="sound" aria-pressed={soundOn} title={soundOn ? t.soundOn : t.soundOff}>
+        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        <span>{act.sound}</span>
+      </button>
+      <FullscreenAct
+        label={act.fullscreen}
+        onLabel={EXTRA_UI[language]?.a11y?.fsOn ?? act.fullscreen}
+        offLabel={EXTRA_UI[language]?.a11y?.fsOff ?? act.fullscreen}
+      />
+    </ActBar>
+    </>
+  );
+
   return (
     <div ref={rootRef} className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
-      <div className="ws">
+      <div className="ws is-fit">
         {/* The wheel */}
         <section ref={wheelRef} className="ws-stage">
           {hashLoaded && winners.length === 0 && !isSpinning && (
@@ -373,6 +425,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             hubTheme={hubTheme}
           />
           <div ref={launchMobileRef} className="ws-launch-mobile">{launch}</div>
+          <div className="ws-acts-mobile">{actionBar}</div>
           {showResult && winners.length > 0 && !isSpinning && (
             <WinnerResult
               overlay
@@ -473,18 +526,9 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             )}
           </div>
 
-          <div className="ws-panel-foot">
+          <div className="ws-panel-foot is-desk-only">
             <div ref={launchDeskRef} className="ws-launch-desk">{launch}</div>
-            <div className="ws-tools">
-              <button type="button" onClick={handleShare} className="ws-tool" title={t.shareWheelHint}>
-                {shareNotice ? <Check aria-hidden /> : <Share2 aria-hidden />}
-                <span>{shareNotice ?? t.shareWheel}</span>
-              </button>
-              <button type="button" onClick={handleToggleSound} className="ws-tool" aria-pressed={soundOn}>
-                {soundOn ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-                <span>{soundOn ? t.soundOn : t.soundOff}</span>
-              </button>
-            </div>
+            <div className="ws-acts-desk">{actionBar}</div>
           </div>
         </aside>
       </div>
