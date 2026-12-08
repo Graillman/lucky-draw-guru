@@ -227,6 +227,22 @@ const isProd = import.meta.env.PROD;
     <slot name="head" />
   </head>
   <body>
+    {!bare && (
+      <!-- The width of a classic scrollbar (Windows; 0 with the overlay
+           scrollbars of a Mac or a phone), so that full-width blocks span the
+           visible width and the wheel sits exactly on the window's centre line
+           (see .ws-bleed). The gutter is kept from the first layout
+           (scrollbar-gutter), so the value is right before the first paint. -->
+      <script is:inline>
+        (function () {
+          var root = document.documentElement;
+          root.style.scrollbarGutter = 'stable';
+          function set() { root.style.setProperty('--sbw', Math.max(0, window.innerWidth - root.clientWidth) + 'px'); }
+          set();
+          window.addEventListener('resize', set);
+        })();
+      </script>
+    )}
     <a
       href="#main"
       id="skip-link"
