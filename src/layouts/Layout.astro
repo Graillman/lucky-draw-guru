@@ -314,6 +314,25 @@ const isProd = import.meta.env.PROD;
           window.addEventListener('load', fit);
           window.addEventListener('resize', fit);
           if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+          // A tool drawn after this script (an island that renders on waking
+          // replaces its markup) is measured as soon as it is in the page.
+          var queued = false;
+          function soon() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; fit(); });
+          }
+          if (window.MutationObserver) {
+            new MutationObserver(function (list) {
+              for (var i = 0; i < list.length; i++) {
+                var added = list[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                  var a = added[j];
+                  if (a.nodeType === 1 && (a.classList.contains('ws') || a.classList.contains('fw') || a.querySelector('.ws, .fw'))) { soon(); return; }
+                }
+              }
+            }).observe(document.body, { childList: true, subtree: true });
+          }
         })();
       </script>
     )}
