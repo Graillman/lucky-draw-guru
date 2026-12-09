@@ -2,7 +2,7 @@
 import ProPage from '@/components/ProPage.astro';
 
 const title = "Wheel Spinner for Presentations and Official Prize Draws";
-const description = "A full-screen wheel for meetings, live streams and giveaways: equal chances, a result sealed before the spin, alternates, and a certificate anyone can check.";
+const description = "A full-screen wheel for meetings, live streams and giveaways: equal chances, a result sealed before the spin, alternates, a public proof page.";
 const faq = [
   {
     question: "Can I put the wheel inside PowerPoint or Google Slides?",
@@ -10,11 +10,11 @@ const faq = [
   },
   {
     question: "Is the draw really fair?",
-    answer: "Yes. Every line of the list has exactly the same probability: 1 in the number of entrants. The winner is computed by your browser's cryptographic generator, not by the animation, which only shows a result that is already fixed. The fairness test simulates 100,000 draws so you can see it for yourself.",
+    answer: "Yes. Every line of the list has exactly the same probability: 1 in the number of entrants. The winner is computed from a seed drawn by your browser's cryptographic generator and a salt drawn by the server, not by the animation, which only shows a result that is already fixed. The fairness test simulates 100,000 draws so you can see it for yourself.",
   },
   {
     question: "How do I show people the draw was not rigged?",
-    answer: "Show the fingerprint before you spin, on screen or on the stream: it seals the result. Afterwards, share the result image and the certificate link. With that link anyone can redo the computation in their own browser, check that the seed matches the fingerprint shown before, and watch the wheel land on the same winner again.",
+    answer: "Create the proof page before you spin and show its link, or the fingerprint, on screen or on the stream. Afterwards, share that link with the result image: the page shows when the draw was registered and decided, the winners, and any other draw made with the same list. The certificate link also lets anyone redo the computation and watch the wheel land on the same winners again.",
   },
   {
     question: "Does the certificate have legal value?",
@@ -30,7 +30,7 @@ const faq = [
   },
   {
     question: "Is my list uploaded anywhere?",
-    answer: "No. The draw runs entirely in your browser. Your list is kept on your device for next time, and the certificate link carries it after the # sign, a part of an address that browsers never send to servers.",
+    answer: "The draw is computed in your browser and your list stays on your device. If you switch on the public proof page, the list is sent to realwheelpicker.com before the first spin and at the end of the draw, to compute its fingerprint and check the winners; it is kept only if you choose to publish it. What is kept: the draw's name, the organiser if given, the number of entrants, the fingerprints, the winners and the times. The certificate link carries the list after the # sign, a part of an address that browsers do not send to servers.",
   },
 ];
 const related = [
@@ -38,6 +38,7 @@ const related = [
   { href: "/classroom-picker", label: "Classroom Picker", desc: "Random student picker for teachers." },
   { href: "/weighted-random-picker", label: "Weighted Random Picker", desc: "When some entries should have better odds." },
   { href: "/tirage-au-sort-professionnel", label: "Tirage au sort professionnel (Français)", desc: "Le même tirage, en français." },
+  { href: "/giveaway-rules-template", label: "Giveaway Rules Template", desc: "Official rules for your giveaway, written from a form." },
 ];
 const jsonLd = {
   "@context": "https://schema.org",
@@ -55,7 +56,8 @@ const jsonLd = {
   featureList: [
     "Full-screen stage with a clicker-friendly next draw",
     "Equal chances for every entrant",
-    "SHA-256 fingerprint shown before each spin",
+    "SHA-256 fingerprint shown before the first spin",
+    "Public, time-stamped proof page (realwheelpicker.com/v/…)",
     "Winners and alternates drawn one at a time",
     "Certificate link anyone can verify, with a replay",
     "Result image sized for stories",
@@ -78,21 +80,21 @@ const jsonLd = {
   crumb="Wheel spinner for presentations"
   h1="The wheel for the big screen, and for draws that must be fair"
   lede="Meetings, live streams, events and giveaways: every entrant has exactly the same chance, the result is sealed before the wheel moves, and anyone can check it afterwards."
-  trust={["Exactly equal chances", "Result sealed before the spin", "Winners and alternates", "A certificate anyone can check"]}
+  trust={["Exactly equal chances", "Result sealed before the spin", "Winners and alternates", "A public proof page"]}
   stepsTitle="How a draw nobody can dispute goes"
   steps={[
     { t: "Paste the list", d: "One entrant per line: @username, first name or ticket number. Duplicates are flagged, and the list is locked from the first draw." },
-    { t: "Show the fingerprint", d: "On screen, on the stream or in a story, before you spin. From then on the result is fixed: neither you nor anyone else can change it." },
+    { t: "Create the proof page", d: "Show its link, or the fingerprint, on screen, on the stream or in a story before you spin: the draw is registered, and nobody can change its result any more." },
     { t: "Draw the winners", d: "Then the alternates, one at a time, full screen if you like. Each name drawn leaves the wheel before the next draw." },
-    { t: "Share the proof", d: "The result image for your story, and the certificate link for anyone who wants to check the draw or watch it again." },
+    { t: "Share the proof", d: "The proof page link in the winners' announcement, the result image for your story, and the certificate link for anyone who wants to watch the draw again." },
   ]}
   proofTitle="What the certificate proves"
   proofText={[
-    "Before each spin your browser picks a secret seed and shows its fingerprint (its SHA-256 hash). The winner is computed from that seed and the list, then the wheel is animated to stop on it. After the spin, the seed is revealed.",
-    "The certificate link holds the list, the fingerprints and the seeds. Whoever opens it redoes every draw in their own browser: each seed must match the fingerprint shown, and select the same winner from the same list. The smallest change, one name added or one winner swapped, makes the check fail.",
+    "Before the first spin your browser picks a secret seed and shows its fingerprint (its SHA-256 hash). The draw is registered on realwheelpicker.com, which adds a random salt: winners and alternates follow from the seed, the salt and the list, then the wheel is animated to stop on each of them. After the last spin, the seed is revealed.",
+    "The certificate link holds the list, the fingerprint, the salt and the seed. Whoever opens it redoes the draw in their own browser: the seed must match the fingerprint and select the same names from the same list. The smallest change, one name added or one winner swapped, makes the check fail.",
   ]}
   proofLimitTitle="And what it cannot prove"
-  proofLimit="It cannot tell whether the list really held every entrant: that is why the list travels with the certificate. Nor can it prove you did not run other draws in private: that is the job of the fingerprint shown before the spin."
+  proofLimit="It cannot tell whether the list really held every entrant: that is why the list travels with the certificate. When the draw happened, and how many times, is what the public proof page shows: it keeps the time of registration and counts the draws made with the same list."
   specimen={{
     kicker: "Draw certificate",
     title: "Holiday giveaway · @myshop",

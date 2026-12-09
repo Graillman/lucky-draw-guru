@@ -53,7 +53,7 @@ const en: TodPage = {
     { title: "Dares only", text: "For a loud party: <em>Dares</em> only, the Party deck, the Bold level and the timer on." },
     { title: "Your own cards", text: "Write your own truths and dares in the panel, one per line. They join the decks, or play alone with <em>Only our cards</em>. They stay in this browser." },
     { title: "Points and rounds", text: "Truth answered: 1 point. Dare done: 2 points. Everyone plays once per round, and the score board shows the leader at the end of each round." },
-    { title: "Spin the bottle", text: "Prefer a bottle to a wheel? Our <a href=\"/spin-the-bottle\">spin the bottle</a> game deals the same cards." },
+    { title: "Spin the bottle", text: "Prefer a bottle to a wheel? Our <a href=\"/spin-the-bottle\">spin the bottle</a> game picks the player with a bottle, with twelve truths and twelve dares of its own." },
     { title: "Over a video call", text: "Share your screen and the group sees the wheel and the cards. The Video call deck only has dares that work on camera." },
   ],
   faqTitle: "Questions about truth or dare",

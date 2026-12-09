@@ -23,12 +23,16 @@ const TOOLS = [
   canonical="/404"
   robots="noindex"
 >
-  <!-- A shared wheel's short link (/w/<id>) is served by functions/w/[id].js;
-       should that ever be missing, its wheel still opens on the home page. -->
+  <!-- A shared wheel's short link (/w/<id>) is served by functions/w/[id].js,
+       and a draw's proof page (/v/<id>) by functions/v/[id].js; should either
+       ever be missing, the wheel still opens on the home page, and the proof
+       page on /verification. -->
   <script is:inline>
     (function () {
       var m = /^\/w\/([A-Za-z0-9]{10})\/?$/.exec(location.pathname);
       if (m) location.replace('/?w=' + m[1]);
+      m = /^\/v\/([A-Za-z0-9]{10})\/?$/.exec(location.pathname);
+      if (m) location.replace('/verification?id=' + m[1]);
     })();
   </script>
   <div style="background: var(--gradient-bg)">

@@ -89,6 +89,15 @@ function ownKey(kind: TodKind, text: string): string {
 /** Lines of a box, trimmed, without blanks or repeats. */
 const lines = (text: string) => [...new Set(text.split("\n").map((l) => l.trim()).filter(Boolean))].slice(0, 200);
 
+/** Names joined as the page's language lists them ("Ana, Ben and Léo"); with commas where Intl.ListFormat is missing. */
+function listOf(names: string[], lang: string): string {
+  try {
+    return new Intl.ListFormat(lang, { type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
 /** The names of a list, trimmed, without blanks or repeats, at most 20. */
 function cleanPlayers(list: ParticipantEntry[]): ParticipantEntry[] {
   const seen = new Set<string>();
@@ -624,7 +633,7 @@ function TruthOrDareInner({ lang, ui, counts, defaultDecks }: Props) {
               <button ref={primaryRef} type="button" className="win-again tod-done" onClick={done} disabled={overlay.loading}>
                 <Check className="win-again-icon" aria-hidden="true" />
                 {overlay.kind === "truth" ? ui.doneTruth : ui.doneDare}
-                {settings.score && card && <span className="tod-plus">+{pts}</span>}
+                {settings.score && card && <span className="tod-plus" dir="ltr">+{pts}</span>}
               </button>
               <div className="tod-actions-row">
                 <button type="button" className="win-remove tod-skip" onClick={skip}>{ui.skip}</button>
@@ -655,7 +664,7 @@ function TruthOrDareInner({ lang, ui, counts, defaultDecks }: Props) {
         ) : overlay.leaders.length > 1 ? (
           <>
             <Trophy className="tod-trophy" aria-hidden="true" />
-            <p className="tod-question">{ui.tied.replace("{pts}", plural(lang, ui.points, overlay.points)).replace("{names}", overlay.leaders.join(", "))}</p>
+            <p className="tod-question">{ui.tied.replace("{pts}", plural(lang, ui.points, overlay.points)).replace("{names}", listOf(overlay.leaders, lang))}</p>
           </>
         ) : null}
         <div className="tod-actions">

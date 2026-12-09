@@ -53,7 +53,7 @@ const fr: TodPage = {
     { title: "Actions seulement", text: "Pour une soirée qui bouge : <em>Actions</em> seulement, le paquet Soirée, le niveau culotté et le minuteur." },
     { title: "Vos propres cartes", text: "Écrivez vos vérités et vos actions dans le panneau, une par ligne. Elles rejoignent les paquets, ou jouent seules avec <em>Seulement nos cartes</em>. Elles restent dans ce navigateur." },
     { title: "Points et tours", text: "Vérité répondue : 1 point. Action réalisée : 2 points. Chacun joue une fois par tour, et le tableau des scores désigne le meneur à la fin de chaque tour." },
-    { title: "Le jeu de la bouteille", text: "Vous préférez une bouteille à une roue ? Notre <a href=\"/jeu-de-la-bouteille\">jeu de la bouteille</a> pioche dans les mêmes cartes." },
+    { title: "Le jeu de la bouteille", text: "Vous préférez une bouteille à une roue ? Notre <a href=\"/jeu-de-la-bouteille\">jeu de la bouteille</a> désigne le joueur avec une bouteille, avec ses propres cartes : douze vérités et douze actions." },
     { title: "En visio", text: "Partagez votre écran : le groupe voit la roue et les cartes. Le paquet En visio ne contient que des actions faisables face caméra." },
   ],
   faqTitle: "Questions sur action ou vérité",

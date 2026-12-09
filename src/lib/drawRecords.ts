@@ -3,7 +3,8 @@ import { isHex64 } from './wheel/fair';
 
 // Public records of official draws: realwheelpicker.com/v/<id>.
 //
-// The official draw (components/ProDraw.astro) registers each draw on the
+// When its organiser switches the public proof page on (it is off by default),
+// the official draw (components/ProDraw.astro) registers the draw on the
 // site's database before its first spin: the fingerprint of its secret seed and
 // the list (the server keeps the list's fingerprint and size, not the names,
 // unless the organiser publishes them). The server answers with an id, its own
