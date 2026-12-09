@@ -3,6 +3,7 @@ import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
+import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -114,7 +115,7 @@ interface SpinningWheelProps {
   backgroundImage?: string;
   size?: number; // display size in px, default 480
   displaySize?: string; // CSS length for the on-screen size (overrides the default viewport-based formula)
-  spinDuration?: number; // seconds, default 8
+  spinDuration?: number; // seconds, default 7 (the same on every page)
   clickToSpinLabel?: string;
   clickToSpinSub?: string;
   compact?: boolean; // true = reduced padding for multi-wheel mode
@@ -135,6 +136,8 @@ interface SpinningWheelProps {
   landOnIndex?: number;
   /** Words on the hub button instead of the language's "SPIN": [word, line under it, label read aloud]. */
   hubLabel?: [string, string, string];
+  /** The page spins this wheel with Ctrl+Enter (useSpinShortcut): with a mouse, the hub says so. */
+  keysHint?: boolean;
   /**
    * Drawn behind the wheel, centred on it, in the wheel's box (it may reach
    * beyond it): a frame that does not turn, such as a wreath around a
@@ -368,18 +371,47 @@ const ED_SPIN_EASING = bezierEasing(0.17, 0.67, 0.16, 0.99);
 // Reduced motion (prefers-reduced-motion: reduce): a short spin of one turn and
 // a bit, gently slowing down (sine ease-out), as the shared wheel core does.
 const REDUCED_SPIN_MS = 1200;
+
+/**
+ * The spin starts from rest: over its first `a` (a share of the duration) the
+ * wheel picks up speed, then follows `ease`, as a hand pushes a real wheel
+ * (anticipation, one of the principles of animation). A cubic joins the curve
+ * at `a` with the same position and the same speed, so nothing jerks and the
+ * wheel still lands where `ease` takes it.
+ */
+function withWindup(ease: (x: number) => number, a: number): (x: number) => number {
+  const ya = ease(a);
+  const h = 1e-4;
+  const slope = (ease(a + h) - ease(a - h)) / (2 * h);
+  return (x: number) => {
+    if (x >= a) return ease(x);
+    if (x <= 0) return 0;
+    const t = x / a;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    // Hermite: starts at 0 with no speed, ends at (a, ya) with the curve's speed.
+    return (3 * t2 - 2 * t3) * ya + (t3 - t2) * slope * a;
+  };
+}
 const REDUCED_SPIN_TURNS = 1;
 const GENTLE_EASE_OUT = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.sin((x * Math.PI) / 2));
 
 export function SpinningWheel({
   participants, isSpinning, onComplete, mode, winnersCount,
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
-  size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
+  size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
+  // Under the hub: "tap here" on a touch screen. With a mouse, the keys that spin
+  // the wheel where the page has them, and nothing otherwise ("tap" would be wrong).
+  const [hubSub, setHubSub] = useState<string>(hubText[1]);
+  useEffect(() => {
+    const fine = typeof window.matchMedia === "function" && window.matchMedia("(pointer: fine)").matches;
+    setHubSub(fine ? (keysHint ? spinShortcutLabel() : "") : hubText[1]);
+  }, [keysHint, hubText]);
   // Read when a spin starts, like the callbacks below.
   const landOnRef = useRef(landOnIndex);
   landOnRef.current = landOnIndex;
@@ -1015,11 +1047,12 @@ export function SpinningWheel({
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The win: the slice flashes twice, the wheel gives a small jolt, and a few
-  // seconds later it starts turning slowly again.
+  // The win: the slice flashes twice and the wheel gives a small jolt. Then it
+  // stays on the winner, as a real wheel does: the pointer keeps showing the
+  // name the ticket shows (a screenshot or a video of the draw must agree with
+  // itself). The slow turn is only for a wheel that has not been spun yet.
   function celebrate(index: number) {
     window.clearTimeout(resumeIdleRef.current);
-    resumeIdleRef.current = window.setTimeout(startIdle, 4500);
     if (reducedMotion()) { showLiveList(); return; }
     const box = wrapRef.current;
     if (box) {
@@ -1148,7 +1181,8 @@ export function SpinningWheel({
     // Snappy initial kick (segments fly past), then a very long smooth
     // deceleration as the wheel coasts toward the winning slice. Matches
     // the `transition` declared on the SVG <g> in the zip prototype.
-    const ease = reduce ? GENTLE_EASE_OUT : ED_SPIN_EASING;
+    // About 0.3 s of push before the long coast.
+    const ease = reduce ? GENTLE_EASE_OUT : withWindup(ED_SPIN_EASING, Math.min(0.12, 320 / Math.max(1, duration)));
     const startRotation = currentRotation;
 
     const animate = () => {
@@ -1314,7 +1348,7 @@ export function SpinningWheel({
             ) : (
               <>
                 <span className="spin-label" style={hubCharsStyle(hubText[0])}>{hubText[0]}</span>
-                <span className="spin-sub">{hubText[1]}</span>
+                {hubSub && <span className="spin-sub">{hubSub}</span>}
               </>
             )}
           </button>

@@ -14,14 +14,15 @@ import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStoragePar
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
-import { useCustomizeConfig } from "@/components/CustomizePanel";
-import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy } from "lucide-react";
+import { useCustomizeConfig, CustomizePanel } from "@/components/CustomizePanel";
+import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
 import { supabaseEnabled } from "@/lib/supabase";
 import ShareDialog from "@/components/share/ShareDialog";
 import { useWheelVideo } from "@/components/share/VideoAct";
+import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { shareWords } from "@/i18n/share";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
@@ -422,6 +423,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const sw = shareWords(language);
   const [shareOpen, setShareOpen] = useState(false);
   const handleShare = () => setShareOpen(true);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const [isSaving, setIsSaving] = useState(false);
   const handleSaveWheel = async () => {
@@ -666,6 +668,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const videoDoneRef = useRef(video.done);
   videoDoneRef.current = video.done;
 
+  // Ctrl+Enter (Cmd+Enter): the launch button's job with one wheel, every wheel
+  // with several (set further down, once the launch is defined). Not while a
+  // result or a window is open over the wheel. Called before the loading
+  // return below, like every hook.
+  const shortcutRef = useRef<() => void>(() => {});
+  useSpinShortcut(() => shortcutRef.current(), !showWinnerModal && !multiResults && !shareOpen && !confirmPublish && !customizeOpen);
+
   const closeTicket = useCallback(() => {
     setShowWinnerModal(false);
     setWinners([]);
@@ -824,30 +833,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <Code aria-hidden="true" />
           <span>{act.embed}</span>
         </a>
-        <div className="ws-act-wrap">
-          <button
-            type="button"
-            onClick={() => imgInputRef.current?.click()}
-            disabled={busy}
-            className="ws-act"
-            data-act="image"
-            data-on={wheelBgImage ? "" : undefined}
-            title={wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
-          >
-            <ImagePlus aria-hidden="true" />
-            <span>{act.image}</span>
-          </button>
-          {wheelBgImage && (
-            <button
-              type="button"
-              onClick={() => setWheelBgImage(null)}
-              disabled={busy}
-              className="ws-act-x"
-              title={a11y.removeImage}
-              aria-label={a11y.removeImage}
-            ><X aria-hidden="true" /></button>
-          )}
-        </div>
+        {/* Look, sounds, spin time and the wheel's picture: one window. */}
+        <button type="button" onClick={() => setCustomizeOpen(true)} disabled={busy} className="ws-act" data-act="customize" title={t.customizeTitle}>
+          <Palette aria-hidden="true" />
+          <span>{act.customize}</span>
+        </button>
         {/* Same sound switch as every other wheel of the site. */}
         <button
           type="button"
@@ -865,6 +855,49 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     </>
   );
 
+  // The launch button: one spin, or the x10… draws counted at once.
+  const launchMain = () => {
+    if (busy) return;
+    if (multiplier === 1 || elim || roulette) { handleDraw(); return; }
+    // Multi-spin: show calculating animation then results
+    const parts = participants;
+    if (parts.length < 2) return;
+    setIsCalculating(true);
+    setCalcProgress(0);
+    // Animate progress bar
+    const startTime = Date.now();
+    const duration = Math.min(1200 + multiplier * 0.02, 3000);
+    const tick = () => {
+      const p = Math.min((Date.now() - startTime) / duration * 100, 99);
+      setCalcProgress(p);
+      if (p < 99) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    // Calculate results
+    const counts: Record<string, number> = {};
+    parts.forEach(p => { counts[p.pseudo] = 0; });
+    const picks = cryptoRandomInts(multiplier, parts.length);
+    for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
+    const results = Object.entries(counts)
+      .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
+      .sort((a, b) => b.count - a.count);
+    setTimeout(() => {
+      setCalcProgress(100);
+      setTimeout(() => {
+        setIsCalculating(false);
+        setMultiResults(results);
+        setSpinCount(prev => prev + multiplier);
+        increment();
+        if (customizeConfig.launchConfetti) setShowConfetti(true);
+      }, 200);
+    }, duration);
+  };
+
+  shortcutRef.current = () => {
+    if (totalWheels > 1) spinAgain();
+    else if (!elimDone && canDrawMain) launchMain();
+  };
+
   const launchRow = elimDone ? (
                   // Elimination over: one name is left. The way on is to start again; the ranking can be read again.
                   <div className="elim-done">
@@ -876,42 +909,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   </div>
   ) : (
                   <div className="flex items-stretch gap-2 justify-center w-full">
-                    <DrawButton onDraw={() => {
-                      if (busy) return;
-                      if (multiplier === 1 || elim || roulette) { handleDraw(); return; }
-                      // Multi-spin: show calculating animation then results
-                      const parts = participants;
-                      if (parts.length < 2) return;
-                      setIsCalculating(true);
-                      setCalcProgress(0);
-                      // Animate progress bar
-                      const startTime = Date.now();
-                      const duration = Math.min(1200 + multiplier * 0.02, 3000);
-                      const tick = () => {
-                        const p = Math.min((Date.now() - startTime) / duration * 100, 99);
-                        setCalcProgress(p);
-                        if (p < 99) requestAnimationFrame(tick);
-                      };
-                      requestAnimationFrame(tick);
-                      // Calculate results
-                      const counts: Record<string, number> = {};
-                      parts.forEach(p => { counts[p.pseudo] = 0; });
-                      const picks = cryptoRandomInts(multiplier, parts.length);
-                      for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
-                      const results = Object.entries(counts)
-                        .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
-                        .sort((a, b) => b.count - a.count);
-                      setTimeout(() => {
-                        setCalcProgress(100);
-                        setTimeout(() => {
-                          setIsCalculating(false);
-                          setMultiResults(results);
-                          setSpinCount(prev => prev + multiplier);
-                          increment();
-                          if (customizeConfig.launchConfetti) setShowConfetti(true);
-                        }, 200);
-                      }, duration);
-                    }} isSpinning={busy} disabled={!canDrawMain} participantCount={canDrawMain ? participants.length : 0} mode="simple" label={roulette ? mw.launch : undefined} />
+                    <DrawButton onDraw={launchMain} isSpinning={busy} disabled={!canDrawMain} participantCount={canDrawMain ? participants.length : 0} mode="simple" label={roulette ? mw.launch : undefined} />
                     {/* Multiplier dropdown: the x10… draws count results, which means nothing when each draw
                         removes a name; the roulette has its own number of winners. */}
                     {!elim && !roulette && <div className="relative">
@@ -925,7 +923,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                         <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                       </button>
                       {showMultiplierDropdown && !busy && (
-                        <div className="absolute bottom-full mb-1 left-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
+                        <div className="absolute bottom-full mb-1 right-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
                           {MULTIPLIERS.map((m, i) => (
                             <button
                               key={m}
@@ -980,6 +978,39 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         />
       )}
       {video.dialog}
+      {customizeOpen && (
+        <CustomizePanel
+          config={customizeConfig}
+          onChange={setCustomizeConfig}
+          onClose={() => setCustomizeOpen(false)}
+          extra={
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-foreground">{act.image}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => imgInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                >
+                  <ImagePlus className="w-4 h-4" aria-hidden="true" />
+                  {wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
+                </button>
+                {wheelBgImage && (
+                  <button
+                    type="button"
+                    onClick={() => setWheelBgImage(null)}
+                    className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    title={a11y.removeImage}
+                    aria-label={a11y.removeImage}
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          }
+        />
+      )}
 
       {/* Multi-spin results modal */}
       {multiResults && (
@@ -1092,6 +1123,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   spinDuration={customizeConfig.spinDuration}
                   clickToSpinLabel={t.clickToSpin}
                   clickToSpinSub={t.clickToSpinSub}
+                  keysHint
                   compact={totalWheels > 1}
                   wheelShape={customizeConfig.wheelShape}
                   hubTheme={customizeConfig.hubTheme}

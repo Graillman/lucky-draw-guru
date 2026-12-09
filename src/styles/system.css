@@ -2933,6 +2933,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
    paint would fall under 3:1, WCAG 1.4.11). */
 .ws-act[data-act="share"] { --act: #2d5cc8; }
 .ws-act[data-act="video"] { --act: #c8323f; }
+.ws-act[data-act="customize"] { --act: #178f66; }
 .ws-act[data-act="publish"] { --act: #178f66; }
 .ws-act[data-act="embed"] { --act: #5b47a8; }
 .ws-act[data-act="image"] { --act: #d9641a; }

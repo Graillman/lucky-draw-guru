@@ -103,7 +103,7 @@ const USES = [
 const WHY = [
   "Un tirage aléatoire en ligne remplace le tirage au sort traditionnel (papiers dans un chapeau, dé à lancer…) avec un avantage majeur : la <strong>transparence</strong>. L'animation de la roue permet à tous les participants de voir la sélection se dérouler en direct, ce qui écarte tout soupçon de favoritisme.",
   "Notre générateur utilise <code>window.crypto.getRandomValues()</code>, le générateur cryptographique du navigateur, alimenté par le système d'exploitation\u202f: il produit des nombres aléatoires imprévisibles. Ce n'est pas le cas de <code>Math.random()</code>, utilisé par beaucoup d'outils en ligne, qui n'a jamais été conçu pour cela.",
-  "Votre liste n'est envoyée à aucun serveur : elle reste dans votre navigateur et disparaît quand vous fermez la page. Pour la garder, utilisez « Partager la roue » : le lien contient toute la liste.",
+  "Votre liste reste dans votre navigateur, qui la garde pour votre prochaine visite. Elle n'est envoyée à notre serveur que si vous utilisez « Partager la roue » : un lien court en garde alors une copie, pour ouvrir la roue sur un autre appareil ou l'envoyer. La même fenêtre propose aussi un lien qui n'enregistre rien, avec la liste après le signe #.",
 ];
 ---
 

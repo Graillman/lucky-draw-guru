@@ -15,7 +15,7 @@ const page: LocalePage = {
   fairLede: 'Když na výsledku závisí cena nebo pořadí, „věřte mi“ nestačí. Tohle se děje, když zatočíte.',
   fair: [
     { t: 'Kryptografická náhoda', d: 'Vítěze vybírá kryptografický generátor vašeho prohlížeče (crypto.getRandomValues). Před zatočením výsledek neexistuje a všechna jména mají stejnou šanci.' },
-    { t: 'Seznam zůstává u vás', d: 'Seznam je uložený ve vašem prohlížeči, ne na našich serverech. Odkaz „Sdílet“ nese jména za znakem #, a tato část adresy se nikdy neposílá na server.' },
+    { t: 'Seznam zůstává u vás', d: 'Seznam je uložený ve vašem prohlížeči. Na náš server se dostane jen tehdy, když kolo sdílíte nebo zveřejníte: „Sdílet“ uloží kopii pod krátkým odkazem, aby příjemci otevřeli stejné kolo, a „Publikovat“ pošle kolo do galerie. V okně sdílení je i odkaz, který nic neukládá.' },
     { t: 'Ověřitelný výsledek', d: 'Pro soutěže o ceny je tu stránka „Oficiální losování“: před zatočením ukáže otisk a vystaví certifikát, který může ověřit kdokoli.' },
   ],
   toolsTitle: 'Další kola',
@@ -31,7 +31,7 @@ const page: LocalePage = {
     { q: 'Jak losovat online?', a: 'Napište do seznamu jedno jméno na řádek a klikněte doprostřed kola. Zastaví se na náhodně vybraném jménu. Zdarma a bez registrace.' },
     { q: 'Je losování opravdu náhodné?', a: 'Ano. Vítěze vybírá kryptografický generátor prohlížeče, ne předvídatelný vzorec. Každé jméno má stejnou šanci.' },
     { q: 'Dá se vylosovat více vítězů?', a: 'Ano. Po každém zatočení „Odebrat vítěze a zatočit“ jméno vyřadí a zatočí znovu: nikdo nevyhraje dvakrát.' },
-    { q: 'Posílají se moje jména někam?', a: 'Ne. Seznam zůstává ve vašem prohlížeči. Odkaz „Sdílet“ nese jména za znakem #, a tato část se na server neposílá.' },
+    { q: 'Posílají se moje jména někam?', a: 'Jen když kolo sdílíte nebo zveřejníte. Jinak seznam zůstává ve vašem prohlížeči. „Sdílet“ uloží kopii pod krátkým odkazem, aby ti, komu ho pošlete, otevřeli stejné kolo, a „Publikovat“ pošle kolo do veřejné galerie. V okně sdílení je i odkaz, který nic neukládá: jména jsou v něm za znakem #, a tato část se na server neposílá.' },
     { q: 'Můžu kolo použít pro soutěž na Instagramu?', a: 'Ano. Předem zveřejněte pravidla a způsob losování a během točení si nahrajte obrazovku. Pokud potřebujete certifikát, použijte stránku „Oficiální losování“.' },
   ],
 };

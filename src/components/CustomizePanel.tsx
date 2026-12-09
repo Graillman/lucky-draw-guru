@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { X, Volume2, VolumeX, Sparkles, Palette } from "lucide-react";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -23,7 +23,7 @@ export interface CustomizeConfig {
 }
 
 export const DEFAULT_CONFIG: CustomizeConfig = {
-  spinDuration: 8,
+  spinDuration: 7,
   spinSoundEnabled: true,
   spinSoundVolume: 70,
   tickSound: "click",
@@ -46,8 +46,8 @@ export function useCustomizeConfig(): [CustomizeConfig, (c: CustomizeConfig) => 
   const [config, setConfigState] = useState<CustomizeConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      // Always reset theme to default on each page load — user can change it in session
-      if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved), theme: DEFAULT_CONFIG.theme, wheelShape: DEFAULT_CONFIG.wheelShape, hubTheme: DEFAULT_CONFIG.hubTheme };
+      // Everything is kept, the look included: the Customize tile is how it is changed.
+      if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
     } catch {}
     return DEFAULT_CONFIG;
   });
@@ -66,6 +66,8 @@ interface Props {
   config: CustomizeConfig;
   onChange: (c: CustomizeConfig) => void;
   onClose: () => void;
+  /** Rows the page adds at the top of the Appearance tab (the wheel's picture on the home page). */
+  extra?: ReactNode;
 }
 
 function Slider({ label, value, min, max, step = 1, onChange, left, right }: {
@@ -111,7 +113,7 @@ function Toggle({ label, desc, checked, onChange }: {
   );
 }
 
-export function CustomizePanel({ config, onChange, onClose }: Props) {
+export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
   const { t } = useLanguage();
   const { playTick } = useWheelSound();
@@ -142,11 +144,13 @@ export function CustomizePanel({ config, onChange, onClose }: Props) {
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
 
       {/* Panel */}
-      <div className="relative z-10 w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="customize-title" className="relative z-10 w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 className="font-bold text-lg text-foreground">{t.customizeTitle}</h2>
+          <h2 id="customize-title" className="font-bold text-lg text-foreground">{t.customizeTitle}</h2>
           <button
+            type="button"
+            aria-label={t.winnerModalClose}
             onClick={onClose}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
@@ -177,6 +181,7 @@ export function CustomizePanel({ config, onChange, onClose }: Props) {
           {/* ── Appearance ── */}
           {tab === "appearance" && (
             <div className="space-y-5">
+              {extra}
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeColorTheme}</p>
                 <div className="grid grid-cols-3 gap-2">

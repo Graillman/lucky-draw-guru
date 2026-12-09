@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: "Do you save or store my name list?",
-    a: "Only on your device. The list is kept in your browser's local storage, so it is still there next time; it is never sent to a server and we never see it. The bin button above the list clears it. Your browser's developer tools (Network tab) show it: no request carries your names, the only call is an anonymous +1 for the site's spin counter.",
+    a: "Only on your device, unless you share it. The list is kept in your browser's local storage, so it is still there next time. Share keeps a copy on our server behind a short link, so the people you send it to can open the same wheel; the same window offers a link that stores nothing, with the names after the #. The bin button above the list clears it. Your browser's developer tools (Network tab) show it: until you share, no request carries your names, the only call is an anonymous +1 for the site's spin counter.",
   },
   {
     q: "Can I use this for a legal giveaway or raffle?",
@@ -177,7 +177,7 @@ const GUIDES = [
           tint="blue"
           paragraphs={[
             "Every name gets a slice of the same size. When you spin, the point where the wheel stops is drawn with <code>crypto.getRandomValues()</code>, the same cryptographic function used by password managers and banking apps. Unlike <code>Math.random()</code>, a fast formula whose sequence can in principle be worked out, it draws on the entropy your operating system collects from the hardware. The result: each name on the wheel has exactly the same probability of being selected.",
-            "The draw runs locally in your browser. Your name list is never sent to a server: it stays on your device, saved by your browser so it is still there next time. We never see it, store it or share it.",
+            "The draw runs locally in your browser. Your name list stays on your device, saved by your browser so it is still there next time. It reaches our server only if you press Share, which keeps a copy behind a short link so the people you send it to can open the wheel.",
           ]}
         />
         <BandFacts title="When should you use a wheel of names?" items={USES} />

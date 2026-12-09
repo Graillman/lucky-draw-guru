@@ -15,7 +15,7 @@ const page: LocalePage = {
   fairLede: 'Kiedy od wyniku zależy nagroda albo kolejność, „zaufaj mi” nie wystarczy. Oto co dzieje się, gdy kręcisz kołem.',
   fair: [
     { t: 'Losowość kryptograficzna', d: 'Zwycięzcę wybiera kryptograficzny generator Twojej przeglądarki (crypto.getRandomValues). Przed zakręceniem wynik nie istnieje, a każde imię ma tę samą szansę.' },
-    { t: 'Lista zostaje u Ciebie', d: 'Lista jest zapisana w Twojej przeglądarce, nie na naszych serwerach. Link „Udostępnij” niesie imiona po znaku #, a ta część adresu nigdy nie trafia na serwer.' },
+    { t: 'Lista zostaje u Ciebie', d: 'Lista jest zapisana w Twojej przeglądarce. Na nasz serwer trafia tylko wtedy, gdy udostępnisz lub opublikujesz koło: „Udostępnij” zapisuje kopię pod krótkim linkiem, żeby odbiorcy otworzyli to samo koło, a „Opublikuj” wysyła je do galerii. W oknie udostępniania jest też link, który niczego nie zapisuje.' },
     { t: 'Wynik do sprawdzenia', d: 'Do konkursów z nagrodami służy strona „Oficjalne losowanie”: pokazuje odcisk przed zakręceniem i wystawia certyfikat, który każdy może sprawdzić.' },
   ],
   toolsTitle: 'Więcej narzędzi',
@@ -33,7 +33,7 @@ const page: LocalePage = {
     { q: 'Jak zrobić losowanie online?', a: 'Wpisz na listę jedno imię w wierszu i kliknij środek koła. Zatrzyma się na losowo wybranym imieniu. Za darmo i bez rejestracji.' },
     { q: 'Czy losowanie jest naprawdę losowe?', a: 'Tak. Zwycięzcę wybiera kryptograficzny generator przeglądarki, a nie przewidywalny wzór. Każde imię ma taką samą szansę.' },
     { q: 'Czy można wylosować kilku zwycięzców?', a: 'Tak. Po każdym zakręceniu „Usuń zwycięzcę i kręć” wyklucza imię i kręci ponownie: nikt nie wygra dwa razy.' },
-    { q: 'Czy moje imiona są gdzieś wysyłane?', a: 'Nie. Lista zostaje w Twojej przeglądarce. Link „Udostępnij” niesie imiona po znaku #, a ta część adresu nie jest wysyłana na serwer.' },
+    { q: 'Czy moje imiona są gdzieś wysyłane?', a: 'Tylko jeśli udostępnisz lub opublikujesz koło. Poza tym lista zostaje w Twojej przeglądarce. „Udostępnij” zapisuje kopię pod krótkim linkiem, żeby osoby, którym go wyślesz, otworzyły to samo koło, a „Opublikuj” wysyła koło do publicznej galerii. W oknie udostępniania jest też link, który niczego nie zapisuje: imiona są w nim po znaku #, a ta część adresu nie jest wysyłana na serwer.' },
     { q: 'Czy mogę użyć koła w konkursie na Instagramie?', a: 'Tak. Opublikuj wcześniej regulamin i sposób losowania oraz nagraj ekran podczas kręcenia. Jeśli potrzebujesz certyfikatu, użyj strony „Oficjalne losowanie”.' },
   ],
 };

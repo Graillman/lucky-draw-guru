@@ -27,6 +27,8 @@ export interface ShareWords {
   pubSent: string;
   /** A shared link that opens nothing (cut, or removed). */
   missing: string;
+  /** Back to the short link, for someone who chose the link that stores nothing. */
+  makeShort: string;
   /** In the share window: sending the wheel to the public gallery. */
   gallery: string;
   galleryHint: string;
@@ -47,6 +49,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "This link does not open a wheel: it may be incomplete.",
     gallery: "Publish to the public gallery",
     galleryHint: "Everyone can see it there, once checked.",
+    makeShort: "Make a short link with a preview",
   }),
   fr: w({
     title: "Partager la roue", link: "Lien de la roue", creating: "Création du lien…", copy: "Copier", copied: "Copié",
@@ -60,6 +63,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Ce lien n'ouvre aucune roue : il est peut-être incomplet.",
     gallery: "Publier dans la galerie publique",
     galleryHint: "Tout le monde peut l'y voir, après vérification.",
+    makeShort: "Créer un lien court avec aperçu",
   }),
   es: w({
     title: "Compartir la rueda", link: "Enlace de la rueda", creating: "Creando el enlace…", copy: "Copiar", copied: "Copiado",
@@ -73,6 +77,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Este enlace no abre ninguna rueda: puede que esté incompleto.",
     gallery: "Publicar en la galería pública",
     galleryHint: "Todos podrán verla allí, tras revisarla.",
+    makeShort: "Crear un enlace corto con vista previa",
   }),
   pt: w({
     title: "Compartilhar a roleta", link: "Link da roleta", creating: "Criando o link…", copy: "Copiar", copied: "Copiado",
@@ -86,6 +91,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Este link não abre nenhuma roleta: talvez esteja incompleto.",
     gallery: "Publicar na galeria pública",
     galleryHint: "Todo mundo pode ver lá, depois de revisada.",
+    makeShort: "Criar um link curto com prévia",
   }),
   de: w({
     title: "Rad teilen", link: "Link zum Rad", creating: "Link wird erstellt…", copy: "Kopieren", copied: "Kopiert",
@@ -99,6 +105,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Dieser Link öffnet kein Rad: Vielleicht ist er unvollständig.",
     gallery: "In der öffentlichen Galerie veröffentlichen",
     galleryHint: "Dort für alle sichtbar, nach der Prüfung.",
+    makeShort: "Kurzlink mit Vorschau erstellen",
   }),
   it: w({
     title: "Condividi la ruota", link: "Link della ruota", creating: "Creazione del link…", copy: "Copia", copied: "Copiato",
@@ -112,6 +119,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Questo link non apre nessuna ruota: forse è incompleto.",
     gallery: "Pubblica nella galleria pubblica",
     galleryHint: "Lì la vedono tutti, dopo il controllo.",
+    makeShort: "Crea un link breve con anteprima",
   }),
   ja: w({
     title: "ルーレットを共有", link: "ルーレットのリンク", creating: "リンクを作成中…", copy: "コピー", copied: "コピーしました",
@@ -125,6 +133,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "このリンクではルーレットを開けません。リンクが途中で切れているかもしれません。",
     gallery: "公開ギャラリーに投稿",
     galleryHint: "確認後、誰でも見られるようになります。",
+    makeShort: "プレビュー付きの短いリンクを作成",
   }),
   ko: w({
     title: "돌림판 공유", link: "돌림판 링크", creating: "링크 만드는 중…", copy: "복사", copied: "복사됨",
@@ -138,6 +147,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "이 링크로는 돌림판을 열 수 없습니다. 링크가 잘렸을 수 있습니다.",
     gallery: "공개 갤러리에 게시",
     galleryHint: "확인 후 누구나 볼 수 있습니다.",
+    makeShort: "미리보기가 있는 짧은 링크 만들기",
   }),
   zh: w({
     title: "分享转盘", link: "转盘链接", creating: "正在生成链接…", copy: "复制", copied: "已复制",
@@ -151,6 +161,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "此链接无法打开转盘，可能不完整。",
     gallery: "发布到公开画廊",
     galleryHint: "审核后所有人都能看到。",
+    makeShort: "生成带预览的短链接",
   }),
   ru: w({
     title: "Поделиться колесом", link: "Ссылка на колесо", creating: "Создаём ссылку…", copy: "Копировать", copied: "Скопировано",
@@ -164,6 +175,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "По этой ссылке колесо не открывается: возможно, она неполная.",
     gallery: "Опубликовать в открытой галерее",
     galleryHint: "Там его увидят все, после проверки.",
+    makeShort: "Создать короткую ссылку с превью",
   }),
   uk: w({
     title: "Поділитися колесом", link: "Посилання на колесо", creating: "Створюємо посилання…", copy: "Копіювати", copied: "Скопійовано",
@@ -177,6 +189,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "За цим посиланням колесо не відкривається: можливо, воно неповне.",
     gallery: "Опублікувати у відкритій галереї",
     galleryHint: "Там його побачать усі, після перевірки.",
+    makeShort: "Створити коротке посилання з попереднім переглядом",
   }),
   pl: w({
     title: "Udostępnij koło", link: "Link do koła", creating: "Tworzę link…", copy: "Kopiuj", copied: "Skopiowano",
@@ -190,6 +203,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Ten link nie otwiera żadnego koła: może jest niepełny.",
     gallery: "Opublikuj w publicznej galerii",
     galleryHint: "Po sprawdzeniu zobaczy je każdy.",
+    makeShort: "Utwórz krótki link z podglądem",
   }),
   tr: w({
     title: "Çarkı paylaş", link: "Çarkın bağlantısı", creating: "Bağlantı oluşturuluyor…", copy: "Kopyala", copied: "Kopyalandı",
@@ -203,6 +217,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Bu bağlantı bir çark açmıyor: eksik olabilir.",
     gallery: "Herkese açık galeride yayınla",
     galleryHint: "İncelendikten sonra herkes görebilir.",
+    makeShort: "Önizlemeli kısa bağlantı oluştur",
   }),
   nl: w({
     title: "Rad delen", link: "Link naar het rad", creating: "Link wordt gemaakt…", copy: "Kopiëren", copied: "Gekopieerd",
@@ -216,6 +231,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Deze link opent geen rad: misschien is hij onvolledig.",
     gallery: "Publiceren in de openbare galerij",
     galleryHint: "Na controle ziet iedereen het daar.",
+    makeShort: "Korte link met voorbeeld maken",
   }),
   id: w({
     title: "Bagikan roda", link: "Tautan roda", creating: "Membuat tautan…", copy: "Salin", copied: "Tersalin",
@@ -229,6 +245,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Tautan ini tidak membuka roda apa pun: mungkin tidak lengkap.",
     gallery: "Terbitkan di galeri publik",
     galleryHint: "Setelah diperiksa, semua orang bisa melihatnya.",
+    makeShort: "Buat tautan pendek dengan pratinjau",
   }),
   vi: w({
     title: "Chia sẻ vòng quay", link: "Liên kết vòng quay", creating: "Đang tạo liên kết…", copy: "Sao chép", copied: "Đã sao chép",
@@ -242,6 +259,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Liên kết này không mở được vòng quay nào: có thể nó bị thiếu.",
     gallery: "Đăng lên thư viện công khai",
     galleryHint: "Sau khi kiểm tra, mọi người đều xem được.",
+    makeShort: "Tạo liên kết ngắn có bản xem trước",
   }),
   ar: w({
     title: "مشاركة العجلة", link: "رابط العجلة", creating: "جارٍ إنشاء الرابط…", copy: "نسخ", copied: "تم النسخ",
@@ -255,6 +273,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "هذا الرابط لا يفتح أي عجلة: ربما هو ناقص.",
     gallery: "النشر في المعرض العام",
     galleryHint: "يراها الجميع هناك بعد المراجعة.",
+    makeShort: "إنشاء رابط قصير مع معاينة",
   }),
   th: w({
     title: "แชร์วงล้อ", link: "ลิงก์วงล้อ", creating: "กำลังสร้างลิงก์…", copy: "คัดลอก", copied: "คัดลอกแล้ว",
@@ -268,6 +287,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "ลิงก์นี้เปิดวงล้อไม่ได้ อาจไม่ครบถ้วน",
     gallery: "เผยแพร่ในแกลเลอรีสาธารณะ",
     galleryHint: "ทุกคนจะเห็นได้หลังการตรวจสอบ",
+    makeShort: "สร้างลิงก์สั้นพร้อมภาพตัวอย่าง",
   }),
   hi: w({
     title: "चक्र शेयर करें", link: "चक्र का लिंक", creating: "लिंक बन रहा है…", copy: "कॉपी करें", copied: "कॉपी हो गया",
@@ -281,6 +301,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "यह लिंक कोई चक्र नहीं खोलता: शायद यह अधूरा है।",
     gallery: "सार्वजनिक गैलरी में प्रकाशित करें",
     galleryHint: "जाँच के बाद वहाँ सब देख सकेंगे।",
+    makeShort: "प्रीव्यू वाला छोटा लिंक बनाएँ",
   }),
   sv: w({
     title: "Dela hjulet", link: "Länk till hjulet", creating: "Skapar länken…", copy: "Kopiera", copied: "Kopierad",
@@ -294,6 +315,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Den här länken öppnar inget hjul: den kan vara ofullständig.",
     gallery: "Publicera i det offentliga galleriet",
     galleryHint: "Alla kan se det där efter granskning.",
+    makeShort: "Skapa en kort länk med förhandsvisning",
   }),
   cs: w({
     title: "Sdílet kolo", link: "Odkaz na kolo", creating: "Vytvářím odkaz…", copy: "Kopírovat", copied: "Zkopírováno",
@@ -307,6 +329,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Tento odkaz neotevírá žádné kolo: možná je neúplný.",
     gallery: "Zveřejnit ve veřejné galerii",
     galleryHint: "Po kontrole ho tam uvidí každý.",
+    makeShort: "Vytvořit krátký odkaz s náhledem",
   }),
   ro: w({
     title: "Distribuie roata", link: "Linkul roții", creating: "Se creează linkul…", copy: "Copiază", copied: "Copiat",
@@ -320,6 +343,7 @@ const WORDS: Record<string, ShareWords> = {
     missing: "Acest link nu deschide nicio roată: poate e incomplet.",
     gallery: "Publică în galeria publică",
     galleryHint: "Toată lumea o poate vedea acolo, după verificare.",
+    makeShort: "Creează un link scurt cu previzualizare",
   }),
 };
 

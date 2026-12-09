@@ -11,6 +11,7 @@ import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { useToolKeys } from "@/hooks/useToolKeys";
+import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import {
   buildShareUrl,
@@ -235,6 +236,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // or focus on a part of it that does not use these keys).
   useToolKeys(rootRef, handleDraw);
+  // Ctrl+Enter (Cmd+Enter) from anywhere, the list's text box included.
+  useSpinShortcut(handleDraw);
 
   const handleComplete = useCallback((w: string[], color?: string) => {
     setWinners(w);
@@ -411,6 +414,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             </div>
           )}
           <SpinningWheel
+            keysHint
             participants={wheelParticipants}
             isSpinning={isSpinning}
             onComplete={handleComplete}

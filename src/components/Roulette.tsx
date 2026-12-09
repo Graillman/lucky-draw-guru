@@ -12,7 +12,7 @@ import { DEFAULT_COLORS, hubCharsStyle, sliceColor } from "@/components/Spinning
 // cone, a brass turret, and the cream hub that launches it.
 //
 // Everything is worked out on a 520-unit board and drawn at the size shown.
-// Before the first draw (and a few seconds after one) the board turns slowly
+// Before the first draw the board turns slowly
 // by itself, with a CSS animation: nothing is redrawn while it idles.
 
 interface Participant {
@@ -717,11 +717,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
         paintNow();
         finished = true;
         running.current = false;
-        timers.current.push(
-          window.setTimeout(() => {
-            if (!running.current) setIdle(true);
-          }, 4500),
-        );
+        // The board stays still with the balls in their pockets: the result stays readable.
         onCompleteRef.current(names, ps[winners[0]]?.color);
       };
       raf = requestAnimationFrame(glide);
@@ -848,12 +844,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
           paintNow();
           finished = true;
           running.current = false;
-          // the board starts turning slowly again a few seconds later
-          timers.current.push(
-            window.setTimeout(() => {
-              if (!running.current) setIdle(true);
-            }, 4500),
-          );
+          // the board stays still: the balls show the result
           onCompleteRef.current(names, ps[winners[0]]?.color);
           return;
         }

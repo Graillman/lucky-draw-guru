@@ -19,6 +19,19 @@ type Target =
 
 const enc = encodeURIComponent;
 
+// "short": the short link (a copy of the list kept on the server, a preview in
+// chat apps). "local": the link that carries the wheel itself and stores
+// nothing. Someone who once chooses the second keeps it: the window then stores
+// nothing when it opens, until they ask for a short link again.
+const MODE_KEY = "rwp:share-mode";
+type Mode = "short" | "local";
+function savedMode(): Mode {
+  try { return localStorage.getItem(MODE_KEY) === "local" ? "local" : "short"; } catch { return "short"; }
+}
+function saveMode(m: Mode) {
+  try { localStorage.setItem(MODE_KEY, m); } catch { /* private mode */ }
+}
+
 const LINKEDIN_PATH =
   "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z";
 
@@ -110,6 +123,8 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
   const [said, setSaid] = useState("");
   const [canNative, setCanNative] = useState(false);
   const [touch, setTouch] = useState(false);
+  // The window is only rendered in the browser (never on the server), so storage can be read here.
+  const [mode, setMode] = useState<Mode>(savedMode);
 
   useEffect(() => {
     setCanNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
@@ -124,22 +139,28 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
     if (!open && d.open) d.close();
   }, [open]);
 
-  // The link, made each time the window opens (the same wheel gives the same link).
+  // The link, made each time the window opens (the same wheel gives the same link),
+  // or the link that stores nothing for someone who chose it.
   const key = useMemo(() => JSON.stringify([title ?? "", entries, settings ?? {}, lang]), [title, entries, settings, lang]);
+  useEffect(() => {
+    setCopied(null);
+    setSaid("");
+  }, [open, key]);
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    setUrl(null);
     setFailed(false);
-    setCopied(null);
-    setSaid("");
+    if (mode === "local") { setUrl(fallbackUrl); return; }
+    setUrl(null);
     createShareLink({ title, entries, settings, lang }).then((u) => {
       if (!alive) return;
       if (u) setUrl(u);
       else { setUrl(fallbackUrl); setFailed(true); }
     });
     return () => { alive = false; };
-  }, [open, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, key, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const chooseMode = (m: Mode) => { saveMode(m); setMode(m); };
 
   // Closing goes through the dialog itself, so the focus goes back to the
   // button that opened it before the parent takes the window away.
@@ -204,7 +225,7 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
             <span>{copied === "short" ? w.copied : w.copy}</span>
           </button>
         </div>
-        <p className="share-dlg-note">{failed ? w.failed : w.note}</p>
+        <p className="share-dlg-note">{failed ? w.failed : mode === "local" ? w.longHint : w.note}</p>
 
         <ul className="share-dlg-grid">
           {targetsFor(lang, w, touch, canNative).map((t) => (
@@ -240,12 +261,28 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
         </ul>
         <p className="share-dlg-said" role="status" aria-live="polite">{said}</p>
 
-        {!failed && (
+        {!failed && mode === "short" && (
           <div className="share-dlg-long">
-            <button type="button" onClick={() => copy("long")}>
+            <button
+              type="button"
+              onClick={async () => {
+                // The link that stores nothing takes the field's place, already copied.
+                chooseMode("local");
+                if (await copyText(fallbackUrl, null)) {
+                  setCopied("short");
+                  window.setTimeout(() => setCopied((c) => (c === "short" ? null : c)), 2200);
+                }
+              }}
+            >
               {copied === "long" ? w.copied : w.longLink}
             </button>
             <span>{w.longHint}</span>
+          </div>
+        )}
+        {mode === "local" && (
+          <div className="share-dlg-long">
+            <button type="button" onClick={() => chooseMode("short")}>{w.makeShort}</button>
+            <span>{w.note}</span>
           </div>
         )}
         {onPublish && (

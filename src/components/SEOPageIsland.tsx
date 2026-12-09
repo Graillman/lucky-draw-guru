@@ -3,6 +3,7 @@ import { RotateCcw, Share2, Code, Volume2, VolumeX } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
 import { useWheelSound } from "@/hooks/useWheelSound";
+import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import DrawModes from "@/components/DrawModes";
 import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
@@ -720,6 +721,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     canSpin: !busy && canDraw,
   });
   videoDoneRef.current = video.done;
+
+  // Ctrl+Enter (Cmd+Enter) from anywhere, the list's text box included: a new
+  // draw, or the next one when a result is shown.
+  useSpinShortcut(() => (winners.length > 0 ? handleRelaunch() : handleDraw()), !shareOpen);
   const closeTicket = useCallback(() => setWinners([]), []);
 
   // Takes the winners off the list (not the backups drawn after them) and
@@ -921,6 +926,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 winnersCount={wheelWinners}
                 colors={wheelColors}
                 clickToSpinLabel={t.clickToSpin}
+                keysHint
                 onTick={soundOn ? () => playTick("click") : undefined}
               />
             )}

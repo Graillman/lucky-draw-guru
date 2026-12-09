@@ -6,6 +6,12 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
     preview: "#e0452f",
     colors: ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"],
   },
+  // December: holly red and pine, brass and cream, a frosted blue.
+  christmas: {
+    label: "Christmas",
+    preview: "#c8323f",
+    colors: ["#c8323f", "#1f6b45", "#e3bb5c", "#f3ead8", "#8c1d2b", "#2f8f5b", "#d9a441", "#cfe3ee"],
+  },
   classic: {
     label: "Classic",
     preview: "#e53e3e",

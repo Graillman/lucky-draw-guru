@@ -138,7 +138,7 @@ const USES = [
             title="Uczciwe losowanie, bez manipulacji"
             paragraphs={[
               "Wynik nie zależy od animacji ani od tego, kto klika: wybiera go <code>crypto.getRandomValues()</code>, generator kryptograficzny wbudowany w przeglądarkę, a nie przewidywalna formuła w rodzaju <code>Math.random()</code>. Zero stronniczości, zero manipulacji.",
-              "Lista uczestników nie jest wysyłana na żaden serwer: zostaje w Twojej przeglądarce i znika po zamknięciu strony. Jeśli chcesz ją zachować, użyj przycisku udostępniania — tworzy link z całą listą.",
+              "Lista uczestników zostaje w Twojej przeglądarce, która zachowuje ją do następnej wizyty. Na nasz serwer trafia tylko wtedy, gdy użyjesz przycisku udostępniania — zapisuje on kopię pod krótkim linkiem, żeby otworzyć koło na innym urządzeniu albo wysłać je komuś. W tym samym oknie jest też link, który niczego nie zapisuje: lista jest w nim po znaku #.",
             ]}
           />
           <BandFaq title="Najczęstsze pytania" items={FAQ} />

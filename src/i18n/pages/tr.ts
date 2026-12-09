@@ -15,7 +15,7 @@ const page: LocalePage = {
   fairLede: 'Bir ödül ya da sıra sonuca bağlıysa “bana güven” yetmez. Çarkı çevirdiğinde arka planda olan şu.',
   fair: [
     { t: 'Kriptografik rastgelelik', d: 'Kazananı tarayıcının kriptografik üreteci (crypto.getRandomValues) seçer. Çevirmeden önce sonuç yoktur ve her ismin şansı eşittir.' },
-    { t: 'Liste sende kalır', d: 'Liste tarayıcında saklanır, sunucularımızda değil. “Paylaş” bağlantısı isimleri # işaretinden sonra taşır; adresin bu kısmı sunucuya hiç gitmez.' },
+    { t: 'Liste sende kalır', d: 'Liste tarayıcında saklanır. Sunucumuza yalnızca çarkı paylaşır ya da yayınlarsan gider: “Paylaş”, bağlantıyı alanlar aynı çarkı açabilsin diye kısa bir bağlantıyla bir kopya saklar; “Yayınla” ise çarkı galeriye gönderir. Paylaşım penceresinde hiçbir şey kaydetmeyen bir bağlantı da var.' },
     { t: 'Doğrulanabilir sonuç', d: 'Ödüllü çekilişler için “Resmi çekiliş” sayfası var: çevirmeden önce parmak izini gösterir ve herkesin doğrulayabileceği bir sertifika verir.' },
   ],
   toolsTitle: 'Diğer araçlar',
@@ -33,7 +33,7 @@ const page: LocalePage = {
     { q: 'Çark çevirerek çekiliş nasıl yapılır?', a: 'Listeye her satıra bir isim yaz ve çarkın ortasına tıkla. Çark rastgele seçilen bir isimde durur. Ücretsizdir ve üyelik gerekmez.' },
     { q: 'Çekiliş gerçekten rastgele mi?', a: 'Evet. Kazananı tahmin edilebilir bir formül değil, tarayıcının kriptografik üreteci seçer. Her ismin şansı aynıdır.' },
     { q: 'Birden fazla kazanan seçilebilir mi?', a: 'Evet. Her çevirişten sonra “Kazananı çıkar ve çevir” ismi listeden çıkarıp yeniden çevirir: kimse iki kez kazanamaz.' },
-    { q: 'Yazdığım isimler bir yere gönderiliyor mu?', a: 'Hayır. Liste tarayıcında kalır. “Paylaş” bağlantısı isimleri # işaretinden sonra taşır ve bu kısım sunucuya gönderilmez.' },
+    { q: 'Yazdığım isimler bir yere gönderiliyor mu?', a: 'Yalnızca çarkı paylaşır ya da yayınlarsan. Bunun dışında liste tarayıcında kalır. “Paylaş”, bağlantıyı gönderdiğin kişiler aynı çarkı açabilsin diye kısa bir bağlantıyla bir kopya saklar; “Yayınla” ise çarkı herkese açık galeriye gönderir. Paylaşım penceresindeki hiçbir şey kaydetmeyen bağlantı, isimleri # işaretinden sonra taşır ve bu kısım sunucuya gönderilmez.' },
     { q: 'Instagram çekilişinde kullanabilir miyim?', a: 'Evet. Katılım koşullarını ve çekiliş yöntemini önceden duyur, çevirirken ekranı kaydet. Sertifika istersen “Resmi çekiliş” sayfasını kullan.' },
   ],
 };

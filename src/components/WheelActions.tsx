@@ -15,6 +15,8 @@ export type ActWords = {
   /** Name of the whole bar, read by screen readers. */
   group: string;
   share: string;
+  /** Opens the wheel's settings (look, sounds, spin time). */
+  customize: string;
   publish: string;
   embed: string;
   image: string;
@@ -24,28 +26,28 @@ export type ActWords = {
 
 // A soft hyphen (­) lets a long word break inside a narrow tile.
 const ACT_WORDS: Record<string, ActWords> = {
-  en: { group: "Share and display", share: "Share", publish: "Publish", embed: "Embed", image: "Image", sound: "Sound", fullscreen: "Full screen" },
-  fr: { group: "Partager et afficher", share: "Partager", publish: "Publier", embed: "Intégrer", image: "Image", sound: "Son", fullscreen: "Plein écran" },
-  es: { group: "Compartir y mostrar", share: "Compartir", publish: "Publicar", embed: "Insertar", image: "Imagen", sound: "Sonido", fullscreen: "Pantalla completa" },
-  pt: { group: "Compartilhar e exibir", share: "Compar­tilhar", publish: "Publicar", embed: "Incorporar", image: "Imagem", sound: "Som", fullscreen: "Tela cheia" },
-  de: { group: "Teilen und anzeigen", share: "Teilen", publish: "Veröffent­lichen", embed: "Einbetten", image: "Bild", sound: "Ton", fullscreen: "Vollbild" },
-  it: { group: "Condividi e mostra", share: "Condividi", publish: "Pubblica", embed: "Incorpora", image: "Immagine", sound: "Suono", fullscreen: "Schermo intero" },
-  ja: { group: "共有と表示", share: "共有", publish: "公開", embed: "埋め込み", image: "画像", sound: "サウンド", fullscreen: "全画面" },
-  ko: { group: "공유 및 표시", share: "공유", publish: "게시", embed: "퍼가기", image: "이미지", sound: "소리", fullscreen: "전체 화면" },
-  zh: { group: "分享与显示", share: "分享", publish: "发布", embed: "嵌入", image: "图片", sound: "声音", fullscreen: "全屏" },
-  ru: { group: "Поделиться и показать", share: "Поде­литься", publish: "Опубли­ковать", embed: "Встроить", image: "Картинка", sound: "Звук", fullscreen: "Полный экран" },
-  pl: { group: "Udostępnianie i widok", share: "Udostępnij", publish: "Opublikuj", embed: "Osadź", image: "Obraz", sound: "Dźwięk", fullscreen: "Pełny ekran" },
-  tr: { group: "Paylaş ve göster", share: "Paylaş", publish: "Yayınla", embed: "Yerleştir", image: "Görsel", sound: "Ses", fullscreen: "Tam ekran" },
-  nl: { group: "Delen en weergeven", share: "Delen", publish: "Publiceren", embed: "Insluiten", image: "Afbeel­ding", sound: "Geluid", fullscreen: "Volledig scherm" },
-  id: { group: "Bagikan dan tampilkan", share: "Bagikan", publish: "Terbitkan", embed: "Sematkan", image: "Gambar", sound: "Suara", fullscreen: "Layar penuh" },
-  vi: { group: "Chia sẻ và hiển thị", share: "Chia sẻ", publish: "Đăng", embed: "Nhúng", image: "Hình ảnh", sound: "Âm thanh", fullscreen: "Toàn màn hình" },
-  ar: { group: "المشاركة والعرض", share: "مشاركة", publish: "نشر", embed: "تضمين", image: "صورة", sound: "الصوت", fullscreen: "ملء الشاشة" },
-  th: { group: "แชร์และแสดงผล", share: "แชร์", publish: "เผยแพร่", embed: "ฝัง", image: "รูปภาพ", sound: "เสียง", fullscreen: "เต็มจอ" },
-  hi: { group: "शेयर और डिस्प्ले", share: "शेयर करें", publish: "प्रकाशित करें", embed: "एम्बेड करें", image: "चित्र", sound: "ध्वनि", fullscreen: "फ़ुल स्क्रीन" },
-  uk: { group: "Поділитися та показати", share: "Поді­литися", publish: "Опублі­кувати", embed: "Вбуду­вати", image: "Зобра­ження", sound: "Звук", fullscreen: "Повний екран" },
-  sv: { group: "Dela och visa", share: "Dela", publish: "Publicera", embed: "Bädda in", image: "Bild", sound: "Ljud", fullscreen: "Helskärm" },
-  cs: { group: "Sdílení a zobrazení", share: "Sdílet", publish: "Publikovat", embed: "Vložit", image: "Obrázek", sound: "Zvuk", fullscreen: "Celá obrazovka" },
-  ro: { group: "Distribuie și afișează", share: "Distribuie", publish: "Publică", embed: "Încorpo­rează", image: "Imagine", sound: "Sunet", fullscreen: "Ecran complet" },
+  en: { group: "Share and display", share: "Share", customize: "Customize", publish: "Publish", embed: "Embed", image: "Image", sound: "Sound", fullscreen: "Full screen" },
+  fr: { group: "Partager et afficher", share: "Partager", customize: "Réglages", publish: "Publier", embed: "Intégrer", image: "Image", sound: "Son", fullscreen: "Plein écran" },
+  es: { group: "Compartir y mostrar", share: "Compartir", customize: "Ajustes", publish: "Publicar", embed: "Insertar", image: "Imagen", sound: "Sonido", fullscreen: "Pantalla completa" },
+  pt: { group: "Compartilhar e exibir", share: "Compar­tilhar", customize: "Ajustes", publish: "Publicar", embed: "Incorporar", image: "Imagem", sound: "Som", fullscreen: "Tela cheia" },
+  de: { group: "Teilen und anzeigen", share: "Teilen", customize: "Anpassen", publish: "Veröffent­lichen", embed: "Einbetten", image: "Bild", sound: "Ton", fullscreen: "Vollbild" },
+  it: { group: "Condividi e mostra", share: "Condividi", customize: "Opzioni", publish: "Pubblica", embed: "Incorpora", image: "Immagine", sound: "Suono", fullscreen: "Schermo intero" },
+  ja: { group: "共有と表示", share: "共有", customize: "カスタマイズ", publish: "公開", embed: "埋め込み", image: "画像", sound: "サウンド", fullscreen: "全画面" },
+  ko: { group: "공유 및 표시", share: "공유", customize: "꾸미기", publish: "게시", embed: "퍼가기", image: "이미지", sound: "소리", fullscreen: "전체 화면" },
+  zh: { group: "分享与显示", share: "分享", customize: "自定义", publish: "发布", embed: "嵌入", image: "图片", sound: "声音", fullscreen: "全屏" },
+  ru: { group: "Поделиться и показать", share: "Поде­литься", customize: "Настроить", publish: "Опубли­ковать", embed: "Встроить", image: "Картинка", sound: "Звук", fullscreen: "Полный экран" },
+  pl: { group: "Udostępnianie i widok", share: "Udostępnij", customize: "Dostosuj", publish: "Opublikuj", embed: "Osadź", image: "Obraz", sound: "Dźwięk", fullscreen: "Pełny ekran" },
+  tr: { group: "Paylaş ve göster", share: "Paylaş", customize: "Özelleştir", publish: "Yayınla", embed: "Yerleştir", image: "Görsel", sound: "Ses", fullscreen: "Tam ekran" },
+  nl: { group: "Delen en weergeven", share: "Delen", customize: "Aanpassen", publish: "Publiceren", embed: "Insluiten", image: "Afbeel­ding", sound: "Geluid", fullscreen: "Volledig scherm" },
+  id: { group: "Bagikan dan tampilkan", share: "Bagikan", customize: "Sesuaikan", publish: "Terbitkan", embed: "Sematkan", image: "Gambar", sound: "Suara", fullscreen: "Layar penuh" },
+  vi: { group: "Chia sẻ và hiển thị", share: "Chia sẻ", customize: "Tùy chỉnh", publish: "Đăng", embed: "Nhúng", image: "Hình ảnh", sound: "Âm thanh", fullscreen: "Toàn màn hình" },
+  ar: { group: "المشاركة والعرض", share: "مشاركة", customize: "تخصيص", publish: "نشر", embed: "تضمين", image: "صورة", sound: "الصوت", fullscreen: "ملء الشاشة" },
+  th: { group: "แชร์และแสดงผล", share: "แชร์", customize: "ปรับแต่ง", publish: "เผยแพร่", embed: "ฝัง", image: "รูปภาพ", sound: "เสียง", fullscreen: "เต็มจอ" },
+  hi: { group: "शेयर और डिस्प्ले", share: "शेयर करें", customize: "अनुकूलित करें", publish: "प्रकाशित करें", embed: "एम्बेड करें", image: "चित्र", sound: "ध्वनि", fullscreen: "फ़ुल स्क्रीन" },
+  uk: { group: "Поділитися та показати", share: "Поді­литися", customize: "Налаш­тувати", publish: "Опублі­кувати", embed: "Вбуду­вати", image: "Зобра­ження", sound: "Звук", fullscreen: "Повний екран" },
+  sv: { group: "Dela och visa", share: "Dela", customize: "Anpassa", publish: "Publicera", embed: "Bädda in", image: "Bild", sound: "Ljud", fullscreen: "Helskärm" },
+  cs: { group: "Sdílení a zobrazení", share: "Sdílet", customize: "Nastavení", publish: "Publikovat", embed: "Vložit", image: "Obrázek", sound: "Zvuk", fullscreen: "Celá obrazovka" },
+  ro: { group: "Distribuie și afișează", share: "Distribuie", customize: "Setări", publish: "Publică", embed: "Încorpo­rează", image: "Imagine", sound: "Sunet", fullscreen: "Ecran complet" },
 };
 
 export const actWords = (lang: string | undefined): ActWords => ACT_WORDS[lang ?? "en"] ?? ACT_WORDS.en;
