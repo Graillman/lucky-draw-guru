@@ -10,7 +10,7 @@ const faq = [
   },
   {
     question: "Is the draw really fair?",
-    answer: "Yes. Every line of the list has exactly the same probability: 1 in the number of entrants. The winner is computed from a seed drawn by your browser's cryptographic generator and a salt drawn by the server, not by the animation, which only shows a result that is already fixed. The fairness test simulates 100,000 draws so you can see it for yourself.",
+    answer: "Yes. Every line of the list has exactly the same probability: 1 in the number of entrants. The winner is computed from a seed drawn by your browser's cryptographic generator, not by the animation, which only shows a result that is already fixed. The fairness test simulates 100,000 draws so you can see it for yourself. Without the proof page, everything stays in your browser; with it, the server adds a random salt to the computation and keeps the time of the draw.",
   },
   {
     question: "How do I show people the draw was not rigged?",
@@ -90,8 +90,8 @@ const jsonLd = {
   ]}
   proofTitle="What the certificate proves"
   proofText={[
-    "Before the first spin your browser picks a secret seed and shows its fingerprint (its SHA-256 hash). The draw is registered on realwheelpicker.com, which adds a random salt: winners and alternates follow from the seed, the salt and the list, then the wheel is animated to stop on each of them. After the last spin, the seed is revealed.",
-    "The certificate link holds the list, the fingerprint, the salt and the seed. Whoever opens it redoes the draw in their own browser: the seed must match the fingerprint and select the same names from the same list. The smallest change, one name added or one winner swapped, makes the check fail.",
+    "Before the first spin your browser picks a secret seed and shows its fingerprint (its SHA-256 hash). Winners and alternates follow from that seed and the list, then the wheel is animated to stop on each of them. After the last spin, the seed is revealed. Without the proof page, everything stays in your browser; with it, the draw is registered on realwheelpicker.com, which keeps the time and adds a random salt to the computation.",
+    "The certificate link holds the list, the fingerprint, the seed and, if there is one, the salt. Whoever opens it redoes the draw in their own browser: the seed must match the fingerprint and select the same names from the same list. The smallest change, one name added or one winner swapped, makes the check fail.",
   ]}
   proofLimitTitle="And what it cannot prove"
   proofLimit="It cannot tell whether the list really held every entrant: that is why the list travels with the certificate. When the draw happened, and how many times, is what the public proof page shows: it keeps the time of registration and counts the draws made with the same list."
