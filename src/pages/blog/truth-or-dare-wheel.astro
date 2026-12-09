@@ -1,326 +1,193 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// How to play truth or dare: the rules, house rules, variations and how to
+// write good cards. The game itself (480 cards, eight decks) is the tool at
+// /truth-or-dare-wheel; this guide sends players there and does not compete
+// with its card lists. Same address as before.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, Star, Lightbulb, Users, Zap } from 'lucide-react';
 
-const title = "Truth or Dare Wheel: 100+ Questions and Dares for Parties";
-const description = "Upgrade Truth or Dare with a spin wheel. 50+ truth questions and 50+ dare ideas for teens, adults, and couples. How to set up, customize, and run the game.";
-const canonical = "/blog/truth-or-dare-wheel";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Truth or Dare Wheel: 100+ Questions & Dares + How to Set Up the Perfect Party Spinner",
-  "description": "Upgrade Truth or Dare with a spin wheel. 50+ truths and 50+ dares for teens, adults, and couples.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-06",
-  "dateModified": "2026-04-06",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/truth-or-dare-wheel" },
+const slug = "/blog/truth-or-dare-wheel";
+
+const TOC = [
+  { id: "rules", label: "The rules of truth or dare" },
+  { id: "house-rules", label: "House rules that keep it fun" },
+  { id: "turns", label: "Who goes next: circle, bottle or wheel" },
+  { id: "variations", label: "Seven ways to play" },
+  { id: "groups", label: "By group: kids, teens, friends, couples, work" },
+  { id: "write", label: "How to write good truths and dares" },
+];
+
+const VARIATIONS = [
+  { v: "Classic", how: "Turns go round the circle; each player chooses truth or dare and the group sets the question or the challenge." },
+  { v: "Truths only", how: "A gentle way to get to know people: colleagues, new friends, a first evening together." },
+  { v: "Dares only", how: "For a loud party: short, physical, funny dares with a timer." },
+  { v: "Teams", how: "Two teams take turns; the other team chooses the truth or the dare. A truth answered scores 1 point, a dare done 2." },
+  { v: "Spin the bottle", how: "The bottle points at the next player instead of going round the circle. Our spin the bottle game deals truth or dare cards too." },
+  { v: "Truth or dare blocks", how: "Write a truth or a dare on each block of a stacking-block tower; whoever pulls a block does what it says." },
+  { v: "Video call", how: "Share the screen with the wheel and the cards; dares must work on camera, with what is within reach." },
+];
+
+const GROUPS = [
+  {
+    g: "Kids (8 and up, with the grown-ups)",
+    tips: "Imagination and silly voices, nothing embarrassing. Play the easy level and play along.",
+    truths: ["If you could have any animal as a pet, what would it be and why?", "What is the funniest dream you remember?", "Which superpower would you choose for one day?"],
+    dares: ["Talk like a robot until your next turn.", "Do your best impression of a cat waking up.", "Name five fruits in ten seconds."],
+  },
+  {
+    g: "Teens",
+    tips: "School, friends and music are fair game; phones stay in pockets and nothing gets posted.",
+    truths: ["What is a song you secretly love?", "What is the most useless thing you are really good at?", "Which teacher would survive a zombie apocalypse?"],
+    dares: ["Explain the plot of a film using only sound effects.", "Do a 20-second runway walk across the room.", "Speak in rhymes until your next turn."],
+  },
+  {
+    g: "Friends",
+    tips: "Old stories and small confessions among people who already know each other.",
+    truths: ["What is the worst haircut you ever had?", "What did you believe as a kid that turned out to be completely wrong?", "Which of us would you call to help you hide a surprise party?"],
+    dares: ["Let the group choose your ringtone voice for the next five minutes.", "Tell a two-minute story in which every sentence starts with the next letter of the alphabet.", "Hold a plank until someone answers a truth."],
+  },
+  {
+    g: "Couples",
+    tips: "Romantic and sweet, on your own or with other couples.",
+    truths: ["What was your first impression of me?", "Which small thing I do makes you happiest?", "Where would you take me for a perfect day?"],
+    dares: ["Describe our first date as a sports commentator.", "Slow dance for thirty seconds to a song I choose.", "Plan our next weekend in one minute, out loud."],
+  },
+  {
+    g: "Work",
+    tips: "Nothing private, everyone at ease; truths about work habits and tastes, dares anyone could do in a meeting room.",
+    truths: ["What was your first job?", "Which app could you not work without?", "What is the best piece of advice a colleague ever gave you?"],
+    dares: ["Present the weather forecast for your desk.", "Explain your job as if to a five-year-old in thirty seconds.", "Draw the team logo with your eyes closed."],
+  },
+];
+
+const FAQ = [
+  { q: "What are the rules of truth or dare?", a: "Players take turns. The player whose turn it is chooses truth, a question they answer honestly, or dare, a challenge they do right away. Then the next player goes. Most groups add one rule: anyone can skip, with no reason and no forfeit." },
+  { q: "How many people do you need for truth or dare?", a: "Two or more. With two it becomes a game for a couple or two friends; with a big group, make sure everyone has played once before anyone plays twice. The <a href=\"/truth-or-dare-wheel\">truth or dare game</a> takes 2 to 20 players and does that for you." },
+  { q: "How do you play truth or dare online?", a: "On a video call, share your screen with the <a href=\"/truth-or-dare-wheel\">truth or dare wheel</a>: it picks who plays and deals the card. Choose dares that work on camera." },
+  { q: "Is truth or dare OK for kids?", a: "Yes, with questions and dares written for children: imagination and silly challenges, nothing embarrassing, nothing involving phones or people outside the room, and an adult playing along. The game's Kids and family deck was written for ages 8 and up." },
+  { q: "What if someone doesn't want to answer?", a: "They skip. A skip should cost nothing and need no explanation: the game is only fun if everyone knows they can say no." },
+];
+
+const CTA = {
+  title: "Play truth or dare now",
+  text: "The wheel picks who plays, you pick truth or dare: 480 cards in eight decks, from kids to couples, and anyone can skip. Free.",
+  primary: { href: "/truth-or-dare-wheel", label: "Play truth or dare" },
+  secondary: { href: "/spin-the-bottle", label: "Spin the bottle" },
 };
-
-const teensТruths = [
-  "What's the most embarrassing thing that's happened to you at school?",
-  "Have you ever liked someone in this room? (Don't say who.)",
-  "What's the worst grade you've ever gotten, and what was it for?",
-  "Have you ever been caught doing something you weren't supposed to? What happened?",
-  "What's the most childish thing you still do?",
-  "Have you ever lied to get out of trouble? What was the lie?",
-  "What's something you're afraid people would think is weird about you?",
-  "Have you ever cheated on a test?",
-  "What's the most cringeworthy text you've ever sent?",
-  "If you could switch lives with anyone in this room for a day, who would it be and why?",
-];
-
-const adultsТruths = [
-  "What's the most spontaneous thing you've ever done?",
-  "What's a belief you held 10 years ago that you've completely reversed?",
-  "What's the most impressive thing you've done that nobody knows about?",
-  "What's a social situation you've been in that you still cringe thinking about?",
-  "What do you genuinely think happens after death?",
-  "Have you ever ghosted someone? Do you regret it?",
-  "What's the angriest you've ever been at someone in this room?",
-  "If your browser history was projected on a wall right now, what would be the most embarrassing thing visible?",
-  "What's something you've done that you're surprised you never got caught for?",
-  "What's a deal-breaker in a relationship that most people think is shallow?",
-];
-
-const couplesТruths = [
-  "What was your actual first impression of me?",
-  "What's something I do that you find secretly adorable but would never admit to?",
-  "What's the nicest thing you've ever thought about me but never said?",
-  "If you had to describe our relationship to a stranger in one sentence, what would it be?",
-  "What's the most annoying habit of mine you've learned to live with?",
-  "What's something you wish I'd ask you about more?",
-  "What's your favorite memory of us together?",
-  "Is there something you've wanted us to try together but haven't brought up yet?",
-];
-
-const safeDares = [
-  "Do your best impression of someone in the room",
-  "Talk in an accent for the next 3 turns",
-  "Let the group pick one contact in your phone and send them a compliment right now",
-  "Attempt to do 10 push-ups",
-  "Try to lick your elbow (nearly impossible, the attempt is the point)",
-  "Speak in rhymes for the next 2 minutes",
-  "Let someone else post something on your social media (within reason)",
-  "Do your best catwalk across the room",
-  "Call a pizza place and order something not on the menu as seriously as possible",
-  "Describe yourself using only animal sounds",
-  "Sing the chorus of the last song that was stuck in your head",
-  "Let the group pick a song — you have to dance for 30 seconds",
-  "Attempt to balance a shoe on your head while walking across the room",
-  "Speak in pig latin for the next 2 minutes",
-  "Do your best celebrity impression and have people guess who it is",
-];
-
-const adultsDares = [
-  "Text a random contact 'I need to tell you something' and wait for their response (show the group)",
-  "Call a family member and tell them you have exciting news — then tell them you passed an online quiz",
-  "Let the group compose a LinkedIn post from your account (within reason)",
-  "Do your most convincing 'I'm fine' face while clearly not being fine",
-  "Share your most recent search history (top 5 entries)",
-  "Reenact your morning routine in 60 seconds",
-  "Take a selfie making the most unattractive face possible and set it as your lock screen for 10 minutes",
-  "Call a restaurant and ask what their most hated menu item is",
-  "Text your most recent contact 'I've been thinking about something and I need your advice'",
-  "Do your best impression of what you think you look like when you're sleeping",
-];
-
-const wheelFormats = [
-  { format: "Standard T or D wheel", desc: "One wheel with 'Truth' and 'Dare' as the only two options, 50/50. Spin to decide which category, then pick a card from a deck or a list. Simple and fast." },
-  { format: "Question wheel", desc: "Put actual truth questions directly on the wheel — spin lands on a specific question. No choosing, no refusing. The wheel picked it." },
-  { format: "Double wheel", desc: "First wheel picks the player. Second wheel picks Truth or Dare. Great for larger groups where the 'who goes next' question slows things down." },
-  { format: "Consequence wheel", desc: "Add a 'Consequence' option alongside Truth and Dare — spinning consequence means you do a predetermined mild forfeit (10 jumping jacks, sit out one turn, etc.). Gives players a third option without completely opting out." },
-  { format: "Player wheel", desc: "Put all player names on the wheel. First spin picks who faces the challenge. Second spin picks their T or D. Third spin (optional) picks who asks them the question." },
-];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="How to Play Truth or Dare"
+  h1="How to Play Truth or Dare: Rules, Variations and Ideas"
+  lede="Truth or dare needs nothing but people, and it goes well or badly depending on a few rules nobody says out loud. Here are the classic rules, the house rules that keep everyone laughing, seven ways to play, and how to write truths and dares your group will enjoy."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <aside class="callout">
+    <p><strong>Want to play right now?</strong> Our <a href="/truth-or-dare-wheel">truth or dare game</a> does the work: the wheel picks who plays, the player chooses truth or dare, and the card comes from 480 truths and dares in eight decks (kids, teens, friends, party, couples, work, video call, Christmas). Anyone can skip. This guide is for the rules and the ways to play.</p>
+  </aside>
 
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Truth or Dare Wheel</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Truth or Dare Wheel: 100+ Questions & Dares + How to Set Up the Perfect Party Spinner
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Truth or Dare is one of those games that sounds fun in theory and then stalls immediately when nobody wants to pick. A spin wheel fixes the biggest problem with the classic game: choice paralysis and social awkwardness. When the wheel picks the question, nobody feels targeted. The wheel is impartial. Here's how to set it up and 100+ questions and dares to fill it.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>10 min read</span>
-          <span>·</span>
-          <span>Updated April 2026</span>
-        </div>
-      </section>
+  <section id="rules" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">The rules of truth or dare</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Sit in a circle and pick who starts</h3>
+        <p>The youngest, the host, or a spin of the wheel.</p>
+      </li>
+      <li>
+        <h3>The player chooses: truth or dare</h3>
+        <p>Truth is a question to answer honestly. Dare is a challenge to do right away.</p>
+      </li>
+      <li>
+        <h3>The group, or a card, sets it</h3>
+        <p>The player to the left asks, or the group agrees, or a card decides so nobody has to invent one on the spot.</p>
+      </li>
+      <li>
+        <h3>Answer or do it, or skip</h3>
+        <p>Then the turn passes. Agree before you start that a skip is always allowed.</p>
+      </li>
+    </ol>
+  </section>
 
-      <section class="ruled space-y-3">
-        <h2 class="font-bold text-foreground">In this guide</h2>
-        <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
-          <li><a href="#why-wheel" class="hover:underline">Why a wheel makes Truth or Dare better</a></li>
-          <li><a href="#wheel-formats" class="hover:underline">5 different wheel formats</a></li>
-          <li><a href="#teens-truths" class="hover:underline">Truth questions for teens</a></li>
-          <li><a href="#adults-truths" class="hover:underline">Truth questions for adults</a></li>
-          <li><a href="#couples-truths" class="hover:underline">Truth questions for couples</a></li>
-          <li><a href="#safe-dares" class="hover:underline">Safe, fun dare ideas</a></li>
-          <li><a href="#adults-dares" class="hover:underline">Adult dare ideas</a></li>
-          <li><a href="#setup" class="hover:underline">How to set up the wheel</a></li>
-          <li><a href="#rules" class="hover:underline">House rules that keep the game fun</a></li>
-        </ol>
-      </section>
+  <section id="house-rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">House rules that keep it fun</h2>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Anyone can skip, always.</strong> No reason, no forfeit. The game only works when saying no is free.</li>
+      <li><strong>Play for the youngest or the shyest person at the table.</strong> The level of the questions follows them, not the boldest player.</li>
+      <li><strong>Ask before a dare involves someone else.</strong> That person can say no too.</li>
+      <li><strong>No phones.</strong> Nobody calls, texts or posts anything, and nobody hands over their phone.</li>
+      <li><strong>Nothing dangerous.</strong> Every dare must be doable in the room you are in.</li>
+      <li><strong>What is said in the game stays in the game.</strong></li>
+    </ul>
+  </section>
 
-      <section id="why-wheel" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why a Wheel Makes Truth or Dare Better</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Classic Truth or Dare has three friction points that kill the energy: (1) players spend 30 seconds saying "um, truth" or "dare" while visibly calculating risk; (2) the person asking tries to choose an appropriate question or dare for the specific person and either plays it too safe or goes too far; (3) players can refuse anything by saying "that's too personal" and the game derails into negotiation.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          A wheel solves all three. The wheel picks Truth or Dare (no deliberation). The wheel or pre-made list picks the specific question (no targeting). And the social contract is clear: you agreed to play, the wheel picked, now you answer. The randomness removes the personal element.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground">The key psychological insight</p>
-          <p class="text-sm text-muted-foreground">When a human picks a question for you, you wonder if they chose it to embarrass you specifically. When a wheel picks it, you know it's random. The same question lands completely differently depending on whether it feels targeted. The wheel makes everything feel fair — even the uncomfortable questions.</p>
-        </div>
-      </section>
+  <section id="turns" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Who goes next: circle, bottle or wheel</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Going round the circle is fair but predictable: people prepare, and the person after the loudest player gets the hardest question. A bottle adds suspense and some arguments about where it points. A wheel settles both: the <a href="/truth-or-dare-wheel">truth or dare game</a> spins for the next player and makes sure nobody plays twice before everyone has played once. Prefer the bottle? <a href="/spin-the-bottle">Spin the bottle</a> on screen.
+    </p>
+  </section>
 
-      <section id="wheel-formats" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5 Different Wheel Formats</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          There's no single "correct" way to run a Truth or Dare wheel. Here are the main formats:
-        </p>
-        <div class="space-y-3">
-          {wheelFormats.map((item) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground">{item.format}</p>
-              <p class="text-sm text-muted-foreground mt-1">{item.desc}</p>
-            </div>
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="variations" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Seven ways to play</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Variation</th><th scope="col">How it works</th></tr>
+        </thead>
+        <tbody>
+          {VARIATIONS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.v}</th>
+              <td>{r.how}</td>
+            </tr>
           ))}
-        </div>
-        <p class="text-muted-foreground leading-relaxed">
-          For most parties, the simplest format works best: one wheel with player names, one wheel with Truth/Dare/Consequence. Spin player, spin category, consult a list of questions/dares. Three spins, game moves fast.
-        </p>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Other question games for the same evening: <a href="/templates/never-have-i-ever-wheel">never have I ever</a>, <a href="/templates/would-you-rather-wheel">would you rather</a> and the <a href="/templates/dare-wheel">dare wheel</a>.
+    </p>
+  </section>
 
-      <AdPlaceholder position="after-use-cases" client:visible />
+  <section id="groups" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">By group: kids, teens, friends, couples, work</h2>
+    <p class="text-muted-foreground leading-relaxed">A few examples per group, to set the tone. The game has a full deck for each.</p>
+    <div class="space-y-5">
+      {GROUPS.map((x) => (
+        <div class="ruled space-y-2">
+          <p class="font-semibold text-foreground">{x.g}</p>
+          <p class="text-sm text-muted-foreground">{x.tips}</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+            {x.truths.map((t) => <li><strong>Truth:</strong> {t}</li>)}
+            {x.dares.map((d) => <li><strong>Dare:</strong> {d}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 
-      <section id="teens-truths" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Truth Questions for Teens</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          These work well for ages 13-17 — revealing enough to be interesting, appropriate enough not to put anyone in a genuinely uncomfortable position:
-        </p>
-        <div class="space-y-2">
-          {teensТruths.map((q, i) => (
-            <div class="ruled flex gap-3">
-              <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
-              <p class="text-sm text-muted-foreground">{q}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-sm text-muted-foreground"><strong class="text-foreground">More teen truths to add to your wheel:</strong> What's a YouTube rabbit hole you've been down recently? What TV show do you rewatch when you're sad? Have you ever cried at something embarrassing like a commercial? What's something you've Googled that you immediately regretted? What's your go-to comfort food when you're upset?</p>
-        </div>
-      </section>
-
-      <section id="adults-truths" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Truth Questions for Adults</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Adult truth questions should go deeper than teenage ones — more introspective, more revealing about actual life experiences:
-        </p>
-        <div class="space-y-2">
-          {adultsТruths.map((q, i) => (
-            <div class="ruled flex gap-3">
-              <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
-              <p class="text-sm text-muted-foreground">{q}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-sm text-muted-foreground"><strong class="text-foreground">Additional adult truths:</strong> What's the longest you've gone without checking your phone? Have you ever sent a message to the wrong person? What's the most money you've spent on something you regret? What career did you want as a child, and how do you feel about where you ended up? What's something about your personality you're still figuring out?</p>
-        </div>
-      </section>
-
-      <section id="couples-truths" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Truth Questions for Couples</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          These are designed for partners playing together — either one-on-one or in a group where couples are playing as teams. They're revealing without being weaponizable:
-        </p>
-        <div class="space-y-2">
-          {couplesТruths.map((q, i) => (
-            <div class="ruled flex gap-3">
-              <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
-              <p class="text-sm text-muted-foreground">{q}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="safe-dares" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Safe, Fun Dare Ideas (All Ages)</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Good dares are embarrassing, not dangerous. The point is mild social discomfort in a safe environment — not physical risk or genuine humiliation. These work for teens and adults alike:
-        </p>
-        <div class="space-y-2">
-          {safeDares.map((d, i) => (
-            <div class="ruled flex gap-3">
-              <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
-              <p class="text-sm text-muted-foreground">{d}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-sm text-muted-foreground"><strong class="text-foreground">More safe dares:</strong> Narrate everything you do for the next 3 minutes like a nature documentary. Let someone else style your hair for 2 minutes. Try to make everyone in the room laugh without speaking. Hold an ice cube in your hand for 60 seconds. Read the last text you received out loud in your best dramatic voice.</p>
-        </div>
-      </section>
-
-      <section id="adults-dares" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Adult Dare Ideas</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          These are funnier and slightly more daring, appropriate for adult parties:
-        </p>
-        <div class="space-y-2">
-          {adultsDares.map((d, i) => (
-            <div class="ruled flex gap-3">
-              <span class="text-primary font-bold text-sm shrink-0">{i + 1}.</span>
-              <p class="text-sm text-muted-foreground">{d}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-sm text-muted-foreground"><strong class="text-foreground">More adult dares:</strong> Speak only in questions for the next 5 minutes. Let someone else read your emails for 30 seconds. Try to sell an ordinary household object to the group as a luxury item. Do a full monologue about your day as if it were a film trailer. Call your mom and pretend you have very important news — the news is that you finally figured out how to fold a fitted sheet.</p>
-        </div>
-      </section>
-
-      <section id="setup" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How to Set Up Your Truth or Dare Wheel</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The recommended setup for most groups uses two wheels:
-        </p>
-        <ol class="space-y-3">
-          {[
-            { n: "1", t: "Player wheel", d: "Go to realwheelpicker.com. Add all player names. Spin to pick who goes next. This eliminates the 'who picks who' issue and keeps the pace up." },
-            { n: "2", t: "T or D wheel", d: "Create a second wheel (open a new tab) with just: Truth | Dare | Consequence. Consequence can be something mild like 'Lose a turn' or 'Do 10 jumping jacks' — it gives the truly reluctant player a third option that doesn't stop the game." },
-            { n: "3", t: "Questions list", d: "Copy a list of truths and dares (from this article) into a notes app or printed sheet. After the spin determines Truth or Dare, someone reads the next question from the list in order — no choosing, no targeting." },
-            { n: "4", t: "Save your wheels", d: "Click the share icon on each wheel to save the URL. Bookmark them or add to your phone's home screen so you can pull up the full game setup in seconds at your next party." },
-          ].map((step) => (
-            <div class="ruled flex gap-4">
-              <span class="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0">{step.n}</span>
-              <div>
-                <p class="font-semibold text-foreground">{step.t}</p>
-                <p class="text-sm text-muted-foreground mt-1">{step.d}</p>
-              </div>
-            </div>
-          ))}
-        </ol>
-      </section>
-
-      <section id="rules" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">House Rules That Keep the Game Fun (Not Awkward)</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The rules you set before starting determine whether the game is fun or uncomfortable. Set these expectations clearly before the first spin:
-        </p>
-        <div class="space-y-3">
-          {[
-            { title: "The veto rule", desc: "Every player gets one 'pass' per game — they can skip a question or dare without explanation, no penalty. This gives everyone a safety valve without making passing trivially easy. One pass, use it wisely." },
-            { title: "The scale rule", desc: "Questions are rated 1-5 difficulty (1 = totally harmless, 5 = genuinely revealing). Agree on the maximum level you'll play before starting. First-time groups should cap at 3. Friend groups who know each other well can play 4-5." },
-            { title: "The keep-it-here rule", desc: "What's said in Truth or Dare stays in the room. No screenshotting answers, no bringing it up on social media, no referencing embarrassing answers later to mock someone. State this explicitly at the start." },
-            { title: "The consequence escalation rule", desc: "If someone refuses to answer a truth AND refuses the dare, they do the predetermined consequence AND sit out one round. Consequences should be mild and agreed upon upfront — not improvised in the moment when emotions are running high." },
-            { title: "No physical danger, full stop", desc: "Any dare that involves physical risk (drinking unknown substances, doing something dangerous, leaving the building) is automatically overruled regardless of who spun it. Set this as an absolute rule, not a case-by-case judgment call." },
-          ].map((rule) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground">{rule.title}</p>
-              <p class="text-sm text-muted-foreground">{rule.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="cta-band space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Set up your Truth or Dare wheel in 2 minutes</h2>
-        <p class="text-muted-foreground">Free, works on any device, no account needed. Spin for players, then spin for Truth or Dare.</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Start Playing Now <ArrowRight className="w-4 h-4" />
-          </a>
-          <a href="/party-wheel" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
-            Party Wheel
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="write" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">How to write good truths and dares</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Instead of</th><th scope="col">Try</th><th scope="col">Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" class="is-wrap">“Have you ever lied?”</th><td>“What is the most creative excuse you ever used?”</td><td>An open question gets a story, not a yes.</td></tr>
+          <tr><th scope="row" class="is-wrap">“Who do you like?”</th><td>“Who in this room would you want on your team for a quiz?”</td><td>Personal, without putting anyone on the spot.</td></tr>
+          <tr><th scope="row" class="is-wrap">“Do something embarrassing.”</th><td>“Do a 20-second cooking show about a sandwich.”</td><td>A precise dare is easier to say yes to.</td></tr>
+          <tr><th scope="row" class="is-wrap">“Text your ex.”</th><td>“Sing the chorus of the last song you listened to.”</td><td>Nobody outside the room is dragged in.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Write a few of each at three levels (easy, fun, bold), and test them on yourself: if you would skip it, so will others. Your own cards can go into the game: open its panel, write one truth or dare per line, and play them with the decks or on their own.
+    </p>
+  </section>
+</Guide>

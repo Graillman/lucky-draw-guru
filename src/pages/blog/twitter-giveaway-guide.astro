@@ -1,231 +1,172 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Giveaways on X (Twitter). X's own guidance is quoted from its Help Center
+// page "Guidelines for promotions on X", read in December 2026. Tool steps
+// match /twitter-giveaway-picker.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Trophy, Users } from 'lucide-react';
 
-const title = "How to Pick a Winner on Twitter / X: Giveaway Guide 2026";
-const description = "Step-by-step guide to running a fair Twitter or X giveaway. Learn how to collect entries, pick a random winner, and comply with X's rules.";
-const canonical = "/blog/twitter-giveaway-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Pick a Winner on Twitter / X: Complete Giveaway Guide 2026",
-  "description": "Step-by-step guide to running a fair Twitter or X giveaway.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-10-01",
-  "dateModified": "2026-03-24",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/twitter-giveaway-guide" },
+const slug = "/blog/twitter-giveaway-guide";
+const X_RULES = "https://help.x.com/en/rules-and-policies/x-contest-rules";
+
+const TOC = [
+  { id: "rules", label: "X's guidelines for promotions" },
+  { id: "entry", label: "Replies, reposts or quotes?" },
+  { id: "post", label: "A giveaway post to copy" },
+  { id: "collect", label: "Collect every entry" },
+  { id: "draw", label: "Draw and announce" },
+  { id: "fakes", label: "Duplicate and throwaway accounts" },
+];
+
+const ENTRY = [
+  { e: "Reply to the post", pro: "Every entry is public and shows up under the post; with an @mention, also in your notifications.", con: "Long reply threads load a part at a time: collect them in several copies." },
+  { e: "Repost", pro: "Spreads the giveaway to each entrant's followers. The list of accounts that reposted is under your post's engagements.", con: "A repost says nothing, so you cannot ask a question; quotes appear on a separate tab." },
+  { e: "Quote post", pro: "An entry with a comment, visible to the entrant's followers.", con: "Quotes sit in their own tab: say in the rules whether they count." },
+  { e: "Follow", pro: "Common as a condition.", con: "Not checkable for everyone: check the winner before announcing." },
+];
+
+const FAQ = [
+  { q: "What are X's rules for giveaways?", a: "X's guidelines for promotions ask you to make anyone entering with several accounts ineligible, to avoid rules that encourage posting the same thing repeatedly (such as \"whoever reposts this the most wins\"), to have entrants mention your account so you see every entry, and to use relevant hashtags only. Complying with the law is your responsibility." },
+  { q: "How do I pick a random winner from reposts?", a: "Open the post on x.com on a computer, go to its engagements and the Reposts tab, select everything and copy. Paste it into the <a href=\"/twitter-giveaway-picker\">X giveaway picker</a>, which keeps only the @usernames. X loads long lists as you scroll, so scroll, copy and paste again until the counter stops growing." },
+  { q: "Can I pick a winner from replies?", a: "Yes, the same way. Only the author of each reply becomes an entry: accounts tagged inside a reply are not entries, and your own account is left out when it appears on every reply." },
+  { q: "How do I stop people from entering with several accounts?", a: "Write it in the rules, as X recommends: anyone found using multiple accounts is ineligible. Then check the winner's profile before announcing (join date, activity) and go to the first backup if the account looks like a duplicate." },
+  { q: "Should the winner be announced in a reply or a new post?", a: "Both work; a reply to the original post keeps everything in one thread for the people who entered. Add the recording of the draw and give the winner a deadline to message you." },
+];
+
+const CTA = {
+  title: "Draw your X winner",
+  text: "Paste the reposts or replies as they are: usernames found, repeats removed, winners and backups drawn. Free.",
+  primary: { href: "/twitter-giveaway-picker", label: "X giveaway picker" },
+  secondary: { href: "/blog/verify-giveaway-fairness", label: "Prove the draw was fair" },
 };
 
-const steps = [
-  {
-    n: 1,
-    title: "Choose Your Entry Format",
-    body: "The most common formats are: (1) Follow + Like + Retweet, (2) Follow + Reply with a specific hashtag, or (3) Quote-tweet with a comment. Replies and quote-tweets are easiest to collect manually — avoid formats that require you to scrape likes.",
-    tip: "Reply-based entries give you a ready-made list of usernames. Just open the tweet, copy all reply usernames into a text file, and paste into the picker.",
-  },
-  {
-    n: 2,
-    title: "Write Your Giveaway Tweet",
-    body: "Post a clear tweet describing: what you're giving away, how to enter, how many winners, and the deadline. Pin it to your profile for visibility. Example: \"GIVEAWAY 🎁 Giving away [prize]! To enter: 1. Follow @you 2. Like this tweet 3. Reply 'done' below. Winner picked [date] with @realwheelpicker for full transparency.\"",
-    tip: "Mentioning the tool you'll use to pick the winner adds credibility and reduces \"rigged\" accusations.",
-  },
-  {
-    n: 3,
-    title: "Collect Your Entries",
-    body: "For reply-based giveaways: open the tweet, scroll through all replies, and copy each eligible username into a list. Remove duplicates (one person, one entry). For retweet-based: use Twitter's analytics or manually check — retweet lists aren't easily accessible without the API.",
-    tip: "Paste names one per line into a text file as you scroll. Set a clear cut-off time and stop collecting at exactly that time.",
-  },
-  {
-    n: 4,
-    title: "Verify Eligibility",
-    body: "Before spinning, quickly scan the list: confirm entrants actually followed your account, check for obvious bot accounts (0 tweets, no profile picture, created recently), and remove any entries that don't meet your stated requirements.",
-    tip: "5 minutes of verification prevents 100% of \"the winner didn't even follow you\" complaints.",
-  },
-  {
-    n: 5,
-    title: "Pick the Winner Live",
-    body: "Paste your verified list into realwheelpicker.com. Screen-record the spin (or go live on Twitter/X to spin in real time). The animated wheel makes the draw visual and exciting. Hit spin — the winner is selected by cryptographically secure randomness.",
-    tip: "If you go live, let your audience watch the spin happen in real time. It's the gold standard for transparency.",
-  },
-  {
-    n: 6,
-    title: "Announce and Deliver",
-    body: "Reply to your original giveaway tweet with the winner announcement. Tag the winner directly, ask them to DM you within 48 hours to claim their prize. Have a backup winner ready if the original doesn't respond in time.",
-    tip: "Screenshot the wheel result and include it in your announcement tweet as proof.",
-  },
-];
-
-const rules = [
-  { ok: true, text: "Asking users to \"Like + Retweet + Follow\" is allowed" },
-  { ok: true, text: "Requiring a reply with a specific word or hashtag is allowed" },
-  { ok: true, text: "Running multiple giveaways is allowed" },
-  { ok: false, text: "Creating duplicate accounts to enter your own giveaway is prohibited" },
-  { ok: false, text: "Coordinated inauthentic behavior (fake engagement networks) is banned" },
-  { ok: false, text: "Promising to follow everyone back in exchange for entries is against TOS" },
-];
-
-const prizeCategories = [
-  { cat: "Digital Products", items: ["Amazon gift cards", "Software subscriptions (Adobe, Notion, Figma)", "Premium courses or ebooks"] },
-  { cat: "Tech Gadgets", items: ["Wireless earbuds", "Mechanical keyboards", "Webcams or ring lights"] },
-  { cat: "Creator Tools", items: ["Twitter Blue / X Premium subscription", "Scheduling tools (Buffer, Hootsuite)", "Canva Pro subscription"] },
-  { cat: "Cash Prizes", items: ["PayPal / Venmo transfers", "Crypto (if your audience is tech-savvy)", "Store credit at your own shop"] },
-];
-
-const mistakes = [
-  { mistake: "No proof of the draw", fix: "Always screen-record or go live during the spin. A simple screenshot of the winner name is not enough." },
-  { mistake: "Not verifying followers before the draw", fix: "Check that entrants actually followed you. Picking a winner who didn't follow makes you look incompetent or unfair." },
-  { mistake: "Too many entry requirements", fix: "The more steps required to enter, the fewer entries you'll get. Keep it to 2-3 actions max." },
-  { mistake: "No backup winner plan", fix: "Winners sometimes ghost. Have a clear policy: \"Winner has 48 hours to reply or a new winner is drawn.\"" },
-  { mistake: "Vague prize description", fix: "Always specify shipping restrictions, prize value, and any limitations. Ambiguity leads to disappointed winners." },
+const SOURCES = [
+  { label: "X Help Center: Guidelines for promotions on X", href: X_RULES, note: "read in December 2026" },
+  { label: "FTC: Endorsement Guides, what people are asking", href: "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking", note: "read in December 2026" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="X (Twitter) Giveaway"
+  h1="How to Do a Giveaway on X (Twitter): Rules, Entries and the Draw"
+  lede="On X, a giveaway is one post: people reply, repost or quote it, and you draw from the accounts that did. X publishes a short set of guidelines for promotions, mostly about duplicate accounts and repeated posts. Here they are, with a post to copy and the way to collect every entry, even from a long list."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> One post with the prize, the entry (a reply with an answer, or a repost), the closing time and the rule that duplicate accounts are out. At closing, copy the replies or reposts into the picker, draw the winner and backups on screen, and reply to your post with the recording.</p>
+  </aside>
 
-      {/* Hero */}
-      <section class="space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/5 text-primary">Giveaways</span>
-          <span class="text-xs text-muted-foreground">Oct 1, 2025 • 8 min read</span>
-        </div>
-        <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
-          How to Pick a Winner on Twitter / X: Complete Giveaway Guide 2026
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Twitter (now X) giveaways can explode your reach overnight — one well-structured contest can generate thousands of impressions and hundreds of new followers. But picking a winner transparently on a public platform is critical. Here's exactly how to do it.
-        </p>
-      </section>
+  <section id="rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">X's guidelines for promotions</h2>
+    <p class="text-muted-foreground leading-relaxed">X's Help Center page <a href={X_RULES} rel="noopener">Guidelines for promotions on X</a> boils down to five points:</p>
+    <ol class="check-list">
+      <li>
+        <h3>Shut out multiple accounts</h3>
+        <p>Include a rule that anyone found using multiple accounts to enter will be ineligible.</p>
+      </li>
+      <li>
+        <h3>Do not reward repetition</h3>
+        <p>Avoid rules that encourage the same update again and again, such as “whoever Reposts this the most wins”; X also suggests saying that several entries in one day are not accepted.</p>
+      </li>
+      <li>
+        <h3>Ask for an @mention</h3>
+        <p>Entrants who mention your account land in your notifications, so you see every entry even when search does not show them all.</p>
+      </li>
+      <li>
+        <h3>Keep hashtags relevant</h3>
+        <p>A giveaway hashtag belongs on posts about the giveaway, not stuck onto unrelated updates.</p>
+      </li>
+      <li>
+        <h3>Follow the X Rules and the law</h3>
+        <p>The promotion must comply with the X Rules and with the laws that apply to it, which X leaves to you (and suggests asking a lawyer).</p>
+      </li>
+    </ol>
+    <p class="text-sm text-muted-foreground">Read in December 2026. For the law itself, see the <a href="/blog/giveaway-legal-guide" class="link-ink">giveaway legal guide</a>.</p>
+  </section>
 
-      {/* Why Twitter giveaways work */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why Twitter / X Giveaways Still Work in 2026</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Despite algorithm changes and the rebrand to X, giveaways remain one of the highest-ROI activities on the platform. A single viral giveaway tweet can generate 10-50× the impressions of a normal post.
-        </p>
-        <div class="callout space-y-2">
-          <p class="text-sm font-semibold text-foreground flex items-center gap-2"><Trophy className="w-4 h-4 text-primary" /> What a typical Twitter giveaway delivers:</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> 5–20× retweet rate vs. standard posts</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> 200–2,000 new followers per giveaway depending on prize value</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Algorithm boost that surfaces the tweet in non-followers' feeds</li>
-          </ul>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* Step by Step */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">How to Run a Twitter / X Giveaway (Step by Step)</h2>
-        <div class="space-y-4">
-          {steps.map((step) => (
-            <div class="ruled space-y-3">
-              <div class="flex items-start gap-3">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{step.n}</span>
-                <h3 class="font-semibold text-foreground text-lg leading-tight">{step.title}</h3>
-              </div>
-              <p class="text-muted-foreground text-sm leading-relaxed pl-11">{step.body}</p>
-              {step.tip && (
-                <div class="ml-11 bg-muted/50 rounded-lg p-3 text-sm flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  <span class="text-muted-foreground">{step.tip}</span>
-                </div>
-              )}
-            </div>
+  <section id="entry" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Replies, reposts or quotes?</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">For</th><th scope="col">Against</th></tr>
+        </thead>
+        <tbody>
+          {ENTRY.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.e}</th>
+              <td>{r.pro}</td>
+              <td>{r.con}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      A reply that answers a question gives you entries worth reading and lets you spot bots. If a repost and a reply each count as an entry, say so, and use the <a href="/weighted-random-picker">weighted picker</a> to give two chances to those who did both.
+    </p>
+  </section>
 
-      <AdPlaceholder position="after-winners" client:visible />
+  <section id="post" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A giveaway post to copy</h2>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground">
+        GIVEAWAY: [prize] for one of you.<br />
+        To enter: reply with [your question] and mention @[account]. One entry per person; entries from multiple accounts are disqualified.<br />
+        Closes [date, time, time zone]. Winner + 2 backups drawn at random on [date], recording posted here. 48 h to DM us. [Countries, 18+.] Rules: [link]
+      </p>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Pin the post to your profile for the duration, and link full rules (the <a href="/giveaway-rules-template">giveaway rules template</a> writes them from a form). If the prize comes from a brand, say so in the post: in the US, the FTC's endorsement guidance expects that kind of connection to be disclosed.
+    </p>
+  </section>
 
-      {/* X Rules */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">X / Twitter Giveaway Rules to Know</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          X's policies prohibit certain types of engagement manipulation. To stay compliant:
-        </p>
-        <div class="space-y-3">
-          {rules.map((item, i) => (
-            <div class={`flex items-start gap-3 p-3 rounded-lg ${item.ok ? "bg-green-500/5 border border-green-500/20" : "bg-red-500/5 border border-red-500/20"}`}>
-              {item.ok
-                ? <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                : <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" />}
-              <span class="text-sm text-muted-foreground">{item.text}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      {/* Prize ideas */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Prize Ideas for Twitter Giveaways</h2>
-        <div class="grid sm:grid-cols-2 gap-3">
-          {prizeCategories.map((cat, i) => (
-            <div class="ruled space-y-2">
-              <h3 class="font-semibold text-foreground text-sm">{cat.cat}</h3>
-              <ul class="space-y-1">
-                {cat.items.map((item, j) => (
-                  <li class="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <span class="w-1 h-1 rounded-full bg-primary flex-shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="collect" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Collect every entry</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Open the list on a computer</h3>
+        <p>Open the post on x.com in a browser. For reposts, open the post's engagements and the Reposts tab; for replies, the replies under the post.</p>
+      </li>
+      <li>
+        <h3>Copy it as it is</h3>
+        <p>Select everything (Ctrl+A, or Cmd+A on a Mac), copy, and paste into the <a href="/twitter-giveaway-picker">X giveaway picker</a>. It keeps the @usernames and ignores display names, dates and bios.</p>
+      </li>
+      <li>
+        <h3>Scroll and repeat</h3>
+        <p>X loads long lists a part at a time. Scroll, copy and paste again until the counter of accounts stops growing; repeats are dropped.</p>
+      </li>
+      <li>
+        <h3>Apply your rules</h3>
+        <p>One account, one entry. Accounts tagged inside a reply are not entries. Put your own accounts and your team under Exclude: they stay visible in the list, so anyone can see who could win.</p>
+      </li>
+    </ol>
+  </section>
 
-      {/* Mistakes */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5 Twitter Giveaway Mistakes to Avoid</h2>
-        <div class="grid gap-4">
-          {mistakes.map((item, i) => (
-            <div class="ruled space-y-2">
-              <div class="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
-                <p class="text-sm font-semibold text-foreground">{item.mistake}</p>
-              </div>
-              <p class="text-xs text-muted-foreground pl-6">{item.fix}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="draw" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Draw and announce</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Choose the number of winners and backups, start a screen recording and spin. Check the winner against your rules (a follow, if you asked for one; country and age) before announcing. Then reply to your giveaway post with the recording and a screenshot of the result, which shows the date, the time and the number of accounts in the draw, and tag the winner.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      The winner may not accept messages from accounts they do not follow, so ask them to message you, with a deadline. When it passes, announce the first backup in the same thread. Messages to adapt are in the <a href="/blog/giveaway-winner-announcement">announcement guide</a>.
+    </p>
+  </section>
 
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Ready to pick your Twitter winner?</h2>
-        <p class="text-muted-foreground">Use a free tool that runs in your browser and lets your followers check the draw.</p>
-        <div class="flex flex-wrap justify-center gap-3">
-          <a
-            href="/twitter-giveaway-picker"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity"
-          >
-            Twitter / X Giveaway Picker <ArrowRight className="w-5 h-5" />
-          </a>
-          <a
-            href="/blog"
-            class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:border-primary/50 transition-colors"
-          >
-            More Guides <ArrowRight className="w-5 h-5" />
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug="/blog/twitter-giveaway-guide" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="fakes" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Duplicate and throwaway accounts</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Giveaways on X attract accounts created to enter them. You cannot screen thousands of entrants by hand, and you do not need to: write the rules so that the winner can be checked, then check the winner.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Rule:</strong> “accounts created after [start date] are not eligible”, and the multiple-accounts rule X recommends.</li>
+      <li><strong>Check:</strong> the winner's profile shows when the account joined; a recent account with no posts but giveaway replies is a fair reason to go to the backup, said publicly.</li>
+      <li><strong>Draw:</strong> backups drawn at the same time as the winner, in order, so replacing someone never looks like a second draw chosen by you.</li>
+    </ul>
+  </section>
+</Guide>

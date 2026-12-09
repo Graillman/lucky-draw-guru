@@ -1,7 +1,8 @@
 ---
-// Three more guides at the end of a guide: first from the same shelf (the
-// next ones after this guide, so neighbours change from page to page), then
-// from the others. Built with the page: no script.
+// Three more guides at the end of a guide: first the ones the guide names as
+// its neighbours (`related` in src/data/blogPosts.ts), then the next ones on
+// the same shelf (so neighbours change from page to page), then the others.
+// Built with the page: no script.
 import { POSTS, SHELVES, type Post, type Shelf } from "@/data/blogPosts";
 
 interface Props {
@@ -19,13 +20,21 @@ function after<T>(list: T[], at: number): T[] {
   return [...list.slice(k), ...list.slice(0, k)];
 }
 
+const named = (here?.related ?? [])
+  .map((slug) => POSTS.find((p) => p.slug === slug))
+  .filter((p): p is Post => p !== undefined && p.slug !== currentSlug);
+
 const shelfPosts = shelf ? POSTS.filter((p) => p.tag === shelf) : [];
 const at = shelfPosts.findIndex((p) => p.slug === currentSlug);
-let picks: Post[] = after(shelfPosts, at + 1).filter((p) => p.slug !== currentSlug).slice(0, 3);
+let picks: Post[] = named.slice(0, 3);
+for (const p of after(shelfPosts, at + 1)) {
+  if (picks.length >= 3) break;
+  if (p.slug !== currentSlug && !picks.includes(p)) picks.push(p);
+}
 if (picks.length < 3) {
-  const others = POSTS.filter((p) => p.slug !== currentSlug && !picks.includes(p));
   const start = Math.max(0, POSTS.findIndex((p) => p.slug === currentSlug));
-  picks = [...picks, ...after(others, start).slice(0, 3 - picks.length)];
+  const others = after(POSTS, start).filter((p) => p.slug !== currentSlug && !picks.includes(p));
+  picks = [...picks, ...others.slice(0, 3 - picks.length)];
 }
 ---
 <section class="read-next" aria-labelledby="read-next-title">

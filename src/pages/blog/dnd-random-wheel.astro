@@ -1,384 +1,242 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Random tables for D&D and other tabletop RPGs, written for this site (no
+// text from published rulebooks), ready to open on the wheel, with the way to
+// turn a die table's ranges into weights.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, Dice5, Star, Users, Shield, Sparkles, Scroll } from 'lucide-react';
+import { wheelLink } from './_wheel';
 
-const title = "D&D Random Wheel: 40+ Tables for Encounters, NPCs and Loot";
-const description = "Use a D&D random wheel for encounters, NPC names, wild magic surges, weather and loot. 40+ curated tables for Dungeon Masters, ready to paste into a wheel.";
-const canonical = "/blog/dnd-random-wheel";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": `https://realwheelpicker.com${canonical}`,
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-14",
-  "dateModified": "2026-04-14",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": `https://realwheelpicker.com${canonical}` }
+const slug = "/blog/dnd-random-wheel";
+
+interface Row { r: string; d: string }
+
+const TOC = [
+  { id: "why", label: "Why a wheel at the table" },
+  { id: "weights", label: "Rare results: turning die ranges into weights" },
+  { id: "encounters", label: "Road encounters" },
+  { id: "npcs", label: "NPC quirks and voices" },
+  { id: "weather", label: "Weather" },
+  { id: "loot", label: "Loot and trinkets" },
+  { id: "hooks", label: "Quest hooks" },
+  { id: "tavern", label: "Taverns: names and menu" },
+  { id: "mishaps", label: "Magical mishaps" },
+];
+
+const ENCOUNTERS: Row[] = [
+  { r: "Merchant with a broken axle", d: "Pays in goods for help, and knows who has been watching the road." },
+  { r: "Toll bridge", d: "A self-appointed keeper and two bored guards. The toll is negotiable." },
+  { r: "Wolves following at a distance", d: "Hungry, cautious, gone at the first fire." },
+  { r: "Bandit ambush", d: "Six of them, poorly paid, ready to flee if the leader falls." },
+  { r: "Lost child", d: "From a farm a mile back; the parents are searching the wrong way." },
+  { r: "Wounded messenger", d: "A sealed letter, a fever and a name to whisper." },
+  { r: "Pilgrims", d: "Singing, slow, and happy to share food and rumors." },
+  { r: "Fresh grave by the road", d: "Unmarked, recent, and the earth is moving." },
+  { r: "Abandoned camp", d: "Fire still warm, a half-written journal, no bodies." },
+  { r: "Patrol of the local lord", d: "Looking for someone who matches one of the party." },
+  { r: "Giant spider web across the path", d: "Something is caught in it, and still moving." },
+  { r: "Old shrine", d: "A coin offered brings a small blessing; a coin taken brings something else." },
+];
+const QUIRKS = ["Collects buttons", "Never sits with back to a door", "Speaks of self in third person", "Laughs at the wrong moments", "Quotes a proverb for everything", "Owes money to everyone", "Is secretly a terrible cook", "Writes everything down", "Refuses to say their real name", "Hums the same three notes", "Trusts cats not people", "Always exaggerates numbers"];
+const VOICES = ["Very slow and deliberate", "Fast and breathless", "Whispering", "Booming", "Nasal and precise", "Singsong", "Gravelly", "Overly formal"];
+const WEATHER: Row[] = [
+  { r: "Clear and cold", d: "Breath steams; sounds carry far." },
+  { r: "Drizzle all day", d: "Everything is damp, fires are hard to light." },
+  { r: "Thick fog", d: "Sight drops to a few paces; travel slows." },
+  { r: "Thunderstorm", d: "Shelter or soaked; lightning finds tall things." },
+  { r: "Hot and still", d: "Water runs short faster than planned." },
+  { r: "Strong wind", d: "Ranged attacks and flying things struggle; tents do too." },
+  { r: "Snow", d: "Tracks are easy to follow, in both directions." },
+  { r: "Strange red sky", d: "Locals refuse to travel. They might be right." },
+];
+const LOOT: Row[] = [
+  { r: "Pouch of mixed coins", d: "Some from a kingdom that no longer exists." },
+  { r: "Silver ring with an initial", d: "Someone nearby will recognize it." },
+  { r: "Half of a map", d: "The other half is the next adventure." },
+  { r: "Vial of glowing liquid", d: "Unlabeled. Shakes when someone lies nearby." },
+  { r: "Fine dagger with a chipped hilt", d: "A noble house's crest, scratched out." },
+  { r: "Book of bad poetry", d: "With a pressed flower and a love letter inside." },
+  { r: "Brass key", d: "Fits no lock the party has seen. Yet." },
+  { r: "Small gemstone", d: "Worth more than it looks to the right buyer." },
+  { r: "Wanted poster", d: "The reward is real; the face looks like an NPC the party trusts." },
+  { r: "Music box", d: "Plays a tune only one person in the region knows." },
+  { r: "Bundle of healing herbs", d: "Enough for one bad day." },
+  { r: "Letter of credit", d: "Drawn on a bank two cities away." },
+];
+const HOOKS = [
+  "A village pays for a monster that turns out to be a misunderstood creature",
+  "A noble hires the party to lose a duel convincingly",
+  "Every bell in town rang at midnight and no one rang them",
+  "A dying wizard leaves the party a tower and its debts",
+  "The river has started flowing backwards",
+  "A merchant's caravan returned with one extra wagon",
+  "Children are drawing the same door in chalk all over town",
+  "A rival party claims the credit for the party's last quest",
+  "A statue in the square has moved overnight",
+  "A map in a bottle marks the party's own camp with an X",
+];
+const ADJ = ["Gilded", "Rusty", "Sleeping", "Drunken", "Silver", "Laughing", "Crooked", "Wandering"];
+const NOUN = ["Badger", "Lantern", "Anchor", "Goose", "Tankard", "Dragon", "Fiddle", "Boar"];
+const MENU = ["Mutton stew and black bread", "Fried river fish", "Mushroom pie", "Honey cakes", "Spiced cider", "Something the cook calls Surprise", "Cheese and pickles", "Roast fowl with herbs"];
+const MISHAPS: Row[] = [
+  { r: "Your hair changes color", d: "Until your next long rest." },
+  { r: "A harmless rain of flower petals", d: "Around you, for a minute." },
+  { r: "Your voice echoes", d: "Every word repeats once, quieter." },
+  { r: "A small cloud follows you", d: "It drizzles when you lie." },
+  { r: "Nearby candles flare", d: "Every flame within sight doubles for a moment." },
+  { r: "You float an inch off the ground", d: "For one round, harmlessly." },
+  { r: "An animal nearby speaks one sentence", d: "It is not polite." },
+  { r: "Your shadow lags behind", d: "By a second, for an hour." },
+];
+
+const SECTIONS = [
+  { id: "encounters", title: "Road encounters", lede: "Twelve things on a road through farmland and forest, from harmless to dangerous. Weight them so the fights stay rarer than the people.", rows: ENCOUNTERS, name: "Road encounter" },
+  { id: "weather", title: "Weather", lede: "Spin at the start of each travel day. Effects are written to narrate; adapt them to your system's rules.", rows: WEATHER, name: "Weather" },
+  { id: "loot", title: "Loot and trinkets", lede: "Small finds with a story attached: each one can start a side quest. Turn on Elimination mode so nothing turns up twice in a campaign.", rows: LOOT, name: "Loot" },
+  { id: "mishaps", title: "Magical mishaps", lede: "Harmless, visible side effects for when a spell goes a little wrong, or a cursed item is touched. Written for this page: use them in any system.", rows: MISHAPS, name: "Magical mishap" },
+];
+
+const FAQ = [
+  { q: "How do I use a spinner wheel for D&D?", a: "Put a random table on the wheel (encounters, loot, weather, NPC quirks) and spin it on your screen or the shared screen of an online game. Use weights for rare results, and Elimination mode for loot or hooks that should not repeat." },
+  { q: "How do I make some results rarer on a wheel?", a: "Give each entry a weight equal to its share of the die: on a d20 table, an entry covering 1–8 gets weight 8 and one covering 20 gets weight 1. The <a href=\"/weighted-random-picker\">weighted picker</a> shows each entry's exact percentage." },
+  { q: "Can a wheel replace dice?", a: "For checks and attacks, keep the dice: rolling is part of the game. A wheel is for tables the players should see being drawn, or for long lists (names, loot, hooks) that no die covers neatly." },
+  { q: "Are these tables from the Dungeon Master's Guide?", a: "No. Every table on this page was written for it, so you can use and adapt them freely in any game." },
+];
+
+const CTA = {
+  title: "Put your own table on the wheel",
+  text: "Paste one result per line, or give rare results smaller weights. Free, no account.",
+  primary: { href: "/weighted-random-picker", label: "Weighted wheel" },
+  secondary: { href: "/templates/dice-roller-wheel", label: "Dice roller wheel" },
 };
-
-const encounterTypes = [
-  "Goblin ambush (3-6, high ground advantage)",
-  "Wandering merchant with unusual wares",
-  "Wounded knight, claims cursed",
-  "Pack of dire wolves, hunting prey",
-  "Abandoned campsite, signs of struggle",
-  "Cultists performing a ritual",
-  "Dragon wyrmling, separated from parent",
-  "Bandit tollgate (negotiations possible)",
-  "Giant spider nest, treasure inside",
-  "Elemental anomaly — ground trembles",
-  "Zombie horde moving toward nearest village",
-  "Mysterious locked chest in the path",
-  "Friendly ranger, knows the area",
-  "Owlbear defending its territory",
-  "Ruins with animated armor inside",
-];
-
-const npcPersonalities = [
-  "Cheerfully oblivious to danger",
-  "Paranoid — checks exits immediately",
-  "Talks exclusively in metaphors",
-  "Has a strong opinion about the party's smell",
-  "Claims to be royalty (possibly true)",
-  "Desperately needs to make a sale today",
-  "Speaks only in questions",
-  "Has a vendetta against elves specifically",
-  "Extremely enthusiastic about a boring hobby",
-  "Morally grey — admits it freely",
-  "Deeply in debt to someone dangerous",
-  "Recovering from a curse, side effects linger",
-  "Lost a bet, now serves the party for a day",
-  "Actually an undercover spy",
-  "Has useful information but terrible timing",
-];
-
-const npcVoices = [
-  "Gravelly whisper, dramatically pauses mid-sentence",
-  "High-pitched, excited, talks at double speed",
-  "Slow and deliberate, expects attention",
-  "Formal, old-fashioned dialect",
-  "Speaks Common with a heavy regional accent",
-  "Monotone delivery regardless of content",
-  "Laughs awkwardly after everything",
-  "Uses the wrong words confidently",
-  "Drops voice to a whisper when lying",
-  "Asks 'Am I right?' after every sentence",
-];
-
-const wildMagicSurges = [
-  "A third eye appears on your forehead for 1 minute",
-  "You polymorphed into a potted plant until your next turn",
-  "Confetti explosions around you — disadvantage on stealth for 1 minute",
-  "Your spell goes off twice — or not at all (coin flip)",
-  "Every door within 60 feet opens simultaneously",
-  "You speak only in rhyme until your next long rest",
-  "Your skin turns bright blue for 1d4 days",
-  "The nearest body of water turns to chocolate milk",
-  "All lights in 30 feet go out for 1 minute",
-  "You and your nearest ally swap positions",
-  "Musical fanfare accompanies your next 3 actions",
-  "The last enemy you hit gets teleported 30 feet up",
-  "You grow a magnificent beard (regardless of species or gender)",
-  "Everyone can hear your thoughts for 1 minute",
-  "Small animals are drawn to you and follow you for 1 hour",
-];
-
-const weatherConditions = [
-  "Clear and sunny — visibility perfect",
-  "Light rain, ground slippery (+2 DC on Athletics)",
-  "Thick fog — visibility 10 feet",
-  "Thunderstorm — outdoor travel at disadvantage",
-  "Hailstorm — 1d4 bludgeoning per minute outdoors",
-  "Unnaturally warm — suspiciously warm for season",
-  "Blizzard — movement speed halved outdoors",
-  "Eerie calm — even birds are silent",
-  "Strong winds — ranged attacks disadvantage",
-  "Magical aurora — Arcana DC 15 to interpret",
-];
-
-const tavernMenuItems = [
-  "Boar shank with roasted turnips (2 cp)",
-  "Mystery stew — today's protein unclear (1 cp)",
-  "Elven bread with honey and goat cheese (3 cp)",
-  "Dragon pepper soup — Constitution save DC 12 (4 cp)",
-  "Flatbread with salt fish (1 cp)",
-  "Whole roasted chicken, serves 2 (5 cp)",
-  "Vegetable pottage with bread (1 cp)",
-  "Smoked sausage with mustard (2 cp)",
-  "Sweet rolls with candied fruit (1 cp)",
-  "House ale — 'stronger than it looks' (2 cp)",
-];
-
-const lootTableItems = [
-  "47 gold pieces and a chipped ruby (worth 12gp)",
-  "Potion of healing (standard)",
-  "Map to a location none of the party recognizes",
-  "Ornate dagger, no magical properties",
-  "50 feet of hempen rope and a grappling hook",
-  "Wanted poster — the face looks like a party member",
-  "Mysterious locked box, no key",
-  "Scroll with spell: Comprehend Languages",
-  "Set of thieves' tools, well-used",
-  "4 gems worth 10gp each",
-  "A letter sealed with a noble's crest",
-  "Bag of caltrops and a tinderbox",
-  "Disguise kit, one use remaining",
-  "Flask of dwarven spirits — equivalent to 3 rations",
-  "Enchanted coin — always lands on the side you bet",
-];
-
-const questHooks = [
-  "A child asks you to find her missing cat — the cat is definitely a polymorphed wizard",
-  "Someone is being blackmailed with information that isn't actually embarrassing",
-  "The local haunting is real, but the ghost is just lost and scared",
-  "A famous bard is stealing other people's songs, but they genuinely don't remember writing them",
-  "Two villages are at war over a border dispute — both maps are slightly wrong",
-  "A noble is hoarding grain during a shortage — for reasons that might actually be sympathetic",
-  "The monster terrorizing the village is trying to communicate",
-  "Someone needs you to deliver a package they haven't looked inside",
-  "The cult isn't evil — they're just extremely annoying",
-  "The dragon wants to hire the party as its lawyers",
-];
-
-const wheelUseCases = [
-  { use: "Session prep shortcut", description: "Spin for the main encounter type, the inciting NPC personality, and the weather. Three spins, 10 seconds — you have a session skeleton." },
-  { use: "Improv at the table", description: "Player goes off-script? Spin for an encounter. NPC you hadn't planned? Spin for personality and voice. The wheel has your back." },
-  { use: "Solo D&D / journaling", description: "Use the wheel as your Oracle. Spin for events, encounters, and NPC reactions when playing solo." },
-  { use: "Wild Magic table replacement", description: "The official Wild Magic Surge table has 50 entries. Your wheel can have custom entries tailored to your campaign's tone — comedic, dark, or cosmic." },
-  { use: "Session 0 character details", description: "Spin for backstory elements, personal flaws, childhood events, or the nature of your character's inciting trauma." },
-];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/" },
-    { name: "Blog", url: "https://realwheelpicker.com/blog" },
-    { name: title, url: `https://realwheelpicker.com${canonical}` }
-  ]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="D&D Random Tables"
+  h1="D&D Random Tables on a Wheel: Encounters, NPCs, Loot and More"
+  lede="Random tables keep a game surprising for the Dungeon Master too. On a wheel the whole table can watch the result being drawn, which makes a bad encounter feel like fate rather than a DM's choice. Here are original tables ready to spin, and how to keep rare results rare."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <section id="why" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Why a wheel at the table</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Dice stay the heart of the game: checks, attacks and damage belong to the players' hands. A wheel earns its place elsewhere: tables the players should see being drawn (the weather on a long march, the reward in a chest), long lists no single die covers (forty NPC names), and online games, where a shared screen shows the spin to everyone. It also takes a decision off the DM: the patrol that finds the party is the wheel's doing.
+    </p>
+  </section>
 
-      <!-- Hero -->
-      <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-primary font-medium">
-          <Dice5 size={16} className="text-primary" />
-          <span>Tabletop RPG</span>
-          <span class="text-muted-foreground">·</span>
-          <span class="text-muted-foreground">11 min read</span>
-        </div>
-        <h1 class="text-3xl font-bold text-foreground leading-tight">
-          D&D Random Wheel: 40+ Tables for Encounters, NPCs, Weather & Wild Magic
-        </h1>
-        <p class="text-lg text-muted-foreground">
-          Your players just took a left turn. You had 45 minutes of content for a right turn. The random wheel is every DM's best improvisation tool — it generates the unexpected instantly, makes decisions feel cosmically random, and keeps you from defaulting to "you see a goblin" for the fifth time this arc. Here are 40+ tables you can paste directly into your wheel.
-        </p>
-      </header>
+  <section id="weights" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Rare results: turning die ranges into weights</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Printed tables make some results rare by giving them fewer numbers. A wheel does the same with weights: an entry's weight is the count of numbers it covers.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">d20 range</th><th scope="col">Result</th><th scope="col">Weight</th><th scope="col">Chance</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1–8</th><td>Nothing happens</td><td>8</td><td>40%</td></tr>
+          <tr><th scope="row">9–14</th><td>Travelers</td><td>6</td><td>30%</td></tr>
+          <tr><th scope="row">15–18</th><td>Wild animals</td><td>4</td><td>20%</td></tr>
+          <tr><th scope="row">19–20</th><td>Ambush</td><td>2</td><td>10%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Tables rolled on 2d6 favor the middle: a 7 comes up six times as often as a 2 or a 12. To copy that on a wheel, give the eleven results (2 to 12) the weights 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1. The <a href="/weighted-random-picker">weighted picker</a> prints each entry's percentage and can simulate 10,000 spins to show you the spread.
+    </p>
+  </section>
 
-      <!-- ToC -->
-      <nav class="ruled">
-        <h2 class="text-foreground font-semibold mb-3">Tables in this guide</h2>
-        <ol class="space-y-1.5 text-sm text-muted-foreground">
-          <li><a href="#use-cases" class="hover:text-primary transition-colors">1. How DMs use random wheels at the table</a></li>
-          <li><a href="#encounters" class="hover:text-primary transition-colors">2. Random encounter table (15 entries)</a></li>
-          <li><a href="#npcs" class="hover:text-primary transition-colors">3. NPC personality + voice tables</a></li>
-          <li><a href="#wild-magic" class="hover:text-primary transition-colors">4. Wild magic surge table (15 entries)</a></li>
-          <li><a href="#weather" class="hover:text-primary transition-colors">5. Weather conditions table</a></li>
-          <li><a href="#loot" class="hover:text-primary transition-colors">6. Loot table (15 entries)</a></li>
-          <li><a href="#quests" class="hover:text-primary transition-colors">7. Quest hook table (10 entries)</a></li>
-          <li><a href="#tavern" class="hover:text-primary transition-colors">8. Tavern menu</a></li>
-        </ol>
-      </nav>
+  {SECTIONS.slice(0, 1).map((s) => (
+    <section id={s.id} class="space-y-4">
+      <h2 class="text-2xl font-bold text-foreground">{s.title}</h2>
+      <p class="text-muted-foreground leading-relaxed">{s.lede}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+            {s.rows.map((x) => (<tr><th scope="row" class="is-wrap">{x.r}</th><td>{x.d}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm"><a href={wheelLink(s.rows.map((x) => x.r), s.name)} class="link-ink">Spin this table</a></p>
+    </section>
+  ))}
 
-      <AdPlaceholder position="in-content" client:visible />
+  <section id="npcs" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">NPC quirks and voices</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Two spins give any innkeeper a personality: one quirk, one voice. Write down what came up: players remember the NPC who never sits with their back to a door.
+    </p>
+    <div class="space-y-3">
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">Quirks</p>
+        <p class="text-sm text-muted-foreground">{QUIRKS.join(" · ")}</p>
+        <p class="text-sm"><a href={wheelLink(QUIRKS, "NPC quirk")} class="link-ink">Spin a quirk</a></p>
+      </div>
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">Voices</p>
+        <p class="text-sm text-muted-foreground">{VOICES.join(" · ")}</p>
+        <p class="text-sm"><a href={wheelLink(VOICES, "NPC voice")} class="link-ink">Spin a voice</a></p>
+      </div>
+    </div>
+  </section>
 
-      <!-- Section 1: Use Cases -->
-      <section id="use-cases" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">1. How DMs Use Random Wheels at the Table</h2>
-        <p class="text-muted-foreground">
-          A random wheel isn't a replacement for a good campaign — it's the infrastructure for improvisation. Here's how experienced DMs use it:
-        </p>
-        <div class="space-y-3">
-          {wheelUseCases.map((item) => (
-            <div class="ruled flex gap-4">
-              <Scroll size={18} className="text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <p class="text-foreground font-semibold">{item.use}</p>
-                <p class="text-muted-foreground text-sm mt-1">{item.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Setup tip:</strong> Before your session, open 5-6 separate browser tabs — one per wheel type (encounters, NPCs, weather, loot, wild magic). Have them ready to spin. You can switch between them in seconds when players inevitably surprise you.</p>
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      <!-- Section 2: Encounters -->
-      <section id="encounters" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">2. Random Encounter Table (15 Entries)</h2>
-        <p class="text-muted-foreground">
-          These encounters are designed to be starting points, not scripts. Each one has room for expansion, negotiation, or a completely different direction based on what your players do.
-        </p>
-        <div class="ruled">
-          <p class="text-muted-foreground text-xs mb-3 font-semibold uppercase">Copy to your wheel — one per line</p>
-          <ul class="space-y-2">
-            {encounterTypes.map((enc, i) => (
-              <li class="flex items-start gap-3 text-muted-foreground text-sm">
-                <span class="text-primary font-mono w-6 flex-shrink-0">{i + 1}.</span>
-                {enc}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="text-muted-foreground text-sm">
-          <strong>Customization tip:</strong> Replace generic monsters with monsters native to your campaign's current region. "Pack of dire wolves" becomes "Pack of shadow wolves" in the cursed forest. The structure stays the same; the flavor becomes yours.
-        </p>
-      </section>
+  {SECTIONS.slice(1, 3).map((s) => (
+    <section id={s.id} class="space-y-4">
+      <h2 class="text-2xl font-bold text-foreground">{s.title}</h2>
+      <p class="text-muted-foreground leading-relaxed">{s.lede}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+            {s.rows.map((x) => (<tr><th scope="row" class="is-wrap">{x.r}</th><td>{x.d}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm"><a href={wheelLink(s.rows.map((x) => x.r), s.name)} class="link-ink">Spin this table</a></p>
+    </section>
+  ))}
 
-      <!-- Section 3: NPCs -->
-      <section id="npcs" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">3. NPC Personality + Voice Tables</h2>
-        <p class="text-muted-foreground">
-          Two wheels: one for personality, one for speech pattern. Spin both for an instant NPC you can play immediately without any prep.
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="ruled">
-            <h3 class="text-foreground font-semibold mb-3">Personality Wheel</h3>
-            <ul class="space-y-1.5">
-              {npcPersonalities.map((p, i) => (
-                <li class="text-muted-foreground text-sm flex items-start gap-2">
-                  <span class="text-primary font-mono text-xs w-5 flex-shrink-0">{i + 1}.</span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="ruled">
-            <h3 class="text-foreground font-semibold mb-3">Voice/Speech Wheel</h3>
-            <ul class="space-y-1.5">
-              {npcVoices.map((v, i) => (
-                <li class="text-muted-foreground text-sm flex items-start gap-2">
-                  <span class="text-primary font-mono text-xs w-5 flex-shrink-0">{i + 1}.</span>
-                  {v}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div class="callout">
-          <p class="text-primary text-sm"><strong>DM tip:</strong> Spin personality first, then spin voice. A paranoid NPC who speaks only in questions is a completely different roleplay challenge than a paranoid NPC who is gravelly and dramatic. Two spins, infinite combinations.</p>
-        </div>
-      </section>
+  <section id="hooks" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Quest hooks</h2>
+    <p class="text-muted-foreground leading-relaxed">Ten openings for a session or a side quest. Spin one before the game, or let the players spin when they ask “what's going on in town?”.</p>
+    <ol class="list-decimal pl-5 space-y-1.5 text-muted-foreground">
+      {HOOKS.map((h) => <li>{h}</li>)}
+    </ol>
+    <p class="text-sm"><a href={wheelLink(HOOKS, "Quest hook")} class="link-ink">Spin a quest hook</a></p>
+  </section>
 
-      <!-- Section 4: Wild Magic -->
-      <section id="wild-magic" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">4. Wild Magic Surge Table (15 Entries)</h2>
-        <p class="text-muted-foreground">
-          The official Wild Magic Surge table is great — but it's a d100 table in a book. A spin wheel is faster, visible to the whole table, and can be customized for your campaign's tone. These entries lean comedic but have real gameplay consequences.
-        </p>
-        <div class="ruled">
-          <ul class="space-y-2">
-            {wildMagicSurges.map((surge, i) => (
-              <li class="flex items-start gap-3 text-muted-foreground text-sm">
-                <Sparkles size={14} className="text-primary mt-0.5 flex-shrink-0" />
-                {surge}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="text-muted-foreground text-sm">
-          Want a darker tone? Replace comedic entries with: "The caster ages 1d10 years," "Nearest creature takes 3d6 necrotic damage," or "A portal to the Shadowfell opens for 1 minute." Same wheel structure, completely different atmosphere.
-        </p>
-      </section>
+  <section id="tavern" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Taverns: names and menu</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Two wheels make a tavern name (The + adjective + noun: The Crooked Goose, The Silver Boar); a third sets tonight's menu.
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5 text-muted-foreground">
+      <li><a href={wheelLink(ADJ, "Tavern adjective")} class="link-ink">Adjectives</a>: {ADJ.join(", ")}</li>
+      <li><a href={wheelLink(NOUN, "Tavern noun")} class="link-ink">Nouns</a>: {NOUN.join(", ")}</li>
+      <li><a href={wheelLink(MENU, "Tavern menu")} class="link-ink">Menu</a>: {MENU.join(", ")}</li>
+    </ul>
+  </section>
 
-      <!-- Section 5: Weather -->
-      <section id="weather" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5. Weather Conditions Table</h2>
-        <p class="text-muted-foreground">
-          Weather is underused in D&D. It creates atmosphere, adds mechanical complexity, and makes the world feel like it has its own agenda. Spin this at the start of each travel day.
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {weatherConditions.map((w, i) => (
-            <div class="bg-card border border-border rounded-lg p-3 flex items-start gap-2">
-              <span class="text-primary font-mono text-xs w-5 flex-shrink-0">{i + 1}.</span>
-              <p class="text-muted-foreground text-sm">{w}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Section 6: Loot -->
-      <section id="loot" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">6. Loot Table (15 Entries)</h2>
-        <p class="text-muted-foreground">
-          Loot tables in D&D often produce either boring gold or game-breaking magic items. This table leans toward interesting low-magic finds that create stories, not just stats.
-        </p>
-        <div class="ruled">
-          <ul class="space-y-2">
-            {lootTableItems.map((item, i) => (
-              <li class="flex items-start gap-3 text-muted-foreground text-sm">
-                <span class="text-amber-700 dark:text-amber-300 font-mono text-xs w-5 flex-shrink-0">{i + 1}.</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <!-- Section 7: Quest Hooks -->
-      <section id="quests" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">7. Quest Hook Table (10 Entries)</h2>
-        <p class="text-muted-foreground">
-          These hooks are designed to subvert expectations — the obvious interpretation isn't the right one. They reward players who investigate before assuming.
-        </p>
-        <div class="space-y-2">
-          {questHooks.map((hook, i) => (
-            <div class="ruled flex items-start gap-3">
-              <Star size={14} className="text-primary mt-0.5 flex-shrink-0" />
-              <p class="text-muted-foreground text-sm">{hook}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Section 8: Tavern Menu -->
-      <section id="tavern" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">8. Tavern Menu</h2>
-        <p class="text-muted-foreground">
-          When players ask "what's on the menu?" this wheel gives you an immediate answer instead of "uh... stew." Use this during any tavern scene.
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {tavernMenuItems.map((item, i) => (
-            <div class="bg-card border border-border rounded-lg p-3">
-              <p class="text-muted-foreground text-sm">{item}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="cta-band space-y-4">
-        <Dice5 size={40} className="text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Build Your D&D Random Wheel</h2>
-        <p class="text-muted-foreground max-w-lg mx-auto">
-          Copy any table above, paste it into Real Wheel Picker, and spin. Ready for your players' next unexpected turn.
-        </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
-          Open the D&D Wheel <ArrowRight size={18} className="text-foreground" />
-        </a>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  {SECTIONS.slice(3).map((s) => (
+    <section id={s.id} class="space-y-4">
+      <h2 class="text-2xl font-bold text-foreground">{s.title}</h2>
+      <p class="text-muted-foreground leading-relaxed">{s.lede}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            {s.rows.map((x) => (<tr><th scope="row" class="is-wrap">{x.r}</th><td>{x.d}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm"><a href={wheelLink(s.rows.map((x) => x.r), s.name)} class="link-ink">Spin this table</a></p>
+      <p class="text-muted-foreground leading-relaxed">For fantasy names, creatures and quests in one place, try the <a href="/fantasy-wheel-spinner">fantasy wheel</a>; for game night beyond the RPG, the <a href="/blog/game-night-wheel">game night guide</a>.</p>
+    </section>
+  ))}
+</Guide>

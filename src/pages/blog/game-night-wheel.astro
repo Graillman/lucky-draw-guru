@@ -1,348 +1,162 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Game night: filter the shelf by players and time, then spin the shortlist.
+// Player counts and lengths are the publishers' box figures for each game.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, Star, Clock, Users, Gamepad2, Dice5, Trophy } from 'lucide-react';
+import { wheelLink } from './_wheel';
 
-const title = "Game Night Wheel: 60+ Games by Player Count, Time and Mood";
-const description = "Stop arguing about what to play. A game night wheel picks your next board, card or party game. 60+ game ideas sorted by group size, time and mood.";
-const canonical = "/blog/game-night-wheel";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": `https://realwheelpicker.com${canonical}`,
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-09",
-  "dateModified": "2026-04-09",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": `https://realwheelpicker.com${canonical}` }
+const slug = "/blog/game-night-wheel";
+
+interface Game { g: string; p: string; t: string }
+
+const TOC = [
+  { id: "filter", label: "Filter first, then spin" },
+  { id: "quick", label: "Quick games, under 30 minutes" },
+  { id: "medium", label: "An evening's game, 30 to 90 minutes" },
+  { id: "heavy", label: "Long games, 90 minutes and more" },
+  { id: "party", label: "Party games for big groups" },
+  { id: "formats", label: "Four ways to let the wheel choose" },
+];
+
+const QUICK: Game[] = [
+  { g: "Sushi Go!", p: "2–5", t: "15 min" },
+  { g: "Love Letter", p: "2–6", t: "20 min" },
+  { g: "Exploding Kittens", p: "2–5", t: "15 min" },
+  { g: "Coup", p: "2–6", t: "15 min" },
+  { g: "The Mind", p: "2–4", t: "20 min" },
+  { g: "Hanabi", p: "2–5", t: "25 min" },
+  { g: "Spot It! (Dobble)", p: "2–8", t: "15 min" },
+];
+const MEDIUM: Game[] = [
+  { g: "Ticket to Ride", p: "2–5", t: "30–60 min" },
+  { g: "Carcassonne", p: "2–5", t: "35 min" },
+  { g: "Azul", p: "2–4", t: "30–45 min" },
+  { g: "Splendor", p: "2–4", t: "30 min" },
+  { g: "King of Tokyo", p: "2–6", t: "30 min" },
+  { g: "7 Wonders", p: "3–7", t: "30 min" },
+  { g: "Pandemic", p: "2–4", t: "45 min" },
+  { g: "Wingspan", p: "1–5", t: "40–70 min" },
+];
+const HEAVY: Game[] = [
+  { g: "Catan", p: "3–4", t: "60–120 min" },
+  { g: "Brass: Birmingham", p: "2–4", t: "60–120 min" },
+  { g: "Scythe", p: "1–5", t: "90–115 min" },
+  { g: "Terraforming Mars", p: "1–5", t: "120 min" },
+  { g: "Twilight Imperium (4th edition)", p: "3–6", t: "4–8 hours" },
+];
+const PARTY: Game[] = [
+  { g: "Codenames", p: "2–8+", t: "15 min" },
+  { g: "Just One", p: "3–7", t: "20 min" },
+  { g: "Wavelength", p: "2–12", t: "30–45 min" },
+  { g: "Telestrations", p: "4–8", t: "30 min" },
+  { g: "One Night Ultimate Werewolf", p: "3–10", t: "10 min" },
+  { g: "Uno", p: "2–10", t: "about 30 min" },
+];
+
+const SECTIONS = [
+  { id: "quick", title: "Quick games, under 30 minutes", lede: "Openers, closers and games for a weeknight. A wheel of these can be spun three times in an evening.", games: QUICK },
+  { id: "medium", title: "An evening's game, 30 to 90 minutes", lede: "The heart of most game nights. Check the player count before anything else.", games: MEDIUM },
+  { id: "heavy", title: "Long games, 90 minutes and more", lede: "Decide these before the evening, not at 9 pm: spin on the group chat in the afternoon so someone can set up.", games: HEAVY },
+  { id: "party", title: "Party games for big groups", lede: "Easy to teach, loud, and good with people who do not play board games.", games: PARTY },
+];
+
+const FAQ = [
+  { q: "How do you choose a game for game night?", a: "Filter first: how many players are there, how much time do you have, and does the group want to talk or think? Put the five to eight games that fit on a wheel and spin. Everyone may veto one game before the spin, nobody after." },
+  { q: "What is a game night wheel?", a: "A spinner loaded with the games you own (or a category of them). It ends the twenty minutes of \"I don't mind, what do you want to play?\" with a result everyone agreed to accept before it was drawn." },
+  { q: "How do you make sure every game gets played?", a: "Run a challenge: put every unplayed game on the wheel with Elimination mode on, spin one per game night, and play until the wheel is empty." },
+  { q: "How do you decide who goes first in a board game?", a: "Spin the players' names on the <a href=\"/templates/who-goes-first-wheel\">who goes first wheel</a>, or use the rule printed in the game, which is often more fun than chance." },
+];
+
+const CTA = {
+  title: "Spin tonight's game",
+  text: "Paste your shortlist or open the board game picker. Free, no account.",
+  primary: { href: "/templates/board-game-picker", label: "Board game picker" },
+  secondary: { href: "/random-team-generator", label: "Make teams" },
 };
-
-const quickGames = [
-  { name: "Codenames", players: "4-8", time: "15-30 min", type: "Word/Teams", verdict: "Highly replayable" },
-  { name: "Sushi Go Party!", players: "2-8", time: "20 min", type: "Card Drafting", verdict: "Fast, hits different every game" },
-  { name: "Wavelength", players: "2-12", time: "30 min", type: "Social Deduction", verdict: "Best for larger groups" },
-  { name: "Just One", players: "3-7", time: "20 min", type: "Cooperative Word", verdict: "Genuinely funny" },
-  { name: "Coup", players: "2-6", time: "15 min", type: "Bluffing", verdict: "Brutal, addictive" },
-  { name: "Love Letter", players: "2-6", time: "20 min", type: "Card/Deduction", verdict: "Perfect filler game" },
-  { name: "Skull", players: "3-6", time: "15 min", type: "Bluffing", verdict: "Simple rules, deep reads" },
-  { name: "The Mind", players: "2-4", time: "15 min", type: "Cooperative", verdict: "Terrifyingly tense" },
-];
-
-const mediumGames = [
-  { name: "Ticket to Ride", players: "2-5", time: "45-75 min", type: "Strategy/Routes", verdict: "Gateway classic" },
-  { name: "Catan", players: "3-4", time: "60-120 min", type: "Resource Trading", verdict: "The one everyone knows" },
-  { name: "7 Wonders", players: "2-7", time: "30-45 min", type: "Card Drafting", verdict: "Scales incredibly well" },
-  { name: "Pandemic", players: "2-4", time: "45-60 min", type: "Cooperative", verdict: "Genuinely stressful" },
-  { name: "Azul", players: "2-4", time: "30-45 min", type: "Pattern/Abstract", verdict: "Beautiful, meditative" },
-  { name: "Carcassonne", players: "2-5", time: "30-45 min", type: "Tile Laying", verdict: "Perfect teach game" },
-  { name: "Splendor", players: "2-4", time: "30 min", type: "Engine Building", verdict: "Smooth, satisfying" },
-  { name: "Betrayal at House on the Hill", players: "3-6", time: "60 min", type: "Horror/Traitor", verdict: "Different every time" },
-];
-
-const heavyGames = [
-  { name: "Gloomhaven: Jaws of the Lion", players: "1-4", time: "60-120 min", type: "Dungeon Crawler", verdict: "Campaign game, commitment required" },
-  { name: "Wingspan", players: "1-5", time: "45-70 min", type: "Engine Building", verdict: "Gorgeous, calm competition" },
-  { name: "Viticulture Essential Edition", players: "2-6", time: "45-90 min", type: "Worker Placement", verdict: "Thematic, forgiving for new players" },
-  { name: "Everdell", players: "1-4", time: "40-80 min", type: "Worker Placement", verdict: "Stunning production" },
-  { name: "Root", players: "2-4", time: "60-90 min", type: "Asymmetric Strategy", verdict: "Very different each faction" },
-];
-
-const partyGames = [
-  { name: "Jackbox Party Pack (digital)", players: "3-10", time: "60-90 min", type: "Trivia/Drawing", verdict: "Remote-friendly, always fresh" },
-  { name: "Fibbage", players: "2-8", time: "30 min", type: "Bluffing/Trivia", verdict: "Hilarious every time" },
-  { name: "Drawful 2", players: "3-8", time: "30 min", type: "Drawing/Guessing", verdict: "Drawing skills irrelevant" },
-  { name: "Werewolf (social deduction)", players: "6-20", time: "30 min", type: "Social Deduction", verdict: "Large group winner" },
-  { name: "Two Truths and a Lie", players: "3+", time: "20 min", type: "Social", verdict: "No components needed" },
-  { name: "Quiplash", players: "3-8", time: "30 min", type: "Party/Humor", verdict: "Clean + adult modes" },
-];
-
-const wheelStrategies = [
-  {
-    name: "The Pre-Filtered Wheel",
-    how: "Before anyone arrives, you narrow the wheel to only games that fit: time available, player count, who's there. Then spin freely from the shortlist.",
-    advantage: "Everyone agrees to the method upfront — no post-spin complaining"
-  },
-  {
-    name: "The Vibe Wheel",
-    how: "Your wheel has moods, not games: Competitive / Cooperative / Party / Chill / Strategic / Quick. Spin for a vibe, then choose a game that fits.",
-    advantage: "Sets energy expectations before game selection begins"
-  },
-  {
-    name: "The Collection Wheel",
-    how: "List every game you own. Spin blindly. Whatever comes up, you play — no exceptions.",
-    advantage: "Forces you to play games that have been shelved for years"
-  },
-  {
-    name: "The New Game Wheel",
-    how: "A separate wheel of games you own but haven't played yet, or games on your wishlist to try.",
-    advantage: "Ensures the group actually learns new games instead of defaulting to the familiar"
-  },
-  {
-    name: "The Tournament Bracket",
-    how: "Spin 8 games into a bracket. Majority votes eliminate each game head-to-head until one wins.",
-    advantage: "Democratic but with structure — the wheel provides the bracket, people vote from there"
-  },
-];
-
-const hostingTips = [
-  { tip: "Confirm attendance 48h before", detail: "Player count determines what's possible. A 6-player party can't play most 4-player games." },
-  { tip: "Set a game-start time, not a party start time", detail: "\"We're spinning the wheel at 7:30\" creates urgency and prevents 45-minute arrivals-and-settling lag." },
-  { tip: "Have a teach-ready person for each game", detail: "When the wheel lands, someone should be ready to teach in under 5 minutes. Rotate this responsibility." },
-  { tip: "Prepare a snack break between games", detail: "15 minutes of food + chat resets the energy. The second game often goes better than the first." },
-  { tip: "End on a win, not on exhaustion", detail: "The best game nights stop while people still want more. Not everyone needs to pass out at 2am for it to be a success." },
-];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/" },
-    { name: "Blog", url: "https://realwheelpicker.com/blog" },
-    { name: title, url: `https://realwheelpicker.com${canonical}` }
-  ]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Game Night Wheel"
+  h1="Game Night Wheel: Pick Tonight's Game by Players and Time"
+  lede="Game night has a known enemy: twenty minutes in front of the shelf while nobody wants to choose. A wheel ends it, as long as it only holds games that fit tonight. Filter by players and time, spin the shortlist, play. Lists below, with the player counts and lengths printed on each box."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Count the players, decide how long you have, shortlist the five to eight games that fit, let everyone veto one, then spin. For a game everybody has been avoiding, use Elimination mode and work through the shelf one night at a time.</p>
+  </aside>
 
-      <!-- Hero -->
-      <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-primary font-medium">
-          <Gamepad2 size={16} className="text-primary" />
-          <span>Entertainment</span>
-          <span class="text-muted-foreground">·</span>
-          <span class="text-muted-foreground">10 min read</span>
-        </div>
-        <h1 class="text-3xl font-bold text-foreground leading-tight">
-          Game Night Wheel: 60+ Games Sorted by Player Count, Time & Vibe
-        </h1>
-        <p class="text-lg text-muted-foreground">
-          You've gathered 6 people, set out the snacks, and now everyone is staring at the game shelf for 25 minutes having the same argument: "What do you want to play?" "I don't know, what do you want to play?" The game night wheel ends this. Spin once, play immediately.
-        </p>
-      </header>
+  <section id="filter" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">Filter first, then spin</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Players</h3>
+        <p>The count tonight, not the usual one. A great four-player game is a bad choice for six.</p>
+      </li>
+      <li>
+        <h3>Time</h3>
+        <p>How long until people need to leave, minus the time to teach a new game (often as long as a first turn round).</p>
+      </li>
+      <li>
+        <h3>Mood</h3>
+        <p>Talking and laughing (party games), thinking quietly (strategy), working together (cooperative). Ask, it takes ten seconds.</p>
+      </li>
+      <li>
+        <h3>Shortlist, veto, spin</h3>
+        <p>Five to eight games that fit. Each person may veto one before the spin; after the spin, the result stands. Paste the shortlist into the <a href="/templates/board-game-picker">board game picker</a> and spin.</p>
+      </li>
+    </ol>
+  </section>
 
-      <!-- ToC -->
-      <nav class="ruled">
-        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-muted-foreground">
-          <li><a href="#strategies" class="hover:text-primary transition-colors">1. Five ways to use a game night wheel</a></li>
-          <li><a href="#quick" class="hover:text-primary transition-colors">2. Quick games (under 30 min) — 8 options</a></li>
-          <li><a href="#medium" class="hover:text-primary transition-colors">3. Medium games (30-90 min) — 8 options</a></li>
-          <li><a href="#heavy" class="hover:text-primary transition-colors">4. Heavy games (90+ min) — for the committed</a></li>
-          <li><a href="#party" class="hover:text-primary transition-colors">5. Party games for large groups</a></li>
-          <li><a href="#hosting" class="hover:text-primary transition-colors">6. Game night hosting tips</a></li>
-          <li><a href="#setup" class="hover:text-primary transition-colors">7. Building your wheel by game collection</a></li>
-        </ol>
-      </nav>
-
-      <AdPlaceholder position="in-content" client:visible />
-
-      <!-- Section 1: Strategies -->
-      <section id="strategies" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">1. Five Ways to Use a Game Night Wheel</h2>
-        <p class="text-muted-foreground">
-          Not all game night wheels are equal. The strategy you use changes the dynamics of the evening. Here are five formats, from most random to most structured:
-        </p>
-        <div class="space-y-4">
-          {wheelStrategies.map((s, i) => (
-            <div class="ruled">
-              <div class="flex items-start gap-3">
-                <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
-                <div>
-                  <h3 class="text-foreground font-bold">{s.name}</h3>
-                  <p class="text-muted-foreground text-sm mt-1">{s.how}</p>
-                  <p class="text-green-700 dark:text-green-400 text-sm mt-2"><strong>Advantage:</strong> {s.advantage}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Our recommendation:</strong> The Pre-Filtered Wheel for first-time group nights. The Collection Wheel for regular groups who know their library. The Vibe Wheel when group dynamics are unpredictable.</p>
-        </div>
-      </section>
-
-      <!-- Section 2: Quick Games -->
-      <section id="quick" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">2. Quick Games (Under 30 Minutes)</h2>
-        <p class="text-muted-foreground">
-          Perfect for the first game of the night while people are still arriving, or the last game when energy is fading. These games teach quickly and run fast enough that you can play 2-3 rounds in an evening.
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b border-border">
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Game</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Players</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Time</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Type</th>
-                <th class="text-left text-muted-foreground font-medium py-2">Note</th>
+  {SECTIONS.map((s, i) => (
+    <section id={s.id} class="space-y-4">
+      <h2 class="text-2xl font-bold text-foreground">{s.title}</h2>
+      <p class="text-muted-foreground leading-relaxed">{s.lede}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Game</th><th scope="col">Players</th><th scope="col">Length</th></tr>
+          </thead>
+          <tbody>
+            {s.games.map((r) => (
+              <tr>
+                <th scope="row" class="is-wrap">{r.g}</th>
+                <td>{r.p}</td>
+                <td>{r.t}</td>
               </tr>
-            </thead>
-            <tbody>
-              {quickGames.map((g, i) => (
-                <tr class={`border-b border-border ${i % 2 === 0 ? 'bg-muted/50' : ''}`}>
-                  <td class="text-foreground font-medium py-3 pr-3">{g.name}</td>
-                  <td class="text-primary py-3 pr-3 text-xs">{g.players}</td>
-                  <td class="text-amber-700 dark:text-amber-300 py-3 pr-3 text-xs">{g.time}</td>
-                  <td class="text-muted-foreground py-3 pr-3 text-xs">{g.type}</td>
-                  <td class="text-green-700 dark:text-green-400 py-3 text-xs">{g.verdict}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm"><a href={wheelLink(s.games.map((r) => r.g.replace(/,/g, "")), s.title)} class="link-ink">Spin these games</a></p>
+      {i === 1 && <AdPlaceholder position="mid-article-1" client:visible />}
+    </section>
+  ))}
 
-      <!-- Section 3: Medium Games -->
-      <section id="medium" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">3. Medium Games (30–90 Minutes)</h2>
-        <p class="text-muted-foreground">
-          The sweet spot for most game nights. Enough depth to feel satisfying, short enough to play twice or follow with a quick game. These are the backbone of any game library.
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b border-border">
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Game</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Players</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Time</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-3">Type</th>
-                <th class="text-left text-muted-foreground font-medium py-2">Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mediumGames.map((g, i) => (
-                <tr class={`border-b border-border ${i % 2 === 0 ? 'bg-muted/50' : ''}`}>
-                  <td class="text-foreground font-medium py-3 pr-3">{g.name}</td>
-                  <td class="text-primary py-3 pr-3 text-xs">{g.players}</td>
-                  <td class="text-amber-700 dark:text-amber-300 py-3 pr-3 text-xs">{g.time}</td>
-                  <td class="text-muted-foreground py-3 pr-3 text-xs">{g.type}</td>
-                  <td class="text-green-700 dark:text-green-400 py-3 text-xs">{g.verdict}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Section 4: Heavy Games -->
-      <section id="heavy" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">4. Heavy Games (90+ Minutes)</h2>
-        <p class="text-muted-foreground">
-          These need planning — a dedicated game night with the right group, no early departures, and everyone bought in before sitting down. Don't spin a random wheel for these. Put them in their own "committed group" wheel for special occasions.
-        </p>
-        <div class="grid grid-cols-1 gap-3">
-          {heavyGames.map((g) => (
-            <div class="ruled">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-foreground font-semibold">{g.name}</h3>
-                <div class="flex items-center gap-3 text-xs">
-                  <span class="text-primary">{g.players} players</span>
-                  <span class="text-amber-700 dark:text-amber-300">{g.time}</span>
-                </div>
-              </div>
-              <p class="text-muted-foreground text-sm mt-1">{g.type} · <span class="text-green-700 dark:text-green-400">{g.verdict}</span></p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Section 5: Party Games -->
-      <section id="party" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5. Party Games for Large Groups (6–20 People)</h2>
-        <p class="text-muted-foreground">
-          Most board games cap at 5-6 players. When you have 8, 10, or 12 people, you need dedicated party games or digital options that everyone can join from their phone.
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {partyGames.map((g) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold text-sm">{g.name}</h3>
-              <div class="flex items-center gap-2 mt-1">
-                <Users size={12} className="text-primary" />
-                <span class="text-primary text-xs">{g.players}</span>
-                <Clock size={12} className="text-amber-700 dark:text-amber-300 ml-2" />
-                <span class="text-amber-700 dark:text-amber-300 text-xs">{g.time}</span>
-              </div>
-              <p class="text-muted-foreground text-xs mt-1">{g.verdict}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Section 6: Hosting Tips -->
-      <section id="hosting" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">6. Game Night Hosting Tips</h2>
-        <div class="space-y-3">
-          {hostingTips.map((item) => (
-            <div class="ruled flex gap-4">
-              <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
-              <div>
-                <p class="text-foreground font-semibold text-sm">{item.tip}</p>
-                <p class="text-muted-foreground text-sm mt-1">{item.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Section 7: Setup -->
-      <section id="setup" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">7. Building Your Wheel by Game Collection</h2>
-        <p class="text-muted-foreground">
-          The most practical game night wheel is built from games you actually own. Here's how to structure it:
-        </p>
-        <ol class="space-y-3">
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
-            <div>
-              <p class="text-foreground font-semibold">List all your games</p>
-              <p class="text-muted-foreground text-sm">Go shelf by shelf. Include digital/app games. Most people own 20-40 games but only regularly play 5.</p>
-            </div>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-            <div>
-              <p class="text-foreground font-semibold">Tag each with: time, min players, max players, complexity</p>
-              <p class="text-muted-foreground text-sm">Use BoardGameGeek for accurate player counts and play times.</p>
-            </div>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-            <div>
-              <p class="text-foreground font-semibold">Create 3 separate wheels: Quick / Evening / Heavy</p>
-              <p class="text-muted-foreground text-sm">Bookmark each one. Spin the appropriate wheel based on the night's constraints.</p>
-            </div>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <div>
-              <p class="text-foreground font-semibold">Add or remove games as your collection changes</p>
-              <p class="text-muted-foreground text-sm">Update the wheel when you get new games or trade away ones you've outgrown.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <!-- CTA -->
-      <section class="cta-band space-y-4">
-        <Trophy size={40} className="text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Ready to Spin for Tonight's Game?</h2>
-        <p class="text-muted-foreground max-w-lg mx-auto">
-          Add your games, set your filters, and let the wheel decide. No more 20-minute debates — just play.
-        </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
-          Open the Game Night Wheel <ArrowRight size={18} className="text-foreground" />
-        </a>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="formats" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Four ways to let the wheel choose</h2>
+    <div class="space-y-3">
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">Each player adds one</p>
+        <p class="text-sm text-muted-foreground">Everyone puts one game on the wheel. One spin, and nobody can complain that their choice was ignored.</p>
+      </div>
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">Votes as odds</p>
+        <p class="text-sm text-muted-foreground">Each game gets as many votes as people who want it, as its weight on the <a href="/weighted-random-picker">weighted picker</a>: popular games are likelier, but every game in the running keeps a chance.</p>
+      </div>
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">The shelf challenge</p>
+        <p class="text-sm text-muted-foreground">Every game you own but have not played this year, on a wheel with Elimination mode on: one per game night until the wheel is empty.</p>
+      </div>
+      <div class="ruled space-y-1">
+        <p class="font-semibold text-foreground">Two wheels for teams</p>
+        <p class="text-sm text-muted-foreground">Spin the game, then make the teams with the <a href="/random-team-generator">random team generator</a>, and the first player with the <a href="/templates/who-goes-first-wheel">who goes first wheel</a>.</p>
+      </div>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Video games instead? The <a href="/templates/video-game-picker">video game picker</a> works the same way. Running a tabletop RPG? The <a href="/blog/dnd-random-wheel">D&amp;D random tables guide</a> puts encounters and loot on wheels. And for a party: <a href="/blog/truth-or-dare-wheel">how to play truth or dare</a>.
+    </p>
+  </section>
+</Guide>

@@ -1,388 +1,209 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Raffle fundraisers for charities, schools and PTAs (the former school raffle
+// guide redirects to #schools). Sources read in December 2026: California AG
+// raffle page, IRS W-2G instructions (2026 thresholds), UK Gambling Commission.
+// General information, not legal advice.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, FileText, DollarSign, Shield, Users, Globe } from 'lucide-react';
 
-const title = "How to Run a Charity Raffle Online: Rules and Free Tools";
-const description = "How to run a legal charity raffle online: US state rules, UK Gambling Commission requirements, Canadian provincial laws, winner selection and a checklist.";
-const canonical = "/blog/charity-raffle-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": `https://realwheelpicker.com${canonical}`,
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-07",
-  "dateModified": "2026-04-07",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": `https://realwheelpicker.com${canonical}` }
+const slug = "/blog/charity-raffle-guide";
+
+const SRC = {
+  ca: "https://oag.ca.gov/charities/raffles",
+  w2g: "https://www.irs.gov/instructions/iw2g",
+  gcOnline: "https://www.gamblingcommission.gov.uk/public-and-players/print/fundraising-prize-draws-raffles-and-lotteries",
+  gcExempt: "https://www.gamblingcommission.gov.uk/public-and-players/guide/page/types-of-lottery-you-can-run-without-a-licence",
 };
 
-const usStates = [
-  { state: "California", license: "Required for prizes over $25,000", notes: "Must register with AG's office, file financial report within 30 days" },
-  { state: "New York", license: "Required — games of chance license", notes: "County clerk issues license, must be nonprofit 501(c)", },
-  { state: "Texas", license: "Not required if under $50,000/year", notes: "Cannot charge admission fee, must be charitable organization" },
-  { state: "Florida", license: "Required for prizes over $500", notes: "DBPR license, must post results publicly" },
-  { state: "Washington", license: "Required — charitable gaming license", notes: "Washington State Gambling Commission, strict financial reporting" },
-  { state: "Illinois", license: "Required for prizes over $5,000", notes: "Illinois Gaming Board, must have 35-member nonprofit" },
-  { state: "Pennsylvania", license: "Required — small games of chance permit", notes: "Local municipality issues permit, 50% of proceeds to charity" },
-  { state: "Colorado", license: "Required — bingo/raffle license", notes: "Secretary of State, gross receipts reporting required" },
+const TOC = [
+  { id: "lottery", label: "A raffle is a lottery: why that matters" },
+  { id: "permission", label: "Who may run one, and the permission you need" },
+  { id: "online", label: "Selling raffle tickets online" },
+  { id: "schools", label: "School and PTA raffles" },
+  { id: "formats", label: "Raffle formats: classic, basket, 50/50, reverse" },
+  { id: "prizes", label: "Getting prizes donated" },
+  { id: "tickets", label: "Raffle ticket prices and paper or digital tickets" },
+  { id: "draw", label: "The public draw" },
+  { id: "after", label: "Taxes, records and thanks" },
 ];
 
-const ukRules = [
-  { rule: "Small lotteries exemption", detail: "Prizes under £500, no rollover, tickets sold only at same event" },
-  { rule: "Private society lotteries", detail: "Members only, no external ticket sales, all proceeds to good cause" },
-  { rule: "Customer lotteries", detail: "On single premises only, no rollover, no profit" },
-  { rule: "Registered lotteries", detail: "Non-commercial only, register with Gambling Commission, prizes up to £50 per ticket" },
-  { rule: "Licensed lotteries", detail: "Full operator licence required, complex compliance, for large operations" },
+const FORMATS = [
+  { f: "Classic ticket raffle", how: "Numbered tickets with stubs; prizes drawn one by one, often the biggest last.", note: "The format regulators know best. Decide whether one ticket can win twice." },
+  { f: "Basket (tricky tray) raffle", how: "Each prize has its own box; buyers put tickets in the boxes of the prizes they want.", note: "Every prize gets its own draw from its own box: say so in the rules." },
+  { f: "50/50 raffle", how: "Half of the ticket money goes to the winner, half to the cause.", note: "No prize to source, but it is still a lottery, and some places restrict cash prizes or 50/50s specifically." },
+  { f: "Reverse raffle", how: "Tickets are drawn out one by one; the last ticket left wins.", note: "Turns a dinner into an evening of suspense. Draw numbers with the elimination wheel, which removes each number drawn." },
+  { f: "Classroom reward raffle", how: "A teacher hands out free tickets for effort or behavior; a Friday draw for small prizes.", note: "Nobody pays, so it is not a fundraising lottery: a classroom routine." },
 ];
 
-const canadaProvinces = [
-  { province: "Ontario", body: "Alcohol and Gaming Commission", notes: "Licence required for prizes over $500, application fee based on prize value" },
-  { province: "British Columbia", body: "Gaming Policy & Enforcement Branch", notes: "Must be registered charity, licence by prize tier" },
-  { province: "Quebec", body: "Régie des alcools, des courses et des jeux", notes: "Strict requirements, French-language compliance mandatory" },
-  { province: "Alberta", body: "Alberta Gaming, Liquor & Cannabis", notes: "Registered charity required, community licence for smaller events" },
+const FAQ = [
+  { q: "Is a charity raffle legal?", a: "A raffle (pay for a ticket, win by chance) is a lottery, so it is legal only where the law allows lotteries for good causes and on its conditions: in the US, state law, often with registration (California requires annual registration with the Attorney General and sends 90% of gross receipts to charitable purposes); in the UK, a licence, a local authority registration or one of the small exempt kinds; in Canada, a provincial licence." },
+  { q: "Can we sell raffle tickets online?", a: "It depends on where you are and where the buyers are. California says operating or conducting a raffle via the Internet is prohibited, though advertising online is allowed. In the UK, online lotteries need a Gambling Commission licence or a local authority registration. Selling tickets to people in other states or countries brings their laws in too." },
+  { q: "How do you run a school raffle?", a: "Check the school's or district's policy and who must hold the permission (often the PTA as a registered nonprofit), get prizes donated, number the tickets, have adults handle the money, and draw in public at a set time, with backups. Classroom reward raffles with free tickets are a different thing: no payment, no fundraising lottery." },
+  { q: "How should we draw raffle winners?", a: "In public, at the time and place stated on the tickets: from a drum of stubs, or by drawing ticket numbers on a projected screen with the <a href=\"/random-number-picker\">random number picker</a> (no repeats). Draw backups, read the numbers twice, and keep a list of what each number won." },
+  { q: "Do raffle winners pay tax in the US?", a: "Raffle prizes are gambling winnings. For payments made in 2026, the IRS asks the organizer to file Form W-2G when winnings reach $2,000 and are at least 300 times the ticket price, and to withhold 24% when winnings minus the ticket price exceed $5,000." },
 ];
 
-const documentationChecklist = [
-  "Proof of nonprofit/charitable status (501(c)(3), charity registration number)",
-  "Copy of raffle licence or exemption documentation",
-  "Complete list of all ticket purchasers with contact details",
-  "Ticket prices, total tickets printed vs. sold",
-  "Description and fair market value of all prizes",
-  "Winner selection method and timestamp (screen recording recommended)",
-  "Winner contact attempts and responses",
-  "Final financial report (gross proceeds, expenses, net to charity)",
-  "Post-draw audit signature if required by jurisdiction",
-];
+const CTA = {
+  title: "Draw the winning tickets in front of everyone",
+  text: "Ticket numbers drawn without repeats on a projected screen, or names on a wheel. Free, no sign-up.",
+  primary: { href: "/random-number-picker", label: "Random number picker" },
+  secondary: { href: "/wheel-spinner-for-presentations", label: "Full-screen official draw" },
+};
 
-const winnerSelectionBestPractices = [
-  { step: "Pre-commit", action: "Publish the full entry list 24h before the draw", why: "Shows no last-minute additions, builds trust" },
-  { step: "Live draw", action: "Stream on YouTube/Facebook Live with ticket count visible", why: "Real-time witness, timestamped record" },
-  { step: "Tool selection", action: "Use a CSPRNG-based wheel (not Math.random())", why: "Cryptographic randomness is auditable" },
-  { step: "Documentation", action: "Screen-record the entire selection process", why: "Evidence for disputes and regulatory filing" },
-  { step: "Announcement", action: "Contact winner within 48h, post publicly within 72h", why: "Regulatory requirement in most jurisdictions" },
-  { step: "Archive", action: "Keep all records for minimum 3 years", why: "Audit defense, IRS/HMRC requirements" },
-];
-
-const commonMistakes = [
-  { mistake: "Calling it a raffle when it's a sweepstakes", risk: "Legal misclassification — raffle requires ticket purchase, sweepstakes must be free entry" },
-  { mistake: "Selling tickets across state lines online", risk: "Triggers federal lottery laws — potentially illegal without federal exception" },
-  { mistake: "Using Math.random() or basic shuffle", risk: "Not auditably random — open to accusations of manipulation" },
-  { mistake: "Skipping financial reporting", risk: "Loss of nonprofit status, regulatory fines, personal liability for organizers" },
-  { mistake: "No winner contact documentation", risk: "Unclaimed prizes create legal liability; must show attempts were made" },
-  { mistake: "Giving prizes to organizers or their families", risk: "Automatic disqualification, potential fraud charges" },
+const SOURCES = [
+  { label: "California Attorney General: Charitable raffles", href: SRC.ca, note: "read in December 2026" },
+  { label: "IRS: Instructions for Forms W-2G and 5754 (2026 thresholds)", href: SRC.w2g, note: "read in December 2026" },
+  { label: "IRS: Publication 3079, Tax-Exempt Organizations and Gaming", href: "https://www.irs.gov/pub/irs-pdf/p3079.pdf", note: "read in December 2026" },
+  { label: "UK Gambling Commission: fundraising, prize draws, raffles and lotteries", href: SRC.gcOnline, note: "read in December 2026" },
+  { label: "UK Gambling Commission: types of lottery you can run without a licence", href: SRC.gcExempt, note: "read in December 2026" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/" },
-    { name: "Blog", url: "https://realwheelpicker.com/blog" },
-    { name: title, url: `https://realwheelpicker.com${canonical}` }
-  ]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Raffle Fundraiser"
+  h1="How to Run a Raffle Fundraiser: Charities, Schools and PTAs"
+  lede="A raffle raises money because people pay for a chance to win, and that same payment makes it a lottery in the eyes of the law. Here is who may run one and with what permission, what changes online, how schools and PTAs do it, and how to draw the winners so the evening ends with applause rather than suspicion."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Check the permission first (state, province or local authority), keep sales where they are allowed (often not online), get prizes donated, number every ticket, and draw in public at the stated time with backups. Not legal advice: the rules depend on where you are, so confirm with the authority that issues raffle permits there.</p>
+  </aside>
 
-      <!-- Hero -->
-      <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-primary font-medium">
-          <Shield size={16} className="text-primary" />
-          <span>Charity & Fundraising</span>
-          <span class="text-muted-foreground">·</span>
-          <span class="text-muted-foreground">12 min read</span>
-        </div>
-        <h1 class="text-3xl font-bold text-foreground leading-tight">
-          How to Run a Charity Raffle Online: Legal Requirements + Free Tools 2026
-        </h1>
-        <p class="text-lg text-muted-foreground">
-          Charity raffles raise billions every year. They also generate thousands of regulatory fines — usually because well-meaning organizers didn't know the rules. This guide covers the legal requirements in the US, UK, and Canada, plus how to pick winners in a way that's transparent, documented, and dispute-proof.
-        </p>
-        <div class="callout">
-          <div class="flex items-start gap-3">
-            <AlertTriangle size={20} className="text-amber-700 dark:text-amber-300 mt-0.5 flex-shrink-0" />
-            <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Disclaimer:</strong> This guide is for informational purposes only and does not constitute legal advice. Raffle laws vary by jurisdiction and change frequently. Always consult a lawyer familiar with charitable gaming laws in your specific location before running a raffle.</p>
-          </div>
-        </div>
-      </header>
+  <section id="lottery" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A raffle is a lottery: why that matters</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A prize, a winner picked by chance, a payment to take part: the IRS describes raffles as lotteries for exactly that reason, and the UK Gambling Commission says raffles and sweepstakes are lotteries too. Lotteries are reserved: to the state, and to good causes under conditions. A free prize draw is a different, lighter regime (see the <a href="/blog/giveaway-legal-guide">giveaway legal guide</a>), which is why some fundraisers sell something else (a programme, an entry to the event) and give the draw away for free. Be careful with that: a “free” draw open only to people who paid is likely still a lottery.
+    </p>
+  </section>
 
-      <!-- Table of Contents -->
-      <nav class="ruled">
-        <h2 class="text-foreground font-semibold mb-3">What's in this guide</h2>
-        <ol class="space-y-1.5 text-sm text-muted-foreground">
-          <li><a href="#raffle-vs-sweepstakes" class="hover:text-primary transition-colors">1. Raffle vs. sweepstakes — the legal difference that matters</a></li>
-          <li><a href="#us-states" class="hover:text-primary transition-colors">2. US state-by-state requirements</a></li>
-          <li><a href="#uk-rules" class="hover:text-primary transition-colors">3. UK Gambling Commission rules</a></li>
-          <li><a href="#canada" class="hover:text-primary transition-colors">4. Canadian provincial licensing</a></li>
-          <li><a href="#online-raffles" class="hover:text-primary transition-colors">5. The problem with online ticket sales across borders</a></li>
-          <li><a href="#winner-selection" class="hover:text-primary transition-colors">6. How to pick winners transparently</a></li>
-          <li><a href="#documentation" class="hover:text-primary transition-colors">7. Documentation checklist</a></li>
-          <li><a href="#mistakes" class="hover:text-primary transition-colors">8. Common mistakes that get charities in trouble</a></li>
-        </ol>
-      </nav>
+  <section id="permission" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Who may run one, and the permission you need</h2>
+    <h3 class="text-lg font-semibold text-foreground">United States: state by state</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Raffles are governed by state law, and most states allow them only for qualified nonprofits, often with a licence or registration. California is a typical example of the detail involved: only eligible nonprofits that have done business in the state for a year may hold raffles; they register with the Attorney General every year (before any ticket is sold, at least 60 days before the raffle if registering after 1 January); at least 90% of gross receipts must go to charitable purposes in California; operating a raffle via the Internet is prohibited; and one aggregate report is due by 1 February for the previous year. Religious, educational and hospital nonprofits are exempt from registration but not from the other rules. Look up your state's attorney general, gaming commission or secretary of state before printing tickets.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">United Kingdom</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      A society lottery for a good cause registers with the local authority where it is run when ticket sales stay under £20,000 for a single draw and £250,000 in a calendar year; above that, it needs a Gambling Commission licence. Some small lotteries need neither, with strict limits on who may buy and where: an <strong>incidental lottery</strong> at a fundraising event (the lottery must not be the main reason for the event), a <strong>private society lottery</strong> among members (non-members buy only on the society's premises), a <strong>work lottery</strong> among colleagues at the same site, a <strong>residents' lottery</strong>. None of them may make a private profit.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Canada</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Lotteries are criminal offences except where the Criminal Code allows them, and it lets provinces license charitable and religious organizations to run them. Raffle licences come from the provincial gaming authority (or, for small raffles in some provinces, the municipality), with conditions on ticket sales, prizes and reporting.
+    </p>
+  </section>
 
-      <AdPlaceholder position="in-content" client:visible />
+  <section id="online" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Selling raffle tickets online</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Online sales are where most charity raffles get into trouble, because a web page sells to everyone. California prohibits conducting a raffle via the Internet (advertising online is allowed). In the UK, the Gambling Commission counts lotteries sold on social media, auction sites, fundraising platforms or live streams as online lotteries: they need a licence or a local authority registration, and may only be advertised if run that way or sold at the physical event where the draw happens. A ticket sold to someone in another state or country brings that place's law in too.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      If your permission covers online sales, use a platform that limits buyers to where your permit applies. If it does not, sell in person and use the internet only to announce the event and publish the results.
+    </p>
+  </section>
 
-      <!-- Section 1: Raffle vs Sweepstakes -->
-      <section id="raffle-vs-sweepstakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">1. Raffle vs. Sweepstakes — The Legal Difference That Changes Everything</h2>
-        <p class="text-muted-foreground">
-          These two words get mixed up constantly, and the confusion creates legal exposure. In most jurisdictions, the distinction is:
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="callout">
-            <h3 class="text-primary font-semibold mb-3 flex items-center gap-2">
-              <FileText size={18} className="text-primary" /> Raffle
-            </h3>
-            <ul class="space-y-2 text-muted-foreground text-sm">
-              <li>• Requires purchase of ticket to enter</li>
-              <li>• Winner chosen by random draw from paid entries</li>
-              <li>• Regulated as "lottery" in most jurisdictions</li>
-              <li>• Usually requires nonprofit status + licence</li>
-              <li>• Proceeds must go to charitable purpose</li>
-            </ul>
-          </div>
-          <div class="callout">
-            <h3 class="text-green-700 dark:text-green-400 font-semibold mb-3 flex items-center gap-2">
-              <Globe size={18} className="text-green-700 dark:text-green-400" /> Sweepstakes
-            </h3>
-            <ul class="space-y-2 text-muted-foreground text-sm">
-              <li>• Must have free alternative method of entry (AMOE)</li>
-              <li>• No purchase necessary to win</li>
-              <li>• Not regulated as lottery — can run commercially</li>
-              <li>• Winner chosen randomly from all entries</li>
-              <li>• Subject to different FTC/ASA rules</li>
-            </ul>
-          </div>
-        </div>
-        <p class="text-muted-foreground">
-          The critical element is "consideration" — if people have to pay or provide significant effort to enter, it's a lottery. If there's a free entry path, it's a sweepstakes. Most charity "raffles" are legally lotteries, which is why they require licences in most places.
-        </p>
-        <div class="callout">
-          <p class="text-red-700 dark:text-red-400 text-sm"><strong>Important:</strong> Running an unlicensed lottery (even for charity) is a criminal offence in the UK and a misdemeanor or felony in many US states. "We didn't know" is not a defence.</p>
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      <!-- Section 2: US States -->
-      <section id="us-states" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">2. US State-by-State Requirements</h2>
-        <p class="text-muted-foreground">
-          There is no unified federal charity raffle law in the US. Each state regulates independently — and some states (Utah, Hawaii) ban charitable lotteries entirely. Here's a snapshot of major states:
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b border-border">
-                <th class="text-left text-muted-foreground font-medium py-2 pr-4">State</th>
-                <th class="text-left text-muted-foreground font-medium py-2 pr-4">Licence</th>
-                <th class="text-left text-muted-foreground font-medium py-2">Key Rules</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usStates.map((item, i) => (
-                <tr class={`border-b border-border ${i % 2 === 0 ? 'bg-muted/50' : ''}`}>
-                  <td class="text-foreground font-medium py-3 pr-4">{item.state}</td>
-                  <td class="text-amber-700 dark:text-amber-300 py-3 pr-4">{item.license}</td>
-                  <td class="text-muted-foreground py-3">{item.notes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div class="ruled space-y-3">
-          <h3 class="text-foreground font-semibold">Federal layer: The Charity Games Advertising Clarification Act</h3>
-          <p class="text-muted-foreground text-sm">
-            Federal law generally prohibits operating lotteries, but the 1988 Charity Games Act provides an exception: states may authorize charitable lotteries without violating federal law. This means if your state authorizes it and you have a valid licence, you're covered federally. But the moment you sell tickets across state lines online, you may be triggering federal mail or wire fraud statutes. This is why most lawyers advise keeping ticket sales strictly within your licensed state.
-          </p>
-        </div>
-        <p class="text-muted-foreground">
-          <strong>States that prohibit charitable raffles entirely:</strong> Utah and Hawaii have historically banned most forms of charitable gambling. Alabama and Alaska have very limited exemptions. Always verify current law with a local attorney — these rules change with legislation.
-        </p>
-      </section>
+  <section id="schools" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">School and PTA raffles</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A school raffle adds a layer of rules before the law: the school's or district's own policy on fundraising, on what students may sell and on prizes. Settle three things with the principal or the district before anything else:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Who runs it:</strong> usually the PTA or PTO as a nonprofit, which holds the permit and the money, rather than the school itself.</li>
+      <li><strong>Who sells:</strong> adults handle money; if students sell to family and neighbours, check the district allows it and keep sales local and supervised.</li>
+      <li><strong>Prizes that suit a school:</strong> no alcohol or age-restricted prizes when children may win or buy.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      Classroom reward raffles are a different thing: a teacher hands out free tickets for effort or behavior and draws on Friday. Nobody pays, so it is a classroom routine, not a fundraising lottery. The <a href="/classroom-picker">classroom picker</a> or the <a href="/weighted-random-picker">weighted picker</a> (one weight per ticket earned) runs the draw on the board. More classroom draws in the <a href="/blog/classroom-spin-wheel-guide">classroom spin wheel guide</a>.
+    </p>
+  </section>
 
-      <!-- Section 3: UK -->
-      <section id="uk-rules" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">3. UK Gambling Commission Rules</h2>
-        <p class="text-muted-foreground">
-          In the UK, lotteries are regulated under the Gambling Act 2005. The good news: there are several exempt categories that don't require a Gambling Commission licence, as long as you stay within the limits.
-        </p>
-        <div class="space-y-3">
-          {ukRules.map((item) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold text-sm">{item.rule}</h3>
-              <p class="text-muted-foreground text-sm mt-1">{item.detail}</p>
-            </div>
+  <section id="formats" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Raffle formats: classic, basket, 50/50, reverse</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Format</th><th scope="col">How it works</th><th scope="col">Watch out</th></tr>
+        </thead>
+        <tbody>
+          {FORMATS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.f}</th>
+              <td>{r.how}</td>
+              <td>{r.note}</td>
+            </tr>
           ))}
-        </div>
-        <p class="text-muted-foreground">
-          For most charity events, the "small society lottery" category is the relevant one. If your charity has an annual turnover under £250,000, you can register with your local authority (not the Gambling Commission) and run lotteries with ticket prices up to £2 and prizes up to £25,000. Above those thresholds, you need a full Gambling Commission operating licence — a significantly more complex process.
-        </p>
-        <div class="callout">
-          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>UK requirement:</strong> At least 20% of proceeds from a registered lottery must go to the society's purposes. Maximum 80% can be used for prizes and expenses combined. Keep detailed accounts — HMRC and the Gambling Commission both have audit rights.</p>
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      For a reverse raffle, put the ticket numbers on the <a href="/elimination-wheel">elimination wheel</a>: each spin takes one number out, and the last one standing wins.
+    </p>
+  </section>
 
-      <!-- Section 4: Canada -->
-      <section id="canada" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">4. Canadian Provincial Licensing</h2>
-        <p class="text-muted-foreground">
-          Canada is similar to the US — lottery regulation is provincial, not federal. Each province has its own gaming authority. The Criminal Code of Canada makes lotteries illegal except where authorized by provincial licence.
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {canadaProvinces.map((p) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold">{p.province}</h3>
-              <p class="text-primary text-sm">{p.body}</p>
-              <p class="text-muted-foreground text-sm mt-2">{p.notes}</p>
-            </div>
-          ))}
-        </div>
-        <p class="text-muted-foreground">
-          Most provinces require: proof of charitable registration, a completed licence application, prize descriptions with fair market values, and a post-event financial report. Licence fees are typically a percentage of gross prize value. Processing times range from 2 weeks (Alberta) to 8+ weeks (Quebec) — plan well ahead.
-        </p>
-      </section>
+  <section id="prizes" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Getting prizes donated</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Donated prizes keep the money for the cause. Local businesses are the usual donors: restaurants, salons, garages, sports clubs, theatres, parents' own businesses. A short written request works better than a hallway ask: who you are, what the money funds, the date and size of the event, what you offer in return (their name on the prize list and the programme, a thank-you post), and a deadline. Record each prize's value as the donor states it: you will need it for the prize list and, in some places, for the permit.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Group small donations into themed baskets (family movie night, garden, pampering) and keep one headline prize that sells tickets on its own.
+    </p>
+  </section>
 
-      <!-- Section 5: Online Sales Problem -->
-      <section id="online-raffles" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5. The Problem With Online Ticket Sales Across Borders</h2>
-        <p class="text-muted-foreground">
-          This is where most charities run into serious trouble: they get a licence in their state or province, then put the ticket sales link on social media — and suddenly they have buyers from 40 different jurisdictions, none of which they're licensed in.
-        </p>
-        <div class="callout space-y-3">
-          <h3 class="text-red-700 dark:text-red-400 font-semibold flex items-center gap-2">
-            <AlertTriangle size={18} className="text-red-700 dark:text-red-400" /> The core problem
-          </h3>
-          <p class="text-muted-foreground text-sm">
-            A raffle licence authorizes you to sell tickets in a specific jurisdiction. When someone in a different state, province, or country buys a ticket online, you may be violating lottery laws in their jurisdiction — even though you followed the rules in yours. US federal courts have ruled that the Wire Act and mail fraud statutes can apply to interstate lottery ticket sales, even charitable ones.
-          </p>
-        </div>
-        <h3 class="text-foreground font-semibold">Practical solutions:</h3>
-        <ul class="space-y-3 text-muted-foreground">
-          <li class="flex items-start gap-3">
-            <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
-            <span><strong class="text-foreground">Restrict sales geographically</strong> — Use your ticket platform's geo-restriction settings to block purchases from outside your licensed jurisdiction.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
-            <span><strong class="text-foreground">Add a declaration checkbox</strong> — Require buyers to confirm they're residents of the authorized jurisdiction before purchase.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
-            <span><strong class="text-foreground">Consider a sweepstakes format instead</strong> — If you add a free alternative entry method (mail-in, online form without purchase), you convert the legal classification from lottery to sweepstakes, eliminating the licence requirement in most US states.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <CheckCircle size={18} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" />
-            <span><strong class="text-foreground">In-person events</strong> — Selling tickets only at a physical event sidesteps the cross-border issue entirely, and often qualifies for simpler exemptions.</span>
-          </li>
-        </ul>
-      </section>
+  <section id="tickets" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Raffle ticket prices and paper or digital tickets</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Price a ticket at what a parent or supporter pays without thinking, and add a bundle for people who want to give more: for example $5 each or 5 for $20. Do the arithmetic before printing: 400 tickets at an average of $4.50 raise $1,800 before costs; if your permit caps expenses or prize value, check the totals against it.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Paper:</strong> numbered double tickets, one half for the buyer and the stub (with name and phone) for the drum. Count unsold books back in.</li>
+      <li><strong>Digital list:</strong> keep a spreadsheet of ticket numbers and buyers as you sell. At draw time, draw numbers with the <a href="/random-number-picker">random number picker</a>, no repeats, on the projector, or paste the list of ticket holders into a wheel (one line per ticket, so two tickets mean two lines).</li>
+      <li><strong>What the ticket says:</strong> the organizer and the cause, the permit number if you have one, the price, the date, time and place of the draw, whether winners must be present, and how they are contacted.</li>
+    </ul>
+  </section>
 
-      <!-- Section 6: Winner Selection -->
-      <section id="winner-selection" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">6. How to Pick Winners Transparently</h2>
-        <p class="text-muted-foreground">
-          The winner selection is the moment of highest legal and reputational risk. A random draw that looks rigged — or actually is rigged — can end your charity's credibility. Here's the process that protects you:
-        </p>
-        <div class="space-y-3">
-          {winnerSelectionBestPractices.map((item, i) => (
-            <div class="ruled flex gap-4">
-              <div class="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">{i + 1}</div>
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-primary font-semibold text-sm">{item.step}</span>
-                  <span class="text-muted-foreground">→</span>
-                  <span class="text-foreground text-sm">{item.action}</span>
-                </div>
-                <p class="text-muted-foreground text-sm">{item.why}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <h3 class="text-foreground font-semibold mb-3">Why tool choice matters for credibility</h3>
-          <p class="text-muted-foreground text-sm mb-3">
-            Not all "random" is equal. JavaScript's Math.random() uses a pseudo-random algorithm that produces predictable sequences if you know the seed. A determined critic could theoretically claim the draw was manipulated.
-          </p>
-          <p class="text-muted-foreground text-sm mb-3">
-            Real Wheel Picker uses <code class="bg-muted px-1 rounded">crypto.getRandomValues()</code> — the Web Cryptography API, the same standard used by password managers and banking software. The W3C specification requires implementations to use "cryptographically secure pseudo-random number generators." That's a verifiable, auditable claim.
-          </p>
-          <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-            Use our free raffle wheel <ArrowRight size={16} className="text-foreground" />
-          </a>
-        </div>
-      </section>
+  <section id="draw" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">The public draw</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Same time, same place as on the ticket</h3>
+        <p>Drawing early or privately is the quickest way to lose trust, and in some places a condition of the permit.</p>
+      </li>
+      <li>
+        <h3>A witness who has no ticket</h3>
+        <p>Someone outside the organizing team draws or watches the drum, or presses the button on the projected screen.</p>
+      </li>
+      <li>
+        <h3>Announce the order of prizes</h3>
+        <p>Biggest first or last, and whether a ticket that has won can win again. Then keep to it.</p>
+      </li>
+      <li>
+        <h3>Read each number twice, write it down</h3>
+        <p>Number, prize, name. Draw a few backup numbers for prizes left unclaimed after the deadline on the ticket.</p>
+      </li>
+      <li>
+        <h3>Publish the results</h3>
+        <p>Winning numbers (not addresses) on the school or charity's site and social pages, with the deadline to collect prizes.</p>
+      </li>
+    </ol>
+  </section>
 
-      <!-- Section 7: Documentation -->
-      <section id="documentation" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">7. Documentation Checklist</h2>
-        <p class="text-muted-foreground">
-          Every regulatory body — IRS, HMRC, provincial gaming authorities — requires post-raffle reporting. Keep these documents for at least 3 years, 7 years if you're in the US and the IRS requires it for your tax exemption status.
-        </p>
-        <div class="ruled">
-          <div class="space-y-2">
-            {documentationChecklist.map((item) => (
-              <label class="flex items-start gap-3 cursor-pointer group">
-                <div class="w-5 h-5 border-2 border-primary rounded mt-0.5 flex-shrink-0 group-hover:bg-primary/10 transition-colors"></div>
-                <span class="text-muted-foreground text-sm">{item}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-        <div class="ruled">
-          <h3 class="text-foreground font-semibold mb-2">Financial reporting requirements (US nonprofit)</h3>
-          <p class="text-muted-foreground text-sm">
-            If your organization files Form 990, gaming income is reported on Schedule G. Gross receipts from gaming over $15,000 trigger Part III of Schedule G. Paid gaming workers must receive W-2s if their winnings exceed $600 in a calendar year. If a winner's prize is over $600 and more than 300x the ticket price, your organization must withhold 24% federal tax and file Form W-2G.
-          </p>
-        </div>
-      </section>
-
-      <!-- Section 8: Common Mistakes -->
-      <section id="mistakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">8. Common Mistakes That Get Charities in Trouble</h2>
-        <div class="space-y-3">
-          {commonMistakes.map((item) => (
-            <div class="callout">
-              <div class="flex items-start gap-3">
-                <AlertTriangle size={18} className="text-red-700 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p class="text-foreground font-semibold text-sm">{item.mistake}</p>
-                  <p class="text-red-700 dark:text-red-400 text-sm mt-1"><strong>Risk:</strong> {item.risk}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <h3 class="text-green-700 dark:text-green-400 font-semibold mb-3 flex items-center gap-2">
-            <CheckCircle size={18} className="text-green-700 dark:text-green-400" /> The short version
-          </h3>
-          <p class="text-muted-foreground text-sm">
-            Get licensed before selling a single ticket. Restrict sales to your licensed jurisdiction. Use a verifiably random tool. Document everything. File your financial reports on time. Consult a lawyer if your prize value or expected gross receipts exceed $10,000 — the licence fee and legal consultation cost a fraction of what a regulatory investigation costs.
-          </p>
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="cta-band space-y-4">
-        <DollarSign size={40} className="text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Ready to Run Your Charity Draw?</h2>
-        <p class="text-muted-foreground max-w-lg mx-auto">
-          Once you have your licence sorted, use Real Wheel Picker to run a cryptographically fair, screen-recordable draw that satisfies regulatory transparency requirements.
-        </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
-          Start the Free Raffle Wheel <ArrowRight size={18} className="text-foreground" />
-        </a>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="after" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Taxes, records and thanks</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      <strong>US taxes.</strong> Raffle prizes are gambling winnings. For payments made in 2026, the IRS asks the organizer to file Form W-2G when winnings reach $2,000 and are at least 300 times the ticket price, and to withhold 24% of the proceeds when winnings minus the ticket price exceed $5,000 (for a non-cash prize, on its fair market value). A car or a trip can cross those lines: plan it before you advertise the prize.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      <strong>Records.</strong> Keep the permit, ticket sales by book or number, the prize list with values and donors, the draw results, and what each winner received. Your permit may set how long and what to report.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      <strong>Thanks.</strong> Publish the total raised and what it pays for, and thank donors by name: it is what brings them back next year.
+    </p>
+  </section>
+</Guide>

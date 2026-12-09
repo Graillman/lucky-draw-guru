@@ -1,213 +1,173 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Facebook giveaways. Meta's rules come from its Pages, Groups and Events
+// Policies (Promotions), read in December 2026. Tool steps match
+// /facebook-giveaway-picker.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Trophy, Users } from 'lucide-react';
 
-const title = "How to Pick a Winner on Facebook: Complete Giveaway Guide 2026";
-const description = "Run a fair Facebook giveaway from start to finish. Collect entries from comments, pick a random winner on video, and comply with Facebook's promotion policies.";
-const canonical = "/blog/facebook-giveaway-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Pick a Winner on Facebook: Complete Giveaway Guide 2026",
-  "description": "Run a fair Facebook giveaway from start to finish.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-11-01",
-  "dateModified": "2026-03-24",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/facebook-giveaway-guide" },
+const slug = "/blog/facebook-giveaway-guide";
+const META = "https://www.facebook.com/policies_center/pages_groups_events";
+
+const TOC = [
+  { id: "rules", label: "Meta's promotion rules" },
+  { id: "entries", label: "Allowed and forbidden entries" },
+  { id: "where", label: "Page, Group or Event" },
+  { id: "post", label: "A giveaway post to copy" },
+  { id: "collect", label: "Collect the comments" },
+  { id: "draw", label: "Draw, announce, deliver" },
+];
+
+const ENTRIES = [
+  { e: "Comment on the post", ok: "Allowed", note: "The easiest entry to collect. Ask for a specific answer so valid entries stand out." },
+  { e: "React to the post", ok: "Allowed", note: "Open the list of reactions and copy the names." },
+  { e: "Like or follow the Page", ok: "Not ruled out", note: "Check it on the winner only: you cannot list who followed during the giveaway." },
+  { e: "\"Share on your Timeline to enter\"", ok: "Not permitted", note: "Named by Meta as an example of using personal Timelines to run a promotion." },
+  { e: "\"Share on your friend's Timeline to get additional entries\"", ok: "Not permitted", note: "Same rule: personal Timelines and friend connections are off limits." },
+  { e: "\"Tag your friends in this post to enter\"", ok: "Not permitted", note: "Meta's own example. Unlike Instagram, where tagging friends in comments is not banned." },
+  { e: "A form on your site", ok: "Allowed", note: "The cleanest list. You collect personal data: say what you keep and for how long." },
+];
+
+const FAQ = [
+  { q: "What are Facebook's rules for giveaways?", a: "Meta's Pages, Groups and Events Policies make you responsible for running the promotion lawfully (official rules, eligibility, regulations), require a complete release of Facebook by each entrant and a statement that the promotion is not sponsored, endorsed or administered by, or associated with, Facebook, and allow promotions on Pages, Groups, Events and apps, not through personal Timelines or friend connections." },
+  { q: "Is \"tag a friend to enter\" allowed on Facebook?", a: "No. Meta's policy gives \"tag your friends in this post to enter\" as an example of what is not permitted, along with sharing on your Timeline or a friend's Timeline to enter or to get extra entries. Ask people to comment or react instead." },
+  { q: "Can I run a giveaway from my personal Facebook profile?", a: "Meta's policy says promotions may be administered on Pages, Groups, Events or in apps on Facebook, and that personal Timelines must not be used to administer them. Run it from a Page, or in a Group or an Event." },
+  { q: "How do I pick a winner from Facebook comments?", a: "Switch the comments from Most relevant to All comments, scroll until they have all loaded, and copy the commenters' names into the <a href=\"/facebook-giveaway-picker\">Facebook giveaway picker</a>, one per line. Exclude your Page admins, set winners and backups, and record the draw." },
+  { q: "What should a Facebook giveaway post say?", a: "The prize, how to enter (comment or react), the closing date and time, who may enter, when and how the winner is drawn and contacted, a link to the full rules, and the two lines Meta requires: the release of Facebook and the statement that Facebook does not sponsor or run the giveaway." },
+];
+
+const CTA = {
+  title: "Draw your Facebook winner",
+  text: "Paste the commenters' names, exclude your admins, draw winners and backups, record the spin. Free, no sign-up.",
+  primary: { href: "/facebook-giveaway-picker", label: "Facebook giveaway picker" },
+  secondary: { href: "/blog/giveaway-winner-announcement", label: "Announcement templates" },
 };
 
-const prohibitedRules = [
-  'Requiring users to "share on their personal Timeline" as a condition of entry',
-  'Requiring users to "tag a friend in the comments" as the sole entry method',
-  "Asking users to share a post on a friend's Timeline",
-  "Running a giveaway through a personal Profile (must use a Page or Group)",
-];
-
-const allowedRules = [
-  "Like the post",
-  "Comment on the post (with a word, emoji, or answer to a question)",
-  "Like the Page",
-  "Submit an email via a linked form",
-  "Tag a friend (as an optional bonus entry, not mandatory)",
-];
-
-const steps = [
-  {
-    n: 1,
-    title: "Set Up Your Giveaway Post",
-    body: 'Create a Facebook post (on your Page or Group) describing the prize, entry requirements, deadline, and how you\'ll pick the winner. Include the required legal disclaimer: "This promotion is in no way sponsored, endorsed or administered by, or associated with Facebook."',
-    tip: "Use an eye-catching image of the prize as the post thumbnail to increase click-through rate.",
-  },
-  {
-    n: 2,
-    title: "Choose Your Entry Method",
-    body: "The easiest and most compliant method: ask people to comment with a specific word or emoji. This gives you a clean list of entrants to copy. Optionally, require them to like the Page first. Avoid requiring shares to personal timelines.",
-    tip: "Add a question-based entry (\"Comment your favorite [topic] below\") to generate extra content and engagement.",
-  },
-  {
-    n: 3,
-    title: "Collect & Clean Your Entry List",
-    body: "Once the giveaway closes, scroll through all comments and copy usernames into a list. Remove duplicates if someone commented multiple times (unless you allow multiple entries). Verify that commenters also liked your Page if that was a requirement.",
-    tip: "For large giveaways (500+ entries), paste into a spreadsheet first to manage duplicates more easily.",
-  },
-  {
-    n: 4,
-    title: "Pick the Winner with Real Wheel Picker",
-    body: "Paste your verified list into realwheelpicker.com. Screen-record the spin — or better, go live on Facebook and run the wheel in real time so your audience watches it happen. This is the most trusted method for Facebook giveaways.",
-    tip: "Going Facebook Live for the draw significantly increases transparency and can generate additional engagement.",
-  },
-  {
-    n: 5,
-    title: "Announce and Deliver",
-    body: "Post the winner announcement in a comment on the original post AND as a new post tagging the winner. Message the winner directly to collect their shipping details. Set a 48-72 hour window to respond before redrawing.",
-    tip: "Share the screen-recorded video of the draw as a story or post for maximum credibility.",
-  },
-];
-
-const mistakes = [
-  { mistake: "Running the giveaway on a personal Profile", fix: "Facebook's terms require promotions to be run on Pages or Groups, not personal accounts." },
-  { mistake: "Asking people to share to their Timeline as entry", fix: "This violates Facebook's promotion policies and the post can be taken down." },
-  { mistake: "No legal disclaimer", fix: "Always include \"not sponsored by Facebook\" in your post. It's required by their policies." },
-  { mistake: "Not verifying Page Likes before the draw", fix: "If you required a Page Like to enter, quickly spot-check that your winner actually liked the Page before announcing." },
-  { mistake: "Ignoring international entrants", fix: "If you can only ship to certain countries, clearly state that in the post. Picking an ineligible winner wastes everyone's time." },
+const SOURCES = [
+  { label: "Meta: Pages, Groups and Events Policies, Promotions", href: META, note: "checked in December 2026; the page blocks automated readers, its wording was confirmed with the archived Facebook Pages Guidelines and Gleam's summary" },
+  { label: "Facebook Pages Guidelines, Promotions (archived copy, 2017)", href: "https://webarchive.library.unt.edu/web/20170127125816mp_/https://www.facebook.com/page_guidelines.php", note: "read in December 2026" },
+  { label: "Gleam: Facebook promotion guidelines (updated 19 December 2024)", href: "https://gleam.io/blog/facebook-promotion-guidelines/", note: "read in December 2026" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Facebook Giveaway"
+  h1="Facebook Giveaway Rules: How to Run One That Meta Allows"
+  lede="Facebook is stricter than Instagram on one point that trips up most giveaways: you may not ask people to share the post or tag friends to enter. Here are Meta's promotion rules in full, the entries that are allowed, and a comment draw for a Page, a Group or an Event."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Run it from a Page, a Group or an Event. Ask for a comment or a reaction, never a share or a tag. Put the release of Facebook and the “not sponsored by Facebook” line in the post, collect every comment, draw the winner and backups on screen.</p>
+  </aside>
 
-      {/* Hero */}
-      <section class="space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/5 text-primary">Giveaways</span>
-          <span class="text-xs text-muted-foreground">Nov 1, 2025 • 8 min read</span>
-        </div>
-        <h1 class="text-3xl md:text-4xl font-bold text-foreground leading-tight">
-          How to Pick a Winner on Facebook: Complete Giveaway Guide 2026
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Facebook giveaways remain one of the most effective ways to grow your Page engagement and reach — but Facebook's promotion policies are stricter than most platforms. Here's how to run a legally compliant, transparent giveaway that your audience trusts.
-        </p>
-      </section>
+  <section id="rules" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">Meta's promotion rules</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      The rules sit in Meta's <a href={META} rel="noopener">Pages, Groups and Events Policies</a>, under Promotions. Four points:
+    </p>
+    <ol class="check-list">
+      <li>
+        <h3>You are responsible for running it lawfully</h3>
+        <p>The official rules, the terms and eligibility (age and residence restrictions, for example), and compliance with the rules for promotions and prizes, including any registration or approval the law requires.</p>
+      </li>
+      <li>
+        <h3>Two statements in every promotion</h3>
+        <p>A complete release of Facebook by each entrant, and an acknowledgement that the promotion is in no way sponsored, endorsed or administered by, or associated with, Facebook.</p>
+      </li>
+      <li>
+        <h3>Pages, Groups, Events or apps, not personal Timelines</h3>
+        <p>Personal Timelines and friend connections must not be used to administer promotions. Meta's examples of what is not permitted: “share on your Timeline to enter”, “share on your friend's Timeline to get additional entries” and “tag your friends in this post to enter”.</p>
+      </li>
+      <li>
+        <h3>Meta does not help</h3>
+        <p>Meta will not assist in running your promotion, and you use Facebook to run it at your own risk.</p>
+      </li>
+    </ol>
+    <p class="text-sm text-muted-foreground">Read in December 2026. The law where you run the giveaway applies on top: see the <a href="/blog/giveaway-legal-guide" class="link-ink">giveaway legal guide</a>.</p>
+  </section>
 
-      {/* Why Facebook */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why Facebook Giveaways Still Drive Massive Reach in 2026</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          With over 3 billion monthly active users, Facebook remains the largest social platform for community-focused giveaways — especially for local businesses, Facebook Groups, and niche communities.
-        </p>
-        <div class="callout space-y-2">
-          <p class="text-sm font-semibold text-foreground flex items-center gap-2"><Trophy className="w-4 h-4 text-primary" /> What a Facebook giveaway delivers:</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Post reach 3–10× your normal reach through shares and comments</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Strong performance in Facebook Groups — community feel drives trust</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Email list growth if you require email sign-up as entry method</li>
-          </ul>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* Facebook Policies */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Facebook Promotion Policies — What You Must Know</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Facebook has specific rules for promotions. Violating them can get your post removed or your Page penalized. The most important rule:
-        </p>
-        <div class="callout space-y-3">
-          <p class="text-sm font-bold text-red-700 dark:text-red-400">Prohibited (Facebook will remove these):</p>
-          {prohibitedRules.map((rule, i) => (
-            <div class="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" />
-              <span class="text-sm text-muted-foreground">{rule}</span>
-            </div>
+  <section id="entries" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Allowed and forbidden entries</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">Under Meta's rules</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          {ENTRIES.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.e}</th>
+              <td>{r.ok}</td>
+              <td>{r.note}</td>
+            </tr>
           ))}
-        </div>
-        <div class="callout space-y-3">
-          <p class="text-sm font-bold text-green-700 dark:text-green-400">Allowed entry methods:</p>
-          {allowedRules.map((rule, i) => (
-            <div class="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400 flex-shrink-0 mt-0.5" />
-              <span class="text-sm text-muted-foreground">{rule}</span>
-            </div>
-          ))}
-        </div>
-        <p class="text-xs text-muted-foreground">Facebook also requires you to include a complete release of Facebook and acknowledge the promotion is not sponsored, endorsed, or administered by Facebook.</p>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Sharing is not banned as such: people may share your post because they like it. What the rule forbids is making a share or a tag a condition of entry, or a source of extra chances.
+    </p>
+  </section>
 
-      {/* Step by Step */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">How to Run a Facebook Giveaway (Step by Step)</h2>
-        <div class="space-y-4">
-          {steps.map((step) => (
-            <div class="ruled space-y-3">
-              <div class="flex items-start gap-3">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{step.n}</span>
-                <h3 class="font-semibold text-foreground text-lg leading-tight">{step.title}</h3>
-              </div>
-              <p class="text-muted-foreground text-sm leading-relaxed pl-11">{step.body}</p>
-              {step.tip && (
-                <div class="ml-11 bg-muted/50 rounded-lg p-3 text-sm flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  <span class="text-muted-foreground">{step.tip}</span>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="where" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Page, Group or Event</h2>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Page:</strong> the usual home of a business or creator giveaway. Post from the Page, answer from the Page, announce from the Page.</li>
+      <li><strong>Group:</strong> a draw among members works well for communities and local groups. If the Group is not yours, ask the admins first: many Groups have their own rules on promotions. Say whether new members can still enter.</li>
+      <li><strong>Event:</strong> a giveaway for the people attending (or interested in) an event: draw among the commenters on the Event's post, or among the tickets at the door.</li>
+    </ul>
+  </section>
 
-      <AdPlaceholder position="after-winners" client:visible />
+  <section id="post" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A giveaway post to copy</h2>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground">
+        GIVEAWAY: [prize, value].<br />
+        To enter, comment [your question or a specific emoji] under this post. One entry per person.<br />
+        Closes [day, date, time, time zone]. The winner and two backups are drawn at random on [date] and announced in the comments; the winner has 48 hours to message our Page.<br />
+        Open to [area], [18]+. [Staff and their families excluded.] Full rules: [link].<br />
+        By entering you release Facebook from all liability. This giveaway is not sponsored, endorsed or administered by, or associated with, Facebook.
+      </p>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Facebook shows people's full names, so a specific comment (“🎁 to enter” or an answer) makes valid entries easy to tell from unrelated ones. The full rules should name the organizer, the dates, eligibility, the prize and its value, how the winner is drawn and contacted, the claim deadline, and what you do with the winner's details; the <a href="/giveaway-rules-template">giveaway rules template</a> writes them from a form.
+    </p>
+  </section>
 
-      {/* Mistakes */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5 Facebook Giveaway Mistakes to Avoid</h2>
-        <div class="grid gap-4">
-          {mistakes.map((item, i) => (
-            <div class="ruled space-y-2">
-              <div class="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
-                <p class="text-sm font-semibold text-foreground">{item.mistake}</p>
-              </div>
-              <p class="text-xs text-muted-foreground pl-6">{item.fix}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Ready to pick your Facebook winner?</h2>
-        <p class="text-muted-foreground">Use the free tool trusted by thousands of creators for fair, transparent Facebook giveaways.</p>
-        <div class="flex flex-wrap justify-center gap-3">
-          <a
-            href="/facebook-giveaway-picker"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity"
-          >
-            Facebook Giveaway Picker <ArrowRight className="w-5 h-5" />
-          </a>
-          <a
-            href="/blog"
-            class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:border-primary/50 transition-colors"
-          >
-            More Guides <ArrowRight className="w-5 h-5" />
-          </a>
-        </div>
-      </section>
+  <section id="collect" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Collect the comments</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Show all comments</h3>
+        <p>Open the post, switch the comment order from Most relevant to All comments, and scroll until every comment has loaded. Large posts load in batches.</p>
+      </li>
+      <li>
+        <h3>Copy the names, not the whole page</h3>
+        <p>Facebook shows names without an @, so paste the commenters' names into the <a href="/facebook-giveaway-picker">Facebook giveaway picker</a>, one per line, rather than the full text of the comments. For hundreds of comments, a comment-export tool connected to your Page can produce the list: paste its name column.</p>
+      </li>
+      <li>
+        <h3>Same name, two people</h3>
+        <p>Two entrants with exactly the same name would be merged into one entry: number them (Anna Lee 1, Anna Lee 2).</p>
+      </li>
+      <li>
+        <h3>Exclude the house</h3>
+        <p>Put your Page admins and staff under Exclude, and remove comments posted after the deadline.</p>
+      </li>
+    </ol>
+  </section>
 
-      <RelatedPosts currentSlug="/blog/facebook-giveaway-guide" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="draw" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Draw, announce, deliver</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Set the number of winners and backups, record your screen and spin. Comment on the original post with the winner's name, tagged, and the recording or a screenshot of the result (date, time, number of entries). Ask the winner to message the Page before a deadline: messages from people who are not connected to you can land in message requests, on both sides, so say where to write.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      When the deadline passes, announce the first backup the same way. Warn entrants that you will never ask for card details or a fee, and report copycat Pages that message commenters claiming they won. For a prize of real value, an <a href="/wheel-spinner-for-presentations">official draw</a> adds a certificate anyone can check. Templates for each message: <a href="/blog/giveaway-winner-announcement">winner announcement guide</a>.
+    </p>
+  </section>
+</Guide>

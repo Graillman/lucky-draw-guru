@@ -328,7 +328,7 @@ Smartboards display the wheel at a size the back row can read; we've heard from 
 If you need to split a class of 28 into balanced groups rather than pick one student at a time, the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> handles tier-based group seeding (e.g. one strong reader per group). For class raffles where some students earned multiple tickets, the same tool sets per-student weights.`,
     metaTitle: "Classroom Picker — Free Random Student Selector for Teachers",
     metaDescription: "A classroom name picker built for cold-calling without bias. Paste once, spin every time, roster stays on the device. Smartboard-friendly.",
-    relatedBlogPost: { slug: "/blog/classroom-random-picker", title: "How to Use a Random Picker in the Classroom" },
+    relatedBlogPost: { slug: "/blog/classroom-spin-wheel-guide", title: "25 Ways to Use a Spin Wheel in the Classroom" },
   },
   "secret-santa-picker": {
     slug: "secret-santa-picker",
@@ -485,7 +485,7 @@ For Booster-only or Nitro-only draws, the cleanest method is asking eligible mem
 For server-wide draws where you want the giveaway message itself to handle entries automatically, a bot is still easier. For one-off draws where the bot-install friction outweighs the convenience, this page wins.`,
     metaTitle: "Discord Giveaway Picker — Free Server Winner Selector",
     metaDescription: "Run a Discord giveaway without installing a bot. Paste reactors, role-members, or tournament sign-ups, spin once, post the proof.",
-    relatedBlogPost: { slug: "/blog/discord-giveaway-guide", title: "How to Run a Discord Giveaway (Complete Guide)" },
+    relatedBlogPost: { slug: "/blog/online-giveaway-guide#discord", title: "How to Do a Giveaway on Discord" },
   },
   "twitter-giveaway-picker": {
     slug: "twitter-giveaway-picker",
@@ -570,7 +570,7 @@ On Twitch, tier 1 / 2 / 3 subs pay $5 / $10 / $25 monthly. Weighting tier 3 subs
 For chat-command-based entries (!enter), Streamlabs and Nightbot can export the entry list to a CSV; paste that CSV's username column here. For pure chat-scrolling collection, FrankerFaceZ Chat Logger is the least painful tool.`,
     metaTitle: "Twitch Giveaway Picker — Free Stream Winner Selector",
     metaDescription: "Add as an OBS Browser Source, switch scene to spin during stream. Sub-tier weighting via the weighted picker. No plugin, no bot.",
-    relatedBlogPost: { slug: "/blog/twitch-giveaway-guide", title: "How to Run a Twitch Giveaway Your Community Will Love" },
+    relatedBlogPost: { slug: "/blog/online-giveaway-guide#twitch", title: "How to Do a Giveaway on Twitch" },
   },
   "reddit-giveaway-picker": {
     slug: "reddit-giveaway-picker",
@@ -599,7 +599,7 @@ Most giveaway subs require entrants to have 30-day-old accounts and minimum karm
 For weighted draws (e.g., higher-karma entrants get more odds, common in r/charity_giveaways), the <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> handles per-entry weights.`,
     metaTitle: "Reddit Giveaway Picker — Free Comment Winner Selector",
     metaDescription: "The randomizer link mod teams on giveaway subs accept. Paste filtered commenters, link the result, audit the draw via the share URL.",
-    relatedBlogPost: { slug: "/blog/reddit-giveaway-guide", title: "How to Run a Reddit Giveaway the Right Way" },
+    relatedBlogPost: { slug: "/blog/online-giveaway-guide#reddit", title: "Reddit Giveaways: the Subreddit Decides First" },
   },
   "linkedin-giveaway-picker": {
     slug: "linkedin-giveaway-picker",
@@ -628,6 +628,6 @@ B2B giveaways sometimes weight 1st-degree connections higher than 2nd or 3rd —
 For multi-platform B2B campaigns (LinkedIn + Twitter/X simultaneously), combine the lists into the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">main giveaway picker</a> after collecting from each.`,
     metaTitle: "LinkedIn Giveaway Picker — Free Professional Winner Selector",
     metaDescription: "B2B-tuned giveaway picker. Paste LinkedIn commenters (titles auto-stripped), spin, post the follow-up that drives 30-50% of original reach.",
-    relatedBlogPost: { slug: "/blog/linkedin-giveaway-guide", title: "How to Run a LinkedIn Giveaway That Builds Your Brand" },
+    relatedBlogPost: { slug: "/blog/online-giveaway-guide#linkedin", title: "LinkedIn Giveaways" },
   },
 };
