@@ -19,6 +19,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ru: { '/random-number-picker': '/generator-sluchainykh-chisel', '/random-number-generator': '/generator-sluchainykh-chisel', '/random-team-generator': '/razdelit-na-komandy', '/list-randomizer': '/peremeshat-spisok', '/truth-or-dare-wheel': '/pravda-ili-deistvie' },
   // </draw-lang ru>
   uk: { '/truth-or-dare-wheel': '/pravda-chy-diia' },
+  zh: { '/truth-or-dare-wheel': '/zhenxinhua-damaoxian' },
   // <draw-lang pl> Polish
   pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc', '/truth-or-dare-wheel': '/prawda-czy-wyzwanie' },
   // </draw-lang pl>
@@ -29,13 +30,13 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde', '/truth-or-dare-wheel': '/truth-or-dare-vragen' },
   // </draw-lang nl>
   // <draw-lang ja> Japanese
-  ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime' },
+  ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime', '/truth-or-dare-wheel': '/shinjitsu-ka-chousen-ka' },
   // </draw-lang ja>
   // <draw-lang ko> Korean
   ko: { '/random-number-picker': '/raendeom-sutja-saengseonggi', '/random-number-generator': '/raendeom-sutja-saengseonggi', '/random-team-generator': '/tim-nanugi', '/list-randomizer': '/sunseo-jeonghagi' },
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
-  vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien' },
+  vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien', '/truth-or-dare-wheel': '/that-hay-thach' },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
   id: { '/random-number-picker': '/angka-acak', '/random-number-generator': '/angka-acak', '/random-team-generator': '/bagi-kelompok', '/list-randomizer': '/acak-urutan', '/truth-or-dare-wheel': '/permainan-truth-or-dare' },
