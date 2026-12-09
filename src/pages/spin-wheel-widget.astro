@@ -48,6 +48,36 @@ const facts = [
   { t: "The names are readable in the code", d: "Anyone who opens the source of your page can see them. On a public class page, first names are enough." },
 ];
 
+// The messages of the embedded wheel (EmbedWheelIsland.tsx), shown as code to copy.
+const API_CODE = `<iframe id="wheel" src="https://realwheelpicker.com/embed?names=Ana,Ben,Chloe"
+        width="100%" height="520" style="border:0" title="Spin wheel"></iframe>
+<script>
+  const WHEEL = "https://realwheelpicker.com";
+  const wheel = document.getElementById("wheel");
+  const send = (message) => wheel.contentWindow.postMessage(message, WHEEL);
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== WHEEL || event.data?.source !== "realwheelpicker") return;
+    const { type, winner, entries } = event.data;
+    if (type === "rwp:ready") {
+      // the wheel is listening: send your own list if you want
+      send({ type: "rwp:setEntries", entries: ["Ana", "Ben", "Chloe", "David"] });
+    }
+    if (type === "rwp:result") console.log("Winner:", winner, "among", entries);
+  });
+
+  // later, from your own buttons:
+  // send({ type: "rwp:spin" });
+  // send({ type: "rwp:removeWinner" });
+  // send({ type: "rwp:reset" });
+</script>`;
+
+const apiMessages = [
+  { t: "The wheel tells your page", d: "rwp:ready with the names once it is loaded, rwp:spin when a spin starts, rwp:result with the winner and the names after each spin, rwp:entries whenever the list changes. Every message carries source: \"realwheelpicker\"." },
+  { t: "Your page tells the wheel", d: "rwp:spin spins it, rwp:setEntries replaces the names (2 to 200, up to 60 characters each), rwp:removeWinner takes the last winner off, rwp:reset puts every name back. The wheel only obeys the page it sits in." },
+  { t: "Nothing leaves the two pages", d: "The messages go from your page to the frame and back, in the visitor's browser. Our server sees neither the names nor the results." },
+];
+
 const faqItems = [
   {
     question: "Is the spin wheel widget free?",
@@ -55,7 +85,11 @@ const faqItems = [
   },
   {
     question: "Can visitors change the names on the wheel?",
-    answer: "No. The names are part of the link, and a new list means new code. Visitors can take a winner off the wheel for their own session, and reloading the page puts every name back.",
+    answer: "Not from the wheel itself: the names are part of the link. Visitors can take a winner off the wheel for their own session, and reloading the page puts every name back. Your own page can send the wheel a new list at any time (see Steer the wheel from your page).",
+  },
+  {
+    question: "Can my page know who won?",
+    answer: "Yes. After each spin the wheel sends a message to the page that shows it, with the winner and the names on the wheel. Your page can also spin the wheel, send it new names, take the winner off or put every name back. The code is under Steer the wheel from your page.",
   },
   {
     question: "How do I change the names later?",
@@ -178,6 +212,24 @@ const jsonLd = {
         </div>
       </section>
 
+      <section id="api" class="band band-split">
+        <div>
+          <h2 class="band-title">Steer the wheel from your page</h2>
+          <p class="band-lede">For a quiz, a stream overlay or your own buttons: the embedded wheel talks with your page through <code>postMessage</code>, the browser's standard way for a frame and its page to exchange messages.</p>
+        </div>
+        <div>
+          <div class="facts">
+            {apiMessages.map(({ t, d }) => (
+              <div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+          <pre class="api-code"><code>{API_CODE}</code></pre>
+        </div>
+      </section>
+
       <section id="faq" class="band band-split">
         <h2 class="band-title">Questions about the widget</h2>
         <div class="faq">
@@ -207,3 +259,19 @@ const jsonLd = {
     <GlobalFooterIsland client:idle />
   </div>
 </Layout>
+
+<style>
+  /* The code to copy: dark in both themes, scrolls sideways on a phone. */
+  .api-code {
+    margin-top: 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    border: 1px solid #2c2c33;
+    background: #16161d;
+    color: #ececf1;
+    font: 500 0.8rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-x: auto;
+    white-space: pre;
+    tab-size: 2;
+  }
+</style>
