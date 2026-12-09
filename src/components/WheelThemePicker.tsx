@@ -120,15 +120,6 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
       "hsl(20,100%,40%)", "hsl(275,55%,30%)",
     ],
   },
-  christmas: {
-    label: "Christmas",
-    preview: "#c0392b",
-    colors: [
-      "hsl(355,80%,42%)", "hsl(142,60%,32%)", "hsl(44,100%,55%)", "hsl(350,85%,38%)",
-      "hsl(138,65%,28%)", "hsl(42,100%,50%)", "hsl(358,75%,45%)", "hsl(145,58%,35%)",
-      "hsl(40,100%,52%)", "hsl(352,80%,40%)",
-    ],
-  },
   cosmic: {
     label: "Cosmic",
     preview: "#7b2ff7",

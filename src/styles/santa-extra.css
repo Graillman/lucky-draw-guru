@@ -1,0 +1,305 @@
+/* ===========================================================================
+ * Secret Santa, after the draw (components/SecretSantaIsland.tsx): the group
+ * that changes (update without a new draw), the organiser's copy of the draw,
+ * and the page that opens such a copy. Same language as the Santa rules of
+ * system.css: amber for what needs a decision, fir green for what is done,
+ * the paper and brass of the gift tag for what is kept.
+ * ========================================================================= */
+
+/* What just happened: links updated, a copy opened. */
+.santa-notice {
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid #1d6648;
+  border-radius: 0 8px 8px 0;
+  background: rgb(29 102 72 / 0.09);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+  text-wrap: pretty;
+}
+.dark .santa-notice { border-left-color: #4fc394; background: rgb(23 143 102 / 0.18); }
+
+/* "Updated 9 Dec", under "Draw of 3 Dec" (the words are written to follow a
+   date in a sentence: the first letter is raised here) */
+.santa-updated { flex-basis: 100%; font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
+.santa-updated::first-letter { text-transform: uppercase; }
+
+/* The group changed since the draw: what changed, then the two ways on. */
+.santa-change {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-left: 3px solid var(--amber-2, #f08a2a);
+  border-radius: 0 10px 10px 0;
+  background: rgb(244 183 47 / 0.15);
+  color: hsl(var(--foreground));
+}
+.santa-change-title { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+.santa-change-list { display: grid; gap: 0.15rem; font-size: 0.8125rem; line-height: 1.45; }
+.santa-change-list li { position: relative; padding-left: 0.85rem; overflow-wrap: anywhere; }
+.santa-change-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.58em;
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 50%;
+  background: #b8661a;
+}
+.santa-change-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.15rem; }
+.santa-change .santa-fine { color: hsl(var(--foreground) / 0.72); }
+.dark .santa-change { background: rgb(244 183 47 / 0.12); }
+.dark .santa-change-list li::before { background: #f3b35c; }
+
+/* A link written again since it was sent: amber until it is sent again. */
+.santa-sent.is-new { background: rgb(240 138 42 / 0.16); color: #86450b; }
+.dark .santa-sent.is-new { background: rgb(240 138 42 / 0.26); color: #ffc58a; }
+
+/* The organiser's copy: a stub of the gift tag, its brass eyelet before the title. */
+.santa-keep {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem 0.8rem 0.8rem;
+  border: 1.5px dashed rgb(160 120 60 / 0.45);
+  border-radius: 12px;
+  background: rgb(251 241 223 / 0.7);
+}
+.santa-keep-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+}
+.santa-keep-title::before {
+  content: "";
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2.5px solid #d3a64f;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.25);
+}
+.santa-keep .santa-acts { padding-top: 0.1rem; }
+.dark .santa-keep { background: hsl(var(--foreground) / 0.04); border-color: hsl(var(--border)); }
+
+/* "Draw again": avoid last time's pairs (a box under the warning). */
+.santa-ask .santa-check { align-items: flex-start; line-height: 1.4; }
+.santa-ask .santa-check input { flex: none; margin-top: 0.12rem; }
+
+/* A copy of a draw, opened from its link: one column in the night, the copy
+   on a paper tag, then the choice. */
+.santa-restore {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(100% - 2rem, 31rem);
+  margin: clamp(0.75rem, 3vw, 2rem) auto clamp(2rem, 5vw, 3.5rem);
+  text-align: center;
+}
+.santa-restore-title {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.35rem);
+  line-height: 1.12;
+  color: var(--xm-snow, #fbf3e2);
+  text-wrap: balance;
+}
+.santa-restore-card {
+  position: relative;
+  width: min(100%, 24rem);
+  padding: 2.1rem 1.25rem 1.1rem;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffaf0, #fbf1df);
+  box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.8);
+  color: #23192b;
+}
+/* the brass eyelet of the tag */
+.santa-restore-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.85rem;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border: 3.5px solid #d3a64f;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.santa-restore-name {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.santa-restore-meta { margin-top: 0.35rem; font-size: 0.875rem; color: #6b5d50; }
+.santa-restore-text {
+  max-width: 38ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgb(232 237 245 / 0.82);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.santa-restore-acts { display: grid; gap: 0.55rem; width: min(100%, 22rem); }
+.santa-restore-acts .btn-launch { width: 100%; min-width: 0; }
+.santa-restore-acts .santa-btn { min-height: 2.75rem; font-size: 0.9375rem; }
+.santa-restore .santa-link { color: rgb(232 237 245 / 0.78); }
+/* the date under the title, centred, as on a phone (the hero has no tool
+   column beside it to line up with) */
+.santa-first:has(.santa-restore) > .santa-hero > .santa-countdown:not([hidden]) {
+  position: static !important;
+  display: inline-flex !important;
+  width: auto !important;
+  margin-top: 12px !important;
+  transform: none !important;
+}
+.santa-restore .santa-link:hover { color: #fff; }
+
+/* ===========================================================================
+ * The participant's gift tag (components/santa/GiftTag.tsx): made on the
+ * screen, printed on paper, four to a sheet. The tag is a luggage tag of the
+ * same cream paper as the name's tag, its hole ringed with brass.
+ * ========================================================================= */
+.santa-tagopen { display: block; margin: -4px auto 12px; color: #5b4c3e; }
+
+.santa-tagmaker { display: grid; justify-items: center; gap: 1.1rem; width: 100%; }
+.santa-tag-preview {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 0.25rem 0 0.5rem;
+  /* (a shadow that follows the cut of the tag) */
+  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.5));
+}
+.santa-tag-edit { display: grid; gap: 0.45rem; width: min(100%, 27rem); text-align: start; }
+.santa-tag-edit .santa-btn { justify-self: start; }
+.santa-night .santa-tag-edit .santa-label { color: var(--xm-snow, #fbf3e2); }
+
+.xm-tag {
+  --hole: 1.55rem;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  width: min(100%, 23rem);
+  min-height: 13.5rem;
+  padding: 1.35rem 1.5rem 1.25rem calc(var(--hole) + 2rem);
+  border-radius: 6px 20px 20px 6px;
+  background: linear-gradient(180deg, #fffaf0, #fbf1df);
+  color: #23192b;
+  text-align: start;
+  /* the cut corners of a luggage tag, and its punched hole */
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 80%, 0 20%);
+  -webkit-mask: radial-gradient(circle at var(--hole) 50%, transparent 6px, #000 6.5px);
+  mask: radial-gradient(circle at var(--hole) 50%, transparent 6px, #000 6.5px);
+}
+.xm-tag::after {
+  /* a thin red rule along the edge, as on old shipping tags */
+  content: "";
+  position: absolute;
+  inset: 0.55rem 0.6rem 0.55rem 0.55rem;
+  border: 1.5px solid rgb(158 29 50 / 0.35);
+  border-radius: 4px 15px 15px 4px;
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 12% 100%, 0 80%, 0 20%);
+  pointer-events: none;
+}
+.xm-tag-hole {
+  position: absolute;
+  left: var(--hole);
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 4px solid #d3a64f;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.xm-tag-to,
+.xm-tag-from { display: grid; gap: 0.15rem; overflow-wrap: anywhere; }
+.xm-tag-to span,
+.xm-tag-from span {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c1c31;
+}
+.xm-tag-to {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+  line-height: 1.08;
+}
+.xm-tag-to span { font-family: system-ui, sans-serif; font-style: normal; }
+.xm-tag-line {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: #3b3040;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.xm-tag-from { font-family: var(--xm-conte, "RWP Conte", Georgia, serif); font-style: italic; font-size: 1.0625rem; color: #23192b; }
+.xm-tag-from span { font-family: system-ui, sans-serif; font-style: normal; color: #1d6648; }
+
+/* The sheet is for paper only. */
+.santa-tagsheet { display: none; }
+@media print {
+  /* everything that neither holds the sheet nor is in it leaves the page */
+  html.print-tag body *:not(:has(.santa-tagsheet)):not(.santa-tagsheet):not(.santa-tagsheet *) { display: none !important; }
+  html.print-tag,
+  html.print-tag body,
+  html.print-tag body :has(.santa-tagsheet) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    filter: none !important;
+    overflow: visible !important;
+  }
+  html.print-tag body :has(.santa-tagsheet)::before,
+  html.print-tag body :has(.santa-tagsheet)::after { display: none !important; }
+  html.print-tag .santa-tagsheet {
+    display: grid !important;
+    grid-template-columns: repeat(2, 88mm);
+    gap: 8mm;
+    justify-content: center;
+    padding-top: 6mm;
+  }
+  html.print-tag .santa-tagsheet .xm-tag {
+    width: 88mm;
+    min-height: 58mm;
+    padding: 5mm 5mm 5mm 14mm;
+    --hole: 6.5mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* the cutting line: a thin outline that follows the cut of the tag (drawn
+     by its wrapper: the tag's own clip would cut it off) */
+  html.print-tag .santa-tagsheet .xm-tag-cut {
+    break-inside: avoid;
+    filter: drop-shadow(0.2mm 0 0 #8a8a8a) drop-shadow(-0.2mm 0 0 #8a8a8a) drop-shadow(0 0.2mm 0 #8a8a8a) drop-shadow(0 -0.2mm 0 #8a8a8a);
+  }
+  html.print-tag .santa-tagsheet .xm-tag-to { font-size: 22pt; }
+  html.print-tag .santa-tagsheet .xm-tag-line,
+  html.print-tag .santa-tagsheet .xm-tag-from { font-size: 11pt; }
+  html.print-tag .santa-tagsheet .xm-tag-to span,
+  html.print-tag .santa-tagsheet .xm-tag-from span { font-size: 7pt; }
+}
