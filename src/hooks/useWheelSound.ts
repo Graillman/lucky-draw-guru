@@ -37,6 +37,34 @@ function wake(ctx: AudioContext): Promise<void> {
   }
 }
 
+// Every sound of the wheel goes through one bus to the speakers, so that a
+// recording (the vertical video) can take the sound along with the picture.
+let bus: GainNode | null = null;
+function out(ctx: AudioContext): AudioNode {
+  if (!bus || bus.context !== ctx) {
+    bus = ctx.createGain();
+    bus.connect(ctx.destination);
+  }
+  return bus;
+}
+
+// (the music box has a node of its own called `out`)
+const busOf = out;
+
+/** The wheel's sounds as a stream, for a recording; `stop` unplugs it. Null without Web Audio. */
+export function soundStream(): { stream: MediaStream; stop: () => void } | null {
+  const ctx = getCtx();
+  if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
+  try {
+    const dest = ctx.createMediaStreamDestination();
+    const node = out(ctx);
+    node.connect(dest);
+    return { stream: dest.stream, stop: () => { try { node.disconnect(dest); } catch { /* already gone */ } } };
+  } catch {
+    return null;
+  }
+}
+
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!sharedCtx || sharedCtx.state === "closed") {
@@ -125,13 +153,13 @@ export function useWheelSound() {
         } else {
           noise.connect(noiseGain);
         }
-        noiseGain.connect(ctx.destination);
+        noiseGain.connect(out(ctx));
         noise.start(t);
         noise.stop(t + profile.decay);
       }
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out(ctx));
       osc.start(t);
       osc.stop(t + profile.decay + 0.01);
     } catch {
@@ -149,7 +177,7 @@ export function useWheelSound() {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(out(ctx));
         osc.frequency.value = freq;
         osc.type = "sine";
         const t = ctx.currentTime + i * 0.13;
@@ -174,7 +202,7 @@ export function useWheelSound() {
       if (!ctx) return;
       const out = ctx.createGain();
       out.gain.value = 0.9;
-      out.connect(ctx.destination);
+      out.connect(busOf(ctx));
       const t0 = ctx.currentTime + 0.05;
       const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
       const data = noise.getChannelData(0);

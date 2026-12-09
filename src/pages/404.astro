@@ -23,6 +23,14 @@ const TOOLS = [
   canonical="/404"
   robots="noindex"
 >
+  <!-- A shared wheel's short link (/w/<id>) is served by functions/w/[id].js;
+       should that ever be missing, its wheel still opens on the home page. -->
+  <script is:inline>
+    (function () {
+      var m = /^\/w\/([A-Za-z0-9]{10})\/?$/.exec(location.pathname);
+      if (m) location.replace('/?w=' + m[1]);
+    })();
+  </script>
   <div style="background: var(--gradient-bg)">
     <HeaderIsland client:load />
     <main id="main" class="page-body lost-page">
