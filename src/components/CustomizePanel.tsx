@@ -1,8 +1,8 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { X, Volume2, VolumeX, Sparkles, Palette } from "lucide-react";
 import { WHEEL_THEMES, themeLabel } from "@/components/WheelThemePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useWheelSound, WIN_SOUNDS } from "@/hooks/useWheelSound";
+import { useWheelSound, WIN_SOUNDS, SPIN_MUSIC } from "@/hooks/useWheelSound";
 import { soundWords } from "@/i18n/soundWords";
 import { lookWords } from "@/i18n/lookWords";
 
@@ -12,6 +12,8 @@ export interface CustomizeConfig {
   spinSoundEnabled: boolean;
   spinSoundVolume: number;    // 0–100
   tickSound: string;          // sound style key
+  /** Music while the wheel turns: one of SPIN_MUSIC (none, jingle, suspense). */
+  spinMusic: string;
   // After spin
   resultSoundEnabled: boolean;
   resultSoundVolume: number;
@@ -33,6 +35,7 @@ export const DEFAULT_CONFIG: CustomizeConfig = {
   spinSoundEnabled: true,
   spinSoundVolume: 70,
   tickSound: "click",
+  spinMusic: "none",
   resultSoundEnabled: true,
   resultSoundVolume: 70,
   winSound: "fanfare",
@@ -150,7 +153,10 @@ function Toggle({ label, desc, checked, onChange }: {
 export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
   const { t, language } = useLanguage();
-  const { playTick, playWin } = useWheelSound();
+  const { playTick, playWin, startMusic } = useWheelSound();
+  // A few seconds of the music chosen, as a preview (one at a time).
+  const previewStop = useRef<(() => void) | null>(null);
+  useEffect(() => () => previewStop.current?.(), []);
   const sw = soundWords(language);
   const lw = lookWords(language);
   const [speakLabel, speakDesc] = SPEAK_WORDS[language] ?? SPEAK_WORDS.en;
@@ -382,6 +388,37 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                     >
                       <span className={`text-xs font-medium ${config.tickSound === key ? "text-primary" : "text-muted-foreground"}`}>
                         {sw.ticks[key]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground mb-3">{sw.musicStyle}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {SPIN_MUSIC.map(key => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={(config.spinMusic || "none") === key}
+                      onClick={() => {
+                        set("spinMusic", key);
+                        previewStop.current?.();
+                        previewStop.current = null;
+                        if (key !== "none") {
+                          const stop = startMusic(key, config.spinSoundVolume / 100);
+                          previewStop.current = stop;
+                          window.setTimeout(() => { stop(); if (previewStop.current === stop) previewStop.current = null; }, 3200);
+                        }
+                      }}
+                      className={`px-1 py-2 rounded-xl border-2 transition-all text-center ${
+                        (config.spinMusic || "none") === key
+                          ? "border-primary shadow-md bg-primary/5"
+                          : "border-transparent hover:border-border bg-muted/40"
+                      }`}
+                    >
+                      <span className={`text-xs font-medium ${(config.spinMusic || "none") === key ? "text-primary" : "text-muted-foreground"}`}>
+                        {sw.music[key]}
                       </span>
                     </button>
                   ))}

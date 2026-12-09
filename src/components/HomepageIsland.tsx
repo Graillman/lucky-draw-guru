@@ -240,7 +240,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [pubTitle, setPubTitle] = useState("");
   const { increment } = useSpinCounter();
 
-  const { playTick, playWin } = useWheelSound();
+  const { playTick, playWin, startMusic } = useWheelSound();
   const [customizeConfig, setCustomizeConfig] = useCustomizeConfig();
   // Sound on/off, shared with every other wheel of the site (rwp:sound-on).
   const [soundOn, setSoundOn] = useState(true);
@@ -294,6 +294,19 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [extraWheels, setExtraWheels] = useState<ExtraWheel[]>([]);
   const [wheelIsSpinning, setWheelIsSpinning] = useState<boolean[]>([false]);
   const anySpinning = wheelIsSpinning.some(Boolean);
+  // Music while a wheel turns (settings), stopped when the last one stops or
+  // the sound is switched off.
+  const musicStop = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const kind = customizeConfig.spinMusic;
+    if (anySpinning && soundOn && kind && kind !== "none") {
+      if (!musicStop.current) musicStop.current = startMusic(kind, customizeConfig.spinSoundVolume / 100);
+    } else {
+      musicStop.current?.();
+      musicStop.current = null;
+    }
+  }, [anySpinning, soundOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => musicStop.current?.(), []);
   // While a wheel turns (or the x10… draws are computed) the lists and the
   // options are locked: a list changed under a spinning wheel would stop it.
   const busy = anySpinning || isCalculating;

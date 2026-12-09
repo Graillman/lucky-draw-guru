@@ -8,6 +8,9 @@ export interface SoundWords {
   /** Click, tick, wood, ping, rattle (the "casino" profile), deep, soft, spring. */
   ticks: Record<"click" | "tick" | "wood" | "ping" | "casino" | "deep" | "soft" | "spring", string>;
   wins: Record<"fanfare" | "chime" | "jingle" | "applause" | "drum", string>;
+  /** Heading of the music row, then: none, the Christmas music box, suspense drums. */
+  musicStyle: string;
+  music: Record<"none" | "jingle" | "suspense", string>;
 }
 
 const t = (
@@ -18,7 +21,35 @@ const t = (
   winStyle,
   ticks: { click, tick, wood, ping, casino, deep, soft, spring },
   wins: { fanfare, chime, jingle, applause, drum },
+  musicStyle: "",
+  music: { none: "", jingle: "", suspense: "" },
 });
+
+// Music while the wheel turns: [heading, none, Christmas music box, suspense].
+const MUSIC: Record<string, [string, string, string, string]> = {
+  en: ["Music during the spin", "None", "Christmas music box", "Suspense"],
+  fr: ["Musique pendant le lancer", "Aucune", "Boîte à musique de Noël", "Suspense"],
+  es: ["Música durante el giro", "Ninguna", "Caja de música navideña", "Suspense"],
+  pt: ["Música durante o giro", "Nenhuma", "Caixinha de música de Natal", "Suspense"],
+  de: ["Musik beim Drehen", "Keine", "Weihnachtliche Spieluhr", "Spannung"],
+  it: ["Musica durante il giro", "Nessuna", "Carillon di Natale", "Suspense"],
+  ja: ["回転中の音楽", "なし", "クリスマスのオルゴール", "サスペンス"],
+  ko: ["회전 중 음악", "없음", "크리스마스 오르골", "긴장감"],
+  zh: ["旋转时的音乐", "无", "圣诞音乐盒", "悬念"],
+  ru: ["Музыка во время вращения", "Нет", "Рождественская шкатулка", "Напряжение"],
+  pl: ["Muzyka podczas kręcenia", "Brak", "Świąteczna pozytywka", "Napięcie"],
+  tr: ["Dönerken müzik", "Yok", "Yılbaşı müzik kutusu", "Gerilim"],
+  nl: ["Muziek tijdens het draaien", "Geen", "Kerstspeeldoos", "Spanning"],
+  id: ["Musik saat berputar", "Tidak ada", "Kotak musik Natal", "Tegang"],
+  vi: ["Nhạc khi quay", "Không", "Hộp nhạc Giáng sinh", "Hồi hộp"],
+  ar: ["موسيقى أثناء الدوران", "بلا", "صندوق موسيقى الميلاد", "تشويق"],
+  th: ["เพลงระหว่างหมุน", "ไม่มี", "กล่องดนตรีคริสต์มาส", "ลุ้นระทึก"],
+  hi: ["घूमते समय संगीत", "कोई नहीं", "क्रिसमस म्यूज़िक बॉक्स", "रोमांच"],
+  uk: ["Музика під час обертання", "Немає", "Різдвяна музична скринька", "Напруга"],
+  sv: ["Musik medan hjulet snurrar", "Ingen", "Speldosa med julmusik", "Spänning"],
+  cs: ["Hudba během točení", "Žádná", "Vánoční hrací skříňka", "Napětí"],
+  ro: ["Muzică în timpul rotirii", "Fără", "Cutie muzicală de Crăciun", "Suspans"],
+};
 
 export const SOUND_WORDS: Record<string, SoundWords> = {
   en: t("Winner's sound", ["Click", "Tick", "Wood", "Ping", "Rattle", "Deep", "Soft", "Spring"], ["Fanfare", "Chime", "Jingle Bells", "Applause", "Drum roll"]),
@@ -45,4 +76,8 @@ export const SOUND_WORDS: Record<string, SoundWords> = {
   ro: t("Sunetul câștigătorului", ["Clic", "Tic-tac", "Lemn", "Ping", "Hârâitoare", "Grav", "Blând", "Arc"], ["Fanfară", "Clopoței", "Jingle Bells", "Aplauze", "Rafală de tobe"]),
 };
 
-export const soundWords = (lang: string): SoundWords => SOUND_WORDS[lang] ?? SOUND_WORDS.en;
+export const soundWords = (lang: string): SoundWords => {
+  const base = SOUND_WORDS[lang] ?? SOUND_WORDS.en;
+  const [musicStyle, none, jingle, suspense] = MUSIC[lang] ?? MUSIC.en;
+  return { ...base, musicStyle, music: { none, jingle, suspense } };
+};

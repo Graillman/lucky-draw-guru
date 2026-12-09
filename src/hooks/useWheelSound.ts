@@ -208,14 +208,14 @@ export function useWheelSound() {
   // (James Lord Pierpont, 1857, in the public domain), "chime" four rising
   // notes. Each note is a tine: a sine with a bright partial that fades fast,
   // and a soft click. A few sleigh bells shake on the beats.
-  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle", volume = 1) => {
+  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle", volume = 1, dest?: AudioNode, at?: number) => {
     try {
       const ctx = getCtx();
       if (!ctx || volume <= 0) return;
       const out = ctx.createGain();
       out.gain.value = 0.9;
-      out.connect(volume === 1 ? busOf(ctx) : level(ctx, volume));
-      const t0 = ctx.currentTime + 0.05;
+      out.connect(dest ?? (volume === 1 ? busOf(ctx) : level(ctx, volume)));
+      const t0 = at ?? ctx.currentTime + 0.05;
       const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -387,6 +387,84 @@ export function useWheelSound() {
     }
   }, []);
 
+  /**
+   * Music while the wheel turns, until the returned function is called (it
+   * fades out in a quarter of a second). "jingle": the music box's refrain of
+   * Jingle Bells, again and again; "suspense": a heartbeat on a low drum with
+   * a soft hi-hat, a little faster each bar.
+   */
+  const startMusic = useCallback((kind: string, volume = 1): (() => void) => {
+    const ctx = getCtx();
+    if (!ctx || volume <= 0 || (kind !== "jingle" && kind !== "suspense")) return () => {};
+    const gain = ctx.createGain();
+    gain.gain.value = Math.min(1, Math.max(0, volume)) * (kind === "jingle" ? 0.7 : 0.9);
+    gain.connect(out(ctx));
+    let next = ctx.currentTime + 0.05;
+    let bar = 0;
+    let stopped = false;
+    const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const thump = (at: number, peak: number) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(95, at);
+      o.frequency.exponentialRampToValueAtTime(48, at + 0.18);
+      g.gain.setValueAtTime(peak, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+      o.connect(g);
+      g.connect(gain);
+      o.start(at);
+      o.stop(at + 0.3);
+    };
+    const hat = (at: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 7000;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.035, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(gain);
+      src.start(at);
+      src.stop(at + 0.05);
+    };
+    // Schedules a little ahead of time, so a busy page does not stutter.
+    const schedule = () => {
+      if (stopped) return;
+      while (next < ctx.currentTime + 0.6) {
+        if (kind === "jingle") {
+          playMusicBox("jingle", 1, gain, next);
+          next += 13 * 0.21 + 0.42;
+        } else {
+          const beat = Math.max(0.42, 0.8 - bar * 0.03);
+          thump(next, 0.32);
+          thump(next + beat * 0.28, 0.22);
+          hat(next + beat * 0.5);
+          hat(next + beat * 0.75);
+          next += beat;
+          bar++;
+        }
+      }
+    };
+    schedule();
+    const timer = window.setInterval(schedule, 150);
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      window.clearInterval(timer);
+      const t = ctx.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0, t + 0.25);
+      window.setTimeout(() => { try { gain.disconnect(); } catch { /* gone */ } }, 600);
+    };
+  }, [playMusicBox]);
+
   /** The winner's sound chosen in the settings (WIN_SOUNDS), at a volume from 0 to 1. */
   const playWin = useCallback((kind: string = "fanfare", volume = 1) => {
     switch (kind) {
@@ -398,9 +476,12 @@ export function useWheelSound() {
     }
   }, [playApplause, playDrumRoll, playFanfare, playMusicBox]);
 
-  return { playTick, playFanfare, playMusicBox, playWin };
+  return { playTick, playFanfare, playMusicBox, playWin, startMusic };
 }
 
 /** The winner's sounds offered in the settings, in their order there. */
 export const WIN_SOUNDS = ["fanfare", "chime", "jingle", "applause", "drum"] as const;
 export type WinSound = (typeof WIN_SOUNDS)[number];
+
+/** The music offered while the wheel turns, in the settings' order. */
+export const SPIN_MUSIC = ["none", "jingle", "suspense"] as const;
