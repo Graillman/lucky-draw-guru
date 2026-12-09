@@ -55,5 +55,17 @@ export default tseslint.config(
       },
     },
     rules: {},
+  },
+  // Cloudflare Pages Functions (functions/**): a worker, with HTMLRewriter.
+  {
+    files: ['functions/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.serviceworker,
+        HTMLRewriter: 'readonly',
+      },
+    },
   }
 );
