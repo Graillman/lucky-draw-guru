@@ -6352,3 +6352,9 @@ html.santa-reveal .hearth-cta { display: none; }
 }
 .results-act:hover { border-color: var(--ink); }
 .results-act:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* x10…x10,000 results: each name's share drawn, and a line at the share expected by chance. */
+.fair-bar { position: relative; height: 6px; margin: .4rem 0 .1rem 2rem; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.fair-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--ink); opacity: .72; }
+.fair-exp { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: #e0452f; }
+.fair-note { margin: .75rem .25rem 0; font-size: .8rem; line-height: 1.45; color: var(--muted, #6b6b73); }

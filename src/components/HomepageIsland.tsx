@@ -26,6 +26,7 @@ import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
+import { fairWords } from "@/i18n/fairWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
@@ -268,7 +269,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [showMultiplierDropdown, setShowMultiplierDropdown] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [calcProgress, setCalcProgress] = useState(0);
-  const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number}[] | null>(null);
+  // pct: share drawn; exp: share expected by chance (a name written twice has twice the chance)
+  const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number; exp: number}[] | null>(null);
   const [activeTab, setActiveTab] = useState<number | 'results'>(0); // 0..N = wheel panel, 'results' = results tab
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   // When and among how many the draw was made: printed on the winner's ticket.
@@ -882,11 +884,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     requestAnimationFrame(tick);
     // Calculate results
     const counts: Record<string, number> = {};
-    parts.forEach(p => { counts[p.pseudo] = 0; });
+    const slots: Record<string, number> = {};
+    parts.forEach(p => { counts[p.pseudo] = 0; slots[p.pseudo] = (slots[p.pseudo] ?? 0) + 1; });
     const picks = cryptoRandomInts(multiplier, parts.length);
     for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
     const results = Object.entries(counts)
-      .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100 }))
+      .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100, exp: (slots[name] / parts.length) * 100 }))
       .sort((a, b) => b.count - a.count);
     setTimeout(() => {
       setCalcProgress(100);
@@ -1037,14 +1040,26 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               <button onClick={() => setMultiResults(null)} aria-label={t.winnerModalClose} title={t.winnerModalClose} className="text-primary-foreground/70 hover:text-primary-foreground text-xl font-bold"><span aria-hidden="true">✕</span></button>
             </div>
             <div className="overflow-y-auto p-4 space-y-1.5">
-              {multiResults.map((r, i) => (
-                <div key={r.name} className={`flex items-center gap-3 px-3 py-2 rounded-lg ${i === 0 ? 'bg-primary/15 border border-primary/30' : i < 3 ? 'bg-muted/50' : 'bg-muted/20'}`}>
-                  <span className={`text-xs font-bold w-5 shrink-0 ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}.</span>
-                  <span className={`flex-1 font-semibold truncate ${i === 0 ? 'text-foreground text-base' : i < 3 ? 'text-foreground text-sm' : 'text-muted-foreground text-xs'}`}>{r.name}</span>
-                  <span className={`font-mono font-bold shrink-0 ${i === 0 ? 'text-primary text-base' : 'text-muted-foreground text-xs'}`}>{fmtCount(r.count)}×</span>
-                  <span className={`font-mono shrink-0 ${i === 0 ? 'text-primary text-sm' : 'text-muted-foreground text-xs'}`}>({fmtPct.format(r.pct / 100)})</span>
-                </div>
-              ))}
+              {(() => {
+                // Bars on one scale, with room for the expected line of every name.
+                const top = Math.max(...multiResults.map(r => Math.max(r.pct, r.exp))) * 1.12 || 1;
+                const fw = fairWords(language);
+                return multiResults.map((r, i) => (
+                  <div key={r.name} className={`px-3 py-2 rounded-lg ${i === 0 ? 'bg-primary/15 border border-primary/30' : i < 3 ? 'bg-muted/50' : 'bg-muted/20'}`}>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-xs font-bold w-5 shrink-0 ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}.</span>
+                      <span className={`flex-1 font-semibold truncate ${i === 0 ? 'text-foreground text-base' : i < 3 ? 'text-foreground text-sm' : 'text-muted-foreground text-xs'}`}>{r.name}</span>
+                      <span className={`font-mono font-bold shrink-0 ${i === 0 ? 'text-primary text-base' : 'text-muted-foreground text-xs'}`}>{fmtCount(r.count)}×</span>
+                      <span className={`font-mono shrink-0 ${i === 0 ? 'text-primary text-sm' : 'text-muted-foreground text-xs'}`}>({fmtPct.format(r.pct / 100)})</span>
+                    </div>
+                    <div className="fair-bar" aria-hidden="true">
+                      <span className="fair-fill" style={{ width: `${(r.pct / top) * 100}%` }} />
+                      <span className="fair-exp" style={{ left: `${(r.exp / top) * 100}%` }} title={`${fw.expected} ${fmtPct.format(r.exp / 100)}`} />
+                    </div>
+                  </div>
+                ));
+              })()}
+              <p className="fair-note">{fairWords(language).note}</p>
             </div>
           </div>
         </div>
