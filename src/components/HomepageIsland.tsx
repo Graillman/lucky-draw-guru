@@ -27,8 +27,9 @@ import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
 import { fairWords } from "@/i18n/fairWords";
+import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
-import { cryptoRandomInts } from "@/lib/cryptoRandom";
+import { cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
@@ -367,6 +368,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       loadSharedWheel(sharedId).then(w => {
         if (w) {
           setParticipants(w.entries.map(e => ({ pseudo: e.pseudo, weight: e.weight })));
+          if (w.entries.some(e => e.weight !== 1)) setWeightedOn(true);
           setElimOut([]);
           setDrawTitle(w.title);
           const th = settingOf<string>(w.settings, "th", "string");
@@ -468,6 +470,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const mw = wheelModeWords(language);
   const [anim, setAnim] = useState<AnimChoice>("wheel");
   useEffect(() => { const v = readAnimChoice(); if (v) setAnim(v); }, []);
+  // Equal chances, or a weight per name (one wheel only).
+  const [weightedOn, setWeightedOn] = useState(false);
+  useEffect(() => { if (readWeighted()) setWeightedOn(true); }, []);
+  const chooseWeighted = (on: boolean) => { setWeightedOn(on); saveWeighted(on); };
+  const weighted = weightedOn && totalWheels === 1;
+  const cw = chanceWords(language);
   const chooseAnim = (v: AnimChoice) => { setAnim(v); saveAnimChoice(v); };
   const roulette = anim === "roulette" && totalWheels === 1;
   const [rouletteWinners, setRouletteWinners] = useState(1);
@@ -886,13 +894,16 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     };
     requestAnimationFrame(tick);
     // Calculate results
+    // Each line's weight (1 with equal chances); a name on two lines adds both.
     const counts: Record<string, number> = {};
     const slots: Record<string, number> = {};
-    parts.forEach(p => { counts[p.pseudo] = 0; slots[p.pseudo] = (slots[p.pseudo] ?? 0) + 1; });
-    const picks = cryptoRandomInts(multiplier, parts.length);
+    const lineWeight = (p: { weight: number }) => (weighted ? Math.max(0, Number(p.weight) || 0) : 1);
+    parts.forEach(p => { counts[p.pseudo] = 0; slots[p.pseudo] = (slots[p.pseudo] ?? 0) + lineWeight(p); });
+    const totalSlots = parts.reduce((sum, p) => sum + lineWeight(p), 0) || 1;
+    const picks = weighted ? cryptoWeightedPicks(multiplier, parts.map(lineWeight)) : cryptoRandomInts(multiplier, parts.length);
     for (let i = 0; i < picks.length; i++) counts[parts[picks[i]].pseudo]++;
     const results = Object.entries(counts)
-      .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100, exp: (slots[name] / parts.length) * 100 }))
+      .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100, exp: (slots[name] / totalSlots) * 100 }))
       .sort((a, b) => b.count - a.count);
     setTimeout(() => {
       setCalcProgress(100);
@@ -994,7 +1005,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           onClose={() => setShareOpen(false)}
           lang={language}
           title={drawTitle}
-          entries={displayParticipants.map(p => ({ pseudo: p.pseudo }))}
+          entries={displayParticipants.map(p => (weighted ? { pseudo: p.pseudo, weight: p.weight } : { pseudo: p.pseudo }))}
           settings={{
             p: window.location.pathname,
             th: customizeConfig.theme,
@@ -1140,7 +1151,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   isSpinning={wheelIsSpinning[0] ?? false}
                   onComplete={handleRouletteComplete}
                   onSpin={() => handleWheelSpin(0)}
-                  mode="simple"
+                  mode={weighted ? "advanced" : "simple"}
                   winnersCount={rouletteCount}
                   colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
                 />
@@ -1150,7 +1161,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   participants={getWheelParticipants(idx)}
                   isSpinning={wheelIsSpinning[idx] ?? false}
                   onComplete={handleWheelComplete(idx)}
-                  mode="simple"
+                  mode={weighted && idx === 0 ? "advanced" : "simple"}
                   winnersCount={1}
                   onSpin={() => handleWheelSpin(idx)}
                   onTick={soundOn && customizeConfig.spinSoundEnabled
@@ -1289,7 +1300,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   {/* Locked while a wheel turns (every wheel's list). */}
                   <ParticipantInput
                     fill
-                    mode="simple"
+                    mode={weighted && activeTab === 0 ? "advanced" : "simple"}
                     participants={activePanelParticipants}
                     onParticipantsChange={setActivePanelParticipants}
                     disabled={busy}
@@ -1315,6 +1326,27 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                               onClick={() => chooseAnim(v)}
                             >
                               {mw[v]}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {/* Equal chances, or a weight per name (the list shows them). */}
+                      <div className="elim-switch is-static">
+                        <span className="elim-switch-text">
+                          <span className="elim-switch-label" id="home-chance-label">{cw.label}</span>
+                        </span>
+                        <div className="seg is-inline" role="radiogroup" aria-labelledby="home-chance-label">
+                          {([false, true] as const).map((on) => (
+                            <button
+                              key={String(on)}
+                              type="button"
+                              role="radio"
+                              aria-checked={weightedOn === on}
+                              className={`seg-item${weightedOn === on ? " is-active" : ""}`}
+                              disabled={busy}
+                              onClick={() => chooseWeighted(on)}
+                            >
+                              {on ? cw.weighted : cw.equal}
                             </button>
                           ))}
                         </div>
