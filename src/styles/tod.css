@@ -480,6 +480,8 @@
   color: hsl(var(--muted-foreground));
 }
 .tod-decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; }
+/* A narrow panel (windows of about 1024 to 1180 px): one deck per row, so no name runs over its count. */
+@container ws-panel (max-width: 300px) { .tod-decks { grid-template-columns: minmax(0, 1fr); } }
 .tod-chip {
   display: flex;
   align-items: center;
