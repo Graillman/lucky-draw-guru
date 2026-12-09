@@ -1,259 +1,286 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// The giveaway hub: the plan that works anywhere, every platform's own rules
+// (each with its source and the month it was read), and the full sections for
+// the platforms that have no guide of their own. The former Twitch, Discord,
+// Reddit, LinkedIn, Snapchat and Pinterest guides redirect to the anchors here.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertCircle, Trophy, Shield, Globe } from 'lucide-react';
 
-const title = "How to Run a Fair Online Giveaway: Complete Guide for 2026";
-const description = "How to run a legitimate, transparent online giveaway: rules, platforms, winner selection, legal requirements and ways to keep people engaged.";
-const canonical = "/blog/online-giveaway-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Run a Fair Online Giveaway: Complete Guide for 2026",
-  "description": "Everything you need to run a legitimate, transparent online giveaway including rules, platforms, and winner selection.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-03-01",
-  "dateModified": "2026-03-01",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/online-giveaway-guide" },
+const slug = "/blog/online-giveaway-guide";
+const READ = "read in December 2026";
+
+const SRC = {
+  instagram: "https://help.instagram.com/179379842258600",
+  meta: "https://www.facebook.com/policies_center/pages_groups_events",
+  youtube: "https://support.google.com/youtube/answer/1620498",
+  x: "https://help.x.com/en/rules-and-policies/x-contest-rules",
+  tiktokCg: "https://www.tiktok.com/community-guidelines/en/integrity-authenticity/",
+  tiktokShop: "https://www.covers.com/industry/tiktok-reaffirms-ban-on-gambling-sweepstakes-promotions-nov-6-2026",
+  twitch: "https://legal.twitch.com/en/legal/terms-of-service/",
+  discordCg: "https://discord.com/terms/guidelines",
+  discordPm: "https://discord.com/safety/platform-manipulation-policy-explainer",
+  reddit: "https://redditinc.com/policies/reddit-rules",
+  snap: "https://help.snapchat.com/hc/articles/7047502545044",
+  pinterest: "https://policy.pinterest.com/en/community-guidelines",
 };
+
+const TOC = [
+  { id: "plan", label: "The plan, whatever the platform" },
+  { id: "rules", label: "Each platform's rules, side by side" },
+  { id: "entries", label: "Entry methods you can check" },
+  { id: "big-five", label: "Instagram, Facebook, TikTok, YouTube, X" },
+  { id: "twitch", label: "How to do a giveaway on Twitch" },
+  { id: "discord", label: "How to do a giveaway on Discord" },
+  { id: "reddit", label: "Reddit giveaways" },
+  { id: "linkedin", label: "LinkedIn giveaways" },
+  { id: "snapchat", label: "Snapchat giveaways" },
+  { id: "pinterest", label: "Pinterest contest rules" },
+  { id: "draw", label: "The draw and what comes after" },
+];
+
+const PLAN = [
+  { t: "Pick a prize your audience wants", d: "A prize tied to what you do (your product, a book in your niche, gear your viewers use) brings entrants who stay. A cash-like prize brings everyone, including the accounts that only hunt giveaways." },
+  { t: "Decide who may enter", d: "Minimum age, countries you can ship to, one entry per person or per comment, whether your staff and family are excluded. These choices decide which laws apply: an entry open to the whole world is open to every country's rules." },
+  { t: "Choose one entry action you can check", d: "A comment, a reply or a reaction leaves a trace you can collect. Follows, likes and shares are harder or impossible to check for everyone; at best you check the winner. The table further down sorts them." },
+  { t: "Set the dates, with a time zone", d: "Opening, closing (\"Sunday 8 December, 11:59 pm Eastern Time\"), the draw, and how long the winner has to answer. An entry that arrives one minute late is out: say so." },
+  { t: "Write the official rules", d: "Who runs the giveaway, eligibility, how to enter, the dates, the prize and its value, how the winner is drawn and contacted, the claim deadline and the backup rule. Instagram, Facebook, YouTube and Snapchat expect them; the <a href=\"/giveaway-rules-template\">rules template</a> writes them from a form, and the <a href=\"/blog/giveaway-legal-guide\">legal guide</a> lists what the law adds." },
+  { t: "Close, collect and freeze the list", d: "At closing time, collect every entry, remove what your rules exclude (repeats, your own account, late entries) and do not touch the list again. It is the list you draw from, and the one you can show." },
+  { t: "Draw in public, with backups", d: "Spin a wheel on camera or live, draw the winner and one or two backups in the same draw, and keep the recording. For a prize of real value, an <a href=\"/wheel-spinner-for-presentations\">official draw</a> seals the result before the spin and gets a public proof page anyone can open." },
+  { t: "Announce, deliver, keep records", d: "Announce where people entered, contact the winner, move to the first backup after the deadline, and keep the list, the rules and the recording. Templates are in the <a href=\"/blog/giveaway-winner-announcement\">winner announcement guide</a>." },
+];
+
+const RULES = [
+  { name: "Instagram", src: SRC.instagram, asks: "Official rules and eligibility are yours to set and follow; each entrant gives Instagram a complete release; the post says the promotion is not sponsored, endorsed or run by Instagram, nor associated with it.", bans: "Tagging content inaccurately, or asking people to (tagging themselves in a photo they are not in)." },
+  { name: "Facebook", src: SRC.meta, asks: "The same release and statement about Facebook. Promotions may run on Pages, Groups, Events or in apps.", bans: "Using personal Timelines and friend connections: \"share on your Timeline to enter\", \"share on your friend's Timeline to get additional entries\" and \"tag your friends in this post to enter\" are not permitted." },
+  { name: "YouTube", src: SRC.youtube, asks: "Official rules that link to the Community Guidelines, say YouTube is not a sponsor, release YouTube from liability, and include a privacy notice; free entry; you run everything.", bans: "Contests in ad units, entry fees, manipulating views, likes or subscribers, and taking all rights to people's entries." },
+  { name: "X (Twitter)", src: SRC.x, asks: "A rule that anyone entering with several accounts is out; entrants @mention you so every entry reaches your notifications; relevant hashtags only.", bans: "Rules that reward posting the same thing again and again (\"whoever reposts this the most wins\")." },
+  { name: "TikTok", src: SRC.tiktokCg, asks: "TikTok Shop sellers in the US: free giveaways go through TikTok Shop's LIVE Giveaway feature.", bans: "Content that tries to trick or manipulate people into following, liking or viewing is kept out of the For You feed. On TikTok Shop, chance mechanics such as spin wheels and lucky draws are banned." },
+  { name: "Twitch", src: SRC.twitch, asks: "Its Terms of Service ask you to display or read out: \"This is a promotion by [Your Name]. Twitch does not sponsor or endorse this promotion and is not responsible for it.\"", bans: "Anything the Terms of Service and Community Guidelines already forbid." },
+  { name: "Discord", src: SRC.discordPm, asks: "Grow the server without rewards for joining.", bans: "\"Join-for-join\", invite rewards and server joins bought or induced by a reward count as platform manipulation; illegal gambling is banned." },
+  { name: "Reddit", src: SRC.reddit, asks: "The rules of the subreddit you post in, then Reddit's own.", bans: "Content manipulation, including vote manipulation and spam (Reddit Rules, rule 2): never \"upvote to enter\"." },
+  { name: "LinkedIn", src: "https://www.linkedin.com/legal/professional-community-policies", asks: "We found no policy written for giveaways; the User Agreement and the Professional Community Policies apply as to any post.", bans: "Nothing giveaway-specific that we found." },
+  { name: "Snapchat", src: SRC.snap, asks: "Official rules; each entrant releases Snap Inc.; a statement that the promotion is not sponsored, endorsed or run by Snap, nor associated with it.", bans: "Using Snap's names or logos, and \"spammy behavior, such as asking participants to send Snaps to friends\"." },
+  { name: "Pinterest", src: SRC.pinterest, asks: "The Community Guidelines, as for any Pin.", bans: "\"Deceptive offers, grants, prizes, or giveaways\" and engagement inflated by \"incentivized means\", which covers a Pin, a follow or a save given in exchange for an entry." },
+];
+
+const ENTRIES = [
+  { entry: "Comment or reply", check: "Yes", note: "The best entry almost everywhere: visible, timestamped, easy to collect. Ask for an answer to a question rather than \"done\"." },
+  { entry: "Tag friends in a comment", check: "Yes", note: "Countable in the comment, but not permitted on Facebook, and it pulls in people who never chose to take part." },
+  { entry: "Follow the account", check: "Winner only", note: "Checking every entrant is rarely practical: check the winner before you announce. On TikTok, content that baits follows loses its place in the For You feed." },
+  { entry: "Like the post", check: "Rarely", note: "YouTube does not show who liked a video. Elsewhere, check the winner only." },
+  { entry: "Share or repost", check: "Partly", note: "Reposts on X are listed under the post. Instagram Story shares are visible to you for 24 hours only. Facebook forbids share-to-enter on Timelines." },
+  { entry: "Reaction (Discord)", check: "Yes", note: "Right-click the message and choose Reactions: every member who reacted, emoji by emoji." },
+  { entry: "Chat keyword (Twitch)", check: "Yes", note: "The usernames that typed !enter, or your chat bot's entry list." },
+  { entry: "Entry form", check: "Yes", note: "Cleanest list, but you collect personal data: say what you keep, why and for how long." },
+];
+
+const FAQ = [
+  { q: "What is the best way to run a giveaway online?", a: "Write the rules before you announce anything, ask for one entry action you can check (a comment, a reply, a reaction), close at a stated time, freeze the list, draw the winner and backups in a draw people can watch, and announce where people entered. The platform's own rules come on top: see the table in this guide." },
+  { q: "Can I run one giveaway on several platforms at once?", a: "Yes, with one set of rules. Say whether entering on two platforms counts once or twice, collect each platform's entries, and paste them into one list in the <a href=\"/giveaway-picker\">giveaway picker</a>. Repeats are merged when the username is the same; the same person under two different handles cannot be matched automatically." },
+  { q: "Do I need official rules for a small giveaway?", a: "Instagram and Facebook make the organizer responsible for the official rules, YouTube requires them, and Snap asks for them. Even for a small prize, a short page answers the questions that cause disputes: dates, eligibility, the draw, the claim deadline." },
+  { q: "Can I make following my account a condition of entry?", a: "Instagram's and X's promotion pages do not forbid it, but you cannot check it for every entrant, only for the winner. TikTok keeps content that manipulates people into following out of the For You feed, and on Discord rewards for joining or inviting count as manipulation. Pinterest's guidelines cover engagement obtained by incentive." },
+  { q: "How do I pick a winner from comments?", a: "Collect the comments (on Instagram, the <a href=\"/instagram-giveaway-picker\">Instagram picker</a> gathers every comment of a post in one click; elsewhere copy them), paste them into a picker that finds the usernames and merges repeats, then draw the winner and backups on screen and keep the recording." },
+];
+const CTA = {
+    title: "Draw your winner",
+    text: "Paste the entries from any platform: usernames are found, repeats merged, winners and backups drawn. Free, no sign-up.",
+    primary: { href: "/giveaway-picker", label: "Giveaway picker" },
+    secondary: { href: "/wheel-spinner-for-presentations", label: "Official draw with certificate" },
+  };
+
+const SOURCES = [
+    { label: "Instagram Help Center: promotion guidelines", href: SRC.instagram, note: "checked in December 2026; the page needs a browser, its wording was confirmed with Gleam's summary" },
+    { label: "Meta: Pages, Groups and Events Policies, Promotions", href: SRC.meta, note: "checked in December 2026; the page blocks automated readers, its wording was confirmed with the archived Facebook Pages Guidelines and Gleam's summary" },
+    { label: "YouTube Help: contest policies and guidelines", href: SRC.youtube, note: READ },
+    { label: "X Help Center: Guidelines for promotions on X", href: SRC.x, note: READ },
+    { label: "TikTok Community Guidelines: Integrity and Authenticity", href: SRC.tiktokCg, note: READ },
+    { label: "Covers.com (6 Nov 2026): TikTok Shop restates its ban on chance-based promotions", href: SRC.tiktokShop, note: READ },
+    { label: "Twitch Terms of Service, Promotions", href: SRC.twitch, note: "disclaimer text as quoted by ConductAtlas, read in December 2026" },
+    { label: "Discord Community Guidelines", href: SRC.discordCg, note: READ },
+    { label: "Discord Platform Manipulation Policy Explainer", href: SRC.discordPm, note: READ },
+    { label: "Reddit Rules, rule 2", href: SRC.reddit, note: "read on 9 Dec 2026 in the copy archived by the US Supreme Court (2024)" },
+    { label: "Snap Promotions Rules", href: SRC.snap, note: READ },
+    { label: "Pinterest Community Guidelines", href: SRC.pinterest, note: READ },
+    { label: "Martech (October 2013): Pinterest moves its contest rules into its Acceptable Use Policy", href: "https://martech.org/pinterest-graduates-contest-rules-from-brand-guidelines-to-acceptable-use-policy", note: READ },
+  ];
+
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Online Giveaway Guide"
+  h1="How to Run an Online Giveaway: The Plan and Every Platform's Rules"
+  lede="Most of a giveaway is the same everywhere: a prize, rules written before anyone enters, a list of entries you can show, a draw people can watch. What changes from one network to the next is what the platform allows. Here is the plan, then each platform's rules with a link to the policy itself, read in December 2026."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Rules first, one entry action you can check, a stated closing time, a frozen list, a draw with backups that people can watch. Then the platform's line: on Facebook no “tag a friend to enter”, on TikTok Shop no outside wheel, on Twitch a spoken disclaimer, on Reddit never “upvote to enter”.</p>
+  </aside>
 
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Online Giveaway Guide</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          How to Run a Fair Online Giveaway: Complete Guide for 2026
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Online giveaways are one of the highest-ROI marketing tactics available to creators and businesses. Done right, they build trust, grow audiences, and generate genuine excitement. Done wrong, they destroy credibility. This guide covers every step — from planning to winner selection to legal compliance.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>12 min read</span>
-          <span>·</span>
-          <span>Updated March 2026</span>
-        </div>
-      </section>
+  <section id="plan" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">The plan, whatever the platform</h2>
+    <ol class="check-list">
+      {PLAN.map(({ t, d }) => (
+        <li>
+          <h3>{t}</h3>
+          <p set:html={d} />
+        </li>
+      ))}
+    </ol>
+  </section>
 
-      {/* Part 1: Planning */}
-      <section class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">Part 1: Planning Your Giveaway</h2>
-
-        <div class="ruled space-y-4">
-          <h3 class="text-lg font-semibold text-foreground">Define Your Goal First</h3>
-          <p class="text-muted-foreground text-sm leading-relaxed">
-            Before choosing a prize, define what success looks like. Are you trying to grow followers? Generate email leads? Increase post engagement? Drive traffic to a new product? Your goal determines everything else.
-          </p>
-          <div class="grid sm:grid-cols-2 gap-3">
-            {[
-              { goal: "Grow followers", tactic: "Require following + tagging friends" },
-              { goal: "Email list growth", tactic: "Entry via email signup form" },
-              { goal: "Product launch buzz", tactic: "Prize = your new product" },
-              { goal: "Engagement", tactic: "Comment-to-enter on a specific post" },
-            ].map((item, i) => (
-              <div class="bg-muted/30 rounded-lg p-3 space-y-1">
-                <p class="text-xs font-semibold text-foreground">Goal: {item.goal}</p>
-                <p class="text-xs text-muted-foreground">{item.tactic}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="ruled space-y-4">
-          <h3 class="text-lg font-semibold text-foreground">Choosing the Right Prize</h3>
-          <p class="text-muted-foreground text-sm leading-relaxed">
-            The prize is the most important decision. A generic prize (iPhone, gift card) attracts everyone and converts no one — you'll gain followers who unfollow immediately after. A niche-specific prize attracts your exact target audience and builds lasting engagement.
-          </p>
-          <div class="space-y-2">
-            {[
-              { type: "Best prizes", examples: "Your own product, niche gear, experience relevant to your audience", color: "text-green-700 dark:text-green-400" },
-              { type: "Good prizes", examples: "Product bundle from a brand partner, exclusive access, digital products", color: "text-primary" },
-              { type: "Avoid", examples: "Generic gift cards, iPhones, cash (unless you're a finance creator)", color: "text-destructive" },
-            ].map((item, i) => (
-              <div class="flex gap-3 items-start">
-                <span class={`text-xs font-bold ${item.color} w-20 flex-shrink-0 mt-0.5`}>{item.type}</span>
-                <p class="text-xs text-muted-foreground">{item.examples}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* Part 2: Platform Rules */}
-      <section class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">Part 2: Platform-Specific Rules</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Every major platform has specific rules for giveaways. Violating them can result in post removal or account suspension.
-        </p>
-
-        {[
-          {
-            platform: "Instagram",
-            icon: "📸",
-            required: ["Must state the promotion is not affiliated with Instagram", "Must include eligibility requirements", "Must clearly state entry method and end date"],
-            forbidden: ["Asking users to tag themselves in photos they're not in", "Inaccurate tagging"],
-          },
-          {
-            platform: "TikTok",
-            icon: "🎵",
-            required: ["Clear rules in video or caption", "Age restriction compliance", "Must not promise guaranteed earnings or prizes based on engagement metrics"],
-            forbidden: ["Misleading claims about the prize value", "Requiring users to create TikTok accounts to enter if they already have one"],
-          },
-          {
-            platform: "YouTube",
-            icon: "▶️",
-            required: ["Disclose if the giveaway is sponsored", "Follow Google's contest policies", "Clear rules in the video description"],
-            forbidden: ["Using subscriber counts as entry requirements", "Sub4Sub arrangements"],
-          },
-          {
-            platform: "Twitter / X",
-            icon: "𝕏",
-            required: ["Link to full official rules", "Disclose affiliation if sponsored"],
-            forbidden: ["Asking users to create multiple accounts to enter", "Mass duplicate content"],
-          },
-        ].map((item, i) => (
-          <div class="ruled space-y-3">
-            <h3 class="font-bold text-foreground flex items-center gap-2">
-              <span>{item.icon}</span> {item.platform}
-            </h3>
-            <div class="space-y-2">
-              <p class="text-xs font-semibold text-green-700 dark:text-green-400 uppercase tracking-wide">Required</p>
-              <ul class="space-y-1">
-                {item.required.map((r, ri) => (
-                  <li class="flex items-start gap-2 text-xs text-muted-foreground">
-                    <CheckCircle className="w-3 h-3 text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" /> {r}
-                  </li>
-                ))}
-              </ul>
-              <p class="text-xs font-semibold text-destructive uppercase tracking-wide">Forbidden</p>
-              <ul class="space-y-1">
-                {item.forbidden.map((f, fi) => (
-                  <li class="flex items-start gap-2 text-xs text-muted-foreground">
-                    <AlertCircle className="w-3 h-3 text-destructive mt-0.5 flex-shrink-0" /> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Part 3: Picking a Winner */}
-      <section class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">Part 3: Picking a Winner Transparently</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Transparency in winner selection is the single most important factor in building long-term trust with your audience. People are increasingly skeptical of online giveaways — they assume the winner is a friend, a paid actor, or simply made up.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The solution: use a verifiable random picker, record the selection on screen, and post the recording publicly when you announce the winner.
-        </p>
-        <div class="ruled space-y-4">
-          <h3 class="font-semibold text-foreground flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-primary" /> The transparent selection process
-          </h3>
-          <ol class="space-y-3 text-sm text-muted-foreground">
-            {[
-              "Collect all eligible entries and verify each one meets the requirements",
-              "Open a screen recording tool (Loom, OBS, QuickTime, or your phone screen recorder)",
-              "Paste all eligible usernames into Real Wheel Picker",
-              "Show the full list on screen before spinning",
-              "Spin the wheel on camera",
-              "Post the recording with your winner announcement",
-            ].map((step, i) => (
-              <li class="flex gap-3">
-                <span class="w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div class="text-center">
-          <a href="/giveaway-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Try the Giveaway Picker <ArrowRight className="w-4 h-4" />
-          </a>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-winners" client:visible />
-
-      {/* Part 4: Legal */}
-      <section class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">Part 4: Legal Requirements</h2>
-        <div class="ruled space-y-3">
-          <div class="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-            <div class="space-y-2">
-              <p class="font-semibold text-foreground">Key legal requirements (varies by country)</p>
-              <ul class="space-y-2 text-sm text-muted-foreground">
-                <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> <strong class="text-foreground">No purchase necessary</strong> — in many countries, requiring a purchase to enter makes it an illegal lottery. Offer a free alternative entry method.</li>
-                <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> <strong class="text-foreground">Age restrictions</strong> — clearly state minimum age. Many jurisdictions require 18+ for sweepstakes.</li>
-                <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> <strong class="text-foreground">Geographic restrictions</strong> — some prizes can't be shipped internationally. State clearly which countries are eligible.</li>
-                <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> <strong class="text-foreground">Prize value disclosure</strong> — in the US and EU, prizes above a certain value (varies by state/country) may require tax reporting.</li>
-                <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> <strong class="text-foreground">Odds of winning</strong> — some jurisdictions require disclosing approximate odds.</li>
-              </ul>
-              <p class="text-xs text-muted-foreground italic">Disclaimer: This is general information, not legal advice. Consult a local legal professional for giveaways with significant prize values or international reach.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Part 5: Post-giveaway */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Part 5: What to Do After the Giveaway</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The giveaway isn't over when you pick a winner. The post-giveaway period is critical for retaining the followers you gained.
-        </p>
-        <div class="space-y-3">
-          {[
-            { action: "Post the winner announcement within 24 hours", why: "Followers who entered are waiting. Late announcements suggest disorganization or fraud." },
-            { action: "Share the screen recording proof", why: "Silences any accusations of favoritism. Shows you run a professional operation." },
-            { action: "Follow up when the winner receives their prize", why: "Post a photo or message from the winner. Confirms the giveaway was real and creates content for future promotions." },
-            { action: "Engage with the spike in followers immediately", why: "New followers are most engaged in the first 48 hours. Post valuable content immediately to convert them into long-term fans." },
-            { action: "Track your metrics before and after", why: "Follower count, engagement rate, website traffic. Quantify the ROI so you can scale what works." },
-          ].map((item, i) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground text-sm">{item.action}</p>
-              <p class="text-xs text-muted-foreground"><strong class="text-foreground">Why:</strong> {item.why}</p>
-            </div>
+  <section id="rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Each platform's rules, side by side</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      What each platform asks of a giveaway, in its own policy. The platforms do not run or check your giveaway: if it breaks their rules, the post or the account takes the hit. The law of the countries you open it to applies on top.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Platform</th><th scope="col">Asks for</th><th scope="col">Rules out</th></tr>
+        </thead>
+        <tbody>
+          {RULES.map((r) => (
+            <tr>
+              <th scope="row"><a href={r.src} rel="noopener">{r.name}</a></th>
+              <td>{r.asks}</td>
+              <td>{r.bans}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-muted-foreground">Policies read in December 2026; platforms change them without notice, so open the link before a large giveaway. This is general information, not legal advice.</p>
+  </section>
 
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <Globe className="w-10 h-10 text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Run your giveaway the right way</h2>
-        <p class="text-muted-foreground">Use our free giveaway picker to select a winner transparently. Works for Instagram, TikTok, YouTube, and any platform.</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/giveaway-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Giveaway Picker <ArrowRight className="w-4 h-4" />
-          </a>
-          <a href="/instagram-giveaway-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
-            Instagram Giveaway Picker
-          </a>
-        </div>
-      </section>
+  <section id="entries" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Entry methods you can check</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      An entry you cannot check is a promise you cannot keep: you will not be able to say who was in the draw. Prefer the entries in the first rows.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">Can you check it?</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          {ENTRIES.map((e) => (
+            <tr>
+              <th scope="row" class="is-wrap">{e.entry}</th>
+              <td>{e.check}</td>
+              <td>{e.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <RelatedPosts currentSlug="/blog/online-giveaway-guide" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="big-five" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Instagram, Facebook, TikTok, YouTube and X</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      The five largest platforms each have a full guide, with a caption to copy and the steps to collect every entry:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><a href="/blog/how-to-run-instagram-giveaway" class="link-ink">Instagram</a>: feed posts and Stories, tag-a-friend rules, every comment collected in one click.</li>
+      <li><a href="/blog/facebook-giveaway-guide" class="link-ink">Facebook</a>: Pages, Groups and Events, and the entries Meta forbids.</li>
+      <li><a href="/blog/tiktok-giveaway-guide" class="link-ink">TikTok</a>: For You feed eligibility, and why TikTok Shop sellers cannot use an outside wheel.</li>
+      <li><a href="/blog/youtube-giveaway-guide" class="link-ink">YouTube</a>: the contest policies, comment entries, the draw on camera.</li>
+      <li><a href="/blog/twitter-giveaway-guide" class="link-ink">X (Twitter)</a>: replies or reposts, multiple accounts, the draw.</li>
+    </ul>
+  </section>
+
+  <section id="twitch" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">How to do a giveaway on Twitch</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Twitch giveaways happen live: viewers enter during the stream and watch the draw. Twitch's Terms of Service treat contests and sweepstakes as “Promotions”: you run them under the law that applies to you, and you display or read out a short disclaimer, word for word: <em>“This is a promotion by [Your Name]. Twitch does not sponsor or endorse this promotion and is not responsible for it.”</em> Put it in a panel or a chat command and say it when you open entries.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Entries</h3>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Chat keyword:</strong> viewers type <code>!enter</code>; collect the usernames that did, or your chat bot's entry list.</li>
+      <li><strong>Channel Points:</strong> an “Enter the giveaway” reward; redemptions wait in the reward requests queue, each with its username. Free for viewers, and it rewards watch time.</li>
+      <li><strong>Subscribers only:</strong> start from your subscriber list. Entry then depends on a payment, which can turn a free draw into a lottery under some laws: keep a free way in (a keyword) unless you have checked yours.</li>
+    </ul>
+    <h3 class="text-lg font-semibold text-foreground">The draw on stream</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Paste the usernames into the <a href="/twitch-giveaway-picker">Twitch giveaway picker</a>, draw a backup with the winner (viewers leave), turn on the countdown and spin on screen. For a clean overlay, the <a href="/spin-wheel-widget">spin wheel widget</a> goes into OBS or Streamlabs as a Browser source. Give the winner a few minutes to answer in chat, then call the backup live, and send codes by whisper or email, never in public chat.
+    </p>
+  </section>
+
+  <section id="discord" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">How to do a giveaway on Discord</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Two things in Discord's policies shape a server giveaway. Its Community Guidelines forbid illegal gambling, so entry stays free. And its Platform Manipulation Policy counts “join-for-join”, invite rewards and server joins bought or induced by a reward as manipulation: run the giveaway for people who are already members, and do not hand out entries for inviting others or for joining.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Bot or no bot</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Giveaway bots (GiveawayBot or MEE6, for example) collect reactions and draw inside Discord; you invite them with permissions on your channels, and members only see the bot's announcement. Without a bot, you collect the entrants yourself and draw on screen, where people can watch: right-click the giveaway message and choose Reactions to see everyone who reacted, emoji by emoji, or filter Server Settings, Members by role.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">The draw</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Paste usernames, not display names (two members can share a display name, never a username), into the <a href="/discord-giveaway-picker">Discord giveaway picker</a>, exclude the moderators running the giveaway, and spin while sharing your screen with Go Live in a voice channel. Mention the winner in the giveaway channel with a deadline to send you a direct message; send Nitro links and game keys by direct message only.
+    </p>
+  </section>
+
+  <section id="reddit" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Reddit giveaways: the subreddit decides first</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      On Reddit, the community's rules come before anything else: many subreddits ban giveaways, others allow them on one day of the week or with moderator approval. Read the sidebar and the pinned rules, and message the moderators before you post. Reddit's own rules ban content manipulation, “including spamming, vote manipulation, ban evasion, or subscriber fraud”: an “upvote to enter” giveaway breaks them.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Entry:</strong> one top-level comment per account, answering a question. Say that replies to other comments do not count.</li>
+      <li><strong>Who:</strong> Reddit accounts are anonymous; to reduce throwaway entries, some subreddits set a minimum account age or karma. If you do, say so in the post.</li>
+      <li><strong>Draw:</strong> paste the commenters into the <a href="/reddit-giveaway-picker">Reddit giveaway picker</a>, record the spin, and edit the original post with the result and the recording.</li>
+      <li><strong>Prize:</strong> codes and gift cards go by private message or chat; physical prizes mean asking a stranger for an address, so say in the post how you will handle it.</li>
+    </ul>
+  </section>
+
+  <section id="linkedin" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">LinkedIn giveaways</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      We found no LinkedIn policy written for giveaways: the User Agreement and the Professional Community Policies apply as they do to any post. What works on LinkedIn is a prize that fits a professional feed: a course seat, a book, a conference ticket, a consultation, a tool licence. Ask for a comment that adds something (“the tool you could not work without this year”), not “comment YES”.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Who runs it:</strong> post from your company Page or your own profile, and say which in the rules; name the organizer.</li>
+      <li><strong>Who may enter:</strong> exclude your employees and their families, and anyone whose employer forbids accepting gifts above a value (common in the public sector).</li>
+      <li><strong>Draw:</strong> paste the commenters into the <a href="/linkedin-giveaway-picker">LinkedIn giveaway picker</a> and post the result as a comment on the original post, tagging the winner.</li>
+    </ul>
+  </section>
+
+  <section id="snapchat" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Snapchat giveaways</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Snap publishes Promotions Rules. You are responsible for complying with the law; your official rules must say that each entrant releases Snap Inc. from all claims and that the promotion is not sponsored, endorsed or run by Snap, nor associated with it. Snap's own examples of what not to do: using its names or logos, and “spammy behavior, such as asking participants to send Snaps to friends”.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Entry:</strong> a reply to your Story with a keyword is the easiest trace to keep. Snaps disappear: note the usernames as replies arrive, or screenshot each one.</li>
+      <li><strong>Rules:</strong> link them from your profile or a Story, since a Story only lasts 24 hours.</li>
+      <li><strong>Draw:</strong> paste the usernames into the <a href="/snapchat-giveaway-picker">Snapchat giveaway picker</a>, record the spin and post it as a Story.</li>
+    </ul>
+  </section>
+
+  <section id="pinterest" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Pinterest contest rules</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Pinterest's Community Guidelines do not mention contests by name, but two lines apply to them: “deceptive offers, grants, prizes, or giveaways” are not allowed, and neither is “engagement manipulation, including the artificial inflation of metrics through automated, paid, or incentivized means”. A giveaway where each Pin, save or follow earns an entry inflates those metrics by incentive. Pinterest's older contest rules, from 2013, already said the same: no sweepstakes where “each Pin, board, like or follow represents an entry”, no pinning from a set selection, no asking participants to comment.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">A Pinterest giveaway that fits those rules</h3>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Pin the announcement, enter elsewhere:</strong> the Pin links to a page on your site with the rules and an entry form, so Pinterest brings the visitors and nobody pins to enter.</li>
+      <li><strong>One entry per person:</strong> drawn from the form's list, not from Pin activity.</li>
+      <li><strong>Draw:</strong> import the form's answers (a CSV) into the <a href="/giveaway-picker">giveaway picker</a> and spin; post the result on your site and as a Pin.</li>
+    </ul>
+  </section>
+
+  <section id="draw" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">The draw and what comes after</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Whatever the platform, the draw is where trust is won or lost. Draw from the frozen list, in a draw people can watch or check, with one or two backups drawn at the same time so a silent winner never means a second, private draw. Keep the list, the rules and the recording for a few months. The <a href="/blog/verify-giveaway-fairness">fairness guide</a> covers the proof in detail, and the <a href="/blog/giveaway-winner-announcement">announcement guide</a> has the messages to send.
+    </p>
+  </section>
+</Guide>

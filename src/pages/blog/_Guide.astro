@@ -1,0 +1,163 @@
+---
+// The frame of every guide: head and structured data, breadcrumb, title block,
+// table of contents, the guide's own text (slot), its questions (the same list
+// on the page and in the FAQPage JSON-LD), the closing call to action, its
+// sources and "Keep reading". The leading underscore keeps Astro from building
+// this file as a page. Titles, description, dates and reading time come from
+// src/data/blogPosts.ts, so the blog index and the guide never disagree.
+import Layout from '@/layouts/Layout.astro';
+import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import AdPlaceholder from '@/components/AdPlaceholder';
+import RelatedPosts from '@/components/RelatedPosts.astro';
+import { POSTS } from '@/data/blogPosts';
+
+interface Link {
+  href: string;
+  label: string;
+}
+interface Props {
+  /** "/blog/chore-wheel": the guide's entry in POSTS */
+  slug: string;
+  /** short name in the breadcrumb */
+  crumb: string;
+  h1: string;
+  /** the opening paragraph (inline HTML allowed) */
+  lede: string;
+  toc?: { id: string; label: string }[];
+  /** questions and answers (answers may hold inline HTML) */
+  faq?: { q: string; a: string }[];
+  faqTitle?: string;
+  cta?: { title: string; text: string; primary: Link; secondary?: Link };
+  /** where the facts of the guide come from */
+  sources?: { label: string; href: string; note?: string }[];
+}
+
+const { slug, crumb, h1, lede, toc = [], faq = [], faqTitle = 'Questions and answers', cta, sources = [] } = Astro.props;
+
+const post = POSTS.find((p) => p.slug === slug);
+if (!post) throw new Error(`${slug} is missing from src/data/blogPosts.ts`);
+
+const SITE = 'https://realwheelpicker.com';
+const url = `${SITE}${slug}`;
+const title = post.seoTitle ?? post.title;
+const description = post.description ?? post.excerpt;
+const updated = new Date(`${post.modified}T12:00:00Z`).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+// Answers in the JSON-LD: absolute links, no inline code marks.
+const forLd = (html: string) => html.replace(/<\/?code>/g, '').replace(/href="\//g, `href="${SITE}/`);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: h1,
+      description,
+      inLanguage: 'en',
+      author: { '@type': 'Organization', name: 'Real Wheel Picker', url: `${SITE}/about` },
+      publisher: { '@type': 'Organization', name: 'Real Wheel Picker', url: SITE },
+      datePublished: post.published,
+      dateModified: post.modified,
+      image: `${SITE}/og-default.png`,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    },
+    ...(faq.length > 0
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: faq.map(({ q, a }) => ({
+              '@type': 'Question',
+              name: q,
+              acceptedAnswer: { '@type': 'Answer', text: forLd(a) },
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<Layout ogType="article" title={title} description={description} canonical={slug} jsonLd={jsonLd}>
+  <SchemaBreadcrumb items={[{ name: 'Home', url: `${SITE}/` }, { name: 'Blog', url: `${SITE}/blog` }, { name: crumb, url }]} />
+  <div style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
+    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+      <section class="space-y-4">
+        <div class="flex items-center gap-2 text-sm text-muted-foreground">
+          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
+          <span aria-hidden="true">/</span>
+          <span>{crumb}</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">{h1}</h1>
+        <p class="text-lg text-muted-foreground leading-relaxed" set:html={lede} />
+        <p class="text-sm text-muted-foreground">{post.minutes} min read · Updated {updated}</p>
+      </section>
+
+      {toc.length > 0 && (
+        <section class="ruled space-y-3">
+          <h2 class="font-bold text-foreground">In this guide</h2>
+          <ol>
+            {toc.map((t) => (
+              <li><a href={`#${t.id}`}>{t.label}</a></li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <slot />
+
+      {faq.length > 0 && (
+        <section id="faq" class="space-y-4">
+          <h2 class="text-2xl font-bold text-foreground">{faqTitle}</h2>
+          <div class="faq">
+            {faq.map(({ q, a }) => (
+              <details>
+                <summary>{q}</summary>
+                <p set:html={a} />
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {cta && (
+        <section class="cta-band space-y-4">
+          <h2 class="text-2xl font-bold text-foreground">{cta.title}</h2>
+          <p class="text-muted-foreground">{cta.text}</p>
+          <div class="flex flex-wrap gap-3 justify-center">
+            <a href={cta.primary.href} class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+              {cta.primary.label}
+            </a>
+            {cta.secondary && (
+              <a href={cta.secondary.href} class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
+                {cta.secondary.label}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      {sources.length > 0 && (
+        <section id="sources" class="space-y-3">
+          <h2 class="text-xl font-bold text-foreground">Sources</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            {sources.map((s) => (
+              <li>
+                <a href={s.href} rel="noopener" class="link-ink">{s.label}</a>{s.note && <span>. {s.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <RelatedPosts currentSlug={slug} />
+      <AdPlaceholder position="bottom" client:visible />
+    </main>
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>

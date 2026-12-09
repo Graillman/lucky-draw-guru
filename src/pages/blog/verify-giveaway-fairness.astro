@@ -1,271 +1,222 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Proving a draw was fair (the former random-comment-picker guide redirects
+// here: its edge cases of comment entries are in #list). The sealed draw is
+// described as /wheel-spinner-for-presentations and /how-the-wheel-works do.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertCircle, Shield, Trophy, Share2 } from 'lucide-react';
 
-const title = "How to Prove Your Giveaway Was Fair: Verification Guide";
-const description = "Accusations of rigged giveaways are common. How to build verifiable proof into every draw: screen recording, documentation and reply templates.";
-const canonical = "/blog/verify-giveaway-fairness";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Prove Your Giveaway Was Fair: The Complete Winner Verification & Transparency Guide",
-  "description": "Build verifiable proof into every giveaway draw. Screen recording, documentation, and how to handle fraud accusations.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-06",
-  "dateModified": "2026-04-06",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/verify-giveaway-fairness" },
+const slug = "/blog/verify-giveaway-fairness";
+
+const TOC = [
+  { id: "proofs", label: "What each kind of proof shows" },
+  { id: "before", label: "Before: commit to the rules and the method" },
+  { id: "list", label: "The list: collect, freeze, publish" },
+  { id: "sealed", label: "A draw sealed before the spin" },
+  { id: "record", label: "Record the draw on any device" },
+  { id: "backups", label: "Backups, drawn at the same time" },
+  { id: "rigged", label: "When someone says \"rigged\"" },
+  { id: "archive", label: "What to keep" },
+];
+
+const PROOFS = [
+  { p: "Rules posted before the giveaway", shows: "The conditions were not adjusted after you saw who entered.", not: "Anything about the draw itself." },
+  { p: "The entry list, published before the draw", shows: "Who was in. Anyone can find their own name.", not: "That the draw used that list." },
+  { p: "A live draw or a recording", shows: "The draw that people saw, from the list on screen to the result.", not: "That it was the first draw you ran." },
+  { p: "An official draw and its public proof page", shows: "That the result was fixed before the wheel moved, when the draw was registered, and whether other draws were made with the same list within 24 hours.", not: "That the list held every entrant: publish the list too." },
+  { p: "Backups drawn with the winner", shows: "That a replacement was not chosen by you later.", not: "That the winner was contacted: keep the messages." },
+];
+
+const EDGE = [
+  { c: "Same person, several comments", r: "One account, one entry (the usual rule), or one chance per comment if you said so. The picker merges repeats unless you turn on one entry per comment." },
+  { c: "Replies to other comments", r: "Say whether they count. Most organizers count only top-level comments." },
+  { c: "Friends tagged in a comment", r: "Only the author is an entry; tagged accounts are not, unless your rules say they are entered too." },
+  { c: "Comment deleted before the draw", r: "Not in the list at closing time, so not in the draw. Collect at the closing minute, not the next day." },
+  { c: "Two people with the same display name", r: "Use usernames, which are unique; on Facebook, where names have no @, number them (Anna Lee 1, Anna Lee 2)." },
+  { c: "Entries after the deadline", r: "Out. Sort by newest to see where the deadline falls, and stop there." },
+  { c: "Your own account, staff, partners", r: "Excluded in the rules and in the picker, and still visible in the list so people can see who could not win." },
+  { c: "Accounts created for the giveaway", r: "Write a rule you can check (account created before the start date), then check the winner; go to the backup if needed, and say why." },
+];
+
+const REPLIES = [
+  { a: "\"The winner is your friend.\"", r: "\"Here is the list of [N] entries, published before the draw, and the recording of the draw: [links]. The winner was drawn at random from that list; anyone on it could have won, including people we know.\"" },
+  { a: "\"I entered but I'm not on the list.\"", r: "\"Our rules asked for [entry] before [deadline]. Here is the full list we drew from: [link]. If you entered as asked, send us a screenshot of your entry and we will look at it.\" If you did miss someone, say so publicly and say what you will do." },
+  { a: "\"You drew until you got the result you wanted.\"", r: "\"The result was sealed before the spin: the fingerprint was shown at [time] in [Story/stream], and the certificate lets anyone replay the draw and check it: [link].\" Without a sealed draw, the live or recorded draw is your answer: say when and where it happened." },
+  { a: "\"Nobody ever receives the prize.\"", r: "Post the delivery (tracking, a photo from the winner, with their permission) and keep the receipts. This is the accusation that hurts most, and the easiest to answer if you kept the proof." },
+];
+
+const FAQ = [
+  { q: "How do I prove a giveaway was not rigged?", a: "Publish the rules before you start, freeze and publish the list of entries, draw in a way people can watch (live or recorded), and for a prize of value use a draw sealed before the spin: the <a href=\"/wheel-spinner-for-presentations\">official draw</a> shows a fingerprint of the result before the wheel moves and gives a certificate anyone can check." },
+  { q: "Is a screen recording enough proof?", a: "It shows the draw people watched, from the list on screen to the result. It cannot show that it was the first draw you ran. For everyday giveaways a recording is usually accepted; when the prize is valuable or the audience sceptical, use an <a href=\"/wheel-spinner-for-presentations\">official draw</a>: its public proof page shows when it was registered and any other draw made with the same list within 24 hours." },
+  { q: "What does the certificate of an official draw prove?", a: "That the winner was computed from a secret seed and the list, that the seed matches the fingerprint shown before the spin, and that the list has not been changed. Anyone who opens the link redoes the draw in their own browser. It does not prove that the list contained every entrant: publish the list too." },
+  { q: "How do I pick a random comment as the winner?", a: "Collect every comment at the closing minute, apply the rules you announced (one entry per account, tags, exclusions), freeze the list, and draw the winner and backups on screen. The platform pickers do the collecting and the rules: <a href=\"/instagram-giveaway-picker\">Instagram</a>, <a href=\"/youtube-giveaway-picker\">YouTube</a>, <a href=\"/tiktok-giveaway-picker\">TikTok</a>, <a href=\"/twitter-giveaway-picker\">X</a>, <a href=\"/facebook-giveaway-picker\">Facebook</a> and any list in the <a href=\"/giveaway-picker\">giveaway picker</a>." },
+  { q: "Should I redraw if people complain?", a: "No, unless you made a real mistake (someone eligible was left out). A redraw because of noise tells everyone the result can be changed. If there was a mistake, say exactly what it was and how you correct it, in public." },
+];
+
+const CTA = {
+  title: "Run a draw you can prove",
+  text: "A fingerprint before the spin, winners and backups drawn one by one, and a certificate anyone can open. Free.",
+  primary: { href: "/wheel-spinner-for-presentations", label: "Official draw" },
+  secondary: { href: "/verification", label: "Check a draw's proof page" },
 };
-
-const fiveElements = [
-  { n: "1", title: "Public entry list", desc: "The list of all eligible entries is visible before the draw happens. Anyone can verify their username is included. Screenshot the list and post it before spinning." },
-  { n: "2", title: "Verifiable random method", desc: "Use a tool whose randomness is publicly documented and cryptographically verifiable — like realwheelpicker.com, which uses the Web Crypto API. Not a manual scroll, not a spreadsheet RAND() function." },
-  { n: "3", title: "Recorded selection", desc: "Screen-record the entire process: pasting the list, the spin, the result. Post this recording with the winner announcement. Anyone who questions the result can watch the draw happen." },
-  { n: "4", title: "Public announcement", desc: "The winner is announced publicly, with their username tagged, within 24 hours of the draw. Not sent to them privately and quietly confirmed — publicly announced where everyone who entered can see." },
-  { n: "5", title: "Winner confirmation", desc: "The winner responds publicly (or the creator posts confirmation they've claimed the prize). This closes the loop and shows the prize was actually awarded." },
-];
-
-const screenRecordInstructions = [
-  { platform: "iPhone / iPad", steps: "Control Center → Screen Record button (add it in Settings → Control Center if not visible). Tap to start. Red bar at top = recording. Tap red bar → Stop." },
-  { platform: "Android", steps: "Swipe down Quick Settings panel → Screen Recorder (varies by manufacturer — Samsung, Pixel, OnePlus all have it). If not visible, check Settings → Advanced Features." },
-  { platform: "Mac", steps: "QuickTime Player → File → New Screen Recording. Or Cmd+Shift+5 for the built-in screenshot/recording tool. Choose 'Record Entire Screen'." },
-  { platform: "Windows", steps: "Win+G opens Xbox Game Bar → Record button. Or use Win+Alt+R to start recording immediately. Saves to Videos/Captures folder." },
-  { platform: "OBS Studio (advanced)", steps: "Free, cross-platform. Set up once, then one-click record. Best for streamers who do draws live — captures both the wheel and your webcam simultaneously." },
-];
-
-const accusationResponses = [
-  { accusation: "\"The wheel is rigged\"", response: "Acknowledge calmly. Explain that realwheelpicker.com uses the Web Crypto API for cryptographic randomness — the same standard used in banking. Link to the about page. Note that the recording is public and they can verify the timestamps." },
-  { accusation: "\"I entered but my name wasn't on the list\"", response: "Explain your eligibility criteria clearly (followed + commented + tagged friends, etc.). If you have the entry list, check publicly. If they weren't eligible, explain why briefly and without apology — your rules were stated upfront." },
-  { accusation: "\"The winner is your friend\"", response: "Note that the list is public and the draw is recorded. Offer to share the full entry list for inspection. You cannot prevent coincidence — sometimes the winner genuinely knows the organizer. The recorded random draw is the evidence." },
-  { accusation: "\"You didn't include everyone's entries\"", response: "Post the entry collection method you used. If you manually collected entries, acknowledge this takes time and human error is possible. If you used a systematic method, explain it. Offer to include complainants in your next giveaway as goodwill." },
-  { accusation: "\"The prize was never sent\"", response: "This is the most serious accusation and requires proof. Keep all shipping receipts, tracking numbers, and DM conversations with the winner. Post these if necessary. Never run a giveaway you can't afford to follow through on." },
-];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Prove a Giveaway Was Fair"
+  h1="How to Prove Your Giveaway Was Fair, Before Anyone Asks"
+  lede="“Rigged” takes two seconds to type and a long time to answer, unless the answer was built in before the draw. Proof of a fair giveaway is a chain: rules fixed in advance, a list everyone can see, a draw that cannot be quietly repeated, and backups nobody hand-picked. Here is each link, what it proves and what it does not."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Post the rules and the draw method first. At closing time, freeze the list and publish it. Draw live or on a recording, and for a valuable prize use a sealed draw whose fingerprint you show before the spin. Draw backups with the winner, and keep everything for a year.</p>
+  </aside>
 
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Giveaway Fairness Guide</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          How to Prove Your Giveaway Was Fair: The Complete Transparency Guide
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Giveaway fraud accusations are one of the fastest ways to destroy a creator's reputation — even when the draw was completely legitimate. The moment someone posts "the winner is clearly their friend" in your comments, the doubt spreads. The only defense is building verifiable, unimpeachable proof into the process before you draw, not after. Here's how.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>10 min read</span>
-          <span>·</span>
-          <span>Updated April 2026</span>
-        </div>
-      </section>
-
-      <section class="ruled space-y-3">
-        <h2 class="font-bold text-foreground">In this guide</h2>
-        <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
-          <li><a href="#why" class="hover:underline">Why giveaway credibility actually matters</a></li>
-          <li><a href="#five-elements" class="hover:underline">The 5 elements of a provably fair draw</a></li>
-          <li><a href="#pre-commit" class="hover:underline">The pre-commitment strategy</a></li>
-          <li><a href="#screen-record" class="hover:underline">How to screen record on every device</a></li>
-          <li><a href="#entry-list" class="hover:underline">Publishing and verifying the entry list</a></li>
-          <li><a href="#runner-up" class="hover:underline">The documented runner-up process</a></li>
-          <li><a href="#accusations" class="hover:underline">How to respond to fraud accusations</a></li>
-          <li><a href="#archive" class="hover:underline">Archiving your draw permanently</a></li>
-        </ol>
-      </section>
-
-      <section id="why" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why Giveaway Credibility Actually Matters</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          In 2023 and 2024, multiple mid-size creators had their accounts reported and follower counts decimated after viral accusations of rigged giveaways — some legitimate, many not. The problem isn't that people are suspicious of giveaways. The problem is that suspicion and proof are asymmetric online: an accusation spreads in minutes; evidence takes days to circulate.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Worse, coincidences happen. The winner is sometimes someone who comments frequently and therefore seems to "know" the creator. The winner is sometimes from the same city. The winner sometimes has a profile that looks like a newer account. None of these things mean the draw was rigged — but they create the appearance of bias.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground">The solution is pre-emptive, not reactive</p>
-          <p class="text-sm text-muted-foreground">Building proof into your process before the draw means accusations have nowhere to stick. When someone comments "rigged," you point to the public list, the recorded draw, and the timestamped announcement. The conversation ends there.</p>
-        </div>
-      </section>
-
-      <section id="five-elements" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">The 5 Elements of a Provably Fair Draw</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A truly transparent giveaway has five components. Skip any of them and you create an attack surface for accusations:
-        </p>
-        <div class="space-y-3">
-          {fiveElements.map((el) => (
-            <div class="ruled flex gap-4">
-              <span class="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center shrink-0">{el.n}</span>
-              <div>
-                <p class="font-semibold text-foreground">{el.title}</p>
-                <p class="text-sm text-muted-foreground mt-1">{el.desc}</p>
-              </div>
-            </div>
+  <section id="proofs" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What each kind of proof shows</h2>
+    <p class="text-muted-foreground leading-relaxed">No single piece proves a fair giveaway; each one closes a different doubt.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Proof</th><th scope="col">Shows</th><th scope="col">Does not show</th></tr>
+        </thead>
+        <tbody>
+          {PROOFS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.p}</th>
+              <td>{r.shows}</td>
+              <td>{r.not}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <AdPlaceholder position="after-use-cases" client:visible />
+  <section id="before" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Before: commit to the rules and the method</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Accusations stick when something could have been decided after the entries came in. Remove those openings in the giveaway post itself:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Who may enter and how</strong>: age, countries, one entry per person or per comment, what counts (top-level comments only?).</li>
+      <li><strong>The closing time</strong>, with its time zone, and the time of the draw.</li>
+      <li><strong>The method</strong>: “drawn at random with [tool], live on [platform]” or “recorded and posted”.</li>
+      <li><strong>The backup rule</strong>: “two backups are drawn with the winner; the winner has 48 hours to reply, then the first backup wins”.</li>
+    </ul>
+  </section>
 
-      <section id="pre-commit" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">The Pre-Commitment Strategy</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The most powerful thing you can do for giveaway credibility is announce your draw method before you use it — not after. This is called pre-commitment, and it makes post-hoc accusations almost impossible.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          In your original giveaway post, include: "Winner will be selected using Real Wheel Picker (realwheelpicker.com), which uses cryptographic randomness via the Web Crypto API. The draw will be screen-recorded and posted." Now the method is on record before the draw. Nobody can claim you switched to a rigged method after seeing who entered.
-        </p>
-        <div class="space-y-3">
-          {[
-            { title: "Announce the draw date and time", desc: "\"I'll draw the winner on [date] at [time] [timezone].\" This creates a verifiable timestamp expectation — if you draw early or late, people will notice. Keep to it." },
-            { title: "Announce the tool publicly", desc: "Name the tool you'll use. Real Wheel Picker is a good choice because it has a public documentation page about its randomness algorithm that skeptics can verify." },
-            { title: "Announce the eligibility criteria clearly", desc: "Who qualifies? Following required? Commenting required? Age restriction? Country restriction? State all of this in the original post, not after someone complains." },
-            { title: "Announce the runner-up policy", desc: "\"If the winner doesn't respond within 48 hours, I'll select a runner-up using the same method and record that draw as well.\" This covers you before the situation arises." },
-          ].map((item) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground">{item.title}</p>
-              <p class="text-sm text-muted-foreground">{item.desc}</p>
-            </div>
+  <section id="list" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">The list: collect, freeze, publish</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Collect at the closing minute, apply the rules you announced, then stop touching the list: it is what you draw from. Publish it before the draw. Under a few hundred names, a screenshot or a comment will do; beyond that, a view-only document people can search for their own name. On Instagram, the <a href="/instagram-giveaway-picker">Instagram picker</a> collects every comment in one click; the <a href="/giveaway-picker">giveaway picker</a> takes a list pasted from anywhere.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Comment entries: the cases to decide in advance</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Case</th><th scope="col">Rule to write</th></tr>
+        </thead>
+        <tbody>
+          {EDGE.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.c}</th>
+              <td>{r.r}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <section id="screen-record" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How to Screen Record on Every Device</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The screen recording is your most important piece of evidence. It should show: the complete entry list being pasted into the tool, the spin, and the result. Don't cut to just the result — the full context matters.
-        </p>
-        <div class="space-y-3">
-          {screenRecordInstructions.map((item) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground text-sm">{item.platform}</p>
-              <p class="text-xs text-muted-foreground mt-1">{item.steps}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground">What your recording should show</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> The full entry list visible (even if you scroll through it quickly)</li>
-            <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> You pasting or entering names into the tool</li>
-            <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> The URL bar showing realwheelpicker.com (proves you used the tool you said you'd use)</li>
-            <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> The spin animation in full</li>
-            <li class="flex gap-2"><CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" /> The result displayed clearly</li>
-          </ul>
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      <section id="entry-list" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Publishing and Verifying the Entry List</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          For giveaways with fewer than 200 entries, post the full list of eligible usernames in your announcement — in a comment, a Story, or a separate post. People can verify their username is included. This eliminates the "you didn't include me" accusation completely.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For larger giveaways (200+ entries), posting the full list becomes impractical. Options:
-        </p>
-        <div class="space-y-3">
-          {[
-            { title: "Post a screenshot of the list in the tool", desc: "Screenshot the entry list scrolled through and posted to your Story as multiple slides. People can search for their username across the slides." },
-            { title: "Use a third-party list hosting service", desc: "Paste the list into Pastebin or a Google Doc set to 'view only.' Share the link in your post. Anyone can Ctrl+F their username to verify." },
-            { title: "Post entry count + eligibility criteria", desc: "At minimum, state the total number of eligible entries. \"432 eligible entries after removing duplicates and unqualified accounts.\" This is less verifiable but shows you counted carefully." },
-          ].map((item) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground">{item.title}</p>
-              <p class="text-sm text-muted-foreground">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="sealed" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A draw sealed before the spin</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A recording shows a draw; it cannot show it was the only one. The fix is old and simple: commit to the result before revealing it. The <a href="/wheel-spinner-for-presentations">official draw</a> does it like this. Before each spin, your browser picks a secret seed of 32 bytes and shows its fingerprint, a SHA-256 hash. The winner is computed from that seed and the list, and from nothing else. After the spin, the seed is revealed.
+    </p>
+    <ol class="check-list">
+      <li>
+        <h3>Paste the frozen list</h3>
+        <p>One entrant per line. Duplicates are flagged and the list is locked from the first draw.</p>
+      </li>
+      <li>
+        <h3>Show the fingerprint, publicly, before you spin</h3>
+        <p>In a Story, on the stream, in a post: anywhere with a timestamp. From that moment the result is fixed; drawing in private and showing only a draw you liked becomes impossible, because the fingerprint would not match.</p>
+      </li>
+      <li>
+        <h3>Draw the winners, then the backups</h3>
+        <p>One at a time, each name leaving the wheel before the next draw (up to 50 winners and 20 backups among up to 20,000 entrants).</p>
+      </li>
+      <li>
+        <h3>Share the certificate link</h3>
+        <p>Whoever opens it redoes every draw in their own browser: the seed must match the fingerprint, and the same list must give the same winners. Change one name in the list and the check fails.</p>
+      </li>
+      <li>
+        <h3>Link the public proof page</h3>
+        <p>Each official draw is also registered on realwheelpicker.com before the first spin and gets a public proof page with a short address. The page shows when the draw was registered (by the site's server clock, before the spin), the winners and alternates once the result is published, and any other draw registered with the same list in the 24 hours before or after: a draw redone until the “right” winner comes out leaves that trace. Anyone can open a proof page from its code on the <a href="/verification">verification page</a>.</p>
+      </li>
+    </ol>
+    <p class="text-muted-foreground leading-relaxed">
+      What it cannot prove: that the list held every entrant. The list appears on the proof page only if you choose to publish it, so publish it, or at least keep it ready for anyone who asks. How the wheel turns randomness into a name is explained on <a href="/how-the-wheel-works">how the wheel works</a>.
+    </p>
+  </section>
 
-      <section id="runner-up" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">The Documented Runner-Up Process</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          When the winner doesn't respond within your stated deadline, you select a runner-up. This is completely legitimate — but it creates a credibility risk if done without documentation. People may see "original winner was replaced" as suspicious.
-        </p>
-        <div class="space-y-3">
-          {[
-            { title: "State the runner-up policy upfront", desc: "In your original giveaway post: 'Winner must claim within 48 hours or a runner-up will be selected using the same method.' This is not a surprise policy — it's disclosed from the start." },
-            { title: "Document the non-response", desc: "Screenshot your DM to the original winner (with timestamp), wait the full stated period, then screenshot the lack of response. Post this briefly in your announcement: 'Original winner @handle did not respond within 48 hours despite being tagged and DM'd.'" },
-            { title: "Record the runner-up draw separately", desc: "Same process as the original draw: screen record the new spin from the remaining entries. Post this recording alongside the runner-up announcement." },
-            { title: "Never pre-pick a runner-up", desc: "Don't choose a 'backup' before the winner fails to respond. If it ever came out that you had a runner-up lined up in advance, it would look like you planned to switch from the beginning." },
-          ].map((item) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground">{item.title}</p>
-              <p class="text-sm text-muted-foreground">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="record" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Record the draw on any device</h2>
+    <p class="text-muted-foreground leading-relaxed">The recording should show the list (scroll through it), the address bar with the tool's address, the spin from start to stop, and the result. One take, no cuts.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Device</th><th scope="col">How to record the screen</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">iPhone, iPad</th><td>Control Center, Screen Recording button (add it in Settings, Control Center, if it is missing). Stop with the red indicator at the top.</td></tr>
+          <tr><th scope="row">Android</th><td>Swipe down for Quick Settings and tap Screen record (the name varies a little by brand).</td></tr>
+          <tr><th scope="row">Mac</th><td>Shift-Command-5, then Record Entire Screen or Record Selected Portion.</td></tr>
+          <tr><th scope="row">Windows</th><td>Windows + Alt + R records the active window with the Xbox Game Bar (Windows + G opens it). The Snipping Tool also records the screen in recent versions.</td></tr>
+          <tr><th scope="row">Live stream</th><td>OBS or your streaming software records the stream; on Twitch, clip the draw so it stays on the channel.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <section id="accusations" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How to Respond to Fraud Accusations</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Despite doing everything right, you will occasionally face accusations. Here's how to respond to the most common ones:
-        </p>
-        <div class="space-y-3">
-          {accusationResponses.map((item) => (
-            <div class="ruled">
-              <p class="font-semibold text-foreground text-sm">{item.accusation}</p>
-              <p class="text-sm text-muted-foreground mt-2">{item.response}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground">The tone that works</p>
-          <p class="text-sm text-muted-foreground">Stay calm and factual. Don't get defensive or emotional — it reads as guilty. A one-sentence response pointing to the evidence is more convincing than a paragraph of explanations. "The draw was recorded and the recording is pinned above. The entry list is in the previous Story highlight." Then stop engaging with that comment thread.</p>
-        </div>
-      </section>
+  <section id="backups" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Backups, drawn at the same time</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Winners go silent, turn out to be ineligible, or live where you cannot ship. If the replacement is drawn later, in private, it looks chosen. Draw one or two backups in the same draw, in order, and publish the order with the result. Then apply the deadline you announced: no reply, first backup, same announcement. The <a href="/blog/giveaway-winner-announcement">announcement guide</a> has the messages.
+    </p>
+  </section>
 
-      <section id="archive" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Archiving Your Draw Permanently</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Stories disappear after 24 hours. Tweets get buried. The recording you post might not be findable in a month. Archive everything:
-        </p>
-        <div class="space-y-3">
-          {[
-            { title: "Save the recording locally", desc: "Keep the screen recording on your device or cloud storage for at least 6 months. This is your ultimate evidence." },
-            { title: "Story Highlights", desc: "Add a 'Giveaway Draws' highlight to your Instagram profile. Include the recording, entry list, and winner announcement. Stays visible indefinitely." },
-            { title: "Keep DM records", desc: "Don't delete the DM thread with the winner until the prize is confirmed delivered. Screenshot it before deleting." },
-            { title: "Document the prize delivery", desc: "Keep the shipping confirmation, tracking number, and delivery confirmation. If a prize goes missing in shipping, having documentation shows it was sent in good faith." },
-          ].map((item) => (
-            <div class="ruled space-y-1">
-              <p class="font-semibold text-foreground">{item.title}</p>
-              <p class="text-sm text-muted-foreground">{item.desc}</p>
-            </div>
-          ))}
+  <section id="rigged" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">When someone says “rigged”</h2>
+    <p class="text-muted-foreground leading-relaxed">Answer once, in public, calmly, with links. Do not argue in private messages and do not redraw because of noise.</p>
+    <div class="space-y-3">
+      {REPLIES.map((x) => (
+        <div class="ruled space-y-1">
+          <p class="font-semibold text-foreground">{x.a}</p>
+          <p class="text-sm text-muted-foreground">{x.r}</p>
         </div>
-      </section>
+      ))}
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      If you did make a mistake (an eligible entrant left out, a rule applied unevenly), say exactly what happened and how you fix it. A specific correction keeps trust; a vague apology or a silent redraw loses it.
+    </p>
+  </section>
 
-      <section class="cta-band space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Run your next giveaway with verifiable fairness</h2>
-        <p class="text-muted-foreground">Real Wheel Picker uses cryptographic randomness. The result can't be predicted, replayed, or challenged.</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/giveaway-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Giveaway Picker <ArrowRight className="w-4 h-4" />
-          </a>
-          <a href="/instagram-giveaway-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
-            Instagram Picker
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="archive" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What to keep</h2>
+    <ul class="list-disc pl-5 space-y-1.5 text-muted-foreground leading-relaxed">
+      <li>The rules as published, with the date.</li>
+      <li>The frozen list of entries, and the excluded entries with the reason.</li>
+      <li>The recording, the result screenshot, and the certificate link of a sealed draw.</li>
+      <li>Messages with the winner and the backups, with dates.</li>
+      <li>Proof of delivery: tracking number, receipt, the winner's confirmation.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      A year is a common choice; check whether a law or a sponsor asks for longer in your case (the <a href="/blog/giveaway-legal-guide">legal guide</a> is a starting point). Why the generator behind the draw matters, and how to test a wheel yourself: <a href="/blog/is-wheel-of-names-really-random">is Wheel of Names really random?</a>
+    </p>
+  </section>
+</Guide>
