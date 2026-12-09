@@ -24,7 +24,7 @@ import {
 //
 // The cards are not in this script: they are loaded for the page's language
 // once the page is open (data/truthOrDare/load.ts). The words come from the
-// page (data/truthOrDarePages.ts, `game`). Everything chosen here (players,
+// page (data/truthOrDare/pages/<lang>.ts, `game`). Everything chosen here (players,
 // decks, scores, cards already seen) stays in this browser.
 
 type Mix = "both" | "truth" | "dare";

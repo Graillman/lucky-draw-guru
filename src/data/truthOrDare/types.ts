@@ -7,7 +7,7 @@
 //   on the first paint. The page (components/TruthOrDarePage.astro) reads the
 //   same file at build time for the lists it prints.
 // - The words of the game (buttons, options, deck names) are the `game` field
-//   of the language's entry in data/truthOrDarePages.ts.
+//   of the language's texts file, data/truthOrDare/pages/<lang>.ts.
 //
 // Every card is written for the player whose turn it is ("you"), in the
 // language itself (not translated word for word), and follows the rules of

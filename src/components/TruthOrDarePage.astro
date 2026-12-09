@@ -1,7 +1,7 @@
 ---
-// One truth-or-dare page, in one language. Texts: data/truthOrDarePages.ts;
+// One truth-or-dare page, in one language. Texts: data/truthOrDare/pages/<lang>.ts;
 // cards: data/truthOrDare/decks/<lang>.ts; the game: TruthOrDareIsland.
-// A new language needs its cards file, its entry in truthOrDarePages.ts and
+// A new language needs its cards file, its texts file (data/truthOrDare/pages) and
 // its page file (src/pages/<slug>.astro): nothing here changes.
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
@@ -23,7 +23,7 @@ import '@/styles/tod.css';
 interface Props { lang: SiteLang }
 const { lang } = Astro.props;
 const page = TOD_PAGES[lang];
-if (!page) throw new Error(`No truth-or-dare page for "${lang}" in data/truthOrDarePages.ts`);
+if (!page) throw new Error(`No truth-or-dare page for "${lang}": add src/data/truthOrDare/pages/${lang}.ts`);
 const game = page.game;
 
 // The cards of the page's language, read at build time for the lists below
