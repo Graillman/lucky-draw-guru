@@ -332,7 +332,7 @@ const decks: TodDecks = {
       { id: "d20", level: 2, text: "Cache un petit mot doux là où ta moitié le trouvera plus tard." },
       { id: "d21", level: 2, text: "Raconte votre histoire comme la bande-annonce d’un film, en une minute.", secs: 60, pick: true },
       { id: "d22", level: 2, text: "Reproduisez votre première photo ensemble, même pose." },
-      { id: "d23", level: 2, text: "Donne une bouchée de quelque chose de sucré à ta moitié, comme dans une comédie romantique." },
+      { id: "d23", level: 2, text: "Rejoue avec ta moitié la scène d’amour de cinéma la plus célèbre qui te vienne, sans un mot." },
       { id: "d24", level: 2, text: "Fredonne une chanson qui parle de vous deux jusqu’à ce que ta moitié la trouve." },
       { id: "d25", level: 2, text: "Choisis la chanson de votre première danse à un mariage imaginaire et dansez-la 20 secondes.", secs: 20 },
       { id: "d26", level: 3, text: "Fais un discours à ta moitié comme si vous fêtiez vos noces d’or.", pick: true },

@@ -332,7 +332,7 @@ const decks: TodDecks = {
       { id: "d20", level: 2, text: "Hide a tiny love note somewhere your partner will find it later." },
       { id: "d21", level: 2, text: "Tell the story of your relationship as a one-minute movie trailer.", secs: 60, pick: true },
       { id: "d22", level: 2, text: "Recreate your first photo together, same pose." },
-      { id: "d23", level: 2, text: "Feed your partner a bite of something sweet, like in a romantic movie." },
+      { id: "d23", level: 2, text: "Act out with your partner the most famous movie love scene you can think of, without a word." },
       { id: "d24", level: 2, text: "Hum a song about the two of you until your partner guesses it." },
       { id: "d25", level: 2, text: "Choose the song for your first dance at an imaginary wedding and dance to it for 20 seconds.", secs: 20 },
       { id: "d26", level: 3, text: "Give your partner a speech as if it were your 50th anniversary.", pick: true },
