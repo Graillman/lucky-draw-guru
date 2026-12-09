@@ -3311,7 +3311,7 @@ const baseTranslations: Record<BaseLang, Translations> = {
     indexUseCaseGiveaway: '🎁 Giveaway e concorsi — Seleziona i vincitori dai commenti Instagram, TikTok o Discord in modo trasparente.',
     indexUseCaseClassroom: '🎓 Aule e formazione — Seleziona gli studenti casualmente per domande, presentazioni o lavori di gruppo.',
     indexUseCaseStandup: '🏢 Riunioni di team — Randomizza chi parla per primo nei daily standup.',
-    indexUseCaseParty: '🎉 Giochi di festa — Verità o sfida, missioni. Aggiungi qualsiasi opzione.',
+    indexUseCaseParty: '🎉 Giochi di festa — Obbligo o verità, missioni. Aggiungi qualsiasi opzione.',
     indexUseCaseDinner: '🤔 Decisione cena — Non riesci a decidere dove mangiare? Aggiungi ristoranti e lascia che la ruota decida.',
     indexUseCaseTodo: '📋 Delegazione compiti — Assegna compiti o responsabilità casualmente. Senza discussioni.',
     indexUseCasePresentation: '🎮 Presentazioni — Chiama studenti, scegli oratori o decidi l\'ordine delle presentazioni.',
