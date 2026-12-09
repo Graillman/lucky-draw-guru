@@ -23,6 +23,7 @@ import { supabaseEnabled } from "@/lib/supabase";
 import ShareDialog from "@/components/share/ShareDialog";
 import { useWheelVideo } from "@/components/share/VideoAct";
 import { useSpinShortcut } from "@/hooks/useSpinShortcut";
+import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
@@ -500,7 +501,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // 480 matches SpinningWheel's default and the rest of the codebase.
   const singleWheelSize = 480;
 
-  const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 300 : totalWheels === 3 ? 220 : totalWheels === 4 ? 180 : 155;
+  // Several wheels take the stage and the free column on its left (see .is-multi):
+  // drawn at about the size they are shown, so they stay sharp.
+  const wheelSize = totalWheels === 1 ? singleWheelSize : totalWheels === 2 ? 460 : totalWheels === 3 ? 340 : totalWheels === 4 ? 260 : 220;
 
 
   // A stage partly off screen is brought into view before the wheel spins (on
@@ -615,6 +618,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setDrawCount(n => n + 1);
       setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
       videoDoneRef.current(last ? next[0].pseudo : name, winColorRef.current);
+      if (customizeConfig.speakWinner) speakName(last ? next[0].pseudo : name, language);
       setWinColor(winColorRef.current);
       winColorRef.current = undefined;
       setShowWinnerModal(true);
@@ -633,6 +637,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setDrawCount(n => n + 1);
     setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
     videoDoneRef.current(allWinners.join(", "), winColorRef.current);
+    if (customizeConfig.speakWinner) speakName(allWinners.join(", "), language);
     setWinColor(winColorRef.current);
     winColorRef.current = undefined;
     setShowWinnerModal(true);
@@ -898,6 +903,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     else if (!elimDone && canDrawMain) launchMain();
   };
 
+  // Several wheels: one button spins them all (each hub still spins its own).
+  const spinAllRow = (
+    <div className="flex items-stretch gap-2 justify-center w-full">
+      <DrawButton onDraw={spinAgain} isSpinning={busy} disabled={busy} participantCount={2} mode="simple" label={mw.spinAll} hint={null} />
+    </div>
+  );
+
   const launchRow = elimDone ? (
                   // Elimination over: one name is left. The way on is to start again; the ranking can be read again.
                   <div className="elim-done">
@@ -1065,7 +1077,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         <div className="ws home-ws is-fit">
 
           {/* The wheel (or the wheels, side by side) */}
-          <section ref={stageRef} tabIndex={-1} className="ws-stage on-stage">
+          <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
             {/* Title of the draw, above the wheel */}
@@ -1092,7 +1104,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               </button>
             )}
 
-            <div className={`flex flex-row flex-nowrap gap-2 justify-center items-center max-w-full ${totalWheels > 1 ? "overflow-x-auto" : ""}`}>
+            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "gap-7 overflow-x-auto" : "gap-2"}`}>
               {roulette ? (
                 <Roulette
                   participants={getWheelParticipants(0)}
@@ -1119,7 +1131,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   borderStyle={customizeConfig.borderStyle}
                   backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
                   size={wheelSize}
-                  displaySize={totalWheels > 1 ? `min(calc((88cqw - ${(totalWheels - 1) * 0.5}rem) / ${totalWheels}), calc(100svh - 260px))` : undefined}
+                  displaySize={totalWheels > 1 ? `min(calc((88cqw - ${(totalWheels - 1) * 1.75}rem) / ${totalWheels}), calc(100svh - 260px))` : undefined}
                   spinDuration={customizeConfig.spinDuration}
                   clickToSpinLabel={t.clickToSpin}
                   clickToSpinSub={t.clickToSpinSub}
@@ -1131,7 +1143,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               ))}
             </div>
 
-            {totalWheels === 1 && <div ref={launchMobileRef} className="ws-launch-mobile">{launchRow}</div>}
+            <div ref={launchMobileRef} className="ws-launch-mobile">{totalWheels === 1 ? launchRow : spinAllRow}</div>
             <div className="ws-acts-mobile">{actionBar}</div>
             <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
 
@@ -1380,7 +1392,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               )}
 
               <div className="ws-panel-foot is-desk-only">
-                {totalWheels === 1 && <div ref={launchDeskRef} className="ws-launch-desk">{launchRow}</div>}
+                <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
                 <div className="ws-acts-desk">{actionBar}</div>
               </div>
           </aside>

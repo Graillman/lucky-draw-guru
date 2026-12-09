@@ -15,6 +15,8 @@ export interface CustomizeConfig {
   resultSoundVolume: number;
   launchConfetti: boolean;
   showRemoveButton: boolean;
+  /** The browser's voice reads the winner's name (Web Speech API). */
+  speakWinner: boolean;
   // Appearance
   theme: string;
   borderStyle: string;        // 'default' | 'white' | 'rainbow' | 'none' | 'gold'
@@ -31,6 +33,7 @@ export const DEFAULT_CONFIG: CustomizeConfig = {
   resultSoundVolume: 70,
   launchConfetti: true,
   showRemoveButton: true,
+  speakWinner: false,
   // Design System v2 — "signature" is the new harmonized 12-color palette
   // anchored on brand Gold + Violet. "classic" (the old rainbow) is still
   // selectable from the theme picker if a user wants the legacy look.
@@ -59,6 +62,32 @@ export function useCustomizeConfig(): [CustomizeConfig, (c: CustomizeConfig) => 
 
   return [config, setConfig];
 }
+
+// The option to read the winner aloud, in every language of the site.
+const SPEAK_WORDS: Record<string, [string, string]> = {
+  en: ["Say the winner out loud", "The browser's voice reads the name, handy in a classroom or on a stream."],
+  fr: ["Annoncer le gagnant à voix haute", "La voix du navigateur lit le nom, pratique en classe ou en direct."],
+  es: ["Anunciar al ganador en voz alta", "La voz del navegador lee el nombre, útil en clase o en directo."],
+  pt: ["Anunciar o vencedor em voz alta", "A voz do navegador lê o nome, útil em sala de aula ou em live."],
+  de: ["Gewinner laut ansagen", "Die Stimme des Browsers liest den Namen vor, praktisch in der Klasse oder im Stream."],
+  it: ["Annuncia il vincitore ad alta voce", "La voce del browser legge il nome, utile in classe o in diretta."],
+  ja: ["当選者を読み上げる", "ブラウザの音声が名前を読み上げます。授業や配信に便利です。"],
+  ko: ["당첨자 소리 내어 읽기", "브라우저 음성이 이름을 읽어 줍니다. 수업이나 방송에 좋아요."],
+  zh: ["朗读中奖者", "由浏览器语音读出名字，适合课堂或直播。"],
+  ru: ["Объявлять победителя вслух", "Голос браузера прочитает имя — удобно на уроке или в эфире."],
+  uk: ["Оголошувати переможця вголос", "Голос браузера прочитає ім’я — зручно на уроці чи в ефірі."],
+  pl: ["Ogłaszaj zwycięzcę na głos", "Głos przeglądarki odczyta imię, przydatne w klasie lub na streamie."],
+  tr: ["Kazananı sesli söyle", "Tarayıcının sesi adı okur; sınıfta ya da yayında işe yarar."],
+  nl: ["Winnaar hardop noemen", "De stem van de browser leest de naam voor, handig in de klas of op een stream."],
+  id: ["Umumkan pemenang dengan suara", "Suara browser membacakan nama, praktis di kelas atau saat siaran."],
+  vi: ["Đọc to tên người thắng", "Giọng của trình duyệt đọc tên, tiện khi dạy học hay livestream."],
+  ar: ["إعلان الفائز بصوت عالٍ", "يقرأ صوت المتصفح الاسم، وهذا مفيد في الصف أو في البث."],
+  th: ["ประกาศชื่อผู้ชนะออกเสียง", "เสียงของเบราว์เซอร์จะอ่านชื่อ เหมาะกับห้องเรียนหรือไลฟ์"],
+  hi: ["विजेता का नाम ज़ोर से बोलें", "ब्राउज़र की आवाज़ नाम पढ़ती है, कक्षा या लाइव में काम की।"],
+  sv: ["Säg vinnaren högt", "Webbläsarens röst läser namnet, praktiskt i klassrummet eller i en stream."],
+  cs: ["Oznámit výherce nahlas", "Hlas prohlížeče přečte jméno, hodí se ve třídě nebo při streamu."],
+  ro: ["Anunță câștigătorul cu voce tare", "Vocea browserului citește numele, util la clasă sau în direct."],
+};
 
 type Tab = "spin" | "after" | "appearance";
 
@@ -115,8 +144,10 @@ function Toggle({ label, desc, checked, onChange }: {
 
 export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { playTick } = useWheelSound();
+  const [speakLabel, speakDesc] = SPEAK_WORDS[language] ?? SPEAK_WORDS.en;
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
   const set = <K extends keyof CustomizeConfig>(key: K, value: CustomizeConfig[K]) => {
     onChange({ ...config, [key]: value });
@@ -397,6 +428,14 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 checked={config.showRemoveButton}
                 onChange={v => set("showRemoveButton", v)}
               />
+              {canSpeak && (
+                <Toggle
+                  label={speakLabel}
+                  desc={speakDesc}
+                  checked={config.speakWinner}
+                  onChange={v => set("speakWinner", v)}
+                />
+              )}
             </div>
           )}
 

@@ -3071,6 +3071,9 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   }
   .ws > .ws-stage { grid-column: 2; }
   .ws > .ws-panel { grid-column: 3; }
+  /* Several wheels side by side (home): they also take the free column on the
+     left, so two wheels are about 460 px each instead of 300. */
+  .ws > .ws-stage.is-multi { grid-column: 1 / span 2; }
   /* The stage takes the height the window leaves (the same room the wheel is
      measured in, plus the rows above the wheel: the title of the wheel on the
      home, the tabs of the weighted picker), and the wheel sits in its middle,
