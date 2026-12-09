@@ -21,6 +21,7 @@ const page: LocalePage = {
   toolsTitle: '更多转盘',
   tools: [
     { href: '/zhuanpan', t: '名字转盘', d: '粘贴名单，随机选出一个名字：课堂点名、轮流顺序、志愿者。' },
+    { href: '/zhenxinhua-damaoxian', t: '真心话大冒险', d: '转盘决定谁来玩：480\u2060道真心话和大冒险，从小朋友到聚会都能玩。' },
     { href: '/wheel-spinner-for-presentations', t: '官方抽奖（带证书）', d: '依次抽出中奖者和候补，生成任何人都能验证的证书和适合发布的结果图片（英文页面）。' },
     { href: '/weighted-random-picker', t: '概率转盘', d: '为每个选项设置百分比概率后再抽取（英文页面）。' },
     { href: '/instagram-giveaway-picker', t: 'Instagram 抽奖', d: '一键读取帖子评论，去掉重复后抽出中奖者（英文页面）。' },
