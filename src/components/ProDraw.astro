@@ -1,7 +1,10 @@
 ---
-// The official draw: equal chances, a fingerprint shown before each spin, a
-// certificate anyone can check, a result image for stories, a stage mode for
-// screens and streams. Engine: lib/wheel/core.ts; proofs: lib/wheel/fair.ts.
+// The official draw: equal chances, a fingerprint shown before the spin, a
+// public record of the draw (realwheelpicker.com/v/<id>), a certificate link
+// anyone can check offline, a result image for stories, a stage mode for
+// screens and streams. Engine: lib/wheel/core.ts; proofs: lib/wheel/fair.ts
+// (protocol v2: one seed per draw, a salt from the server); records:
+// lib/drawRecords.ts.
 interface Props { lang?: 'en' | 'fr' }
 const { lang = 'fr' } = Astro.props;
 const STR = {
@@ -23,6 +26,13 @@ const STR = {
     drawTitle: 'Nom du tirage',
     drawTitlePh: 'ex. Concours de Noël · @maboutique',
     defaultTitle: 'Tirage au sort',
+    organizer: 'Organisateur',
+    optional: 'facultatif',
+    organizerPh: 'ex. Café Lumière',
+    record: 'Page de preuve publique',
+    recordHelp: 'Avant le premier lancer, le tirage est horodaté sur realwheelpicker.com : son empreinte, son nom, l’organisateur s’il est indiqué, le nombre de participants. Les gagnants s’y ajoutent après le dernier lancer. La liste est envoyée pour calculer son empreinte et vérifier les gagnants ; elle n’est conservée que si vous cochez la case ci-dessous.',
+    publishList: 'Publier aussi la liste des participants',
+    publishHelp: 'Chacun pourra y vérifier sa participation. À cocher seulement si vos participants savent que leur nom sera affiché.',
     winners: 'Gagnants',
     alternates: 'Suppléants',
     altHelp: 'Tirés après les gagnants, au cas où l’un d’eux ne répond pas.',
@@ -47,13 +57,34 @@ const STR = {
     said: '{cap} : {who}. {note}.',
     certificate: 'Certificat',
     fairTitle: 'Chances égales, résultat scellé',
-    fairText: 'Chaque participant a exactement la même chance. Le gagnant est calculé par le générateur cryptographique de votre navigateur avant que la roue tourne : l’empreinte le scelle, la graine révélée après le lancer le prouve.',
+    fairText: 'Chaque participant a exactement la même chance. Avant le premier lancer, votre navigateur tire une graine secrète et en montre l’empreinte ; realwheelpicker.com enregistre le tirage et y ajoute un sel tiré au hasard. Gagnants et suppléants découlent de la graine, du sel et de la liste : la roue ne fait que les montrer.',
     test: 'Tester l’équité sur 100 000 tirages',
     testOut: 'Sur 100 000 tirages simulés, l’écart maximal avec 1 chance sur {n} est de {x} point.',
-    commitLabel: 'Empreinte du prochain tirage',
-    commitHint: 'Montrez-la avant de lancer : le résultat est déjà fixé, personne ne peut le changer.',
-    seedLabel: 'Graine du dernier tirage',
-    seedPending: 'révélée après le lancer',
+    commitLabel: 'Empreinte du tirage',
+    commitHint: 'Montrez-la avant de lancer : elle engage la graine secrète dont découlent tous les gagnants. Une autre graine aurait une autre empreinte.',
+    seedLabel: 'Graine du tirage',
+    seedPending: 'révélée après le dernier lancer',
+    saltLabel: 'Sel du serveur',
+    saltPending: 'donné à l’enregistrement',
+    saltNone: 'aucun (pas de page de preuve)',
+    proofShort: 'Preuve\u202f:',
+    recIdle: 'Créée au premier lancer. Pour annoncer son lien avant de lancer, créez-la maintenant : la liste et les réglages seront figés.',
+    getLink: 'Créer la page de preuve maintenant',
+    recBusy: 'Enregistrement du tirage…',
+    recDone: 'Tirage enregistré le {date} à {time}. Le résultat s’y ajoutera après le dernier lancer.',
+    recRevealed: 'Résultat publié. La page prouve quand le tirage a été enregistré et ce qu’il a donné.',
+    recFail: 'Le serveur des preuves ne répond pas. Réessayez, ou lancez quand même : ce tirage n’aura alors que son lien de certificat.',
+    recFailLate: 'Le serveur des preuves n’a pas répondu : ce tirage n’a que son lien de certificat.',
+    recExample: 'Liste d’exemple : pas de page de preuve. Collez votre propre liste.',
+    recOff: 'Désactivée : seul le lien de certificat prouvera ce tirage.',
+    recNoCrypto: 'Indisponible dans ce navigateur.',
+    retry: 'Réessayer',
+    copyLink: 'Copier le lien',
+    copied: 'Lien copié',
+    resPublishing: 'Publication du résultat sur la page de preuve…',
+    resPublished: 'Résultat publié sur la page de preuve :',
+    resPublishFail: 'Le résultat n’a pas pu être publié sur la page de preuve.',
+    metaRegistering: 'Enregistrement du tirage…',
     results: 'Résultats',
     story: 'Image pour la story',
     storyBusy: 'Préparation…',
@@ -71,14 +102,20 @@ const STR = {
     storyAlts: 'Suppléants',
     storyFoot: '{n} participants · chances égales',
     storyVerify: 'Vérifiable sur realwheelpicker.com',
+    storyProof: 'Preuve publique du tirage',
     storyCode: 'Code',
     storySeal: 'VÉRIFIABLE',
     verified: 'Tirage vérifié',
     notVerified: 'Ce certificat ne correspond pas à ses preuves',
     unreadable: 'Ce lien de certificat est illisible ou incomplet.',
     vMeta: '{date} · {n} participants · chances égales',
-    vExplain: 'Votre navigateur vient de refaire chaque tirage : chaque graine révélée correspond à l’empreinte publiée avant le lancer et désigne bien ce gagnant, dans cette liste.',
-    vExplainBad: 'Au moins un tirage ne se refait pas à l’identique : la liste, une graine ou un gagnant a été modifié après coup.',
+    vExplain: 'Votre navigateur vient de refaire chaque tirage : chaque graine révélée correspond à l’empreinte publiée avant le lancer et désigne bien ce gagnant, dans cette liste.',
+    vExplain2: 'Votre navigateur vient de refaire le tirage : la graine révélée correspond à l’empreinte et, avec le sel du serveur, elle désigne bien ces noms dans cette liste, dans cet ordre.',
+    vNoRecord: 'Ce tirage n’a pas de page de preuve publique : le certificat prouve que le résultat était fixé avant le lancer, pas la date du tirage ni le nombre de tirages faits.',
+    vRecord: 'Page de preuve publique :',
+    vSalt: 'sel',
+    vListHash: 'empreinte de la liste',
+    vExplainBad: 'Au moins un tirage ne se refait pas à l’identique : la liste, une graine ou un gagnant a été modifié après coup.',
     vProof: 'Preuves, tirage par tirage',
     vList: 'Liste des participants ({n})',
     vReplay: 'Revoir le tirage',
@@ -108,6 +145,13 @@ const STR = {
     drawTitle: 'Name of the draw',
     drawTitlePh: 'e.g. Holiday giveaway · @myshop',
     defaultTitle: 'Prize draw',
+    organizer: 'Organiser',
+    optional: 'optional',
+    organizerPh: 'e.g. Corner Café',
+    record: 'Public proof page',
+    recordHelp: 'Before the first spin, the draw is time-stamped on realwheelpicker.com: its fingerprint, its name, the organiser if given, the number of entrants. The winners are added after the last spin. The list is sent to compute its fingerprint and to check the winners; it is kept only if you tick the box below.',
+    publishList: 'Also publish the list of entrants',
+    publishHelp: 'Everyone can then check their entry. Tick it only if your entrants know their names will be shown.',
     winners: 'Winners',
     alternates: 'Alternates',
     altHelp: 'Drawn after the winners, in case one of them does not reply.',
@@ -132,13 +176,34 @@ const STR = {
     said: '{cap}: {who}. {note}.',
     certificate: 'Certificate',
     fairTitle: 'Equal chances, sealed result',
-    fairText: 'Every entrant has exactly the same chance. The winner is computed by your browser’s cryptographic generator before the wheel moves: the fingerprint seals it, and the seed revealed after the spin proves it.',
+    fairText: 'Every entrant has exactly the same chance. Before the first spin, your browser picks a secret seed and shows its fingerprint; realwheelpicker.com registers the draw and adds a random salt to it. Winners and alternates follow from the seed, the salt and the list: the wheel only shows them.',
     test: 'Test fairness over 100,000 draws',
     testOut: 'Over 100,000 simulated draws, the largest gap from a 1 in {n} chance is {x} points.',
-    commitLabel: 'Fingerprint of the next draw',
-    commitHint: 'Show it before you spin: the result is already fixed and nobody can change it.',
-    seedLabel: 'Seed of the last draw',
-    seedPending: 'revealed after the spin',
+    commitLabel: 'Fingerprint of the draw',
+    commitHint: 'Show it before you spin: it commits to the secret seed every winner follows from. Another seed would have another fingerprint.',
+    seedLabel: 'Seed of the draw',
+    seedPending: 'revealed after the last spin',
+    saltLabel: 'Server salt',
+    saltPending: 'given at registration',
+    saltNone: 'none (no proof page)',
+    proofShort: 'Proof:',
+    recIdle: 'Created at the first spin. To announce its link before you spin, create it now: the list and the settings will be locked.',
+    getLink: 'Create the proof page now',
+    recBusy: 'Registering the draw…',
+    recDone: 'Draw registered on {date} at {time}. The result will be added after the last spin.',
+    recRevealed: 'Result published. The page proves when the draw was registered and what it gave.',
+    recFail: 'The proof server is not answering. Try again, or spin anyway: this draw will then only have its certificate link.',
+    recFailLate: 'The proof server did not answer: this draw only has its certificate link.',
+    recExample: 'Example list: no proof page. Paste your own list.',
+    recOff: 'Off: only the certificate link will prove this draw.',
+    recNoCrypto: 'Not available in this browser.',
+    retry: 'Try again',
+    copyLink: 'Copy the link',
+    copied: 'Link copied',
+    resPublishing: 'Publishing the result on the proof page…',
+    resPublished: 'Result published on the proof page:',
+    resPublishFail: 'The result could not be published on the proof page.',
+    metaRegistering: 'Registering the draw…',
     results: 'Results',
     story: 'Image for your story',
     storyBusy: 'Preparing…',
@@ -156,6 +221,7 @@ const STR = {
     storyAlts: 'Alternates',
     storyFoot: '{n} entrants · equal chances',
     storyVerify: 'Verifiable at realwheelpicker.com',
+    storyProof: 'Public proof of the draw',
     storyCode: 'Code',
     storySeal: 'VERIFIABLE',
     verified: 'Draw verified',
@@ -163,6 +229,11 @@ const STR = {
     unreadable: 'This certificate link is unreadable or incomplete.',
     vMeta: '{date} · {n} entrants · equal chances',
     vExplain: 'Your browser just redid every draw: each revealed seed matches the fingerprint published before the spin, and selects this winner from this list.',
+    vExplain2: 'Your browser just redid the draw: the revealed seed matches the fingerprint and, with the server’s salt, selects these names from this list, in this order.',
+    vNoRecord: 'This draw has no public proof page: the certificate proves the result was fixed before the spin, not when the draw was made nor how many draws were made.',
+    vRecord: 'Public proof page:',
+    vSalt: 'salt',
+    vListHash: 'list fingerprint',
     vExplainBad: 'At least one draw does not come out the same: the list, a seed or a winner was changed afterwards.',
     vProof: 'Proofs, draw by draw',
     vList: 'List of entrants ({n})',
@@ -185,6 +256,7 @@ const T = STR[lang] ?? STR.en;
     <p class="pd-verify-meta" id="pd-vMeta"></p>
     <ol class="pd-verify-list" id="pd-vList"></ol>
     <p class="pd-verify-explain" id="pd-vExplain"></p>
+    <p class="pd-verify-explain" id="pd-vRecord" hidden></p>
     <div class="pd-row">
       <button type="button" class="pd-btn pd-btn-ink" id="pd-vReplay">{T.vReplay}</button>
       <a class="pd-btn" id="pd-vOwn" href="">{T.vOwn}</a>
@@ -221,7 +293,7 @@ const T = STR[lang] ?? STR.en;
         </div>
         <p class="pd-sr" id="pd-said" role="status" aria-live="polite"></p>
       </div>
-      <p class="pd-commit"><span>{T.commitLabel}</span> <code id="pd-commit">…</code></p>
+      <p class="pd-commit"><span>{T.commitLabel}</span> <code id="pd-commit">…</code><span class="pd-commit-proof" id="pd-commitProof" hidden><span aria-hidden="true">·</span> {T.proofShort} <a id="pd-commitLink" href="" target="_blank" rel="noopener"></a></span></p>
     </div>
 
     <div class="pd-rail">
@@ -242,6 +314,7 @@ const T = STR[lang] ?? STR.en;
       <section class="pd-card">
         <h3 class="pd-h">{T.setup}</h3>
         <label class="pd-field"><span>{T.drawTitle}</span><input id="pd-title" type="text" maxlength="80" placeholder={T.drawTitlePh} autocomplete="off" /></label>
+        <label class="pd-field"><span>{T.organizer} <small>({T.optional})</small></span><input id="pd-org" type="text" maxlength="80" placeholder={T.organizerPh} autocomplete="organization" /></label>
         <div class="pd-line">
           <span>{T.winners}</span>
           <span class="pd-step"><button type="button" data-k="n" data-d="-1" aria-label={T.lessWinners}>−</button><b id="pd-n">1</b><button type="button" data-k="n" data-d="1" aria-label={T.moreWinners}>+</button></span>
@@ -253,9 +326,31 @@ const T = STR[lang] ?? STR.en;
         <p class="pd-note pd-warn" id="pd-setupWarn" hidden></p>
       </section>
 
+      <section class="pd-card pd-proof" id="pd-proof">
+        <label class="pd-proof-head" for="pd-optRecord"><span class="pd-h">{T.record}</span><input type="checkbox" class="pd-toggle" id="pd-optRecord" checked /></label>
+        <p class="pd-note">{T.recordHelp}</p>
+        <label class="pd-check" for="pd-optPublish"><input type="checkbox" id="pd-optPublish" /><span>{T.publishList}<small>{T.publishHelp}</small></span></label>
+        <div class="pd-proof-status">
+          <p class="pd-note" id="pd-proofState" role="status">{T.recIdle}</p>
+          <a class="pd-proof-url" id="pd-proofUrl" href="" target="_blank" rel="noopener" hidden></a>
+          <div class="pd-row pd-row-tight">
+            <button type="button" class="pd-btn pd-btn-ink" id="pd-register">{T.getLink}</button>
+            <button type="button" class="pd-btn" id="pd-proofCopy" hidden>{T.copyLink}</button>
+          </div>
+        </div>
+      </section>
+
       <section class="pd-card pd-results" id="pd-results" hidden>
         <h3 class="pd-h">{T.results}</h3>
         <ol class="pd-reslist" id="pd-resList"></ol>
+        <div class="pd-resproof" id="pd-resProof" hidden>
+          <p class="pd-note" id="pd-resProofText" role="status"></p>
+          <a class="pd-proof-url" id="pd-resProofUrl" href="" target="_blank" rel="noopener" hidden></a>
+          <div class="pd-row pd-row-tight">
+            <button type="button" class="pd-btn pd-btn-ink" id="pd-resProofCopy" hidden>{T.copyLink}</button>
+            <button type="button" class="pd-btn" id="pd-resProofRetry" hidden>{T.retry}</button>
+          </div>
+        </div>
         <div class="pd-row">
           <button type="button" class="pd-btn pd-btn-ink" id="pd-story">{T.story}</button>
           <button type="button" class="pd-btn" id="pd-link">{T.link}</button>
@@ -269,6 +364,7 @@ const T = STR[lang] ?? STR.en;
         <p class="pd-note">{T.fairText}</p>
         <dl class="pd-kv">
           <dt>{T.commitLabel}</dt><dd id="pd-fCommit">…</dd>
+          <dt>{T.saltLabel}</dt><dd id="pd-fSalt">{T.saltPending}</dd>
           <dt>{T.seedLabel}</dt><dd id="pd-fSeed">{T.seedPending}</dd>
         </dl>
         <p class="pd-note">{T.commitHint}</p>
@@ -372,10 +468,30 @@ const T = STR[lang] ?? STR.en;
 .pd-reslist .alt .cap { color: var(--ink-2); }
 .pd-reslist .who { font-weight: 800; overflow-wrap: anywhere; }
 .pd-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; }
-.pd-sw input { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; cursor: pointer; }
-.pd-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
-.pd-sw input:checked { background: var(--ink); }
-.pd-sw input:checked::after { transform: translateX(18px); }
+.pd-sw input, .pd-toggle { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; cursor: pointer; }
+.pd-sw input::after, .pd-toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.pd-sw input:checked, .pd-toggle:checked { background: var(--ink); }
+.pd-sw input:checked::after, .pd-toggle:checked::after { transform: translateX(18px); }
+/* locked during a draw: still readable as on or off */
+.pd-toggle:disabled { opacity: .7; cursor: default; }
+/* the public record: its own card, the switch in its heading */
+.pd-proof-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.pd-proof-head .pd-h { margin: 0; }
+.pd-proof > .pd-note { margin-top: 6px; }
+.pd-proof-status { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.pd-proof-status .pd-note { margin-top: 0; color: var(--ink); }
+.pd-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0 2px; font-weight: 600; font-size: 14px; line-height: 1.35; cursor: pointer; }
+.pd-check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); cursor: pointer; }
+.pd-check small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--ink-2); max-width: 40ch; }
+.pd-check:has(input:disabled) { opacity: .5; cursor: default; }
+.pd-field small { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.pd-proof-url { display: inline-block; margin-top: 8px; font: 600 14px/1.4 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.pd-row-tight { margin-top: 8px; }
+.pd-resproof { margin-top: 12px; padding: 10px 12px 12px; background: var(--paper); border-left: 3px solid var(--ok); }
+.pd-resproof.bad { border-left-color: var(--seal); }
+.pd-resproof .pd-note { margin-top: 0; }
+.pd-commit-proof a { color: var(--ink); font: 12px/1.4 var(--mono); text-decoration: underline; text-underline-offset: 2px; }
+.pd.is-stage .pd-commit-proof a { color: #eef0ea; }
 
 /* verification of a certificate */
 .pd-verify { background: var(--sheet); border: 1px solid var(--ink); border-radius: 6px; padding: clamp(18px, 3vw, 32px); margin-bottom: 28px; display: grid; gap: 10px; }
@@ -421,7 +537,7 @@ const T = STR[lang] ?? STR.en;
   .pd-btn { padding: 9px 12px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pd-result, .pd-sw input, .pd-sw input::after { transition: none; }
+  .pd-result, .pd-sw input, .pd-sw input::after, .pd-toggle, .pd-toggle::after { transition: none; }
   .pd-result.show .pd-stampmark { animation: none; opacity: 1; }
 }
 </style>
@@ -429,7 +545,8 @@ const T = STR[lang] ?? STR.en;
 <script>
 import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, TAU, RW, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
 import { readListFile } from '../lib/importList';
-import { createCommitter, cryptoUnit, pick, encodeCert, decodeCert, verifyCert, decide, fromHex, shortCode, type Cert, type CertDraw, type ListItem } from '../lib/wheel/fair';
+import { createCommitter, cryptoUnit, pick, encodeCert, decodeCert, verifyCert, verifyCertV2, decide, fromHex, toHex, shortCode, canonicalNames, listFingerprint, drawPicks, NO_SALT, type AnyCert, type Cert, type CertV2, type ListItem } from '../lib/wheel/fair';
+import { registerDraw, revealDraw, proofPath } from '../lib/drawRecords';
 
 const root = document.getElementById('pd-app') as HTMLElement | null;
 if (root) init(root);
@@ -449,10 +566,25 @@ function init(root: HTMLElement): void {
 
   /* ---------- state ---------- */
   let soundOn = true, nWinners = 1, nAlts = 0;
-  interface Session { t: number; title: string; n: number; a: number; list: ListItem[]; remaining: ListItem[]; draws: CertDraw[] }
+  // the public record of a session: not asked yet, switched off, example list, no WebCrypto, being registered, registered, server unreachable
+  type RecordState = 'idle' | 'off' | 'example' | 'nocrypto' | 'busy' | 'on' | 'failed';
+  interface Draw { index: number; u2: number }
+  interface Session {
+    /** start of the session: the server's time once registered */
+    t: number; title: string; org: string; n: number; a: number;
+    list: ListItem[]; names: string[]; remaining: ListItem[];
+    /** names drawn: winners, then alternates */
+    draws: string[];
+    seed: string; commit: string; listHash: string; salt: string;
+    id: string; created: string; record: RecordState; publish: boolean;
+    /** every draw of the session, fixed at the first spin (after the salt, if any) */
+    picks: Draw[] | null;
+    /** commitment, list fingerprint and registration, once done */
+    ready: Promise<void>;
+    reveal: 'no' | 'busy' | 'done' | 'failed';
+  }
   let session: Session | null = null;
-  let replay: { cert: Cert; k: number } | null = null;
-  let lastProof: { c: string; s: string } | null = null;
+  let replay: { cert: AnyCert; k: number; picks: Draw[] | null } | null = null;
 
   const audio = createAudio(() => soundOn);
   const buzz = createHaptics(root, () => soundOn);
@@ -602,16 +734,15 @@ function init(root: HTMLElement): void {
     painter, sounds, haptics: buzz,
     canSpin: () => (replay ? !isComplete() : !isComplete() && canStart()),
     choose: async () => {
-      if (replay) {
-        const d = replay.cert.d[replay.k];
-        const r = await decide(fromHex(d.s), currentList());
-        return r;
-      }
-      if (!session) startSession();
-      const s = session as Session;
-      const r = await committer.draw(s.remaining);
-      lastProof = r.proof;
-      return r;
+      if (replay) return replayChoose();
+      const s = session ?? startSession();
+      // the first spin waits for the registration: the salt decides the draws
+      await s.ready;
+      if (session !== s) throw new Error('the draw was closed meanwhile');
+      if (!s.picks) s.picks = await planDraws(s);
+      const p = s.picks[s.draws.length];
+      if (!p) throw new Error('no draw left');
+      return p;
     },
     // Whatever starts the spin (button, hub, key, flick), the wheel must show the
     // list the winner is drawn from before the engine aims: after a result it still
@@ -627,7 +758,12 @@ function init(root: HTMLElement): void {
 
   /* ---------- list ---------- */
   const names = $<HTMLTextAreaElement>('names');
-  const readNames = (): string[] => names.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, MAX);
+  // The names as the draw and its fingerprint use them (fair.ts: canonicalNames).
+  // While typing, a plain count is enough; the full reading waits for a pause.
+  const readNames = (): string[] => canonicalNames(names.value.split('\n'));
+  const countLines = (): number => { let n = 0; for (const l of names.value.split('\n')) if (l.trim()) n++; return Math.min(n, MAX); };
+  // the last list read: what the proof block and the example check look at
+  let typed: string[] = [];
   const toEntries = (list: ListItem[]): Entry[] => {
     const n = list.length;
     return list.map(([label, weight], i) => {
@@ -653,21 +789,25 @@ function init(root: HTMLElement): void {
   function refreshList(): void {
     clearTimeout(listTimer); listTimer = 0;
     const all = readNames();
+    typed = all;
     refreshCount(all.length);
     const seen = new Set<string>(); let d = 0;
     for (const x of all) { const k = x.toLocaleLowerCase(); if (seen.has(k)) d++; else seen.add(k); }
     $('dupes').hidden = d === 0 || !!session;
     $('dupesText').textContent = fill(T.dupes, { d });
     if (!session && !replay) wheel.setEntries(toEntries(all.map((x): ListItem => [x, 1])));
+    renderProof();
     save();
   }
   /** Runs a refresh still waiting for the pause, at once. */
   function flushList(): void { if (listTimer) refreshList(); }
   function lockList(on: boolean): void {
     names.readOnly = on || !!session || !!replay;
-    title.readOnly = !!session || !!replay;
+    title.readOnly = org.readOnly = !!session || !!replay;
     $('frozen').hidden = !session;
     ($('file') as HTMLButtonElement).disabled = names.readOnly;
+    recordBox.disabled = !!session || !!replay;
+    publishBox.disabled = recordBox.disabled || !recordBox.checked;
   }
   // A list from a file (text, CSV or Excel), read in the browser: one line
   // per name, in place of the typed list. Not while the list is locked.
@@ -688,7 +828,7 @@ function init(root: HTMLElement): void {
   });
   names.addEventListener('input', () => {
     if (session) return;
-    refreshCount(readNames().length);
+    refreshCount(countLines());
     clearTimeout(listTimer); listTimer = window.setTimeout(refreshList, 150);
   });
   $('dedupe').addEventListener('click', () => {
@@ -699,8 +839,13 @@ function init(root: HTMLElement): void {
 
   /* ---------- setup ---------- */
   const title = $<HTMLInputElement>('title');
+  const org = $<HTMLInputElement>('org');
+  const recordBox = $<HTMLInputElement>('optRecord');
+  const publishBox = $<HTMLInputElement>('optPublish');
   const drawTitle = () => title.value.trim() || T.defaultTitle;
   title.addEventListener('input', () => { $('liveTitle').textContent = drawTitle(); save(); });
+  org.addEventListener('input', () => save());
+  recordBox.addEventListener('change', () => { if (!recordBox.checked) publishBox.checked = false; publishBox.disabled = !recordBox.checked; renderProof(); save(); });
   // Strictly more entrants than draws: the last draw must still have two names to choose from.
   function canStart(): boolean { const n = session ? session.list.length : readNames().length; return n >= 2 && n > nWinners + nAlts; }
   function refreshSetup(typed = readNames().length): void {
@@ -725,26 +870,83 @@ function init(root: HTMLElement): void {
   }));
 
   /* ---------- the draw ---------- */
-  const isComplete = () => (replay ? replay.k >= replay.cert.d.length : !!session && session.draws.length >= session.n + session.a);
-  function startSession(): void {
+  // A session is one draw: its winners, then its alternates, from one secret
+  // seed (fair.ts, protocol v2). It starts at the first spin, or earlier with
+  // "Create the proof page now", which registers it before anything is drawn.
+  const certDraws = (c: AnyCert): string[] => (c.v === 2 ? c.w : c.d.map((d) => d.w));
+  const certList = (c: AnyCert): ListItem[] => (c.v === 2 ? c.l.map((x): ListItem => [x, 1]) : c.l);
+  const isComplete = () => (replay ? replay.k >= certDraws(replay.cert).length : !!session && session.draws.length >= session.n + session.a);
+  function startSession(): Session {
     const list = readNames().map((x): ListItem => [x, 1]);
-    session = { t: Date.now(), title: title.value.trim(), n: nWinners, a: nAlts, list, remaining: list.slice(), draws: [] };
+    const s: Session = {
+      t: Date.now(), title: title.value.trim(), org: org.value.trim(), n: nWinners, a: nAlts,
+      list, names: list.map(([x]) => x), remaining: list.slice(), draws: [],
+      seed: '', commit: '', listHash: '', salt: NO_SALT, id: '', created: '', record: 'idle', publish: publishBox.checked,
+      picks: null, ready: Promise.resolve(), reveal: 'no',
+    };
+    session = s;
     lockList(true); refreshSetup(); $('dupes').hidden = true;
+    s.ready = prepare(s);
+    renderProof();
+    return s;
+  }
+  async function prepare(s: Session): Promise<void> {
+    const cur = await committer.current();
+    if (!cur) { s.record = 'nocrypto'; if (session === s) renderProof(); return; }
+    s.seed = toHex(cur.seed); s.commit = cur.commit;
+    s.listHash = await listFingerprint(s.names);
+    if (!recordBox.checked) s.record = 'off';
+    else if (isExample(s.names)) s.record = 'example';    // a demo list is not a draw worth a public page
+    else await register(s);
+    if (session === s) renderProof();
+  }
+  async function register(s: Session): Promise<void> {
+    s.record = 'busy';
+    if (session === s) { renderProof(); refreshMeta(); }
+    const r = await registerDraw({ commitment: s.commit, names: s.names, title: s.title, organizer: s.org, winners: s.n, alternates: s.a, lang, publishList: s.publish });
+    // the server computed the list's fingerprint from the names it received: it must be ours
+    if (r && r.listHash === s.listHash && !s.picks) {
+      s.id = r.id; s.salt = r.salt; s.created = r.createdAt; s.t = Date.parse(r.createdAt) || s.t; s.record = 'on';
+    } else s.record = 'failed';
+    if (session === s) { renderProof(); refreshMeta(); }
+  }
+  /** Every draw of the session, from the seed, the salt and the list; without WebCrypto, from the generator alone (nothing to verify then). */
+  async function planDraws(s: Session): Promise<Draw[]> {
+    if (!s.seed) {
+      const out: Draw[] = [];
+      for (let k = 0, left = s.list.length; k < s.n + s.a; k++, left--) out.push({ index: Math.min(left - 1, Math.floor(cryptoUnit() * left)), u2: cryptoUnit() });
+      return out;
+    }
+    return (await drawPicks(s.seed, s.salt, s.listHash, s.names.length, s.n + s.a)).map((p) => ({ index: p.r, u2: p.u2 }));
   }
   const capFor = (k: number, n: number, a: number) => (k < n ? (n === 1 ? T.winner : fill(T.winnerK, { k: k + 1 })) : fill(T.altK, { k: k - n + 1 }));
   function won(index: number): void {
     const s = session; if (!s) return;
     const [label] = s.remaining[index];
     const k = s.draws.length, drawnFrom = s.remaining.length;
-    if (lastProof) {
-      s.draws.push({ c: lastProof.c, s: lastProof.s, w: label });
-      $('fSeed').textContent = lastProof.s;
-    } else s.draws.push({ c: '', s: '', w: label });
-    lastProof = null;
-    committer.renew();
+    s.draws.push(label);
     s.remaining = s.remaining.slice(0, index).concat(s.remaining.slice(index + 1));
     showResult(capFor(k, s.n, s.a), label, fill(T.resNote, { n: drawnFrom.toLocaleString(lang) }));
-    renderResults(); refreshMeta(); setTimeout(sounds.win, 120);
+    if (isComplete()) {
+      // the seed was secret until the last name: it now proves them all
+      if (s.seed) $('fSeed').textContent = s.seed;
+      if (s.id) publishResult(s);
+    }
+    renderResults(); refreshMeta(); renderProof(); setTimeout(sounds.win, 120);
+  }
+  /** Reveals the seed and the names drawn to the server, which checks and keeps them. Retried twice; a new draw does not stop it. */
+  async function publishResult(s: Session): Promise<void> {
+    if (!s.id || s.reveal === 'busy' || s.reveal === 'done') return;
+    s.reveal = 'busy'; if (session === s) renderProof();
+    for (const wait of [0, 2500, 7000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      const rec = await revealDraw({ id: s.id, seed: s.seed, names: s.names, winners: s.draws });
+      if (rec && rec.revealedAt && rec.winners && rec.winners.length === s.draws.length && rec.winners.every((w, i) => w === s.draws[i])) {
+        s.reveal = 'done'; if (session === s) renderProof();
+        return;
+      }
+    }
+    s.reveal = 'failed'; if (session === s) renderProof();
   }
   function next(): void {
     if (replay) { if (!isComplete()) { wheel.setEntries(toEntries(replayList)); hideResult(); setTimeout(() => wheel.spin(1, 5), 60); } return; }
@@ -758,7 +960,9 @@ function init(root: HTMLElement): void {
   }
   function newDraw(): void {
     if (spinning()) return;
-    session = null; replay = null; lastProof = null; hideResult(); wheel.resetResult();
+    // a session's seed is never used twice: it is registered, or now public
+    if (session) committer.renew();
+    session = null; replay = null; hideResult(); wheel.resetResult();
     $('results').hidden = true; $('linkOut').hidden = true; $('fSeed').textContent = T.seedPending;
     lockList(false); refreshList();
   }
@@ -785,10 +989,11 @@ function init(root: HTMLElement): void {
     if (card.contains(document.activeElement)) { const hub = $<HTMLButtonElement>('spin'); (hub.disabled ? $('full') : hub).focus({ preventScroll: true }); }
     card.classList.remove('show');
   }
-  function refreshMeta(typed?: number): void {
+  function refreshMeta(count?: number): void {
     const meta = $('liveMeta');
     if (replay) { meta.textContent = fill(T.vMeta, { date: fmtDate(replay.cert.t), n: replay.cert.l.length.toLocaleString(lang) }); return; }
-    const total = session ? session.list.length : typed ?? readNames().length;
+    if (session && session.record === 'busy') { meta.textContent = T.metaRegistering; return; }
+    const total = session ? session.list.length : count ?? typed.length;
     if (!session || session.draws.length === 0) { meta.textContent = fill(T.metaReady, { count: countText(total) }); return; }
     const last = session.draws.length - 1;
     if (isComplete()) meta.textContent = fill(T.metaDone, { count: countText(total) });
@@ -798,20 +1003,100 @@ function init(root: HTMLElement): void {
   function renderResults(): void {
     const s = session; if (!s) return;
     const ol = $('resList'); ol.textContent = '';
-    s.draws.forEach((d, k) => {
+    s.draws.forEach((w, k) => {
       const li = document.createElement('li'); if (k >= s.n) li.className = 'alt';
       const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = capFor(k, s.n, s.a);
-      const who = document.createElement('span'); who.className = 'who'; who.textContent = d.w;
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = w;
       li.append(cap, who); ol.appendChild(li);
     });
     $('results').hidden = false;
     const done = isComplete();
-    ($('story') as HTMLButtonElement).disabled = !done; ($('link') as HTMLButtonElement).disabled = !done || !s.draws[0].c;
+    ($('story') as HTMLButtonElement).disabled = !done; ($('link') as HTMLButtonElement).disabled = !done || !s.seed;
   }
   const fmtDate = (t: number) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(t)); } catch (e) { return new Date(t).toLocaleString(); } };
+  const fmtDay = (iso: string) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)); } catch (e) { return iso.slice(0, 10); } };
+  const fmtTime = (iso: string) => { try { return new Intl.DateTimeFormat(lang, { timeStyle: 'medium' }).format(new Date(iso)); } catch (e) { return iso.slice(11, 19); } };
+
+  /* ---------- the public record (proof page) ---------- */
+  // During development the page itself opens a record (/verification?id=…):
+  // the short address /v/<id> needs Cloudflare's function.
+  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const proofHref = (id: string) => (isLocal ? `${location.origin}/verification?id=${id}` : location.origin + proofPath(id));
+  const proofShown = (id: string) => proofHref(id).replace(/^https?:\/\//, '');
+  function setLink(a: HTMLAnchorElement, id: string): void {
+    a.hidden = !id;
+    if (id) { a.href = proofHref(id); setText(a, proofShown(id)); }
+  }
+  function renderProof(): void {
+    const s = session, recOn = recordBox.checked;
+    const id = s && s.record === 'on' ? s.id : '';
+    // the salt line of the fairness card
+    $('fSalt').textContent = id ? (s as Session).salt : (!s ? recOn : s.record === 'idle' || s.record === 'busy') ? T.saltPending : T.saltNone;
+    // the proof block, before and during the draw
+    let text = '', retry = false, canCreate = false;
+    if (!s) {
+      if (!recOn) text = T.recOff;
+      else if (isExample(typed)) text = T.recExample;
+      else { text = T.recIdle; canCreate = !replay && typed.length >= 2 && typed.length > nWinners + nAlts; }
+    } else {
+      switch (s.record) {
+        case 'idle': case 'busy': text = T.recBusy; break;
+        case 'off': text = T.recOff; break;
+        case 'example': text = T.recExample; break;
+        case 'nocrypto': text = T.recNoCrypto; break;
+        case 'failed': text = s.draws.length ? T.recFailLate : T.recFail; retry = s.draws.length === 0 && !spinning(); break;
+        case 'on': text = s.reveal === 'done' ? T.recRevealed : fill(T.recDone, { date: fmtDay(s.created), time: fmtTime(s.created) }); break;
+      }
+    }
+    // once the last name is drawn, the link moves to the results card
+    const done = !!s && !replay && isComplete();
+    setText($('proofState'), text);
+    setLink($<HTMLAnchorElement>('proofUrl'), done ? '' : id);
+    const create = $<HTMLButtonElement>('register');
+    create.hidden = !(canCreate || retry);
+    setText(create, retry ? T.retry : T.getLink);
+    $('proofCopy').hidden = !id || done;
+    // under the wheel, so that a stream or a room sees it too
+    $('commitProof').hidden = !id;
+    if (id) setLink($<HTMLAnchorElement>('commitLink'), id);
+    // the results card
+    const box = $('resProof');
+    box.hidden = !(done && s && (s.id || s.record === 'failed'));
+    if (box.hidden || !s) return;
+    const st = !s.id ? 'nolink' : s.reveal;
+    box.classList.toggle('bad', st === 'failed' || st === 'nolink');
+    setText($('resProofText'), st === 'nolink' ? T.recFailLate : st === 'done' ? T.resPublished : st === 'failed' ? T.resPublishFail : T.resPublishing);
+    setLink($<HTMLAnchorElement>('resProofUrl'), s.id && st !== 'nolink' ? s.id : '');
+    $('resProofCopy').hidden = !s.id;
+    $('resProofRetry').hidden = st !== 'failed';
+  }
+  async function copyProof(btn: HTMLButtonElement): Promise<void> {
+    const s = session; if (!s || !s.id) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(proofHref(s.id)); ok = true; } catch (e) { ok = false; }
+    if (!ok) { window.prompt(T.linkManual, proofHref(s.id)); return; }
+    btn.textContent = T.copied;
+    setTimeout(() => { btn.textContent = T.copyLink; }, 2200);
+  }
+  $('proofCopy').addEventListener('click', (e) => copyProof(e.currentTarget as HTMLButtonElement));
+  $('resProofCopy').addEventListener('click', (e) => copyProof(e.currentTarget as HTMLButtonElement));
+  $('resProofRetry').addEventListener('click', () => { const s = session; if (s && s.reveal === 'failed') { s.reveal = 'no'; publishResult(s); } });
+  // "Create the proof page now": registers the draw before the first spin, so
+  // that its link can be announced; the list and the settings lock.
+  $('register').addEventListener('click', async () => {
+    if (spinning() || replay) return;
+    const s = session;
+    if (!s) { if (canStart()) { flushList(); showList(); startSession(); } return; }
+    if (s.record === 'failed' && s.draws.length === 0 && !s.picks) {
+      await s.ready;
+      s.ready = register(s);
+    }
+  });
 
   /* ---------- certificate link ---------- */
-  function certOf(s: Session): Cert { return { v: 1, lang, t: s.t, ti: s.title, n: s.n, a: s.a, l: s.list, d: s.draws }; }
+  function certOf(s: Session): CertV2 {
+    return { v: 2, lang, t: s.t, ti: s.title, o: s.org, n: s.n, a: s.a, l: s.names, c: s.commit, s: s.seed, x: s.salt, id: s.id, w: s.draws };
+  }
   async function copyLink(): Promise<void> {
     if (!session || !isComplete()) return;
     const url = location.origin + location.pathname + '#c=' + (await encodeCert(certOf(session)));
@@ -890,7 +1175,7 @@ function init(root: HTMLElement): void {
       if ('letterSpacing' in c) (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
       c.restore();
       // winners, then alternates
-      const winners = s.draws.slice(0, s.n).map((d) => d.w), alts = s.draws.slice(s.n).map((d) => d.w);
+      const winners = s.draws.slice(0, s.n), alts = s.draws.slice(s.n);
       let y = sy + sr + 120;
       center(winners.length > 1 ? T.storyWinners : T.storyWinner, y, 700, 40, SEAL); y += 30;
       const big = winners.length === 1 ? 104 : winners.length <= 3 ? 76 : winners.length <= 6 ? 58 : 44;
@@ -900,10 +1185,14 @@ function init(root: HTMLElement): void {
         for (const a of alts.slice(0, 6)) { y += 52; center(a, y, 600, 42, '#24393d'); }
       }
       // proof footer
+      // proof footer: the address of the public record when there is one, else the fingerprint's first digits
       center(fill(T.storyFoot, { n: s.list.length.toLocaleString(lang) }), H - 330, 600, 38, INK);
-      center(T.storyVerify, H - 270, 500, 32, '#4a5e61');
+      const recorded = s.id && s.reveal !== 'failed';
+      center(recorded ? T.storyProof : T.storyVerify, H - 270, 500, 32, '#4a5e61');
       c.font = `600 36px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; c.fillStyle = INK; c.textAlign = 'center';
-      c.fillText(T.storyCode + '  ' + shortCode(s.draws[0].c || '000000000000'), W / 2, H - 200);
+      const codeLine = recorded ? proofShown(s.id) : T.storyCode + '  ' + shortCode(s.commit || '000000000000');
+      let mono = 36; while (c.measureText(codeLine).width > W - 280 && mono > 22) { mono -= 2; c.font = `600 ${mono}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; }
+      c.fillText(codeLine, W / 2, H - 200);
       const blob: Blob | null = await new Promise((r) => cv.toBlob(r, 'image/png'));
       if (!blob) return;
       const file = new File([blob], (lang === 'fr' ? 'resultat-tirage' : 'draw-result') + '.png', { type: 'image/png' });
@@ -979,7 +1268,8 @@ function init(root: HTMLElement): void {
   };
   const isExample = (list: string[]) => [EXAMPLES.fr, EXAMPLES.en].some((ex) => ex.length === list.length && ex.every((x, i) => x === list[i]));
   const KEY = 'rwp:pro:' + (document.documentElement.lang || lang).slice(0, 2).toLowerCase(), OLD_KEY = 'rwp:pro';
-  type Saved = { names?: unknown; title?: unknown; n?: unknown; a?: unknown };
+  // (the choice to publish the list is never saved: it is made again for each draw)
+  type Saved = { names?: unknown; title?: unknown; n?: unknown; a?: unknown; o?: unknown; rec?: unknown };
   let saveTimer = 0;
   function save(): void { clearTimeout(saveTimer); saveTimer = window.setTimeout(saveNow, 150); }
   function saveNow(): void {
@@ -987,8 +1277,8 @@ function init(root: HTMLElement): void {
     if (replay) return;
     const list = readNames(), plain = list.length < 2 || isExample(list);
     try {
-      if (plain && !title.value && nWinners === 1 && nAlts === 0) localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, JSON.stringify({ names: plain ? [] : list.slice(0, 5000), title: title.value, n: nWinners, a: nAlts }));
+      if (plain && !title.value && !org.value && recordBox.checked && nWinners === 1 && nAlts === 0) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify({ names: plain ? [] : list.slice(0, 5000), title: title.value, o: org.value, rec: recordBox.checked, n: nWinners, a: nAlts }));
     } catch (e) { /* private mode */ }
   }
   // what is still waiting for a pause is written before the page goes away
@@ -1002,6 +1292,8 @@ function init(root: HTMLElement): void {
     if (!s) s = legacy();
     if (!s || typeof s !== 'object') return false;
     title.value = typeof s.title === 'string' ? s.title.slice(0, 80) : '';
+    org.value = typeof s.o === 'string' ? s.o.slice(0, 80) : '';
+    recordBox.checked = s.rec !== false;
     nWinners = Math.max(1, Math.min(50, Number(s.n) || 1)); nAlts = Math.max(0, Math.min(20, Number(s.a) || 0));
     if (!Array.isArray(s.names) || s.names.length < 2) return false;
     names.value = s.names.slice(0, MAX).map((x: unknown) => String(x).slice(0, 200)).join('\n');
@@ -1038,40 +1330,63 @@ function init(root: HTMLElement): void {
     const cert = await decodeCert(code);
     const stamp = $('vStamp');
     if (!cert) { stamp.textContent = '✗ ' + T.unreadable; stamp.classList.add('bad'); $('vReplay').hidden = true; return; }
-    const res = await verifyCert(cert);
-    stamp.textContent = (res.ok ? '✓ ' : '✗ ') + (res.ok ? T.verified : T.notVerified); stamp.classList.toggle('bad', !res.ok);
+    const drawn = certDraws(cert), list = certList(cert);
+    // v2: one seed (and the server's salt) for the whole draw; v1: one seed per name
+    let ok: boolean, steps: { ok: boolean; commitOk: boolean }[], picks: Draw[] | null = null;
+    const proofLines: string[] = [];
+    if (cert.v === 2) {
+      const res = await verifyCertV2(cert);
+      ok = res.ok; steps = res.steps;
+      proofLines.push(`${T.vFingerprint} ${cert.c} ${res.check.commitOk ? '✓' : '✗'}`, `${T.vSalt} ${cert.x}`, `${T.vSeed} ${cert.s}`, `${T.vListHash} ${res.listHash}`);
+      picks = (await drawPicks(cert.s, cert.x, res.listHash, cert.l.length, drawn.length)).map((p) => ({ index: p.r, u2: p.u2 }));
+      const rec = $('vRecord'); rec.hidden = false; rec.textContent = '';
+      if (cert.id) {
+        const a = document.createElement('a'); a.href = proofHref(cert.id); a.textContent = proofShown(cert.id); a.className = 'pd-proof-url';
+        rec.append(T.vRecord + ' ', a);
+      } else rec.textContent = T.vNoRecord;
+    } else {
+      const res = await verifyCert(cert);
+      ok = res.ok; steps = res.steps;
+      cert.d.forEach((d, k) => { const st = res.steps[k]; proofLines.push(`${capFor(k, cert.n, cert.a)} — ${T.vFingerprint} ${d.c} ${st && st.commitOk ? '✓' : '✗'} · ${T.vSeed} ${d.s}`); });
+    }
+    stamp.textContent = (ok ? '✓ ' : '✗ ') + (ok ? T.verified : T.notVerified); stamp.classList.toggle('bad', !ok);
     $('vTitle').textContent = cert.ti || T.defaultTitle;
-    $('vMeta').textContent = fill(T.vMeta, { date: fmtDate(cert.t), n: cert.l.length.toLocaleString(lang) });
-    $('vExplain').textContent = res.ok ? T.vExplain : T.vExplainBad;
+    $('vMeta').textContent = fill(T.vMeta, { date: fmtDate(cert.t), n: list.length.toLocaleString(lang) });
+    $('vExplain').textContent = ok ? (cert.v === 2 ? T.vExplain2 : T.vExplain) : T.vExplainBad;
     const ol = $('vList'); ol.textContent = '';
-    cert.d.forEach((d, k) => {
-      const st = res.steps[k], li = document.createElement('li');
+    drawn.forEach((w, k) => {
+      const st = steps[k], li = document.createElement('li');
       const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = capFor(k, cert.n, cert.a);
-      const who = document.createElement('span'); who.className = 'who'; who.textContent = d.w;
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = w;
       const mark = document.createElement('span'); mark.className = 'mark' + (st && st.ok ? '' : ' bad'); mark.textContent = st && st.ok ? '✓' : '✗';
       li.append(cap, who, mark); ol.appendChild(li);
     });
     const proofs = $('vProofs'); proofs.textContent = '';
-    cert.d.forEach((d, k) => {
-      const st = res.steps[k], li = document.createElement('li');
-      li.textContent = `${capFor(k, cert.n, cert.a)} — ${T.vFingerprint} ${d.c} ${st && st.commitOk ? '✓' : '✗'} · ${T.vSeed} ${d.s}`;
-      proofs.appendChild(li);
-    });
-    $('vListSum').textContent = fill(T.vList, { n: cert.l.length.toLocaleString(lang) });
+    for (const line of proofLines) { const li = document.createElement('li'); li.textContent = line; proofs.appendChild(li); }
+    $('vListSum').textContent = fill(T.vList, { n: list.length.toLocaleString(lang) });
     const nl = $('vNames'); nl.textContent = '';
-    for (const [x] of cert.l.slice(0, 5000)) { const li = document.createElement('li'); li.textContent = x; nl.appendChild(li); }
+    for (const [x] of list.slice(0, 5000)) { const li = document.createElement('li'); li.textContent = x; nl.appendChild(li); }
     // the wheel shows the certificate's list, ready to replay
-    replay = { cert, k: 0 }; replayList = cert.l.slice();
-    names.value = cert.l.map(([x]) => x).join('\n'); names.readOnly = true;
+    replay = { cert, k: 0, picks }; replayList = list.slice();
+    names.value = list.map(([x]) => x).join('\n'); names.readOnly = true;
     title.value = cert.ti; $('liveTitle').textContent = cert.ti || T.defaultTitle;
-    wheel.setEntries(toEntries(replayList)); refreshMeta();
-    $('vReplay').hidden = !res.ok;
+    if (cert.v === 2) org.value = cert.o;
+    wheel.setEntries(toEntries(replayList)); refreshMeta(); lockList(false);
+    $('vReplay').hidden = !ok;
     $('vReplay').addEventListener('click', () => {
       if (spinning()) return;      // restarting mid-spin would credit this spin to the first draw
-      replay = { cert, k: 0 }; replayList = cert.l.slice(); wheel.setEntries(toEntries(replayList)); hideResult();
+      replay = { cert, k: 0, picks }; replayList = list.slice(); wheel.setEntries(toEntries(replayList)); hideResult();
       $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); audio.ensure();
       setTimeout(() => wheel.spin(1, 5), 400);
     });
+  }
+  /** The next draw of a certificate being watched again: v2 from its plan, v1 from that draw's own seed. */
+  async function replayChoose(): Promise<Draw> {
+    const r = replay as NonNullable<typeof replay>;
+    if (r.picks) { const p = r.picks[r.k]; if (!p) throw new Error('no draw left'); return p; }
+    const d = (r.cert as Cert).d[r.k];
+    if (!d) throw new Error('no draw left');
+    return decide(fromHex(d.s), currentList());
   }
   function replayWon(index: number): void {
     const r = replay; if (!r) return;
