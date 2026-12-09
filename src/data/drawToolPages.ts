@@ -3483,7 +3483,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "href": "/yilbasi-cekilisi",
-        "title": "Yılbaşı çekilişi",
+        "title": "Yılbaşı hediye çekilişi",
         "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
       },
       {
@@ -3614,7 +3614,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "href": "/yilbasi-cekilisi",
-        "title": "Yılbaşı çekilişi",
+        "title": "Yılbaşı hediye çekilişi",
         "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
       },
       {
@@ -3745,7 +3745,7 @@ export const DRAW_PAGES: Record<DrawSlug, DrawPage> = {
       },
       {
         "href": "/yilbasi-cekilisi",
-        "title": "Yılbaşı çekilişi",
+        "title": "Yılbaşı hediye çekilişi",
         "desc": "Kim kime hediye alacak: herkese özel bir bağlantı."
       },
       {

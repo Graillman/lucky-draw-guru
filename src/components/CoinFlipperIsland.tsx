@@ -287,16 +287,17 @@ const CoinFlipperIsland = ({
                 <Face side="tails" label={labelTails} />
               </div>
             </button>
-          </div>
-          <div className="cf-result" aria-live="polite">
-            {result && !flipping && (
-              <>
-                <p className="cf-result-word">{resultTemplate.replace("{result}", nice(result))}</p>
-                {lastCall && (
-                  <p className={`cf-verdict ${lastCall === result ? "is-won" : "is-lost"}`}>{lastCall === result ? ui.won : ui.lost}</p>
-                )}
-              </>
-            )}
+            {/* The result lies on the felt, under the coin: the coin stays in view. */}
+            <div className="cf-result" aria-live="polite">
+              {result && !flipping && (
+                <>
+                  <p className="cf-result-word">{resultTemplate.replace("{result}", nice(result))}</p>
+                  {lastCall && (
+                    <p className={`cf-verdict ${lastCall === result ? "is-won" : "is-lost"}`}>{lastCall === result ? ui.won : ui.lost}</p>
+                  )}
+                </>
+              )}
+            </div>
           </div>
           <div className="ws-launch-mobile">{launch}</div>
           <div className="ws-acts-mobile">{actionBar}</div>

@@ -235,8 +235,8 @@ main:focus {
   container-type: inline-size;
 }
 .wheel-box.is-fluid {
-  width: min(var(--wheel-fit, 84vw), max(260px, calc(100vh - var(--wheel-headroom, 190px))), var(--wheel-cap, 880px));
-  width: min(var(--wheel-fit, 84vw), max(260px, calc(100svh - var(--wheel-headroom, 190px))), var(--wheel-cap, 880px));
+  width: min(var(--wheel-fit, 84vw), max(260px, calc(100vh - var(--wheel-headroom, 190px))), var(--wheel-cap, 1080px));
+  width: min(var(--wheel-fit, 84vw), max(260px, calc(100svh - var(--wheel-headroom, 190px))), var(--wheel-cap, 1080px));
 }
 
 .wheel-disc {
@@ -266,8 +266,8 @@ main:focus {
 .wheel-flapper {
   position: absolute;
   top: 50%;
-  right: -7.4%;
-  width: 11%;
+  right: -6%;
+  width: 9.6%;
   transform: translateY(-50%);
   z-index: 5;
   color: var(--wheel-rim);
@@ -2181,14 +2181,19 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 @media print { .draw-nav { display: none; } }
 
 /* Une feuille par équipe : bandeau à la couleur de l'équipe, un nom par ligne. */
+/* The sheets wrap row by row, and a last row that is not full is centred
+   (three teams: two, then one in the middle), never left hanging on the left. */
 .gd-teams {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
   gap: 0.875rem;
   width: 100%;
 }
 .gd-team {
+  flex: 1 1 12rem;
+  max-width: min(100%, 17rem);
   min-width: 0;
   border: 1px solid hsl(var(--border));
   border-radius: 16px;
@@ -2436,14 +2441,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   max-width: calc(1500px + 2 * var(--gutter));
   padding: 0.875rem var(--gutter) 0.375rem;
 }
-/* on a computer the title sits over the wheel, not over wheel and list (the
-   list is on the left in Arabic: the padding is on the end side) */
-@media (min-width: 1024px) {
-  .stage-band .stage-title { padding-inline-end: calc(var(--gutter) + 22.5rem + 1.75rem); }
-}
-@media (min-width: 1360px) {
-  .stage-band .stage-title { padding-inline-end: calc(var(--gutter) + 24rem + 1.75rem); }
-}
+/* (on a computer the title is centred on the window, and so is the wheel
+   under it: see the grid of .ws) */
 /* The home title is a painted sign: slab letters with a marigold drop shade,
    and a red price tag for "free" (with its punched hole). */
 .home-h1 {
@@ -2495,6 +2494,10 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 @keyframes free-swing { 0%, 100% { transform: rotate(-5deg); } 30% { transform: rotate(-11deg); } 60% { transform: rotate(-2deg); } }
 .home-h1-sub {
+  /* always its own line under the title and its tag: the title, not the
+     group, sits on the wheel's centre line, and the height above the wheel
+     stays the one its size is measured with */
+  flex-basis: 100%;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;
@@ -2729,10 +2732,13 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
  * Sur téléphone : la roue, le bouton, puis la liste.
  * ========================================================================= */
 .ws-bleed {
-  /* a tool placed in a narrow page column still takes the width of the window */
-  width: 100vw;
+  /* a tool placed in a narrow page column still takes the width of the window
+     (the visible width: --sbw is the width of a classic scrollbar, set by the
+     layout's script, 0 with overlay scrollbars; without it, the wheel would sit
+     half a scrollbar right of the window's centre on Windows) */
+  width: calc(100vw - var(--sbw, 0px));
   /* (from the start edge: the right one on an Arabic page) */
-  margin-inline-start: calc(50% - 50vw);
+  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
   padding-inline: clamp(12px, 2.2vw, 36px);
 }
 .ws {
@@ -2756,12 +2762,15 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   justify-content: center;
   gap: 0.875rem;
   min-width: 0;
-  /* the wheel leaves room on its right for the flapper */
-  --wheel-fit: 88cqw;
+  /* the wheel leaves room on its right for the flapper, which reaches 6% of
+     the wheel beyond its rim and may take 6px of the gutter beside the stage */
+  --wheel-fit: calc((100cqw + 12px) / 1.12);
 }
 /* a row of tabs above the wheel (weighted picker) takes some of the height */
 .ws-stage:has(> [role="tablist"]) { --wheel-headroom: 214px !important; }
 .ws-panel {
+  /* a container: a narrow panel (a 1024–1250 px window) adapts its contents */
+  container: ws-panel / inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -2947,6 +2956,15 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 .dark .ws-act:hover:not(:disabled) { background: hsl(var(--foreground) / 0.09); }
 .dark .ws-act[data-act="fullscreen"] { --act: #4b4658; }
 
+/* A narrow panel (a 1024–1250 px window): the launch button's words stay on
+   one line. */
+@container ws-panel (max-width: 330px) {
+  .ws-panel-foot .btn-launch { font-size: 16px; letter-spacing: 0.01em; padding-inline: 10px; }
+}
+@container ws-panel (max-width: 290px) {
+  .ws-panel-foot .btn-launch { font-size: 15px; letter-spacing: 0; padding-inline: 8px; }
+}
+
 /* Where the bar stands: under the launch button in the panel on a computer;
    on a phone, under the wheel's own launch button, so that it is seen before
    the list (the panel's foot then holds nothing and is not drawn). */
@@ -3022,27 +3040,59 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   .ws-launch-mobile .btn-launch { width: 100%; min-width: 0; padding-inline: 14px; font-size: 17px; line-height: 1.1; }
 }
 
+/* On a computer, as on Wheel of Names: the wheel at the centre of the window,
+   the panel on the right (on the left in Arabic). Three columns: an empty one
+   as wide as the panel, the stage, the panel; the stage, so the wheel, sits on
+   the window's centre line, under the title, which is centred too.
+   Measured on wheelofnames.com: its panel takes a quarter of the width and its
+   wheel's centre is within 5 px of the window's centre at 1190, 1440 and
+   1920 px (at 1024 px it slips 35 px right to stay big). Here the wheel is
+   on the centre line at every width; on a 1024 px window it is a little
+   smaller instead. */
 @media (min-width: 1024px) {
-  .ws {
-    --wheel-headroom: 168px;
-    grid-template-columns: minmax(0, 1fr) var(--ws-panel);
-    align-items: stretch;
-    gap: 1.75rem;
+  :root {
+    --ws-gutter: 16px;
+    --ws-max: 2000px;
+    --ws-panel-w: clamp(15.5rem, 22.5vw, 26rem);
+    --ws-left-w: var(--ws-panel-w);
+    /* from the window's edge to the panel's outer edge */
+    --ws-edge: calc(var(--ws-gutter) + max(0px, (100vw - var(--sbw, 0px) - 2 * var(--ws-gutter) - var(--ws-max)) / 2));
   }
+  .ws-bleed { padding-inline: var(--ws-gutter); }
+  .ws {
+    --ws-panel: var(--ws-panel-w);
+    --wheel-headroom: 168px;
+    grid-template-columns: var(--ws-left-w) minmax(0, 1fr) var(--ws-panel);
+    align-items: stretch;
+    column-gap: 0.75rem;
+    max-width: var(--ws-max);
+  }
+  .ws > .ws-stage { grid-column: 2; }
+  .ws > .ws-panel { grid-column: 3; }
+  /* The stage takes the height the window leaves (the same room the wheel is
+     measured in, plus the rows above the wheel: the title of the wheel on the
+     home, the tabs of the weighted picker), and the wheel sits in its middle,
+     as on Wheel of Names: no strip of empty page under a wheel limited by the
+     width, and the panel, as tall as the stage, has room for the list. */
+  .ws-stage {
+    min-height: min(
+      calc(var(--wheel-cap, 1080px) + var(--stage-extra, 0px)),
+      calc(max(260px, 100svh - var(--wheel-headroom, 190px)) + var(--stage-extra, 0px))
+    );
+  }
+  .stage-band .ws-stage { --stage-extra: 44px; }
+  .ws-stage:has(> [role="tablist"]) { --stage-extra: 46px; }
   /* The stage keeps its own height and stays under the header while the
      options run on below (giveaway pickers, weighted picker): the wheel is
      whole on arrival and stays in view during the spin. */
   .ws-stage {
-    --wheel-fit: 86cqw;
+    --wheel-fit: calc((100cqw + 12px) / 1.12);
     align-self: start;
     position: sticky;
     top: 64px;
   }
   .ws-launch-mobile { display: none; }
   .ws-launch-desk { display: flex; gap: 0.5rem; align-items: stretch; }
-}
-@media (min-width: 1360px) {
-  .ws { --ws-panel: 24rem; }
 }
 /* A tool whose panel takes the height of its wheel, not that of its own
    content (is-fit): the launch button and the action bar stay on the first
@@ -3059,41 +3109,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   .santa-first .santa-organizer .ws-panel-body > * { flex-shrink: 0; }
   /* the list starts at four lines and grows into the room the panel has */
   .ws.is-fit .ws-fill textarea { height: 6.5rem; min-height: 6.5rem; }
-}
-/* Pages where the row of draws (DrawNav, followed by its own little script)
-   stands between the title and the tool: the title and the row are both
-   centred over the wheel or the result. */
-@media (min-width: 1024px) {
-  :is(div, section):has(+ nav.draw-nav):has(~ astro-island .ws),
-  nav.draw-nav:has(~ astro-island .ws) {
-    --tt-gutter: max(clamp(12px, 2.2vw, 36px), (100vw - 1500px) / 2);
-    width: 100vw;
-    margin-inline-start: calc(50% - 50vw);
-    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 22.5rem + 1.75rem);
-  }
-}
-@media (min-width: 1360px) {
-  :is(div, section):has(+ nav.draw-nav):has(~ astro-island .ws),
-  nav.draw-nav:has(~ astro-island .ws) {
-    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 24rem + 1.75rem);
-  }
-}
-/* The title above a two-column tool is centred over the wheel, not over the
-   whole width (the home's rule, .stage-band .stage-title): it takes the width
-   of the window and leaves the panel's column free, on the right (on the
-   left in Arabic). */
-@media (min-width: 1024px) {
-  :is(div, section):not(.stage-title):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) {
-    --tt-gutter: max(clamp(12px, 2.2vw, 36px), (100vw - 1500px) / 2);
-    width: 100vw;
-    margin-inline-start: calc(50% - 50vw) !important;
-    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 22.5rem + 1.75rem) !important;
-  }
-}
-@media (min-width: 1360px) {
-  :is(div, section):not(.stage-title):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws)) {
-    padding-inline: var(--tt-gutter) calc(var(--tt-gutter) + 24rem + 1.75rem) !important;
-  }
 }
 
 /* The result lies on the wheel, on a veil that closes it with a click. */
@@ -3690,8 +3705,8 @@ body { overflow-x: clip; }
   position: relative;
   display: grid;
   place-items: center;
-  width: min(62cqw, calc(100vh - 330px), 500px);
-  width: min(62cqw, calc(100svh - 330px), 500px);
+  width: min(90cqw, max(240px, calc(100vh - var(--wheel-headroom, 330px))), 760px);
+  width: min(90cqw, max(240px, calc(100svh - var(--wheel-headroom, 330px))), 760px);
   min-width: 240px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -3715,7 +3730,7 @@ body { overflow-x: clip; }
 }
 .cf-shadow {
   position: absolute;
-  width: 58%;
+  width: 62%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 70%, transparent);
@@ -3726,7 +3741,7 @@ body { overflow-x: clip; }
 .cf-coin-btn {
   position: relative;
   z-index: 1;
-  width: 60%;
+  width: 64%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -3807,8 +3822,8 @@ body { overflow-x: clip; }
 .stb-stage { gap: 0.75rem; }
 .stb-table {
   position: relative;
-  width: min(78cqw, calc(100vh - 270px), 640px);
-  width: min(78cqw, calc(100svh - 270px), 640px);
+  width: min(94cqw, max(280px, calc(100vh - var(--wheel-headroom, 270px))), 860px);
+  width: min(94cqw, max(280px, calc(100svh - var(--wheel-headroom, 270px))), 860px);
   min-width: 280px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -5077,8 +5092,8 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
   --xm-gold: #f2cf7e;
   position: relative;
   isolation: isolate;
-  width: 100vw;
-  margin-inline-start: calc(50% - 50vw);
+  width: calc(100vw - var(--sbw, 0px));
+  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
   padding-top: clamp(40px, 3.6vw, 52px);
   color: #eef1f6;
   background:
@@ -5826,11 +5841,12 @@ html.santa-reveal .hearth-cta { display: none; }
     container-type: size;
     padding-block: 0;
   }
-  /* The wreath (the frame) is 18 % wider than the wheel and its bow hangs
-     5 % lower still: 1.235 wheels of height in all. The whole is raised a
+  /* The wreath (the frame) is 18 % wider than the wheel (84 % of the stage's
+     width at most, so it never reaches the panel) and its bow hangs 5 % lower
+     still: 1.235 wheels of height in all. The whole is raised a
      little, so the bow, not the wreath, fills the room at the bottom. */
   .santa-night .santa-first .santa-organizer .ws-stage .wheel-box.is-fluid {
-    width: min(76cqw, calc((100cqh - 18px) / 1.235), 880px);
+    width: min(84cqw, calc((100cqh - 18px) / 1.235), 880px);
   }
   .santa-night .santa-first .santa-organizer .ws-stage > .wheel-root { position: relative; top: -1.3%; }
   .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; }
@@ -5839,28 +5855,27 @@ html.santa-reveal .hearth-cta { display: none; }
   /* what follows starts under the fold, not as a sliver at its edge */
   .santa-first:has(.santa-organizer > .ws) + * { margin-top: 28px; }
 
-  /* The title over the wheel (the rule of every tool, see above), the date
-     over the panel: a gold line on the same level as the title. */
+  /* Three things on one line, as the three columns under them: the moon over
+     the balancing column, the title over the wheel (both centred on the
+     window), the date over the panel. */
   .santa-night .santa-first > .santa-hero > .santa-countdown:not([hidden]) {
     display: flex !important;
     position: absolute;
     top: 50%;
-    inset-inline-end: var(--tt-gutter);
-    width: 22.5rem;
+    inset-inline-end: var(--ws-edge);
+    width: var(--ws-panel-w);
     justify-content: center;
     margin: 0 !important;
     transform: translateY(-50%);
   }
-  /* the moon moves to the free sky on the left of the title */
   .santa-night .xm-moon {
+    --moon: clamp(64px, 5.6vw, 92px);
     top: calc(var(--night-pt) + 8px);
     right: auto;
-    left: max(18px, calc((100vw - 1500px) / 2 + 8px));
-    width: clamp(64px, 5.6vw, 92px);
+    left: auto;
+    inset-inline-start: calc(var(--ws-edge) + var(--ws-left-w) / 2 - var(--moon) / 2);
+    width: var(--moon);
   }
-}
-@media (min-width: 1360px) {
-  .santa-night .santa-first > .santa-hero > .santa-countdown:not([hidden]) { width: 24rem; }
 }
 
 /* A short laptop screen (768–860 px high): a tighter title, a shorter list,
@@ -5950,3 +5965,210 @@ html.santa-reveal .hearth-cta { display: none; }
   .lang-hint { inset-inline: 12px; bottom: 12px; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lang-hint { animation: none; } }
+
+/* ============================================================================
+ * La roue au maximum (9 déc. 2026). La page mesure ce qui se trouve au-dessus
+ * de l'outil (--ws-top) et les rangées de la scène qui ne sont pas la roue, la
+ * pièce ou la table (--ws-extra) : la roue prend tout le reste de la hauteur,
+ * moins une marge en bas. Sans la mesure (JavaScript coupé), les anciennes
+ * valeurs restent.
+ * ========================================================================= */
+.ws.ws[style*="--ws-top"] {
+  --wheel-headroom: calc(var(--ws-top) + var(--ws-extra, 0px) + var(--ws-foot, 14px)) !important;
+}
+.ws.ws[style*="--ws-top"] > .ws-stage {
+  --wheel-headroom: inherit !important;
+  --stage-extra: var(--ws-extra, 0px) !important;
+}
+@media (min-width: 1024px) {
+  .ws.ws[style*="--ws-top"] { --ws-foot: 16px; }
+}
+/* the coin and the bottle, before the measure */
+.ws:not([style*="--ws-top"]) > .cf-stage { --wheel-headroom: 330px; }
+.ws:not([style*="--ws-top"]) > .stb-stage { --wheel-headroom: 270px; }
+/* a narrow panel (a window of 1024 to 1100 px): the tiles keep their words */
+@container ws-panel (max-width: 260px) {
+  .ws-act { font-size: 0.71875rem; padding-inline: 2px; }
+}
+
+/* ============================================================================
+ * L'annonce du gagnant, compacte (9 déc. 2026) : un billet plus petit posé sur
+ * le bas de la roue, sous un voile léger. La roue reste visible derrière, avec
+ * la part gagnante sous le clapet, à droite. Un clic sur le voile le ferme.
+ * ========================================================================= */
+.ws-result.ws-result-ticket {
+  padding: 0.75rem 0.75rem clamp(0.5rem, 3cqi, 1.5rem);
+  background: rgb(18 16 24 / 0.14);
+}
+.ws-result-ticket .win-rays { display: none; }
+.ws-result-ticket .ticket {
+  --notch: 8px;
+  width: min(100%, 25rem);
+  /* at the bottom of the wheel when there is room; a long ticket starts at the top and the veil scrolls */
+  margin-block: auto 0;
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.4));
+}
+.ws-result-ticket .win-ticket .ticket-main { padding: 0 16px 8px; }
+.ws-result-ticket .win-banner {
+  margin: 0 -16px 6px;
+  padding: 7px 40px 6px;
+  border-radius: 16px 16px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.ws-result-ticket .ticket-main { border-radius: 16px 16px 0 0; }
+.ws-result-ticket .ticket-stub { padding: 8px 16px 10px; border-radius: 0 0 16px 16px; }
+.ws-result-ticket .ticket-kicker { font-size: 12.5px; }
+.ws-result-ticket .win-ticket .ticket-name { margin-top: 0; font-size: clamp(26px, 0.9rem + 4cqi, 52px); }
+.ws-result-ticket .win-ticket .ticket-names { margin-top: 2px; font-size: clamp(19px, 0.75rem + 2.2cqi, 30px); }
+.ws-result-ticket .ticket-alts { margin-top: 0.5rem; }
+.ws-result-ticket .ticket-facts { gap: 2px 12px; }
+.ws-result-ticket .ticket-facts dt { font-size: 10.5px; }
+.ws-result-ticket .ticket-facts dd { font-size: 12.5px; }
+.ws-result-ticket .win-actions { gap: 6px; margin-top: 8px; }
+.ws-result-ticket .win-again { padding: 11px 14px 10px; border-radius: 12px; font-size: 15px; }
+.ws-result-ticket .win-again-icon { width: 17px; height: 17px; }
+.ws-result-ticket .win-remove { padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.ws-result-ticket .ticket-links { margin-top: 6px; }
+.ws-result-ticket .ticket-issuer { margin-top: 4px; font-size: 10.5px; }
+.ws-result-ticket .ws-result-close { top: 3px; right: 6px; width: 26px; height: 26px; color: var(--win-ink, #fffdf8); background: rgb(0 0 0 / 0.16); }
+.ws-result-ticket .ws-result-close:hover { background: rgb(0 0 0 / 0.28); }
+/* room for two buttons side by side: spin again, and take the winner out */
+@container (min-width: 400px) {
+  .ws-result-ticket .win-actions:has(> :nth-child(2)) { grid-template-columns: 1.25fr 1fr; align-items: stretch; }
+  .ws-result-ticket .win-actions > .win-remove { line-height: 1.2; }
+}
+/* the answer of the yes/no wheel: the same light veil and a smaller card */
+.ws-result:has(> .yn-answer) {
+  padding: 0.75rem 0.75rem clamp(0.5rem, 3cqi, 1.5rem);
+  background: rgb(18 16 24 / 0.14);
+}
+.ws-result > .yn-answer {
+  margin-block: auto 0 !important;
+  min-width: 0;
+  max-width: min(100%, 22rem);
+  padding: 8px 20px 10px;
+}
+.ws-result > .yn-answer .yn-answer-word {
+  font-size: min(clamp(38px, 0.8rem + 6cqi, 72px), calc(min(100cqi - 88px, 20rem) / (var(--yn-chars, 5) * 0.68)));
+}
+
+/* The coin's result lies on the felt, under the coin. */
+.cf-mat > .cf-result {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cf-mat > .cf-result:empty { display: none; }
+.cf-mat > .cf-result .cf-result-word {
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: clamp(16px, 0.6rem + 2.2cqi, 26px);
+  background: #fffdf8;
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.55);
+}
+.cf-mat > .cf-result .cf-verdict { padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+
+/* The bottle's result lies in the middle of the table: the players around it stay in view. */
+.stb-table > .stb-result {
+  position: absolute;
+  inset: 21%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  pointer-events: none;
+}
+.stb-table > .stb-result > * { pointer-events: auto; }
+.stb-table .stb-card {
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0.6rem 0.9rem 0.75rem;
+  border-radius: 16px;
+  background: rgb(255 253 248 / 0.95);
+  box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.6);
+}
+.dark .stb-table .stb-card { background: hsl(var(--card) / 0.95); }
+.stb-table .stb-card-name { font-size: clamp(1.25rem, 0.8rem + 2cqi, 2rem); }
+.stb-table .stb-prompt p { font-size: 0.9375rem; }
+/* the facts of the compact ticket on one line each (label, then value), the
+   shortcut key left out (Space still spins again) */
+.ws-result-ticket .ticket-facts { justify-content: center; }
+.ws-result-ticket .ticket-facts > div { display: flex; align-items: baseline; gap: 4px; }
+.ws-result-ticket .win-key { display: none; }
+.ws-result-ticket .win-again { letter-spacing: 0.02em; }
+/* a narrow panel: the two counts of the coin one under the other */
+.cf-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cf-count { min-width: 0; }
+@container ws-panel (max-width: 300px) {
+  .cf-stats { grid-template-columns: minmax(0, 1fr); }
+}
+/* A narrow panel (a window of 1024 to 1250 px): the option rows wrap their
+   control under their label when both do not fit, and the rows of the
+   weighted list take less room, so nothing runs past the panel. */
+@container ws-panel (max-width: 300px) {
+  .opt-row { flex-wrap: wrap; row-gap: 0.375rem; padding-block: 0.375rem; }
+  .opt-label { flex: 1 1 auto; min-width: 0; }
+  .opt-row > :last-child { margin-inline-start: auto; }
+  .ws-scroll-list { padding: 4px; }
+  .ws-scroll-list > div { gap: 5px; padding: 5px 6px; }
+  .ws-scroll-list input.w-16 { width: 3.25rem; }
+}
+/* no veil over the wheel: only the ticket or the answer card stands on it */
+.ws-result.ws-result-ticket,
+.ws-result:has(> .yn-answer) { background: transparent; }
+.ws-result > .yn-answer { min-width: min(100%, 14rem); }
+/* The draw tools have no wheel to make room for: their settings keep the
+   wider panel (presets on one row in every language). */
+@media (min-width: 1024px) {
+  .ws.gd { --ws-panel: clamp(17rem, 24vw, 26rem); --ws-left-w: clamp(17rem, 24vw, 26rem); column-gap: 1rem; }
+}
+@container ws-panel (max-width: 320px) {
+  .gd-presets { gap: 0.3rem; }
+  .gd-preset { padding-inline: 0.5rem; }
+}
+
+/* From November to Christmas: the Secret Santa of the page's language in the
+   bar, a fir-green tag under the red hat, apart from the grey links (the
+   glyph alone on a phone, where the bar is short). */
+.nav-santa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 5px 11px 5px 8px;
+  border-radius: 999px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: #fffdf8;
+  background: #17704a;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+  transition: background-color 0.15s ease;
+}
+.nav-santa:hover { background: #125d3d; }
+.nav-santa[aria-current="page"] { box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 0 0 2px #fffdf8, 0 0 0 4px #17704a; }
+.nav-santa svg { flex: none; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.2)); }
+@media (max-width: 639.98px) {
+  .nav-santa { padding: 5px 7px; }
+  .nav-santa-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* A short window on a computer (a laptop of 650 to 820 px of height): the
+   title above the tool and the rows of the stage come closer, so that the
+   height goes to the wheel. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .stage-band .stage-title { padding-top: 0.375rem; }
+  :is(div, section):has(+ astro-island .ws) + astro-island { margin-top: 0.375rem !important; }
+  :is(div, section):has(+ :is(section, div) > astro-island .ws) + :is(section, div) { margin-top: 0.375rem !important; }
+  .ws-stage { gap: 0.5rem; }
+  .ws.ws[style*="--ws-top"] { --ws-foot: 10px; }
+}

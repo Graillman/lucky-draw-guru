@@ -227,6 +227,22 @@ const isProd = import.meta.env.PROD;
     <slot name="head" />
   </head>
   <body>
+    {!bare && (
+      <!-- The width of a classic scrollbar (Windows; 0 with the overlay
+           scrollbars of a Mac or a phone), so that full-width blocks span the
+           visible width and the wheel sits exactly on the window's centre line
+           (see .ws-bleed). The gutter is kept from the first layout
+           (scrollbar-gutter), so the value is right before the first paint. -->
+      <script is:inline>
+        (function () {
+          var root = document.documentElement;
+          root.style.scrollbarGutter = 'stable';
+          function set() { root.style.setProperty('--sbw', Math.max(0, window.innerWidth - root.clientWidth) + 'px'); }
+          set();
+          window.addEventListener('resize', set);
+        })();
+      </script>
+    )}
     <a
       href="#main"
       id="skip-link"
@@ -248,6 +264,103 @@ const isProd = import.meta.env.PROD;
       });
     </script>
     <slot />
+    {!bare && (
+      <script is:inline>
+        // The wheel is as large as the window allows. Measured here and given
+        // to the stylesheet: what stands above the tool (header, page title:
+        // --ws-top) and the rows of its stage that are not the wheel, the coin
+        // or the table (title of the wheel, tabs, launch row on a phone:
+        // --ws-extra). The wheel takes the rest of the height (see .ws).
+        (function () {
+          var MAIN = '.wheel-root, .cf-mat, .stb-table';
+          // (a tool that wakes after this script is watched from its first measure)
+          var ro = window.ResizeObserver ? new ResizeObserver(function () { fit(); }) : null;
+          function fit() {
+            var all = document.querySelectorAll('.ws');
+            for (var i = 0; i < all.length; i++) {
+              var ws = all[i], st = null;
+              for (var c = ws.firstElementChild; c; c = c.nextElementSibling) {
+                if (c.classList.contains('ws-stage')) { st = c; break; }
+              }
+              if (!st || !ws.getClientRects().length) continue;
+              if (ro) ro.observe(st);
+              var cs = getComputedStyle(st);
+              var extra = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), n = 0;
+              for (var k = st.firstElementChild; k; k = k.nextElementSibling) {
+                if (!k.getClientRects().length) continue;
+                var pos = getComputedStyle(k).position;
+                if (pos === 'absolute' || pos === 'fixed') continue;
+                // the action bar of a phone may wait below the fold
+                if (k.classList.contains('ws-acts-mobile')) continue;
+                n++;
+                if (k.matches(MAIN) || k.querySelector(MAIN)) continue;
+                extra += k.getBoundingClientRect().height;
+              }
+              extra += Math.max(0, n - 1) * (parseFloat(cs.rowGap) || 0);
+              var top = Math.round(ws.getBoundingClientRect().top + window.scrollY) + 'px';
+              extra = Math.ceil(extra) + 'px';
+              if (ws.style.getPropertyValue('--ws-top') !== top) ws.style.setProperty('--ws-top', top);
+              if (ws.style.getPropertyValue('--ws-extra') !== extra) ws.style.setProperty('--ws-extra', extra);
+            }
+            // the fantasy wheel has its own book: only its top is needed
+            var fw = document.querySelectorAll('.fw:not(.is-stage) .fw-stage');
+            for (var f = 0; f < fw.length; f++) {
+              if (!fw[f].getClientRects().length) continue;
+              var ft = Math.round(fw[f].getBoundingClientRect().top + window.scrollY) + 'px';
+              if (fw[f].style.getPropertyValue('--fw-top') !== ft) fw[f].style.setProperty('--fw-top', ft);
+            }
+          }
+          fit();
+          window.addEventListener('load', fit);
+          window.addEventListener('resize', fit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+          // A tool drawn after this script (an island that renders on waking
+          // replaces its markup) is measured as soon as it is in the page.
+          var queued = false;
+          function soon() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; fit(); });
+          }
+          if (window.MutationObserver) {
+            new MutationObserver(function (list) {
+              for (var i = 0; i < list.length; i++) {
+                var added = list[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                  var a = added[j];
+                  if (a.nodeType === 1 && (a.classList.contains('ws') || a.classList.contains('fw') || a.querySelector('.ws, .fw'))) { soon(); return; }
+                }
+              }
+            }).observe(document.body, { childList: true, subtree: true });
+          }
+        })();
+      </script>
+    )}
+    {!bare && (
+      <!-- On a computer the first screen ends with the tool (wheel and panel):
+           what follows it starts under the fold, never as a strip of text cut
+           by the bottom of the window. The room left under the tool depends on
+           the title above it (its language, its length): measured here, and
+           again when the tool's height changes (fonts, the island waking). -->
+      <script is:inline>
+        (function () {
+          var tool = document.querySelector('.ws-bleed');
+          // (the Secret Santa's first screen has a set height and its own margin)
+          if (!tool || !window.matchMedia || tool.closest('.santa-first')) return;
+          var wide = window.matchMedia('(min-width: 1024px)');
+          function fit() {
+            tool.style.marginBottom = '';
+            if (!wide.matches) return;
+            var room = window.innerHeight - (tool.getBoundingClientRect().bottom + window.scrollY);
+            if (room > 0 && room < 160) tool.style.marginBottom = Math.ceil(room + 16) + 'px';
+          }
+          fit();
+          window.addEventListener('load', fit);
+          window.addEventListener('resize', fit);
+          if (window.ResizeObserver) new ResizeObserver(fit).observe(tool);
+        })();
+      </script>
+    )}
     {!bare && <CookieConsentBanner client:idle lang={langCode} />}
     {!bare && (
       <!-- A page in another language than the visitor's: a small card offers

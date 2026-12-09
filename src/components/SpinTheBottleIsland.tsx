@@ -300,30 +300,31 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
                 <Bottle />
               </div>
             </button>
+            {/* The result lies in the middle of the table: the players around stay in view. */}
+            <div ref={resultRef} className="stb-result" aria-live="polite">
+              {chosen !== null && !spinning && (
+                <div className="stb-card">
+                  <p className="stb-card-kicker">{ui.chosen}</p>
+                  <p className="stb-card-name">{chosen.name}</p>
+                  {card ? (
+                    <div className={`stb-prompt is-${card.kind}`}>
+                      <span className="stb-prompt-kind">{card.kind === "truth" ? ui.truth : ui.dare}</span>
+                      <p>{card.text}</p>
+                      <button type="button" className="stb-link" onClick={() => draw(card.kind)}>{ui.newCard}</button>
+                    </div>
+                  ) : (
+                    <div className="stb-choice">
+                      <span>{ui.truthOrDare}</span>
+                      <button type="button" className="stb-truth" onClick={() => draw("truth")}>{ui.truth}</button>
+                      <button type="button" className="stb-dare" onClick={() => draw("dare")}>{ui.dare}</button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {n < 2 && <p className="text-sm text-muted-foreground">{ui.min}</p>}
+            </div>
           </div>
 
-          <div ref={resultRef} className="stb-result" aria-live="polite">
-            {chosen !== null && !spinning && (
-              <div className="stb-card">
-                <p className="stb-card-kicker">{ui.chosen}</p>
-                <p className="stb-card-name">{chosen.name}</p>
-                {card ? (
-                  <div className={`stb-prompt is-${card.kind}`}>
-                    <span className="stb-prompt-kind">{card.kind === "truth" ? ui.truth : ui.dare}</span>
-                    <p>{card.text}</p>
-                    <button type="button" className="stb-link" onClick={() => draw(card.kind)}>{ui.newCard}</button>
-                  </div>
-                ) : (
-                  <div className="stb-choice">
-                    <span>{ui.truthOrDare}</span>
-                    <button type="button" className="stb-truth" onClick={() => draw("truth")}>{ui.truth}</button>
-                    <button type="button" className="stb-dare" onClick={() => draw("dare")}>{ui.dare}</button>
-                  </div>
-                )}
-              </div>
-            )}
-            {n < 2 && <p className="text-sm text-muted-foreground">{ui.min}</p>}
-          </div>
           <div className="ws-launch-mobile">{launch}</div>
           <div className="ws-acts-mobile">{actionBar}</div>
         </section>

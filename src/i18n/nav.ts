@@ -51,13 +51,16 @@ const SANTA: Record<string, ToolLink> = {
   it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa' },
   nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
   pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdej osoby', icon: 'santa' },
-  tr: { path: '/yilbasi-cekilisi', label: 'Yılbaşı çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
+  tr: { path: '/yilbasi-cekilisi', label: 'Hediye çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
   ru: { path: '/tainyi-santa', label: 'Тайный Санта', subtitle: 'Личная ссылка для каждого', icon: 'santa' },
   uk: { path: '/taiemnyi-santa', label: 'Таємний Санта', subtitle: 'Особисте посилання для кожного', icon: 'santa' },
   cs: { path: '/tajny-santa', label: 'Tajný Santa', subtitle: 'Soukromý odkaz pro každého', icon: 'santa' },
   sv: { path: '/hemlig-tomte', label: 'Hemlig tomte', subtitle: 'En privat länk per person', icon: 'santa' },
   ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
 };
+
+/** The Secret Santa page of a language, if it has one (fourteen languages). */
+export const santaLink = (lang: string): ToolLink | undefined => SANTA[lang];
 
 /** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {

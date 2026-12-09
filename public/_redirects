@@ -27,6 +27,16 @@
 /blog/best-random-picker-tools/  /best-free-wheel-spinner        301
 /secret-santa-picker             /secret-santa-generator         301
 /secret-santa-picker/            /secret-santa-generator         301
+# Old addresses of the percentage wheel in German, Italian, Portuguese and Spanish
+# (404 in Search Console, 9 Dec 2026): the page in the same language.
+/gewichtete-zufallsauswahl       /gluecksrad-mit-prozent         301
+/gewichtete-zufallsauswahl/      /gluecksrad-mit-prozent         301
+/sorteggio-ponderato             /ruota-con-percentuali          301
+/sorteggio-ponderato/            /ruota-con-percentuali          301
+/sorteio-ponderado               /roleta-com-porcentagem         301
+/sorteio-ponderado/              /roleta-com-porcentagem         301
+/sorteo-ponderado                /ruleta-con-porcentajes         301
+/sorteo-ponderado/               /ruleta-con-porcentajes         301
 
 # Legacy short slugs
 /random-team-selector            /random-team-generator          301
