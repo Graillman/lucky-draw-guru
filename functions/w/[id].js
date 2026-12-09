@@ -46,6 +46,8 @@ const WORDS = {
   ro: { wheel: 'Roată', sep: ': ', n: (n) => `${n} opțiuni`, cta: 'Învârte-o gratuit pe Real Wheel Picker.' },
 };
 
+const STOPS = { ja: '。', zh: '。', th: '', hi: '।' };
+
 const ID_RE = /^[A-Za-z0-9]{10}$/;
 // A page of the site the wheel may come from (never another /w/ page).
 const PAGE_RE = /^\/(?!w\/)[a-z0-9-]{1,80}$/;
@@ -113,7 +115,10 @@ export async function onRequestGet({ request, env, params }) {
   const names = wheel.entries.map((e) => (e && typeof e.n === 'string' ? e.n : '')).filter(Boolean);
   const own = typeof wheel.title === 'string' ? wheel.title.trim() : '';
   const title = own || `${w.wheel}${w.sep}${namesLine(names, 60)}`;
-  const description = `${w.n(names.length)}${w.sep}${namesLine(names, 150)} ${w.cta}`;
+  const line = namesLine(names, 150);
+  // The sentence ends before the call to spin (not after "…", nor in Thai, which has no full stop).
+  const stop = line.endsWith('…') ? '' : STOPS[lang] ?? '.';
+  const description = `${w.n(names.length)}${w.sep}${line}${stop} ${w.cta}`;
   const url = new URL(request.url);
   url.search = '';
   url.hash = '';
