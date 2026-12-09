@@ -22,7 +22,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc', '/truth-or-dare-wheel': '/prawda-czy-wyzwanie' },
   // </draw-lang pl>
   // <draw-lang tr> Turkish
-  tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama' },
+  tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama', '/truth-or-dare-wheel': '/dogruluk-mu-cesaret-mi' },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
   nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde', '/truth-or-dare-wheel': '/truth-or-dare-vragen' },
@@ -37,7 +37,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien' },
   // </draw-lang vi>
   // <draw-lang id> Indonesian
-  id: { '/random-number-picker': '/angka-acak', '/random-number-generator': '/angka-acak', '/random-team-generator': '/bagi-kelompok', '/list-randomizer': '/acak-urutan' },
+  id: { '/random-number-picker': '/angka-acak', '/random-number-generator': '/angka-acak', '/random-team-generator': '/bagi-kelompok', '/list-randomizer': '/acak-urutan', '/truth-or-dare-wheel': '/permainan-truth-or-dare' },
   // </draw-lang id>
 };
 
