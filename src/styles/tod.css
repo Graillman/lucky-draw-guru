@@ -140,6 +140,8 @@
 /* the launch row and the tiles under a phone's wheel wait under the turn, out of sight */
 .tod-stage.has-veil > .ws-launch-mobile,
 .tod-stage.has-veil > .ws-acts-mobile { visibility: hidden; }
+/* and so does the word on the hub, which showed through the round summary */
+.tod-stage.has-veil .btn-spin-center { visibility: hidden; }
 /* after a spin the wheel lands and its slice flashes first */
 .tod-veil.is-choose { animation-delay: 0.55s; }
 @keyframes tod-veil-in { from { opacity: 0; } to { opacity: 1; } }
