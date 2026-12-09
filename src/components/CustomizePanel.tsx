@@ -1,8 +1,10 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { X, Volume2, VolumeX, Sparkles, Palette } from "lucide-react";
-import { WHEEL_THEMES } from "@/components/WheelThemePicker";
+import { WHEEL_THEMES, themeLabel } from "@/components/WheelThemePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useWheelSound } from "@/hooks/useWheelSound";
+import { useWheelSound, WIN_SOUNDS } from "@/hooks/useWheelSound";
+import { soundWords } from "@/i18n/soundWords";
+import { lookWords } from "@/i18n/lookWords";
 
 export interface CustomizeConfig {
   // During spin
@@ -13,6 +15,8 @@ export interface CustomizeConfig {
   // After spin
   resultSoundEnabled: boolean;
   resultSoundVolume: number;
+  /** The winner's sound: one of WIN_SOUNDS (fanfare, chime, jingle, applause, drum). */
+  winSound: string;
   launchConfetti: boolean;
   showRemoveButton: boolean;
   /** The browser's voice reads the winner's name (Web Speech API). */
@@ -31,6 +35,7 @@ export const DEFAULT_CONFIG: CustomizeConfig = {
   tickSound: "click",
   resultSoundEnabled: true,
   resultSoundVolume: 70,
+  winSound: "fanfare",
   launchConfetti: true,
   showRemoveButton: true,
   speakWinner: false,
@@ -145,7 +150,9 @@ function Toggle({ label, desc, checked, onChange }: {
 export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
   const { t, language } = useLanguage();
-  const { playTick } = useWheelSound();
+  const { playTick, playWin } = useWheelSound();
+  const sw = soundWords(language);
+  const lw = lookWords(language);
   const [speakLabel, speakDesc] = SPEAK_WORDS[language] ?? SPEAK_WORDS.en;
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -237,7 +244,7 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                           style={{ background: `conic-gradient(${stops})` }}
                         />
                         <span className={`text-[11px] font-medium ${selected ? "text-primary" : "text-muted-foreground"}`}>
-                          {theme.label}
+                          {themeLabel(key, language)}
                         </span>
                       </button>
                     );
@@ -249,11 +256,11 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeBorder}</p>
                 <div className="grid grid-cols-5 gap-2">
                   {[
-                    { key: "default", label: "Default", color: "hsl(45,93%,58%)" },
-                    { key: "white",   label: "White",   color: "#ffffff" },
-                    { key: "gold",    label: "Gold",    color: "#FFD700" },
-                    { key: "rainbow", label: "🌈",       color: "linear-gradient(135deg,#f00,#ff0,#0f0,#00f,#f0f)" },
-                    { key: "none",    label: "None",    color: "transparent" },
+                    { key: "default", label: lw.borders.default, color: "hsl(45,93%,58%)" },
+                    { key: "white",   label: lw.borders.white,   color: "#ffffff" },
+                    { key: "gold",    label: lw.borders.gold,    color: "#FFD700" },
+                    { key: "rainbow", label: lw.borders.rainbow,       color: "linear-gradient(135deg,#f00,#ff0,#0f0,#00f,#f0f)" },
+                    { key: "none",    label: lw.borders.none,    color: "transparent" },
                   ].map(b => (
                     <button
                       key={b.key}
@@ -276,11 +283,11 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 <p className="text-sm font-medium text-foreground mb-3">Forme de la roue</p>
                 <div className="grid grid-cols-5 gap-2">
                   {[
-                    { key: "circle",  label: "Cercle",   svg: <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2"/> },
-                    { key: "star6",   label: "Étoile 6", svg: <polygon points="16,4 19,12 28,12 21,18 24,27 16,22 8,27 11,18 4,12 13,12" fill="none" stroke="currentColor" strokeWidth="2"/> },
-                    { key: "star8",   label: "Étoile 8", svg: <path d="M16,4 L18,11 L24,7 L21,13 L28,16 L21,19 L24,25 L18,21 L16,28 L14,21 L8,25 L11,19 L4,16 L11,13 L8,7 L14,11 Z" fill="none" stroke="currentColor" strokeWidth="1.5"/> },
-                    { key: "heart",   label: "Cœur",     svg: <path d="M16,26 C16,26 5,18 5,11 C5,7.5 8,5 11.5,5 C13.5,5 15,6 16,7.5 C17,6 18.5,5 20.5,5 C24,5 27,7.5 27,11 C27,18 16,26 16,26Z" fill="none" stroke="currentColor" strokeWidth="2"/> },
-                    { key: "hexagon", label: "Hexagone", svg: <polygon points="16,4 26,10 26,22 16,28 6,22 6,10" fill="none" stroke="currentColor" strokeWidth="2"/> },
+                    { key: "circle",  label: lw.shapes.circle,   svg: <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2"/> },
+                    { key: "star6",   label: lw.shapes.star6, svg: <polygon points="16,4 19,12 28,12 21,18 24,27 16,22 8,27 11,18 4,12 13,12" fill="none" stroke="currentColor" strokeWidth="2"/> },
+                    { key: "star8",   label: lw.shapes.star8, svg: <path d="M16,4 L18,11 L24,7 L21,13 L28,16 L21,19 L24,25 L18,21 L16,28 L14,21 L8,25 L11,19 L4,16 L11,13 L8,7 L14,11 Z" fill="none" stroke="currentColor" strokeWidth="1.5"/> },
+                    { key: "heart",   label: lw.shapes.heart,     svg: <path d="M16,26 C16,26 5,18 5,11 C5,7.5 8,5 11.5,5 C13.5,5 15,6 16,7.5 C17,6 18.5,5 20.5,5 C24,5 27,7.5 27,11 C27,18 16,26 16,26Z" fill="none" stroke="currentColor" strokeWidth="2"/> },
+                    { key: "hexagon", label: lw.shapes.hexagon, svg: <polygon points="16,4 26,10 26,22 16,28 6,22 6,10" fill="none" stroke="currentColor" strokeWidth="2"/> },
                   ].map(s => (
                     <button
                       key={s.key}
@@ -303,19 +310,19 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 <p className="text-sm font-medium text-foreground mb-3">Centre de la roue</p>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { key: "default", label: "Défaut",   color: "#3b82f6" },
-                    { key: "gold",    label: "Or",       color: "#ffd700" },
-                    { key: "fire",    label: "Feu",      color: "#ff4500" },
-                    { key: "ice",     label: "Glace",    color: "#00c8ff" },
-                    { key: "cosmic",  label: "Cosmos",   color: "#c77dff" },
-                    { key: "rose",    label: "Rose",     color: "#ff85c1" },
-                    { key: "neon",    label: "Néon",     color: "#0af5ff" },
-                    { key: "forest",  label: "Forêt",    color: "#52b788" },
-                    { key: "purple",  label: "Violet",   color: "#9d4edd" },
-                    { key: "crimson", label: "Cramoisi", color: "#e53e3e" },
-                    { key: "teal",    label: "Teal",     color: "#14b8a6" },
-                    { key: "amber",   label: "Ambre",    color: "#f59e0b" },
-                    { key: "orange",  label: "Orange",   color: "#ff9e0d" },
+                    { key: "default", label: lw.hubs.default,   color: "#3b82f6" },
+                    { key: "gold",    label: lw.hubs.gold,       color: "#ffd700" },
+                    { key: "fire",    label: lw.hubs.fire,      color: "#ff4500" },
+                    { key: "ice",     label: lw.hubs.ice,    color: "#00c8ff" },
+                    { key: "cosmic",  label: lw.hubs.cosmic,   color: "#c77dff" },
+                    { key: "rose",    label: lw.hubs.rose,     color: "#ff85c1" },
+                    { key: "neon",    label: lw.hubs.neon,     color: "#0af5ff" },
+                    { key: "forest",  label: lw.hubs.forest,    color: "#52b788" },
+                    { key: "purple",  label: lw.hubs.purple,   color: "#9d4edd" },
+                    { key: "crimson", label: lw.hubs.crimson, color: "#e53e3e" },
+                    { key: "teal",    label: lw.hubs.teal,     color: "#14b8a6" },
+                    { key: "amber",   label: lw.hubs.amber,    color: "#f59e0b" },
+                    { key: "orange",  label: lw.hubs.orange,   color: "#ff9e0d" },
                   ].map(h => (
                     <button
                       key={h.key}
@@ -357,32 +364,24 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeTickStyle}</p>
                 <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { key: "click",  label: "Click",  emoji: "🖱️" },
-                    { key: "tick",   label: "Tick",   emoji: "⏱️" },
-                    { key: "wood",   label: "Wood",   emoji: "🪵" },
-                    { key: "ping",   label: "Ping",   emoji: "🔔" },
-                    { key: "casino", label: "Casino", emoji: "🎰" },
-                    { key: "deep",   label: "Deep",   emoji: "🥁" },
-                    { key: "soft",   label: "Soft",   emoji: "✨" },
-                    { key: "spring", label: "Spring", emoji: "🌿" },
-                  ].map(s => (
+                  {(["click", "tick", "wood", "ping", "casino", "deep", "soft", "spring"] as const).map(key => (
                     <button
-                      key={s.key}
+                      key={key}
+                      type="button"
+                      aria-pressed={config.tickSound === key}
                       onClick={() => {
-                        set("tickSound", s.key);
-                        // Play 5 preview ticks simulating a decelerating wheel
-                        [0, 110, 210, 300, 380].forEach(delay => setTimeout(() => playTick(s.key), delay));
+                        set("tickSound", key);
+                        // Five ticks, as a wheel slowing down, at the chosen volume
+                        [0, 110, 210, 300, 380].forEach(delay => setTimeout(() => playTick(key, config.spinSoundVolume / 100), delay));
                       }}
-                      className={`p-2 rounded-xl border-2 transition-all text-center ${
-                        config.tickSound === s.key
+                      className={`px-1 py-2 rounded-xl border-2 transition-all text-center ${
+                        config.tickSound === key
                           ? "border-primary shadow-md bg-primary/5"
                           : "border-transparent hover:border-border bg-muted/40"
                       }`}
                     >
-                      <div className="text-lg mb-0.5">{s.emoji}</div>
-                      <span className={`text-[10px] font-medium ${config.tickSound === s.key ? "text-primary" : "text-muted-foreground"}`}>
-                        {s.label}
+                      <span className={`text-xs font-medium ${config.tickSound === key ? "text-primary" : "text-muted-foreground"}`}>
+                        {sw.ticks[key]}
                       </span>
                     </button>
                   ))}
@@ -407,6 +406,30 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 checked={config.resultSoundEnabled}
                 onChange={v => set("resultSoundEnabled", v)}
               />
+              {config.resultSoundEnabled && (
+                <div>
+                  <p className="text-sm font-medium text-foreground mb-3">{sw.winStyle}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {WIN_SOUNDS.map(key => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={(config.winSound || "fanfare") === key}
+                        onClick={() => { set("winSound", key); playWin(key, config.resultSoundVolume / 100); }}
+                        className={`px-1 py-2 rounded-xl border-2 transition-all text-center ${
+                          (config.winSound || "fanfare") === key
+                            ? "border-primary shadow-md bg-primary/5"
+                            : "border-transparent hover:border-border bg-muted/40"
+                        }`}
+                      >
+                        <span className={`text-xs font-medium ${(config.winSound || "fanfare") === key ? "text-primary" : "text-muted-foreground"}`}>
+                          {sw.wins[key]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {config.resultSoundEnabled && (
                 <Slider
                   label={t.customizeVictoryVolume}

@@ -1,0 +1,48 @@
+// The names of the wheel's sounds in the settings (CustomizePanel), in the
+// site's 22 languages. Keys: the tick profiles of hooks/useWheelSound.ts and
+// its WIN_SOUNDS. Short words: each sits on a small button.
+
+export interface SoundWords {
+  /** Heading of the row of winner's sounds. */
+  winStyle: string;
+  /** Click, tick, wood, ping, rattle (the "casino" profile), deep, soft, spring. */
+  ticks: Record<"click" | "tick" | "wood" | "ping" | "casino" | "deep" | "soft" | "spring", string>;
+  wins: Record<"fanfare" | "chime" | "jingle" | "applause" | "drum", string>;
+}
+
+const t = (
+  winStyle: string,
+  [click, tick, wood, ping, casino, deep, soft, spring]: string[],
+  [fanfare, chime, jingle, applause, drum]: string[],
+): SoundWords => ({
+  winStyle,
+  ticks: { click, tick, wood, ping, casino, deep, soft, spring },
+  wins: { fanfare, chime, jingle, applause, drum },
+});
+
+export const SOUND_WORDS: Record<string, SoundWords> = {
+  en: t("Winner's sound", ["Click", "Tick", "Wood", "Ping", "Rattle", "Deep", "Soft", "Spring"], ["Fanfare", "Chime", "Jingle Bells", "Applause", "Drum roll"]),
+  fr: t("Son du gagnant", ["Clic", "Tic-tac", "Bois", "Ping", "Crécelle", "Grave", "Doux", "Ressort"], ["Fanfare", "Carillon", "Jingle Bells", "Applaudissements", "Roulement"]),
+  es: t("Sonido del ganador", ["Clic", "Tictac", "Madera", "Ping", "Carraca", "Grave", "Suave", "Muelle"], ["Fanfarria", "Campanillas", "Jingle Bells", "Aplausos", "Redoble"]),
+  pt: t("Som do vencedor", ["Clique", "Tique-taque", "Madeira", "Ping", "Matraca", "Grave", "Suave", "Mola"], ["Fanfarra", "Carrilhão", "Jingle Bells", "Aplausos", "Rufar"]),
+  de: t("Gewinner-Sound", ["Klick", "Ticken", "Holz", "Ping", "Ratsche", "Tief", "Sanft", "Feder"], ["Fanfare", "Glockenspiel", "Jingle Bells", "Applaus", "Trommelwirbel"]),
+  it: t("Suono del vincitore", ["Clic", "Tic-tac", "Legno", "Ping", "Raganella", "Grave", "Morbido", "Molla"], ["Fanfara", "Carillon", "Jingle Bells", "Applausi", "Rullo"]),
+  ja: t("当選の音", ["クリック", "チクタク", "木", "ピン", "ガラガラ", "低音", "やさしい", "バネ"], ["ファンファーレ", "チャイム", "ジングルベル", "拍手", "ドラムロール"]),
+  ko: t("당첨 소리", ["클릭", "똑딱", "나무", "핑", "딸랑이", "저음", "부드럽게", "스프링"], ["팡파르", "차임", "징글벨", "박수", "드럼롤"]),
+  zh: t("中奖音效", ["咔哒", "滴答", "木头", "叮", "嘎啦", "低沉", "轻柔", "弹簧"], ["号角", "钟声", "铃儿响叮当", "掌声", "击鼓"]),
+  ru: t("Звук победы", ["Щелчок", "Тиканье", "Дерево", "Звон", "Трещотка", "Низкий", "Мягкий", "Пружина"], ["Фанфары", "Колокольчики", "Jingle Bells", "Аплодисменты", "Барабанная дробь"]),
+  pl: t("Dźwięk wygranej", ["Klik", "Tykanie", "Drewno", "Ping", "Grzechotka", "Niski", "Miękki", "Sprężyna"], ["Fanfara", "Dzwonki", "Jingle Bells", "Brawa", "Werbel"]),
+  tr: t("Kazanan sesi", ["Tık", "Tik tak", "Tahta", "Çın", "Cırcır", "Derin", "Yumuşak", "Yay"], ["Fanfar", "Çan", "Jingle Bells", "Alkış", "Davul"]),
+  nl: t("Winnaarsgeluid", ["Klik", "Tik", "Hout", "Ping", "Ratel", "Diep", "Zacht", "Veer"], ["Fanfare", "Klokkenspel", "Jingle Bells", "Applaus", "Tromgeroffel"]),
+  id: t("Suara pemenang", ["Klik", "Tik-tak", "Kayu", "Ting", "Derak", "Rendah", "Lembut", "Pegas"], ["Fanfare", "Lonceng", "Jingle Bells", "Tepuk tangan", "Tabuhan drum"]),
+  vi: t("Âm thanh chiến thắng", ["Nhấp", "Tích tắc", "Gỗ", "Ting", "Lạch cạch", "Trầm", "Nhẹ", "Lò xo"], ["Kèn", "Chuông", "Jingle Bells", "Vỗ tay", "Hồi trống"]),
+  ar: t("صوت الفائز", ["نقرة", "تكتكة", "خشب", "رنين", "خشخشة", "عميق", "ناعم", "نابض"], ["أبواق", "أجراس", "Jingle Bells", "تصفيق", "قرع طبول"]),
+  th: t("เสียงผู้ชนะ", ["คลิก", "ติ๊กต็อก", "ไม้", "กริ๊ง", "กรอกแกรก", "ทุ้ม", "นุ่ม", "สปริง"], ["แตร", "ระฆัง", "Jingle Bells", "ปรบมือ", "รัวกลอง"]),
+  hi: t("विजेता की आवाज़", ["क्लिक", "टिक-टिक", "लकड़ी", "टन", "खड़खड़", "गहरी", "मधुर", "स्प्रिंग"], ["तुरही", "घंटी", "जिंगल बेल्स", "तालियाँ", "ढोल"]),
+  uk: t("Звук перемоги", ["Клацання", "Цокання", "Дерево", "Дзвін", "Тріскачка", "Низький", "М’який", "Пружина"], ["Фанфари", "Дзвіночки", "Jingle Bells", "Оплески", "Барабанний дріб"]),
+  sv: t("Vinnarljud", ["Klick", "Tick", "Trä", "Pling", "Skallra", "Djup", "Mjuk", "Fjäder"], ["Fanfar", "Klockspel", "Jingle Bells", "Applåder", "Trumvirvel"]),
+  cs: t("Zvuk výhry", ["Cvaknutí", "Tikání", "Dřevo", "Cink", "Řehtačka", "Hluboký", "Jemný", "Pružina"], ["Fanfára", "Zvonkohra", "Jingle Bells", "Potlesk", "Vířivý buben"]),
+  ro: t("Sunetul câștigătorului", ["Clic", "Tic-tac", "Lemn", "Ping", "Hârâitoare", "Grav", "Blând", "Arc"], ["Fanfară", "Clopoței", "Jingle Bells", "Aplauze", "Rafală de tobe"]),
+};
+
+export const soundWords = (lang: string): SoundWords => SOUND_WORDS[lang] ?? SOUND_WORDS.en;

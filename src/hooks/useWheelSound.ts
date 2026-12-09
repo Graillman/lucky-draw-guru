@@ -51,6 +51,16 @@ function out(ctx: AudioContext): AudioNode {
 // (the music box has a node of its own called `out`)
 const busOf = out;
 
+/** Where one sound goes: the bus, through its own volume when it is not 1 (0 to 1, from the settings). */
+function level(ctx: AudioContext, volume: number): AudioNode {
+  const v = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1;
+  if (v === 1) return out(ctx);
+  const g = ctx.createGain();
+  g.gain.value = v;
+  g.connect(out(ctx));
+  return g;
+}
+
 /** The wheel's sounds as a stream, for a recording; `stop` unplugs it. Null without Web Audio. */
 export function soundStream(): { stream: MediaStream; stop: () => void } | null {
   const ctx = getCtx();
@@ -113,12 +123,13 @@ export function useWheelSound() {
     return stop;
   }, []);
 
-  const playTick = useCallback((soundKey = "click") => {
+  const playTick = useCallback((soundKey = "click", volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
       const profile = SOUND_PROFILES[soundKey] ?? SOUND_PROFILES.click;
       const t = ctx.currentTime;
+      const dest = level(ctx, volume);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -153,13 +164,13 @@ export function useWheelSound() {
         } else {
           noise.connect(noiseGain);
         }
-        noiseGain.connect(out(ctx));
+        noiseGain.connect(dest);
         noise.start(t);
         noise.stop(t + profile.decay);
       }
 
       osc.connect(gain);
-      gain.connect(out(ctx));
+      gain.connect(dest);
       osc.start(t);
       osc.stop(t + profile.decay + 0.01);
     } catch {
@@ -167,17 +178,18 @@ export function useWheelSound() {
     }
   }, []);
 
-  const playFanfare = useCallback(() => {
+  const playFanfare = useCallback((volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
       // C5, E5, G5, C6
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(out(ctx));
+        gain.connect(dest);
         osc.frequency.value = freq;
         osc.type = "sine";
         const t = ctx.currentTime + i * 0.13;
@@ -196,13 +208,13 @@ export function useWheelSound() {
   // (James Lord Pierpont, 1857, in the public domain), "chime" four rising
   // notes. Each note is a tine: a sine with a bright partial that fades fast,
   // and a soft click. A few sleigh bells shake on the beats.
-  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle") => {
+  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle", volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
       const out = ctx.createGain();
       out.gain.value = 0.9;
-      out.connect(busOf(ctx));
+      out.connect(volume === 1 ? busOf(ctx) : level(ctx, volume));
       const t0 = ctx.currentTime + 0.05;
       const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
       const data = noise.getChannelData(0);
@@ -271,5 +283,124 @@ export function useWheelSound() {
     }
   }, []);
 
-  return { playTick, playFanfare, playMusicBox };
+  // Applause: many short claps (band-passed noise grains) at random moments,
+  // denser at first, then thinning out, over about two seconds.
+  const playApplause = useCallback((volume = 1) => {
+    try {
+      const ctx = getCtx();
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
+      const grain = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate);
+      const d = grain.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
+      const t0 = ctx.currentTime + 0.02;
+      const claps = 140;
+      for (let k = 0; k < claps; k++) {
+        // more claps early: the square of a uniform number leans towards 0
+        const u = Math.random();
+        const at = t0 + u * u * 2.1;
+        const src = ctx.createBufferSource();
+        src.buffer = grain;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.value = 900 + Math.random() * 1600;
+        band.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.value = 0.16 * (1 - (at - t0) / 2.6) * (0.6 + Math.random() * 0.4);
+        src.connect(band);
+        band.connect(g);
+        g.connect(dest);
+        src.start(at);
+        src.stop(at + 0.04);
+      }
+    } catch {
+      // Audio API unavailable
+    }
+  }, []);
+
+  // A drum roll that grows for half a second, then a cymbal: short noise hits
+  // ever closer together, and a long high-passed noise for the crash.
+  const playDrumRoll = useCallback((volume = 1) => {
+    try {
+      const ctx = getCtx();
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
+      const make = (seconds: number) => {
+        const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+        const c = b.getChannelData(0);
+        for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+        return b;
+      };
+      const hitBuf = make(0.06);
+      const crashBuf = make(1.6);
+      const t0 = ctx.currentTime + 0.02;
+      const roll = 0.62;
+      let at = t0;
+      let gap = 0.07;
+      while (at < t0 + roll) {
+        const src = ctx.createBufferSource();
+        src.buffer = hitBuf;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.value = 1900;
+        band.Q.value = 0.9;
+        const g = ctx.createGain();
+        const p = (at - t0) / roll;
+        g.gain.setValueAtTime(0.05 + 0.13 * p, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+        src.connect(band);
+        band.connect(g);
+        g.connect(dest);
+        src.start(at);
+        src.stop(at + 0.06);
+        at += gap;
+        gap = Math.max(0.028, gap * 0.93);
+      }
+      // the final hit: a low drum and the cymbal
+      const boom = ctx.createOscillator();
+      const bg = ctx.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(110, at);
+      boom.frequency.exponentialRampToValueAtTime(55, at + 0.25);
+      bg.gain.setValueAtTime(0.3, at);
+      bg.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
+      boom.connect(bg);
+      bg.connect(dest);
+      boom.start(at);
+      boom.stop(at + 0.42);
+      const crash = ctx.createBufferSource();
+      crash.buffer = crashBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 5200;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.0001, at);
+      cg.gain.linearRampToValueAtTime(0.16, at + 0.01);
+      cg.gain.exponentialRampToValueAtTime(0.001, at + 1.5);
+      crash.connect(hp);
+      hp.connect(cg);
+      cg.connect(dest);
+      crash.start(at);
+      crash.stop(at + 1.6);
+    } catch {
+      // Audio API unavailable
+    }
+  }, []);
+
+  /** The winner's sound chosen in the settings (WIN_SOUNDS), at a volume from 0 to 1. */
+  const playWin = useCallback((kind: string = "fanfare", volume = 1) => {
+    switch (kind) {
+      case "chime": playMusicBox("chime", volume); break;
+      case "jingle": playMusicBox("jingle", volume); break;
+      case "applause": playApplause(volume); break;
+      case "drum": playDrumRoll(volume); break;
+      default: playFanfare(volume);
+    }
+  }, [playApplause, playDrumRoll, playFanfare, playMusicBox]);
+
+  return { playTick, playFanfare, playMusicBox, playWin };
 }
+
+/** The winner's sounds offered in the settings, in their order there. */
+export const WIN_SOUNDS = ["fanfare", "chime", "jingle", "applause", "drum"] as const;
+export type WinSound = (typeof WIN_SOUNDS)[number];

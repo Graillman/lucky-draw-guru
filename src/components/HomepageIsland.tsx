@@ -235,7 +235,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [confirmPublish, setConfirmPublish] = useState(false);
   const { increment } = useSpinCounter();
 
-  const { playTick, playFanfare } = useWheelSound();
+  const { playTick, playWin } = useWheelSound();
   const [customizeConfig, setCustomizeConfig] = useCustomizeConfig();
   // Sound on/off, shared with every other wheel of the site (rwp:sound-on).
   const [soundOn, setSoundOn] = useState(true);
@@ -625,7 +625,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       // The celebration is for the winner; a name that leaves gets a quiet ticket.
       if (last) {
         if (customizeConfig.launchConfetti) setShowConfetti(true);
-        if (soundOn) playFanfare();
+        if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
       }
       return;
     }
@@ -642,7 +642,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     winColorRef.current = undefined;
     setShowWinnerModal(true);
     if (customizeConfig.launchConfetti) setShowConfetti(true);
-    if (soundOn) playFanfare();
+    if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
   }, [wheelIsSpinning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Primary wheel draw (button below wheel)
@@ -1124,8 +1124,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   mode="simple"
                   winnersCount={1}
                   onSpin={() => handleWheelSpin(idx)}
-                  onTick={soundOn
-                    ? () => playTick(customizeConfig.tickSound)
+                  onTick={soundOn && customizeConfig.spinSoundEnabled
+                    ? () => playTick(customizeConfig.tickSound, customizeConfig.spinSoundVolume / 100)
                     : undefined}
                   colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
                   borderStyle={customizeConfig.borderStyle}
