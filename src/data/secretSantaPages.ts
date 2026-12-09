@@ -89,7 +89,7 @@ const en: SantaPage = {
   locale: "en_US",
   hreflang: "en",
   path: "/secret-santa-generator",
-  title: "Secret Santa Generator: Draw Names Online, No Email Needed",
+  title: "Secret Santa Generator {year}: Draw Names Online, No Email",
   description:
     "Free Secret Santa generator: write the names, add exclusions, and send each person a private link. A wheel reveals who they got. No email, no sign-up.",
   h1: "Secret Santa Generator",
@@ -228,7 +228,7 @@ const fr: SantaPage = {
   locale: "fr_FR",
   hreflang: "fr",
   path: "/secret-santa-tirage-au-sort",
-  title: "Secret Santa : tirage au sort en ligne, gratuit, sans e-mail",
+  title: "Tirage au sort Secret Santa {year} : gratuit, sans e-mail",
   description:
     "Tirage au sort de Secret Santa (Père Noël secret) : écrivez les prénoms, ajoutez des exclusions, envoyez à chacun son lien privé. Gratuit, sans inscription.",
   h1: "Tirage au sort Secret Santa",
@@ -366,7 +366,7 @@ const es: SantaPage = {
   locale: "es_ES",
   hreflang: "es",
   path: "/amigo-invisible",
-  title: "Amigo invisible online: sorteo gratis sin correo ni registro",
+  title: "Sorteo amigo invisible {year}: online, gratis y sin correo",
   description:
     "Sorteo del amigo invisible (amigo secreto): escribe los nombres, añade exclusiones y envía a cada persona su enlace privado. Gratis, sin correo ni registro.",
   h1: "Sorteo del amigo invisible",
@@ -502,7 +502,7 @@ const pt: SantaPage = {
   locale: "pt_BR",
   hreflang: "pt",
   path: "/amigo-secreto",
-  title: "Amigo secreto online: sorteio grátis sem e-mail nem cadastro",
+  title: "Sorteio de amigo secreto {year}: online, grátis, sem e-mail",
   description:
     "Sorteio de amigo secreto (amigo oculto): escreva os nomes, adicione restrições e envie a cada pessoa o link privado dela. Grátis, sem e-mail nem cadastro.",
   h1: "Sorteio de amigo secreto",
@@ -637,7 +637,7 @@ const de: SantaPage = {
   locale: "de_DE",
   hreflang: "de",
   path: "/wichteln-auslosen",
-  title: "Wichteln online auslosen: gratis, ohne E-Mail und Anmeldung",
+  title: "Wichteln online auslosen {year}: kostenlos, ohne E-Mail",
   description:
     "Wichteln online auslosen: Namen eintragen, Ausschlüsse festlegen und jeder Person ihren privaten Link schicken. Kostenlos, ohne E-Mail, ohne Anmeldung.",
   h1: "Wichteln auslosen",
@@ -772,7 +772,7 @@ const it: SantaPage = {
   locale: "it_IT",
   hreflang: "it",
   path: "/babbo-natale-segreto",
-  title: "Babbo Natale segreto: estrazione online gratis, senza email",
+  title: "Secret Santa {year} online: estrazione gratis, senza email",
   description:
     "Babbo Natale segreto (Secret Santa): scrivi i nomi, aggiungi le esclusioni e invia a ognuno il suo link privato. Gratis, senza email né registrazione.",
   h1: "Babbo Natale segreto",
@@ -907,7 +907,7 @@ const nl: SantaPage = {
   locale: "nl_NL",
   hreflang: "nl",
   path: "/lootjes-trekken",
-  title: "Lootjes trekken online: gratis, zonder e-mail of account",
+  title: "Lootjes trekken {year}: online, gratis, zonder e-mail",
   description:
     "Online lootjes trekken voor Sinterklaas of kerst: vul de namen in, stel regels in en stuur iedereen een privélink. Gratis, zonder e-mail of account.",
   h1: "Lootjes trekken",
@@ -1045,7 +1045,7 @@ const pl: SantaPage = {
   locale: "pl_PL",
   hreflang: "pl",
   path: "/losowanie-mikolajkowe",
-  title: "Losowanie mikołajkowe online: za darmo, bez e-maili i konta",
+  title: "Losowanie mikołajkowe {year}: online, za darmo, bez e-maili",
   description:
     "Losowanie na mikołajki lub Wigilię: wpisz imiona, dodaj wykluczenia i wyślij każdemu prywatny link. Koło pokaże, komu kupuje prezent. Za darmo, bez e-maili.",
   h1: "Losowanie mikołajkowe",
@@ -1183,13 +1183,13 @@ const tr: SantaPage = {
   locale: "tr_TR",
   hreflang: "tr",
   path: "/yilbasi-cekilisi",
-  title: "Online yılbaşı çekilişi: ücretsiz, e-postasız, üyeliksiz",
+  title: "Yılbaşı hediye çekilişi online: ücretsiz, e-postasız",
   description:
     "Yılbaşı hediye çekilişini online yap: isimleri yaz, kural ekle, herkese özel bağlantısını gönder. Çark, kime hediye alacağını gösterir. Ücretsiz, üyeliksiz.",
-  h1: "Yılbaşı çekilişi",
+  h1: "Yılbaşı hediye çekilişi",
   h1Sub: "Herkese özel bir bağlantı; e-posta ve üyelik yok",
   homeLabel: "Ana sayfa",
-  crumb: "Yılbaşı çekilişi",
+  crumb: "Yılbaşı hediye çekilişi",
   stepsTitle: "Online yılbaşı çekilişi nasıl yapılır?",
   steps: [
     { title: "İsimleri yaz", text: "Her satıra bir isim, en az üç kişi. Sen yazdıkça çark dolar." },
@@ -1613,7 +1613,7 @@ const cs: SantaPage = {
   locale: "cs_CZ",
   hreflang: "cs",
   path: "/tajny-santa",
-  title: "Tajný Santa: losování online, zdarma a bez e-mailu",
+  title: "Tajný Santa {year}: losování online zdarma a bez e-mailu",
   description:
     "Tajný Santa (Secret Santa) online: napište jména, přidejte výjimky a pošlete každému soukromý odkaz. Kolo mu ukáže, komu dá dárek. Zdarma a bez registrace.",
   h1: "Tajný Santa",
@@ -1757,7 +1757,7 @@ const sv: SantaPage = {
   locale: "sv_SE",
   hreflang: "sv",
   path: "/hemlig-tomte",
-  title: "Hemlig tomte: gratis lottning online, utan e-post och konto",
+  title: "Hemlig tomte {year}: lottning online, gratis, utan e-post",
   description:
     "Lottning till hemlig tomte (Secret Santa): skriv in namnen, lägg till undantag och skicka var och en sin privata länk. Gratis, utan e-post och utan konto.",
   h1: "Hemlig tomte",
@@ -1900,7 +1900,7 @@ const ro: SantaPage = {
   locale: "ro_RO",
   hreflang: "ro",
   path: "/mos-craciun-secret",
-  title: "Secret Santa (Moș Crăciun secret): tragere la sorți online",
+  title: "Secret Santa {year} (Moș Crăciun secret): tragere la sorți",
   description:
     "Tragere la sorți Secret Santa (Moș Crăciun secret): scrie numele, adaugă excluderi și trimite-i fiecăruia linkul lui privat. Gratuit, fără cont, fără e-mail.",
   h1: "Tragere la sorți Secret Santa",
