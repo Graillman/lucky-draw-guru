@@ -6,7 +6,7 @@ const description = "Tirage au sort de concours et giveaways : chances égales, 
 const faq = [
   {
     question: "Le tirage est-il vraiment équitable ?",
-    answer: "Oui. Chaque ligne de la liste a exactement la même probabilité d'être tirée : 1 chance sur le nombre de participants. Le gagnant est calculé à partir d'une graine tirée par le générateur cryptographique de votre navigateur et d'un sel tiré par le serveur, pas par l'animation, qui ne fait que montrer un résultat déjà fixé. Le bouton « Tester l'équité » simule 100 000 tirages pour le constater.",
+    answer: "Oui. Chaque ligne de la liste a exactement la même probabilité d'être tirée : 1 chance sur le nombre de participants. Le gagnant est calculé à partir d'une graine tirée par le générateur cryptographique de votre navigateur, pas par l'animation, qui ne fait que montrer un résultat déjà fixé. Le bouton « Tester l'équité » simule 100 000 tirages pour le constater. Sans la page de preuve, tout reste dans votre navigateur ; avec elle, le serveur ajoute au calcul un sel tiré au hasard et garde l'heure du tirage.",
   },
   {
     question: "Comment prouver à mes abonnés que je n'ai pas triché ?",
@@ -94,8 +94,8 @@ const jsonLd = {
   ]}
   proofTitle="Ce que prouve le certificat"
   proofText={[
-    "Avant le premier lancer, votre navigateur tire une graine secrète et en affiche l'empreinte (son hachage SHA-256). Le tirage est enregistré sur realwheelpicker.com, qui y ajoute un sel tiré au hasard : gagnants et suppléants découlent de la graine, du sel et de la liste, puis la roue est animée pour s'arrêter sur chacun. Après le dernier lancer, la graine est révélée.",
-    "Le lien du certificat contient la liste, l'empreinte, le sel et la graine. Celui qui l'ouvre refait le tirage dans son propre navigateur : la graine doit correspondre à l'empreinte et désigner les mêmes noms dans la même liste. Le moindre changement, un nom ajouté ou un gagnant remplacé, fait échouer la vérification.",
+    "Avant le premier lancer, votre navigateur tire une graine secrète et en affiche l'empreinte (son hachage SHA-256). Gagnants et suppléants découlent de cette graine et de la liste, puis la roue est animée pour s'arrêter sur chacun. Après le dernier lancer, la graine est révélée. Sans la page de preuve, tout reste dans votre navigateur ; avec elle, le tirage est enregistré sur realwheelpicker.com, qui garde l'heure et ajoute au calcul un sel tiré au hasard.",
+    "Le lien du certificat contient la liste, l'empreinte, la graine et, s'il y en a un, le sel. Celui qui l'ouvre refait le tirage dans son propre navigateur : la graine doit correspondre à l'empreinte et désigner les mêmes noms dans la même liste. Le moindre changement, un nom ajouté ou un gagnant remplacé, fait échouer la vérification.",
   ]}
   proofLimitTitle="Et ce qu'il ne peut pas prouver"
   proofLimit="Il ne dit pas si la liste contenait bien tous les participants : c'est pour ça qu'elle est jointe au certificat, et que l'import des commentaires Instagram est fait pour vous. Quand le tirage a eu lieu, et combien de fois, c'est la page de preuve publique qui le montre : elle garde l'heure de l'enregistrement et compte les tirages faits avec la même liste."
