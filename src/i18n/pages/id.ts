@@ -23,6 +23,7 @@ const page: LocalePage = {
     { href: '/bagi-kelompok', t: 'Bagi kelompok acak', d: 'Tempel daftar nama, bagi jadi kelompok sama besar dalam hitungan detik.' },
     { href: '/acak-urutan', t: 'Acak urutan', d: 'Acak daftar jadi urutan bernomor: presentasi, lomba, jadwal piket.' },
     { href: '/angka-acak', t: 'Angka acak', d: 'Satu atau beberapa angka dalam rentang pilihanmu, dengan atau tanpa pengulangan.' },
+    { href: '/permainan-truth-or-dare', t: 'Truth or dare', d: 'Roda memilih siapa yang main, lalu 480 truth dan dare, dari anak-anak sampai pesta.' },
     { href: '/wheel-spinner-for-presentations', t: 'Undian resmi bersertifikat', d: 'Pemenang dan cadangan satu per satu, sertifikat yang bisa diperiksa, dan gambar untuk story (bahasa Inggris).' },
     { href: '/weighted-random-picker', t: 'Roda dengan persentase', d: 'Beri setiap pilihan peluangnya sendiri dalam persen (bahasa Inggris).' },
     { href: '/instagram-giveaway-picker', t: 'Giveaway Instagram', d: 'Semua komentar sebuah postingan dalam satu klik, tanpa duplikat (bahasa Inggris).' },
