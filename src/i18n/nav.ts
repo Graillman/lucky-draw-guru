@@ -25,7 +25,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama' },
   // </draw-lang tr>
   // <draw-lang nl> Dutch
-  nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde' },
+  nl: { '/random-number-picker': '/random-nummer-generator', '/random-number-generator': '/random-nummer-generator', '/random-team-generator': '/teams-maken', '/list-randomizer': '/willekeurige-volgorde', '/truth-or-dare-wheel': '/truth-or-dare-vragen' },
   // </draw-lang nl>
   // <draw-lang ja> Japanese
   ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime' },
