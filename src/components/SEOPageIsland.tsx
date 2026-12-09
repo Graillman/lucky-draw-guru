@@ -1,7 +1,8 @@
 import { useState, useCallback, useRef, useEffect, useMemo, type CSSProperties, type RefObject } from "react";
-import { RotateCcw, Share2, Code } from "lucide-react";
+import { RotateCcw, Share2, Code, Volume2, VolumeX } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
+import { useWheelSound } from "@/hooks/useWheelSound";
 import DrawModes from "@/components/DrawModes";
 import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
@@ -311,6 +312,23 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [drawTitle, setDrawTitle] = useState("");
   const [winnersCount, setWinnersCount] = useState(1);
   const wheelSectionRef = useRef<HTMLDivElement>(null);
+
+  // The pegs' click and the fanfare, as on the home page: the same switch,
+  // kept on this device for every wheel of the site.
+  const { playTick, playFanfare } = useWheelSound();
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => {
+    try { const v = localStorage.getItem("rwp:sound-on"); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
+  }, []);
+  const toggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      try { localStorage.setItem("rwp:sound-on", next ? "1" : "0"); } catch { /* private mode */ }
+      return next;
+    });
+  }, []);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
 
   // Between a click on launch and the start of the countdown or of the spin
   // (the wheel may first be scrolled into view).
@@ -659,7 +677,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     const now = latest.current;
     const d = now.draw;
     videoDoneRef.current(selectedWinners.slice(0, d?.winners ?? now.winnersCount).join(", "), color);
-    if (selectedWinners.length > 0) setShowConfetti(true);
+    if (selectedWinners.length > 0) {
+      setShowConfetti(true);
+      if (soundOnRef.current) playFanfare();
+    }
     setWinColor(color);
     setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
@@ -684,7 +705,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         setDrawnOut((out) => [...out, ...taken]);
       }
     }
-  }, [slug, increment, commitList]);
+  }, [slug, increment, commitList, playFanfare]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
 
@@ -694,7 +715,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     getSource: () => wheelSectionRef.current?.querySelector<HTMLCanvasElement>("canvas.wheel-face, canvas.roulette-canvas") ?? null,
     title: drawTitle,
     kind: anim,
-    soundOn: false,
+    soundOn,
     startSpin: handleDraw,
     canSpin: !busy && canDraw,
   });
@@ -839,6 +860,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         <Code aria-hidden="true" />
         <span>{act.embed}</span>
       </a>
+      <button type="button" onClick={toggleSound} className="ws-act" data-act="sound" aria-pressed={soundOn} title={soundOn ? t.soundOn : t.soundOff}>
+        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        <span>{act.sound}</span>
+      </button>
       <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
     </ActBar>
   );
@@ -896,6 +921,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 winnersCount={wheelWinners}
                 colors={wheelColors}
                 clickToSpinLabel={t.clickToSpin}
+                onTick={soundOn ? () => playTick("click") : undefined}
               />
             )}
             <div className="ws-launch-mobile" style={isSpinning ? HIDDEN : undefined}>{launch(launchMobileRef)}</div>
