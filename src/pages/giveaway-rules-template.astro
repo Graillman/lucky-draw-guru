@@ -1,0 +1,188 @@
+---
+// Giveaway rules template, in English (French twin: /modele-reglement-jeu-concours).
+// The generator writes official rules from a form (components/rules/RulesGenerator.astro);
+// under it, what rules cover, what some rule books say in general terms
+// (UK CAP Code via the ASA, one US state, Instagram), each with its source,
+// and how the proof page of an official draw fits in. Not legal advice, and
+// the page says so.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import AdPlaceholder from '@/components/AdPlaceholder';
+import RulesGenerator from '@/components/rules/RulesGenerator.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+
+const title = "Giveaway Rules Template: Free Official Rules Generator";
+const description = "Fill in the form and your giveaway’s official rules write themselves, section by section, ready to copy or print. Free, no sign-up, nothing sent anywhere.";
+const canonical = "/giveaway-rules-template";
+const URL_EN = "https://realwheelpicker.com/giveaway-rules-template";
+
+// Sources of the rules paragraph (checked in December 2026).
+const ASA = "https://www.asa.org.uk/advice-online/promotional-marketing-prize-draws-in-social-media.html";
+const WSGC = "https://wsgc.wa.gov/node/107";
+const INSTAGRAM = "https://help.instagram.com/179379842258600";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Do I need official rules for a giveaway?",
+    a: "In practice, yes. UK advertising rules (the CAP Code) expect the significant conditions of a promotion to be stated, some US states list what posted rules must contain, and Instagram makes the person running a promotion responsible for its official rules. Written rules are also your best evidence that the giveaway was run fairly.",
+  },
+  {
+    q: "Can I require a purchase to enter?",
+    a: "Be careful. In many places a promotion that relies on chance and requires a payment is treated as a lottery: Washington State, for example, requires a free way for anyone to enter a promotional contest of chance. This template is written for free giveaways; ask a lawyer about anything else.",
+  },
+  {
+    q: "How do I prove the draw was fair?",
+    a: "Run it as an <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it is registered before the first spin, and its public proof page shows when it happened, what it gave and how many draws were made with the same list. The UK CAP Code asks promoters to have evidence that winners were chosen at random; this is a record anyone can check.",
+  },
+  {
+    q: "What happens if a winner does not reply?",
+    a: "Whatever your rules say. This template gives each winner a deadline to reply, then passes the prize to the first alternate, drawn at the same time as the winners. Without alternates, the prize goes to a new random draw.",
+  },
+  {
+    q: "Where should I publish the rules?",
+    a: "Where entrants can find them easily for the whole giveaway: a page on your website, linked from the giveaway post or your profile. Type that address in the form and the rules will mention it.",
+  },
+  {
+    q: "Is this template legal advice?",
+    a: "No. It gives general wording for a free giveaway decided by a random draw. Rules differ from country to country and, in the US, from state to state: for a large prize or an unusual mechanic, have your rules checked by a lawyer.",
+  },
+  {
+    q: "Is my information sent anywhere?",
+    a: "No. The rules are written in your browser. The form is kept on your device for your next visit, and “Clear all” removes it.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Giveaway Rules Template — Real Wheel Picker",
+      "url": URL_EN,
+      "description": description,
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@id": "https://realwheelpicker.com/#organization" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Giveaway rules template", "item": URL_EN },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale="en_US"
+  jsonLd={jsonLd}
+  hreflangLinks={[
+    { hreflang: 'en', href: URL_EN },
+    { hreflang: 'fr', href: 'https://realwheelpicker.com/modele-reglement-jeu-concours' },
+    { hreflang: 'x-default', href: URL_EN },
+  ]}
+>
+  <div style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="en" />
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+      <nav aria-label="Breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/" class="hover:text-primary transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-foreground">Giveaway rules template</span>
+      </nav>
+
+      <section class="page-hero">
+        <h1>Giveaway rules template</h1>
+        <p>Fill in the form and the official rules write themselves beside it, section by section, ready to paste on your site or print. For free giveaways decided by a random draw.</p>
+      </section>
+
+      <RulesGenerator lang="en" />
+
+      <Bands>
+        <BandSteps
+          title="Official rules in four steps"
+          steps={[
+            { title: "Fill in the form", text: "Organiser, dates, prizes, conditions: the rules update with every field. Anything still missing is highlighted in the text." },
+            { title: "Read them and adapt", text: "The template is written for a free giveaway decided by a random draw. For a large prize or an unusual mechanic, have it checked by a lawyer." },
+            { title: "Publish them before you open", text: "On a page of your site, linked from the giveaway post: they should stay available for the whole giveaway." },
+            { title: "Draw, then share the proof", text: "The <a href=\"/wheel-spinner-for-presentations\">official draw</a> registers the draw before the spin and gives you a proof page to add to the winners’ announcement." },
+          ]}
+        />
+        <BandFacts
+          title="What official rules should cover"
+          layout="list"
+          items={[
+            { title: "Who runs it", text: "The organiser’s name, address and a way to reach them: entrants know who they are dealing with." },
+            { title: "No purchase necessary", text: "For a free giveaway, say plainly that buying nothing does not lower anyone’s chances." },
+            { title: "Who can enter", text: "Minimum age, where entrants must live, and who is excluded (employees, organisers and their households)." },
+            { title: "When", text: "Opening and closing date and time, with the time zone, and the date of the draw." },
+            { title: "How to enter", text: "Every condition in plain words, and how many entries each person may make." },
+            { title: "The prizes", text: "What they are, what they are worth, and what happens if one becomes unavailable." },
+            { title: "How winners are picked", text: "When and how the draw is made, how many winners and alternates, and where to check it." },
+            { title: "Notification and delivery", text: "How and when winners are contacted, how long they have to reply, and what happens to an unclaimed prize." },
+            { title: "Personal data", text: "What is collected, why, for how long, and how entrants can use their rights." },
+            { title: "The platform", text: "When the giveaway runs on social media, a statement that the platform does not sponsor or run it." },
+          ]}
+        />
+        <BandText
+          title="What the rule books say, in general"
+          tint="blue"
+          paragraphs={[
+            `In the UK, the CAP Code, the advertising rules applied by the ASA, asks promoters to state the significant conditions of a promotion: how to take part, the closing date, the nature and number of prizes, and any restriction on who can enter (rule 8.17). On social media, the ASA expects them in the post itself (rule 8.18). Source: <a href="${ASA}" rel="noopener">ASA advice on prize draws in social media</a>.`,
+            "The same advice says prizes must be awarded at random, by a computer process that produces verifiably random results or under the supervision of an independent person, and that promoters must have evidence that the winner was selected randomly (rule 8.24). Full terms should say how and when winners will be notified (rule 8.28).",
+            `In the United States, rules differ by state. Washington State, for example, says there must always be a way for anyone to enter a promotional contest of chance for free, and lists what the posted rules must include, such as “No purchase is required to enter the contest”, the prizes and their retail values, the odds and how winners are selected: <a href="${WSGC}" rel="noopener">Washington State Gambling Commission</a>.`,
+            `Instagram makes the person running a promotion responsible for its lawful operation, official rules included, and asks for a statement that Instagram does not sponsor, endorse or administer it: <a href="${INSTAGRAM}" rel="noopener">Instagram’s promotion guidelines</a>.`,
+            "<em>This page gives general pointers, not legal advice. For a specific case, ask a lawyer.</em>",
+          ]}
+        />
+        <BandText
+          title="Why name the draw tool in your rules"
+          paragraphs={[
+            "Rules say how winners are chosen. Saying which tool makes the draw, and where to check the result, heads off suspicion: everyone knows in advance how the draw will be made.",
+            "With the <a href=\"/wheel-spinner-for-presentations\">official draw</a>, the draw is registered on realwheelpicker.com before the first spin. Its public proof page shows when it was registered and when the result came in, the winners and alternates in order, the number of entrants, and how many draws were made with the same list: a draw redone until the “right” winner comes out shows up there.",
+            "The line is pre-filled in the template and one click removes it: nothing requires you to use it, or to link to this site.",
+          ]}
+        />
+        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandLinks
+          title="For your giveaway"
+          tint="gold"
+          links={[
+            { href: "/wheel-spinner-for-presentations", title: "Official draw", desc: "Winners, alternates and a public proof page." },
+            { href: "/instagram-giveaway-picker", title: "Instagram Giveaway Picker", desc: "Every comment of a post, in one click." },
+            { href: "/giveaway-picker", title: "Giveaway Picker", desc: "Winners and backups from any list of entries." },
+            { href: "/verification", title: "Check a draw", desc: "Open the proof page of a draw with its code." },
+            { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "The method, from the rules to the proof." },
+            { href: "/blog/giveaway-legal-guide", title: "Giveaway legal guide", desc: "Sweepstakes, contests and disclosures by country." },
+          ]}
+        />
+      </Bands>
+
+      <AdPlaceholder position="bottom" client:visible />
+    </main>
+    <GlobalFooterIsland client:idle lang="en" />
+  </div>
+</Layout>

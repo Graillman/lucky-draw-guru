@@ -2,7 +2,8 @@
 // Page shell of the official draw (FR /tirage-au-sort-professionnel, EN
 // /wheel-spinner-for-presentations): the look of security printing, the draw
 // console, then how a draw nobody can dispute goes, what the certificate
-// proves, who uses it, questions.
+// proves, the public proof page (its text lives here, the same on both
+// pages), who uses it, questions.
 import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
@@ -40,6 +41,41 @@ interface Props {
 }
 const p = Astro.props;
 const url = 'https://realwheelpicker.com' + p.canonical;
+
+// The public record of a draw (realwheelpicker.com/v/<id>), the same on both
+// pages: what it shows, and where organisers cite it (their rules). The
+// specimen's values are an example, and say so.
+const RECORD = {
+  fr: {
+    title: 'Une page de preuve publique, à citer dans votre règlement',
+    text: [
+      'Avant le premier lancer, le tirage est enregistré sur realwheelpicker.com : son empreinte, son nom, le nombre de participants et l’heure, donnée par l’horloge du serveur. Il reçoit une adresse courte, à annoncer avant de lancer si vous le souhaitez.',
+      'Après le dernier lancer, le serveur vérifie la graine, recalcule les gagnants et les publie sur cette page, une seule fois. Elle montre aussi combien de tirages ont été enregistrés avec la même liste dans les 24 heures : un tirage refait jusqu’au « bon » gagnant s’y voit.',
+      'La liste des participants n’y figure que si vous choisissez de la publier. La page propose un badge « Tirage vérifié » pour votre site ou votre publication ; il est facultatif.',
+    ],
+    links: [['/modele-reglement-jeu-concours', 'Modèle de règlement de jeu-concours'], ['/verification', 'Ouvrir une page de preuve avec son code']],
+    example: 'Exemple',
+    rows: [['Enregistré', '15:42:07'], ['Résultat publié', '15:44:31'], ['Même liste, 24 h avant ou après', 'aucun autre tirage']],
+    badge: '/badge/tirage-verifie.svg',
+    badgeAlt: 'Tirage vérifié sur Real Wheel Picker',
+    caption: 'Ce que la page de preuve ajoute aux gagnants : l’heure de l’enregistrement et du résultat, et les autres tirages faits avec la même liste.',
+  },
+  en: {
+    title: 'A public proof page, to cite in your rules',
+    text: [
+      'Before the first spin, the draw is registered on realwheelpicker.com: its fingerprint, its name, the number of entrants and the time, from the server’s clock. It gets a short address, which you can announce before you spin.',
+      'After the last spin, the server checks the seed, recomputes the winners and publishes them on that page, once. The page also shows how many draws were registered with the same list within 24 hours: a draw redone until the “right” winner comes out shows up there.',
+      'The list of entrants appears only if you choose to publish it. The page offers a “Verified draw” badge for your site or your post; it is optional.',
+    ],
+    links: [['/giveaway-rules-template', 'Giveaway rules template'], ['/verification', 'Open a proof page with its code']],
+    example: 'Example',
+    rows: [['Registered', '3:42:07 PM'], ['Result published', '3:44:31 PM'], ['Same list, 24 h before or after', 'no other draw']],
+    badge: '/badge/verified-draw.svg',
+    badgeAlt: 'Verified draw on Real Wheel Picker',
+    caption: 'What the proof page adds to the winners: when the draw was registered and decided, and any other draw made with the same list.',
+  },
+};
+const R = RECORD[p.lang];
 ---
 <Layout title={p.title} description={p.description} canonical={p.canonical} locale={p.locale} jsonLd={p.jsonLd} hreflangLinks={p.hreflangLinks}>
   <SchemaFAQ items={p.faq} />
@@ -88,6 +124,25 @@ const url = 'https://realwheelpicker.com' + p.canonical;
             <span class="pp-cert-stamp">{p.specimen.stamp}</span>
           </div>
           <figcaption>{p.specimen.caption}</figcaption>
+        </figure>
+      </section>
+
+      <section class="pp-section pp-proof" aria-labelledby="pp-record">
+        <div class="pp-proof-text">
+          <h2 id="pp-record">{R.title}</h2>
+          {R.text.map((t) => <p>{t}</p>)}
+          <ul class="pp-record-links">{R.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </div>
+        <figure class="pp-specimen">
+          <div class="pp-ledger">
+            <p class="pp-ledger-kicker">{R.example}</p>
+            <p class="pp-ledger-url">realwheelpicker.com/v/k7QmT2xPaB</p>
+            <dl class="pp-ledger-rows">
+              {R.rows.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+            </dl>
+            <img src={R.badge} width="200" height="48" alt={R.badgeAlt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{R.caption}</figcaption>
         </figure>
       </section>
 
@@ -171,6 +226,17 @@ const url = 'https://realwheelpicker.com' + p.canonical;
 .pp-cert-code { font: 600 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; color: var(--ink) !important; }
 .pp-cert-stamp { position: absolute; top: 18px; right: 18px; border: 3px solid var(--seal); color: var(--seal); padding: 6px 10px; font: 800 15px/1 var(--serif); transform: rotate(-9deg); border-radius: 4px; background: rgba(248, 249, 245, .85); }
 .pp-specimen figcaption { font-size: 14px; color: var(--ink-2); }
+/* the public record: a strip of the register, with its badge */
+.pp-record-links { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.pp-record-links a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pp-ledger { position: relative; background: var(--sheet); border: 1px solid var(--ink); padding: 20px 22px 22px; display: grid; gap: 8px; box-shadow: 0 0 0 5px var(--sheet), 0 0 0 6px var(--line), 0 18px 40px rgba(16, 38, 43, .12); transform: rotate(-.5deg); }
+.pp-ledger-kicker { color: var(--ink-2) !important; font: 700 12px/1.3 var(--serif) !important; letter-spacing: .14em; text-transform: uppercase; }
+.pp-ledger-url { color: var(--ink) !important; font: 600 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; overflow-wrap: anywhere; }
+.pp-ledger-rows { margin: 4px 0 8px; display: grid; }
+.pp-ledger-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.pp-ledger-rows dt { color: var(--ink-2); font-size: 14px; }
+.pp-ledger-rows dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.pp-ledger img { display: block; max-width: 100%; height: auto; }
 .pp-uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; }
 .pp-uses > div { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--line); align-content: start; }
 .pp-faq { display: grid; max-width: 860px; }
