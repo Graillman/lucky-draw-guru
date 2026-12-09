@@ -1,9 +1,10 @@
 ---
 // The official draw: equal chances, a fingerprint shown before the spin, a
-// public record of the draw (realwheelpicker.com/v/<id>), a certificate link
-// anyone can check offline, a result image for stories, a stage mode for
-// screens and streams. Engine: lib/wheel/core.ts; proofs: lib/wheel/fair.ts
-// (protocol v2: one seed per draw, a salt from the server); records:
+// public record of the draw (realwheelpicker.com/v/<id>, off until the
+// organiser switches it on), a certificate link anyone can check offline, a
+// result image for stories, a stage mode for screens and streams. Engine:
+// lib/wheel/core.ts; proofs: lib/wheel/fair.ts (protocol v2: one seed per
+// draw, a salt from the server with the public record); records:
 // lib/drawRecords.ts.
 interface Props { lang?: 'en' | 'fr' }
 const { lang = 'fr' } = Astro.props;
@@ -30,7 +31,7 @@ const STR = {
     optional: 'facultatif',
     organizerPh: 'ex. Café Lumière',
     record: 'Page de preuve publique',
-    recordHelp: 'Avant le premier lancer, le tirage est horodaté sur realwheelpicker.com : son empreinte, son nom, l’organisateur s’il est indiqué, le nombre de participants. Les gagnants s’y ajoutent après le dernier lancer. La liste est envoyée pour calculer son empreinte et vérifier les gagnants ; elle n’est conservée que si vous cochez la case ci-dessous.',
+    recordHelp: 'Si vous l’activez, le tirage est horodaté sur realwheelpicker.com avant le premier lancer : son empreinte, son nom, l’organisateur s’il est indiqué, le nombre de participants. Les gagnants s’y ajoutent après le dernier lancer. La liste est envoyée pour calculer son empreinte et vérifier les gagnants ; elle n’est conservée que si vous cochez la case ci-dessous.',
     publishList: 'Publier aussi la liste des participants',
     publishHelp: 'Chacun pourra y vérifier sa participation. À cocher seulement si vos participants savent que leur nom sera affiché.',
     winners: 'Gagnants',
@@ -57,7 +58,7 @@ const STR = {
     said: '{cap} : {who}. {note}.',
     certificate: 'Certificat',
     fairTitle: 'Chances égales, résultat scellé',
-    fairText: 'Chaque participant a exactement la même chance. Avant le premier lancer, votre navigateur tire une graine secrète et en montre l’empreinte ; realwheelpicker.com enregistre le tirage et y ajoute un sel tiré au hasard. Gagnants et suppléants découlent de la graine, du sel et de la liste : la roue ne fait que les montrer.',
+    fairText: 'Chaque participant a exactement la même chance. Avant le premier lancer, votre navigateur tire une graine secrète et en montre l’empreinte ; avec la page de preuve publique, realwheelpicker.com enregistre aussi le tirage et y ajoute un sel tiré au hasard. Gagnants et suppléants découlent de la graine, de la liste et, s’il y en a un, du sel : la roue ne fait que les montrer.',
     test: 'Tester l’équité sur 100 000 tirages',
     testOut: 'Sur 100 000 tirages simulés, l’écart maximal avec 1 chance sur {n} est de {x} point.',
     commitLabel: 'Empreinte du tirage',
@@ -111,6 +112,7 @@ const STR = {
     vMeta: '{date} · {n} participants · chances égales',
     vExplain: 'Votre navigateur vient de refaire chaque tirage : chaque graine révélée correspond à l’empreinte publiée avant le lancer et désigne bien ce gagnant, dans cette liste.',
     vExplain2: 'Votre navigateur vient de refaire le tirage : la graine révélée correspond à l’empreinte et, avec le sel du serveur, elle désigne bien ces noms dans cette liste, dans cet ordre.',
+    vExplain2Plain: 'Votre navigateur vient de refaire le tirage : la graine révélée correspond à l’empreinte et désigne bien ces noms dans cette liste, dans cet ordre.',
     vNoRecord: 'Ce tirage n’a pas de page de preuve publique : le certificat prouve que le résultat était fixé avant le lancer, pas la date du tirage ni le nombre de tirages faits.',
     vRecord: 'Page de preuve publique :',
     vSalt: 'sel',
@@ -149,7 +151,7 @@ const STR = {
     optional: 'optional',
     organizerPh: 'e.g. Corner Café',
     record: 'Public proof page',
-    recordHelp: 'Before the first spin, the draw is time-stamped on realwheelpicker.com: its fingerprint, its name, the organiser if given, the number of entrants. The winners are added after the last spin. The list is sent to compute its fingerprint and to check the winners; it is kept only if you tick the box below.',
+    recordHelp: 'If you switch it on, the draw is time-stamped on realwheelpicker.com before the first spin: its fingerprint, its name, the organiser if given, the number of entrants. The winners are added after the last spin. The list is sent to compute its fingerprint and to check the winners; it is kept only if you tick the box below.',
     publishList: 'Also publish the list of entrants',
     publishHelp: 'Everyone can then check their entry. Tick it only if your entrants know their names will be shown.',
     winners: 'Winners',
@@ -176,7 +178,7 @@ const STR = {
     said: '{cap}: {who}. {note}.',
     certificate: 'Certificate',
     fairTitle: 'Equal chances, sealed result',
-    fairText: 'Every entrant has exactly the same chance. Before the first spin, your browser picks a secret seed and shows its fingerprint; realwheelpicker.com registers the draw and adds a random salt to it. Winners and alternates follow from the seed, the salt and the list: the wheel only shows them.',
+    fairText: 'Every entrant has exactly the same chance. Before the first spin, your browser picks a secret seed and shows its fingerprint; with the public proof page, realwheelpicker.com also registers the draw and adds a random salt to it. Winners and alternates follow from the seed, the list and the salt, if there is one: the wheel only shows them.',
     test: 'Test fairness over 100,000 draws',
     testOut: 'Over 100,000 simulated draws, the largest gap from a 1 in {n} chance is {x} points.',
     commitLabel: 'Fingerprint of the draw',
@@ -230,6 +232,7 @@ const STR = {
     vMeta: '{date} · {n} entrants · equal chances',
     vExplain: 'Your browser just redid every draw: each revealed seed matches the fingerprint published before the spin, and selects this winner from this list.',
     vExplain2: 'Your browser just redid the draw: the revealed seed matches the fingerprint and, with the server’s salt, selects these names from this list, in this order.',
+    vExplain2Plain: 'Your browser just redid the draw: the revealed seed matches the fingerprint and selects these names from this list, in this order.',
     vNoRecord: 'This draw has no public proof page: the certificate proves the result was fixed before the spin, not when the draw was made nor how many draws were made.',
     vRecord: 'Public proof page:',
     vSalt: 'salt',
@@ -327,14 +330,14 @@ const T = STR[lang] ?? STR.en;
       </section>
 
       <section class="pd-card pd-proof" id="pd-proof">
-        <label class="pd-proof-head" for="pd-optRecord"><span class="pd-h">{T.record}</span><input type="checkbox" class="pd-toggle" id="pd-optRecord" checked /></label>
+        <label class="pd-proof-head" for="pd-optRecord"><span class="pd-h">{T.record}</span><input type="checkbox" class="pd-toggle" id="pd-optRecord" /></label>
         <p class="pd-note">{T.recordHelp}</p>
-        <label class="pd-check" for="pd-optPublish"><input type="checkbox" id="pd-optPublish" /><span>{T.publishList}<small>{T.publishHelp}</small></span></label>
+        <label class="pd-check" for="pd-optPublish"><input type="checkbox" id="pd-optPublish" disabled /><span>{T.publishList}<small>{T.publishHelp}</small></span></label>
         <div class="pd-proof-status">
-          <p class="pd-note" id="pd-proofState" role="status">{T.recIdle}</p>
+          <p class="pd-note" id="pd-proofState" role="status">{T.recOff}</p>
           <a class="pd-proof-url" id="pd-proofUrl" href="" target="_blank" rel="noopener" hidden></a>
           <div class="pd-row pd-row-tight">
-            <button type="button" class="pd-btn pd-btn-ink" id="pd-register">{T.getLink}</button>
+            <button type="button" class="pd-btn pd-btn-ink" id="pd-register" hidden>{T.getLink}</button>
             <button type="button" class="pd-btn" id="pd-proofCopy" hidden>{T.copyLink}</button>
           </div>
         </div>
@@ -364,7 +367,7 @@ const T = STR[lang] ?? STR.en;
         <p class="pd-note">{T.fairText}</p>
         <dl class="pd-kv">
           <dt>{T.commitLabel}</dt><dd id="pd-fCommit">…</dd>
-          <dt>{T.saltLabel}</dt><dd id="pd-fSalt">{T.saltPending}</dd>
+          <dt>{T.saltLabel}</dt><dd id="pd-fSalt">{T.saltNone}</dd>
           <dt>{T.seedLabel}</dt><dd id="pd-fSeed">{T.seedPending}</dd>
         </dl>
         <p class="pd-note">{T.commitHint}</p>
@@ -1277,7 +1280,7 @@ function init(root: HTMLElement): void {
     if (replay) return;
     const list = readNames(), plain = list.length < 2 || isExample(list);
     try {
-      if (plain && !title.value && !org.value && recordBox.checked && nWinners === 1 && nAlts === 0) localStorage.removeItem(KEY);
+      if (plain && !title.value && !org.value && !recordBox.checked && nWinners === 1 && nAlts === 0) localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, JSON.stringify({ names: plain ? [] : list.slice(0, 5000), title: title.value, o: org.value, rec: recordBox.checked, n: nWinners, a: nAlts }));
     } catch (e) { /* private mode */ }
   }
@@ -1293,7 +1296,7 @@ function init(root: HTMLElement): void {
     if (!s || typeof s !== 'object') return false;
     title.value = typeof s.title === 'string' ? s.title.slice(0, 80) : '';
     org.value = typeof s.o === 'string' ? s.o.slice(0, 80) : '';
-    recordBox.checked = s.rec !== false;
+    recordBox.checked = s.rec === true;
     nWinners = Math.max(1, Math.min(50, Number(s.n) || 1)); nAlts = Math.max(0, Math.min(20, Number(s.a) || 0));
     if (!Array.isArray(s.names) || s.names.length < 2) return false;
     names.value = s.names.slice(0, MAX).map((x: unknown) => String(x).slice(0, 200)).join('\n');
@@ -1352,7 +1355,7 @@ function init(root: HTMLElement): void {
     stamp.textContent = (ok ? '✓ ' : '✗ ') + (ok ? T.verified : T.notVerified); stamp.classList.toggle('bad', !ok);
     $('vTitle').textContent = cert.ti || T.defaultTitle;
     $('vMeta').textContent = fill(T.vMeta, { date: fmtDate(cert.t), n: list.length.toLocaleString(lang) });
-    $('vExplain').textContent = ok ? (cert.v === 2 ? T.vExplain2 : T.vExplain) : T.vExplainBad;
+    $('vExplain').textContent = ok ? (cert.v === 2 ? (cert.x === NO_SALT ? T.vExplain2Plain : T.vExplain2) : T.vExplain) : T.vExplainBad;
     const ol = $('vList'); ol.textContent = '';
     drawn.forEach((w, k) => {
       const st = steps[k], li = document.createElement('li');

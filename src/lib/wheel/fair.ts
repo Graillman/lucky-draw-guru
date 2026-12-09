@@ -11,13 +11,15 @@
 //   each draw, decide(seed, list of that moment). Old certificate links keep
 //   verifying.
 // - v2 (the official draw): one seed for the whole session (winners, then
-//   alternates). Before the first spin the fingerprint and the list are
-//   registered on the site's server (lib/drawRecords.ts), which answers with a
-//   random salt of its own. Every draw then depends on seed + salt + list:
-//   the organiser cannot pick a seed that favours someone (the salt comes after
+//   alternates). With the public proof page (off until the organiser switches
+//   it on), the fingerprint and the list are registered before the first spin
+//   on the site's server (lib/drawRecords.ts), which answers with a random
+//   salt of its own. Every draw then depends on seed + salt + list: the
+//   organiser cannot pick a seed that favours someone (the salt comes after
 //   the fingerprint), and the server cannot either (it never sees the seed
-//   before the reveal). Without the server the salt is 32 zero bytes and the
-//   draw still works, with a weaker proof (see drawPicks).
+//   before the reveal). Without a proof page, or without an answer from the
+//   server, the salt is 32 zero bytes and the draw still works, with a weaker
+//   proof (see drawPicks).
 //
 // A certificate holds the list and every draw of a session. It travels in a
 // link, after the #, compressed; verifyCert / verifyCertV2 redo every step.
