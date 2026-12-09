@@ -25,6 +25,7 @@ const page: LocalePage = {
     { href: '/losowanie-liczb', t: 'Losowanie liczb', d: 'Jedna lub kilka liczb z wybranego zakresu, z powtórzeniami albo bez: loteria fantowa, numer zwycięzcy, kostka.' },
     { href: '/losowanie-online', t: 'Losowanie online', d: 'Koło imion po polsku: wklej listę i wylosuj jedną osobę.' },
     { href: '/losowanie-mikolajkowe', t: 'Losowanie mikołajkowe', d: 'Kto komu kupuje prezent: prywatny link dla każdej osoby, bez e-maili i rejestracji.' },
+    { href: '/prawda-czy-wyzwanie', t: 'Prawda czy wyzwanie', d: 'Koło losuje, kto gra: 480 pytań i wyzwań, od dzieci po imprezy ze znajomymi.' },
     { href: '/wheel-spinner-for-presentations', t: 'Oficjalne losowanie z certyfikatem', d: 'Zwycięzcy i rezerwowi po kolei, certyfikat do sprawdzenia i grafika na relację (po angielsku).' },
     { href: '/instagram-giveaway-picker', t: 'Konkurs na Instagramie', d: 'Wszystkie komentarze posta jednym kliknięciem, bez powtórek (po angielsku).' },
   ],
