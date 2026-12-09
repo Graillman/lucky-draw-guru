@@ -62,7 +62,7 @@ const SANTA: Record<string, ToolLink> = {
 /** The Secret Santa page of a language, if it has one (fourteen languages). */
 export const santaLink = (lang: string): ToolLink | undefined => SANTA[lang];
 
-/** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels (English and French). */
+/** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels and the rules template (English and French). */
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,
@@ -70,6 +70,7 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/list-randomizer', label: 'List Randomizer', subtitle: 'A random order for any list', icon: 'order' },
     { path: '/elimination-wheel', label: 'Elimination Wheel', subtitle: 'One name out per spin, the last one wins', icon: 'elimination' },
     { path: '/wheel-spinner-for-presentations', label: 'Presentation Wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
+    { path: '/giveaway-rules-template', label: 'Giveaway Rules Template', subtitle: 'Official rules, written from a form', icon: 'giveaway' },
     { path: '/fantasy-wheel-spinner', label: 'Fantasy Wheel', subtitle: 'Themed wheels for game nights', icon: 'fantasy' },
   ],
   fr: [
@@ -78,6 +79,7 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Une liste mélangée et numérotée', icon: 'order' },
     { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Un nom sort à chaque lancer, le dernier gagne', icon: 'elimination' },
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
+    { path: '/modele-reglement-jeu-concours', label: 'Modèle de règlement', subtitle: 'Le règlement de votre jeu-concours', icon: 'giveaway' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
   ],
   es: [
