@@ -25,6 +25,7 @@ const page: LocalePage = {
     { href: '/rastgele-sayi-uretici', t: 'Rastgele sayı üretici', d: 'Seçtiğin aralıktan bir ya da birkaç sayı, tekrarlı ya da tekrarsız.' },
     { href: '/sans-carki', t: 'Şans çarkı', d: 'Türkçe isim çarkı: listeni yapıştır, bir kişi seç.' },
     { href: '/yilbasi-cekilisi', t: 'Yılbaşı çekilişi', d: 'Kim kime hediye alacak: herkese özel bir bağlantı, e-posta ve üyelik yok.' },
+    { href: '/dogruluk-mu-cesaret-mi', t: 'Doğruluk mu cesaret mi', d: 'Çark sırayı belirler: çocuklardan partilere 480 soru ve cesaret görevi.' },
     { href: '/wheel-spinner-for-presentations', t: 'Sertifikalı resmi çekiliş', d: 'Kazananlar ve yedekler sırayla, doğrulanabilir sertifika ve hikâye görseli (İngilizce).' },
     { href: '/instagram-giveaway-picker', t: 'Instagram çekilişi', d: 'Gönderideki tüm yorumlar tek tıkla, tekrarlar olmadan (İngilizce).' },
   ],
