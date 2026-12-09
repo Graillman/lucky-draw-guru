@@ -25,6 +25,7 @@ import { useWheelVideo } from "@/components/share/VideoAct";
 import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
+import { resultWords, resultsCsv } from "@/i18n/resultWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
@@ -254,6 +255,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [drawTitle, setDrawTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [winnerHistory, setWinnerHistory] = useState<string[][]>([]);
+  const [resultsCopied, setResultsCopied] = useState(false);
   // Number of draws since the visit began (or since the results were
   // cleared): the history keeps only the last 20, the count goes on.
   const [drawCount, setDrawCount] = useState(0);
@@ -1379,6 +1381,38 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                           <span className="text-sm font-medium text-foreground">{draw.join(', ')}</span>
                         </div>
                       ))}
+                      <div className="results-acts">
+                        <button
+                          type="button"
+                          className="results-act"
+                          onClick={() => {
+                            const text = winnerHistory.map((draw, i) => `${drawCount - i}. ${draw.join(", ")}`).reverse().join("\n");
+                            void navigator.clipboard?.writeText(text).then(() => {
+                              setResultsCopied(true);
+                              window.setTimeout(() => setResultsCopied(false), 1800);
+                            }).catch(() => {});
+                          }}
+                        >
+                          {resultsCopied ? sw.copied : sw.copy}
+                        </button>
+                        <button
+                          type="button"
+                          className="results-act"
+                          onClick={() => {
+                            const csv = resultsCsv(winnerHistory, drawCount, language, ui.locale);
+                            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = `results-${new Date().toISOString().slice(0, 10)}.csv`;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+                          }}
+                        >
+                          {resultWords(language).csv}
+                        </button>
+                      </div>
                       <button
                         onClick={() => { setWinnerHistory([]); setDrawCount(0); }}
                         className="text-xs text-muted-foreground hover:text-destructive transition-colors mt-2 block"

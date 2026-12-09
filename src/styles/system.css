@@ -6343,3 +6343,12 @@ html.santa-reveal .hearth-cta { display: none; }
   box-shadow: 0 2px 0 hsl(var(--foreground) / 0.14);
 }
 .video-share svg { width: 1rem; height: 1rem; }
+
+/* Results tab of the home wheel: copy the draws, or download them as a file. */
+.results-acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.results-act {
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper, transparent);
+  color: var(--ink); font-size: .8125rem; font-weight: 600; padding: .4rem .85rem; cursor: pointer;
+}
+.results-act:hover { border-color: var(--ink); }
+.results-act:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
