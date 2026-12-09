@@ -62,16 +62,17 @@ The giveaway pickers draw winners and backups from the entries the organiser bri
 
 ## Guides
 
-- [Is Wheel of Names Really Random?](https://realwheelpicker.com/blog/is-wheel-of-names-really-random): how online wheels produce random results, Math.random() versus crypto.getRandomValues(), modulo bias.
+- [Is Wheel of Names Really Random?](https://realwheelpicker.com/blog/is-wheel-of-names-really-random): what Wheel of Names says about its generator, how an online wheel picks, modulo bias, how to test a wheel.
 - [Wheel of Names Alternative](https://realwheelpicker.com/wheel-of-names-alternative) and [Best Free Spinning Wheel Tools](https://realwheelpicker.com/best-free-wheel-spinner): comparisons of online wheel tools.
-- [How to Run a Fair Online Giveaway](https://realwheelpicker.com/blog/online-giveaway-guide)
-- [Giveaway Legal Guide](https://realwheelpicker.com/blog/giveaway-legal-guide)
-- [How to Prove Your Giveaway Was Fair](https://realwheelpicker.com/blog/verify-giveaway-fairness)
-- [How to Pick a Random Comment Winner](https://realwheelpicker.com/blog/random-comment-picker)
-- Platform guides: [Instagram](https://realwheelpicker.com/blog/how-to-run-instagram-giveaway), [Instagram Stories](https://realwheelpicker.com/blog/instagram-stories-giveaway), [TikTok](https://realwheelpicker.com/blog/tiktok-giveaway-guide), [YouTube](https://realwheelpicker.com/blog/youtube-giveaway-guide), [X / Twitter](https://realwheelpicker.com/blog/twitter-giveaway-guide), [Facebook](https://realwheelpicker.com/blog/facebook-giveaway-guide), [Discord](https://realwheelpicker.com/blog/discord-giveaway-guide), [Twitch](https://realwheelpicker.com/blog/twitch-giveaway-guide), [Reddit](https://realwheelpicker.com/blog/reddit-giveaway-guide), [LinkedIn](https://realwheelpicker.com/blog/linkedin-giveaway-guide), [Snapchat](https://realwheelpicker.com/blog/snapchat-giveaway-guide), [Pinterest](https://realwheelpicker.com/blog/pinterest-giveaway-guide)
-- [Weighted Random Picker Explained](https://realwheelpicker.com/blog/weighted-random-picker)
-- [Classroom Spin Wheel Guide](https://realwheelpicker.com/blog/classroom-spin-wheel-guide) and [Random Name Picker in the Classroom](https://realwheelpicker.com/blog/classroom-random-picker)
-- [How to Run a Secret Santa Online](https://realwheelpicker.com/blog/secret-santa-guide)
+- [How to Run an Online Giveaway](https://realwheelpicker.com/blog/online-giveaway-guide): the plan, and the official giveaway rules of eleven platforms side by side, with sections on Twitch, Discord, Reddit, LinkedIn, Snapchat and Pinterest.
+- Platform guides: [Instagram](https://realwheelpicker.com/blog/how-to-run-instagram-giveaway) (feed and Stories), [TikTok](https://realwheelpicker.com/blog/tiktok-giveaway-guide), [YouTube](https://realwheelpicker.com/blog/youtube-giveaway-guide), [X / Twitter](https://realwheelpicker.com/blog/twitter-giveaway-guide), [Facebook](https://realwheelpicker.com/blog/facebook-giveaway-guide)
+- [How to Prove Your Giveaway Was Fair](https://realwheelpicker.com/blog/verify-giveaway-fairness): rules set in advance, a frozen list, a sealed draw with a public proof page, answers to accusations.
+- [Giveaway Winner Announcement](https://realwheelpicker.com/blog/giveaway-winner-announcement): templates, claim deadlines, backup winners.
+- [Giveaway Legal Guide](https://realwheelpicker.com/blog/giveaway-legal-guide): US, UK, Canada and EU rules, with sources.
+- [Workplace Giveaways and Office Raffles](https://realwheelpicker.com/blog/workplace-giveaway-guide) and [Raffle Fundraisers for Charities, Schools and PTAs](https://realwheelpicker.com/blog/charity-raffle-guide)
+- [Weighted Random Selection Explained](https://realwheelpicker.com/blog/weighted-random-picker): how weights become odds, with worked examples.
+- [25 Ways to Use a Spin Wheel in the Classroom](https://realwheelpicker.com/blog/classroom-spin-wheel-guide) and [How to Split Teams Fairly](https://realwheelpicker.com/blog/spin-wheel-team-generator)
+- [Spin the Wheel Ideas](https://realwheelpicker.com/blog/spin-wheel-ideas): ready-made wheels by occasion. Also: [random book picker](https://realwheelpicker.com/blog/random-book-picker), [dinner wheel](https://realwheelpicker.com/blog/meal-decision-wheel), [chore wheel](https://realwheelpicker.com/blog/chore-wheel), [game night](https://realwheelpicker.com/blog/game-night-wheel), [how to play truth or dare](https://realwheelpicker.com/blog/truth-or-dare-wheel), [D&D random tables](https://realwheelpicker.com/blog/dnd-random-wheel), [workout wheel](https://realwheelpicker.com/blog/random-workout-wheel), [Secret Santa](https://realwheelpicker.com/blog/secret-santa-guide)
 - [All guides](https://realwheelpicker.com/blog)
 
 ## Other languages

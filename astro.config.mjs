@@ -28,7 +28,7 @@ export default defineConfig({
       // hreflang alternates and lastmod, and publishes /sitemap.xml. Pages that are
       // never indexable are left out here already.
       filter: (page) =>
-        !/\/(404|embed|gallery|probability-picker|social-giveaway|teacher-picker|blog\/how-to-run-tiktok-giveaway-2026)\/?$/.test(page),
+        !/\/(404|embed|gallery|probability-picker|social-giveaway|teacher-picker)\/?$/.test(page),
     }),
   ],
   vite: {

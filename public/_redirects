@@ -62,3 +62,35 @@
 /templates/coin-flip-wheel/      /coin-flip                      301
 /templates/truth-or-dare-wheel   /truth-or-dare-wheel            301
 /templates/truth-or-dare-wheel/  /truth-or-dare-wheel            301
+
+# Blog guides merged into the guide that covers their topic (2026-12-09):
+# 38 guides became 24. The anchor opens the section that took over the subject
+# (Cloudflare keeps a fragment in the destination).
+/blog/instagram-stories-giveaway        /blog/how-to-run-instagram-giveaway#stories  301
+/blog/instagram-stories-giveaway/       /blog/how-to-run-instagram-giveaway#stories  301
+/blog/how-to-run-tiktok-giveaway-2026   /blog/tiktok-giveaway-guide                  301
+/blog/how-to-run-tiktok-giveaway-2026/  /blog/tiktok-giveaway-guide                  301
+/blog/twitch-giveaway-guide             /blog/online-giveaway-guide#twitch           301
+/blog/twitch-giveaway-guide/            /blog/online-giveaway-guide#twitch           301
+/blog/discord-giveaway-guide            /blog/online-giveaway-guide#discord          301
+/blog/discord-giveaway-guide/           /blog/online-giveaway-guide#discord          301
+/blog/reddit-giveaway-guide             /blog/online-giveaway-guide#reddit           301
+/blog/reddit-giveaway-guide/            /blog/online-giveaway-guide#reddit           301
+/blog/linkedin-giveaway-guide           /blog/online-giveaway-guide#linkedin         301
+/blog/linkedin-giveaway-guide/          /blog/online-giveaway-guide#linkedin         301
+/blog/snapchat-giveaway-guide           /blog/online-giveaway-guide#snapchat         301
+/blog/snapchat-giveaway-guide/          /blog/online-giveaway-guide#snapchat         301
+/blog/pinterest-giveaway-guide          /blog/online-giveaway-guide#pinterest        301
+/blog/pinterest-giveaway-guide/         /blog/online-giveaway-guide#pinterest        301
+/blog/random-comment-picker             /blog/verify-giveaway-fairness               301
+/blog/random-comment-picker/            /blog/verify-giveaway-fairness               301
+/blog/school-raffle-guide               /blog/charity-raffle-guide#schools           301
+/blog/school-raffle-guide/              /blog/charity-raffle-guide#schools           301
+/blog/kids-decision-wheel               /blog/spin-wheel-ideas#family                301
+/blog/kids-decision-wheel/              /blog/spin-wheel-ideas#family                301
+/blog/random-travel-picker              /blog/spin-wheel-ideas#travel                301
+/blog/random-travel-picker/             /blog/spin-wheel-ideas#travel                301
+/blog/classroom-random-picker           /blog/classroom-spin-wheel-guide             301
+/blog/classroom-random-picker/          /blog/classroom-spin-wheel-guide             301
+/blog/random-team-generator-sports      /blog/spin-wheel-team-generator#sports       301
+/blog/random-team-generator-sports/     /blog/spin-wheel-team-generator#sports       301
