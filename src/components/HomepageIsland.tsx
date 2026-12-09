@@ -235,6 +235,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const defaultNames = useMemo<ParticipantEntry[]>(() => EXTRA_UI[language]?.names?.map((pseudo) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES, [language]);
   // Publishing a wheel makes its entries public: always ask first.
   const [confirmPublish, setConfirmPublish] = useState(false);
+  // The gallery is a public list: a wheel goes there with a title of its own.
+  const [pubTitle, setPubTitle] = useState("");
   const { increment } = useSpinCounter();
 
   const { playTick, playWin } = useWheelSound();
@@ -431,11 +433,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const [isSaving, setIsSaving] = useState(false);
-  const handleSaveWheel = async () => {
-    const names = (participants.length > 0 ? participants : defaultNames).map(p => p.pseudo);
+  const handleSaveWheel = async (titleGiven?: string) => {
+    // Only a list someone typed: the example names never go to the gallery.
+    const names = participants.map(p => p.pseudo);
     if (names.length < 2) return;
     setIsSaving(true);
-    const title = drawTitle || names.slice(0, 3).join(', ');
+    const title = (titleGiven ?? drawTitle).trim() || names.slice(0, 3).join(', ');
     const id = await saveWheel({
       title,
       items: names,
@@ -967,9 +970,18 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <div role="dialog" aria-modal="true" aria-labelledby="publish-title" className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <h2 id="publish-title" className="text-lg font-semibold text-foreground">{ui.pubTitle}</h2>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{sw.pubText}</p>
+            <input
+              value={pubTitle}
+              onChange={e => setPubTitle(e.target.value.slice(0, 80))}
+              onKeyDown={e => { if (e.key === 'Enter' && pubTitle.trim().length >= 3) { setConfirmPublish(false); setDrawTitle(pubTitle.trim()); handleSaveWheel(pubTitle); } }}
+              placeholder={ui.titlePh}
+              aria-label={ui.addTitle}
+              autoFocus
+              className="mt-4 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground"
+            />
             <div className="mt-6 flex justify-end gap-2">
               <button onClick={() => setConfirmPublish(false)} className="px-4 py-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors">{ui.cancel}</button>
-              <button onClick={() => { setConfirmPublish(false); handleSaveWheel(); }} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">{ui.pubOk}</button>
+              <button disabled={pubTitle.trim().length < 3} onClick={() => { setConfirmPublish(false); setDrawTitle(pubTitle.trim()); handleSaveWheel(pubTitle); }} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">{ui.pubOk}</button>
             </div>
           </div>
         </div>
@@ -991,7 +1003,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             ...(roulette ? { an: "roulette", rw: rouletteCount } : {}),
           }}
           fallbackUrl={buildShareURL(displayParticipants, drawTitle || undefined)}
-          onPublish={supabaseEnabled && displayParticipants.length >= 2 ? () => { setShareOpen(false); setConfirmPublish(true); } : undefined}
+          onPublish={supabaseEnabled && participants.length >= 2 ? () => { setShareOpen(false); setPubTitle(drawTitle); setConfirmPublish(true); } : undefined}
         />
       )}
       {video.dialog}
