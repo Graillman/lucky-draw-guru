@@ -25,7 +25,7 @@ const TOOLS = [
   { tool: "Team generator", how: "The list is shuffled (Fisher–Yates), then the names are dealt to the teams one at a time. Team sizes differ by one at most." },
   { tool: "List randomizer", how: "One Fisher–Yates shuffle of the whole list: every possible order is equally likely." },
   { tool: "Random number generator", how: "Whole numbers drawn in the range by rejection sampling. With “No repeats”, a number that has come out cannot come out again." },
-  { tool: "Official draw", how: "A secret seed whose fingerprint is shown before the spin. The winner is computed from the seed and the list." },
+  { tool: "Official draw", how: "A secret seed whose fingerprint is shown before the spin, and a salt from the server. The winners are computed from the seed, the salt and the list." },
 ];
 
 // Shown on the page and given to search engines: the same questions.
@@ -161,10 +161,10 @@ const jsonLd = {
       <section class="space-y-4">
         <h2 class="text-2xl font-bold text-foreground">Official draws: sealed before the spin</h2>
         <p class="text-muted-foreground leading-relaxed">
-          For a prize draw you may have to prove, an <a href="/wheel-spinner-for-presentations">official draw</a> goes one step further. Before the spin, the page draws a secret seed of 32 bytes and shows its SHA-256 fingerprint. The winner is computed from that seed and from the list, and from nothing else.
+          For a prize draw you may have to prove, an <a href="/wheel-spinner-for-presentations">official draw</a> goes one step further. Before the spin, the page draws a secret seed of 32 bytes and shows its SHA-256 fingerprint; the draw is then registered on realwheelpicker.com, which adds a random salt. The winners are computed from the seed, the salt and the list, and from nothing else.
         </p>
         <p class="text-muted-foreground leading-relaxed">
-          After the spin, the seed is revealed. Anyone can check that it matches the fingerprint shown beforehand, then recompute the winner from the list. The certificate link carries everything needed.
+          After the last spin, the seed is revealed. Anyone can check that it matches the fingerprint shown beforehand, then recompute the winners from the list. The draw’s public proof page and its certificate link carry everything needed.
         </p>
       </section>
 
