@@ -2668,7 +2668,7 @@ const baseTranslations: Record<BaseLang, Translations> = {
     navRaffle: 'Seletor de rifa',
     navSecretSanta: 'Amigo secreto',
     navClassroom: 'Sorteio na sala de aula',
-    navTruthDare: 'Verdade ou consequência',
+    navTruthDare: 'Verdade ou desafio',
     navPartyWheel: 'Roleta de festa',
     navSpinBottle: 'Jogo da garrafa',
     navWheelOfNamesSubtitle: 'Sorteie um nome da lista',
