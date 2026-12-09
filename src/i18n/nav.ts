@@ -19,7 +19,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ru: { '/random-number-picker': '/generator-sluchainykh-chisel', '/random-number-generator': '/generator-sluchainykh-chisel', '/random-team-generator': '/razdelit-na-komandy', '/list-randomizer': '/peremeshat-spisok', '/truth-or-dare-wheel': '/pravda-ili-deistvie' },
   // </draw-lang ru>
   // <draw-lang pl> Polish
-  pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc' },
+  pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc', '/truth-or-dare-wheel': '/prawda-czy-wyzwanie' },
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   tr: { '/random-number-picker': '/rastgele-sayi-uretici', '/random-number-generator': '/rastgele-sayi-uretici', '/random-team-generator': '/rastgele-takim-olusturma', '/list-randomizer': '/rastgele-siralama' },
