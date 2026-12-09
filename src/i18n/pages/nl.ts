@@ -25,6 +25,7 @@ const page: LocalePage = {
     { href: '/random-nummer-generator', t: 'Random nummer generator', d: 'Eén of meer getallen tussen twee grenzen, met of zonder herhaling.' },
     { href: '/rad-van-fortuin', t: 'Namenrad', d: 'Plak een lijst met namen en kies er willekeurig één.' },
     { href: '/lootjes-trekken', t: 'Lootjes trekken', d: 'Wie koopt voor wie: één privélink per persoon, zonder e-mail en zonder account.' },
+    { href: '/truth-or-dare-vragen', t: 'Truth or dare', d: 'Het rad kiest wie er speelt: 480 vragen en opdrachten, van kinderen tot feestjes.' },
     { href: '/wheel-spinner-for-presentations', t: 'Officiële loting met certificaat', d: 'Winnaars en reserves één voor één, een controleerbaar certificaat en een afbeelding voor je story (Engels).' },
     { href: '/instagram-giveaway-picker', t: 'Instagram-winactie', d: 'Alle reacties op een bericht in één klik, zonder dubbele (Engels).' },
   ],
