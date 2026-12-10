@@ -248,7 +248,12 @@
   color: var(--paper);
   text-shadow: 3px 3px 0 rgb(0 0 0 / 0.22);
 }
+/* Below the card, clear of the two cards drawn under it (box-shadow, up to
+   10px down) and painted above its shadow: the accents on capitals (VÉRITÉ,
+   ADEVĂR, THẬT, ДЕЙСТВИЕ) stay visible. */
 .tod-pile-word {
+  position: relative;
+  margin-top: 0.5em;
   max-width: 86%;
   font-family: var(--wheel-font);
   font-weight: 800;
