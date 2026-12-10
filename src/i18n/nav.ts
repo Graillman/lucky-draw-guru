@@ -35,7 +35,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   ja: { '/random-number-picker': '/ransu-seisei', '/random-number-generator': '/ransu-seisei', '/random-team-generator': '/chiimu-wake', '/list-randomizer': '/junban-kime', '/truth-or-dare-wheel': '/shinjitsu-ka-chousen-ka' },
   // </draw-lang ja>
   // <draw-lang ko> Korean
-  ko: { '/random-number-picker': '/raendeom-sutja-saengseonggi', '/random-number-generator': '/raendeom-sutja-saengseonggi', '/random-team-generator': '/tim-nanugi', '/list-randomizer': '/sunseo-jeonghagi' },
+  ko: { '/truth-or-dare-wheel': '/jinsil-hogeun-dojeon', '/random-number-picker': '/raendeom-sutja-saengseonggi', '/random-number-generator': '/raendeom-sutja-saengseonggi', '/random-team-generator': '/tim-nanugi', '/list-randomizer': '/sunseo-jeonghagi' },
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
   vi: { '/random-number-picker': '/quay-so-ngau-nhien', '/random-number-generator': '/quay-so-ngau-nhien', '/random-team-generator': '/chia-nhom-ngau-nhien', '/list-randomizer': '/sap-xep-ngau-nhien', '/truth-or-dare-wheel': '/that-hay-thach' },

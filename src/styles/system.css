@@ -6381,3 +6381,6 @@ html.santa-reveal .hearth-cta { display: none; }
 /* Japanese lines break between phrases rather than inside a word (Chrome 119+;
    other browsers ignore it and break as before). */
 :lang(ja) :is(h1, h2, h3, .band-title, .tod-card-text) { word-break: auto-phrase; }
+/* Korean puts spaces between words: a line breaks at a space, not between two
+   syllables of a word. A word too long for its box still breaks. */
+html:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
