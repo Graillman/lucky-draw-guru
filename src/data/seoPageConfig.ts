@@ -604,10 +604,10 @@ For weighted draws (e.g., higher-karma entrants get more odds, common in r/chari
   "linkedin-giveaway-picker": {
     slug: "linkedin-giveaway-picker",
     h1: "LinkedIn Giveaway Picker – Professional Winner Selection",
-    subtitle: "LinkedIn giveaways have a different audience than IG/TikTok ones. Lower volume, higher quality leads, mandatory professional tone in the result post.",
-    microText: "Free • B2B-appropriate output • Engagement-boost workflow",
+    subtitle: "LinkedIn giveaways reach people under their real name and job title: fewer entries than on Instagram or TikTok, a prize that fits a work feed, and a result your network reads.",
+    microText: "Free • No sign-up • A name entered twice counts once",
     howItWorksTitle: "How does this LinkedIn giveaway picker work?",
-    howItWorksText: "LinkedIn's UI doesn't paginate the comment thread cleanly — 'See more comments' loads in batches and you have to click it 10+ times for a viral post. Once the full thread is visible, select-all the commenter names column (LinkedIn appends the user's title and company; the picker strips that to just the name). Spin once, take a screenshot of the result, post it as a follow-up update tagging the winner — that follow-up post typically gets 30-50% of the original post's engagement, which is why LinkedIn giveaways are good content even before the prize matters.",
+    howItWorksText: "Open the post and load every comment: LinkedIn shows them in batches, so keep loading more until none are left. Copy the commenters' names into the box, one per line, or gather them in a spreadsheet first and paste the name column: each row becomes one entry, and a name entered twice counts once. Leave out anyone your rules exclude (yourself, your colleagues), spin, then post the result as a comment on the original post and tag the winner.",
     whenToUseTitle: "When should you use a LinkedIn giveaway picker?",
     useCases: [
       { icon: "users", title: "Book/Course Giveaways", description: "The standard 'follow + comment to win' B2B format" },
@@ -617,17 +617,17 @@ For weighted draws (e.g., higher-karma entrants get more odds, common in r/chari
       { icon: "chart", title: "Newsletter Sign-Up", description: "Subscribe-this-week to enter draws" },
     ],
     seoTitle: "Free LinkedIn Giveaway Picker",
-    seoText: `LinkedIn giveaways play by different rules than the consumer-platform ones. The audience is smaller, the entry barrier is higher (commenters are putting their professional reputation on a giveaway post), and the prize that converts is usually content-adjacent: books, course seats, conference tickets, software trials. A $50 Amazon card draw on LinkedIn underperforms a free book.
+    seoText: `LinkedIn giveaways play by different rules than the consumer-platform ones. The audience is smaller, and people enter under their real name and job title, so the prize that fits is close to their work: a book, a course seat, a conference ticket, a software trial. A generic gift card draws comments from people who came for the prize, not for what you post.
 
-<strong class="text-foreground">The follow-up post is the actual asset</strong>
-On LinkedIn, the winner-announcement post often outperforms the original giveaway post in impressions. Tag the winner, congratulate them by name, mention the contest briefly, and add a "I'm running another one in [month] — follow me to catch it" call-to-action. That sequence regularly compounds reach across 2-3 giveaway cycles before audience fatigue sets in.
+<strong class="text-foreground">The announcement is a post too</strong>
+Post the result as a comment on the original post, tag the winner, thank everyone who took part, and say whether another one is coming. We found no LinkedIn rules written for giveaways: its User Agreement and Professional Community Policies apply as they do to any post (see the <a href="/blog/online-giveaway-guide#linkedin" class="text-primary underline hover:no-underline">LinkedIn section of the giveaway guide</a>).
 
-<strong class="text-foreground">Connection-degree weighting (optional)</strong>
-B2B giveaways sometimes weight 1st-degree connections higher than 2nd or 3rd — the rationale being that close-network connections are more likely to become customers. The <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> handles this if you manually tag entries by connection degree before pasting (you'd label 1st-degree connections with weight 3, 2nd with 2, 3rd with 1).
+<strong class="text-foreground">Extra chances (optional)</strong>
+Some hosts give some entries more chances, for example two chances to everyone who attended the webinar live. The <a href="/weighted-random-picker" class="text-primary underline hover:no-underline">weighted picker</a> takes a weight for each name. Whatever you choose, write it in the rules before the giveaway opens: the draw has to follow them.
 
-For multi-platform B2B campaigns (LinkedIn + Twitter/X simultaneously), combine the lists into the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">main giveaway picker</a> after collecting from each.`,
+For a campaign on several networks (LinkedIn and X at the same time), collect each list, then combine them in the <a href="/giveaway-picker" class="text-primary underline hover:no-underline">main giveaway picker</a>.`,
     metaTitle: "LinkedIn Giveaway Picker — Free Professional Winner Selector",
-    metaDescription: "B2B-tuned giveaway picker. Paste LinkedIn commenters (titles auto-stripped), spin, post the follow-up that drives 30-50% of original reach.",
+    metaDescription: "Free LinkedIn giveaway picker: paste the commenters' names or a spreadsheet column, spin, and post the winner. A name entered twice counts once. No sign-up.",
     relatedBlogPost: { slug: "/blog/online-giveaway-guide#linkedin", title: "LinkedIn Giveaways" },
   },
 };
