@@ -21,6 +21,7 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
   uk: { '/truth-or-dare-wheel': '/pravda-chy-diia' },
   zh: { '/truth-or-dare-wheel': '/zhenxinhua-damaoxian' },
   ar: { '/truth-or-dare-wheel': '/saraha-am-jura' },
+  sv: { '/truth-or-dare-wheel': '/sanning-eller-konsekvens' },
   // <draw-lang pl> Polish
   pl: { '/random-number-picker': '/losowanie-liczb', '/random-number-generator': '/losowanie-liczb', '/random-team-generator': '/losowanie-druzyn', '/list-randomizer': '/losowa-kolejnosc', '/truth-or-dare-wheel': '/prawda-czy-wyzwanie' },
   // </draw-lang pl>

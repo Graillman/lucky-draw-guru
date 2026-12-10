@@ -21,7 +21,7 @@ const ui: ExtraUI = {
     navAbout: 'Om oss', navBlog: 'Blogg', navClassroom: 'Elevväljare i klassrummet', navCoinFlip: 'Singla slant', navDecisionWheel: 'Beslutshjul',
     navExploreTools: 'Fler verktyg', navFullscreen: 'Helskärm', navGiveaway: 'Utlottning', navGiveawaySubtitle: 'För influencers och kreatörer',
     navHome: 'Hem', navImport: 'Importera', navImportCsv: 'Importera CSV', navImportTxt: 'Importera TXT', navNumberPicker: 'Slumptal',
-    navPartyWheel: 'Festhjul', navSpinBottle: 'Snurra flaskan', navSpinWheel: 'Lyckohjul', navTruthDare: 'Sanning eller konka',
+    navPartyWheel: 'Festhjul', navSpinBottle: 'Snurra flaskan', navSpinWheel: 'Lyckohjul', navTruthDare: 'Sanning eller konsekvens',
     navWeighted: 'Hjul med procent', navWeightedSubtitle: 'Egen chans för varje alternativ', navWheelOfNames: 'Namnhjul', navWheelOfNamesSubtitle: 'den klassiska namnväljaren',
     navYesNo: 'Ja eller nej-hjul', onePerLine: 'Ett per rad', participant: 'deltagare', participantList: 'Deltagarlista', participants: 'deltagare',
     privacy: 'Integritet', probability: 'Sannolikhet', removeDuplicates: 'Ta bort dubbletter', removeWheel: 'Ta bort',
