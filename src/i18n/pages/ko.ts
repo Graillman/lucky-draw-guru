@@ -23,6 +23,7 @@ const page: LocalePage = {
     { href: '/tim-nanugi', t: '팀 나누기', d: '이름 목록을 무작위로 나눠 팀을 짭니다. 팀끼리 인원 차이는 많아야 1명입니다.' },
     { href: '/sunseo-jeonghagi', t: '순서 정하기', d: '목록을 섞어 발표 순서 같은 차례를 무작위로 정합니다.' },
     { href: '/raendeom-sutja-saengseonggi', t: '랜덤 숫자 생성기', d: '범위를 정해 무작위 숫자를 하나 또는 여러 개 뽑습니다. 중복 없이도 됩니다.' },
+    { href: '/jinsil-hogeun-dojeon', t: '진실 혹은 도전', d: '돌림판이 할 사람을 정합니다. 어린이부터 파티까지, 진실과 도전 카드 480장.' },
     { href: '/wheel-spinner-for-presentations', t: '공식 추첨 (인증서 포함)', d: '당첨자와 예비 당첨자를 차례로 뽑고, 누구나 확인할 수 있는 인증서와 스토리용 이미지를 만듭니다 (영어).' },
     { href: '/weighted-random-picker', t: '확률 돌림판', d: '항목마다 확률을 퍼센트로 정해서 추첨합니다 (영어).' },
     { href: '/instagram-giveaway-picker', t: '인스타그램 경품 추첨', d: '게시물 댓글을 한 번에 불러와 중복을 빼고 당첨자를 뽑습니다 (영어).' },
