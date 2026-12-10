@@ -1,0 +1,188 @@
+---
+// Contest rules template, in French (English twin: /giveaway-rules-template).
+// The generator writes the rules from a form (components/rules/RulesGenerator.astro);
+// under it, what rules contain, what French law says in general terms (each
+// point with its source: Légifrance, CNIL, Instagram), and how the proof page
+// of an official draw fits in. Not legal advice, and the page says so.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import AdPlaceholder from '@/components/AdPlaceholder';
+import RulesGenerator from '@/components/rules/RulesGenerator.astro';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+
+const title = "Modèle de règlement de jeu-concours, gratuit et prêt à copier";
+const description = "Remplissez le formulaire : le règlement de votre jeu-concours s’écrit en direct, article par article, prêt à copier ou à imprimer. Gratuit, sans inscription.";
+const canonical = "/modele-reglement-jeu-concours";
+const URL_FR = "https://realwheelpicker.com/modele-reglement-jeu-concours";
+
+// Sources of the legal paragraph (checked in December 2026).
+const L121_20 = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032227240";
+const CSI_2019 = "https://www.legifrance.gouv.fr/jorf/id/JORFSCTA000039167505";
+const CNIL = "https://www.cnil.fr/fr/cnil-direct/question/organisation-de-jeux-concours-que-faire";
+const INSTAGRAM = "https://help.instagram.com/179379842258600";
+
+// Shown on the page and given to search engines: the same questions.
+const FAQ = [
+  {
+    q: "Un règlement de jeu-concours est-il obligatoire ?",
+    a: "Aucun texte n’impose plus de règlement écrit depuis la loi du 20 décembre 2014. Il reste vivement conseillé : c’est lui qui prouve que le jeu était loyal, et les règles d’Instagram rendent l’organisateur responsable de son jeu, règlement compris.",
+  },
+  {
+    q: "Faut-il déposer le règlement chez un commissaire de justice ?",
+    a: "Non, ce n’est plus obligatoire depuis la loi du 20 décembre 2014. Le dépôt chez un commissaire de justice (anciennement huissier) reste possible, et peut rassurer pour un jeu doté de lots importants.",
+  },
+  {
+    q: "Où publier le règlement ?",
+    a: "Là où les participants le trouvent facilement, pendant toute la durée du jeu : une page de votre site, en lien depuis la publication du jeu ou la bio du compte. Indiquez cette adresse dans le formulaire : le règlement la mentionne.",
+  },
+  {
+    q: "Comment prouver que le tirage au sort est honnête ?",
+    a: "Faites-le avec le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a>, en activant sa page de preuve publique : le tirage est alors enregistré avant le premier lancer, et la page montre quand il a eu lieu, ce qu’il a donné et combien de tirages ont été faits avec la même liste. Mettez le lien de cette page dans l’annonce des gagnants.",
+  },
+  {
+    q: "Que faire si un gagnant ne répond pas ?",
+    a: "Ce que prévoit le règlement. Le modèle donne au gagnant un délai pour répondre, puis attribue le lot au premier suppléant, tiré en même temps que les gagnants. Sans suppléant, le lot est remis en jeu par un nouveau tirage.",
+  },
+  {
+    q: "Ce modèle convient-il à une tombola ou à un jeu payant ?",
+    a: "Non. Il est écrit pour un jeu gratuit avec tirage au sort. Les tombolas et les lotos suivent d’autres règles (articles L. 322-3 et L. 322-4 du Code de la sécurité intérieure), et un jeu avec obligation d’achat demande une vérification au cas par cas.",
+  },
+  {
+    q: "Mes informations sont-elles envoyées quelque part ?",
+    a: "Non. Le règlement s’écrit dans votre navigateur. Le formulaire est gardé sur votre appareil pour votre prochaine visite, et « Tout effacer » le supprime.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Modèle de règlement de jeu-concours — Real Wheel Picker",
+      "url": URL_FR,
+      "description": description,
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": "fr",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "publisher": { "@id": "https://realwheelpicker.com/#organization" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Tirage au sort", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Modèle de règlement de jeu-concours", "item": URL_FR },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale="fr_FR"
+  jsonLd={jsonLd}
+  hreflangLinks={[
+    { hreflang: 'en', href: 'https://realwheelpicker.com/giveaway-rules-template' },
+    { hreflang: 'fr', href: URL_FR },
+    { hreflang: 'x-default', href: 'https://realwheelpicker.com/giveaway-rules-template' },
+  ]}
+>
+  <div style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="fr" />
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+      <nav aria-label="Fil d’Ariane" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Tirage au sort</a>
+        <span>/</span>
+        <span class="text-foreground">Modèle de règlement de jeu-concours</span>
+      </nav>
+
+      <section class="page-hero">
+        <h1>Modèle de règlement de jeu-concours</h1>
+        <p>Remplissez le formulaire : le règlement s’écrit à côté, article par article, prêt à copier sur votre site ou à imprimer. Pour un jeu gratuit avec tirage au sort.</p>
+      </section>
+
+      <RulesGenerator lang="fr" />
+
+      <Bands>
+        <BandSteps
+          title="Un règlement en quatre étapes"
+          steps={[
+            { title: "Remplissez le formulaire", text: "Organisateur, dates, lots, conditions : le règlement se met à jour à chaque champ. Ce qui manque encore est surligné dans le texte." },
+            { title: "Relisez et adaptez", text: "Le modèle est écrit pour un jeu gratuit avec tirage au sort. Pour des lots de grande valeur ou un cas particulier, faites-le relire par un professionnel du droit." },
+            { title: "Publiez-le avant l’ouverture", text: "Sur une page de votre site, en lien depuis la publication du jeu : il doit rester consultable pendant toute la durée du jeu." },
+            { title: "Tirez au sort, publiez la preuve", text: "Activez la page de preuve publique du <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a> avant de lancer : le tirage est enregistré, et son lien est à joindre à l’annonce des gagnants." },
+          ]}
+        />
+        <BandFacts
+          title="Ce que contient un bon règlement"
+          layout="list"
+          items={[
+            { title: "L’organisateur", text: "Son nom, sa forme juridique, son adresse et un moyen de le joindre : les participants savent à qui ils ont affaire." },
+            { title: "Les dates", text: "Le début et la fin du jeu, à l’heure près, et la date du tirage. Une participation arrivée après la clôture ne compte pas." },
+            { title: "Qui peut participer", text: "L’âge minimum, la zone géographique, les personnes exclues (salariés, organisateurs et leur foyer)." },
+            { title: "Comment participer", text: "Chaque condition écrite clairement, et le nombre de participations permises par personne." },
+            { title: "Les lots", text: "Leur description exacte, leur valeur, et ce qui se passe si un lot n’est plus disponible." },
+            { title: "Le tirage", text: "Quand il a lieu, comment, combien de gagnants et de suppléants, et où le vérifier." },
+            { title: "L’annonce et la remise des lots", text: "Comment et dans quel délai les gagnants sont contactés, le délai pour répondre, le sort d’un lot non réclamé." },
+            { title: "Les données personnelles", text: "Ce qui est collecté, pourquoi, pendant combien de temps, et comment exercer ses droits." },
+            { title: "Les réseaux sociaux", text: "Quand le jeu s’y déroule, la mention que la plateforme ne l’organise ni ne le parraine." },
+          ]}
+        />
+        <BandText
+          title="Ce que dit la loi en France"
+          tint="blue"
+          paragraphs={[
+            `Un jeu avec tirage au sort organisé par une entreprise pour sa promotion relève de l’<a href="${L121_20}" rel="noopener">article L. 121-20 du Code de la consommation</a> : il n’est interdit que s’il est déloyal au sens de l’article L. 121-1, par exemple trompeur. Un règlement clair, respecté jusqu’à la remise des lots, est la meilleure façon de montrer qu’il ne l’est pas.`,
+            `Le Code de la sécurité intérieure interdit les jeux d’argent et de hasard qui demandent un sacrifice financier aux participants (article L. 320-1), et fait une exception pour ces opérations publicitaires (article L. 320-6, 7°) : <a href="${CSI_2019}" rel="noopener">texte de l’ordonnance du 2 octobre 2019 sur Légifrance</a>. Les tombolas et les lotos suivent des règles à part.`,
+            "Depuis la loi n° 2014-1545 du 20 décembre 2014 (article 54), aucun texte n’impose plus de déposer le règlement chez un huissier, aujourd’hui commissaire de justice, ni d’en suivre un formalisme précis. Le faire reste possible, par exemple pour un jeu doté de lots importants.",
+            `Les données des participants relèvent du RGPD. Selon la <a href="${CNIL}" rel="noopener">CNIL</a>, l’organisateur inscrit le traitement dans son registre, informe les participants et protège leurs données ; aucune déclaration préalable n’est demandée.`,
+            `Sur Instagram, l’organisateur est responsable de la conformité de son jeu, règlement compris, et indique que le jeu n’est ni géré ni parrainé par Instagram : voir les <a href="${INSTAGRAM}" rel="noopener">règles d’Instagram sur les promotions</a>.`,
+            "<em>Cette page donne des repères généraux et ne remplace pas un conseil juridique : pour un cas particulier, adressez-vous à un avocat ou à un commissaire de justice.</em>",
+          ]}
+        />
+        <BandText
+          title="Pourquoi nommer l’outil du tirage dans le règlement"
+          paragraphs={[
+            "Un règlement dit comment les gagnants sont désignés. Écrire avec quel outil, et où vérifier le résultat, coupe court aux soupçons : chacun sait d’avance comment le tirage sera fait.",
+            "Avec le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a>, le tirage peut être enregistré sur realwheelpicker.com avant le premier lancer : il suffit d’activer sa page de preuve publique, désactivée par défaut. Cette page montre l’heure de l’enregistrement et celle du résultat, les gagnants et les suppléants dans l’ordre, le nombre de participants, et combien de tirages ont été faits avec la même liste : un tirage refait jusqu’au « bon » gagnant s’y voit.",
+            "La mention est pré-remplie dans le modèle et un clic la retire : rien ne vous oblige à l’utiliser, ni à mettre un lien vers ce site.",
+          ]}
+        />
+        <BandFaq title="Questions fréquentes" items={FAQ} />
+        <BandLinks
+          title="Pour organiser votre jeu-concours"
+          tint="gold"
+          links={[
+            { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Gagnants, suppléants et page de preuve publique." },
+            { href: "/tirage-au-sort-instagram", title: "Tirage au sort Instagram", desc: "Tous les commentaires d’une publication, en un clic." },
+            { href: "/comment-faire-un-tirage-au-sort", title: "Comment faire un tirage au sort", desc: "La méthode, de la règle à la preuve." },
+            { href: "/verification", title: "Vérifier un tirage", desc: "Ouvrir la page de preuve d’un tirage avec son code." },
+            { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "La roue classique, pour tous les jours." },
+            { href: "/roue-des-noms", title: "Roue des noms", desc: "Un nom au hasard dans une liste." },
+          ]}
+        />
+      </Bands>
+
+      <AdPlaceholder position="bottom" client:visible />
+    </main>
+    <GlobalFooterIsland client:idle lang="fr" />
+  </div>
+</Layout>

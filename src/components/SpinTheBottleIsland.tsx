@@ -66,13 +66,13 @@ const UI: Record<string, {
     key: "Space", spin: "Spin the bottle", spinning: "Spinning…", newCard: "Another one",
     truths: [
       "What is the funniest thing that happened to you this year?", "Who in this room would you call in an emergency?", "What is your most useless talent?",
-      "What was your worst haircut?", "What song do you secretly love?", "What is the last thing you searched on your phone?",
+      "What was your worst haircut?", "What song do you secretly love?", "What did you dream of doing for a living as a kid?",
       "Which teacher or boss did you admire the most?", "What is a food you could eat every day?", "What would you do with a free day tomorrow?",
       "What is the best gift you ever received?", "What is a small thing that always makes you happy?", "Which film can you watch again and again?",
     ],
     dares: [
       "Talk like a pirate until your next turn.", "Do your best impression of someone at the table.", "Sing the chorus of the last song you listened to.",
-      "Show the last photo in your phone (if you dare).", "Do ten squats right now.", "Speak only in questions until your next turn.",
+      "Walk around the table like a model on a catwalk.", "Do ten squats right now.", "Speak only in questions until your next turn.",
       "Invent a dance move and teach it to everyone.", "Tell a joke; if nobody laughs, tell another one.", "Balance a spoon on your nose for ten seconds.",
       "Swap seats with the player on your left.", "Describe your day as a sports commentator.", "Make the whole table laugh in thirty seconds.",
     ],
@@ -83,13 +83,13 @@ const UI: Record<string, {
     key: "Espace", spin: "Tourner la bouteille", spinning: "Elle tourne…", newCard: "Une autre",
     truths: [
       "Quel est le truc le plus drôle qui t'est arrivé cette année ?", "Qui ici appellerais-tu en cas d'urgence ?", "Quel est ton talent le plus inutile ?",
-      "Quelle a été ta pire coupe de cheveux ?", "Quelle chanson adores-tu en secret ?", "Quelle est ta dernière recherche sur ton téléphone ?",
+      "Quelle a été ta pire coupe de cheveux ?", "Quelle chanson adores-tu en secret ?", "Quel métier rêvais-tu de faire enfant ?",
       "Quel prof ou quel chef as-tu le plus admiré ?", "Quel plat pourrais-tu manger tous les jours ?", "Que ferais-tu d'une journée libre demain ?",
       "Quel est le plus beau cadeau que tu aies reçu ?", "Quelle petite chose te rend toujours de bonne humeur ?", "Quel film peux-tu revoir sans te lasser ?",
     ],
     dares: [
       "Parle comme un pirate jusqu'à ton prochain tour.", "Imite quelqu'un autour de la table.", "Chante le refrain de la dernière chanson que tu as écoutée.",
-      "Montre la dernière photo de ton téléphone (si tu l'oses).", "Fais dix squats tout de suite.", "Ne parle qu'en posant des questions jusqu'à ton prochain tour.",
+      "Fais le tour de la table comme un mannequin sur un podium.", "Fais dix squats tout de suite.", "Ne parle qu'en posant des questions jusqu'à ton prochain tour.",
       "Invente un pas de danse et apprends-le à tout le monde.", "Raconte une blague ; si personne ne rit, une autre.", "Garde une cuillère en équilibre sur ton nez dix secondes.",
       "Échange ta place avec le joueur à ta gauche.", "Commente ta journée comme un match de foot.", "Fais rire toute la table en trente secondes.",
     ],

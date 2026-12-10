@@ -37,6 +37,44 @@ function wake(ctx: AudioContext): Promise<void> {
   }
 }
 
+// Every sound of the wheel goes through one bus to the speakers, so that a
+// recording (the vertical video) can take the sound along with the picture.
+let bus: GainNode | null = null;
+function out(ctx: AudioContext): AudioNode {
+  if (!bus || bus.context !== ctx) {
+    bus = ctx.createGain();
+    bus.connect(ctx.destination);
+  }
+  return bus;
+}
+
+// (the music box has a node of its own called `out`)
+const busOf = out;
+
+/** Where one sound goes: the bus, through its own volume when it is not 1 (0 to 1, from the settings). */
+function level(ctx: AudioContext, volume: number): AudioNode {
+  const v = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1;
+  if (v === 1) return out(ctx);
+  const g = ctx.createGain();
+  g.gain.value = v;
+  g.connect(out(ctx));
+  return g;
+}
+
+/** The wheel's sounds as a stream, for a recording; `stop` unplugs it. Null without Web Audio. */
+export function soundStream(): { stream: MediaStream; stop: () => void } | null {
+  const ctx = getCtx();
+  if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
+  try {
+    const dest = ctx.createMediaStreamDestination();
+    const node = out(ctx);
+    node.connect(dest);
+    return { stream: dest.stream, stop: () => { try { node.disconnect(dest); } catch { /* already gone */ } } };
+  } catch {
+    return null;
+  }
+}
+
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!sharedCtx || sharedCtx.state === "closed") {
@@ -85,12 +123,13 @@ export function useWheelSound() {
     return stop;
   }, []);
 
-  const playTick = useCallback((soundKey = "click") => {
+  const playTick = useCallback((soundKey = "click", volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
       const profile = SOUND_PROFILES[soundKey] ?? SOUND_PROFILES.click;
       const t = ctx.currentTime;
+      const dest = level(ctx, volume);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -125,13 +164,13 @@ export function useWheelSound() {
         } else {
           noise.connect(noiseGain);
         }
-        noiseGain.connect(ctx.destination);
+        noiseGain.connect(dest);
         noise.start(t);
         noise.stop(t + profile.decay);
       }
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(dest);
       osc.start(t);
       osc.stop(t + profile.decay + 0.01);
     } catch {
@@ -139,17 +178,18 @@ export function useWheelSound() {
     }
   }, []);
 
-  const playFanfare = useCallback(() => {
+  const playFanfare = useCallback((volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
       // C5, E5, G5, C6
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(dest);
         osc.frequency.value = freq;
         osc.type = "sine";
         const t = ctx.currentTime + i * 0.13;
@@ -168,14 +208,14 @@ export function useWheelSound() {
   // (James Lord Pierpont, 1857, in the public domain), "chime" four rising
   // notes. Each note is a tine: a sine with a bright partial that fades fast,
   // and a soft click. A few sleigh bells shake on the beats.
-  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle") => {
+  const playMusicBox = useCallback((tune: "jingle" | "chime" = "jingle", volume = 1, dest?: AudioNode, at?: number) => {
     try {
       const ctx = getCtx();
-      if (!ctx) return;
+      if (!ctx || volume <= 0) return;
       const out = ctx.createGain();
       out.gain.value = 0.9;
-      out.connect(ctx.destination);
-      const t0 = ctx.currentTime + 0.05;
+      out.connect(dest ?? (volume === 1 ? busOf(ctx) : level(ctx, volume)));
+      const t0 = at ?? ctx.currentTime + 0.05;
       const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -243,5 +283,205 @@ export function useWheelSound() {
     }
   }, []);
 
-  return { playTick, playFanfare, playMusicBox };
+  // Applause: many short claps (band-passed noise grains) at random moments,
+  // denser at first, then thinning out, over about two seconds.
+  const playApplause = useCallback((volume = 1) => {
+    try {
+      const ctx = getCtx();
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
+      const grain = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate);
+      const d = grain.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
+      const t0 = ctx.currentTime + 0.02;
+      const claps = 140;
+      for (let k = 0; k < claps; k++) {
+        // more claps early: the square of a uniform number leans towards 0
+        const u = Math.random();
+        const at = t0 + u * u * 2.1;
+        const src = ctx.createBufferSource();
+        src.buffer = grain;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.value = 900 + Math.random() * 1600;
+        band.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.value = 0.16 * (1 - (at - t0) / 2.6) * (0.6 + Math.random() * 0.4);
+        src.connect(band);
+        band.connect(g);
+        g.connect(dest);
+        src.start(at);
+        src.stop(at + 0.04);
+      }
+    } catch {
+      // Audio API unavailable
+    }
+  }, []);
+
+  // A drum roll that grows for half a second, then a cymbal: short noise hits
+  // ever closer together, and a long high-passed noise for the crash.
+  const playDrumRoll = useCallback((volume = 1) => {
+    try {
+      const ctx = getCtx();
+      if (!ctx || volume <= 0) return;
+      const dest = level(ctx, volume);
+      const make = (seconds: number) => {
+        const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+        const c = b.getChannelData(0);
+        for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+        return b;
+      };
+      const hitBuf = make(0.06);
+      const crashBuf = make(1.6);
+      const t0 = ctx.currentTime + 0.02;
+      const roll = 0.62;
+      let at = t0;
+      let gap = 0.07;
+      while (at < t0 + roll) {
+        const src = ctx.createBufferSource();
+        src.buffer = hitBuf;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.value = 1900;
+        band.Q.value = 0.9;
+        const g = ctx.createGain();
+        const p = (at - t0) / roll;
+        g.gain.setValueAtTime(0.05 + 0.13 * p, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+        src.connect(band);
+        band.connect(g);
+        g.connect(dest);
+        src.start(at);
+        src.stop(at + 0.06);
+        at += gap;
+        gap = Math.max(0.028, gap * 0.93);
+      }
+      // the final hit: a low drum and the cymbal
+      const boom = ctx.createOscillator();
+      const bg = ctx.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(110, at);
+      boom.frequency.exponentialRampToValueAtTime(55, at + 0.25);
+      bg.gain.setValueAtTime(0.3, at);
+      bg.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
+      boom.connect(bg);
+      bg.connect(dest);
+      boom.start(at);
+      boom.stop(at + 0.42);
+      const crash = ctx.createBufferSource();
+      crash.buffer = crashBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 5200;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.0001, at);
+      cg.gain.linearRampToValueAtTime(0.16, at + 0.01);
+      cg.gain.exponentialRampToValueAtTime(0.001, at + 1.5);
+      crash.connect(hp);
+      hp.connect(cg);
+      cg.connect(dest);
+      crash.start(at);
+      crash.stop(at + 1.6);
+    } catch {
+      // Audio API unavailable
+    }
+  }, []);
+
+  /**
+   * Music while the wheel turns, until the returned function is called (it
+   * fades out in a quarter of a second). "jingle": the music box's refrain of
+   * Jingle Bells, again and again; "suspense": a heartbeat on a low drum with
+   * a soft hi-hat, a little faster each bar.
+   */
+  const startMusic = useCallback((kind: string, volume = 1): (() => void) => {
+    const ctx = getCtx();
+    if (!ctx || volume <= 0 || (kind !== "jingle" && kind !== "suspense")) return () => {};
+    const gain = ctx.createGain();
+    gain.gain.value = Math.min(1, Math.max(0, volume)) * (kind === "jingle" ? 0.7 : 0.9);
+    gain.connect(out(ctx));
+    let next = ctx.currentTime + 0.05;
+    let bar = 0;
+    let stopped = false;
+    const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const thump = (at: number, peak: number) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(95, at);
+      o.frequency.exponentialRampToValueAtTime(48, at + 0.18);
+      g.gain.setValueAtTime(peak, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+      o.connect(g);
+      g.connect(gain);
+      o.start(at);
+      o.stop(at + 0.3);
+    };
+    const hat = (at: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 7000;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.035, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(gain);
+      src.start(at);
+      src.stop(at + 0.05);
+    };
+    // Schedules a little ahead of time, so a busy page does not stutter.
+    const schedule = () => {
+      if (stopped) return;
+      while (next < ctx.currentTime + 0.6) {
+        if (kind === "jingle") {
+          playMusicBox("jingle", 1, gain, next);
+          next += 13 * 0.21 + 0.42;
+        } else {
+          const beat = Math.max(0.42, 0.8 - bar * 0.03);
+          thump(next, 0.32);
+          thump(next + beat * 0.28, 0.22);
+          hat(next + beat * 0.5);
+          hat(next + beat * 0.75);
+          next += beat;
+          bar++;
+        }
+      }
+    };
+    schedule();
+    const timer = window.setInterval(schedule, 150);
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      window.clearInterval(timer);
+      const t = ctx.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0, t + 0.25);
+      window.setTimeout(() => { try { gain.disconnect(); } catch { /* gone */ } }, 600);
+    };
+  }, [playMusicBox]);
+
+  /** The winner's sound chosen in the settings (WIN_SOUNDS), at a volume from 0 to 1. */
+  const playWin = useCallback((kind: string = "fanfare", volume = 1) => {
+    switch (kind) {
+      case "chime": playMusicBox("chime", volume); break;
+      case "jingle": playMusicBox("jingle", volume); break;
+      case "applause": playApplause(volume); break;
+      case "drum": playDrumRoll(volume); break;
+      default: playFanfare(volume);
+    }
+  }, [playApplause, playDrumRoll, playFanfare, playMusicBox]);
+
+  return { playTick, playFanfare, playMusicBox, playWin, startMusic };
 }
+
+/** The winner's sounds offered in the settings, in their order there. */
+export const WIN_SOUNDS = ["fanfare", "chime", "jingle", "applause", "drum"] as const;
+export type WinSound = (typeof WIN_SOUNDS)[number];
+
+/** The music offered while the wheel turns, in the settings' order. */
+export const SPIN_MUSIC = ["none", "jingle", "suspense"] as const;

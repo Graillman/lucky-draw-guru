@@ -1,5 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Minus, Plus } from "lucide-react";
+import { wheelModeWords } from "@/i18n/wheelModes";
 
 interface WinnersCountInputProps {
   count: number;
@@ -10,24 +11,15 @@ interface WinnersCountInputProps {
   disabled?: boolean;
 }
 
-// Names of the − and + buttons, read by screen readers ("−1" said nothing of what it changes).
-const STEP_LABELS: Record<string, [string, string]> = {
-  en: ["Fewer winners", "More winners"],
-  fr: ["Moins de gagnants", "Plus de gagnants"],
-  es: ["Menos ganadores", "Más ganadores"],
-  de: ["Weniger Gewinner", "Mehr Gewinner"],
-  pt: ["Menos vencedores", "Mais vencedores"],
-  it: ["Meno vincitori", "Più vincitori"],
-};
-
 // One row of the options list: label on the left, stepper on the right.
 export function WinnersCountInput({ count, onCountChange, maxWinners, disabled = false }: WinnersCountInputProps) {
-  const { t, language } = useLanguage();
-  const [fewer, more] = STEP_LABELS[language] ?? STEP_LABELS.en;
+  const { language } = useLanguage();
+  // Words in every language of the site (the − and + buttons are named for screen readers).
+  const { winners, fewer, more } = wheelModeWords(language);
 
   return (
     <div className="opt-row">
-      <span className="opt-label" id="winners-count-label">{t.numberOfWinners}</span>
+      <span className="opt-label" id="winners-count-label">{winners}</span>
       <div className="stepper" role="group" aria-labelledby="winners-count-label">
         <button type="button" onClick={() => count > 1 && onCountChange(count - 1)} disabled={disabled || count <= 1} aria-label={fewer}>
           <Minus className="w-4 h-4" aria-hidden="true" />

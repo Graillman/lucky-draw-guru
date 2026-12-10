@@ -8,16 +8,15 @@ import BandLinks from '@/components/bands/BandLinks.astro';
 import { POSTS, SHELVES, type Post } from '@/data/blogPosts';
 
 const title = "Blog: Giveaway Guides, Wheel Ideas and Classroom Tips";
-const description = "In-depth guides on running giveaways, using random pickers in classrooms, splitting teams fairly, and getting the most from every spin wheel tool.";
+const description = "Guides to giveaways on every platform, fair draws and raffles, classroom wheels, fair teams and ready-made wheels for home and parties.";
 const canonical = "/blog";
 
-// Shelves of the page. Giveaway guides are split in two: one per platform,
-// and the ones about running any giveaway well.
+// Shelves of the page. Giveaway guides are split in two: one per platform
+// (and the guide to every other platform), and the ones about running any
+// giveaway well.
 const PLATFORM = new Set([
-  "/blog/how-to-run-instagram-giveaway", "/blog/instagram-stories-giveaway", "/blog/tiktok-giveaway-guide",
-  "/blog/youtube-giveaway-guide", "/blog/twitter-giveaway-guide", "/blog/facebook-giveaway-guide",
-  "/blog/twitch-giveaway-guide", "/blog/reddit-giveaway-guide", "/blog/linkedin-giveaway-guide",
-  "/blog/snapchat-giveaway-guide", "/blog/discord-giveaway-guide", "/blog/pinterest-giveaway-guide",
+  "/blog/how-to-run-instagram-giveaway", "/blog/tiktok-giveaway-guide", "/blog/youtube-giveaway-guide",
+  "/blog/twitter-giveaway-guide", "/blog/facebook-giveaway-guide", "/blog/online-giveaway-guide",
 ]);
 const platforms = POSTS.filter((p) => PLATFORM.has(p.slug));
 const running = POSTS.filter((p) => p.tag === "Giveaways" && !PLATFORM.has(p.slug));
@@ -26,11 +25,11 @@ const school = POSTS.filter((p) => p.tag === "Education" || p.tag === "Teams");
 const how = POSTS.filter((p) => p.tag === "Tools");
 
 const SECTIONS = [
-  { id: "platforms", title: "Pick a winner on every platform", lede: "Collecting the entries is the hard part, and every network hides its comments differently. One guide per platform, with the rules each one sets for giveaways.", posts: platforms, compact: true },
-  { id: "giveaways", title: "Run a giveaway people trust", lede: "Rules, legal requirements, a draw anyone can check, and what to do when the winner never answers.", posts: running, tint: "gold" },
-  { id: "ideas", title: "Wheel ideas for home and parties", lede: "Ready-made lists for the decisions nobody wants to make: chores, dinner, game night, workouts, the next book.", posts: ideas },
-  { id: "classroom", title: "Classroom and teams", lede: "Calling on students fairly, splitting a group into teams and running a school raffle.", posts: school, tint: "blue" },
-  { id: "how-it-works", title: "How the wheel works", lede: "What makes a draw random, how weights change the odds, and how the free spinner tools compare.", posts: how },
+  { id: "platforms", title: "Giveaways on every platform", lede: "Each network has its own rules for giveaways and its own way of hiding the entries. A guide for each of the big five, and one that sets every platform's rules side by side, from Twitch and Discord to Reddit and Pinterest.", posts: platforms, compact: true },
+  { id: "giveaways", title: "Run a giveaway people trust", lede: "A draw anyone can check, the announcement and the backups, what the law asks, office prize draws and raffles for a good cause.", posts: running, tint: "gold" },
+  { id: "ideas", title: "Wheel ideas for home and parties", lede: "Ready-made wheels and the rules that make them work: dinner, chores, game night, truth or dare, the next book, Secret Santa.", posts: ideas },
+  { id: "classroom", title: "Classroom and teams", lede: "Calling on students fairly, class jobs and review games, and splitting any group into fair teams.", posts: school, tint: "blue" },
+  { id: "how-it-works", title: "How the wheel works", lede: "What makes a draw random, and how weights turn into odds.", posts: how },
 ] as const;
 
 const fmtMonth = (iso: string) =>
@@ -81,7 +80,7 @@ const jsonLd = {
             <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span>
           </nav>
           <h1 class="blog-title">Guides for fair draws, giveaways and game nights</h1>
-          <p class="blog-lede">{POSTS.length} guides written to be used: picking a winner on every platform, running a raffle within the rules, and ready-made wheels for chores, dinner, workouts and the classroom.</p>
+          <p class="blog-lede">{POSTS.length} guides written to be used: giveaways on every platform and the rules behind them, draws you can prove, raffles for a good cause, and ready-made wheels for the classroom, dinner, chores and game night.</p>
           <nav class="shelf-nav" aria-label="Shelves">
             {SECTIONS.map((s) => (
               <a href={`#${s.id}`}>

@@ -6,6 +6,12 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
     preview: "#e0452f",
     colors: ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"],
   },
+  // December: holly red and pine, brass and cream, a frosted blue.
+  christmas: {
+    label: "Christmas",
+    preview: "#c8323f",
+    colors: ["#c8323f", "#1f6b45", "#e3bb5c", "#f3ead8", "#8c1d2b", "#2f8f5b", "#d9a441", "#cfe3ee"],
+  },
   classic: {
     label: "Classic",
     preview: "#e53e3e",
@@ -114,15 +120,6 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
       "hsl(20,100%,40%)", "hsl(275,55%,30%)",
     ],
   },
-  christmas: {
-    label: "Christmas",
-    preview: "#c0392b",
-    colors: [
-      "hsl(355,80%,42%)", "hsl(142,60%,32%)", "hsl(44,100%,55%)", "hsl(350,85%,38%)",
-      "hsl(138,65%,28%)", "hsl(42,100%,50%)", "hsl(358,75%,45%)", "hsl(145,58%,35%)",
-      "hsl(40,100%,52%)", "hsl(352,80%,40%)",
-    ],
-  },
   cosmic: {
     label: "Cosmic",
     preview: "#7b2ff7",
@@ -153,13 +150,28 @@ export const WHEEL_THEMES: Record<string, { label: string; preview: string; colo
 };
 
 // Theme names in the other languages, by theme id (English: the `label` above).
-// Languages without a list show the English names.
 const THEME_NAMES: Record<string, Record<string, string>> = {
   fr: { signature: "Signature", classic: "Classique", candy: "Bonbon", ocean: "Océan", fire: "Feu", forest: "Forêt", sunset: "Coucher de soleil", neon: "Néon", gold: "Or", pastel: "Pastel", galaxy: "Galaxie", mono: "Noir et blanc", halloween: "Halloween", christmas: "Noël", cosmic: "Cosmique", tropical: "Tropical", rose: "Or rose" },
   es: { signature: "Original", classic: "Clásico", candy: "Caramelo", ocean: "Océano", fire: "Fuego", forest: "Bosque", sunset: "Atardecer", neon: "Neón", gold: "Oro", pastel: "Pastel", galaxy: "Galaxia", mono: "Blanco y negro", halloween: "Halloween", christmas: "Navidad", cosmic: "Cósmico", tropical: "Tropical", rose: "Oro rosa" },
   de: { signature: "Original", classic: "Klassisch", candy: "Bonbon", ocean: "Ozean", fire: "Feuer", forest: "Wald", sunset: "Sonnenuntergang", neon: "Neon", gold: "Gold", pastel: "Pastell", galaxy: "Galaxie", mono: "Schwarz-Weiß", halloween: "Halloween", christmas: "Weihnachten", cosmic: "Kosmisch", tropical: "Tropisch", rose: "Roségold" },
   pt: { signature: "Original", classic: "Clássico", candy: "Doce", ocean: "Oceano", fire: "Fogo", forest: "Floresta", sunset: "Pôr do sol", neon: "Neon", gold: "Ouro", pastel: "Pastel", galaxy: "Galáxia", mono: "Preto e branco", halloween: "Halloween", christmas: "Natal", cosmic: "Cósmico", tropical: "Tropical", rose: "Ouro rosé" },
   it: { signature: "Originale", classic: "Classico", candy: "Caramella", ocean: "Oceano", fire: "Fuoco", forest: "Foresta", sunset: "Tramonto", neon: "Neon", gold: "Oro", pastel: "Pastello", galaxy: "Galassia", mono: "Bianco e nero", halloween: "Halloween", christmas: "Natale", cosmic: "Cosmico", tropical: "Tropicale", rose: "Oro rosa" },
+  ja: { signature: "シグネチャー", christmas: "クリスマス", classic: "クラシック", candy: "キャンディ", ocean: "オーシャン", fire: "ファイア", forest: "フォレスト", sunset: "サンセット", neon: "ネオン", gold: "ゴールド", pastel: "パステル", galaxy: "ギャラクシー", mono: "モノクロ", halloween: "ハロウィン", cosmic: "コズミック", tropical: "トロピカル", rose: "ローズゴールド" },
+  ko: { signature: "시그니처", christmas: "크리스마스", classic: "클래식", candy: "캔디", ocean: "오션", fire: "파이어", forest: "포레스트", sunset: "선셋", neon: "네온", gold: "골드", pastel: "파스텔", galaxy: "갤럭시", mono: "흑백", halloween: "핼러윈", cosmic: "코스믹", tropical: "트로피컬", rose: "로즈골드" },
+  zh: { signature: "招牌", christmas: "圣诞", classic: "经典", candy: "糖果", ocean: "海洋", fire: "火焰", forest: "森林", sunset: "日落", neon: "霓虹", gold: "金色", pastel: "粉彩", galaxy: "银河", mono: "黑白", halloween: "万圣节", cosmic: "宇宙", tropical: "热带", rose: "玫瑰金" },
+  ru: { signature: "Фирменная", christmas: "Рождество", classic: "Классика", candy: "Конфеты", ocean: "Океан", fire: "Огонь", forest: "Лес", sunset: "Закат", neon: "Неон", gold: "Золото", pastel: "Пастель", galaxy: "Галактика", mono: "Чёрно-белая", halloween: "Хэллоуин", cosmic: "Космос", tropical: "Тропики", rose: "Розовое золото" },
+  pl: { signature: "Firmowy", christmas: "Święta", classic: "Klasyczny", candy: "Cukierki", ocean: "Ocean", fire: "Ogień", forest: "Las", sunset: "Zachód słońca", neon: "Neon", gold: "Złoto", pastel: "Pastele", galaxy: "Galaktyka", mono: "Czarno-biały", halloween: "Halloween", cosmic: "Kosmos", tropical: "Tropiki", rose: "Różowe złoto" },
+  tr: { signature: "İmza", christmas: "Noel", classic: "Klasik", candy: "Şeker", ocean: "Okyanus", fire: "Ateş", forest: "Orman", sunset: "Gün batımı", neon: "Neon", gold: "Altın", pastel: "Pastel", galaxy: "Galaksi", mono: "Siyah beyaz", halloween: "Cadılar Bayramı", cosmic: "Kozmik", tropical: "Tropikal", rose: "Roz altın" },
+  nl: { signature: "Signature", christmas: "Kerst", classic: "Klassiek", candy: "Snoep", ocean: "Oceaan", fire: "Vuur", forest: "Bos", sunset: "Zonsondergang", neon: "Neon", gold: "Goud", pastel: "Pastel", galaxy: "Melkweg", mono: "Zwart-wit", halloween: "Halloween", cosmic: "Kosmisch", tropical: "Tropisch", rose: "Roségoud" },
+  id: { signature: "Khas", christmas: "Natal", classic: "Klasik", candy: "Permen", ocean: "Samudra", fire: "Api", forest: "Hutan", sunset: "Senja", neon: "Neon", gold: "Emas", pastel: "Pastel", galaxy: "Galaksi", mono: "Hitam putih", halloween: "Halloween", cosmic: "Kosmik", tropical: "Tropis", rose: "Emas mawar" },
+  vi: { signature: "Đặc trưng", christmas: "Giáng sinh", classic: "Cổ điển", candy: "Kẹo", ocean: "Đại dương", fire: "Lửa", forest: "Rừng", sunset: "Hoàng hôn", neon: "Neon", gold: "Vàng", pastel: "Pastel", galaxy: "Thiên hà", mono: "Đen trắng", halloween: "Halloween", cosmic: "Vũ trụ", tropical: "Nhiệt đới", rose: "Vàng hồng" },
+  ar: { signature: "المميز", christmas: "عيد الميلاد", classic: "كلاسيكي", candy: "حلوى", ocean: "محيط", fire: "نار", forest: "غابة", sunset: "غروب", neon: "نيون", gold: "ذهبي", pastel: "باستيل", galaxy: "مجرة", mono: "أبيض وأسود", halloween: "هالوين", cosmic: "كوني", tropical: "استوائي", rose: "ذهبي وردي" },
+  th: { signature: "ซิกเนเจอร์", christmas: "คริสต์มาส", classic: "คลาสสิก", candy: "ลูกกวาด", ocean: "มหาสมุทร", fire: "ไฟ", forest: "ป่า", sunset: "พระอาทิตย์ตก", neon: "นีออน", gold: "ทอง", pastel: "พาสเทล", galaxy: "กาแล็กซี", mono: "ขาวดำ", halloween: "ฮาโลวีน", cosmic: "คอสมิก", tropical: "ทรอปิคอล", rose: "โรสโกลด์" },
+  hi: { signature: "सिग्नेचर", christmas: "क्रिसमस", classic: "क्लासिक", candy: "कैंडी", ocean: "समुद्र", fire: "आग", forest: "जंगल", sunset: "सूर्यास्त", neon: "नियॉन", gold: "सुनहरा", pastel: "पेस्टल", galaxy: "आकाशगंगा", mono: "श्वेत-श्याम", halloween: "हैलोवीन", cosmic: "कॉस्मिक", tropical: "ट्रॉपिकल", rose: "रोज़ गोल्ड" },
+  uk: { signature: "Фірмова", christmas: "Різдво", classic: "Класика", candy: "Цукерки", ocean: "Океан", fire: "Вогонь", forest: "Ліс", sunset: "Захід сонця", neon: "Неон", gold: "Золото", pastel: "Пастель", galaxy: "Галактика", mono: "Чорно-біла", halloween: "Гелловін", cosmic: "Космос", tropical: "Тропіки", rose: "Рожеве золото" },
+  sv: { signature: "Signatur", christmas: "Jul", classic: "Klassisk", candy: "Godis", ocean: "Hav", fire: "Eld", forest: "Skog", sunset: "Solnedgång", neon: "Neon", gold: "Guld", pastel: "Pastell", galaxy: "Galax", mono: "Svartvit", halloween: "Halloween", cosmic: "Kosmisk", tropical: "Tropisk", rose: "Roséguld" },
+  cs: { signature: "Typický", christmas: "Vánoce", classic: "Klasický", candy: "Bonbon", ocean: "Oceán", fire: "Oheň", forest: "Les", sunset: "Západ slunce", neon: "Neon", gold: "Zlato", pastel: "Pastel", galaxy: "Galaxie", mono: "Černobílý", halloween: "Halloween", cosmic: "Kosmický", tropical: "Tropický", rose: "Růžové zlato" },
+  ro: { signature: "Semnătură", christmas: "Crăciun", classic: "Clasic", candy: "Bomboane", ocean: "Ocean", fire: "Foc", forest: "Pădure", sunset: "Apus", neon: "Neon", gold: "Auriu", pastel: "Pastel", galaxy: "Galaxie", mono: "Alb-negru", halloween: "Halloween", cosmic: "Cosmic", tropical: "Tropical", rose: "Aur roz" },
 };
 
 /** Name of a theme in a language, for the theme pickers (CustomizePanel, SimpleWheelIsland). */

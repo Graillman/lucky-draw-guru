@@ -1,0 +1,187 @@
+---
+// One truth-or-dare page, in one language. Texts: data/truthOrDare/pages/<lang>.ts;
+// cards: data/truthOrDare/decks/<lang>.ts; the game: TruthOrDareIsland.
+// A new language needs its cards file, its texts file (data/truthOrDare/pages) and
+// its page file (src/pages/<slug>.astro): nothing here changes.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import TruthOrDareIsland from '@/components/TruthOrDareIsland';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandText from '@/components/bands/BandText.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import { bandClasses } from '@/components/bands/bandClasses';
+import { TOD_PAGES, TOD_HREFLANG } from '@/data/truthOrDarePages';
+import { TOD_DECK_IDS, TOD_DECK_PAINT, TOD_LIGHT_PAINT, PLAYER, countDecks, type TodDecks, type TodKind, type TodDeckId } from '@/data/truthOrDare/types';
+import { LANG_META, type SiteLang } from '@/i18n/langs';
+import { homePath } from '@/i18n/nav';
+import '@/styles/tod.css';
+
+interface Props { lang: SiteLang }
+const { lang } = Astro.props;
+const page = TOD_PAGES[lang];
+if (!page) throw new Error(`No truth-or-dare page for "${lang}": add src/data/truthOrDare/pages/${lang}.ts`);
+const game = page.game;
+
+// The cards of the page's language, read at build time for the lists below
+// (the game loads its own copy in the browser, after the page).
+const FILES = import.meta.glob<{ default: TodDecks }>('../data/truthOrDare/decks/*.ts', { eager: true });
+const file = FILES[`../data/truthOrDare/decks/${lang}.ts`];
+if (!file) throw new Error(`No cards for "${lang}": add src/data/truthOrDare/decks/${lang}.ts`);
+const decks = file.default;
+const counts = countDecks(decks);
+let total = 0;
+for (const id of TOD_DECK_IDS) for (const kind of ['truth', 'dare'] as const) total += counts[id][kind].reduce((a, b) => a + b, 0);
+const count = new Intl.NumberFormat(page.locale.replace('_', '-')).format(total);
+const fill = (text: string) => text.split('{count}').join(count);
+
+const title = fill(page.title);
+const description = fill(page.description);
+const url = `https://realwheelpicker.com${page.path}`;
+// Home page written in the page's language (/tirage-au-sort, /ja…).
+const home = homePath(lang);
+const homeUrl = `https://realwheelpicker.com${home === '/' ? '' : home}`;
+
+/** The cards printed in a deck's list: those marked `pick`. */
+const picks = (deck: TodDeckId, kind: TodKind) => (decks[deck]?.[kind] ?? []).filter((c) => c.pick);
+/** A card's text cut around {player}, which the lists show as the language's stand-in. */
+const parts = (text: string) => text.split(PLAYER);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": page.h1,
+      "url": url,
+      "description": description,
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "All",
+      "isAccessibleForFree": true,
+      "inLanguage": page.hreflang,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": page.currency },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": page.faq.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": page.homeLabel, "item": homeUrl },
+        { "@type": "ListItem", "position": 2, "name": page.crumb, "item": url },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={page.path}
+  locale={page.locale}
+  jsonLd={jsonLd}
+  hreflangLinks={TOD_HREFLANG}
+  dir={LANG_META[lang]?.dir}
+>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang={lang} />
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10 md:space-y-14">
+      <section class="page-hero">
+        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">{page.h1}</h1>
+        <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">{fill(page.lead)}</p>
+      </section>
+
+      {/* The game: the wheel as large as the screen allows, the score on its left, the settings on its right. */}
+      <TruthOrDareIsland client:load lang={lang} ui={game} counts={counts} defaultDecks={page.defaultDecks} />
+
+      <Bands class="tod-page-body">
+        <BandSteps title={page.stepsTitle} steps={page.steps} />
+
+        {/* The best cards of each deck, in the HTML: what people search for. */}
+        <section class:list={[...bandClasses({ tint: 'jade' }), 'tod-lists']} id="questions">
+          <h2 class="band-title">{page.listsTitle}</h2>
+          <p class="band-lede">{page.listsLede}</p>
+          <nav class="tod-jump" aria-label={page.listsJump}>
+            {TOD_DECK_IDS.map((id) => (
+              <a href={`#q-${id}`} class:list={[TOD_LIGHT_PAINT.includes(id) && 'is-light']} style={`--paint: ${TOD_DECK_PAINT[id]}`}>{game.deckNames[id]}</a>
+            ))}
+          </nav>
+          {TOD_DECK_IDS.map((id) => (
+            <section class:list={['tod-deck', TOD_LIGHT_PAINT.includes(id) && 'is-light']} id={`q-${id}`} style={`--paint: ${TOD_DECK_PAINT[id]}`}>
+              <div class="tod-deck-head">
+                <h3>{page.decks[id].title}</h3>
+                <p>{page.decks[id].text}</p>
+                <button type="button" class="tod-deck-play" data-tod-deck={id}>{page.listsPlay}</button>
+              </div>
+              <div class="tod-deck-cols">
+                {(['truth', 'dare'] as const).map((kind) => (
+                  <div class:list={['tod-col', `is-${kind}`]}>
+                    <h4><span aria-hidden="true">{kind === 'truth' ? '?' : '!'}</span>{kind === 'truth' ? page.listsTruths : page.listsDares}</h4>
+                    <ul>
+                      {picks(id, kind).map((card) => (
+                        <li>
+                          {parts(card.text).map((part, i) => (
+                            <Fragment>{i > 0 && <span class="tod-who">{game.playerFallback}</span>}{part}</Fragment>
+                          ))}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+          <script is:inline>
+            // One deck at a time (all of them are in the page; without scripts all are shown):
+            // the row of decks switches the list. "Play these cards" sets the game to that
+            // deck and brings the page back up to it.
+            (function () {
+              var band = document.currentScript.parentNode;
+              var links = band.querySelectorAll('.tod-jump a');
+              var decks = band.querySelectorAll('.tod-deck');
+              if (!links.length || !decks.length) return;
+              function show(id) {
+                for (var i = 0; i < decks.length; i++) decks[i].hidden = decks[i].id !== id;
+                for (var j = 0; j < links.length; j++) links[j].setAttribute('aria-current', links[j].getAttribute('href') === '#' + id ? 'true' : 'false');
+              }
+              var start = location.hash && band.querySelector('.tod-deck' + location.hash.replace(/[^#\w-]/g, ''));
+              show(start ? start.id : decks[0].id);
+              band.classList.add('is-tabbed');
+              band.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target : e.target.parentNode;
+                var link = t.closest('.tod-jump a');
+                if (link) {
+                  e.preventDefault();
+                  show(link.getAttribute('href').slice(1));
+                  return;
+                }
+                var b = t.closest('[data-tod-deck]');
+                if (!b) return;
+                window.dispatchEvent(new CustomEvent('rwp:tod-deck', { detail: b.getAttribute('data-tod-deck') }));
+                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+              });
+            })();
+          </script>
+        </section>
+
+        <BandText title={page.safetyTitle} paragraphs={page.safety} />
+        <BandFacts title={page.rulesTitle} lede={page.rulesLede} layout="list" tint="blue" items={page.rules} />
+        <BandFaq title={page.faqTitle} items={page.faq} />
+        <BandLinks title={page.linksTitle} tint="gold" links={page.links} />
+      </Bands>
+    </main>
+
+    <GlobalFooterIsland client:idle lang={lang} />
+  </div>
+</Layout>

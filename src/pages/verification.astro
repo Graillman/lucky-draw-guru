@@ -1,0 +1,613 @@
+---
+// The proof page of an official draw: realwheelpicker.com/v/<id>, served by
+// functions/v/[id].js (which also writes the draw's title and winners into the
+// link preview), or /verification?id=<id>. Without an id: a form to open one.
+//
+// The script reads the public record (lib/drawRecords.ts) and checks it again
+// in the visitor's browser (lib/wheel/fair.ts): the seed against the
+// fingerprint registered before the spin, the places drawn from seed + salt,
+// and the names when the list is published or pasted by the visitor. The
+// page speaks the record's language (French or English), with a switch.
+// Never indexed; no ads (Layout bare): it is a document organisers link to.
+import Layout from '@/layouts/Layout.astro';
+
+const STR = {
+  fr: {
+    docTitle: '{title} · Tirage vérifié · Real Wheel Picker',
+    docTitlePending: '{title} · Tirage enregistré · Real Wheel Picker',
+    docTitleBase: 'Vérifier un tirage au sort · Real Wheel Picker',
+    homeHref: '/tirage-au-sort',
+    kicker: 'Registre public des tirages',
+    recordNo: 'n° {id}',
+    loading: 'Lecture de l’enregistrement…',
+    missingTitle: 'Aucun tirage n’a ce code',
+    missingText: 'Vérifiez le lien : un code compte 10 caractères, et les majuscules comptent.',
+    errorTitle: 'Le registre ne répond pas',
+    errorText: 'L’enregistrement ne peut pas être lu pour le moment. Réessayez dans un instant.',
+    retry: 'Réessayer',
+    lookupTitle: 'Vérifier un tirage au sort',
+    lookupText: 'Un tirage officiel fait sur Real Wheel Picker a une page de preuve publique si son organisateur l’a activée. Collez son lien, ou son code de 10 caractères.',
+    lookupLabel: 'Lien ou code du tirage',
+    lookupPh: 'realwheelpicker.com/v/…',
+    lookupGo: 'Ouvrir',
+    lookupBad: 'Ce n’est ni un lien ni un code de tirage.',
+    defaultTitle: 'Tirage au sort',
+    by: 'Organisé par {org}',
+    byNote: '(nom indiqué par l’organisateur)',
+    stampOk: '✓ Tirage vérifié',
+    stampPending: 'Enregistré · tirage en cours',
+    stampBad: '✗ Ne se vérifie pas',
+    stampStale: 'Résultat jamais publié',
+    winner: 'Gagnant',
+    winnerK: 'Gagnant n°{k}',
+    altK: 'Suppléant n°{k}',
+    place: 'n° {p} sur {n}',
+    registered: 'Enregistré',
+    revealed: 'Résultat publié',
+    notYet: 'pas encore',
+    clock: 'horloge de realwheelpicker.com',
+    entries: 'Participants',
+    entriesVal: '{n} · chances égales',
+    drawsVal: '{w} · {a}',
+    winnersN1: '1 gagnant',
+    winnersN: '{n} gagnants',
+    altsN0: 'aucun suppléant',
+    altsN1: '1 suppléant',
+    altsN: '{n} suppléants',
+    sameList: 'Même liste, 24 h avant ou après',
+    sameNone: 'aucun autre tirage',
+    sameOne: '1 autre tirage',
+    sameMany: '{k} autres tirages',
+    when: '{date} à {time}',
+    pendingText: 'Le tirage est enregistré : son résultat ne peut plus changer. Il s’affichera ici après le dernier lancer ; cette page vérifie toutes les 15 secondes.',
+    pendingStopped: 'Le résultat n’est pas encore publié. Rechargez la page pour vérifier à nouveau.',
+    staleText: 'Ce tirage a été enregistré le {date} mais son résultat n’a jamais été publié. Un tirage sans résultat publié ne désigne personne : demandez à l’organisateur le lien du tirage qui a désigné les gagnants.',
+    checksTitle: 'Ce que votre navigateur vient de vérifier',
+    chkSeed: 'La graine révélée après le tirage a bien l’empreinte enregistrée le {when}, avant le premier lancer.',
+    chkSeedBad: 'La graine révélée n’a pas l’empreinte enregistrée.',
+    chkPlaces: 'Avec le sel tiré par le serveur à l’enregistrement, cette graine désigne les places {places} de la liste, comme enregistré.',
+    chkPlacesBad: 'Cette graine ne désigne pas les places enregistrées.',
+    chkList: 'La liste publiée a l’empreinte enregistrée, et ces places y désignent bien les noms ci-dessus.',
+    chkListBad: 'La liste publiée ne correspond pas à l’empreinte enregistrée ou aux noms publiés.',
+    chkServer: 'La liste n’est pas publiée. Au moment du résultat, realwheelpicker.com a vérifié que la liste envoyée par l’organisateur avait l’empreinte enregistrée et en a recalculé les gagnants. Avec votre copie de la liste, vous pouvez refaire ce calcul ci-dessous.',
+    chkPending: 'L’empreinte de la graine et celle de la liste sont enregistrées depuis le {when}. La graine sera révélée après le dernier lancer : elle devra avoir cette empreinte.',
+    chkSameNone: 'Aucun autre tirage n’a été enregistré avec cette même liste dans les 24 heures avant ou après celui-ci.',
+    chkSameSome: 'D’autres tirages ont été enregistrés avec cette même liste dans les 24 heures avant ou après celui-ci. Un tirage refait jusqu’au « bon » gagnant laisse cette trace ; un tirage d’essai, ou une liste courante comme des numéros de 1 à 100, aussi.',
+    sameRevealed: 'résultat publié',
+    sameHidden: 'résultat non publié',
+    sameTitle: 'même nom de tirage',
+    sameThis: 'ce tirage',
+    mineTitle: 'Vérifier avec votre copie de la liste',
+    mineText: 'Collez la liste des participants, un par ligne, dans l’ordre du tirage. Votre navigateur calcule son empreinte et retrouve les noms tirés. Rien n’est envoyé.',
+    mineLabel: 'Liste des participants',
+    mineGo: 'Vérifier cette liste',
+    mineOk: 'C’est bien la liste du tirage ({n} participants). Aux places tirées, elle donne : {names}.',
+    mineSame: 'Ce sont les noms publiés.',
+    mineDiff: 'Ce ne sont pas les noms publiés.',
+    mineBad: 'Cette liste n’a pas l’empreinte enregistrée : ce n’est pas exactement la liste du tirage. Un nom en plus ou en moins, un autre ordre ou une autre orthographe suffisent à changer l’empreinte.',
+    mineCount: 'Elle compte {m} participants ; la liste du tirage en comptait {n}.',
+    namesTitle: 'Liste publiée des participants ({n})',
+    techTitle: 'Détails techniques',
+    tFingerprint: 'Empreinte (SHA-256 de la graine)',
+    tSalt: 'Sel du serveur',
+    tSeed: 'Graine',
+    tSeedPending: 'révélée après le dernier lancer',
+    tListHash: 'Empreinte de la liste (SHA-256 des noms en JSON)',
+    tFormula: 'Tirage n° k, à partir de 0 : SHA-256(graine ‖ sel ‖ empreinte de la liste ‖ k) ; les 53 premiers bits, divisés par 2^53, donnent u ; le nom tiré est le n° ⌊u × noms restants⌋ parmi les noms restants, puis il quitte la liste.',
+    tHow: 'Comment fonctionne le tirage officiel',
+    tHowHref: '/tirage-au-sort-professionnel',
+    shareTitle: 'Le lien de cette page',
+    shareText: 'Mettez-le dans l’annonce des gagnants ou dans votre règlement : chacun pourra vérifier le tirage.',
+    badgeTitle: 'Un badge, si vous le souhaitez',
+    badgeText: 'Facultatif : la page de preuve se suffit à elle-même. Ce code affiche le badge sur votre site et renvoie ici.',
+    badgeCode: 'Badge (HTML)',
+    textCode: 'Lien texte (HTML)',
+    badgeLater: 'Le badge sera proposé ici quand le résultat sera publié.',
+    badgeAlt: 'Tirage vérifié sur Real Wheel Picker',
+    badgeSrc: '/badge/tirage-verifie.svg',
+    linkText: 'Tirage vérifié sur Real Wheel Picker',
+    copy: 'Copier',
+    copied: 'Copié',
+    aboutTitle: 'Comment ça marche',
+    about1: 'Avant le premier lancer, le navigateur de l’organisateur tire une graine secrète et envoie son empreinte à realwheelpicker.com, avec la liste. Le serveur note l’heure, garde l’empreinte de la liste (pas les noms, sauf si l’organisateur choisit de les publier) et tire un sel au hasard.',
+    about2: 'Les gagnants découlent de la graine, du sel et de la liste. L’organisateur ne peut pas choisir une graine qui avantage quelqu’un, puisque le sel arrive après l’empreinte ; le serveur non plus, puisqu’il ne connaît la graine qu’à la fin.',
+    about3: 'Après le dernier lancer, la graine est révélée. Le serveur vérifie qu’elle a l’empreinte enregistrée, recalcule les gagnants et les publie ici, une seule fois. Refaire le tirage oblige à en enregistrer un autre, qui apparaît alors parmi les tirages faits avec la même liste.',
+    limitsTitle: 'Ce que cette page ne prouve pas',
+    limits: 'Elle ne dit pas si la liste contenait tous les participants, ni s’ils remplissaient les conditions du jeu : c’est à l’organisateur de le garantir, et à chacun de vérifier sa présence quand la liste est publiée. Ce n’est pas un constat de commissaire de justice.',
+    ctaOwn: 'Faire un tirage officiel',
+    ctaOwnHref: '/tirage-au-sort-professionnel',
+    ctaRules: 'Modèle de règlement de jeu-concours',
+    ctaRulesHref: '/modele-reglement-jeu-concours',
+    footLegal: 'Mentions légales',
+    footLegalHref: '/mentions-legales',
+    footPrivacy: 'Confidentialité',
+    footPrivacyHref: '/privacy-policy',
+  },
+  en: {
+    docTitle: '{title} · Verified draw · Real Wheel Picker',
+    docTitlePending: '{title} · Registered draw · Real Wheel Picker',
+    docTitleBase: 'Check a prize draw · Real Wheel Picker',
+    homeHref: '/',
+    kicker: 'Public register of draws',
+    recordNo: 'No. {id}',
+    loading: 'Reading the record…',
+    missingTitle: 'No draw has this code',
+    missingText: 'Check the link: a code has 10 characters, and capital letters matter.',
+    errorTitle: 'The register is not answering',
+    errorText: 'The record cannot be read right now. Try again in a moment.',
+    retry: 'Try again',
+    lookupTitle: 'Check a prize draw',
+    lookupText: 'An official draw made on Real Wheel Picker has a public proof page if its organiser switched it on. Paste its link, or its 10-character code.',
+    lookupLabel: 'Link or code of the draw',
+    lookupPh: 'realwheelpicker.com/v/…',
+    lookupGo: 'Open',
+    lookupBad: 'This is neither a link nor a code of a draw.',
+    defaultTitle: 'Prize draw',
+    by: 'Run by {org}',
+    byNote: '(name given by the organiser)',
+    stampOk: '✓ Verified draw',
+    stampPending: 'Registered · draw under way',
+    stampBad: '✗ Does not check out',
+    stampStale: 'Result never published',
+    winner: 'Winner',
+    winnerK: 'Winner #{k}',
+    altK: 'Alternate #{k}',
+    place: 'no. {p} of {n}',
+    registered: 'Registered',
+    revealed: 'Result published',
+    notYet: 'not yet',
+    clock: 'realwheelpicker.com server clock',
+    entries: 'Entrants',
+    entriesVal: '{n} · equal chances',
+    drawsVal: '{w} · {a}',
+    winnersN1: '1 winner',
+    winnersN: '{n} winners',
+    altsN0: 'no alternate',
+    altsN1: '1 alternate',
+    altsN: '{n} alternates',
+    sameList: 'Same list, 24 h before or after',
+    sameNone: 'no other draw',
+    sameOne: '1 other draw',
+    sameMany: '{k} other draws',
+    when: '{date} at {time}',
+    pendingText: 'The draw is registered: its result can no longer change. It will appear here after the last spin; this page checks every 15 seconds.',
+    pendingStopped: 'The result is not published yet. Reload the page to check again.',
+    staleText: 'This draw was registered on {date} but its result was never published. A draw without a published result picks nobody: ask the organiser for the link of the draw that chose the winners.',
+    checksTitle: 'What your browser just checked',
+    chkSeed: 'The seed revealed after the draw has the fingerprint registered on {when}, before the first spin.',
+    chkSeedBad: 'The revealed seed does not have the registered fingerprint.',
+    chkPlaces: 'With the salt the server drew at registration, this seed picks places {places} of the list, as recorded.',
+    chkPlacesBad: 'This seed does not pick the recorded places.',
+    chkList: 'The published list has the registered fingerprint, and those places hold the names above.',
+    chkListBad: 'The published list does not match the registered fingerprint or the published names.',
+    chkServer: 'The list is not published. When the result came in, realwheelpicker.com checked that the list sent by the organiser had the registered fingerprint and recomputed the winners from it. With your own copy of the list, you can redo that computation below.',
+    chkPending: 'The fingerprints of the seed and of the list have been registered since {when}. The seed will be revealed after the last spin: it must have this fingerprint.',
+    chkSameNone: 'No other draw was registered with this same list in the 24 hours before or after this one.',
+    chkSameSome: 'Other draws were registered with this same list in the 24 hours before or after this one. A draw redone until the “right” winner comes out leaves this trace; so does a test draw, or a common list such as the numbers 1 to 100.',
+    sameRevealed: 'result published',
+    sameHidden: 'result not published',
+    sameTitle: 'same draw name',
+    sameThis: 'this draw',
+    mineTitle: 'Check it with your copy of the list',
+    mineText: 'Paste the list of entrants, one per line, in the order of the draw. Your browser computes its fingerprint and finds the names drawn. Nothing is sent.',
+    mineLabel: 'List of entrants',
+    mineGo: 'Check this list',
+    mineOk: 'This is the list of the draw ({n} entrants). At the places drawn, it gives: {names}.',
+    mineSame: 'These are the published names.',
+    mineDiff: 'These are not the published names.',
+    mineBad: 'This list does not have the registered fingerprint: it is not exactly the list of the draw. One name more or less, another order or another spelling is enough to change the fingerprint.',
+    mineCount: 'It has {m} entrants; the list of the draw had {n}.',
+    namesTitle: 'Published list of entrants ({n})',
+    techTitle: 'Technical details',
+    tFingerprint: 'Fingerprint (SHA-256 of the seed)',
+    tSalt: 'Server salt',
+    tSeed: 'Seed',
+    tSeedPending: 'revealed after the last spin',
+    tListHash: 'List fingerprint (SHA-256 of the names as JSON)',
+    tFormula: 'Draw no. k, from 0: SHA-256(seed ‖ salt ‖ list fingerprint ‖ k); the first 53 bits, divided by 2^53, give u; the name drawn is no. ⌊u × names left⌋ among the names left, which then leaves the list.',
+    tHow: 'How the official draw works',
+    tHowHref: '/how-the-wheel-works',
+    shareTitle: 'The link to this page',
+    shareText: 'Put it in the winners’ announcement or in your rules: anyone can check the draw.',
+    badgeTitle: 'A badge, if you like',
+    badgeText: 'Optional: the proof page stands on its own. This code shows the badge on your site and links back here.',
+    badgeCode: 'Badge (HTML)',
+    textCode: 'Text link (HTML)',
+    badgeLater: 'The badge will be offered here once the result is published.',
+    badgeAlt: 'Verified draw on Real Wheel Picker',
+    badgeSrc: '/badge/verified-draw.svg',
+    linkText: 'Verified draw on Real Wheel Picker',
+    copy: 'Copy',
+    copied: 'Copied',
+    aboutTitle: 'How it works',
+    about1: 'Before the first spin, the organiser’s browser picks a secret seed and sends its fingerprint to realwheelpicker.com, with the list. The server notes the time, keeps the list’s fingerprint (not the names, unless the organiser chooses to publish them) and draws a random salt.',
+    about2: 'The winners follow from the seed, the salt and the list. The organiser cannot pick a seed that favours someone, since the salt comes after the fingerprint; nor can the server, which only learns the seed at the end.',
+    about3: 'After the last spin, the seed is revealed. The server checks that it has the registered fingerprint, recomputes the winners and publishes them here, once. Redoing the draw means registering another one, which then shows among the draws made with the same list.',
+    limitsTitle: 'What this page does not prove',
+    limits: 'It does not tell whether the list held every entrant, nor whether they met the rules of the promotion: the organiser vouches for that, and anyone can look for their name when the list is published. It is not a notarised record.',
+    ctaOwn: 'Run an official draw',
+    ctaOwnHref: '/wheel-spinner-for-presentations',
+    ctaRules: 'Giveaway rules template',
+    ctaRulesHref: '/giveaway-rules-template',
+    footLegal: 'Terms',
+    footLegalHref: '/terms-of-service',
+    footPrivacy: 'Privacy',
+    footPrivacyHref: '/privacy-policy',
+  },
+};
+---
+<Layout
+  title="Vérifier un tirage au sort · Check a prize draw · Real Wheel Picker"
+  description="La page de preuve d’un tirage officiel : quand il a été enregistré, ce qu’il a donné, vérifié dans votre navigateur. The proof page of an official draw."
+  canonical="/verification"
+  robots="noindex, follow"
+  bare
+>
+  <div class="vp" id="vp" data-strings={JSON.stringify(STR)}>
+    <header class="vp-top">
+      <a class="logo-ed vp-logo" id="vp-home" href="/"><span class="logo-mark-ed" aria-hidden="true"></span><span>Real Wheel Picker</span></a>
+      <div class="vp-lang" role="group" aria-label="Langue · Language">
+        <button type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+    <main class="vp-main" id="main">
+      <div id="vp-app"><p class="vp-loading">…</p></div>
+      <noscript><p class="vp-noscript">Cette page vérifie le tirage dans votre navigateur : activez JavaScript. · This page checks the draw in your browser: please turn JavaScript on.</p></noscript>
+    </main>
+    <footer class="vp-foot" id="vp-foot"></footer>
+  </div>
+</Layout>
+
+<style is:global>
+.vp {
+  --paper: #eef0ea; --sheet: #f8f9f5; --ink: #10262b; --ink-2: #4a5e61; --line: #cdd5cf;
+  --brass: #a9874a; --seal: #b3261e; --ok: #1d6a48; --warn: #8a4b10;
+  --serif: "RWP Bitter", "Rockwell", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.5;
+  /* the rosette behind the sheet runs past the edge: it must not widen the page */
+  overflow-x: clip;
+}
+.vp *, .vp *::before, .vp *::after { box-sizing: border-box; }
+.vp [hidden] { display: none !important; }
+.vp-top { max-width: 1040px; margin: 0 auto; padding: 12px clamp(16px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vp-logo { color: var(--ink); }
+.vp-lang { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.vp-lang button { font: 600 14px/1 var(--serif); padding: 9px 12px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.vp-lang button + button { border-left: 1px solid var(--line); }
+.vp-lang button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.vp-main { max-width: 1040px; margin: 0 auto; padding: clamp(12px, 3vw, 28px) clamp(16px, 3vw, 32px) 64px; }
+#vp-app { display: grid; gap: clamp(30px, 4.5vw, 48px); }
+.vp-loading, .vp-noscript { margin: 40px 0; color: var(--ink-2); }
+
+/* the record, printed like a certificate */
+.vp-sheet { position: relative; isolation: isolate; margin: 7px; background: var(--sheet); border: 1px solid var(--ink); outline: 6px solid var(--sheet); box-shadow: 0 0 0 7px var(--line), 0 26px 60px rgba(16, 38, 43, .16); padding: clamp(22px, 4.2vw, 44px); display: grid; gap: 10px; }
+.vp-sheet::before { content: ""; position: absolute; z-index: -1; right: clamp(-40px, -3vw, -10px); bottom: -30px; width: clamp(180px, 30vw, 300px); aspect-ratio: 1; background: url("/guilloche-rosette.svg") center / contain no-repeat; opacity: .22; pointer-events: none; }
+.vp-kicker { margin: 0; font: 700 12px/1.4 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding-right: min(40%, 230px); }
+.vp-kicker span { font-family: var(--mono); letter-spacing: .04em; text-transform: none; }
+.vp-stamp { position: absolute; top: clamp(18px, 3vw, 30px); right: clamp(16px, 3vw, 30px); margin: 0; max-width: 44%; padding: 8px 12px; border: 3px solid currentColor; border-radius: 4px; color: var(--ok); background: rgba(248, 249, 245, .92); font: 800 clamp(14px, 1.6vw, 17px)/1.15 var(--serif); text-align: center; transform: rotate(-5deg); }
+.vp-stamp.is-pending { color: var(--warn); transform: rotate(-3deg); border-style: dashed; }
+.vp-stamp.is-bad { color: var(--seal); }
+.vp-title { margin: 8px 0 0; font: 800 clamp(27px, 3.8vw, 44px)/1.08 var(--serif); letter-spacing: -.015em; overflow-wrap: anywhere; max-width: 24ch; text-wrap: balance; }
+.vp-org { margin: 0; color: var(--ink-2); font-size: 16px; }
+.vp-org small { font-size: 13px; }
+.vp-winners { list-style: none; margin: 16px 0 4px; padding: 0; }
+.vp-winners li { display: grid; grid-template-columns: minmax(8.5em, auto) minmax(0, 1fr) auto; gap: 2px 18px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); }
+.vp-winners li:last-child { border-bottom: 1px solid var(--line); }
+.vp-winners .cap { color: var(--seal); font-weight: 700; font-size: 15px; }
+.vp-winners .alt .cap { color: var(--ink-2); }
+.vp-winners .who { font: 800 clamp(21px, 2.5vw, 28px)/1.15 var(--serif); overflow-wrap: anywhere; }
+.vp-winners .alt .who { font-size: clamp(18px, 2vw, 22px); font-weight: 700; }
+.vp-winners .pos { font: 12px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.vp-wait { margin: 16px 0 4px; padding: 14px 16px; border: 1px dashed var(--ink-2); border-radius: 4px; color: var(--ink-2); max-width: 64ch; }
+.vp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 30px; margin: 12px 0 0; }
+.vp-facts dt { font: 700 11.5px/1.3 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.vp-facts dd { margin: 3px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vp-facts dd small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.vp-facts .is-warn { color: var(--warn); }
+
+/* the sections under the record */
+.vp-sec { display: grid; gap: 14px; border-top: 2px solid var(--ink); padding-top: 20px; }
+.vp-sec > h2, .vp-sec > h1 { margin: 0; font: 800 clamp(22px, 2.5vw, 31px)/1.15 var(--serif); letter-spacing: -.01em; }
+.vp-sec > p { margin: 0; color: var(--ink-2); max-width: 70ch; line-height: 1.6; }
+.vp-split { display: grid; gap: 14px 48px; }
+@media (min-width: 900px) { .vp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.vp-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 78ch; }
+.vp-checks > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; line-height: 1.55; }
+.vp-mk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 14px/1 var(--serif); color: #fff; background: var(--ok); }
+.vp-mk.bad { background: var(--seal); }
+.vp-mk.warn { background: #b06a12; }
+.vp-mk.info { background: var(--ink-2); }
+.vp-same { list-style: none; margin: 8px 0 0; padding: 0; font: 12.5px/1.6 var(--mono); color: var(--ink-2); }
+.vp-same b { color: var(--ink); font-weight: 600; }
+.vp-field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.vp-field textarea, .vp-field input { width: 100%; font: 500 15px/1.5 var(--serif); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.vp-field textarea { min-height: 150px; resize: vertical; }
+.vp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 16px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sheet); color: var(--ink); font: 700 15px/1.1 var(--serif); cursor: pointer; text-decoration: none; }
+.vp-btn-ink { background: var(--ink); color: var(--sheet); }
+.vp-btn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.vp-out { margin: 0; padding: 12px 14px; border-left: 3px solid var(--ok); background: var(--sheet); max-width: 72ch; }
+.vp-out.bad { border-left-color: var(--seal); }
+.vp-link { font: 600 15px/1.4 var(--mono); color: var(--ink); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.vp-code { display: block; width: 100%; min-height: 64px; resize: vertical; font: 12.5px/1.5 var(--mono); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.vp-badge-img { display: block; margin: 4px 0 2px; }
+.vp-tech dl { display: grid; gap: 2px; margin: 0; }
+.vp-tech dt { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-top: 8px; }
+.vp-tech dd { margin: 0; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; }
+.vp-details summary { cursor: pointer; font: 700 17px/1.3 var(--serif); padding: 4px 0; }
+.vp-details[open] summary { margin-bottom: 8px; }
+.vp-names { margin: 0; padding-left: 3.2em; columns: 3 15ch; font-size: 14px; }
+.vp-about { display: grid; gap: 12px 40px; }
+@media (min-width: 900px) { .vp-about { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vp-about p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.vp-foot { max-width: 1040px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 32px) 36px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--ink-2); }
+.vp-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.vp a:focus-visible, .vp button:focus-visible, .vp summary:focus-visible, .vp textarea:focus-visible, .vp input:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .vp-stamp { position: static; justify-self: start; max-width: none; margin-bottom: 4px; }
+  .vp-kicker { padding-right: 0; }
+  .vp-winners li { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .vp-top .vp-lang, .vp-noprint, .vp-foot { display: none !important; }
+  .vp { background: #fff; }
+  .vp-sheet { box-shadow: none; }
+}
+</style>
+
+<script>
+import { getDrawRecord, recordIdFromLocation, recordIdFromText, proofPath, SITE, type DrawRecord } from '../lib/drawRecords';
+import { checkV2, canonicalNames, listFingerprint, type CheckV2 } from '../lib/wheel/fair';
+
+type Lang = 'fr' | 'en';
+const root = document.getElementById('vp') as HTMLElement;
+const ALL = JSON.parse(root.dataset.strings || '{}') as Record<Lang, Record<string, string>>;
+const app = document.getElementById('vp-app') as HTMLElement;
+const id = recordIdFromLocation();
+// /v/ followed by something that cannot be an id: say so, rather than show the empty form
+const badPath = !id && /^\/v\/./.test(location.pathname);
+
+let lang: Lang = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+let T = ALL[lang];
+// what the page knows: nothing yet, a record (with the browser's checks), none, or no answer
+type State = { k: 'lookup' } | { k: 'loading' } | { k: 'missing' } | { k: 'error' } | { k: 'record'; rec: DrawRecord; chk: CheckV2 | null };
+let state: State = id ? { k: 'loading' } : badPath ? { k: 'missing' } : { k: 'lookup' };
+let polling = 0, pollStopped = false;
+let mine: { names: string[]; ok: boolean; got: string[] | null } | null = null;
+
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const pageHref = (rid: string) => (isLocal ? `/verification?id=${rid}` : proofPath(rid));
+
+/** One element; children are nodes or strings (always text, never HTML). */
+function h(tag: string, attrs: Record<string, string | boolean> = {}, ...kids: (Node | string | null | false)[]): HTMLElement {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false) continue;
+    if (k === 'class') e.className = String(v); else e.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids) if (c !== null && c !== false) e.append(c);
+  return e;
+}
+const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => { try { return new Intl.DateTimeFormat(lang, o).format(new Date(iso)); } catch (e) { return iso; } };
+const day = (iso: string) => fmt(iso, { dateStyle: 'long' });
+const time = (iso: string) => fmt(iso, { timeStyle: 'long' });
+const when = (iso: string) => fill(T.when, { date: day(iso), time: time(iso) });
+const titleOf = (r: DrawRecord) => r.title || T.defaultTitle;
+const capFor = (k: number, n: number) => (k < n ? (n === 1 ? T.winner : fill(T.winnerK, { k: k + 1 })) : fill(T.altK, { k: k - n + 1 }));
+const count = (n: number, one: string, many: string, zero?: string) => (n === 0 && zero ? zero : n === 1 ? one : fill(many, { n: n.toLocaleString(lang) }));
+const STALE_MS = 48 * 3600 * 1000;
+
+/* ---------- language ---------- */
+function setLang(l: Lang): void {
+  lang = l; T = ALL[l];
+  document.documentElement.lang = l;
+  root.querySelectorAll<HTMLButtonElement>('.vp-lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  (document.getElementById('vp-home') as HTMLAnchorElement).href = T.homeHref;
+  render();
+}
+root.querySelectorAll<HTMLButtonElement>('.vp-lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang === 'fr' ? 'fr' : 'en')));
+
+/* ---------- loading and checking ---------- */
+async function load(first: boolean): Promise<void> {
+  if (!id) return;
+  const r = await getDrawRecord(id, true);
+  if (r === 'missing') state = { k: 'missing' };
+  // no answer: a page already showing the record keeps it and asks again later
+  else if (!r) { if (first || state.k !== 'record') state = { k: 'error' }; else { schedule(); return; } }
+  else {
+    const was = state.k === 'record' ? state.rec : null;
+    if (was && was.revealedAt && !r.revealedAt) return;
+    // the browser's own checks: only for a revealed record, done once
+    let chk: CheckV2 | null = state.k === 'record' && was && was.revealedAt === r.revealedAt ? state.chk : null;
+    if (r.revealedAt && r.seed && !chk) {
+      chk = await checkV2({ commit: r.commitment, seed: r.seed, salt: r.salt, listHash: r.listHash, entries: r.entries, draws: r.winnersWanted + r.alternatesWanted, names: r.names, claimedWinners: r.winners, claimedPositions: r.positions });
+    }
+    state = { k: 'record', rec: r, chk };
+    if (first && (r.lang === 'fr' || r.lang === 'en') && r.lang !== lang) { setLang(r.lang); schedule(); return; }
+  }
+  render();
+  schedule();
+}
+// A registered draw whose result is not in yet: checked again every 15 s for
+// 30 minutes, while the page is in view.
+function schedule(): void {
+  clearTimeout(polling);
+  if (state.k !== 'record' || state.rec.revealedAt || isStale(state.rec)) return;
+  if (performance.now() > 30 * 60 * 1000) { if (!pollStopped) { pollStopped = true; render(); } return; }
+  polling = window.setTimeout(() => { if (document.visibilityState === 'visible') load(false); else schedule(); }, 15000);
+}
+const isStale = (r: DrawRecord) => !r.revealedAt && Date.parse(r.now) - Date.parse(r.createdAt) > STALE_MS;
+const verified = (r: DrawRecord, c: CheckV2 | null) => !!(r.revealedAt && c && c.commitOk && c.positionsOk && (c.listOk === null || (c.listOk && c.winnersOk)));
+
+/* ---------- rendering ---------- */
+function render(): void {
+  app.textContent = '';
+  if (state.k === 'loading') { app.append(h('p', { class: 'vp-loading', role: 'status' }, T.loading)); document.title = T.docTitleBase; }
+  else if (state.k === 'lookup') renderLookup('');
+  else if (state.k === 'missing') renderLookup('missing');
+  else if (state.k === 'error') renderError();
+  else renderRecord(state.rec, state.chk);
+  renderFoot();
+}
+
+function renderLookup(why: '' | 'missing'): void {
+  document.title = T.docTitleBase;
+  const sec = h('section', { class: 'vp-sec' });
+  sec.append(h('h1', {}, why ? T.missingTitle : T.lookupTitle), h('p', {}, why ? T.missingText : T.lookupText));
+  const input = h('input', { type: 'text', id: 'vp-code', autocomplete: 'off', spellcheck: 'false', placeholder: T.lookupPh }) as HTMLInputElement;
+  const note = h('p', { class: 'vp-out bad', role: 'status', hidden: true });
+  const form = h('form', { class: 'vp-field' }, h('label', { for: 'vp-code' }, T.lookupLabel), input, h('div', { class: 'vp-row' }, h('button', { type: 'submit', class: 'vp-btn vp-btn-ink' }, T.lookupGo)), note);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rid = recordIdFromText(input.value);
+    if (rid) location.href = pageHref(rid);
+    else { note.hidden = false; note.textContent = T.lookupBad; }
+  });
+  sec.append(form);
+  app.append(sec, about());
+}
+
+function renderError(): void {
+  document.title = T.docTitleBase;
+  const btn = h('button', { type: 'button', class: 'vp-btn vp-btn-ink' }, T.retry);
+  btn.addEventListener('click', () => { state = { k: 'loading' }; render(); load(true); });
+  app.append(h('section', { class: 'vp-sec', role: 'status' }, h('h1', {}, T.errorTitle), h('p', {}, T.errorText), h('div', { class: 'vp-row' }, btn)));
+}
+
+function renderRecord(r: DrawRecord, c: CheckV2 | null): void {
+  const ok = verified(r, c), stale = isStale(r), pending = !r.revealedAt;
+  document.title = fill(pending ? T.docTitlePending : T.docTitle, { title: titleOf(r) });
+  const n = r.winnersWanted, total = r.winnersWanted + r.alternatesWanted;
+
+  // the certificate
+  const sheet = h('article', { class: 'vp-sheet', 'aria-labelledby': 'vp-title' });
+  sheet.append(h('p', { class: 'vp-kicker' }, T.kicker + ' · ', h('span', {}, fill(T.recordNo, { id: r.id }))));
+  const stamp = h('p', { class: 'vp-stamp' + (pending ? ' is-pending' : ok ? '' : ' is-bad') }, pending ? (stale ? T.stampStale : T.stampPending) : ok ? T.stampOk : T.stampBad);
+  sheet.append(stamp, h('h1', { class: 'vp-title', id: 'vp-title' }, titleOf(r)));
+  if (r.organizer) sheet.append(h('p', { class: 'vp-org' }, fill(T.by, { org: r.organizer }), ' ', h('small', {}, T.byNote)));
+  if (!pending && r.winners) {
+    const ol = h('ol', { class: 'vp-winners' });
+    r.winners.forEach((w, k) => {
+      const pos = r.positions ? r.positions[k] : null;
+      ol.append(h('li', { class: k >= n ? 'alt' : '' }, h('span', { class: 'cap' }, capFor(k, n)), h('span', { class: 'who' }, w), pos === null ? null : h('span', { class: 'pos' }, fill(T.place, { p: (pos + 1).toLocaleString(lang), n: r.entries.toLocaleString(lang) }))));
+    });
+    sheet.append(ol);
+  } else {
+    sheet.append(h('p', { class: 'vp-wait', role: 'status' }, stale ? fill(T.staleText, { date: day(r.createdAt) }) : pollStopped ? T.pendingStopped : T.pendingText));
+  }
+  const others = r.sameList.count - 1;
+  const facts = h('dl', { class: 'vp-facts' });
+  const fact = (dt: string, dd: string, small?: string, warn = false) => facts.append(h('div', {}, h('dt', {}, dt), h('dd', { class: warn ? 'is-warn' : '' }, dd, small ? h('small', {}, small) : null)));
+  fact(T.registered, when(r.createdAt), T.clock);
+  fact(T.revealed, r.revealedAt ? when(r.revealedAt) : T.notYet);
+  fact(T.entries, fill(T.entriesVal, { n: r.entries.toLocaleString(lang) }), fill(T.drawsVal, { w: count(n, T.winnersN1, T.winnersN), a: count(r.alternatesWanted, T.altsN1, T.altsN, T.altsN0) }));
+  fact(T.sameList, others <= 0 ? T.sameNone : others === 1 ? T.sameOne : fill(T.sameMany, { k: others }), undefined, others > 0);
+  sheet.append(facts);
+  app.append(sheet);
+
+  // what the browser checked
+  const checks = h('ul', { class: 'vp-checks' });
+  const item = (kind: 'ok' | 'bad' | 'warn' | 'info', ...text: (Node | string)[]) => checks.append(h('li', {}, h('span', { class: 'vp-mk' + (kind === 'ok' ? '' : ' ' + kind), 'aria-hidden': 'true' }, kind === 'ok' ? '✓' : kind === 'bad' ? '✗' : kind === 'warn' ? '!' : 'i'), h('div', {}, ...text)));
+  if (pending) item('info', fill(T.chkPending, { when: when(r.createdAt) }));
+  else if (c) {
+    item(c.commitOk ? 'ok' : 'bad', c.commitOk ? fill(T.chkSeed, { when: when(r.createdAt) }) : T.chkSeedBad);
+    item(c.positionsOk ? 'ok' : 'bad', c.positionsOk ? fill(T.chkPlaces, { places: c.positions.map((p) => '' + (p + 1)).join(', ') }) : T.chkPlacesBad);
+    if (c.listOk === null) item('info', T.chkServer);
+    else item(c.listOk && c.winnersOk ? 'ok' : 'bad', c.listOk && c.winnersOk ? T.chkList : T.chkListBad);
+  }
+  const same = others > 0 ? h('ul', { class: 'vp-same' }) : null;
+  if (same) for (const d of r.sameList.draws) {
+    const parts = [d.self ? T.sameThis : (d.revealed ? T.sameRevealed : T.sameHidden)];
+    if (!d.self && d.sameTitle) parts.push(T.sameTitle);
+    same.append(h('li', {}, d.self ? h('b', {}, when(d.at)) : when(d.at), ' · ' + parts.join(' · ')));
+  }
+  item(others > 0 ? 'warn' : 'ok', others > 0 ? T.chkSameSome : T.chkSameNone, ...(same ? [same] : []));
+  app.append(h('section', { class: 'vp-sec' }, h('h2', {}, T.checksTitle), checks));
+
+  // the visitor's own copy of the list (not for a pending draw: nothing to compare yet)
+  if (!pending && c && c.commitOk && c.positionsOk) app.append(mineSection(r, c));
+
+  // the published list
+  if (r.names && r.names.length) {
+    const ol = h('ol', { class: 'vp-names' });
+    for (const x of r.names.slice(0, 20000)) ol.append(h('li', {}, x));
+    app.append(h('section', { class: 'vp-sec' }, h('details', { class: 'vp-details' }, h('summary', {}, fill(T.namesTitle, { n: r.names.length.toLocaleString(lang) })), ol)));
+  }
+
+  // link, badge
+  const url = SITE + proofPath(r.id);
+  const share = h('div', { class: 'vp-sec vp-noprint' }, h('h2', {}, T.shareTitle), h('p', {}, T.shareText), h('div', { class: 'vp-row' }, h('a', { class: 'vp-link', href: pageHref(r.id) }, url.replace('https://', '')), copyButton(() => url)));
+  const badge = h('div', { class: 'vp-sec vp-noprint' }, h('h2', {}, T.badgeTitle));
+  if (ok) {
+    const img = `<a href="${url}"><img src="${SITE}${T.badgeSrc}" width="200" height="48" alt="${T.badgeAlt}"></a>`;
+    const txt = `<a href="${url}">${T.linkText}</a>`;
+    badge.append(h('p', {}, T.badgeText), h('a', { href: pageHref(r.id), class: 'vp-badge-img' }, h('img', { src: T.badgeSrc, width: '200', height: '48', alt: T.badgeAlt })), codeBlock(T.badgeCode, img, 'vp-snip1'), codeBlock(T.textCode, txt, 'vp-snip2'));
+  } else badge.append(h('p', {}, T.badgeLater));
+  app.append(h('div', { class: 'vp-split' }, share, badge));
+
+  // technical details
+  const dl = h('dl', {});
+  const row = (dt: string, dd: string) => dl.append(h('dt', {}, dt), h('dd', {}, dd));
+  row(T.tFingerprint, r.commitment); row(T.tSalt, r.salt); row(T.tSeed, r.seed || T.tSeedPending); row(T.tListHash, r.listHash);
+  app.append(h('section', { class: 'vp-sec vp-tech' }, h('details', { class: 'vp-details' }, h('summary', {}, T.techTitle), dl, h('p', {}, T.tFormula), h('p', {}, h('a', { href: T.tHowHref, class: 'vp-link' }, T.tHow)))));
+  app.append(about());
+}
+
+function mineSection(r: DrawRecord, c: CheckV2): HTMLElement {
+  const ta = h('textarea', { id: 'vp-mine', spellcheck: 'false' }) as HTMLTextAreaElement;
+  const out = h('p', { class: 'vp-out', role: 'status', hidden: true });
+  const go = h('button', { type: 'button', class: 'vp-btn vp-btn-ink' }, T.mineGo);
+  const show = () => {
+    if (!mine) return;
+    out.hidden = false; out.className = 'vp-out' + (mine.ok && mine.got && sameNames(mine.got, r.winners) ? '' : ' bad'); out.textContent = '';
+    if (!mine.ok) { out.append(T.mineBad + (mine.names.length !== r.entries ? ' ' + fill(T.mineCount, { m: mine.names.length.toLocaleString(lang), n: r.entries.toLocaleString(lang) }) : '')); return; }
+    const got = mine.got || [];
+    out.append(fill(T.mineOk, { n: r.entries.toLocaleString(lang), names: got.join(', ') }) + ' ' + (sameNames(got, r.winners) ? T.mineSame : T.mineDiff));
+  };
+  go.addEventListener('click', async () => {
+    const names = canonicalNames(ta.value.split('\n'));
+    const ok = names.length === r.entries && (await listFingerprint(names)) === r.listHash;
+    mine = { names, ok, got: ok ? c.positions.map((p) => names[p]) : null };
+    show();
+  });
+  const sec = h('section', { class: 'vp-sec vp-noprint' }, h('h2', {}, T.mineTitle), h('p', {}, T.mineText), h('div', { class: 'vp-field' }, h('label', { for: 'vp-mine' }, T.mineLabel), ta), h('div', { class: 'vp-row' }, go), out);
+  if (mine) show();
+  return sec;
+}
+const sameNames = (a: string[] | null, b: string[] | null) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
+
+function codeBlock(label: string, code: string, fid: string): HTMLElement {
+  const ta = h('textarea', { class: 'vp-code', id: fid, readonly: true, rows: '3', spellcheck: 'false' }) as HTMLTextAreaElement;
+  ta.value = code;
+  return h('div', { class: 'vp-field' }, h('label', { for: fid }, label), ta, h('div', { class: 'vp-row' }, copyButton(() => code, ta)));
+}
+function copyButton(text: () => string, select?: HTMLTextAreaElement): HTMLElement {
+  const b = h('button', { type: 'button', class: 'vp-btn' }, T.copy);
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text()); b.textContent = T.copied; setTimeout(() => { b.textContent = T.copy; }, 2000); }
+    catch (e) { if (select) { select.focus(); select.select(); } }
+  });
+  return b;
+}
+function about(): DocumentFragment {
+  const f = document.createDocumentFragment();
+  f.append(
+    h('section', { class: 'vp-sec' }, h('h2', {}, T.aboutTitle), h('div', { class: 'vp-about' }, h('p', {}, T.about1), h('p', {}, T.about2), h('p', {}, T.about3))),
+    h('section', { class: 'vp-sec' }, h('h2', {}, T.limitsTitle), h('p', {}, T.limits),
+      h('div', { class: 'vp-row vp-noprint' }, h('a', { class: 'vp-btn vp-btn-ink', href: T.ctaOwnHref }, T.ctaOwn), h('a', { class: 'vp-btn', href: T.ctaRulesHref }, T.ctaRules))));
+  return f;
+}
+function renderFoot(): void {
+  const f = document.getElementById('vp-foot') as HTMLElement;
+  f.textContent = '';
+  f.append(h('a', { href: T.homeHref }, 'Real Wheel Picker'), h('a', { href: T.footLegalHref }, T.footLegal), h('a', { href: T.footPrivacyHref }, T.footPrivacy));
+}
+
+/* ---------- boot ---------- */
+setLang(lang);
+if (id) load(true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.k === 'record' && !state.rec.revealedAt && !pollStopped) { clearTimeout(polling); load(false); } });
+</script>

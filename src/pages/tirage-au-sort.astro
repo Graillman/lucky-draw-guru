@@ -18,12 +18,12 @@ const locale = "fr_FR";
 const steps = [
   { t: "Écrivez vos entrées", d: "Un nom ou une option par ligne dans la liste. La roue se redessine à chaque modification." },
   { t: "Lancez la roue", d: "Cliquez au centre de la roue ou sur le bouton. Elle tourne, ralentit, puis s'arrête sur une entrée." },
-  { t: "Annoncez le résultat", d: "Le gagnant s'affiche en grand. « Retirer le gagnant et relancer » le sort de la liste et relance la roue ; « Partager » copie le lien de la roue pour la rouvrir plus tard." },
+  { t: "Annoncez le résultat", d: "Le gagnant s'affiche en grand. « Retirer le gagnant et relancer » le sort de la liste et relance la roue ; « Partager » crée un lien vers la roue, pour l'envoyer ou la rouvrir plus tard." },
 ];
 
 const principles = [
   { t: "Un hasard de qualité cryptographique", d: "Chaque tirage utilise crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur. Le résultat n'existe pas avant le lancer." },
-  { t: "Vos noms restent chez vous", d: "La liste est enregistrée dans votre navigateur, pas sur nos serveurs. Rien n'est rendu public : seul un lien que vous partagez montre vos entrées." },
+  { t: "Vos noms restent chez vous", d: "La liste est enregistrée dans votre navigateur. Elle n'arrive sur nos serveurs que si vous partagez la roue, par un lien court qui en garde une copie pour vos destinataires, ou si vous la publiez dans la galerie. « Partager » propose aussi un lien qui n'enregistre rien." },
   { t: "Un résultat que l'on peut vérifier", d: "Un doute ? La roue avec pourcentage rejoue 10 000 tirages et compare les résultats aux chances annoncées.", href: "/tirage-au-sort-pondere", cta: "Ouvrir le simulateur" },
 ];
 
@@ -45,6 +45,7 @@ const tools = [
   { href: "/roue-oui-ou-non", t: "Roue oui ou non", d: "Posez une question et lancez : oui ou non à chances égales, avec « peut-être » si vous voulez.", mw: "repeating-conic-gradient(from -90deg, var(--emerald) 0 45deg, var(--rose) 0 90deg)" },
   { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux.", mw: "var(--amber)", glyph: "coin" },
   { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un.", mw: PAPER, glyph: "bottle" },
+  { href: "/action-ou-verite", t: "Action ou vérité", d: "La roue désigne qui joue : 480 questions et actions, des enfants aux soirées entre amis.", mw: "conic-gradient(from -90deg, var(--sky) 0 180deg, var(--rose) 0)" },
   { href: "/roue-de-decision", t: "Roue de décision", d: "Écrivez vos options et laissez la roue trancher : le repas de ce soir, le film, la sortie du week-end.", mw: "conic-gradient(from -90deg, var(--violet) 0 120deg, var(--amber) 0 240deg, var(--sky) 0)" },
   { href: "/tirage-aleatoire", t: "Tirage aléatoire", d: "La roue la plus simple : une liste, un lancer, une option tirée à chances égales." },
 ];
@@ -75,7 +76,7 @@ const faq = [
   { q: "Comment tirer un nombre au hasard ?", a: "Le <a href=\"/tirage-au-sort-nombres\">tirage au sort de nombres</a> tire un ou plusieurs nombres entre deux bornes, avec ou sans doublon : numéro de tombola, numéro gagnant, dé." },
   { q: "Comment prouver qu'un tirage au sort est honnête ?", a: "Annoncez la méthode à l'avance et tirez devant témoins, en direct ou en vidéo. Pour un tirage à enjeu, le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a> affiche l'empreinte du résultat avant le lancer et donne un certificat que chacun peut vérifier." },
   { q: "Qu'est-ce qu'une roue aléatoire, ou roue du hasard ?", a: "C'est une roue divisée en parts, une par entrée, qui tourne puis s'arrête sur l'une d'elles. Elle sert à tirer au sort un nom, un lot, une question ou une décision, à la vue de tous." },
-  { q: "Mes noms sont-ils envoyés quelque part ?", a: "Non. La liste reste dans votre navigateur. Le lien de partage contient vos entrées après le signe #, une partie de l'adresse qui n'est jamais transmise au serveur : seules les personnes à qui vous donnez le lien voient la liste." },
+  { q: "Mes noms sont-ils envoyés quelque part ?", a: "Seulement si vous partagez ou publiez la roue. Sinon, la liste reste dans votre navigateur. « Partager » en garde une copie derrière un lien court, pour que les personnes à qui vous donnez le lien ouvrent la même roue ; « Publier » l'envoie à la galerie publique. La fenêtre de partage propose aussi un lien qui n'enregistre rien : vos entrées y sont écrites après le signe #, une partie de l'adresse qui n'est jamais transmise au serveur." },
   { q: "Faut-il installer une application pour faire un tirage au sort ?", a: "Non. La roue fonctionne dans le navigateur de votre téléphone, de votre tablette ou de votre ordinateur, sans rien installer ni créer de compte. Pour la retrouver d'un geste, ajoutez la page à l'écran d'accueil depuis le menu de votre navigateur." },
   { q: "Peut-on importer une liste depuis Excel ?", a: "Oui. Le bouton Importer, au-dessus de la liste, accepte un fichier Excel (.xlsx), CSV ou texte, sur téléphone comme sur ordinateur : chaque ligne devient une entrée. Vous pouvez aussi copier une colonne dans Excel ou Google Sheets et la coller dans la liste. Pour une feuille Google Sheets partagée par lien, collez son adresse dans la liste : les noms se chargent, et « Actualiser » relit la feuille avant chaque tirage." },
   { q: "Peut-on utiliser cette roue pour un jeu-concours ?", a: "Oui, pour désigner le gagnant. L'outil ne remplace pas le règlement de votre jeu : annoncez à l'avance la date, les conditions de participation et la méthode de tirage, puis gardez une trace du résultat." },

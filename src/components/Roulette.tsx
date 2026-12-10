@@ -12,7 +12,7 @@ import { DEFAULT_COLORS, hubCharsStyle, sliceColor } from "@/components/Spinning
 // cone, a brass turret, and the cream hub that launches it.
 //
 // Everything is worked out on a 520-unit board and drawn at the size shown.
-// Before the first draw (and a few seconds after one) the board turns slowly
+// Before the first draw the board turns slowly
 // by itself, with a CSS animation: nothing is redrawn while it idles.
 
 interface Participant {
@@ -82,13 +82,38 @@ const INK = "#1d1b22";
 const CREAM = "#fffdf8";
 const FONT = "'RWP Bitter', Georgia, 'Times New Roman', serif";
 
-const WORDS: Record<string, { spin: string; aria: string; ball: [string, string]; board: string }> = {
-  en: { spin: "SPIN", aria: "Spin the roulette", ball: ["ball", "balls"], board: "Roulette" },
-  fr: { spin: "LANCER", aria: "Lancer la roulette", ball: ["boule", "boules"], board: "Roulette" },
-  es: { spin: "GIRAR", aria: "Girar la ruleta", ball: ["bola", "bolas"], board: "Ruleta" },
-  de: { spin: "DREHEN", aria: "Roulette drehen", ball: ["Kugel", "Kugeln"], board: "Roulette" },
-  pt: { spin: "GIRAR", aria: "Girar a roleta", ball: ["bola", "bolas"], board: "Roleta" },
-  it: { spin: "GIRA", aria: "Gira la roulette", ball: ["pallina", "palline"], board: "Roulette" },
+// Plural forms where a language has more than two (1, 2–4, 5+: Slavic languages).
+const slavic = (one: string, few: string, many: string) => (n: number) => {
+  const d = n % 10, h = n % 100;
+  const w = d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+  return `${n} ${w}`;
+};
+const two = (one: string, other: string) => (n: number) => `${n} ${n === 1 ? one : other}`;
+
+// Words of the board in every language of the site. `spin` is painted on the hub.
+const WORDS: Record<string, { spin: string; aria: string; balls: (n: number) => string; board: string }> = {
+  en: { spin: "SPIN", aria: "Spin the roulette", balls: two("ball", "balls"), board: "Roulette" },
+  fr: { spin: "LANCER", aria: "Lancer la roulette", balls: two("boule", "boules"), board: "Roulette" },
+  es: { spin: "GIRAR", aria: "Girar la ruleta", balls: two("bola", "bolas"), board: "Ruleta" },
+  de: { spin: "DREHEN", aria: "Roulette drehen", balls: two("Kugel", "Kugeln"), board: "Roulette" },
+  pt: { spin: "GIRAR", aria: "Girar a roleta", balls: two("bola", "bolas"), board: "Roleta" },
+  it: { spin: "GIRA", aria: "Gira la roulette", balls: two("pallina", "palline"), board: "Roulette" },
+  ja: { spin: "スタート", aria: "ボールを投げる", balls: (n) => `ボール${n}個`, board: "ルーレット" },
+  ko: { spin: "돌리기", aria: "룰렛 돌리기", balls: (n) => `공 ${n}개`, board: "룰렛" },
+  zh: { spin: "开始", aria: "转动轮盘", balls: (n) => `${n} 颗球`, board: "轮盘" },
+  ru: { spin: "КРУТИТЬ", aria: "Запустить рулетку", balls: slavic("шарик", "шарика", "шариков"), board: "Рулетка" },
+  uk: { spin: "КРУТИТИ", aria: "Запустити рулетку", balls: slavic("кулька", "кульки", "кульок"), board: "Рулетка" },
+  pl: { spin: "ZAKRĘĆ", aria: "Zakręć ruletką", balls: (n) => `${n} ${n === 1 ? "kulka" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "kulki" : "kulek"}`, board: "Ruletka" },
+  cs: { spin: "ROZTOČ", aria: "Roztočit ruletu", balls: (n) => `${n} ${n === 1 ? "kulička" : n >= 2 && n <= 4 ? "kuličky" : "kuliček"}`, board: "Ruleta" },
+  tr: { spin: "ÇEVİR", aria: "Ruleti çevir", balls: (n) => `${n} top`, board: "Rulet" },
+  nl: { spin: "DRAAI", aria: "Draai de roulette", balls: two("balletje", "balletjes"), board: "Roulette" },
+  sv: { spin: "SNURRA", aria: "Snurra rouletten", balls: two("kula", "kulor"), board: "Roulette" },
+  ro: { spin: "ÎNVÂRTE", aria: "Învârte ruleta", balls: (n) => `${n} ${n === 1 ? "bilă" : n === 0 || (n % 100 >= 1 && n % 100 <= 19) ? "bile" : "de bile"}`, board: "Ruletă" },
+  id: { spin: "PUTAR", aria: "Putar rolet", balls: (n) => `${n} bola`, board: "Rolet" },
+  vi: { spin: "QUAY", aria: "Quay roulette", balls: (n) => `${n} viên bi`, board: "Roulette" },
+  th: { spin: "หมุน", aria: "หมุนรูเล็ต", balls: (n) => `${n} ลูก`, board: "รูเล็ต" },
+  hi: { spin: "घुमाएँ", aria: "रूलेट घुमाएँ", balls: (n) => `${n} ${n === 1 ? "गेंद" : "गेंदें"}`, board: "रूलेट" },
+  ar: { spin: "أدر", aria: "أدر الروليت", balls: (n) => (n === 1 ? "كرة واحدة" : n === 2 ? "كرتان" : n <= 10 ? `${n} كرات` : `${n} كرة`), board: "الروليت" },
 };
 
 function darkText(hex: string): boolean {
@@ -692,11 +717,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
         paintNow();
         finished = true;
         running.current = false;
-        timers.current.push(
-          window.setTimeout(() => {
-            if (!running.current) setIdle(true);
-          }, 4500),
-        );
+        // The board stays still with the balls in their pockets: the result stays readable.
         onCompleteRef.current(names, ps[winners[0]]?.color);
       };
       raf = requestAnimationFrame(glide);
@@ -823,12 +844,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
           paintNow();
           finished = true;
           running.current = false;
-          // the board starts turning slowly again a few seconds later
-          timers.current.push(
-            window.setTimeout(() => {
-              if (!running.current) setIdle(true);
-            }, 4500),
-          );
+          // the board stays still: the balls show the result
           onCompleteRef.current(names, ps[winners[0]]?.color);
           return;
         }
@@ -886,9 +902,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
             ) : (
               <>
                 <span className="spin-label" style={hubCharsStyle(words.spin)}>{words.spin}</span>
-                <span className="spin-sub">
-                  {balls} {words.ball[balls > 1 ? 1 : 0]}
-                </span>
+                <span className="spin-sub">{words.balls(balls)}</span>
               </>
             )}
           </button>

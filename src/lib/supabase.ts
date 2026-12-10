@@ -6,10 +6,16 @@
 // feedback box imported it. These few calls do the same thing with fetch.
 //
 // Same rules as before: the anonymous key is public by design (row level
-// security decides what it may do), and every call fails softly.
-
-const URL_BASE = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
-const ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
+// security and the SQL functions decide what it may do: see
+// supabase/migrations/20261209100000_site_tables.sql), and every call fails softly.
+//
+// The site's own project ("Realwheelpicker"), written here rather than read
+// from the build's settings: Cloudflare's production builds had none, so the
+// gallery, the comments and the counter were off, and previews pointed at
+// another project. This is the public key; it is meant to be in the page.
+const URL_BASE: string | undefined = 'https://wptssejiimwdyuwftyvq.supabase.co';
+const ANON_KEY: string | undefined =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwdHNzZWppaW13ZHl1d2Z0eXZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTIwOTIsImV4cCI6MjA4OTE2ODA5Mn0.m8dH2EhPFd1g16zI5wT2vlJwYuIi65Jo08t6-CztZFM';
 
 /** False when the build has no Supabase settings: callers then do nothing. */
 export const supabaseEnabled = Boolean(URL_BASE && ANON_KEY);
@@ -93,5 +99,21 @@ export async function rpc(fn: string, args: Record<string, unknown>, keepalive =
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+/** Calls a SQL function and returns what it returns (null on any failure). */
+export async function rpcJson<T>(fn: string, args: Record<string, unknown>): Promise<T | null> {
+  if (!supabaseEnabled) return null;
+  try {
+    const res = await fetch(endpoint(`rpc/${fn}`), {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
   }
 }

@@ -397,6 +397,8 @@ const isProd = import.meta.env.PROD;
           function run() {
             try {
               if (location.search || location.hash) return;
+              // A shared wheel (/w/…) opens in the language it was shared in.
+              if (/^\/w\//.test(location.pathname)) return;
               var root = document.documentElement;
               if (root.classList.contains('santa-reveal')) return;
               if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;

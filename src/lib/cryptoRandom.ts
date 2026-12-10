@@ -43,3 +43,36 @@ export function cryptoShuffle<T>(items: T[]): T[] {
   }
   return items;
 }
+
+/**
+ * `count` indexes drawn with replacement, each with a chance proportional to
+ * its weight (weights of 0 or less are never drawn). 53 random bits per draw,
+ * from the Web Crypto API, then a binary search in the running totals.
+ */
+export function cryptoWeightedPicks(count: number, weights: number[]): number[] {
+  const cum: number[] = [];
+  let total = 0;
+  for (const w of weights) {
+    total += Number.isFinite(w) && w > 0 ? w : 0;
+    cum.push(total);
+  }
+  const out: number[] = new Array(Math.max(0, count)).fill(0);
+  if (total <= 0 || count <= 0) return out;
+  const buf = new Uint32Array(Math.min(16384, Math.max(64, count * 2)));
+  let n = 0;
+  while (n < count) {
+    crypto.getRandomValues(buf);
+    for (let i = 0; i + 1 < buf.length && n < count; i += 2) {
+      // 27 + 26 bits: a number in [0, 1) with the precision of a double
+      const u = ((buf[i] >>> 5) * 67108864 + (buf[i + 1] >>> 6)) / 9007199254740992;
+      const x = u * total;
+      let lo = 0, hi = cum.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] > x) hi = mid; else lo = mid + 1;
+      }
+      out[n++] = lo;
+    }
+  }
+  return out;
+}

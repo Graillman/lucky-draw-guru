@@ -2,15 +2,15 @@
 import ProPage from '@/components/ProPage.astro';
 
 const title = "Tirage au sort professionnel\u202f: vérifiable, avec certificat";
-const description = "Tirage au sort de concours et giveaways : chances égales, résultat scellé avant le lancer, suppléants, certificat vérifiable et image pour votre story. Gratuit.";
+const description = "Tirage au sort de concours et giveaways : chances égales, résultat scellé avant le lancer, suppléants, page de preuve publique et certificat vérifiable.";
 const faq = [
   {
     question: "Le tirage est-il vraiment équitable ?",
-    answer: "Oui. Chaque ligne de la liste a exactement la même probabilité d'être tirée : 1 chance sur le nombre de participants. Le gagnant est calculé par le générateur cryptographique de votre navigateur, pas par l'animation, qui ne fait que montrer un résultat déjà fixé. Le bouton « Tester l'équité » simule 100 000 tirages pour le constater.",
+    answer: "Oui. Chaque ligne de la liste a exactement la même probabilité d'être tirée : 1 chance sur le nombre de participants. Le gagnant est calculé à partir d'une graine tirée par le générateur cryptographique de votre navigateur, pas par l'animation, qui ne fait que montrer un résultat déjà fixé. Le bouton « Tester l'équité » simule 100 000 tirages pour le constater. Sans la page de preuve, tout reste dans votre navigateur ; avec elle, le serveur ajoute au calcul un sel tiré au hasard et garde l'heure du tirage.",
   },
   {
     question: "Comment prouver à mes abonnés que je n'ai pas triché ?",
-    answer: "Montrez l'empreinte du tirage avant de lancer (en story, en live ou à l'écran) : elle scelle le résultat. Après le tirage, publiez l'image du résultat et le lien du certificat. Avec ce lien, n'importe qui refait le calcul dans son navigateur, vérifie que la graine correspond à l'empreinte annoncée et peut revoir la roue tourner jusqu'au même gagnant.",
+    answer: "Créez la page de preuve avant de lancer et montrez son lien, ou l'empreinte, en story, en live ou à l'écran. Après le tirage, publiez ce lien avec l'image du résultat : la page montre l'heure de l'enregistrement et du résultat, les gagnants, et les autres tirages faits avec la même liste. Le lien du certificat permet en plus de refaire le calcul et de revoir la roue tourner jusqu'aux mêmes gagnants.",
   },
   {
     question: "Le certificat a-t-il une valeur juridique ?",
@@ -34,7 +34,7 @@ const faq = [
   },
   {
     question: "Mes participants sont-ils envoyés quelque part ?",
-    answer: "Non. Le tirage se fait entièrement dans votre navigateur. La liste est gardée sur votre appareil pour la prochaine fois, et le lien du certificat la contient après le signe #, une partie d'adresse que les navigateurs n'envoient jamais aux serveurs.",
+    answer: "Le tirage se calcule dans votre navigateur et la liste reste sur votre appareil. Si vous activez la page de preuve publique, la liste est envoyée à realwheelpicker.com avant le premier lancer et à la fin du tirage, pour calculer son empreinte et vérifier les gagnants ; elle n'est conservée que si vous choisissez de la publier. Sont conservés : le nom du tirage, l'organisateur s'il est indiqué, le nombre de participants, les empreintes, les gagnants et les heures. Le lien du certificat contient la liste après le signe #, une partie d'adresse que les navigateurs n'envoient pas aux serveurs.",
   },
 ];
 const related = [
@@ -42,6 +42,7 @@ const related = [
   { href: "/tirage-au-sort", label: "Tirage au sort en ligne", desc: "La roue classique, pour tous les jours." },
   { href: "/tirage-au-sort-pondere", label: "Tirage au sort pondéré", desc: "Quand certains participants ont plus de chances." },
   { href: "/comment-faire-un-tirage-au-sort", label: "Comment faire un tirage au sort", desc: "La méthode en cinq étapes, du règlement à la preuve." },
+  { href: "/modele-reglement-jeu-concours", label: "Modèle de règlement de jeu-concours", desc: "Le règlement de votre jeu, écrit à partir d'un formulaire." },
 ];
 const jsonLd = {
   "@context": "https://schema.org",
@@ -58,7 +59,8 @@ const jsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
   featureList: [
     "Chances égales pour chaque participant",
-    "Empreinte SHA-256 publiée avant chaque lancer",
+    "Empreinte SHA-256 publiée avant le premier lancer",
+    "Page de preuve publique horodatée (realwheelpicker.com/v/…)",
     "Gagnants et suppléants tirés un par un",
     "Certificat vérifiable par lien, avec revisionnage du tirage",
     "Image du résultat au format story",
@@ -82,21 +84,21 @@ const jsonLd = {
   crumb="Tirage au sort professionnel"
   h1="Le tirage au sort officiel de votre concours, prouvé par un certificat"
   lede="Pour les giveaways, les jeux-concours et les tombolas : chacun a exactement la même chance, le résultat est scellé avant que la roue tourne, et vos abonnés peuvent tout vérifier eux-mêmes."
-  trust={["Chances 100 % égales", "Résultat scellé avant le lancer", "Gagnants et suppléants", "Certificat vérifiable par tous"]}
+  trust={["Chances 100 % égales", "Résultat scellé avant le lancer", "Gagnants et suppléants", "Page de preuve publique"]}
   stepsTitle="Le déroulé d'un tirage que personne ne peut contester"
   steps={[
     { t: "Collez la liste", d: "Un participant par ligne : @pseudo, prénom ou numéro de ticket. Les doublons sont signalés et la liste est figée dès le premier tirage." },
-    { t: "Annoncez l'empreinte", d: "Montrez-la en story, en live ou à l'écran avant de lancer. À partir de là, le résultat est fixé : ni vous ni personne ne peut le changer." },
+    { t: "Créez la page de preuve", d: "Montrez son lien, ou l'empreinte, en story, en live ou à l'écran avant de lancer : le tirage est enregistré, et plus personne ne peut changer son résultat." },
     { t: "Tirez les gagnants", d: "Puis les suppléants, un par un, en plein écran si vous voulez. Chaque nom tiré sort de la roue avant le tirage suivant." },
-    { t: "Publiez la preuve", d: "L'image du résultat pour votre story, et le lien du certificat pour ceux qui veulent vérifier ou revoir le tirage." },
+    { t: "Publiez la preuve", d: "Le lien de la page de preuve dans l'annonce des gagnants, l'image du résultat pour votre story, et le lien du certificat pour qui veut revoir le tirage." },
   ]}
   proofTitle="Ce que prouve le certificat"
   proofText={[
-    "Avant chaque lancer, votre navigateur tire une graine secrète et en affiche l'empreinte (son hachage SHA-256). Le gagnant est calculé à partir de cette graine et de la liste, puis la roue est animée pour s'arrêter dessus. Après le lancer, la graine est révélée.",
-    "Le lien du certificat contient la liste, les empreintes et les graines. Celui qui l'ouvre refait chaque tirage dans son propre navigateur : chaque graine doit correspondre à l'empreinte annoncée, et désigner le même gagnant dans la même liste. Le moindre changement, un nom ajouté ou un gagnant remplacé, fait échouer la vérification.",
+    "Avant le premier lancer, votre navigateur tire une graine secrète et en affiche l'empreinte (son hachage SHA-256). Gagnants et suppléants découlent de cette graine et de la liste, puis la roue est animée pour s'arrêter sur chacun. Après le dernier lancer, la graine est révélée. Sans la page de preuve, tout reste dans votre navigateur ; avec elle, le tirage est enregistré sur realwheelpicker.com, qui garde l'heure et ajoute au calcul un sel tiré au hasard.",
+    "Le lien du certificat contient la liste, l'empreinte, la graine et, s'il y en a un, le sel. Celui qui l'ouvre refait le tirage dans son propre navigateur : la graine doit correspondre à l'empreinte et désigner les mêmes noms dans la même liste. Le moindre changement, un nom ajouté ou un gagnant remplacé, fait échouer la vérification.",
   ]}
   proofLimitTitle="Et ce qu'il ne peut pas prouver"
-  proofLimit="Il ne dit pas si la liste contenait bien tous les participants : c'est pour ça qu'elle est jointe au certificat, et que l'import des commentaires Instagram est fait pour vous. Il ne prouve pas non plus que vous n'avez pas fait d'autres tirages en privé : c'est le rôle de l'empreinte annoncée avant le lancer."
+  proofLimit="Il ne dit pas si la liste contenait bien tous les participants : c'est pour ça qu'elle est jointe au certificat, et que l'import des commentaires Instagram est fait pour vous. Quand le tirage a eu lieu, et combien de fois, c'est la page de preuve publique qui le montre : elle garde l'heure de l'enregistrement et compte les tirages faits avec la même liste."
   specimen={{
     kicker: "Certificat de tirage",
     title: "Concours de Noël · @maboutique",

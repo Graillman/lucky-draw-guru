@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { Share2, Check, Volume2, VolumeX, Trash2, RotateCcw, Code } from "lucide-react";
+import { Share2, Volume2, VolumeX, Trash2, RotateCcw, Code } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
@@ -11,10 +11,10 @@ import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { useToolKeys } from "@/hooks/useToolKeys";
+import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import {
   buildShareUrl,
-  copyToClipboard,
   readWheelFromHash,
   type ShareableParticipant,
 } from "@/lib/wheelShare";
@@ -26,6 +26,8 @@ import {
   type WinnerEntry,
 } from "@/lib/winnerHistory";
 import { recordSpin } from "@/lib/spinCounter";
+import ShareDialog from "@/components/share/ShareDialog";
+import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress } from "@/lib/shareLinks";
 import { EXTRA_UI } from "@/i18n/extra";
 
 // Tooltip of the embed tile.
@@ -123,7 +125,6 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const [drawEntries, setDrawEntries] = useState<number | undefined>();
   const [history, setHistory] = useState<WinnerEntry[]>([]);
   const [soundOn, setSoundOn] = useState(true);
-  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [hashLoaded, setHashLoaded] = useState(false);
   // null = the page's own colours (the `colors` prop); otherwise the theme
   // picked by the visitor on this page, kept for this page only.
@@ -150,7 +151,17 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     restoredRef.current = true;
     const here = window.location.pathname;
     const fromHash: ShareableParticipant[] = readWheelFromHash();
-    if (fromHash.length >= 2) {
+    const sharedId = sharedIdFromLocation();
+    if (sharedId) {
+      // A short link (Share window): the wheel is read from the database.
+      loadSharedWheel(sharedId).then((w) => {
+        if (w && w.entries.length >= 2) {
+          setParticipants(w.entries.map((e) => ({ pseudo: e.pseudo, weight: e.weight })));
+          setHashLoaded(true);
+        }
+        leaveSharedAddress();
+      });
+    } else if (fromHash.length >= 2) {
       // A shared link wins on arrival. It is then saved like an edit and taken
       // out of the address bar: a later reload keeps the visitor's changes.
       setParticipants(fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 })));
@@ -225,6 +236,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // or focus on a part of it that does not use these keys).
   useToolKeys(rootRef, handleDraw);
+  // Ctrl+Enter (Cmd+Enter) from anywhere, the list's text box included.
+  useSpinShortcut(handleDraw);
 
   const handleComplete = useCallback((w: string[], color?: string) => {
     setWinners(w);
@@ -295,29 +308,9 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     });
   }, []);
 
-  const handleShare = useCallback(async () => {
-    const url = buildShareUrl(participants);
-    if (!url) return;
-    // The link also goes in the address bar, where it can be copied. It is
-    // taken out again as soon as the list changes (see the save above).
-    if (typeof window !== "undefined") {
-      try { window.history.replaceState(window.history.state, "", url); } catch { /* */ }
-    }
-    // Prefer Web Share on mobile, clipboard everywhere else
-    const shared = await (async () => {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        try {
-          await navigator.share({ title: document.title, url });
-          return true;
-        } catch { /* user cancelled or blocked — fall through */ }
-      }
-      return copyToClipboard(url);
-    })();
-    if (shared) {
-      setShareNotice(t.shareWheelCopied);
-      setTimeout(() => setShareNotice(null), 2400);
-    }
-  }, [participants, t.shareWheelCopied]);
+  // Share: a window with a short link and the apps to send it to.
+  const [shareOpen, setShareOpen] = useState(false);
+  const handleShare = useCallback(() => setShareOpen(true), []);
 
   const handleClearHistory = useCallback(() => {
     clearWinnerHistory();
@@ -367,8 +360,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     {/* The same action bar as the home: share, embed, sound, full screen. */}
     <ActBar label={act.group}>
       <button type="button" onClick={handleShare} className="ws-act" data-act="share" title={t.shareWheelHint}>
-        {shareNotice ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
-        <span>{shareNotice ?? act.share}</span>
+        <Share2 aria-hidden="true" />
+        <span>{act.share}</span>
       </button>
       <a
         href={`/spin-wheel-widget?${embedQuery(
@@ -402,6 +395,16 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   return (
     <div ref={rootRef} className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
+      {shareOpen && (
+        <ShareDialog
+          open
+          onClose={() => setShareOpen(false)}
+          lang={language}
+          entries={participants.map((p) => ({ pseudo: p.pseudo }))}
+          settings={{ p: window.location.pathname }}
+          fallbackUrl={buildShareUrl(participants) || window.location.href}
+        />
+      )}
       <div className="ws is-fit">
         {/* The wheel */}
         <section ref={wheelRef} className="ws-stage">
@@ -411,6 +414,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             </div>
           )}
           <SpinningWheel
+            keysHint
             participants={wheelParticipants}
             isSpinning={isSpinning}
             onComplete={handleComplete}

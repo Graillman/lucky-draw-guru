@@ -1,0 +1,530 @@
+---
+// The contest rules generator: a form on the left, the rules as a printed
+// document on the right, rewritten at every keystroke (lib/rulesTemplate.ts).
+// The line naming Real Wheel Picker and its proof page comes pre-filled and
+// one click removes it: the tool never requires it. Everything stays in the
+// browser; the form is kept on the device for the next visit.
+interface Props { lang: 'fr' | 'en' }
+const { lang } = Astro.props;
+
+const STR = {
+  fr: {
+    setOrg: 'L’organisateur',
+    orgName: 'Nom ou raison sociale',
+    orgNamePh: 'ex. Café Lumière',
+    orgForm: 'Forme juridique',
+    orgFormPh: 'ex. SAS au capital de 5 000 €, association loi 1901',
+    orgAddress: 'Adresse du siège',
+    orgAddressPh: 'ex. 12 rue des Lilas, 75011 Paris',
+    orgReg: 'Immatriculation',
+    orgRegPh: 'SIREN, RCS ou RNA',
+    contact: 'E-mail de contact',
+    contactPh: 'ex. jeu@cafelumiere.fr',
+    setGame: 'Le jeu',
+    game: 'Nom du jeu',
+    gamePh: 'ex. Concours de Noël',
+    platforms: 'Où se déroule le jeu',
+    pWeb: 'Site internet',
+    pStore: 'En magasin',
+    account: 'Compte ou page du jeu',
+    accountPh: 'ex. @cafelumiere',
+    start: 'Début',
+    end: 'Fin',
+    tz: 'Fuseau horaire',
+    tzPh: 'ex. heure de Paris',
+    where: 'Adresse où le règlement sera publié',
+    wherePh: 'ex. https://cafelumiere.fr/reglement',
+    setWho: 'Qui peut participer, et comment',
+    minAge: 'Âge minimum',
+    years: 'ans',
+    territory: 'Zone de participation',
+    territoryPh: 'ex. en France métropolitaine',
+    territoryHelp: 'Écrivez-la comme elle suit « résidant » : en France métropolitaine, en Belgique, au Canada…',
+    free: 'Gratuit et sans obligation d’achat',
+    excludeStaff: 'Exclure les salariés et les organisateurs',
+    oneEntry: 'Une seule participation par personne',
+    steps: 'Pour participer, il faut',
+    sFollow: 'être abonné au compte',
+    sLike: 'aimer la publication',
+    sComment: 'commenter la publication',
+    sTag: 'identifier des amis en commentaire',
+    sTagN: 'Nombre d’amis à identifier',
+    sShare: 'partager la publication en story',
+    sForm: 'remplir un formulaire',
+    otherSteps: 'Autres conditions, une par ligne',
+    otherStepsPh: 'ex. répondre à la question : quel est votre dessert préféré ?',
+    setPrizes: 'Les lots',
+    prizes: 'Lots, un par ligne, avec leur valeur',
+    prizesPh: 'ex. 1 panier garni d’une valeur de 80 € TTC',
+    winners: 'Gagnants',
+    alternates: 'Suppléants',
+    alternatesHelp: 'Tirés après les gagnants, pour remplacer un gagnant qui ne répond pas.',
+    setDraw: 'Le tirage et les gagnants',
+    drawDate: 'Date du tirage',
+    rwpTitle: 'Le tirage avec Real Wheel Picker',
+    rwpHelp: 'Cette mention dit comment le tirage sera fait et où le vérifier. Elle n’est pas obligatoire : retirez-la si vous tirez au sort autrement. Si vous la gardez, activez la page de preuve publique au moment du tirage : elle est désactivée par défaut.',
+    rwpRemove: 'Retirer cette mention',
+    rwpRemoved: 'Mention retirée : le règlement dit seulement que le tirage est aléatoire.',
+    rwpRestore: 'Remettre la mention',
+    proofLink: 'Lien de la page de preuve, une fois le tirage fait',
+    proofLinkPh: 'realwheelpicker.com/v/…',
+    proofLinkBad: 'Ce lien n’est pas celui d’une page de preuve (realwheelpicker.com/v/ suivi de 10 caractères).',
+    publishList: 'La liste des participants sera publiée sur la page de preuve',
+    contactHow: 'Les gagnants sont contactés',
+    hDm: 'par message privé',
+    hEmail: 'par e-mail',
+    hPhone: 'par téléphone',
+    notifyDays: 'Délai pour les contacter',
+    replyDays: 'Délai pour répondre',
+    days: 'jours',
+    announce: 'Annoncer le pseudonyme des gagnants',
+    delivery: 'Remise des lots',
+    deliveryDefault: 'Les lots sont envoyés à l’adresse indiquée par chaque gagnant, dans les 30 jours suivant sa réception.',
+    setData: 'Données personnelles et droit applicable',
+    retention: 'Durée de conservation après la remise des lots',
+    retentionDefault: '3 mois',
+    law: 'Droit applicable',
+    lawDefault: 'droit français',
+    docLabel: 'Le règlement',
+    missing0: 'Prêt à copier.',
+    missing1: '1 champ à compléter, surligné dans le texte.',
+    missingN: '{n} champs à compléter, surlignés dans le texte.',
+    copyText: 'Copier le texte',
+    copyHtml: 'Copier en HTML',
+    download: 'Télécharger (.txt)',
+    print: 'Imprimer',
+    copied: 'Copié',
+    reset: 'Tout effacer',
+    resetAsk: 'Effacer le formulaire et revenir aux réglages de départ ?',
+    file: 'reglement-jeu-concours',
+    saved: 'Le formulaire reste sur cet appareil pour votre prochaine visite. Rien n’est envoyé.',
+  },
+  en: {
+    setOrg: 'The organiser',
+    orgName: 'Name or company',
+    orgNamePh: 'e.g. Corner Café Ltd',
+    orgForm: 'Legal form',
+    orgFormPh: 'e.g. a company registered in England and Wales',
+    orgAddress: 'Address',
+    orgAddressPh: 'e.g. 12 High Street, Leeds LS1 1AA',
+    orgReg: 'Company number',
+    orgRegPh: 'if any',
+    contact: 'Contact email',
+    contactPh: 'e.g. giveaway@cornercafe.com',
+    setGame: 'The giveaway',
+    game: 'Name of the giveaway',
+    gamePh: 'e.g. Holiday Giveaway',
+    platforms: 'Where it runs',
+    pWeb: 'Website',
+    pStore: 'In store',
+    account: 'Account or page',
+    accountPh: 'e.g. @cornercafe',
+    start: 'Opens',
+    end: 'Closes',
+    tz: 'Time zone',
+    tzPh: 'e.g. Eastern Time',
+    where: 'Where these rules will be published',
+    wherePh: 'e.g. https://cornercafe.com/giveaway-rules',
+    setWho: 'Who can enter, and how',
+    minAge: 'Minimum age',
+    years: 'years',
+    territory: 'Where entrants must live',
+    territoryPh: 'e.g. in the United States',
+    territoryHelp: 'Write it as it follows “who live”: in the United Kingdom, in Canada (excluding Quebec)…',
+    free: 'No purchase necessary',
+    excludeStaff: 'Exclude employees and organisers',
+    oneEntry: 'One entry per person',
+    steps: 'To enter, people must',
+    sFollow: 'follow the account',
+    sLike: 'like the post',
+    sComment: 'comment on the post',
+    sTag: 'tag friends in a comment',
+    sTagN: 'Friends to tag',
+    sShare: 'share the post to their story',
+    sForm: 'fill in a form',
+    otherSteps: 'Other conditions, one per line',
+    otherStepsPh: 'e.g. answer the question: what is your favourite dessert?',
+    setPrizes: 'The prizes',
+    prizes: 'Prizes, one per line, with their value',
+    prizesPh: 'e.g. a $50 gift card',
+    winners: 'Winners',
+    alternates: 'Alternates',
+    alternatesHelp: 'Drawn after the winners, to replace a winner who does not reply.',
+    setDraw: 'The draw and the winners',
+    drawDate: 'Date of the draw',
+    rwpTitle: 'The draw on Real Wheel Picker',
+    rwpHelp: 'This line says how the draw will be made and where to check it. It is not required: remove it if you draw some other way. If you keep it, switch on the public proof page when you run the draw: it is off by default.',
+    rwpRemove: 'Remove this line',
+    rwpRemoved: 'Line removed: the rules only say the draw is random.',
+    rwpRestore: 'Put the line back',
+    proofLink: 'Link to the proof page, once the draw is made',
+    proofLinkPh: 'realwheelpicker.com/v/…',
+    proofLinkBad: 'This is not the link of a proof page (realwheelpicker.com/v/ followed by 10 characters).',
+    publishList: 'The list of entrants will be published on the proof page',
+    contactHow: 'Winners are contacted',
+    hDm: 'by direct message',
+    hEmail: 'by email',
+    hPhone: 'by phone',
+    notifyDays: 'Time to contact them',
+    replyDays: 'Time to reply',
+    days: 'days',
+    announce: 'Announce the winners’ usernames',
+    delivery: 'Prize delivery',
+    deliveryDefault: 'Prizes will be sent to the address each winner gives, within 30 days of receiving it.',
+    setData: 'Personal data and governing law',
+    retention: 'How long data is kept after the prizes are delivered',
+    retentionDefault: '3 months',
+    law: 'Governing law',
+    lawPh: 'e.g. England and Wales, the State of New York',
+    lawDefault: '',
+    docLabel: 'The rules',
+    missing0: 'Ready to copy.',
+    missing1: '1 field to fill in, highlighted in the text.',
+    missingN: '{n} fields to fill in, highlighted in the text.',
+    copyText: 'Copy the text',
+    copyHtml: 'Copy as HTML',
+    download: 'Download (.txt)',
+    print: 'Print',
+    copied: 'Copied',
+    reset: 'Clear all',
+    resetAsk: 'Clear the form and go back to the starting settings?',
+    file: 'giveaway-official-rules',
+    saved: 'The form stays on this device for your next visit. Nothing is sent.',
+  },
+};
+const T = STR[lang];
+const SOCIAL = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['x', 'X'], ['linkedin', 'LinkedIn']];
+---
+<section class="rg" id="rg-app" data-lang={lang} data-strings={JSON.stringify(T)}>
+  <form class="rg-form" id="rg-form" autocomplete="off" novalidate>
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">1</span>{T.setOrg}</legend>
+      <label class="rg-field"><span>{T.orgName}</span><input name="orgName" type="text" maxlength="120" placeholder={T.orgNamePh} autocomplete="organization" /></label>
+      <label class="rg-field"><span>{T.orgForm}</span><input name="orgForm" type="text" maxlength="160" placeholder={T.orgFormPh} /></label>
+      <label class="rg-field"><span>{T.orgAddress}</span><input name="orgAddress" type="text" maxlength="200" placeholder={T.orgAddressPh} /></label>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.orgReg}</span><input name="orgReg" type="text" maxlength="80" placeholder={T.orgRegPh} /></label>
+        <label class="rg-field"><span>{T.contact}</span><input name="contact" type="email" maxlength="120" placeholder={T.contactPh} /></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">2</span>{T.setGame}</legend>
+      <label class="rg-field"><span>{T.game}</span><input name="game" type="text" maxlength="120" placeholder={T.gamePh} /></label>
+      <fieldset class="rg-sub">
+        <legend>{T.platforms}</legend>
+        <div class="rg-chips">
+          {SOCIAL.map(([k, name]) => <label class="rg-chip"><input type="checkbox" name="platform" value={k} /><span>{name}</span></label>)}
+          <label class="rg-chip"><input type="checkbox" name="platform" value="web" /><span>{T.pWeb}</span></label>
+          <label class="rg-chip"><input type="checkbox" name="platform" value="store" /><span>{T.pStore}</span></label>
+        </div>
+      </fieldset>
+      <label class="rg-field"><span>{T.account}</span><input name="account" type="text" maxlength="80" placeholder={T.accountPh} /></label>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.start}</span><input name="start" type="datetime-local" /></label>
+        <label class="rg-field"><span>{T.end}</span><input name="end" type="datetime-local" /></label>
+      </div>
+      <label class="rg-field"><span>{T.tz}</span><input name="tz" type="text" maxlength="60" placeholder={T.tzPh} /></label>
+      <label class="rg-field"><span>{T.where}</span><input name="where" type="text" maxlength="200" placeholder={T.wherePh} /></label>
+    </fieldset>
+
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">3</span>{T.setWho}</legend>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.minAge}</span><span class="rg-unit"><input name="minAge" type="number" min="0" max="99" step="1" inputmode="numeric" /><span>{T.years}</span></span></label>
+        <label class="rg-field"><span>{T.territory}</span><input name="territory" type="text" maxlength="120" placeholder={T.territoryPh} aria-describedby="rg-territoryHelp" /></label>
+      </div>
+      <p class="rg-help" id="rg-territoryHelp">{T.territoryHelp}</p>
+      <label class="rg-check"><input type="checkbox" name="free" /><span>{T.free}</span></label>
+      <label class="rg-check"><input type="checkbox" name="excludeStaff" /><span>{T.excludeStaff}</span></label>
+      <label class="rg-check"><input type="checkbox" name="oneEntry" /><span>{T.oneEntry}</span></label>
+      <fieldset class="rg-sub">
+        <legend>{T.steps}</legend>
+        <label class="rg-check"><input type="checkbox" name="step" value="follow" /><span>{T.sFollow}</span></label>
+        <label class="rg-check"><input type="checkbox" name="step" value="like" /><span>{T.sLike}</span></label>
+        <label class="rg-check"><input type="checkbox" name="step" value="comment" /><span>{T.sComment}</span></label>
+        <label class="rg-check"><input type="checkbox" name="step" value="tag" /><span>{T.sTag}</span></label>
+        <label class="rg-field rg-indent" id="rg-tagN"><span>{T.sTagN}</span><input name="tagCount" type="number" min="1" max="10" step="1" inputmode="numeric" /></label>
+        <label class="rg-check"><input type="checkbox" name="step" value="share" /><span>{T.sShare}</span></label>
+        <label class="rg-check"><input type="checkbox" name="step" value="form" /><span>{T.sForm}</span></label>
+        <label class="rg-field"><span>{T.otherSteps}</span><textarea name="otherSteps" rows="2" maxlength="1200" placeholder={T.otherStepsPh}></textarea></label>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">4</span>{T.setPrizes}</legend>
+      <label class="rg-field"><span>{T.prizes}</span><textarea name="prizes" rows="3" maxlength="2000" placeholder={T.prizesPh}></textarea></label>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.winners}</span><input name="winners" type="number" min="1" max="50" step="1" inputmode="numeric" /></label>
+        <label class="rg-field"><span>{T.alternates}</span><input name="alternates" type="number" min="0" max="20" step="1" inputmode="numeric" aria-describedby="rg-altHelp" /></label>
+      </div>
+      <p class="rg-help" id="rg-altHelp">{T.alternatesHelp}</p>
+    </fieldset>
+
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">5</span>{T.setDraw}</legend>
+      <label class="rg-field rg-narrow"><span>{T.drawDate}</span><input name="drawDate" type="date" /></label>
+      <div class="rg-rwp" id="rg-rwp">
+        <p class="rg-rwp-h">{T.rwpTitle}</p>
+        <p class="rg-rwp-line" id="rg-rwpLine"></p>
+        <p class="rg-help">{T.rwpHelp}</p>
+        <div class="rg-rwp-more" id="rg-rwpMore">
+          <label class="rg-field"><span>{T.proofLink}</span><input name="proofLink" type="text" maxlength="120" placeholder={T.proofLinkPh} /></label>
+          <p class="rg-help rg-warn" id="rg-proofBad" hidden>{T.proofLinkBad}</p>
+          <label class="rg-check"><input type="checkbox" name="publishList" /><span>{T.publishList}</span></label>
+        </div>
+        <button type="button" class="rg-btn" id="rg-rwpToggle">{T.rwpRemove}</button>
+      </div>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.contactHow}</span>
+          <select name="contactHow"><option value="dm">{T.hDm}</option><option value="email">{T.hEmail}</option><option value="phone">{T.hPhone}</option></select>
+        </label>
+        <div class="rg-two rg-tight">
+          <label class="rg-field"><span>{T.notifyDays}</span><span class="rg-unit"><input name="notifyDays" type="number" min="1" max="90" step="1" inputmode="numeric" /><span>{T.days}</span></span></label>
+          <label class="rg-field"><span>{T.replyDays}</span><span class="rg-unit"><input name="replyDays" type="number" min="1" max="90" step="1" inputmode="numeric" /><span>{T.days}</span></span></label>
+        </div>
+      </div>
+      <label class="rg-check"><input type="checkbox" name="announce" /><span>{T.announce}</span></label>
+      <label class="rg-field"><span>{T.delivery}</span><textarea name="delivery" rows="2" maxlength="600"></textarea></label>
+    </fieldset>
+
+    <fieldset class="rg-set">
+      <legend><span class="rg-num" aria-hidden="true">6</span>{T.setData}</legend>
+      <div class="rg-two">
+        <label class="rg-field"><span>{T.retention}</span><input name="retention" type="text" maxlength="40" /></label>
+        <label class="rg-field"><span>{T.law}</span><input name="law" type="text" maxlength="80" placeholder={lang === 'en' ? STR.en.lawPh : ''} /></label>
+      </div>
+      <p class="rg-help">{T.saved} <button type="button" class="rg-link" id="rg-reset">{T.reset}</button></p>
+    </fieldset>
+  </form>
+
+  <div class="rg-out" aria-labelledby="rg-docLabel">
+    <div class="rg-bar">
+      <p class="rg-bar-h" id="rg-docLabel">{T.docLabel}</p>
+      <p class="rg-state" id="rg-state" role="status"></p>
+      <div class="rg-actions">
+        <button type="button" class="rg-btn rg-btn-ink" id="rg-copyText">{T.copyText}</button>
+        <button type="button" class="rg-btn" id="rg-copyHtml">{T.copyHtml}</button>
+        <button type="button" class="rg-btn" id="rg-download">{T.download}</button>
+        <button type="button" class="rg-btn" id="rg-print">{T.print}</button>
+      </div>
+    </div>
+    <article class="rg-sheet" id="rg-doc" lang={lang}></article>
+  </div>
+</section>
+
+<style is:global>
+.rg { display: grid; gap: 28px; align-items: start; text-align: left; }
+.rg *, .rg *::before, .rg *::after { box-sizing: border-box; }
+@media (min-width: 1024px) { .rg { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 36px; } }
+.rg [hidden] { display: none !important; }
+.rg-form { display: grid; gap: 18px; min-width: 0; }
+.rg-set { margin: 0; padding: 18px 18px 16px; border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card)); display: grid; gap: 12px; min-width: 0; }
+.rg-set > legend { display: flex; align-items: center; gap: 10px; padding: 0 6px; margin-left: -6px; font-size: 1.0625rem; font-weight: 650; color: hsl(var(--foreground)); }
+.rg-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--wheel-font); font-weight: 800; font-size: 15px; color: #fffdf8; background: var(--rose); }
+.rg-set:nth-of-type(3n + 2) .rg-num { background: var(--amber); color: #1d1b22; }
+.rg-set:nth-of-type(3n) .rg-num { background: var(--sky); }
+.rg-sub { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
+.rg-sub > legend { padding: 0; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
+.rg-field { display: grid; gap: 5px; min-width: 0; font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
+.rg-field input, .rg-field textarea, .rg-field select { width: 100%; min-width: 0; padding: 0.6rem 0.75rem; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--background)); color: hsl(var(--foreground)); font: 400 0.9688rem/1.45 var(--sans); }
+.rg-field textarea { resize: vertical; min-height: 4.2rem; }
+/* native date pickers follow the theme (their icon was dark on dark) */
+.dark .rg-field input, .dark .rg-field select { color-scheme: dark; }
+.rg-field input::placeholder, .rg-field textarea::placeholder { color: hsl(var(--muted-foreground) / 0.8); }
+.rg-two { display: grid; gap: 12px; min-width: 0; }
+@media (min-width: 560px) { .rg-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.rg-tight { gap: 10px; }
+.rg-narrow { max-width: 16rem; }
+.rg-unit { display: flex; align-items: center; gap: 8px; font-weight: 400; color: hsl(var(--muted-foreground)); }
+.rg-unit input { max-width: 6.5rem; }
+.rg-help { margin: -4px 0 0; font-size: 0.8125rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.rg-warn { color: hsl(var(--destructive)); }
+.rg-check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; line-height: 1.4; color: hsl(var(--foreground)); cursor: pointer; }
+.rg-check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: hsl(var(--primary)); }
+.rg-indent { margin-left: 28px; max-width: 14rem; }
+.rg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rg-chip { position: relative; cursor: pointer; }
+.rg-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.rg-chip span { display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid hsl(var(--border)); border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground)); background: hsl(var(--background)); }
+.rg-chip input:checked + span { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); color: hsl(var(--background)); }
+.rg-chip input:focus-visible + span { outline: 3px solid hsl(var(--primary) / 0.35); outline-offset: 2px; }
+/* the Real Wheel Picker line: shown as it reads in the rules, one click removes it */
+.rg-rwp { display: grid; gap: 8px; padding: 14px 14px 14px 16px; border-radius: 10px; border-left: 4px solid var(--emerald); background: hsl(var(--foreground) / 0.04); }
+.rg-rwp.is-off { border-left-color: hsl(var(--border)); }
+.rg-rwp-h { margin: 0; font-size: 0.875rem; font-weight: 650; color: hsl(var(--foreground)); }
+.rg-rwp-line { margin: 0; font: 400 0.9375rem/1.55 "RWP Bitter", Georgia, serif; color: hsl(var(--foreground)); }
+.rg-rwp.is-off .rg-rwp-line { color: hsl(var(--muted-foreground)); font-style: italic; }
+.rg-rwp-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rg-rwp-more { display: grid; gap: 10px; }
+.rg-btn { justify-self: start; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0.5rem 0.95rem; border: 1px solid hsl(var(--foreground) / 0.8); border-radius: 10px; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.rg-btn:hover { background: hsl(var(--foreground) / 0.06); }
+.rg-btn-ink { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.rg-btn-ink:hover { background: hsl(var(--foreground) / 0.88); }
+.rg-link { padding: 0; border: 0; background: none; color: hsl(var(--foreground)); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rg button:focus-visible, .rg input:focus-visible, .rg textarea:focus-visible, .rg select:focus-visible { outline: 3px solid hsl(var(--primary) / 0.35); outline-offset: 2px; }
+/* the rules, printed on paper whatever the theme */
+.rg-out { min-width: 0; display: grid; gap: 12px; }
+@media (min-width: 1024px) { .rg-out { position: sticky; top: 60px; max-height: calc(100vh - 76px); grid-template-rows: auto minmax(0, 1fr); } }
+.rg-bar { display: grid; gap: 6px; }
+.rg-bar-h { margin: 0; font-size: 1.0625rem; font-weight: 650; color: hsl(var(--foreground)); }
+.rg-state { margin: 0; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
+.rg-state.is-todo { color: #9a5b00; }
+.dark .rg-state.is-todo { color: #f4b72f; }
+.rg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.rg-sheet { overflow: auto; padding: clamp(20px, 3.4vw, 40px) clamp(18px, 3.4vw, 44px); border: 1px solid #d9d6cc; border-radius: 4px; background: #fbfaf6; color: #1f2427; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.35); font: 400 0.9688rem/1.62 "RWP Bitter", Georgia, serif; }
+.rg-sheet h2 { margin: 0 0 1.1em; font: 800 1.45rem/1.2 "RWP Bitter", Georgia, serif; text-align: center; color: #10262b; text-wrap: balance; }
+.rg-sheet h3 { margin: 1.4em 0 0.4em; font: 700 1.02rem/1.3 "RWP Bitter", Georgia, serif; color: #10262b; }
+.rg-sheet p { margin: 0 0 0.55em; }
+.rg-sheet ul { margin: 0 0 0.55em; padding-left: 1.3em; list-style: "– "; }
+.rg-sheet a { color: #10262b; text-decoration: underline; text-underline-offset: 2px; }
+.rg-sheet mark { padding: 0 0.15em; border-radius: 3px; background: #f9e4a8; color: #5a3a00; }
+@media print {
+  body * { visibility: hidden !important; }
+  .rg-sheet, .rg-sheet * { visibility: visible !important; }
+  .rg-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; box-shadow: none; overflow: visible; background: #fff; }
+}
+</style>
+
+<script>
+import { buildRules, rulesText, rulesHtml, headingOf, proofAddress, type Inline, type Lang, type RulesInput } from '../../lib/rulesTemplate';
+
+const root = document.getElementById('rg-app');
+if (root) init(root);
+
+function init(root: HTMLElement): void {
+  const lang = (root.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
+  const T = JSON.parse(root.dataset.strings || '{}') as Record<string, string>;
+  const form = document.getElementById('rg-form') as HTMLFormElement;
+  const doc = document.getElementById('rg-doc') as HTMLElement;
+  const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById('rg-' + id) as E;
+  const KEY = 'rwp:rules:' + lang;
+  let rwp = true;
+
+  // starting settings: what most promotions need, and the line naming the draw tool
+  const DEFAULTS: Record<string, string | boolean | string[]> = {
+    minAge: '18', territory: lang === 'fr' ? 'en France métropolitaine' : '', tz: lang === 'fr' ? 'heure de Paris' : '',
+    free: true, excludeStaff: true, oneEntry: true, platform: ['instagram'], step: ['follow', 'like', 'comment'], tagCount: '1',
+    winners: '1', alternates: '2', contactHow: 'dm', notifyDays: '3', replyDays: '7', announce: true,
+    delivery: T.deliveryDefault, retention: T.retentionDefault, law: T.lawDefault || '',
+  };
+
+  /* ---------- the form, read and written ---------- */
+  function read(): Record<string, string | boolean | string[]> {
+    const out: Record<string, string | boolean | string[]> = {};
+    for (const el of Array.from(form.elements) as (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)[]) {
+      if (!el.name) continue;
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+        if (el.name === 'platform' || el.name === 'step') { const a = (out[el.name] as string[]) || (out[el.name] = []); if (el.checked) a.push(el.value); }
+        else out[el.name] = el.checked;
+      } else out[el.name] = el.value;
+    }
+    out.rwp = rwp;
+    return out;
+  }
+  function write(v: Record<string, unknown>): void {
+    for (const el of Array.from(form.elements) as (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)[]) {
+      if (!el.name || !(el.name in v)) continue;
+      const x = v[el.name];
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = Array.isArray(x) ? x.includes(el.value) : x === true;
+      else el.value = typeof x === 'string' ? x.slice(0, 2000) : '';
+    }
+    rwp = v.rwp !== false;
+  }
+  const lines = (s: unknown) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+  function input(v: Record<string, string | boolean | string[]>): RulesInput {
+    const s = (k: string) => String(v[k] ?? '');
+    return {
+      orgName: s('orgName'), orgForm: s('orgForm'), orgAddress: s('orgAddress'), orgReg: s('orgReg'), contact: s('contact'),
+      game: s('game'), platforms: (v.platform as string[]) || [], account: s('account'),
+      start: s('start'), end: s('end'), tz: s('tz'), drawDate: s('drawDate'), where: s('where'),
+      free: v.free === true, minAge: Number(s('minAge') || 18), territory: s('territory'), excludeStaff: v.excludeStaff === true, oneEntry: v.oneEntry === true,
+      steps: (v.step as string[]) || [], tagCount: Number(s('tagCount') || 1), otherSteps: lines(v.otherSteps),
+      prizes: lines(v.prizes), winners: Number(s('winners') || 1), alternates: Number(s('alternates') || 0),
+      rwp: v.rwp !== false, proofLink: s('proofLink'), publishList: v.publishList === true,
+      contactHow: (['dm', 'email', 'phone'].includes(s('contactHow')) ? s('contactHow') : 'dm') as RulesInput['contactHow'],
+      notifyDays: Number(s('notifyDays') || 3), replyDays: Number(s('replyDays') || 7), announce: v.announce === true,
+      delivery: s('delivery'), retention: s('retention'), law: s('law'),
+    };
+  }
+
+  /* ---------- the document ---------- */
+  let current = { text: '', html: '' };
+  function inline(parts: Inline[], into: HTMLElement): void {
+    for (const x of parts) {
+      if (typeof x === 'string') into.append(x);
+      else if ('mark' in x) { const m = document.createElement('mark'); m.textContent = `[${x.mark}]`; into.append(m); }
+      else { const a = document.createElement('a'); a.href = x.link; a.textContent = x.text; a.target = '_blank'; a.rel = 'noopener'; into.append(a); }
+    }
+  }
+  function render(): void {
+    const v = read(), d = input(v), r = buildRules(lang, d);
+    doc.textContent = '';
+    const h2 = document.createElement('h2'); inline(r.title, h2); doc.append(h2);
+    r.sections.forEach((sec, i) => {
+      const h3 = document.createElement('h3'); h3.textContent = headingOf(lang, sec, i); doc.append(h3);
+      for (const b of sec.blocks) {
+        if ('p' in b) { const p = document.createElement('p'); inline(b.p, p); doc.append(p); }
+        else { const ul = document.createElement('ul'); for (const li of b.ul) { const l = document.createElement('li'); inline(li, l); ul.append(l); } doc.append(ul); }
+      }
+    });
+    current = { text: rulesText(lang, r), html: rulesHtml(lang, r) };
+    const st = $('state');
+    st.textContent = r.missing === 0 ? T.missing0 : r.missing === 1 ? T.missing1 : T.missingN.replace('{n}', String(r.missing));
+    st.classList.toggle('is-todo', r.missing > 0);
+    // the Real Wheel Picker box: the line as it reads, or the note that it is gone
+    const box = $('rwp');
+    box.classList.toggle('is-off', !rwp);
+    const drawSec = r.sections.find((s) => s.key === 'draw');
+    const second = drawSec ? drawSec.blocks[1] : undefined;
+    const line = second && 'p' in second ? second.p : null;
+    const lineEl = $('rwpLine'); lineEl.textContent = '';
+    if (rwp && line) inline(line, lineEl); else lineEl.textContent = T.rwpRemoved;
+    $('rwpMore').hidden = !rwp;
+    $('rwpToggle').textContent = rwp ? T.rwpRemove : T.rwpRestore;
+    const link = String(v.proofLink || '').trim();
+    $('proofBad').hidden = !link || !!proofAddress(link);
+    $('tagN').hidden = !(v.step as string[]).includes('tag');
+  }
+
+  /* ---------- memory: the form stays on this device ---------- */
+  let timer = 0;
+  const save = () => { clearTimeout(timer); timer = window.setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) { /* private mode */ } }, 300); };
+  form.addEventListener('input', () => { render(); save(); });
+  form.addEventListener('change', () => { render(); save(); });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('rwpToggle').addEventListener('click', () => { rwp = !rwp; render(); save(); });
+  $('reset').addEventListener('click', () => {
+    if (!window.confirm(T.resetAsk)) return;
+    form.reset(); write({ ...DEFAULTS, rwp: true });
+    try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+    render();
+  });
+
+  /* ---------- what leaves the page: copies, a file, a print ---------- */
+  async function copy(btn: HTMLButtonElement, text: string): Promise<void> {
+    const label = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = T.copied; setTimeout(() => { btn.textContent = label; }, 1800); }
+    catch (e) {
+      // no clipboard (an old browser, a frame): select the document instead
+      const range = document.createRange(); range.selectNodeContents(doc);
+      const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(range);
+    }
+  }
+  $<HTMLButtonElement>('copyText').addEventListener('click', (e) => copy(e.currentTarget as HTMLButtonElement, current.text));
+  $<HTMLButtonElement>('copyHtml').addEventListener('click', (e) => copy(e.currentTarget as HTMLButtonElement, current.html));
+  $('download').addEventListener('click', () => {
+    const blob = new Blob([current.text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = T.file + '.txt';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('print').addEventListener('click', () => window.print());
+
+  /* ---------- boot ---------- */
+  let saved: Record<string, unknown> | null = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+  write({ ...DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) });
+  render();
+}
+</script>

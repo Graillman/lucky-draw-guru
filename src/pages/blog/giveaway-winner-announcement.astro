@@ -1,353 +1,199 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Winner announcements: order of the messages, claim deadline, templates per
+// channel, and what to do when the winner does not answer.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, Trophy, MessageSquare, Clock, Users, Share2 } from 'lucide-react';
 
-const title = "Giveaway Winner Announcement: Templates and Timing";
-const description = "How to announce a giveaway winner: 8 ready-to-use templates for every platform, the timing to follow, and a backup plan when the winner does not respond.";
-const canonical = "/blog/giveaway-winner-announcement";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": `https://realwheelpicker.com${canonical}`,
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-12",
-  "dateModified": "2026-04-12",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": `https://realwheelpicker.com${canonical}` }
+const slug = "/blog/giveaway-winner-announcement";
+
+const TOC = [
+  { id: "order", label: "The order: winner first, then everyone" },
+  { id: "deadline", label: "Choosing the claim deadline" },
+  { id: "templates", label: "Templates for each channel" },
+  { id: "ask", label: "What to ask the winner for" },
+  { id: "no-reply", label: "No reply, a refusal, an ineligible winner" },
+  { id: "mistakes", label: "Mistakes that cost trust" },
+];
+
+const ORDER = [
+  { t: "Check the winner against the rules", d: "Age, country, a follow if you required one, one account per person. If they do not qualify, the first backup takes the place, and you will say why." },
+  { t: "Message the winner first", d: "They should hear it from you, not from the comments. Say what they won, what you need from them, and the deadline, with its time zone." },
+  { t: "Announce publicly", d: "Where people entered: a reply or a comment on the giveaway post, a Story, a pinned comment. Name the winner, give the number of entries, and link the recording of the draw (or the certificate of an official draw)." },
+  { t: "Remind once, halfway", d: "A short reminder halfway through the deadline, by message and, if they do not answer messages, as a reply to their entry." },
+  { t: "Apply the deadline", d: "No answer when it passes: announce publicly that the winner did not claim the prize and that the first backup, drawn with the winner, wins. Then the same steps for the backup." },
+  { t: "Close the loop", d: "When the prize arrives, post it (with the winner's agreement). It is the post that makes people trust your next giveaway." },
+];
+
+const TEMPLATES = [
+  {
+    where: "Feed post or Page post (Instagram, Facebook, LinkedIn)",
+    text: "The winner of the [prize] giveaway is @[username]! 🎉\n\nDrawn at random from [N] entries on [date]: the recording of the draw is [in this post / at link]. @[username], check your messages: you have until [day, time, time zone] to reply.\n\nBackups, in order: @[backup 1], @[backup 2].\nThank you to everyone who entered. [Next giveaway, if there is one.]",
+  },
+  {
+    where: "Story or status (24 hours)",
+    text: "WINNER: @[username] 🎉\nDrawn from [N] entries (video on the previous slide)\nCheck your messages: reply by [day, time]\nNot you this time? Thank you for playing.",
+  },
+  {
+    where: "Reply on X, comment on TikTok or Reddit",
+    text: "Winner: @[username] 🎉 Drawn at random from [N] entries, recording attached. Please message us by [day, time, time zone]. Backups in order: @[backup 1], @[backup 2]. Thanks, everyone!",
+  },
+  {
+    where: "Pinned comment on YouTube (no direct messages there)",
+    text: "🎉 The winner of [prize] is @[username], drawn at random from [N] comments: [link to the draw]. @[username], email us at the address in our channel's About section by [date, time, time zone]. If we hear nothing, the first backup, @[backup 1], wins. We will never ask you for money or card details.",
+  },
+  {
+    where: "Discord or Twitch chat",
+    text: "🎉 @[username] wins [prize]! Drawn from [N] entries, the clip is [here/in #giveaways]. DM [moderator] by [time] to claim. No reply by then and @[backup 1] wins.",
+  },
+  {
+    where: "Email to everyone who entered",
+    text: "Subject: [Giveaway name]: the winner\n\nHello,\n\nThank you for entering the [giveaway name]. We drew the winner at random from [N] entries on [date]: congratulations to [first name, initial or username]. You can watch the draw here: [link].\n\nThe winner has until [date] to claim the prize; if they do not, the first backup wins.\n\n[Name / brand]",
+  },
+];
+
+const ASK = [
+  { a: "Name and delivery details", why: "Only what delivery needs: a postal address for a parcel, an email for a code. Ask in a private message or a form, never in public comments." },
+  { a: "Confirmation they meet the rules", why: "Age and country if the rules set them. A short reply is enough for a small prize." },
+  { a: "For a US prize of $2,000 or more", why: "A taxpayer form (W-9), so you can report the prize on Form 1099-MISC as the IRS instructions for 2026 ask; tell the winner the prize is taxable income. See the legal guide." },
+  { a: "Permission to show them", why: "Before you post a photo or their full name with the delivered prize." },
+  { a: "Never", why: "A password, a card number, a bank login, or a \"shipping fee\". Say so in the announcement: impostor accounts copy giveaway hosts to ask winners for exactly that." },
+];
+
+const SCRIPTS = [
+  { s: "Halfway reminder", t: "Hi [name], just making sure you saw my message: you won [prize] in our giveaway! Reply by [day, time, time zone] and it's yours." },
+  { s: "Deadline passed", t: "Update on the [prize] giveaway: we could not reach @[winner] before the deadline of [date], so the prize goes to our first backup, @[backup 1], drawn with the winner on [date]. @[backup 1], check your messages!" },
+  { s: "Winner declines", t: "Thank you for letting us know, and congratulations anyway! As the rules say, the prize goes to the first backup." },
+  { s: "Winner not eligible", t: "Our winner, @[winner], does not meet the giveaway's [age / country / entry] rule, so, as the rules say, the first backup, @[backup 1], wins. Rules: [link]." },
+];
+
+const MISTAKES = [
+  "Announcing before telling the winner, so they learn it from a stranger's comment.",
+  "A claim deadline shorter than a day: people sleep, travel and have weekends.",
+  "Moving to a replacement without saying so publicly, which looks like a hand-picked winner.",
+  "Drawing the replacement later, in private, instead of using backups drawn with the winner.",
+  "Announcing only in a Story, which disappears after 24 hours with the proof.",
+  "Asking for addresses in public comments.",
+  "Never showing the prize arriving.",
+];
+
+const FAQ = [
+  { q: "How do you announce a giveaway winner?", a: "Check the winner against the rules, message them first with a claim deadline, then announce publicly where people entered: the winner's name, the number of entries and the recording of the draw. Post the backups' order too, so a replacement never looks hand-picked." },
+  { q: "How long should a giveaway winner have to respond?", a: "Whatever your rules said; 48 to 72 hours is common, longer over a weekend or holiday. Give the deadline with a time zone, send one reminder halfway, and move to the first backup when it passes." },
+  { q: "What if the giveaway winner doesn't respond?", a: "When the deadline passes, announce it publicly and give the prize to the first backup, drawn with the winner. If you did not draw backups, run a new draw from the same list (without the winner), recorded the same way, and say so publicly." },
+  { q: "Should I draw backup winners?", a: "Yes, in the same draw as the winner, in order. The <a href=\"/giveaway-picker\">giveaway picker</a> and the <a href=\"/wheel-spinner-for-presentations\">official draw</a> both draw backups with the winners and list them in order." },
+  { q: "What should I never ask a giveaway winner for?", a: "Passwords, card numbers, bank logins, or money of any kind, including a \"shipping fee\". Say so in your announcement: scammers copy giveaway accounts to ask winners for exactly that." },
+];
+
+const SOURCES = [
+  { label: "IRS: Instructions for Forms 1099-MISC and 1099-NEC (box 3, prizes and awards)", href: "https://www.irs.gov/instructions/i1099mec", note: "read in December 2026" },
+];
+
+const CTA = {
+  title: "Draw the winner and backups together",
+  text: "Winners and backups in one draw, listed in order, with a result you can post. Free, no sign-up.",
+  primary: { href: "/giveaway-picker", label: "Giveaway picker" },
+  secondary: { href: "/blog/verify-giveaway-fairness", label: "Prove the draw was fair" },
 };
-
-const announcementTemplates = [
-  {
-    platform: "Instagram Post",
-    tone: "Exciting / Celebration",
-    template: `🎉 AND THE WINNER IS... @[username]! 🎉
-
-Congratulations! You've won [prize description]!
-
-I've just sent you a DM with the details. Please respond within 48 hours to claim your prize.
-
-Thank you to ALL [number] of you who entered — this community is everything. Stay tuned, there's another giveaway coming [timeframe].
-
-Rules: Winner was selected randomly using @realwheelpicker from all qualifying entries. Draw was recorded and is available on request.`
-  },
-  {
-    platform: "Instagram Story",
-    tone: "Quick / Casual",
-    template: `🏆 WINNER ANNOUNCEMENT
-
-[Prize name] goes to... @[username]!
-
-✅ Check your DMs!
-✅ 48h to respond
-✅ New giveaway coming [timeframe]
-
-[Add screen recording of the spin as a story video]`
-  },
-  {
-    platform: "TikTok Video Caption",
-    tone: "High energy",
-    template: `WINNER REVEALED! 🎊 See the spin result in the video above.
-
-Congrats @[username] — you just won [prize]! DM me to claim!
-
-To everyone who entered: you're amazing. I'm running another one next [week/month] so follow so you don't miss it 🫶
-
-#giveaway #winner #[yourniche]`
-  },
-  {
-    platform: "YouTube Community Post",
-    tone: "Professional / Warm",
-    template: `Giveaway Winner Announcement
-
-After [number] entries and a live wheel spin (linked below), the winner of [prize] is: [username]!
-
-[Username], I've sent you a private message here on YouTube. Please respond within 48 hours. If I don't hear back, I'll draw a new winner on [date].
-
-Full draw recording: [link]
-Entry list: [link]
-
-Thank you to everyone who participated. Your support means everything to this channel.`
-  },
-  {
-    platform: "Facebook Post",
-    tone: "Community-focused",
-    template: `🎉 Giveaway Winner Announced!
-
-After [X] entries, I used a random wheel picker to select our winner of [prize]:
-
-🏆 [Full Name / @username]
-
-Congratulations! I'll be sending you a message shortly. Please respond within 48 hours to claim your prize.
-
-For transparency: the draw was recorded — reply to this post if you'd like the link. The full entry list is also available.
-
-To everyone else: thank you for participating! [Future giveaway teaser.]`
-  },
-  {
-    platform: "Twitter / X",
-    tone: "Brief",
-    template: `Giveaway winner: @[username] 🎉
-
-You've won [prize]! DM incoming — 48h to respond.
-
-Draw recording: [link]
-
-Thanks to all [number] who entered. 🙏`
-  },
-  {
-    platform: "Email to participants (if you collected emails)",
-    tone: "Professional",
-    template: `Subject: [Giveaway name] — Winner Announcement
-
-Hi [first name],
-
-Thank you for entering the [giveaway name]!
-
-After a random draw from [number] entries, the winner is: [winner name/username].
-
-If you're the winner, please reply to this email within 48 hours to claim your [prize].
-
-For full transparency, the draw recording is available here: [link]. The complete entry list can be requested by replying to this email.
-
-Thank you for your participation. We'll be running another giveaway [timeframe] — watch your inbox!
-
-[Your name/brand]`
-  },
-  {
-    platform: "Direct Message to Winner",
-    tone: "Personal / Warm",
-    template: `Hi [name]! 👋
-
-Congratulations — you've won the [giveaway name]! 🎉
-
-You were selected from [number] entries using a random wheel draw (I can share the recording if you'd like).
-
-To claim your [prize], I just need:
-• [Delivery address / email / other info needed]
-• Confirmation that you agree to the terms I posted: [link]
-
-Please respond within 48 hours. If I don't hear from you by [date/time], I'll need to select a new winner.
-
-So excited for you! 🎊`
-  }
-];
-
-const timingSequence = [
-  { time: "T+0 (Draw complete)", action: "Contact the winner via DM immediately", note: "Don't announce publicly until you've reached out — they should hear it from you first" },
-  { time: "T+1 hour", action: "Post public announcement", note: "Give the winner 1 hour to see their DM before going public" },
-  { time: "T+24 hours", action: "Send a follow-up DM if no response", note: "One gentle reminder — 'Just checking you saw my message!'" },
-  { time: "T+48 hours", action: "Final contact attempt", note: "Email if you have it, comment on one of their recent posts (publicly)" },
-  { time: "T+72 hours", action: "Announce backup winner selection", note: "Post publicly that the original winner didn't respond and you're selecting a new winner" },
-  { time: "T+73 hours", action: "Draw and announce backup winner", note: "Same process — DM first, public announcement after 1 hour" },
-];
-
-const noResponseScripts = [
-  {
-    scenario: "Winner hasn't responded after 24 hours",
-    what_to_say: "Hey [name]! Just wanted to make sure you saw my message — you won [prize]! Let me know if you have any questions. Looking forward to getting this to you! 🎉",
-    tone: "Friendly reminder, no pressure"
-  },
-  {
-    scenario: "Winner hasn't responded after 48 hours (final contact)",
-    what_to_say: "Hi [name] — this is my final attempt to reach you about your prize. If I don't hear from you by [specific date and time], I'll need to draw a new winner to ensure the prize goes to someone in our community. Hope to hear from you soon!",
-    tone: "Clear deadline, no hard feelings"
-  },
-  {
-    scenario: "Winner responds but refuses prize",
-    what_to_say: "No worries at all! It happens. I'll do a new draw from the remaining entries — good luck to everyone else!",
-    tone: "Gracious, redirect immediately"
-  },
-  {
-    scenario: "Winner can't be contacted at all (account deleted, DMs closed)",
-    what_to_say: "[Post publicly]: Update on our giveaway — unfortunately, I've been unable to reach our original winner @[username] after multiple contact attempts over [timeframe]. I'm now drawing a new winner from the remaining entries. New winner announced shortly!",
-    tone: "Transparent, explains the situation"
-  },
-];
-
-const announcementMistakes = [
-  "Tagging the winner publicly before contacting them privately",
-  "Setting a response window under 24 hours (winner may be asleep, traveling, etc.)",
-  "Not specifying what info you need from the winner to send the prize",
-  "Announcing via Stories only (disappear after 24h — no permanent record)",
-  "Drawing a backup winner without announcing that the original didn't respond",
-  "Collecting shipping addresses in public comments (privacy violation)",
-];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/" },
-    { name: "Blog", url: "https://realwheelpicker.com/blog" },
-    { name: title, url: `https://realwheelpicker.com${canonical}` }
-  ]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Winner Announcement"
+  h1="Giveaway Winner Announcement: Templates, Timing and Backups"
+  lede="The draw is over; the announcement is what people remember. In what order to tell whom, how long to wait for an answer, messages to copy for each platform, and what to do when the winner goes silent or turns out not to qualify."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Message the winner first, then announce where people entered, with the number of entries, the recording and the backups' order. Give a claim deadline with a time zone, remind once, and when it passes announce the first backup publicly.</p>
+  </aside>
 
-      <!-- Hero -->
-      <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-primary font-medium">
-          <Trophy size={16} className="text-primary" />
-          <span>Giveaways</span>
-          <span class="text-muted-foreground">·</span>
-          <span class="text-muted-foreground">11 min read</span>
-        </div>
-        <h1 class="text-3xl font-bold text-foreground leading-tight">
-          Giveaway Winner Announcement: Templates, Timing & What to Do When They Don't Respond
-        </h1>
-        <p class="text-lg text-muted-foreground">
-          You've run the draw. You have a winner. Now comes the part most guides skip: the actual announcement, the timing, the awkward DM conversation, and the backup plan when your winner disappears into the void. Here are 8 ready-to-use templates, a timeline sequence that protects you legally, and scripts for every scenario.
-        </p>
-      </header>
+  <section id="order" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">The order: winner first, then everyone</h2>
+    <ol class="check-list">
+      {ORDER.map(({ t, d }) => (
+        <li>
+          <h3>{t}</h3>
+          <p>{d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-      <!-- ToC -->
-      <nav class="ruled">
-        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-muted-foreground">
-          <li><a href="#timing" class="hover:text-primary transition-colors">1. The timing sequence — who to tell, and when</a></li>
-          <li><a href="#templates" class="hover:text-primary transition-colors">2. 8 announcement templates (one per platform)</a></li>
-          <li><a href="#no-response" class="hover:text-primary transition-colors">3. When your winner doesn't respond</a></li>
-          <li><a href="#backup" class="hover:text-primary transition-colors">4. How to draw a backup winner</a></li>
-          <li><a href="#mistakes" class="hover:text-primary transition-colors">5. Announcement mistakes that kill trust</a></li>
-        </ol>
-      </nav>
+  <section id="deadline" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Choosing the claim deadline</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      The deadline belongs in the rules, before anyone enters; announcing it afterwards invites “you never said that”. 48 to 72 hours is common for online giveaways. Go longer when the draw falls before a weekend or a holiday, or when the winner may not check messages often (YouTube winners have to email you, since the platform has no messages). Always write the end as a date, a time and a time zone: “Friday 12 December, 6 pm Eastern Time”, not “48 hours”.
+    </p>
+  </section>
 
-      <AdPlaceholder position="in-content" client:visible />
-
-      <!-- Section 1: Timing -->
-      <section id="timing" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">1. The Timing Sequence — Who to Tell, and When</h2>
-        <p class="text-muted-foreground">
-          The order matters. Most brands get this backwards: they announce the winner publicly first, then DM them — which means the winner often finds out from the comments, not from you. That's a terrible first impression for your prize delivery.
-        </p>
-        <div class="space-y-2">
-          {timingSequence.map((item) => (
-            <div class="ruled flex gap-4">
-              <div class="w-24 flex-shrink-0">
-                <span class="text-primary font-mono text-sm">{item.time}</span>
-              </div>
-              <div>
-                <p class="text-foreground font-semibold text-sm">{item.action}</p>
-                <p class="text-muted-foreground text-sm mt-0.5">{item.note}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Why 48 hours?</strong> Winners live in different time zones, have jobs, get sick, go camping. 24 hours is too short — you'll get complaints from legitimate winners who just happened to be offline. 72 hours is too long — your audience loses interest and the announcement loses momentum. 48 hours is the sweet spot.</p>
-        </div>
-      </section>
-
-      <!-- Section 2: Templates -->
-      <section id="templates" class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">2. Eight Announcement Templates</h2>
-        <p class="text-muted-foreground">
-          Copy, customize the brackets, and post. Each template includes the transparency language that protects you from accusations.
-        </p>
-        {announcementTemplates.map((template, i) => (
-          <div class="bg-card border border-border rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-3 border-b border-border">
-              <h3 class="text-foreground font-semibold">{template.platform}</h3>
-              <span class="bg-primary/5 text-primary text-xs px-2 py-1 rounded">{template.tone}</span>
-            </div>
-            <div class="p-5">
-              <pre class="text-muted-foreground text-sm whitespace-pre-wrap font-sans leading-relaxed">{template.template}</pre>
-            </div>
+  <section id="templates" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Templates for each channel</h2>
+    <p class="text-muted-foreground leading-relaxed">Replace the brackets. Each one names the winner, says how the draw was made and how many entries it had, and gives the deadline: the three things people check.</p>
+    <div class="space-y-5">
+      {TEMPLATES.map((t) => (
+        <div class="ruled space-y-2">
+          <p class="font-semibold text-foreground">{t.where}</p>
+          <div class="callout">
+            <p class="text-sm text-muted-foreground whitespace-pre-line">{t.text}</p>
           </div>
-        ))}
-      </section>
+        </div>
+      ))}
+    </div>
+    <div class="ruled space-y-2">
+      <p class="font-semibold text-foreground">The direct message to the winner</p>
+      <div class="callout">
+        <p class="text-sm text-muted-foreground whitespace-pre-line">{"Hi [name], congratulations: you won [prize] in our giveaway! 🎉\n\nYou were drawn at random from [N] entries; here is the recording: [link].\n\nTo send it to you, I need [postal address / email]. Please reply by [day, time, time zone]; after that, the prize goes to the first backup, as the rules say.\n\nI will never ask you for a payment, a card number or a password."}</p>
+      </div>
+    </div>
+  </section>
 
-      <!-- Section 3: No response -->
-      <section id="no-response" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">3. When Your Winner Doesn't Respond</h2>
-        <p class="text-muted-foreground">
-          It happens more often than you'd think — roughly 15-20% of giveaway winners need multiple contact attempts. Here are the exact scripts for each scenario:
-        </p>
-        <div class="space-y-4">
-          {noResponseScripts.map((script) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold">{script.scenario}</h3>
-              <div class="ruled mt-3">
-                <p class="text-muted-foreground text-sm italic">"{script.what_to_say}"</p>
-              </div>
-              <p class="text-muted-foreground text-xs mt-2">Tone: {script.tone}</p>
-            </div>
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="ask" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What to ask the winner for</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Ask for</th><th scope="col">Why and how</th></tr>
+        </thead>
+        <tbody>
+          {ASK.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.a}</th>
+              <td>{r.why}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-muted-foreground">Tax rules depend on the country and the prize; the <a href="/blog/giveaway-legal-guide" class="link-ink">legal guide</a> gives the US thresholds with their sources.</p>
+  </section>
 
-      <!-- Section 4: Backup winner -->
-      <section id="backup" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">4. How to Draw a Backup Winner</h2>
-        <p class="text-muted-foreground">
-          Your giveaway rules should mention backup winners upfront: "If the winner doesn't respond within 48 hours, a new winner will be selected from the remaining entries." This pre-empts accusations that you hand-picked the backup.
-        </p>
-        <ol class="space-y-3">
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
-            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Remove the original winner from the list</strong> before spinning again. They had their chance; the backup should come from the remaining pool.</p>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
-            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Screen-record the backup draw</strong> — same as the original. The backup draw needs the same level of documentation.</p>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
-            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Post publicly that you're drawing a backup</strong> before doing so. "Original winner @[user] didn't respond within our 48h window — drawing a new winner now." Don't just silently announce a different name.</p>
-          </li>
-          <li class="ruled flex gap-4">
-            <div class="bg-primary text-primary-foreground rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
-            <p class="text-muted-foreground text-sm"><strong class="text-foreground">Repeat the full timing sequence</strong> for the backup winner — DM first, public announcement after 1 hour, 48-hour response window.</p>
-          </li>
-        </ol>
-        <div class="callout">
-          <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>How many backup winners?</strong> Most brands draw one backup and, if that person also doesn't respond, draw a second. Three rounds of non-responding winners is statistically unusual and may indicate a problem with your entry collection (bots, deleted accounts). Investigate before drawing a fourth.</p>
+  <section id="no-reply" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">No reply, a refusal, an ineligible winner</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      All three end the same way: the first backup wins, publicly, because the backups were drawn with the winner and their order was published. If you did not draw backups, draw again from the same list without the winner, recorded the same way as the first draw, and say so before you do it.
+    </p>
+    <div class="space-y-3">
+      {SCRIPTS.map((x) => (
+        <div class="ruled space-y-1">
+          <p class="font-semibold text-foreground">{x.s}</p>
+          <p class="text-sm text-muted-foreground">{x.t}</p>
         </div>
-      </section>
+      ))}
+    </div>
+  </section>
 
-      <!-- Section 5: Mistakes -->
-      <section id="mistakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5. Announcement Mistakes That Kill Trust</h2>
-        <div class="space-y-2">
-          {announcementMistakes.map((mistake, i) => (
-            <div class="flex items-start gap-3 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-              <AlertTriangle size={16} className="text-red-700 dark:text-red-400 mt-0.5 flex-shrink-0" />
-              <p class="text-muted-foreground text-sm">{mistake}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <h3 class="text-green-700 dark:text-green-400 font-semibold mb-2 flex items-center gap-2">
-            <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> The announcement that builds the most trust
-          </h3>
-          <p class="text-muted-foreground text-sm">
-            The most credible announcement includes: (1) the winner's username, (2) a link to the draw recording, (3) a link to the entry list, (4) a clear 48-hour response window, and (5) a statement that you've already DMed them. Every piece of that is verifiable, which makes every piece dispute-proof.
-          </p>
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="cta-band space-y-4">
-        <Trophy size={40} className="text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Ready to Pick Your Winner?</h2>
-        <p class="text-muted-foreground max-w-lg mx-auto">
-          Run your draw with Real Wheel Picker — cryptographically random, screen-recordable, dispute-proof.
-        </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
-          Start the Winner Draw <ArrowRight size={18} className="text-foreground" />
-        </a>
-      </section>
-
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="mistakes" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Mistakes that cost trust</h2>
+    <ul class="list-disc pl-5 space-y-1.5 text-muted-foreground leading-relaxed">
+      {MISTAKES.map((m) => <li>{m}</li>)}
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      The strongest announcement links the list of entries, the recording, and for a valuable prize the certificate of a sealed draw: see <a href="/blog/verify-giveaway-fairness">how to prove your giveaway was fair</a>.
+    </p>
+  </section>
+</Guide>

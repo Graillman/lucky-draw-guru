@@ -1,13 +1,16 @@
 import { useState, useCallback, useRef, useEffect, useMemo, type CSSProperties, type RefObject } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Share2, Code, Volume2, VolumeX } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
+import { useWheelSound } from "@/hooks/useWheelSound";
+import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import DrawModes from "@/components/DrawModes";
 import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { Roulette } from "@/components/Roulette";
+import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { DrawTitleInput } from "@/components/DrawTitleInput";
 import { WinnersCountInput } from "@/components/WinnersCountInput";
@@ -19,6 +22,13 @@ import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
+import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
+import ShareDialog from "@/components/share/ShareDialog";
+import { useWheelVideo } from "@/components/share/VideoAct";
+import { shareWords } from "@/i18n/share";
+import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
+import { buildShareURL } from "@/hooks/useShareableURL";
+import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 
 const DEFAULT_NAMES: ParticipantEntry[] = [
   { pseudo: "Alice", weight: 1 },
@@ -189,16 +199,6 @@ const COUNTDOWN_UI: Record<string, { label: string; title: string }> = {
   it: { label: "Conto alla rovescia 3-2-1", title: "Mostra 3, 2, 1 prima di ogni giro. Utile in diretta o davanti a una classe." },
 };
 
-// Several winners can be drawn with the roulette (one ball per winner) or with
-// the wheel. Labels of the switch, by language.
-const ANIM_UI: Record<string, { label: string; wheel: string; roulette: string; launch: string; again: string }> = {
-  en: { label: "Animation", wheel: "Wheel", roulette: "Roulette", launch: "Spin the Roulette", again: "Spin again" },
-  fr: { label: "Animation", wheel: "Roue", roulette: "Roulette", launch: "Lancer la roulette", again: "Relancer la roulette" },
-  es: { label: "Animación", wheel: "Rueda", roulette: "Ruleta", launch: "Girar la ruleta", again: "Girar de nuevo" },
-  de: { label: "Animation", wheel: "Rad", roulette: "Roulette", launch: "Roulette drehen", again: "Erneut drehen" },
-  pt: { label: "Animação", wheel: "Roda", roulette: "Roleta", launch: "Girar a roleta", again: "Girar novamente" },
-  it: { label: "Animazione", wheel: "Ruota", roulette: "Roulette", launch: "Gira la roulette", again: "Gira di nuovo" },
-};
 
 // "Remove each winner from the wheel": the switch, the way back, the end of a round.
 const NO_REPEAT_UI: Record<string, { label: string; hint: string; putBack: (n: number) => string; allDrawn: string }> = {
@@ -313,6 +313,23 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [drawTitle, setDrawTitle] = useState("");
   const [winnersCount, setWinnersCount] = useState(1);
   const wheelSectionRef = useRef<HTMLDivElement>(null);
+
+  // The pegs' click and the fanfare, as on the home page: the same switch,
+  // kept on this device for every wheel of the site.
+  const { playTick, playFanfare } = useWheelSound();
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => {
+    try { const v = localStorage.getItem("rwp:sound-on"); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
+  }, []);
+  const toggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      try { localStorage.setItem("rwp:sound-on", next ? "1" : "0"); } catch { /* private mode */ }
+      return next;
+    });
+  }, []);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
 
   // Between a click on launch and the start of the countdown or of the spin
   // (the wheel may first be scrolled into view).
@@ -494,19 +511,41 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
   // The roulette or the wheel: the visitor's choice is kept on this device;
   // until there is one, the roulette takes the draws with several winners.
-  const [animChoice, setAnimChoice] = useState<"wheel" | "roulette" | null>(null);
-  useEffect(() => {
-    try {
-      const v = localStorage.getItem("rwp:anim");
-      if (v === "wheel" || v === "roulette") setAnimChoice(v);
-    } catch {}
-  }, []);
+  const [animChoice, setAnimChoice] = useState<AnimChoice | null>(null);
+  useEffect(() => { setAnimChoice(readAnimChoice()); }, []);
   const anim = animChoice ?? (totalWinners > 1 ? "roulette" : "wheel");
-  const chooseAnim = (v: "wheel" | "roulette") => {
+  const chooseAnim = (v: AnimChoice) => {
     setAnimChoice(v);
-    try { localStorage.setItem("rwp:anim", v); } catch {}
+    saveAnimChoice(v);
   };
-  const animUi = ANIM_UI[language] ?? ANIM_UI.en;
+  const animUi = wheelModeWords(language);
+
+  // A wheel someone shared (/w/<id>): its list, title and options replace the
+  // page's own, then the address becomes the page's again.
+  const sw = shareWords(language);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [sharedMissing, setSharedMissing] = useState(false);
+  const sharedChecked = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || sharedChecked.current) return;
+    sharedChecked.current = true;
+    const id = sharedIdFromLocation();
+    if (!id) return;
+    loadSharedWheel(id).then((w) => {
+      if (w) {
+        setParticipants(w.entries);
+        setDrawTitle(w.title);
+        if (allowAdvanced && w.entries.some((e) => e.weight !== 1)) setMode("advanced");
+        const wc = settingOf<number>(w.settings, "wc", "number");
+        if (wc && wc >= 1 && wc <= 100) setWinnersCount(Math.round(wc));
+        const an = settingOf<string>(w.settings, "an", "string");
+        if (an === "wheel" || an === "roulette") setAnimChoice(an);
+      } else {
+        setSharedMissing(true);
+      }
+      leaveSharedAddress();
+    });
+  }, [isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const nrUi = NO_REPEAT_UI[language] ?? NO_REPEAT_UI.en;
   const rangeLang = RANGE_UI[language] ? language : "en";
   const rangeUi = RANGE_UI[rangeLang];
@@ -633,10 +672,16 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
+  // Told the winner when a vertical video is being filmed (see useWheelVideo below).
+  const videoDoneRef = useRef<(winner: string, color?: string) => void>(() => {});
   const handleWheelComplete = useCallback((selectedWinners: string[], color?: string) => {
     const now = latest.current;
     const d = now.draw;
-    if (selectedWinners.length > 0) setShowConfetti(true);
+    videoDoneRef.current(selectedWinners.slice(0, d?.winners ?? now.winnersCount).join(", "), color);
+    if (selectedWinners.length > 0) {
+      setShowConfetti(true);
+      if (soundOnRef.current) playFanfare();
+    }
     setWinColor(color);
     setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
@@ -661,9 +706,25 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         setDrawnOut((out) => [...out, ...taken]);
       }
     }
-  }, [slug, increment, commitList]);
+  }, [slug, increment, commitList, playFanfare]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
+
+  // The vertical video (TikTok, Reels, Shorts) of the next spin, wheel or roulette.
+  const video = useWheelVideo({
+    lang: language,
+    getSource: () => wheelSectionRef.current?.querySelector<HTMLCanvasElement>("canvas.wheel-face, canvas.roulette-canvas") ?? null,
+    title: drawTitle,
+    kind: anim,
+    soundOn,
+    startSpin: handleDraw,
+    canSpin: !busy && canDraw,
+  });
+  videoDoneRef.current = video.done;
+
+  // Ctrl+Enter (Cmd+Enter) from anywhere, the list's text box included: a new
+  // draw, or the next one when a result is shown.
+  useSpinShortcut(() => (winners.length > 0 ? handleRelaunch() : handleDraw()), !shareOpen);
   const closeTicket = useCallback(() => setWinners([]), []);
 
   // Takes the winners off the list (not the backups drawn after them) and
@@ -779,9 +840,54 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   );
   const useCaseCols = displayUseCases && displayUseCases.length % 3 === 0 ? "facts facts-cols is-three" : "facts facts-cols";
 
+  // The same action bar as the home page's: share, put on a website, full screen.
+  const act = actWords(language);
+  const shownList = participants.length > 0 ? participants : pageDefaults;
+  const actionBar = (
+    <ActBar label={act.group}>
+      <button type="button" onClick={() => setShareOpen(true)} disabled={busy} className="ws-act" data-act="share" title={sw.title}>
+        <Share2 aria-hidden="true" />
+        <span>{act.share}</span>
+      </button>
+      {video.tile}
+      <a
+        href={`/spin-wheel-widget?${embedQuery(
+          shownList.map((p) => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+          drawTitle.trim().slice(0, 60),
+          isEmbedLang(language) ? language : "en",
+          false,
+        )}`}
+        target="_blank"
+        rel="noopener"
+        className="ws-act"
+        data-act="embed"
+      >
+        <Code aria-hidden="true" />
+        <span>{act.embed}</span>
+      </a>
+      <button type="button" onClick={toggleSound} className="ws-act" data-act="sound" aria-pressed={soundOn} title={soundOn ? t.soundOn : t.soundOff}>
+        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        <span>{act.sound}</span>
+      </button>
+      <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
+    </ActBar>
+  );
+
   return (
     <div>
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
+      {shareOpen && (
+        <ShareDialog
+          open
+          onClose={() => setShareOpen(false)}
+          lang={language}
+          title={drawTitle}
+          entries={shownList.map((p) => (mode === "advanced" ? { pseudo: p.pseudo, weight: p.weight } : { pseudo: p.pseudo }))}
+          settings={{ p: window.location.pathname, wc: winnersCount, an: anim, ...(mode === "advanced" ? { md: "advanced" } : {}) }}
+          fallbackUrl={buildShareURL(shownList, drawTitle || undefined)}
+        />
+      )}
+      {video.dialog}
       {/* Hero: only when the page has not written its own */}
       {!hideHero && (displayH1 || displaySubtitle) && (
         <section className="page-hero is-compact">
@@ -820,9 +926,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 winnersCount={wheelWinners}
                 colors={wheelColors}
                 clickToSpinLabel={t.clickToSpin}
+                keysHint
+                onTick={soundOn ? () => playTick("click") : undefined}
               />
             )}
             <div className="ws-launch-mobile" style={isSpinning ? HIDDEN : undefined}>{launch(launchMobileRef)}</div>
+            <div className="ws-acts-mobile">{actionBar}</div>
             {ticketOpen && (
               <WinnerResult
                 overlay
@@ -888,6 +997,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             </div>
           )}
           {/* Only when this page really has a list saved (an untouched example is not saved). */}
+          {sharedMissing && <p className="text-sm text-destructive" role="status">{sw.missing}</p>}
           {isLoaded && participants.length > 0 && !isExampleList(participants) && <LocalStorageNotice mode="simple" />}
           {/* One fieldset locks every option while a draw runs: changing one could swap
               the wheel for the roulette or change the result. */}
@@ -955,6 +1065,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                     role="radio"
                     aria-checked={anim === v}
                     className={`seg-item${anim === v ? " is-active" : ""}`}
+                    title={v === "roulette" ? animUi.hint : undefined}
                     onClick={() => chooseAnim(v)}
                   >
                     {animUi[v]}
@@ -1067,6 +1178,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             </div>
             <div className="ws-panel-foot">
               <div className="ws-launch-desk" style={isSpinning ? HIDDEN : undefined}>{launch(launchDeskRef)}</div>
+              <div className="ws-acts-desk">{actionBar}</div>
             </div>
           </aside>
         </div>

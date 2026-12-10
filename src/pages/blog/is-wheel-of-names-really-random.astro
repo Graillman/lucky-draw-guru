@@ -1,270 +1,130 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Is Wheel of Names random? What its FAQ says (read in December 2026), how an
+// online wheel turns randomness into a winner, why results look rigged when
+// they are not, and how to test a wheel. Facts about this site's wheel follow
+// /how-the-wheel-works.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Shield } from 'lucide-react';
 
-const title = "Is Wheel of Names Really Random? The Math Behind Wheels";
-const description = "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and how to check that a wheel is fair.";
-const canonical = "/blog/is-wheel-of-names-really-random";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Is Wheel of Names Really Random? The Math Behind Spinner Wheels",
-  "description": "How do online spinner wheels generate random results? We explain crypto.getRandomValues(), modulo bias, and how to check that a wheel is fair.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-03-01",
-  "dateModified": "2026-12-04",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/is-wheel-of-names-really-random" },
+const slug = "/blog/is-wheel-of-names-really-random";
+const WON_FAQ = "https://wheelofnames.com/faq";
+
+const TOC = [
+  { id: "answer", label: "The short answer" },
+  { id: "how", label: "How an online wheel picks a winner" },
+  { id: "bias", label: "Where a wheel can go wrong: modulo bias" },
+  { id: "looks", label: "Why a fair wheel can look rigged" },
+  { id: "test", label: "Test a wheel yourself" },
+  { id: "prove", label: "Random is not the same as provable" },
+];
+
+const LOOKS = [
+  { s: "The same name twice in a row", w: "Each spin is independent. With eight names, the previous winner comes up again one spin in eight." },
+  { s: "One name keeps winning tonight", w: "Short runs are streaky. Over twenty spins of eight names, it is common for one name to win four times while another never wins, by chance alone." },
+  { s: "A name has a bigger slice", w: "It was typed twice, or weights are on. A duplicate line is a second slice; check the list before blaming the wheel." },
+  { s: "The wheel slowed down near a name and moved on", w: "The animation is a show: on this site the result is drawn when you press Spin and the wheel is brought to it." },
+];
+
+const FAQ = [
+  { q: "Is Wheel of Names really random?", a: "Its FAQ says it does not use Math.random() and that the wheel's physics are driven by crypto.getRandomValues(), the browser's cryptographically secure generator, and that the spinner cannot be rigged or secretly manipulated. Its Advanced mode can give entries larger segments, which is visible on the wheel." },
+  { q: "Can Wheel of Names be rigged?", a: "According to its FAQ, no. What can change the odds is visible: a name typed twice gets two slices, and Advanced mode gives an entry a bigger segment. Check the list and the slices before a draw that matters." },
+  { q: "Why did the same name come up twice?", a: "Because each spin is independent: the wheel has no memory. With eight names, the previous winner repeats one spin in eight. Remove each winner after it is drawn if a name must not come up again." },
+  { q: "How can I check that a spinner wheel is fair?", a: "Use four equal entries, spin a few hundred times and count. Each should land near a quarter of the spins; a chi-square test tells you whether the gaps are larger than chance would produce. On our weighted picker, a simulation of 10,000 spins does the counting for you." },
+  { q: "Is Real Wheel Picker random?", a: "Every draw uses crypto.getRandomValues(), in your browser. The wheel turns a 32-bit random number into its stopping angle; tools that need whole numbers use rejection sampling so no value is favored. The method is on <a href=\"/how-the-wheel-works\">how the wheel works</a>." },
+];
+
+const CTA = {
+  title: "See how our wheel draws",
+  text: "The method, tool by tool, and three ways to check it yourself.",
+  primary: { href: "/how-the-wheel-works", label: "How the wheel works" },
+  secondary: { href: "/wheel-spinner-for-presentations", label: "A draw you can prove" },
 };
 
-const fairnessPoints = [
-  {
-    number: "1",
-    title: "Uniform distribution",
-    content: "Each segment must have an exactly equal probability of being selected. If you have 10 names, each should have a 10% chance. This sounds obvious, but many implementations get it subtly wrong due to modulo bias.",
-  },
-  {
-    number: "2",
-    title: "Independence",
-    content: "Each spin must be independent of every previous spin. The result of spin #47 should have zero influence on spin #48.",
-  },
-  {
-    number: "3",
-    title: "Unpredictability",
-    content: "No observer — including the developer — should be able to predict the result before the wheel stops. This is where cryptographic randomness matters.",
-  },
+const SOURCES = [
+  { label: "Wheel of Names: FAQ (randomness, rigging, Advanced mode)", href: WON_FAQ, note: "read in December 2026" },
+  { label: "MDN: Crypto.getRandomValues()", href: "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Is Wheel of Names Random?"
+  h1="Is Wheel of Names Really Random? How Spinner Wheels Pick"
+  lede="The question usually comes right after a suspicious result: the same name twice, or a friend winning again. Here is what Wheel of Names says about its own randomness, how any online wheel turns a random number into a winner, why fair wheels sometimes look rigged, and how to test one yourself."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <section id="answer" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">The short answer</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Yes, according to Wheel of Names itself. Its <a href={WON_FAQ} rel="noopener">FAQ</a> says the site does not use JavaScript's standard <code>Math.random()</code>, that the wheel's physics are driven by <code>crypto.getRandomValues()</code>, which draws from the operating system's cryptographically secure random number generator, and that the spinner cannot be rigged or secretly manipulated. It also has an Advanced mode in which the creator can give entries larger segments: the odds change, but openly, on the wheel.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      That is the standard a fair online wheel should meet, and the one this site uses too. The rest of this page explains what it means and how to check it rather than take anyone's word for it.
+    </p>
+  </section>
 
-      {/* Header */}
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Is Wheel of Names Really Random?</span>
+  <section id="how" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">How an online wheel picks a winner</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A browser offers two random generators. <code>Math.random()</code> is fast and fine for games, but its numbers come from an internal state and it is not designed to be unpredictable. <code>crypto.getRandomValues()</code> is the one built for security, fed by the operating system's entropy; it is the kind of generator password tools rely on.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      The random number then has to become a name. On this site, pressing Spin asks the generator for a 32-bit number and turns it into the angle where the wheel will stop: 4,294,967,296 possible stopping points around the circle, so two slices of the same size differ by one stopping point at most. The name under the pointer wins, and an entry's chance is its share of the circle. The ten to fifteen turns you watch are the way there: the animation shows the result, it does not make it. With weights, a slice is as wide as its weight; the <a href="/blog/weighted-random-picker">weighted selection guide</a> works through the odds.
+    </p>
+  </section>
+
+  <section id="bias" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Where a wheel can go wrong: modulo bias</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A good generator can still be used badly. Say a tool needs a number from 0 to 9 and takes one random byte (0 to 255), keeping the remainder of a division by 10. Because 256 is not a multiple of 10, the values 0 to 5 each come from 26 bytes and 6 to 9 from 25: the low numbers are favored by 4%.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      The fix is rejection sampling: throw away the few raw values that cause the tilt and draw again. This site's tools that need whole numbers (shuffles, teams, number ranges, backup winners) do exactly that, so every value is equally likely.
+    </p>
+  </section>
+
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="looks" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Why a fair wheel can look rigged</h2>
+    <div class="space-y-3">
+      {LOOKS.map((x) => (
+        <div class="ruled space-y-1">
+          <p class="font-semibold text-foreground">{x.s}</p>
+          <p class="text-sm text-muted-foreground">{x.w}</p>
         </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Is Wheel of Names Really Random? The Math Behind Spinner Wheels
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          You spin an online wheel. It lands on a name. But was the selection actually random, or did the code just make it look that way? The short answer for Wheel of Names is yes: its site states that the wheel is driven by crypto.getRandomValues(), the browser's cryptographic generator. The longer answer explains what that means, where a wheel can still go wrong, and how to check any spinner yourself.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>5 min read</span>
-          <span>·</span>
-          <span>Updated December 2026</span>
-        </div>
-      </section>
+      ))}
+    </div>
+  </section>
 
-      {/* Two Types of Random */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <Shield className="w-5 h-5 text-primary" /> Two Types of Random: Pseudo vs. Cryptographic
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Most programming languages come with a built-in random function. In JavaScript, it's <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>. This function is "pseudo-random" — it follows a deterministic algorithm seeded by an initial value. Given the same seed, it produces the same sequence every time.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For casual use, pseudo-random is fine. But for anything where fairness matters — giveaways, student selection, raffles — it has a problem: the sequence is technically predictable.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Cryptographic randomness is different. Functions like <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> pull entropy from your operating system's hardware: timing variations in your CPU, electrical noise in your circuits, mouse movements, and keystroke timing. This entropy pool is genuinely unpredictable — not even the developer who wrote the code can predict the next value.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground text-sm">At a glance:</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> <strong class="text-foreground">Math.random()</strong> — fast, pseudo-random, technically predictable</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> <strong class="text-foreground">crypto.getRandomValues()</strong> — slower, hardware-seeded, genuinely unpredictable</li>
-          </ul>
-        </div>
-      </section>
+  <section id="test" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Test a wheel yourself</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Four equal entries</h3>
+        <p>A, B, C and D, each typed once, no weights.</p>
+      </li>
+      <li>
+        <h3>Spin a lot, and count</h3>
+        <p>A few hundred spins at least; 1,000 is better. Each entry should land near a quarter of them.</p>
+      </li>
+      <li>
+        <h3>Run a chi-square test</h3>
+        <p>For each entry, square the gap between its count and the expected count, divide by the expected count, and add the four results. With four entries, a total under 7.81 means the gaps are within what chance produces 95% of the time. Example over 1,000 spins: 262, 241, 255 and 242 give (144 + 81 + 25 + 64) / 250 = 1.26, comfortably fair.</p>
+      </li>
+    </ol>
+    <p class="text-muted-foreground leading-relaxed">
+      Counting a thousand spins by hand is tedious: the <a href="/weighted-random-picker">weighted picker</a> can simulate 10,000 spins and set each entry's wins beside its odds.
+    </p>
+  </section>
 
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* What Makes a Wheel Fair */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">What Makes a Wheel "Fair"?</h2>
-        <div class="space-y-4">
-          {fairnessPoints.map((point, i) => (
-            <div class="ruled space-y-3">
-              <div class="flex items-center gap-3">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{point.number}</span>
-                <h3 class="text-lg font-semibold text-foreground">{point.title}</h3>
-              </div>
-              <p class="text-muted-foreground leading-relaxed pl-11">{point.content}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Modulo Bias */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300" /> The Modulo Bias Problem
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Here's a subtle bug that affects many random number implementations:
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Say you want a random number between 0 and 9 (10 options). Your random function produces a number between 0 and 255 (a single random byte). The naive approach: <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">randomByte % 10</code>.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The problem: 256 doesn't divide evenly by 10. Numbers 0–5 each have a 26/256 chance, while numbers 6–9 each have a 25/256 chance. That's a 4% bias. Small, but real — and it compounds over thousands of spins.
-        </p>
-        <div class="bg-muted/40 rounded-lg p-4 flex items-start gap-2">
-          <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-          <p class="text-sm text-muted-foreground"><strong class="text-foreground">The fix — rejection sampling:</strong> If the random byte falls in the biased range, throw it away and generate a new one. At Real Wheel Picker, we use rejection sampling on top of <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> to eliminate modulo bias entirely.</p>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-winners" client:visible />
-
-      {/* How to Test */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <CheckCircle className="w-5 h-5 text-primary" /> How to Test If a Wheel Is Fair
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          If you're skeptical about any spinner wheel (including ours), here's how to test it:
-        </p>
-        <ol class="space-y-3">
-          {[
-            "Set up a wheel with 4 equal segments (A, B, C, D).",
-            "Spin 1,000 times and record results.",
-            "Each segment should land on approximately 250 times.",
-            "Run a chi-squared test: if the p-value is above 0.05, the distribution is consistent with true randomness.",
-          ].map((step, i) => (
-            <li class="flex items-start gap-3">
-              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex-shrink-0 mt-0.5">{i + 1}</span>
-              <span class="text-muted-foreground text-sm">{step}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Which Tools Use Which Method */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">Which Spinner Wheels Are Actually Cryptographically Random?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A wheel that takes fairness seriously says which generator it uses. Here is what the two best-known wheels state about themselves (checked in December 2026):
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-border">
-                <th class="text-left py-3 px-4 font-semibold text-foreground">Tool</th>
-                <th class="text-left py-3 px-4 font-semibold text-foreground">Random Method</th>
-                <th class="text-left py-3 px-4 font-semibold text-foreground">Modulo Bias Fix</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="border-b border-border/50">
-                <td class="py-3 px-4 text-foreground font-medium">Real Wheel Picker</td>
-                <td class="py-3 px-4 text-green-600 dark:text-green-400">crypto.getRandomValues()</td>
-                <td class="py-3 px-4 text-green-600 dark:text-green-400">Yes — rejection sampling</td>
-              </tr>
-              <tr class="border-b border-border/50">
-                <td class="py-3 px-4 text-foreground font-medium">Wheel of Names</td>
-                <td class="py-3 px-4 text-green-600 dark:text-green-400">crypto.getRandomValues(), according to its own site</td>
-                <td class="py-3 px-4 text-muted-foreground">Not stated</td>
-              </tr>
-              <tr class="border-b border-border/50">
-                <td class="py-3 px-4 text-muted-foreground">A wheel that does not say</td>
-                <td class="py-3 px-4 text-muted-foreground">Unknown: ask its makers, or test it as described above</td>
-                <td class="py-3 px-4 text-muted-foreground">Unknown</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="text-sm text-muted-foreground">
-          To verify any site yourself: open the browser Developer Tools (F12), go to Sources, and search for "Math.random" or "getRandomValues" in the site's JavaScript files.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          So, is Wheel of Names really random? Yes: its site says the wheel is driven by <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code>, the cryptographic generator described above. For a prize draw, what matters next is being able to show the draw to other people: record the spin, or use a draw whose result anyone can check afterwards, such as our <a href="/wheel-spinner-for-presentations" class="text-primary underline">official draw with a certificate</a>.
-        </p>
-      </section>
-
-      {/* Low Entropy Edge Case */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground">What Happens When Your Device Has Low Entropy?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> function pulls from your operating system's entropy pool — a reservoir filled by physical events like mouse movements, keyboard timings, and hardware interrupts. On a modern desktop or phone, this pool is effectively infinite and always full.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          On a fresh virtual machine or headless server with no user interaction, the entropy pool can theoretically be low immediately after boot. In this edge case, some implementations will block and wait until enough entropy is available before returning a value. Modern browsers handle this transparently — <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> in a web browser has never been observed to block in practice because browsers maintain their own entropy management layer on top of the OS.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For practical purposes: if you're spinning a wheel on a phone or computer you've been using for more than a few seconds, entropy is a non-issue. The edge case matters for cryptographic key generation in data centers — not for picking a name from a list in a browser.
-        </p>
-      </section>
-
-      {/* Why This Matters for Giveaways */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why It Actually Matters for Giveaways</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          For most classroom or party uses, the difference between <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code> and <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> is negligible. Both will feel random. But for public-facing giveaways with real prizes, the distinction becomes important for two reasons:
-        </p>
-        <div class="space-y-3">
-          <div class="callout">
-            <p class="font-semibold text-foreground mb-1">1. Legal defensibility</p>
-            <p class="text-sm text-muted-foreground">Some jurisdictions require demonstrably unbiased selection for prize draws. "We used crypto.getRandomValues()" is a verifiable, auditable statement. "We used Math.random()" is technically true but harder to defend in a dispute because it implies a predictable algorithm.</p>
-          </div>
-          <div class="callout">
-            <p class="font-semibold text-foreground mb-1">2. Trust from your audience</p>
-            <p class="text-sm text-muted-foreground">If a follower with technical knowledge checks how you picked your winner and sees that the wheel uses cryptographic randomness, they'll accept the result. If they see Math.random(), some will wonder whether the sequence was seeded to favor a specific outcome. Even if it wasn't, the perception of possible manipulation is the problem.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Bottom Line */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">The Bottom Line</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          When you choose a wheel for a draw that matters, look for two things: <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> (not <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>) and rejection sampling (not modulo). If a wheel uses both, it's as fair as mathematics allows.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Our <a href="/wheel-of-names" class="text-primary hover:underline">wheel of names</a>, <a href="/giveaway-picker" class="text-primary hover:underline">giveaway picker</a>, and every other tool on Real Wheel Picker uses this exact approach. The code runs in your browser, the randomness comes from your hardware, and we never see the results.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          For scenarios where some participants should have better odds — like raffles with multiple tickets — our <a href="/weighted-random-picker" class="text-primary hover:underline">weighted random picker</a> lets you assign custom probabilities while keeping the draw transparent.
-        </p>
-      </section>
-
-      {/* CTA */}
-      <section class="text-center py-8 space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Try Our Cryptographically Fair Wheel</h2>
-        <p class="text-muted-foreground">Spin a wheel that uses <code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">crypto.getRandomValues()</code> and rejection sampling — no Math.random() shortcuts.</p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a
-            href="/wheel-of-names"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity"
-          >
-            Wheel of Names <ArrowRight className="w-5 h-5" />
-          </a>
-          <a
-            href="/giveaway-picker"
-            class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:border-primary/50 transition-colors"
-          >
-            Giveaway Picker <ArrowRight className="w-5 h-5" />
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug="/blog/is-wheel-of-names-really-random" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="prove" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Random is not the same as provable</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A cryptographic generator makes a draw fair; it does not show anyone else that it was. For a giveaway, the audience needs to see the list, the draw and the result, and ideally to know the draw was not repeated until the organizer liked the winner. A recording covers the first part. An <a href="/wheel-spinner-for-presentations">official draw</a> covers the rest: the result is sealed before the spin and the draw gets a public proof page showing when it was registered, its winners, and any other draw made with the same list. The <a href="/blog/verify-giveaway-fairness">fairness guide</a> goes through each kind of proof.
+    </p>
+  </section>
+</Guide>

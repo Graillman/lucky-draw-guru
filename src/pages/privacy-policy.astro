@@ -4,10 +4,10 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 
 const title = "Privacy Policy — Real Wheel Picker";
-const description = "Read the privacy policy for Real Wheel Picker. Learn how we handle your data — no participant names or results are ever sent to our servers. GDPR compliant.";
+const description = "Real Wheel Picker's privacy policy: draws run in your browser, and a list reaches our servers only if you share a wheel, publish it or create a proof page.";
 const canonical = "/privacy-policy";
 
-const lastUpdated = "December 2026";
+const lastUpdated = "9 December 2026";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -15,8 +15,8 @@ const jsonLd = {
   "@id": "https://realwheelpicker.com/privacy-policy",
   "name": "Privacy Policy — Real Wheel Picker",
   "url": "https://realwheelpicker.com/privacy-policy",
-  "description": "Privacy policy for Real Wheel Picker. No personal data collected. GDPR compliant.",
-  "dateModified": "2026-03-01",
+  "description": description,
+  "dateModified": "2026-12-09",
   "isPartOf": { "@id": "https://realwheelpicker.com/#website" },
   "publisher": { "@id": "https://realwheelpicker.com/#organization" },
 };
@@ -34,9 +34,12 @@ const jsonLd = {
         <p>Welcome to Real Wheel Picker ("we," "our," or "us"). We are committed to protecting your privacy and ensuring transparency about how our website operates. This Privacy Policy explains what data we collect, how we use it, and your rights regarding your personal information.</p>
 
         <h2 class="text-xl font-bold text-foreground">2. Information We Collect</h2>
-        <p>Real Wheel Picker is designed with a privacy-first approach. We do not require account creation, and we do not collect personally identifiable information (PII). Here's what happens with your data:</p>
+        <p>Real Wheel Picker is designed with a privacy-first approach. We do not require account creation, and we collect personal information only when you choose to send it to us. Here's what happens with your data:</p>
         <ul class="list-disc pl-5 space-y-1">
-          <li><strong>Participant names and draw data:</strong> All participant names, draw configurations, and results are processed entirely in your browser using JavaScript. No data is sent to our servers. Your participant lists may be saved in your browser's local storage for convenience — you can clear this at any time through your browser settings.</li>
+          <li><strong>Participant names and draw data:</strong> All participant names, draw configurations, and results are processed entirely in your browser using JavaScript. Nothing is sent to our servers unless you create a share link, publish a wheel or run an official draw with its public proof page (the next points). Your participant lists may be saved in your browser's local storage for convenience — you can clear this at any time through your browser settings.</li>
+          <li><strong>Share links:</strong> when you open the Share window, a copy of the wheel (its entries, its title and its look) is stored so that its short link (realwheelpicker.com/w/…) can open it, with the date and the number of times it was opened. The link is listed nowhere, but anyone who has it can open the wheel, so send it only to the people you choose. The same window offers a link that stores nothing: the wheel travels inside the link itself. To have a short link deleted, send us its address through the Contact page.</li>
+          <li><strong>Gallery:</strong> a wheel you publish is stored with its title, entries and look, and shown in the public gallery once we have checked it. Do not publish the names of real people. To have a wheel removed, write to us through the Contact page.</li>
+          <li><strong>Official draws (proof pages):</strong> on the official draw, the public proof page is off until you switch it on. Before the first spin we store the draw's title, the organiser's name if you give one, its language, the numbers of entrants, winners and alternates, the SHA-256 fingerprints of the secret seed and of the list, a random salt and the time; after the last spin, the seed, the names drawn, their places in the list and the time. The list itself is sent at both moments so that the server can compute its fingerprint and check the winners, but it is stored only if you tick "Also publish the list of entrants". Anyone with the page's address (realwheelpicker.com/v/…) can see it; it is listed nowhere and not indexed. Proof pages are kept so that links to them keep working; to have one deleted, send us its address through the Contact page.</li>
           <li><strong>Secret Santa draws:</strong> the names, the rules and the draw are kept in your browser's local storage, like any other list. Each private link you send carries, after its <code>#</code>, the one name its owner drew: that part of an address is not sent to our servers, and the page removes it from the address bar as soon as it opens. Anyone who opens a link sees the name it carries, so send each link to its owner only.</li>
           <li><strong>Teams, list order and number draws:</strong> the list and the settings are kept in your browser's local storage. A result link carries the result itself after its <code>#</code>, a part of an address that is not sent to our servers: whoever opens the link sees that result.</li>
           <li><strong>Spin counts:</strong> we count how many times the wheels are spun, as one anonymous total. The count contains nothing about you or your entries.</li>
@@ -68,7 +71,7 @@ const jsonLd = {
         <p>You can control and manage cookies through your browser settings. Most browsers allow you to refuse cookies or delete cookies that have already been set. Note that disabling advertising cookies may affect the relevance of ads shown, but will not affect the functionality of our tools.</p>
 
         <h2 class="text-xl font-bold text-foreground">6. Data Storage</h2>
-        <p>We do not store draw data on our servers. All draw-related data (participant names, weights, results) is processed client-side in your browser. If you use the local storage feature, data is stored only on your device and can be deleted at any time by clearing your browser data. The one exception is the feedback form at the bottom of the site: if you choose to send a comment, we store the message, the first name and rating if you gave them, the page it was sent from and the date. We use it only to improve the site, and a comment is shown publicly only if you ticked the box allowing it.</p>
+        <p>Draws themselves are processed client-side in your browser: participant names, weights and results stay on your device, in its local storage, and can be deleted at any time by clearing your browser data. The one exception is an official draw whose public proof page you switch on (see Section 2). We store something on our servers only when you ask for it: a share link (a copy of the wheel, see Section 2), a wheel published to the gallery, a proof page, or a comment sent with the feedback form at the bottom of the site (the message, the first name and rating if you gave them, the page it was sent from and the date; a comment is shown publicly only if you ticked the box allowing it). These are kept in a database run by Supabase, on servers in the European Union (Ireland), and are used only to make these features work and to improve the site.</p>
 
         <h2 class="text-xl font-bold text-foreground">7. Third-Party Services</h2>
         <p>Our website may contain links to third-party websites or services. We are not responsible for the privacy practices of these external sites. We encourage you to read the privacy policies of any third-party services you interact with.</p>
@@ -76,14 +79,14 @@ const jsonLd = {
         <h2 class="text-xl font-bold text-foreground">8. Your Rights Under GDPR (European Users)</h2>
         <p>For users in the European Economic Area (EEA), we comply with the General Data Protection Regulation (GDPR). Your rights include:</p>
         <ul class="list-disc pl-5 space-y-1">
-          <li><strong>Right to access:</strong> You can request information about what data we hold (which is essentially none).</li>
-          <li><strong>Right to erasure:</strong> Draw data never reaches our servers, so there is nothing to delete there: clear your browser's local storage to remove locally saved data. To have a comment you sent through the feedback form deleted, write to us through the Contact page.</li>
+          <li><strong>Right to access:</strong> You can request information about what data we hold: only the share links, gallery wheels, proof pages and comments described above, none of them tied to an account.</li>
+          <li><strong>Right to erasure:</strong> Clear your browser's local storage to remove locally saved data. To have a share link, a published wheel, a proof page or a comment deleted, write to us through the Contact page with its address or its text.</li>
           <li><strong>Right to object:</strong> You can opt out of personalized ads through Google's settings.</li>
-          <li><strong>Right to data portability:</strong> Not applicable as we don't maintain user accounts or databases.</li>
+          <li><strong>Right to data portability:</strong> We hold no accounts; a shared wheel can be copied from its page at any time.</li>
           <li><strong>Right to restrict processing:</strong> You can limit how your data is used by opting out of advertising cookies via Google Ads Settings.</li>
           <li><strong>Right to withdraw consent:</strong> You may withdraw consent to personalized advertising at any time.</li>
         </ul>
-        <p>Real Wheel Picker does not collect or store draw data (all draws run client-side in your browser). The only personal data we may hold is what you chose to write in the feedback form. To access, correct or delete it, contact us through our <a href="/contact" class="text-primary hover:underline">Contact page</a>.</p>
+        <p>Draws run client-side in your browser; we store draw data only for the proof pages you choose to create. The personal data we may hold is what you chose to send us: names written in a share link, a published wheel or a proof page, and what you wrote in the feedback form. To access, correct or delete it, contact us through our <a href="/contact" class="text-primary hover:underline">Contact page</a>.</p>
 
         <h2 class="text-xl font-bold text-foreground">9. Your Rights Under CCPA (California Users)</h2>
         <p>If you are a California resident, the California Consumer Privacy Act (CCPA) grants you specific rights regarding your personal information:</p>
@@ -93,7 +96,7 @@ const jsonLd = {
           <li><strong>Right to opt out:</strong> The right to opt out of the sale of personal information.</li>
           <li><strong>Right to non-discrimination:</strong> The right not to be discriminated against for exercising your CCPA rights.</li>
         </ul>
-        <p>Real Wheel Picker does not sell personal information. We do not collect personal information beyond what is automatically processed by third-party advertising services (Google AdSense). You can opt out of personalized advertising through <a href="https://www.google.com/settings/ads" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</p>
+        <p>Real Wheel Picker does not sell personal information. Apart from what you choose to send us (Section 2), we do not collect personal information beyond what is automatically processed by third-party advertising services (Google AdSense). You can opt out of personalized advertising through <a href="https://www.google.com/settings/ads" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</p>
 
         <h2 class="text-xl font-bold text-foreground">10. Children's Privacy</h2>
         <p>Our service is not directed at children under 13. We do not knowingly collect personal information from children. If you believe a child has provided us with personal data, please contact us and we will take steps to address the situation.</p>

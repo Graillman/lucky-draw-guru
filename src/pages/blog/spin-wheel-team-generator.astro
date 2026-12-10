@@ -1,198 +1,183 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// How to split a group into fair teams (the former sports guide redirects to
+// #sports). Tool facts match /random-team-generator (data/drawToolPages.ts).
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, Users, Shuffle, Trophy, Scale } from 'lucide-react';
 
-const title = "How to Split Teams Randomly: Fair Group Generator Guide";
-const description = "Learn how to split groups randomly and fairly for sports, classrooms, work events, and games. Free random team generator tool included.";
-const canonical = "/blog/spin-wheel-team-generator";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Split Teams Randomly: Fair Group Generator Guide",
-  "description": "How to split groups randomly and fairly for sports, classrooms, work events, and games.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-02-01",
-  "dateModified": "2026-03-01",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/spin-wheel-team-generator" },
+const slug = "/blog/spin-wheel-team-generator";
+
+const TOC = [
+  { id: "methods", label: "Five ways to make teams, compared" },
+  { id: "random", label: "Pure random teams in ten seconds" },
+  { id: "pots", label: "Seeded pots: random, but balanced" },
+  { id: "snake", label: "Captains and a snake draft" },
+  { id: "numbers", label: "Odd numbers, absent players, subs" },
+  { id: "sports", label: "Random teams for sports" },
+  { id: "tournaments", label: "Tournament brackets and byes" },
+  { id: "work", label: "Classrooms, hackathons and workshops" },
+];
+
+const METHODS = [
+  { m: "Pure random draw", fair: "Everyone has the same chance to land on any team; nobody chooses.", watch: "Can stack the three best players together. Fine when skill does not matter much." },
+  { m: "Seeded pots", fair: "Each team gets one player from each level, the rest is chance.", watch: "Someone has to sort players into levels: do it before, privately, and keep it simple (two or three pots)." },
+  { m: "Captains, snake draft", fair: "Teams end up close in strength because pick order alternates.", watch: "Public picking leaves someone last. Avoid with children and new groups." },
+  { m: "Ratings, then swaps", fair: "Team totals are close on paper.", watch: "Needs ratings everyone accepts; easy to argue about." },
+  { m: "Random, then one swap", fair: "A random draw corrected for a real problem (two people who must not be together).", watch: "Announce the rule before the draw and use it rarely." },
+];
+
+const SPORTS = [
+  { s: "Soccer (association football)", n: "11 a side; 5 or 7 a side for small-sided games", tip: "Draw goalkeepers first, one per team, then everyone else." },
+  { s: "Basketball", n: "5 a side; 3 a side for 3x3", tip: "Pots by height or experience work well with ten players and two pots of five." },
+  { s: "Volleyball", n: "6 a side; 2 for beach volleyball", tip: "Put setters in their own pot if you have them." },
+  { s: "Ultimate", n: "7 a side", tip: "Many groups play mixed: draw women and men in separate pots so each team gets a balance." },
+  { s: "Ice hockey", n: "6 on the ice, goalie included", tip: "Goalies first, then lines drawn from the rest." },
+  { s: "Field hockey", n: "11 a side", tip: "Same as soccer: keepers first." },
+  { s: "Rugby", n: "15 a side (union), 13 (league), 7 (sevens)", tip: "Draw forwards and backs as two pots." },
+  { s: "Baseball", n: "9 in the field", tip: "Pitchers and catchers as a pot." },
+  { s: "Netball, handball, water polo", n: "7 a side", tip: "Goalkeepers or shooters first, as their own pot." },
+  { s: "Cricket", n: "11 a side", tip: "Bowlers as a pot, then batters." },
+];
+
+const FAQ = [
+  { q: "What is the fairest way to pick teams?", a: "For a casual game, a pure random draw: everyone has the same chance and nobody is picked last. When skill matters, seeded pots keep the randomness but give each team one player from each level. Captains picking in turn balances teams too, but it leaves someone last in front of everyone." },
+  { q: "How do I make random teams quickly?", a: "Paste the names into the <a href=\"/random-team-generator\">random team generator</a>, choose a number of teams or people per team, and press the button. The list is shuffled and dealt like cards, so team sizes differ by one at most." },
+  { q: "How do I balance random teams by skill?", a: "Use pots. Paste only your strongest players (as many as there are teams) and make the teams: each team gets one. Then make teams from everyone else with the same number of teams, and put the two draws together." },
+  { q: "What is a snake draft?", a: "Captains pick in an order that reverses each round: A, B, B, A, A, B... With two teams, the second captain gets the second and third picks, which offsets the first captain's first pick. Draw the captains and the first pick at random." },
+  { q: "How do I handle an odd number of players?", a: "Team sizes can differ by one: the generator shows the sizes before you draw (\"13 names · 4 teams (4, 3, 3, 3)\"). In sport, give the smaller team the first possession or rotate a player across, and swap substitutes in on a timer." },
+];
+
+const CTA = {
+  title: "Make the teams",
+  text: "Paste the names, choose the number of teams, and get even teams picked at random. Copy, share or print the result. Free.",
+  primary: { href: "/random-team-generator", label: "Random team generator" },
+  secondary: { href: "/list-randomizer", label: "Random order for a bracket" },
 };
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Split Teams Fairly"
+  h1="How to Split Teams Fairly: Random, Balanced or Both"
+  lede="Captains picking in turn is quick, and someone always ends up last. A random draw avoids that, but can put the three best players on one side. Here are the methods that sit between the two, when to use each one, and how to handle odd numbers, sports positions and tournament brackets."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Casual game: pure random teams. Skill matters: seeded pots (the strongest first, one per team, then everyone else). Captains only if nobody minds being picked late, and then with a snake draft. Say the method before the draw, then keep the result.</p>
+  </aside>
 
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Team Generator Guide</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          How to Split Teams Randomly: The Fair Group Generator Guide
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Whether you're organizing a company offsite, gym class, a hackathon, or a sports tournament — splitting people into teams is one of those simple tasks that can go very wrong. People pick friends, perceived skill levels affect dynamics, and the whole thing becomes political. Here's how to do it right.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>6 min read</span>
-          <span>·</span>
-          <span>Updated March 2026</span>
-        </div>
-      </section>
-
-      {/* Why Random */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <Scale className="w-5 h-5 text-primary" /> Why Random Team Selection is the Fairest Method
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The two common alternatives — letting people self-select or having a leader "draft" teams — both produce biased results. Self-selection creates cliques. Drafting creates hierarchies where being picked early or late sends a social signal. Random assignment eliminates both problems.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          In organizational psychology research, randomly assigned teams consistently report <strong class="text-foreground">higher psychological safety</strong> than self-selected teams, because no one had to "get picked" and no one was left last.
-        </p>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* 5 Scenarios */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">5 Common Scenarios and How to Handle Each</h2>
-
-        {[
-          {
-            title: "Sports / Gym Class",
-            scenario: "You have 20 people and need 4 equal teams of 5 for a tournament.",
-            howTo: "Enter all 20 names into the Random Team Generator, set 4 teams, and let it assign players. The tool shuffles the list and distributes evenly.",
-            tip: "If you want mixed skill levels, use the Weighted Picker to manually assign skill groups first, then distribute proportionally across teams.",
-            icon: Trophy,
-          },
-          {
-            title: "School Projects",
-            scenario: "Class of 30 students, groups of 3 for a science project.",
-            howTo: "Paste the full class roster into the team generator. Set group size to 3 (or number of teams to 10). Hit generate — done in seconds.",
-            tip: "Teachers: screenshot the result and post it on your class page so there's no dispute about assignments later.",
-            icon: Users,
-          },
-          {
-            title: "Corporate Team Building",
-            scenario: "Company offsite with 60 employees from different departments.",
-            howTo: "The goal is mixing departments. Enter names, generate random teams of 6–8. Random mixing across departments is exactly what the tool produces by default.",
-            tip: "Run the generator in front of everyone on a projector — it signals organizational fairness and removes any 'the management rigged it' suspicion.",
-            icon: Shuffle,
-          },
-          {
-            title: "Hackathon / Workshop",
-            scenario: "50 participants, teams of 4-5, skill levels vary widely.",
-            howTo: "For hackathons where skills matter, a purely random split may create imbalanced teams. Consider a modified approach: identify one 'anchor' per team manually, then fill remaining spots randomly.",
-            tip: "This hybrid approach (manual anchors + random fill) is used by professional hackathon organizers to ensure each team has at least one person with core technical skills.",
-            icon: Scale,
-          },
-          {
-            title: "Board Games / Party Games",
-            scenario: "8 friends, need 2 teams of 4 for a trivia night.",
-            howTo: "Quickest use case: type all names, set to 2 teams, spin. Takes 10 seconds and removes the 'I always get stuck with the same people' complaint.",
-            tip: "For recurring game nights, keep the same group list saved in your browser and re-spin each time for fresh matchups.",
-            icon: Trophy,
-          },
-        ].map((item, i) => (
-          <div class="ruled space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <item.icon className="w-5 h-5 text-primary" />
-              </div>
-              <h3 class="text-lg font-bold text-foreground">{item.title}</h3>
-            </div>
-            <div class="space-y-2 pl-13">
-              <p class="text-sm text-muted-foreground"><strong class="text-foreground">Scenario:</strong> {item.scenario}</p>
-              <p class="text-sm text-muted-foreground"><strong class="text-foreground">How to use the tool:</strong> {item.howTo}</p>
-              <div class="bg-muted/30 rounded-lg p-3 text-sm">
-                <strong class="text-foreground">Pro tip:</strong> <span class="text-muted-foreground">{item.tip}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <AdPlaceholder position="after-winners" client:visible />
-
-      {/* How it works */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How the Random Team Generator Works</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Our team generator uses a cryptographically secure shuffle algorithm (Fisher-Yates shuffle powered by <code class="text-primary bg-muted/50 px-1 rounded">crypto.getRandomValues()</code>). This guarantees that every permutation of your participant list is equally likely — not pseudo-random like <code class="text-primary bg-muted/50 px-1 rounded">Math.random()</code>.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Once shuffled, participants are distributed sequentially into teams. If your group doesn't divide evenly, the tool automatically handles remainder members by distributing them to the first teams.
-        </p>
-        <div class="space-y-3">
-          {[
-            "Enter all participant names (paste a list or type one by one)",
-            "Choose: number of teams OR team size",
-            "Click Generate — teams appear instantly",
-            "Re-generate if you want a different distribution",
-            "Copy or share the result",
-          ].map((step, i) => (
-            <div class="ruled flex items-center gap-3">
-              <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-              <p class="text-sm text-muted-foreground">{step}</p>
-            </div>
+  <section id="methods" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Five ways to make teams, compared</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">What makes it fair</th><th scope="col">Watch out</th></tr>
+        </thead>
+        <tbody>
+          {METHODS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.m}</th>
+              <td>{r.fair}</td>
+              <td>{r.watch}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      {/* FAQ */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {[
-            {
-              q: "Can I generate teams of unequal sizes?",
-              a: "Yes. If your group doesn't divide evenly, the generator automatically puts extra people into the first few teams. For example, 10 people in 3 teams gives you two teams of 3 and one team of 4.",
-            },
-            {
-              q: "Is there a limit to how many participants I can add?",
-              a: "There's no hard limit. The tool handles lists of 100+ participants comfortably. For very large groups (200+), performance is still smooth since all computation is done locally in your browser.",
-            },
-            {
-              q: "Can I prevent specific people from being on the same team?",
-              a: "Not automatically. For use cases where certain people must be separated (e.g. avoiding two managers on the same team), the easiest solution is to regenerate until satisfied, or use the weighted approach to manually distribute anchors.",
-            },
-            {
-              q: "Does the tool save my team results?",
-              a: "The participant list is saved in your browser's local storage, but generated team results are not automatically saved. We recommend screenshotting or copying the result before closing.",
-            },
-          ].map((item, i) => (
-            <div class="ruled space-y-2">
-              <p class="font-semibold text-foreground">{item.q}</p>
-              <p class="text-sm text-muted-foreground">{item.a}</p>
-            </div>
+  <section id="random" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Pure random teams in ten seconds</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Paste one name per line into the <a href="/random-team-generator">random team generator</a> (up to 500 names, or import a spreadsheet), choose a number of teams or a number of people per team, and make the teams. The whole list is shuffled, then dealt to the teams one name at a time, like cards, so every person has the same chance of landing in every team and sizes never differ by more than one. The line above the result gives the sizes before you draw.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Turn on a captain per team if you need one: the first name dealt to each team is the captain, and because the list was shuffled first, everyone had the same chance. Copy the teams as text, keep a link that reopens the result, or print them.
+    </p>
+  </section>
+
+  <section id="pots" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Seeded pots: random, but balanced</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Competition draws use pots so the strongest teams do not meet early; the same idea balances a pickup game. Sort players into two or three levels before the session (privately: nobody needs to see the labels), then:
+    </p>
+    <ol class="check-list">
+      <li>
+        <h3>Draw the first pot</h3>
+        <p>Paste only the strongest players, as many as there are teams, and make the teams: each team gets one.</p>
+      </li>
+      <li>
+        <h3>Draw the rest</h3>
+        <p>Paste everyone else and make the same number of teams.</p>
+      </li>
+      <li>
+        <h3>Put the two draws together</h3>
+        <p>Team 1 of the first draw plus team 1 of the second, and so on. Each team has its strong player; everything else is chance.</p>
+      </li>
+    </ol>
+    <p class="text-muted-foreground leading-relaxed">The same trick spreads anything you want spread: goalkeepers, experienced members, people from each department.</p>
+  </section>
+
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="snake" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Captains and a snake draft</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      When a group wants captains, make the picking as fair as the teams. Draw the captains at random (or name the two most experienced players), draw who picks first, then pick in a snake: A, B, B, A, A, B, and so on. Reversing the order each round offsets the advantage of the first pick. With more than two teams, the order runs forward then backward: A, B, C, C, B, A.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Picking out loud leaves one person last in front of everyone. With children, in PE, or with a group that does not know each other, captains can pick privately (each writes their order on paper) or not at all: pots do the same job without the audience.
+    </p>
+  </section>
+
+  <section id="numbers" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Odd numbers, absent players, subs</h2>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Uneven teams:</strong> 13 people in 4 teams make 4, 3, 3, 3. With a number of people per team, nobody is left alone: 13 people in pairs make five pairs and one group of three.</li>
+      <li><strong>Late arrivals:</strong> add them to the smallest team, or keep them for the next draw rather than redrawing everyone.</li>
+      <li><strong>Substitutes:</strong> with 14 players for 5-a-side, make two teams of 7 and rotate two subs on each side on a timer, rather than leaving four people out.</li>
+      <li><strong>Same teams every week:</strong> a random draw can repeat by chance. To mix people on purpose, draw in pots made from last week's teams.</li>
+    </ul>
+  </section>
+
+  <section id="sports" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Random teams for sports</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A pickup game, a PE lesson or a club training session needs teams of the right size and roles spread fairly. Draw the specialist positions first, as their own pot, then everyone else.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Sport</th><th scope="col">Players per side</th><th scope="col">Draw first</th></tr>
+        </thead>
+        <tbody>
+          {SPORTS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.s}</th>
+              <td>{r.n}</td>
+              <td>{r.tip}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      For a regular session, keep the result: copy the teams into the group chat or print them for the touchline, so nobody argues later about who was on which side.
+    </p>
+  </section>
 
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <Shuffle className="w-10 h-10 text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Split your teams in seconds</h2>
-        <p class="text-muted-foreground">Free, no signup, works on any device. Fair teams generated instantly.</p>
-        <a href="/classroom-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-          Open Team Generator <ArrowRight className="w-4 h-4" />
-        </a>
-      </section>
+  <section id="tournaments" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Tournament brackets and byes</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      For a knockout bracket, put the team names in a random order with the <a href="/list-randomizer">list randomizer</a> and fill the bracket from top to bottom. When the number of teams is not a power of two, some teams get a bye in the first round: the number of byes is the next power of two minus the number of teams. Six teams in an eight-team bracket means two byes; draw who gets them, or give them to the seeded teams if you seeded.
+    </p>
+  </section>
 
-      <RelatedPosts currentSlug="/blog/spin-wheel-team-generator" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="work" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Classrooms, hackathons and workshops</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Outside sport, random groups break up the usual clusters of friends and colleagues. For group work, redraw at each project; for a hackathon or a workshop, use pots by department or skill (designers, developers, business) so every team gets one of each. More classroom uses, from lab partners to group roles, in the <a href="/blog/classroom-spin-wheel-guide">classroom guide</a>.
+    </p>
+  </section>
+</Guide>

@@ -1,315 +1,139 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// How weights become odds, with worked examples (all figures computed here):
+// tickets, percentages, several winners without repeats, simulations.
+// Tool facts follow /weighted-random-picker and /how-the-wheel-works.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, BarChart2, CheckCircle, HelpCircle } from 'lucide-react';
 
-const title = "Weighted Random Picker: What It Is and When to Use It";
-const description = "Learn what a weighted random picker is, how probability weights work, and real-world use cases for giveaways, raffles, games, and business decisions.";
-const canonical = "/blog/weighted-random-picker";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Weighted Random Picker: What It Is and When to Use It",
-  "description": "What a weighted random picker is, how probability weights work, and real-world use cases.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-02-10",
-  "dateModified": "2026-03-01",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/weighted-random-picker" },
+const slug = "/blog/weighted-random-picker";
+
+const TOC = [
+  { id: "odds", label: "From weights to odds" },
+  { id: "tickets", label: "Tickets, weights and percentages" },
+  { id: "several", label: "Several winners: the odds shift" },
+  { id: "check", label: "Checking a weighted wheel: 10,000 spins" },
+  { id: "fair", label: "When weighting is fair, and when it is not" },
+  { id: "uses", label: "Where weights are useful" },
+];
+
+const FAQ = [
+  { q: "What is a weighted random picker?", a: "A random picker where each entry has its own chance instead of an equal one. An entry's chance is its weight divided by the total of all weights: with weights 5, 3 and 2, the chances are 50%, 30% and 20%." },
+  { q: "How do I calculate the odds of a weighted draw?", a: "Add up all the weights, then divide each entry's weight by that total. Alice with 3 tickets out of 20 sold has a 3 in 20 chance, 15%." },
+  { q: "Do percentages have to add up to 100?", a: "Percentages are weights whose total is 100, so a set of percentages that adds up to 100 reads directly as chances. Weights can add up to anything: what counts is each one's share of the total." },
+  { q: "Is a weighted draw fair?", a: "It is fair when everyone knows the rule in advance and the weights come from something entrants did, such as tickets bought or entries earned, under the same rule for all. Secret weights, or weights based on who the organizer prefers, are not." },
+  { q: "Can I check that a weighted wheel respects the odds?", a: "Yes: the <a href=\"/weighted-random-picker\">weighted picker</a> can simulate 10,000 spins and set the results beside the odds. An entry with a 20% chance should win close to 2,000 times, usually within about 80 either way." },
+];
+
+const CTA = {
+  title: "Spin a wheel with your own odds",
+  text: "A weight or a percentage per entry, the exact chance of each shown, and 10,000 simulated spins to check it. Free.",
+  primary: { href: "/weighted-random-picker", label: "Weighted random picker" },
+  secondary: { href: "/how-the-wheel-works", label: "How the wheel draws" },
 };
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Weighted Random Selection"
+  h1="Weighted Random Selection Explained: Odds, Tickets and Percentages"
+  lede="A weighted draw gives some entries a better chance than others, on purpose: the person with three raffle tickets, the rare loot drop, the chore someone already did twice. The arithmetic is simple, with one trap when you draw several winners. Here it is, with worked examples."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> An entry's chance is its weight divided by the total of the weights. Tickets, weights and percentages are three ways of writing the same thing. With several winners drawn without repeats, the chances of the smaller entries rise. Publish the weights before the draw.</p>
+  </aside>
 
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Weighted Random Picker</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          Weighted Random Picker: What It Is and When to Use It
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          A standard random picker gives every entry an equal chance. A weighted random picker lets you assign different probabilities to different entries — so some outcomes are more likely than others while still being random. Here's everything you need to know.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>6 min read</span>
-          <span>·</span>
-          <span>Updated March 2026</span>
-        </div>
-      </section>
+  <section id="odds" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">From weights to odds</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Give each entry a weight. Its chance of being drawn is its weight divided by the sum of all weights. On a wheel, that is literally the share of the circle its slice takes.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">Weight</th><th scope="col">Calculation</th><th scope="col">Chance</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Alice</th><td>5</td><td>5 / 10</td><td>50%</td></tr>
+          <tr><th scope="row">Bob</th><td>3</td><td>3 / 10</td><td>30%</td></tr>
+          <tr><th scope="row">Chloe</th><td>2</td><td>2 / 10</td><td>20%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Behind the slices, the <a href="/weighted-random-picker">weighted picker</a> adds up the weights, takes a random point in that total with the browser's cryptographic generator, and walks through the entries to the one that holds the point. The method is described on <a href="/how-the-wheel-works">how the wheel works</a>.
+    </p>
+  </section>
 
-      {/* What is it */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-primary" /> What is a Weighted Random Picker?
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          In a standard (uniform) random draw, if you have 5 entries, each has a 20% chance of winning. In a weighted draw, you can assign each entry a different weight — say Entry A has weight 3, Entry B has weight 1, and Entry C has weight 1. The total weight is 5, so Entry A now has a 60% chance (3/5), and B and C each have 20%.
-        </p>
-        <div class="bg-muted/30 rounded-xl p-5 space-y-3">
-          <p class="font-semibold text-foreground text-sm">Example: Raffle with tiered entries</p>
-          <div class="space-y-2">
-            {[
-              { name: "Alice (bought 3 tickets)", weight: 3, prob: "50%" },
-              { name: "Bob (bought 2 tickets)", weight: 2, prob: "33%" },
-              { name: "Charlie (bought 1 ticket)", weight: 1, prob: "17%" },
-            ].map((row) => (
-              <div class="flex items-center gap-3">
-                <span class="text-xs text-muted-foreground w-40 flex-shrink-0">{row.name}</span>
-                <div class="flex-1 bg-muted/50 rounded-full h-2">
-                  <div
-                    class="bg-primary rounded-full h-2 transition-all"
-                    style={`width: ${row.prob}`}
-                  />
-                </div>
-                <span class="text-xs font-medium text-primary w-10 text-right">{row.prob}</span>
-              </div>
-            ))}
-          </div>
-          <p class="text-xs text-muted-foreground">The more tickets bought, the higher the probability — but it's still random. Charlie can still win.</p>
-        </div>
-      </section>
+  <section id="tickets" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Tickets, weights and percentages</h2>
+    <p class="text-muted-foreground leading-relaxed">Three ways of writing the same odds:</p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Tickets:</strong> type a name once per ticket on an ordinary wheel. Fine for a few tickets; a name with 40 tickets becomes 40 slices.</li>
+      <li><strong>Weights:</strong> one line per name with its number of tickets as the weight. Same odds, one slice per person.</li>
+      <li><strong>Percentages:</strong> weights whose total is 100, convenient when you want to say “Bob has 30%” outright.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      A worked raffle: 20 tickets sold, Alice bought 3, Bob 5, the 12 others one each. Alice's chance is 3/20 (15%), Bob's 5/20 (25%), each of the others 1/20 (5%). Doubling everyone's tickets changes nothing: chances only move when shares move. Remember that a draw where people pay for tickets is a lottery in most places: see the <a href="/blog/charity-raffle-guide">raffle guide</a> first.
+    </p>
+  </section>
 
-      <AdPlaceholder position="after-use-cases" client:visible />
+  <section id="several" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Several winners: the odds shift</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      When you draw two winners and nobody can win twice, the first winner leaves the wheel and the second draw shares the remaining weight. With Alice 5, Bob 3 and Chloe 2, Chloe's chance of being one of the two winners is:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li>drawn first: 2/10 = 20%;</li>
+      <li>Alice first (50%), then Chloe among Bob and Chloe: 2/5, so 50% × 40% = 20%;</li>
+      <li>Bob first (30%), then Chloe among Alice and Chloe: 2/7, so 30% × 28.6% = 8.6%.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      Total: about 48.6%, not the 40% that doubling her 20% would suggest. Alice's chance of being among the two winners is about 84%, Bob's 67.5%; the three add up to 200%, two winners. Removing the big entries first lifts the small ones. If you announce the odds of a draw with several winners, give the single-draw chances, or say that they shift after each winner.
+    </p>
+  </section>
 
-      {/* Use Cases */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">8 Real Use Cases for Weighted Random Selection</h2>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-        {[
-          {
-            title: "Tiered Raffle Tickets",
-            desc: "Sell raffle entries where buying more tickets increases your odds proportionally. This is the most natural use case. Assign each participant a weight equal to the number of tickets purchased.",
-            example: "Charity raffle: Gold ticket (weight 5) = 5x the chance of Bronze ticket (weight 1).",
-          },
-          {
-            title: "Loyalty Reward Programs",
-            desc: "Reward your most loyal customers with a better chance at a monthly prize draw. Assign weights based on purchase history, review count, or subscription tier.",
-            example: "Premium subscribers (weight 3) vs. free users (weight 1) in a monthly winner draw.",
-          },
-          {
-            title: "Employee Recognition Raffles",
-            desc: "Run a monthly employee appreciation draw where employees who went above and beyond get extra weight. More equitable than pure merit, more motivating than pure randomness.",
-            example: "Employees nominated by peers (weight 2) vs. standard entries (weight 1).",
-          },
-          {
-            title: "Classroom Differentiation",
-            desc: "For teachers who want to call on students proportionally — for example, students who haven't been called recently get higher weight — a weighted picker allows this nuanced selection.",
-            example: "Students not called this week (weight 3) vs. students called recently (weight 1).",
-          },
-          {
-            title: "Game Prize Wheels",
-            desc: "Design prize tiers on a wheel where smaller prizes appear more frequently and jackpot prizes appear rarely. Classic casino/game show logic, applied to your own contest.",
-            example: "Weight 10: '10% off coupon' | Weight 3: 'Free product' | Weight 1: 'Grand Prize'",
-          },
-          {
-            title: "Content Creator Giveaways",
-            desc: "Reward super fans who engaged more (shared your post, tagged friends, left a comment AND followed) with a higher chance than those who only liked.",
-            example: "Liked + Shared + Tagged (weight 3) vs. Liked only (weight 1).",
-          },
-          {
-            title: "A/B Testing Rollouts",
-            desc: "When rolling out a new feature, you might want 80% of users to see Version A and 20% to see Version B. A weighted random picker can model this distribution.",
-            example: "Version A (weight 80) vs. Version B (weight 20) = 80/20 split.",
-          },
-          {
-            title: "Sports Drafts",
-            desc: "In fantasy sports or youth league drafts, teams with worse records typically get higher draft pick probability. Replicate this with weights that scale inversely with standing.",
-            example: "Last place team (weight 5), Second to last (weight 4)... First place (weight 1).",
-          },
-        ].map((item, i) => (
-          <div class="ruled space-y-3">
-            <h3 class="font-bold text-foreground">{item.title}</h3>
-            <p class="text-sm text-muted-foreground">{item.desc}</p>
-            <div class="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-muted-foreground">
-              <strong class="text-primary">Example:</strong> {item.example}
-            </div>
-          </div>
-        ))}
-      </section>
+  <section id="check" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Checking a weighted wheel: 10,000 spins</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Chance has ordinary swings, so one evening's results prove nothing. Ten thousand spins do: the weighted picker can simulate them and set each entry's wins beside its odds. An entry with a 20% chance should win about 2,000 times; the usual spread is the square root of 10,000 × 0.2 × 0.8, which is 40, so most runs land within about 80 of 2,000. A result far outside that range, run after run, would mean the wheel does not respect its weights.
+    </p>
+  </section>
 
-      <AdPlaceholder position="after-winners" client:visible />
+  <section id="fair" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">When weighting is fair, and when it is not</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Fair</th><th scope="col">Not fair</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Weights announced before entries close</td><td>Weights set after you see who entered</td></tr>
+          <tr><td>Weights from something entrants did (tickets, entries earned, attendance)</td><td>Weights from who the organizer likes</td></tr>
+          <tr><td>The same rule for everyone</td><td>A private bonus for some</td></tr>
+          <tr><td>Percentages shown with the result</td><td>A “random” draw with hidden weights</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      A screenshot of the list with each entry's percentage, posted with the result, answers most questions before they are asked.
+    </p>
+  </section>
 
-      {/* How to use */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How to Use the Weighted Random Picker</h2>
-        <div class="space-y-3">
-          {[
-            "Switch to 'Advanced Mode' on the main picker page",
-            "Enter each participant's name",
-            "Set their weight (whole numbers — higher = more likely to win)",
-            "The tool shows the exact probability percentage for each entry",
-            "Click Spin — the wheel selects proportionally to the weights",
-            "The result is cryptographically random but respects the probabilities",
-          ].map((step, i) => (
-            <div class="ruled flex items-center gap-3">
-              <span class="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
-              <p class="text-sm text-muted-foreground">{step}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">FAQ</h2>
-        <div class="space-y-3">
-          {[
-            {
-              q: "Is a weighted draw still 'random'?",
-              a: "Yes. The outcome is still determined by a cryptographically secure random process. Weights influence the probability of each outcome, but don't predetermine the result. A weight-1 entry can always beat a weight-100 entry — it's just unlikely.",
-            },
-            {
-              q: "Can I use percentages instead of weights?",
-              a: "The tool uses weights, which are automatically converted to percentages. If you want a 30/70 split, use weights 30 and 70, or equivalently 3 and 7. The proportions are what matter.",
-            },
-            {
-              q: "What's the maximum weight I can assign?",
-              a: "There is no hard maximum. However, extremely large weights (e.g. weight 10,000 vs weight 1) may make the outcome essentially predetermined. For transparent giveaways, we recommend weights no larger than 10–20 per entry.",
-            },
-            {
-              q: "Is weighted selection legal for giveaways and raffles?",
-              a: "It depends on your jurisdiction and how you disclose the weights. Many countries require that raffle odds be clearly disclosed. Always state your weight criteria in your giveaway rules if using weighted selection.",
-            },
-          ].map((item, i) => (
-            <div class="ruled space-y-2">
-              <p class="font-semibold text-foreground">{item.q}</p>
-              <p class="text-sm text-muted-foreground">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Weighted vs Fair comparison */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Weighted vs. Fair: Which Should You Use?</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The choice between a weighted and a fair (uniform) random picker comes down to your goal. Here's a simple decision framework:
-        </p>
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="ruled space-y-3">
-            <h3 class="font-bold text-foreground text-lg">Use Fair (equal odds) when:</h3>
-            <ul class="space-y-2">
-              {[
-                "Everyone entered under the same conditions",
-                "You promised 'one entry per person' publicly",
-                "Running a school raffle or class draw",
-                "Transparency and trust are the primary goal",
-                "You want to keep rules simple",
-              ].map((point, i) => (
-                <li class="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="ruled space-y-3">
-            <h3 class="font-bold text-foreground text-lg">Use Weighted when:</h3>
-            <ul class="space-y-2">
-              {[
-                "Entries have different levels of effort (e.g. 1 ticket vs. 5 tickets)",
-                "You want to reward loyal or high-value participants",
-                "Running a loyalty program or tiered contest",
-                "Simulating real-world probability scenarios",
-                "Creating a game or prize wheel with varying prize rarity",
-              ].map((point, i) => (
-                <li class="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <p class="text-muted-foreground leading-relaxed">
-          A common mistake is using weighted selection when the audience expects fair selection. If you've advertised a giveaway as "everyone has an equal chance" and then apply weights, you're breaking trust — even if the weights are reasonable. Always disclose your weighting criteria in advance.
-        </p>
-      </section>
-
-      {/* How the math works */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <BarChart2 className="w-5 h-5 text-primary" /> How Weighted Random Selection Works Mathematically
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          The algorithm behind a weighted random picker is simpler than it sounds. Here's the core logic step by step:
-        </p>
-        <ol class="space-y-3">
-          {[
-            "Add up all the weights to get the total weight. (e.g. 3 + 2 + 1 = 6)",
-            "Generate a cryptographically secure random number between 0 and the total weight. (e.g. a number between 0 and 6)",
-            "Walk through the entries in order, subtracting each weight from the random number. The first entry where the number drops to 0 or below is the winner.",
-            "This means each entry's probability = its weight ÷ total weight. Entry with weight 3 out of total 6 = 50% chance.",
-          ].map((step, i) => (
-            <li class="flex items-start gap-3">
-              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex-shrink-0 mt-0.5">{i + 1}</span>
-              <span class="text-muted-foreground text-sm">{step}</span>
-            </li>
-          ))}
-        </ol>
-        <div class="bg-muted/30 rounded-xl p-4 text-sm text-muted-foreground">
-          <strong class="text-foreground">Important:</strong> The random number is generated using the browser's Web Crypto API (<code class="text-primary">crypto.getRandomValues</code>), which provides cryptographically secure randomness. This is the same standard used by banking and security applications — not the weaker <code class="text-primary">Math.random()</code> used by most random tools.
-        </div>
-      </section>
-
-      {/* Transparency tips */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Running a Transparent Weighted Giveaway</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Weighted giveaways are legal and common, but they require clear communication to maintain trust. Here's how to run one properly:
-        </p>
-        <div class="space-y-3">
-          {[
-            {
-              title: "Publish the weight criteria before the draw closes",
-              desc: "Example: 'Comments = 1 entry, shares = 2 extra entries, referrals = 3 extra entries.' Never apply weights that participants couldn't have known about in advance.",
-            },
-            {
-              title: "Show the probability percentages",
-              desc: "Real Wheel Picker shows each participant's exact probability next to their name in Advanced Mode. Screenshot this and share it with your audience before spinning.",
-            },
-            {
-              title: "Record the spin",
-              desc: "Screen-record the draw and post it. In the recording, the full list of participants and their weights should be visible. This is your proof that the draw was conducted as stated.",
-            },
-            {
-              title: "Check local laws for cash-equivalent prizes",
-              desc: "In some jurisdictions, weighted draws for prizes valued above certain thresholds require legal notices or official registration. Gift cards over $600 (US) have tax implications. When in doubt, consult a lawyer.",
-            },
-          ].map((tip, i) => (
-            <div class="ruled space-y-2">
-              <p class="font-semibold text-foreground">{i + 1}. {tip.title}</p>
-              <p class="text-sm text-muted-foreground">{tip.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <BarChart2 className="w-10 h-10 text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Try the Weighted Random Picker</h2>
-        <p class="text-muted-foreground">Set custom probabilities for each entry. Free, instant, no signup.</p>
-        <a href="/weighted-random-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-          Open Weighted Picker <ArrowRight className="w-4 h-4" />
-        </a>
-      </section>
-
-      <RelatedPosts currentSlug="/blog/weighted-random-picker" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="uses" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Where weights are useful</h2>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Earned entries:</strong> a classroom reward raffle or an office draw where people earn extra entries; see the <a href="/blog/classroom-spin-wheel-guide">classroom</a> and <a href="/blog/workplace-giveaway-guide">workplace</a> guides.</li>
+      <li><strong>Votes with a chance:</strong> a book club or a game night where each option's votes become its weight: popular choices are likelier, none is shut out. See the <a href="/blog/random-book-picker">book picker</a>.</li>
+      <li><strong>Rarity:</strong> loot and encounter tables where rare results should stay rare; the <a href="/blog/dnd-random-wheel">D&amp;D guide</a> turns die ranges into weights.</li>
+      <li><strong>Balancing chores:</strong> fewer chances on the worst chore for whoever did it last; see the <a href="/blog/chore-wheel">chore wheel</a>.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      For prize draws where everyone must have the same chance, leave weights off: the <a href="/blog/is-wheel-of-names-really-random">randomness guide</a> explains what an equal draw guarantees.
+    </p>
+  </section>
+</Guide>

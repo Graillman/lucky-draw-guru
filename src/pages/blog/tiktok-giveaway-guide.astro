@@ -1,272 +1,162 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// TikTok giveaways (the duplicate /blog/how-to-run-tiktok-giveaway-2026
+// redirects here). TikTok's rules: Community Guidelines (Integrity and
+// Authenticity) and the TikTok Shop gambling policy as reported in November
+// 2026, read in December 2026. Tool steps match /tiktok-giveaway-picker.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, Lightbulb, Trophy, Users, Video } from 'lucide-react';
 
-const title = "How to Pick a Winner on TikTok: Complete Giveaway Guide 2026";
-const description = "Step-by-step guide to running a fair TikTok giveaway or live draw. Learn how to collect entries, pick a random winner, and stay compliant with TikTok's rules.";
-const canonical = "/blog/tiktok-giveaway-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Pick a Winner on TikTok: Complete Giveaway Guide 2026",
-  "description": "Step-by-step guide to running a fair TikTok giveaway or live draw and picking a random winner transparently.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-07-01",
-  "dateModified": "2026-03-01",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/tiktok-giveaway-guide" },
+const slug = "/blog/tiktok-giveaway-guide";
+const CG = "https://www.tiktok.com/community-guidelines/en/integrity-authenticity/";
+const SHOP = "https://www.covers.com/industry/tiktok-reaffirms-ban-on-gambling-sweepstakes-promotions-nov-6-2026";
+
+const TOC = [
+  { id: "rules", label: "What TikTok's rules mean for a giveaway" },
+  { id: "shop", label: "TikTok Shop: no outside wheels" },
+  { id: "entry", label: "An entry that keeps the video in the feed" },
+  { id: "script", label: "A giveaway video and caption" },
+  { id: "collect", label: "Collect the comments" },
+  { id: "draw", label: "Draw on video, or live" },
+  { id: "announce", label: "Reach the winner" },
+];
+
+const MISTAKES = [
+  { m: "Follow, like and share as the whole entry", f: "Ask for a comment that answers a question. Following can stay a condition you check on the winner, not the point of the video." },
+  { m: "No closing time", f: "\"Ends Sunday\" invites arguments. Write the day, the time and the time zone in the caption and say it in the video." },
+  { m: "A prize you do not have yet", f: "Have it in hand, or written confirmation from the brand, before you post." },
+  { m: "Picking by scrolling", f: "Scrolling and stopping on a name is not random, and viewers can tell. Collect the list and draw from it on screen." },
+  { m: "A winner contacted only in private", f: "Announce publicly, in a new video or a pinned comment, so the people who entered see the giveaway end." },
+  { m: "Asking the winner for card details or a payment", f: "Never. Say in your rules that you never will: fake accounts imitate giveaway hosts in the comments." },
+];
+
+const FAQ = [
+  { q: "Are giveaways allowed on TikTok?", a: "Yes, with limits. TikTok's Community Guidelines keep content that \"seeks to trick or manipulate others to increase followers, likes, or views\" out of the For You feed, so a giveaway built only on follows and likes risks its reach. On TikTok Shop in the US, chance-based promotions such as spin wheels and lucky draws are banned, and free giveaways go through the LIVE Giveaway feature." },
+  { q: "Can I use a spin wheel for a TikTok giveaway?", a: "For an ordinary video giveaway, yes: draw from the list of commenters and post the recording. If you sell on TikTok Shop, no: in Shop LIVEs and videos, TikTok bans spin wheels and lucky draws, and free giveaways must use the official LIVE Giveaway feature." },
+  { q: "How do I get all the comments of a TikTok video?", a: "TikTok has no comment export. Open the video on tiktok.com on a computer and copy the commenters' usernames, or paste text where each @username is on its own line: the <a href=\"/tiktok-giveaway-picker\">TikTok giveaway picker</a> keeps the usernames, drops the rest and merges repeats." },
+  { q: "How long should a TikTok giveaway last?", a: "Long enough for the video to reach the people who usually watch you; many creators run them for three to seven days. State the exact closing time and time zone, and draw from the comments posted before it." },
+  { q: "Do I have to disclose a giveaway paid for by a brand?", a: "If a brand gave the prize or paid for the post, turn on TikTok's content disclosure setting when you publish, and say who the sponsor is in the caption. In the US, the FTC also expects the relationship to be disclosed." },
+];
+
+const CTA = {
+  title: "Draw your TikTok winner",
+  text: "Paste the commenters, exclude your own account, draw winners and backups, record the spin. Free, no sign-up.",
+  primary: { href: "/tiktok-giveaway-picker", label: "TikTok giveaway picker" },
+  secondary: { href: "/blog/online-giveaway-guide", label: "Other platforms' rules" },
 };
 
-const steps = [
-  {
-    step: "Step 1",
-    title: "Define the Entry Method",
-    content: "The most common TikTok giveaway format is: Follow + Like + Comment. Each of these actions is trackable. Make the entry requirement explicit in your video caption and on-screen text. Example: \"Follow me, like this video, and comment your country to enter.\" Keep it simple — too many steps (share to story, tag 3 friends, etc.) reduce participation significantly.",
-    tip: "Requiring a comment is the most valuable entry step because it directly boosts your engagement signal for the algorithm.",
-  },
-  {
-    step: "Step 2",
-    title: "Set a Clear End Date",
-    content: "Always announce when the giveaway closes. \"Winner picked Friday at 8pm EST\" is better than \"winner picked soon.\" A fixed deadline creates urgency and makes your timeline credible. Pin a comment or use a countdown sticker in a follow-up Story to remind people.",
-    tip: "Run giveaways for 3–7 days. Less than 3 days doesn't give the algorithm time to push the video. More than 14 days and people lose interest.",
-  },
-  {
-    step: "Step 3",
-    title: "Collect Entries",
-    content: "Once the giveaway closes, scroll through all comments and copy the usernames of people who completed all entry requirements. Paste them into a text document, one per line. If you have thousands of comments, you can use TikTok's comment export (on TikTok Studio / Creator Center) to download them as a CSV. Filter for unique commenters — don't count someone multiple times if they commented twice.",
-    tip: "For large giveaways (1,000+ entries), copy comments in batches and paste them into a spreadsheet first to remove duplicates before pasting into the picker.",
-  },
-  {
-    step: "Step 4",
-    title: "Pick the Winner Transparently",
-    content: "This is the most important step for building trust. Go live or record yourself picking the winner using a random wheel picker. Paste all the usernames into realwheelpicker.com, spin the wheel on screen, and announce the winner in real time. The visual spin is crucial — it shows your audience the process was random and not predetermined.",
-    tip: "Screen-record the spin and post it as a separate TikTok. This video typically gets high engagement because people watch to see if they won.",
-  },
-  {
-    step: "Step 5",
-    title: "Announce and DM the Winner",
-    content: "Tag the winner in a comment on the original giveaway video and send them a DM. Give them 48 hours to respond before picking an alternate winner. Always mention in your announcement that the winner has 48 hours — this protects you if they don't respond and you need to reroll.",
-  },
-];
-
-const rules = [
-  { rule: "No cash or cash-equivalent prizes without proper disclosures", detail: "Gift cards, PayPal transfers, and crypto are considered cash equivalents in most jurisdictions. Check your local promotional laws." },
-  { rule: "Sponsored giveaways must be disclosed", detail: "If a brand is paying you to run the giveaway, you must add the #ad or #sponsored tag per FTC guidelines (US) and equivalent rules in other countries." },
-  { rule: "No 'follow to enter' as the sole requirement in some regions", detail: "Some interpretations of platform rules flag 'follow-gating' as artificial inflation. Adding a comment or like requirement keeps you safe." },
-  { rule: "Age restrictions apply", detail: "If your prize could be considered unsuitable for minors, state a minimum age in your giveaway terms." },
-  { rule: "No lotteries (money in = chance to win money out)", detail: "If participants pay to enter, that's legally a lottery in most countries. Free-entry giveaways are generally safe." },
-];
-
-const liveSteps = [
-  "Open TikTok LIVE (you need 1,000+ followers). Announce you're about to pick the winner — this alone will draw viewers.",
-  "On a second device (or in a split-screen app), open realwheelpicker.com and paste your entry list.",
-  "Share your screen so your live audience can see the wheel. Most phones support screen mirroring to LIVE via the \"Screen Share\" button in the LIVE controls.",
-  "Spin the wheel live. The visual randomness is the proof your audience needs that the draw is fair.",
-  "Read the winner's username on camera. Your live viewers become your witnesses — this is social proof that the giveaway was real.",
-];
-
-const mistakes = [
-  { mistake: "Picking the winner in DMs without recording it", fix: "Always record or go live for the draw. Screenshots of you DMing 'you won' are not credible proof." },
-  { mistake: "Forgetting to verify the winner met all entry requirements", fix: "Before announcing, check that the winner follows you, liked the video, and commented as required." },
-  { mistake: "Giving away a prize you don't actually have yet", fix: "Have the prize in hand (or confirmed from the supplier) before running the giveaway. Shipping delays kill trust." },
-  { mistake: "Setting vague terms", fix: "Write 3 lines of terms: eligible countries, minimum age, end date, and how the winner will be contacted." },
-  { mistake: "Picking from a biased list", fix: "If you manually scroll comments and pick 'at random,' it's not random. Use a proper random tool. Your audience will notice and call it out." },
-];
-
-const toolPoints = [
-  "Is visually engaging (a spinning wheel is much more credible on video than a text prompt)",
-  "Handles large lists without crashing (we support unlimited participants)",
-  "Runs in the browser — no software download needed",
-  "Works during a TikTok LIVE screen share on mobile",
+const SOURCES = [
+  { label: "TikTok Community Guidelines: Integrity and Authenticity (fake engagement)", href: CG, note: "read in December 2026" },
+  { label: "Covers.com (6 Nov 2026): TikTok reaffirms its ban on gambling and sweepstakes promotions on TikTok Shop", href: SHOP, note: "read in December 2026" },
+  { label: "PPC Land (8 Jun 2026): TikTok Shop's gambling policy bans raffles and lucky spins", href: "https://ppc.land/tiktok-shops-gambling-policy-bans-raffles-and-lucky-spins-sellers-beware/", note: "read in December 2026" },
+  { label: "Gleam: TikTok giveaway rules (summary of the Branded Content Policy)", href: "https://gleam.io/blog/tiktok-giveaway-rules/", note: "read in December 2026" },
+  { label: "FTC: Endorsement Guides, what people are asking", href: "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking", note: "read in December 2026" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="TikTok Giveaway"
+  h1="How to Do a Giveaway on TikTok, Within TikTok's Rules"
+  lede="A TikTok giveaway is a video, a comment section and a draw people can watch. Two rules shape it in 2026: TikTok keeps engagement bait out of the For You feed, and TikTok Shop sellers may not use outside wheels or lucky draws at all. Here is how to run one that stays visible and fair."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Ask viewers to comment an answer, not to follow and like for a chance. State the closing time, collect the commenters, draw the winner and backups on screen and post the draw as a new video. Selling on TikTok Shop? Then the giveaway goes through TikTok's own LIVE Giveaway feature, not a wheel.</p>
+  </aside>
 
-      {/* Header */}
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>TikTok Giveaway Guide</span>
+  <section id="rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What TikTok's rules mean for a giveaway</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      TikTok publishes no promotion rules like Instagram's or YouTube's. Its <a href={CG} rel="noopener">Community Guidelines</a> do the work. Under fake engagement, content “is ineligible for the FYF if it seeks to trick or manipulate others to increase followers, likes, or views”, with “like-for-like” promises given as an example. The For You feed is where a giveaway finds new viewers, so a video whose only message is “follow, like and share to win” is a risk.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      What stays clearly on the right side: a prize your viewers care about, an entry that asks for something real (a comment answering a question), and an honest draw. If a brand provided the prize or paid for the video, turn on the content disclosure setting when you post and name the brand in the caption.
+    </p>
+  </section>
+
+  <section id="shop" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">TikTok Shop: no outside wheels</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      TikTok Shop's gambling policy for the US, published in May 2026 and restated in November, bans chance-based promotions for sellers and creators in Shop content: raffles, lotteries, sweepstakes, lucky draws and prize wheels, including for choosing giveaway winners. Charging customers for a chance to win, or for a randomly allocated reward, is banned too. Free giveaways remain possible through TikTok Shop's official LIVE Giveaway feature. Breaking the policy can cost listings, refunds and selling privileges.
+    </p>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground">If you sell on TikTok Shop, do not use an outside wheel for a Shop giveaway, ours included: use the LIVE Giveaway feature. The rest of this guide is for giveaways in ordinary videos, outside the Shop.</p>
+    </div>
+  </section>
+
+  <section id="entry" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">An entry that keeps the video in the feed</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" class="is-wrap">Comment answering a question</th><td>The best: every entry is visible and timestamped, and the comments are worth reading. “Which flavour would you try first?” beats “done”.</td></tr>
+          <tr><th scope="row" class="is-wrap">Comment with a keyword</th><td>Easy to check, a little closer to bait. Fine for a short giveaway.</td></tr>
+          <tr><th scope="row" class="is-wrap">Tag a friend</th><td>Countable in the comment. Keep it optional: it pulls in people who did not choose to take part.</td></tr>
+          <tr><th scope="row" class="is-wrap">Follow, like, share</th><td>Not checkable for every entrant, and the kind of request the guidelines target. If you keep “follow”, check it on the winner only.</td></tr>
+          <tr><th scope="row" class="is-wrap">Duet or stitch</th><td>Entries are videos on other accounts, harder to list. Good for creative contests judged on merit rather than a draw.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="script" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A giveaway video and caption</h2>
+    <p class="text-muted-foreground leading-relaxed">In the video: show the prize for real in the first seconds, say how to enter and when it ends, and that the winner is drawn on video. Then the caption:</p>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground">
+        GIVEAWAY: [prize]. To enter, comment [your question]. One entry per account.<br />
+        Ends [day, date, time, time zone]. Winner and two backups drawn at random on video on [date]; the winner has 48 hours to message us.<br />
+        [Open to residents of ..., 18+.] Rules: [link in bio]. Not sponsored, endorsed or run by TikTok. [Prize provided by @brand.]
+      </p>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Pin a comment repeating the closing time. Keep the full rules (organizer, eligibility, prize and value, how the winner is drawn and contacted) on a page linked from your bio: the <a href="/giveaway-rules-template">giveaway rules template</a> writes them from a form, and the <a href="/blog/giveaway-legal-guide">legal guide</a> lists what they should contain.
+    </p>
+  </section>
+
+  <AdPlaceholder position="mid-article-1" client:visible />
+
+  <section id="collect" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Collect the comments</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      TikTok has no comment export. At closing time, open the video on tiktok.com on a computer and copy the commenters' usernames into a list, one per line, stopping at the closing minute. Paste the list into the <a href="/tiktok-giveaway-picker">TikTok giveaway picker</a>: if each @username is on its own line in what you paste, the box keeps the usernames and drops the rest, and someone who commented ten times is in once.
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>Exclude</strong> your own account and your team.</li>
+      <li><strong>Comments that break the rules</strong> (after the deadline, no answer to the question) stay out of the list; say in the rules that they will.</li>
+      <li><strong>Very large giveaways</strong>: collect in a spreadsheet first, then paste the column in one go.</li>
+    </ul>
+  </section>
+
+  <section id="draw" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Draw on video, or live</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Set the winners and backups, start a screen recording, show the list and spin. Post the recording as a new video, with the winner tagged in the caption: people who entered come back to see who won. The result ticket on screen shows the date, the time and the number of entries.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Drawing live (outside TikTok Shop) is the most convincing version: viewers watch the names go round and the wheel stop. Share the screen of the device that runs the draw, read the winner's username aloud, and save the replay. For a valuable prize, an <a href="/wheel-spinner-for-presentations">official draw</a> shows a fingerprint of the result before the spin and gives a certificate anyone can check afterwards.
+    </p>
+  </section>
+
+  <section id="announce" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Reach the winner, then the backup</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      TikTok only delivers direct messages that the winner's settings allow, so ask them in the caption or a pinned comment to message you, with the deadline. No answer in time: announce the first backup the same way. Never ask for a password or a payment to “release” a prize. The <a href="/blog/giveaway-winner-announcement">announcement guide</a> has messages to adapt.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Six mistakes that sink TikTok giveaways</h3>
+    <div class="space-y-3">
+      {MISTAKES.map((x) => (
+        <div class="ruled space-y-1">
+          <p class="font-semibold text-foreground">{x.m}</p>
+          <p class="text-sm text-muted-foreground">{x.f}</p>
         </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          How to Pick a Winner on TikTok: Complete Giveaway Guide
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          TikTok giveaways can explode your follower count overnight — but only if they're run fairly and transparently. Here's everything you need to know: how to collect entries, how to pick a winner your audience trusts, and how to avoid common mistakes that get accounts flagged.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>8 min read</span>
-          <span>·</span>
-          <span>Updated February 2026</span>
-        </div>
-      </section>
-
-      {/* Why TikTok Giveaways Work */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <Video className="w-5 h-5 text-primary" /> Why TikTok Giveaways Drive Real Growth
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          TikTok's algorithm rewards engagement — and giveaways are one of the most reliable ways to manufacture engagement signals at scale. A well-structured giveaway that requires users to follow, like, and comment can generate thousands of interactions within hours, which the algorithm interprets as a signal to push your video to a wider audience.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The key word is "well-structured." Poorly organized giveaways — where the winner-picking process is opaque or seems unfair — actually damage trust and can produce a flood of negative comments that hurt your engagement rate. This guide focuses on making the whole process transparent and credible.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground text-sm">Typical results from a structured TikTok giveaway:</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> 3–10× comment rate vs. standard posts</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> 500–5,000 new followers per giveaway (account-size dependent)</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" /> Algorithm boost that can outlast the giveaway video by weeks</li>
-          </ul>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* Step by Step */}
-      <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-foreground">Step-by-Step: How to Run a TikTok Giveaway</h2>
-        <div class="space-y-4">
-          {steps.map((s, i) => (
-            <div class="ruled space-y-3">
-              <div class="flex items-center gap-3">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-sm flex-shrink-0">{i + 1}</span>
-                <h3 class="text-lg font-semibold text-foreground">{s.title}</h3>
-              </div>
-              <p class="text-muted-foreground leading-relaxed pl-11">{s.content}</p>
-              {s.tip && (
-                <div class="bg-muted/40 rounded-lg p-3 ml-11 flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  <p class="text-sm text-muted-foreground"><strong class="text-foreground">Pro tip:</strong> {s.tip}</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* TikTok Rules */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300" /> TikTok's Giveaway Rules: What You Must Know
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          TikTok does not allow certain types of promotions and can remove content or restrict accounts for violations. Here's what matters:
-        </p>
-        <ul class="space-y-3">
-          {rules.map((r, i) => (
-            <li class="border border-border rounded-lg p-4 space-y-1">
-              <p class="font-semibold text-foreground text-sm">{r.rule}</p>
-              <p class="text-xs text-muted-foreground">{r.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Live Draw */}
-      <section class="ruled space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <Video className="w-5 h-5 text-primary" /> Running a Live Draw on TikTok LIVE
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Going live to pick the winner is the gold standard for TikTok giveaway transparency. Here's how to set it up:
-        </p>
-        <ol class="space-y-3">
-          {liveSteps.map((step, i) => (
-            <li class="flex items-start gap-3">
-              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary font-bold text-xs flex-shrink-0 mt-0.5">{i + 1}</span>
-              <span class="text-muted-foreground text-sm">{step}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <AdPlaceholder position="after-winners" client:visible />
-
-      {/* Common Mistakes */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5 TikTok Giveaway Mistakes to Avoid</h2>
-        <div class="grid gap-4">
-          {mistakes.map((m, i) => (
-            <div class="ruled space-y-2">
-              <div class="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
-                <p class="font-semibold text-foreground text-sm">{m.mistake}</p>
-              </div>
-              <p class="text-sm text-muted-foreground pl-6"><strong class="text-foreground">Fix:</strong> {m.fix}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Tools Section */}
-      <section class="doc-section space-y-4">
-        <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-primary" /> The Best Free Tools for TikTok Giveaways
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          For the actual winner draw, you need a tool that:
-        </p>
-        <ul class="space-y-2">
-          {toolPoints.map((point, i) => (
-            <li class="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-              <span class="text-sm text-muted-foreground">{point}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="text-muted-foreground leading-relaxed">
-          Real Wheel Picker is purpose-built for exactly this use case. Paste your list, spin on camera, done. No signup, no watermark on the wheel, no delays.
-        </p>
-      </section>
-
-      {/* Conclusion */}
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">The Bottom Line</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A TikTok giveaway is one of the highest-leverage growth tactics available to creators — but only when executed properly. The entry mechanic drives engagement, the live draw builds trust, and the winner announcement keeps people watching your next video. Get those three elements right and a single giveaway can set you on a growth trajectory that lasts months.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The tool you use to pick the winner matters more than most creators think. Audiences in 2026 are sophisticated — they know what a fake wheel looks like. Use something real, transparent, and built for exactly this purpose.
-        </p>
-      </section>
-
-      {/* CTA */}
-      <section class="text-center py-8 space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Ready to Run Your TikTok Giveaway?</h2>
-        <p class="text-muted-foreground">Pick a winner in seconds with our free random wheel picker.</p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a
-            href="/giveaway-picker"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:opacity-90 transition-opacity"
-          >
-            Free Giveaway Picker <ArrowRight className="w-5 h-5" />
-          </a>
-          <a
-            href="/blog"
-            class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-8 py-4 rounded-xl font-semibold text-lg hover:border-primary/50 transition-colors"
-          >
-            More Guides <ArrowRight className="w-5 h-5" />
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug="/blog/tiktok-giveaway-guide" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+      ))}
+    </div>
+  </section>
+</Guide>

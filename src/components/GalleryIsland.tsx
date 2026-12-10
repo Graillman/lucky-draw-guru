@@ -76,7 +76,6 @@ export default function GalleryIsland() {
   if (error || wheels.length === 0) {
     return (
       <div className="text-center py-16 text-muted-foreground">
-        <p className="text-4xl mb-4">🎡</p>
         <p className="text-lg font-medium">No wheels yet</p>
         <p className="text-sm mt-1">Be the first to save a wheel from the homepage!</p>
         <a href="/" className="mt-4 inline-block px-6 py-2 bg-primary text-primary-foreground rounded-xl font-medium hover:opacity-90 transition-opacity">
@@ -104,10 +103,9 @@ export default function GalleryIsland() {
               {w.title}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {w.items.length} items · by {w.author_name}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              🎡 {w.spin_count.toLocaleString()} spins
+              {w.items.length} items{w.author_name && w.author_name !== "Anonymous" ? `, by ${w.author_name}` : ""}
+              {/* Only real spins are counted: a count is shown once there is one. */}
+              {w.spin_count > 0 ? `, ${w.spin_count.toLocaleString("en-US")} spins` : ""}
             </p>
             <div className="flex flex-wrap gap-1 mt-2">
               {w.items.slice(0, 4).map((item, i) => (

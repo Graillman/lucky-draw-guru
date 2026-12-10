@@ -1,334 +1,216 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// What the law asks of a giveaway, by country, with the sources (statutes,
+// regulators, IRS instructions, codes), read in December 2026. General
+// information, not legal advice: the page says so.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertTriangle, FileText, Shield, Globe, Scale, BookOpen } from 'lucide-react';
 
-const title = "Giveaway Legal Guide 2026: US, EU, UK and Canada Rules";
-const description = "Are your giveaways legal? Contest vs. sweepstakes rules, required disclosures, FTC regulations, GDPR, age limits and the disclaimers to include.";
-const canonical = "/blog/giveaway-legal-guide";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": title,
-  "description": description,
-  "url": `https://realwheelpicker.com${canonical}`,
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2026-04-16",
-  "dateModified": "2026-04-16",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": `https://realwheelpicker.com${canonical}` }
+const slug = "/blog/giveaway-legal-guide";
+
+const SRC = {
+  fl: "http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0800-0899/0849/Sections/0849.094.html",
+  ny: "https://www.nysenate.gov/legislation/laws/GBS/369-E",
+  irs1099: "https://www.irs.gov/instructions/i1099mec",
+  irs15b: "https://www.irs.gov/publications/p15b",
+  irsW2g: "https://www.irs.gov/instructions/iw2g",
+  irs3079: "https://www.irs.gov/pub/irs-pdf/p3079.pdf",
+  ftc: "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+  gc: "https://www.gamblingcommission.gov.uk/public-and-players/print/fundraising-prize-draws-raffles-and-lotteries",
+  cap: "https://www.asa.org.uk/type/non_broadcast/code_section/08.html",
+  cc206: "https://laws-lois.justice.gc.ca/eng/acts/c-46/section-206.html",
+  ca7406: "https://laws-lois.justice.gc.ca/eng/acts/c-34/section-74.06.html",
+  quebec: "https://www.blakes.com/insights/win-or-lose-quebec-contest-laws-have-changed/",
+  gdpr: "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
 };
 
-const legalTriangle = [
-  { element: "Prize", description: "Something of value offered to participants" },
-  { element: "Chance", description: "Winner chosen randomly (not by skill or merit)" },
-  { element: "Consideration", description: "Participants must pay or provide significant value to enter" },
+const TOC = [
+  { id: "three", label: "Prize, chance, payment: the test everywhere" },
+  { id: "us", label: "United States" },
+  { id: "uk", label: "United Kingdom" },
+  { id: "canada", label: "Canada" },
+  { id: "eu", label: "European Union" },
+  { id: "platforms", label: "The platforms' own rules" },
+  { id: "rules", label: "Official rules: a template" },
+  { id: "sizes", label: "What applies to your giveaway" },
 ];
 
-const sweepstakesRequirements = [
-  { requirement: "No purchase necessary (AMOE)", detail: "You must offer an Alternative Method of Entry — a way to enter without buying anything. Usually a mail-in or free online form." },
-  { requirement: "Official Rules document", detail: "Must include: eligibility, entry dates, prize description and ARV (Approximate Retail Value), odds of winning, method of selection, winner notification, and void-where-prohibited language." },
-  { requirement: "Winner verification", detail: "In most US states, winners must sign an affidavit of eligibility and a publicity release (if prizes exceed $600)." },
-  { requirement: "Registration in specific states", detail: "Florida (prizes over $5,000) and New York (prizes over $5,000) require registration and bonding. Rhode Island and Arizona have different thresholds." },
-  { requirement: "Prize tax documentation", detail: "Prizes over $600 must be reported on a 1099-MISC (US). Winner is responsible for taxes, but you must issue the form." },
-  { requirement: "Odds of winning disclosure", detail: "If the odds are deterministic, state them. If variable, use 'depends on number of eligible entries received.'" },
+const KINDS = [
+  { k: "Giveaway or sweepstakes", how: "Winner drawn by chance, entry free.", law: "Generally allowed, with conditions (rules, disclosure, sometimes registration)." },
+  { k: "Contest", how: "Winner chosen for skill: the best photo, the right answer, judged against stated criteria.", law: "Generally allowed; the judging must be real and announced." },
+  { k: "Lottery or raffle", how: "Chance plus a payment to enter (a ticket, a purchase).", law: "Reserved to the state, or to licensed or registered good causes. See the raffle guide." },
 ];
 
-const contestRequirements = [
-  { requirement: "Judging criteria must be objective", detail: "A contest (skill-based) must have clear, pre-announced judging criteria. 'Best photo' is too vague without defined parameters." },
-  { requirement: "Qualified judges", detail: "Judges should be identified and their qualifications stated. Using your own employees as judges for public contests creates conflict-of-interest perception." },
-  { requirement: "No purchase necessary still applies", detail: "Even skill-based contests require a free entry path in the US if there's a chance element in judging (e.g., judges vote subjectively)." },
-  { requirement: "Winner selection transparency", detail: "How judges scored entries must be available on request in many jurisdictions." },
+const RULES_TEMPLATE = `[NAME OF GIVEAWAY]: OFFICIAL RULES
+
+1. Organizer. [Legal name, address, contact email].
+2. Dates. Entries open [date, time, time zone] and close [date, time, time zone]. Entries received outside these times do not count.
+3. Who may enter. [Residents of ...], aged [18] or over [or: the age of majority where they live]. Not open to employees of the organizer [and partners], or their immediate families.
+4. How to enter. [Exact entry action]. [One entry per person / per account.] No purchase or payment is necessary to enter or win; buying does not improve the chance of winning.
+5. Prize. [Description], approximate retail value [amount]. [Number] prize(s). No cash alternative [unless ...]. The prize cannot be transferred [or: can be transferred with our agreement].
+6. Draw. The winner and [2] backups are drawn at random from all eligible entries on [date], using [tool], [live on ... / recorded and published]. The chance of winning depends on the number of eligible entries.
+7. Notification. The winner is contacted by [channel] and announced on [where] on [date]. The winner must reply by [date, time, time zone]; otherwise the prize goes to the first backup, then the second.
+8. Delivery. The prize is sent within [30] days of the winner's reply, to [countries].
+9. Personal data. We collect [data] to run the giveaway and deliver the prize, keep it until [date], and do not use it for anything else [without consent]. Contact [email] to access or delete it.
+10. Platform. This giveaway is not sponsored, endorsed or administered by, or associated with, [platform]. Entrants release [platform] from all liability.
+11. Taxes and laws. [Who pays any taxes.] Void where prohibited.`;
+
+const FAQ = [
+  { q: "Are social media giveaways legal?", a: "In most places a free giveaway decided by chance is legal, as long as nobody has to pay or buy to enter, the rules are clear before people enter, and the prize is actually awarded. Some places add duties: registration in New York and Florida for prizes over $5,000, a skill-testing question in Canada, prize-draw rules in the UK's CAP Code. Each platform has its own rules on top." },
+  { q: "What is the difference between a sweepstakes and a contest?", a: "A sweepstakes picks the winner by chance and must be free to enter; a contest picks the winner by skill, judged against announced criteria. Add a required payment to a game of chance and it becomes a lottery, which only the state or licensed good causes may run." },
+  { q: "Do I need to register my giveaway?", a: "In the US, New York and Florida require registration and a bond or trust account when the total prize value is over $5,000, filed 30 and 7 days before the start respectively. Most small giveaways fall below that. Raffles with paid tickets follow lottery rules, which differ by state and country." },
+  { q: "Who pays tax on a giveaway prize?", a: "In the US the prize is taxable income for the winner. The organizer reports prizes and awards on Form 1099-MISC when they reach the threshold in the IRS instructions, $2,000 for payments made in 2026. Prizes given to your own employees are wages: gift cards and cash are never a tax-free de minimis benefit." },
+  { q: "Can I require a purchase to enter a giveaway?", a: "Not in a sweepstakes. A payment plus chance plus a prize is a lottery. Florida's game promotion law, for example, makes it unlawful to require an entry fee, payment or proof of purchase to enter. Offer a free way to enter with the same chance of winning, or run a contest of skill." },
 ];
 
-const disclosureRequirements = [
-  {
-    country: "United States (FTC)",
-    requirements: [
-      "Material connections must be disclosed — if you're running a giveaway as part of a paid partnership, disclose it",
-      "'Void where prohibited by law' in all promotional materials",
-      "No purchase necessary — Alternative Method of Entry available",
-      "Sponsor identification (your full legal name and address)",
-      "Prize ARV (Approximate Retail Value) must be disclosed"
-    ]
-  },
-  {
-    country: "European Union (GDPR)",
-    requirements: [
-      "Explicit consent for data collection — entering a giveaway doesn't automatically give you permission to add them to your email list",
-      "Data minimization — only collect data you actually need",
-      "Right to deletion — winners and losers can request you delete their data",
-      "Privacy policy must be linked from entry form",
-      "Data retention period must be specified"
-    ]
-  },
-  {
-    country: "United Kingdom (Advertising Standards Authority)",
-    requirements: [
-      "Significant conditions must be disclosed upfront, not hidden in small print",
-      "Promoters must not mislead about prize quality, value, or availability",
-      "Draw must be conducted under independent supervision or independently verifiable",
-      "'This promotion is not endorsed by [platform]' disclosure required",
-      "Winner must be made available on request for 60 days after draw"
-    ]
-  },
-  {
-    country: "Canada (CASL + Provincial)",
-    requirements: [
-      "Anti-spam legislation (CASL) — requires express consent before sending marketing emails",
-      "Must not require electronic address collection as the only entry method",
-      "Skill-testing question required for prizes — this is the famous Canadian 'math question' requirement that makes it a contest, not a lottery",
-      "Quebec: French-language rules must be available"
-    ]
-  },
-];
+const CTA = {
+  title: "Draw the winner as your rules say",
+  text: "Winners and backups in one draw, a result sealed before the spin and a certificate anyone can check.",
+  primary: { href: "/wheel-spinner-for-presentations", label: "Official draw" },
+  secondary: { href: "/giveaway-rules-template", label: "Giveaway rules template" },
+};
 
-const officialRulesTemplate = `OFFICIAL RULES — [GIVEAWAY NAME]
-
-NO PURCHASE NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING.
-
-1. ELIGIBILITY: Open to legal residents of [country/state], 18 years of age or older at time of entry. Employees of [Company Name] and their immediate family members are not eligible.
-
-2. SPONSOR: [Your Full Legal Name / Company Name, Address].
-
-3. AGREEMENT TO RULES: By participating, you agree to be fully bound by these Official Rules.
-
-4. ENTRY PERIOD: Begins [Date/Time] and ends [Date/Time] [Timezone].
-
-5. HOW TO ENTER: [Describe entry method]. One (1) entry per person. Alternative Method of Entry: To enter without [any purchase/requirement], [mail-in method or free online form link].
-
-6. PRIZES: One (1) winner will receive [Prize Description]. Approximate Retail Value: $[ARV]. No cash alternative.
-
-7. WINNER SELECTION: Winner will be selected on [Date] by random drawing from all eligible entries. Odds of winning depend on number of eligible entries received.
-
-8. WINNER NOTIFICATION: Winner will be notified via [method] within [timeframe]. Winner must respond within 48 hours.
-
-9. TAXES: Winner is responsible for all applicable taxes.
-
-10. GENERAL CONDITIONS: Void where prohibited. Sponsor reserves the right to cancel, modify, or suspend this promotion.
-
-11. PRIVACY: Information submitted is subject to [Privacy Policy URL].
-
-This promotion is in no way sponsored, endorsed, or administered by, or associated with [Platform Name].`;
-
-const commonMistakes = [
-  { mistake: "Not having Official Rules for sweepstakes", risk: "Illegal in most US states — regulators require it for any sweepstakes with significant prize value" },
-  { mistake: "Requiring email signup as the only way to enter", risk: "Violates GDPR in EU — creates a 'pay with data' situation that requires genuine free alternative" },
-  { mistake: "Not specifying prize ARV", risk: "Required by FTC, some state laws. IRS also uses ARV for tax reporting thresholds" },
-  { mistake: "Collecting entries from minors without parental consent", risk: "COPPA (US) requires parental consent for users under 13. Many brands require 18+ just to avoid complexity" },
-  { mistake: "Failing to report prizes over $600 on 1099-MISC", risk: "IRS violation — organizer may be liable for tax penalties even if winner doesn't report the prize" },
-  { mistake: "Running the giveaway in NY or FL without registration", risk: "New York Subdivision 5 and Florida's law require bonding and registration for sweepstakes with prizes over $5,000" },
+const SOURCES = [
+  { label: "Florida Statutes, section 849.094 (game promotions)", href: SRC.fl, note: "read in December 2026" },
+  { label: "New York General Business Law, section 369-e", href: SRC.ny, note: "read in December 2026" },
+  { label: "IRS: Instructions for Forms 1099-MISC and 1099-NEC", href: SRC.irs1099, note: "read in December 2026" },
+  { label: "IRS: Publication 15-B, Employer's Tax Guide to Fringe Benefits", href: SRC.irs15b, note: "read in December 2026" },
+  { label: "IRS: Publication 3079, Tax-Exempt Organizations and Gaming (definition of a lottery)", href: SRC.irs3079, note: "read in December 2026" },
+  { label: "FTC: Endorsement Guides, what people are asking (contests and sweepstakes)", href: SRC.ftc, note: "read in December 2026" },
+  { label: "UK Gambling Commission: fundraising, prize draws, raffles and lotteries", href: SRC.gc, note: "read in December 2026" },
+  { label: "CAP Code, section 8: promotional marketing (rules 8.24 and 8.28)", href: SRC.cap, note: "read in December 2026" },
+  { label: "Criminal Code of Canada, section 206", href: SRC.cc206, note: "read in December 2026" },
+  { label: "Competition Act (Canada), section 74.06", href: SRC.ca7406, note: "read in December 2026" },
+  { label: "Blakes (1 Nov 2023): Win or lose, Quebec contest laws have changed", href: SRC.quebec, note: "read in December 2026" },
+  { label: "General Data Protection Regulation (EU) 2016/679", href: SRC.gdpr },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-  <SchemaBreadcrumb items={[
-    { name: "Home", url: "https://realwheelpicker.com/" },
-    { name: "Blog", url: "https://realwheelpicker.com/blog" },
-    { name: title, url: `https://realwheelpicker.com${canonical}` }
-  ]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Giveaway Legal Guide"
+  h1="Giveaway Legal Guide: What the Law Asks in the US, UK, Canada and the EU"
+  lede="Most giveaways break no law: a free entry, a prize, a winner drawn at random. The trouble starts with a required purchase, a big prize, or entrants in countries with their own rules. Here is what the law actually says, country by country, with a link to every source."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>Not legal advice.</strong> This is general information, checked against the sources listed at the end in December 2026. Laws change and details depend on your country, your prize and who may enter. For a large or international promotion, ask a lawyer who handles promotions where you operate.</p>
+  </aside>
 
-      <!-- Hero -->
-      <header class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-primary font-medium">
-          <Scale size={16} className="text-primary" />
-          <span>Legal & Compliance</span>
-          <span class="text-muted-foreground">·</span>
-          <span class="text-muted-foreground">13 min read</span>
-        </div>
-        <h1 class="text-3xl font-bold text-foreground leading-tight">
-          Giveaway Legal Guide 2026: What's Actually Required (US, EU, UK & Canada)
-        </h1>
-        <p class="text-lg text-muted-foreground">
-          "Follow and comment to win!" is one of the most legally fraught phrases in social media. Most brands running giveaways are technically in violation of at least one rule — FTC disclosure requirements, state registration rules, GDPR data processing rules, or platform terms of service. This guide explains what's actually required in plain English, with specific templates and checklists.
-        </p>
-        <div class="callout">
-          <div class="flex items-start gap-3">
-            <AlertTriangle size={20} className="text-amber-700 dark:text-amber-300 mt-0.5 flex-shrink-0" />
-            <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>Disclaimer:</strong> This guide is for general informational purposes and does not constitute legal advice. Laws vary by jurisdiction and change frequently. Consult a qualified attorney before running high-value promotions.</p>
-          </div>
-        </div>
-      </header>
-
-      <!-- ToC -->
-      <nav class="ruled">
-        <h2 class="text-foreground font-semibold mb-3">In this guide</h2>
-        <ol class="space-y-1.5 text-sm text-muted-foreground">
-          <li><a href="#triangle" class="hover:text-primary transition-colors">1. The illegal lottery triangle — what makes a giveaway a crime</a></li>
-          <li><a href="#sweepstakes" class="hover:text-primary transition-colors">2. Sweepstakes requirements (US)</a></li>
-          <li><a href="#contests" class="hover:text-primary transition-colors">3. Contest (skill-based) requirements</a></li>
-          <li><a href="#disclosures" class="hover:text-primary transition-colors">4. Required disclosures by country</a></li>
-          <li><a href="#template" class="hover:text-primary transition-colors">5. Official Rules template</a></li>
-          <li><a href="#mistakes" class="hover:text-primary transition-colors">6. Common legal mistakes</a></li>
-        </ol>
-      </nav>
-
-      <AdPlaceholder position="in-content" client:visible />
-
-      <!-- Section 1: Triangle -->
-      <section id="triangle" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">1. The Illegal Lottery Triangle</h2>
-        <p class="text-muted-foreground">
-          In most jurisdictions, running a lottery (which is what most people call a raffle) is illegal unless you're a licensed charity or the government. A lottery is defined by three elements — all three must be present for it to be legally a lottery:
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {legalTriangle.map((item) => (
-            <div class="ruled text-center">
-              <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-3">
-                <Scale size={20} className="text-foreground" />
-              </div>
-              <h3 class="text-foreground font-bold">{item.element}</h3>
-              <p class="text-muted-foreground text-sm mt-2">{item.description}</p>
-            </div>
+  <section id="three" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Prize, chance, payment: the test everywhere</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Lottery law in the US, the UK and Canada turns on the same three elements: a prize, a winner chosen by chance, and a payment to take part. The IRS describes a lottery as a prize, a payment to enter and a chance-based award; the UK Gambling Commission calls a lottery anything with payment, chance and a prize. Remove one element and the game changes category:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Kind</th><th scope="col">How the winner is chosen</th><th scope="col">Legal position</th></tr>
+        </thead>
+        <tbody>
+          {KINDS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.k}</th>
+              <td>{r.how}</td>
+              <td>{r.law}</td>
+            </tr>
           ))}
-        </div>
-        <p class="text-muted-foreground">
-          The legal solution used by brands running social media giveaways: remove "Consideration" by adding an Alternative Method of Entry (AMOE). A free entry option converts the illegal lottery into a legal sweepstakes. This is why every legitimate US sweepstakes says "No purchase necessary." That phrase is doing real legal work.
-        </p>
-        <div class="ruled">
-          <h3 class="text-foreground font-semibold mb-3">Lottery vs. Contest vs. Sweepstakes</h3>
-          <div class="space-y-2 text-sm">
-            <div class="flex gap-3">
-              <span class="text-red-700 dark:text-red-400 font-semibold w-24 flex-shrink-0">Lottery</span>
-              <span class="text-muted-foreground">Prize + Chance + Consideration = illegal without licence</span>
-            </div>
-            <div class="flex gap-3">
-              <span class="text-green-700 dark:text-green-400 font-semibold w-24 flex-shrink-0">Sweepstakes</span>
-              <span class="text-muted-foreground">Prize + Chance + no Consideration (free entry available) = legal</span>
-            </div>
-            <div class="flex gap-3">
-              <span class="text-blue-700 dark:text-blue-300 font-semibold w-24 flex-shrink-0">Contest</span>
-              <span class="text-muted-foreground">Prize + Skill (no pure chance) + Consideration possible = legal with rules</span>
-            </div>
-          </div>
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      That is why serious giveaways say “no purchase necessary”: it keeps payment out of a game of chance. Paid-ticket raffles for a good cause are covered in the <a href="/blog/charity-raffle-guide">raffle fundraiser guide</a>.
+    </p>
+  </section>
 
-      <!-- Section 2: Sweepstakes -->
-      <section id="sweepstakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">2. US Sweepstakes Requirements</h2>
-        <p class="text-muted-foreground">
-          US federal law (primarily FTC regulations and the Postal Service regulations) and state laws govern sweepstakes. Here are the core requirements:
-        </p>
-        <div class="space-y-3">
-          {sweepstakesRequirements.map((item) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold text-sm flex items-center gap-2">
-                <CheckCircle size={14} className="text-green-700 dark:text-green-400 flex-shrink-0" /> {item.requirement}
-              </h3>
-              <p class="text-muted-foreground text-sm mt-2">{item.detail}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-amber-700 dark:text-amber-300 text-sm"><strong>New York & Florida registration:</strong> These two states have strict sweepstakes registration requirements for prizes over $5,000. If you're running a national sweepstakes with significant prizes, you need to register in both states or exclude them from eligibility. Excluding them is simpler but reduces your potential audience.</p>
-        </div>
-      </section>
+  <section id="us" class="space-y-6">
+    <h2 class="text-2xl font-bold text-foreground">United States</h2>
+    <ol class="check-list">
+      <li>
+        <h3>No purchase, no payment</h3>
+        <p>A sweepstakes must not make people pay or buy to enter or win. Florida's game promotion statute spells it out: it is unlawful “to require an entry fee, payment, or proof of purchase as a condition of entering a game promotion”. If buyers get an entry, offer a free way to enter with the same chance.</p>
+      </li>
+      <li>
+        <h3>Registration over $5,000 in New York and Florida</h3>
+        <p>When the total announced value of the prizes is over $5,000, New York requires registration with the Secretary of State at least 30 days before the start, and Florida a filing with its Department of Agriculture and Consumer Services at least 7 days before; each charges a $100 fee and requires a trust account or a surety bond covering the prizes. Both then want a list of winners of prizes over $25 (within 90 days in New York, 60 days in Florida). Many national promotions simply exclude these states or keep prizes under the threshold.</p>
+      </li>
+      <li>
+        <h3>Tax forms</h3>
+        <p>A prize is taxable income for the winner. The organizer reports prizes and awards (not for services) in box 3 of Form 1099-MISC at the threshold set by the IRS instructions: $2,000 for payments in 2026, at fair market value for goods. A raffle prize, where a ticket was bought, goes on Form W-2G instead. Prizes to your own employees are wages (see the <a href="/blog/workplace-giveaway-guide">workplace guide</a>).</p>
+      </li>
+      <li>
+        <h3>Disclosure</h3>
+        <p>When people post about your product to enter, the FTC says making “contest” or “sweepstakes” part of the required hashtag should be enough to show the posts were made for a contest; “#sweeps” probably is not. If a brand gave a creator the prize to run a giveaway, the creator discloses the relationship.</p>
+      </li>
+      <li>
+        <h3>Minors and data</h3>
+        <p>Most giveaways set a minimum age of 18 or the age of majority, which avoids contracts with minors and the extra rules on children's data. Collect only what you need to run the draw and deliver the prize.</p>
+      </li>
+    </ol>
+  </section>
 
-      <!-- Section 3: Contests -->
-      <section id="contests" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">3. Contest (Skill-Based) Requirements</h2>
-        <p class="text-muted-foreground">
-          If you're running a "best photo," "most creative caption," or other skill-based competition, different rules apply. The winner isn't chosen randomly — but that doesn't mean anything goes.
-        </p>
-        <div class="space-y-3">
-          {contestRequirements.map((item) => (
-            <div class="ruled">
-              <h3 class="text-foreground font-semibold text-sm">{item.requirement}</h3>
-              <p class="text-muted-foreground text-sm mt-2">{item.detail}</p>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <p class="text-blue-700 dark:text-blue-300 text-sm"><strong>Canada's skill-testing requirement:</strong> Canada requires even sweepstakes to include a skill-testing question to avoid lottery classification. Typically a simple math problem (e.g., "What is 5 × 3 + 2 - 7?"). Winners must answer correctly to receive their prize. This requirement applies across all provinces, though the specific rules vary.</p>
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      <!-- Section 4: Disclosures -->
-      <section id="disclosures" class="space-y-5">
-        <h2 class="text-2xl font-bold text-foreground">4. Required Disclosures by Country</h2>
-        <p class="text-muted-foreground">
-          If your giveaway is open internationally (common for social media), you may face requirements from multiple jurisdictions simultaneously.
-        </p>
-        {disclosureRequirements.map((country) => (
-          <div class="ruled">
-            <h3 class="text-foreground font-bold flex items-center gap-2 mb-3">
-              <Globe size={18} className="text-primary" /> {country.country}
-            </h3>
-            <ul class="space-y-2">
-              {country.requirements.map((req) => (
-                <li class="flex items-start gap-2 text-muted-foreground text-sm">
-                  <CheckCircle size={14} className="text-green-700 dark:text-green-400 mt-0.5 flex-shrink-0" /> {req}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div class="callout">
-          <p class="text-primary text-sm"><strong>Simple solution for small creators:</strong> Restrict your giveaway to one country. "Open to US residents only" eliminates GDPR, Canadian CASL, and UK ASA compliance requirements. You still need to comply with US federal and state rules, but that's one ruleset, not four.</p>
-        </div>
-      </section>
+  <section id="uk" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">United Kingdom</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      The Gambling Commission separates three things. A <strong>free draw</strong>, where entry is free or a free route exists alongside a paid one, is not regulated by the Commission and needs no licence, provided the free route is no more expensive or less convenient than the paid one, is promoted as prominently, and is treated the same in the draw. A <strong>prize competition</strong> must turn on skill, knowledge or judgement that genuinely deters some entrants or stops some from winning; the Commission notes that multiple-choice questions rarely meet that test. A <strong>lottery</strong> (payment, chance, prize) cannot be run for private or commercial gain: it needs a Commission licence or a local authority registration, apart from a few small exempt kinds (at an event, at work, among residents or members) described in the <a href="/blog/charity-raffle-guide">raffle guide</a>.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Promotions also fall under the CAP Code, section 8. Rule 8.24 asks promoters of prize draws to award prizes in accordance with the laws of chance and, unless winners are picked by a computer process that produces verifiably random results, by or under the supervision of an independent person. Rule 8.28 lists what must be clear before or at entry (any limit on entries, whether a cash alternative may replace a prize, when prizes arrive if more than 30 days after closing, how and when winners are told) and asks promoters to publish or make available information showing a valid award took place, usually the surname and county of major winners.
+    </p>
+  </section>
 
-      <!-- Section 5: Template -->
-      <section id="template" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">5. Official Rules Template</h2>
-        <p class="text-muted-foreground">
-          Use this as a starting point — customize the brackets and have a lawyer review for high-value giveaways. Every sweepstakes over $500 should have something like this.
-        </p>
-        <div class="bg-muted border border-border rounded-xl p-5 overflow-x-auto">
-          <pre class="text-muted-foreground text-xs whitespace-pre-wrap font-mono leading-relaxed">{officialRulesTemplate}</pre>
-        </div>
-        <p class="text-muted-foreground text-sm">Customize all bracketed items. For giveaways with prizes under $500 in a single state, a simplified version of the above is often sufficient. For prizes over $5,000 or multi-state/national sweepstakes, consult a promotions lawyer.</p>
-      </section>
+  <section id="canada" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Canada</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Section 206 of the Criminal Code makes it an offence to dispose of property “by lots, cards, tickets or any mode of chance whatever”, and several of its paragraphs do not depend on a payment. Canadian promotions therefore combine a free way to enter with a skill-testing question the winner must answer (usually a short arithmetic problem) before receiving the prize.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Section 74.06 of the Competition Act adds disclosure: the number and approximate value of the prizes, the regions they relate to, and any fact that materially affects the chances of winning; prizes must not be unduly delayed, and winners must be selected by skill or at random. Quebec's own regime for publicity contests (filings and duties paid to the Régie des alcools, des courses et des jeux) was abolished in October 2023; contests open to Quebec residents now follow the same laws as the rest of Canada, and the Charter of the French Language still applies.
+    </p>
+  </section>
 
-      <!-- Section 6: Mistakes -->
-      <section id="mistakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">6. Common Legal Mistakes (and Their Risks)</h2>
-        <div class="space-y-3">
-          {commonMistakes.map((item) => (
-            <div class="callout">
-              <div class="flex items-start gap-3">
-                <AlertTriangle size={16} className="text-red-700 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p class="text-foreground font-semibold text-sm">{item.mistake}</p>
-                  <p class="text-red-700 dark:text-red-400 text-sm mt-1">{item.risk}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="callout">
-          <h3 class="text-green-700 dark:text-green-400 font-semibold mb-2 flex items-center gap-2">
-            <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> The minimum viable compliant giveaway
-          </h3>
-          <p class="text-muted-foreground text-sm">
-            For a social media giveaway under $500, restricted to one country, run by an individual or small business: (1) Write Official Rules even if brief. (2) Add "No purchase necessary" and an AMOE. (3) Include the platform disclaimer. (4) Specify the prize ARV. (5) Contact winner and announce publicly. That's the real minimum — everything else is risk mitigation for higher stakes.
-          </p>
-        </div>
-      </section>
+  <section id="eu" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">European Union</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      There is no single EU law on giveaways: each country has its own rules on promotional games and lotteries, so a giveaway open to the whole EU is open to 27 sets of them. Two things are common ground. The General Data Protection Regulation applies when the organizer is established in the EU or offers the giveaway to people in the EU: tell entrants what you collect, why and for how long, and delete it afterwards. And unfair commercial practices are banned everywhere: the prize described must be the prize delivered. For France, our French guide <a href="/comment-faire-un-tirage-au-sort">comment faire un tirage au sort</a> covers the rules, with the official source.
+    </p>
+  </section>
 
-      <!-- CTA -->
-      <section class="cta-band space-y-4">
-        <Shield size={40} className="text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Run Your Giveaway With Verifiable Fairness</h2>
-        <p class="text-muted-foreground max-w-lg mx-auto">
-          Once your rules are sorted, use Real Wheel Picker to pick your winner — cryptographically random, screen-recordable, defensible in any dispute.
-        </p>
-        <a href="/" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors">
-          Open the Winner Picker <ArrowRight size={18} className="text-foreground" />
-        </a>
-      </section>
+  <section id="platforms" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">The platforms' own rules</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Laws are one layer; the platform where you run the giveaway is another. Instagram, Facebook, YouTube and Snapchat each require statements in your rules (a release, “not sponsored by”), Facebook bans share-to-enter and tag-to-enter, Twitch asks for a spoken disclaimer, and TikTok Shop sellers cannot use outside wheels. The <a href="/blog/online-giveaway-guide">online giveaway guide</a> sets eleven platforms side by side, with links to each policy.
+    </p>
+  </section>
 
-      <RelatedPosts currentSlug={canonical} />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Official rules: a template</h2>
+    <p class="text-muted-foreground leading-relaxed">A starting point for a free giveaway decided by chance. Fill in the brackets, delete what does not apply, and have it checked for a large prize. Prefer a form? The <a href="/giveaway-rules-template">giveaway rules template</a> writes the official rules section by section from your answers, ready to copy or print.</p>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground whitespace-pre-line">{RULES_TEMPLATE}</p>
+    </div>
+  </section>
+
+  <section id="sizes" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What applies to your giveaway</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Your giveaway</th><th scope="col">What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" class="is-wrap">Small prize, free entry, one country</th><td>Short official rules, the platform's required lines, a recorded random draw, backups, records kept for a year.</td></tr>
+          <tr><th scope="row" class="is-wrap">US, prizes over $5,000 in total</th><td>New York and Florida registration and bond, or exclude those states; 1099-MISC for winners at the threshold.</td></tr>
+          <tr><th scope="row" class="is-wrap">Open to Canada</th><td>Skill-testing question, free entry route, prize disclosure under section 74.06.</td></tr>
+          <tr><th scope="row" class="is-wrap">Open to the UK</th><td>A free route as good as any paid one; CAP Code conditions stated before entry; winners' details made available.</td></tr>
+          <tr><th scope="row" class="is-wrap">Entry needs a purchase or a ticket</th><td>A lottery or raffle: licences and registrations for good causes only. See the <a href="/blog/charity-raffle-guide">raffle guide</a>.</td></tr>
+          <tr><th scope="row" class="is-wrap">Employees as entrants</th><td>Prizes are wages for tax purposes; see the <a href="/blog/workplace-giveaway-guide">workplace guide</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Guide>

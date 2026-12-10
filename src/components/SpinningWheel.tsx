@@ -3,6 +3,7 @@ import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
+import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -114,7 +115,7 @@ interface SpinningWheelProps {
   backgroundImage?: string;
   size?: number; // display size in px, default 480
   displaySize?: string; // CSS length for the on-screen size (overrides the default viewport-based formula)
-  spinDuration?: number; // seconds, default 8
+  spinDuration?: number; // seconds, default 7 (the same on every page)
   clickToSpinLabel?: string;
   clickToSpinSub?: string;
   compact?: boolean; // true = reduced padding for multi-wheel mode
@@ -135,6 +136,8 @@ interface SpinningWheelProps {
   landOnIndex?: number;
   /** Words on the hub button instead of the language's "SPIN": [word, line under it, label read aloud]. */
   hubLabel?: [string, string, string];
+  /** The page spins this wheel with Ctrl+Enter (useSpinShortcut): with a mouse, the hub says so. */
+  keysHint?: boolean;
   /**
    * Drawn behind the wheel, centred on it, in the wheel's box (it may reach
    * beyond it): a frame that does not turn, such as a wreath around a
@@ -147,6 +150,9 @@ interface SpinningWheelProps {
 
 /** Motifs printed on a slice: polka dots, candy stripes, little stars, snowflakes. */
 export type SliceMotif = 'dots' | 'stripes' | 'stars' | 'flakes';
+
+/** The page's canvas, or one of the offscreen bitmaps the wheel is drawn into once. */
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 // One tile of a motif, drawn once per size and reused as a fill (cheap during
 // a spin). `ink` is the motif's colour; the tile is transparent elsewhere.
@@ -208,7 +214,7 @@ function motifTile(kind: SliceMotif, ink: string, cssSize: number, dpr: number):
 
 /** The fill of a motif on a slice of `color`, made once per motif, colour, size and density. */
 function motifFill(
-  cache: Map<string, CanvasPattern | null>, ctx: CanvasRenderingContext2D,
+  cache: Map<string, CanvasPattern | null>, ctx: Ctx2D,
   kind: SliceMotif, color: string, scale: number, dpr: number,
 ): CanvasPattern | null {
   const key = `${kind}|${color}|${scale.toFixed(3)}|${dpr}`;
@@ -267,7 +273,7 @@ const HUB_PRESETS: Record<string, { bg: [string, string, string]; border: string
 };
 
 // ── Wheel shape path helpers ─────────────────────────────────────────────────
-function pathStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, points: number) {
+function pathStar(ctx: Ctx2D, cx: number, cy: number, r: number, points: number) {
   const innerR = r * 0.44;
   const step = Math.PI / points;
   ctx.beginPath();
@@ -281,7 +287,7 @@ function pathStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.closePath();
 }
 
-function pathHeart(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+function pathHeart(ctx: Ctx2D, cx: number, cy: number, r: number) {
   const s = r / 100; // larger scale to fill the wheel area
   const ox = cx, oy = cy + r * 0.05;
   ctx.beginPath();
@@ -293,7 +299,7 @@ function pathHeart(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   ctx.closePath();
 }
 
-function pathHexagon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+function pathHexagon(ctx: Ctx2D, cx: number, cy: number, r: number) {
   ctx.beginPath();
   for (let i = 0; i < 6; i++) {
     const angle = (i / 6) * Math.PI * 2 - Math.PI / 6;
@@ -304,7 +310,7 @@ function pathHexagon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: n
   ctx.closePath();
 }
 
-function drawShapePath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, shape: string) {
+function drawShapePath(ctx: Ctx2D, cx: number, cy: number, r: number, shape: string) {
   switch (shape) {
     case 'star6':   pathStar(ctx, cx, cy, r, 6); break;
     case 'star8':   pathStar(ctx, cx, cy, r, 8); break;
@@ -312,6 +318,642 @@ function drawShapePath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r:
     case 'hexagon': pathHexagon(ctx, cx, cy, r); break;
     default: ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); break;
   }
+}
+
+// ── The wheel's picture ──────────────────────────────────────────────────────
+// What turns with the wheel (slices, motifs, names, rim, pins, the canvas hub)
+// is drawn once into offscreen bitmaps, at the wheel's angle of the moment.
+// A frame of a spin only turns and copies that picture, then draws over it
+// what changes from frame to frame (the glint of the pins, the flash of the
+// winning slice, the names over a picture, which stay upright) and what stands
+// still (a shaped wheel's outline, the hub over a picture). A frame of a wheel
+// of 3,000 names costs what a frame of a wheel of 10 costs. When the wheel
+// comes to rest the bitmaps are drawn again at its angle: a still wheel is as
+// sharp as one drawn straight on the canvas.
+
+/** Everything the wheel's picture depends on, apart from its slices and its angle. */
+interface Look {
+  /** The canvas, in CSS pixels. */
+  sz: number;
+  dpr: number;
+  /** sz / 480: every fixed size was designed for a 480 px wheel. */
+  scale: number;
+  center: number;
+  radius: number;
+  shape: string;
+  useShape: boolean;
+  rimW: number;
+  faceR: number;
+  border: string;
+  /** A background picture covers the face; the names are written over it. */
+  picture: boolean;
+  /** The hub is drawn on the canvas (no spin button over it). */
+  canvasHub: boolean;
+  hub: { bg: [string, string, string]; border: string; inner: string; dot: string };
+  patterns?: Record<string, SliceMotif>;
+  percent: boolean;
+}
+
+/** The lettering of one slice (an empty text: none). */
+interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }
+
+/**
+ * Past this many slices, a slice too thin to hold readable lettering stays
+ * plain paint: no name, and no divider between two such slices. A wheel of a
+ * thousand names keeps its colours instead of turning into a beige and grey
+ * blur (Wheel of Names caps the names it shows in the same spirit). Up to it,
+ * the wheel is drawn as it always was.
+ */
+const CROWDED = 300;
+/** The smallest lettering of a name too long for its slice, in CSS px: below
+ *  it the name is cut and ends with "…" instead of shrinking to dust. */
+const READABLE_PX = 12;
+
+// The chance of a slice in the page's language ("25 %", "2,5 %"), one
+// formatter per language and precision.
+const shareFormats = new Map<string, Intl.NumberFormat | null>();
+function formatShare(share: number): string {
+  const lang = document.documentElement.lang || 'en';
+  const digits = share < 0.1 ? 1 : 0;
+  const key = `${lang}|${digits}`;
+  let format = shareFormats.get(key);
+  if (format === undefined) {
+    try { format = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: digits }); }
+    catch { format = null; }
+    shareFormats.set(key, format);
+  }
+  return format ? format.format(share) : `${Math.round(share * 1000) / 10}%`;
+}
+
+/** Words, size and ink of every slice's name (and chance), measured once per list. */
+function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
+  const { faceR, scale, sz } = look;
+  // Lettering runs from the hub to the rim, so the name under the flapper
+  // (3 o'clock) reads level, left to right, as on a real prize wheel.
+  const rOut = faceR - Math.round(12 * scale);
+  const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
+  const minFs = Math.max(7, 9 * scale);
+  const readable = Math.max(READABLE_PX, minFs);
+  const crowded = segs.length > CROWDED;
+  // The shortest a name is ever cut to: a wide letter and "…".
+  ctx.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
+  const cutUnit = Math.max(1, ctx.measureText('W…').width) / 100;
+  return segs.map((segment) => {
+    const segAngle = segment.endAngle - segment.startAngle;
+    const dark = needsDarkText(segment.color);
+    // Weighted wheels: the chance sits at the rim, the name just inside it.
+    let pct: string | undefined;
+    let pfs = 0;
+    let reserve = 0;
+    if (look.percent) {
+      pfs = Math.floor(Math.min(faceR * 0.085, 2 * rOut * Math.tan(Math.min(segAngle, 1.2) / 2) * 0.62));
+      if (pfs >= minFs) {
+        pct = formatShare(segAngle / (Math.PI * 2));
+        ctx.font = `${LABEL_WEIGHT} ${pfs}px ${LABEL_FONT}`;
+        reserve = ctx.measureText(pct).width + pfs * 0.55;
+      }
+    }
+    // A crowded wheel leaves blank a slice too thin to hold readable lettering.
+    if (crowded && segAngle < Math.PI &&
+      2 * (rOut - reserve - cutUnit * readable) * Math.tan(segAngle / 2) * 0.86 < readable * 0.92) {
+      return { text: '', fs: 0, dark };
+    }
+    let unit = 1;
+    const fit = (t: string) => {
+      ctx.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
+      unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
+      let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
+      for (let k = 0; k < 10; k++) {
+        const rIn = rOut - reserve - unit * fs;
+        const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
+        if (fs * 0.92 <= room) break;
+        fs *= 0.88;
+      }
+      return fs;
+    };
+    const base = segment.pseudo.trim();
+    let text = base;
+    let fs = fit(text);
+    if (fs < readable && (rOut - reserve - rMin) / unit < readable) {
+      // Too long to be read whole, on a slice wide enough for readable
+      // lettering: as many characters as fit at that size, then "…".
+      const chars = graphemes(base);
+      const cut = (k: number) => chars.slice(0, k).join('').trimEnd() + '…';
+      if (chars.length > 1 && fit(cut(1)) >= readable) {
+        let lo = 1;
+        let hi = chars.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (fit(cut(mid)) >= readable) lo = mid; else hi = mid - 1;
+        }
+        text = cut(lo);
+        fs = fit(text);
+      }
+    }
+    if (fs < minFs) {
+      // Too long to read at the smallest size: shortened, a whole
+      // character at a time (see graphemes).
+      const chars = graphemes(base);
+      let len = chars.length;
+      while (fs < minFs && len > 3) {
+        len = Math.max(3, Math.floor(len * 0.8));
+        text = chars.slice(0, len).join('').trimEnd() + '…';
+        fs = fit(text);
+      }
+    }
+    return { text, fs: Math.max(6, Math.floor(fs)), dark, pct, pfs, reserve };
+  });
+}
+
+/** The paint of the slices: flat colour, no gradient (white under a picture). */
+function drawUnder(ctx: Ctx2D, segs: Segment[], look: Look, motifs: Map<string, CanvasPattern | null>) {
+  const { center, faceR, picture, patterns, scale, dpr } = look;
+  segs.forEach((segment) => {
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, faceR, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
+    ctx.closePath();
+    // With a picture, slices are white so the image drawn afterwards covers them.
+    ctx.fillStyle = picture ? 'rgba(255,255,255,1)' : segment.color;
+    ctx.fill();
+    // A printed motif, like wrapping paper (same path, filled with the tile).
+    const motif = !picture && patterns ? patterns[segment.color] : undefined;
+    if (motif) {
+      const fill = motifFill(motifs, ctx, motif, segment.color, scale, dpr);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    }
+  });
+}
+
+/** The winning slice flashes when the wheel stops (over its paint, under its name). */
+function drawFlash(ctx: Ctx2D, sg: Segment, look: Look, alpha: number) {
+  const { center, faceR } = look;
+  ctx.beginPath();
+  ctx.moveTo(center, center);
+  ctx.arc(center, center, faceR, sg.startAngle - Math.PI / 2, sg.endAngle - Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(255,252,236,${alpha.toFixed(3)})`;
+  ctx.fill();
+}
+
+function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Look) {
+  const { center, faceR, scale } = look;
+  const rOut = faceR - Math.round(12 * scale);
+  labels.forEach((label, i) => {
+    const segment = segs[i];
+    if (!segment || !label.text) return;
+    const mid = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(mid);
+    ctx.font = `${LABEL_WEIGHT} ${label.fs}px ${LABEL_FONT}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = label.dark ? INK : '#fffdf8';
+    ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.06);
+    if (label.pct && label.pfs) {
+      ctx.font = `${LABEL_WEIGHT} ${label.pfs}px ${LABEL_FONT}`;
+      ctx.globalAlpha = 0.85;
+      ctx.fillText(label.pct, rOut, label.pfs * 0.04);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  });
+}
+
+function pegRadius(look: Look): number {
+  return Math.max(1.6, Math.min(look.rimW * 0.3, 3.4 * look.scale));
+}
+
+/** Centres of the pins (x, y, x, y…): one per slice boundary, 60 at most. */
+function pinPoints(segs: Segment[], look: Look): number[] {
+  const out: number[] = [];
+  if (look.rimW <= 0) return out;
+  const ringR = look.radius - look.rimW / 2;
+  const step = Math.max(1, Math.ceil(segs.length / 60));
+  segs.forEach((segment, i) => {
+    if (i % step) return;
+    const a = segment.startAngle - Math.PI / 2;
+    out.push(look.center + Math.cos(a) * ringR, look.center + Math.sin(a) * ringR);
+  });
+  return out;
+}
+
+/** Center circle (hub), themed: drawn when no spin button covers the centre. */
+function drawHub(ctx: Ctx2D, look: Look) {
+  const { center, scale, hub } = look;
+  const hubR = Math.round(30 * scale);
+  const centerGrad = ctx.createRadialGradient(center - Math.round(5 * scale), center - Math.round(5 * scale), 0, center, center, Math.round(35 * scale));
+  centerGrad.addColorStop(0, hub.bg[0]);
+  centerGrad.addColorStop(0.5, hub.bg[1]);
+  centerGrad.addColorStop(1, hub.bg[2]);
+  ctx.beginPath();
+  ctx.arc(center, center, hubR, 0, Math.PI * 2);
+  ctx.fillStyle = centerGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(center, center, hubR, 0, Math.PI * 2);
+  ctx.strokeStyle = hub.border;
+  ctx.lineWidth = Math.round(4 * scale);
+  ctx.shadowColor = hub.border;
+  ctx.shadowBlur = Math.round(15 * scale);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.beginPath();
+  ctx.arc(center, center, Math.round(18 * scale), 0, Math.PI * 2);
+  ctx.strokeStyle = hub.inner;
+  ctx.lineWidth = Math.round(2 * scale);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(center, center, Math.round(6 * scale), 0, Math.PI * 2);
+  ctx.fillStyle = hub.dot;
+  ctx.fill();
+}
+
+/** What turns with the wheel over its paint: the shade under the rim, the
+ *  dividers, the names, the rim and its pins (their glint is drawn per frame:
+ *  drawGlints), and the hub when the canvas draws it. */
+function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look: Look, pins: number[]) {
+  const { center, faceR, rimW, radius, scale, border } = look;
+  if (!look.picture) {
+    // The face sits a little below the rim: a narrow shade along its edge.
+    // (Round, so it looks the same at every angle of the wheel.)
+    if (rimW > 0) {
+      const shade = ctx.createRadialGradient(center, center, faceR * 0.9, center, center, faceR);
+      shade.addColorStop(0, 'rgba(20,14,6,0)');
+      shade.addColorStop(1, 'rgba(20,14,6,0.2)');
+      ctx.beginPath();
+      ctx.arc(center, center, faceR, 0, Math.PI * 2);
+      ctx.fillStyle = shade;
+      ctx.fill();
+    }
+
+    // Dividers: thin painted lines between slices. On a crowded wheel, only
+    // along the slices that carry a name.
+    if (segs.length > 1) {
+      const n = segs.length;
+      const named = n > CROWDED ? labels : null;
+      ctx.strokeStyle = 'rgba(255,251,242,0.9)';
+      ctx.lineWidth = Math.max(1, (n > 40 ? 1 : 1.6) * scale);
+      ctx.beginPath();
+      segs.forEach((segment, i) => {
+        if (named && !named[i]?.text && !named[(i + n - 1) % n]?.text) return;
+        const a = segment.startAngle - Math.PI / 2;
+        ctx.moveTo(center, center);
+        ctx.lineTo(center + Math.cos(a) * faceR, center + Math.sin(a) * faceR);
+      });
+      ctx.stroke();
+    }
+
+    if (labels) drawLabels(ctx, segs, labels, look);
+  }
+
+  // Rim with one pin per slice boundary: the flapper clicks on the pins.
+  if (rimW > 0) {
+    const ringR = radius - rimW / 2;
+    ctx.beginPath();
+    ctx.arc(center, center, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = border === 'gold' ? '#c99a2e' : border === 'white' ? '#fbf8f1' : RIM;
+    ctx.lineWidth = rimW;
+    ctx.stroke();
+    // the turned inner edge of the rim catches a little light
+    ctx.beginPath();
+    ctx.arc(center, center, faceR + Math.max(0.5, 0.6 * scale), 0, Math.PI * 2);
+    ctx.strokeStyle = border === 'white' ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = Math.max(1, scale);
+    ctx.stroke();
+    if (border === 'rainbow') {
+      const steps = 12;
+      for (let ri = 0; ri < steps; ri++) {
+        ctx.beginPath();
+        ctx.arc(center, center, radius - rimW / 2, (ri / steps) * Math.PI * 2 - Math.PI / 2, ((ri + 1) / steps) * Math.PI * 2 - Math.PI / 2);
+        ctx.strokeStyle = `hsl(${ri * (360 / steps)}, 100%, 55%)`;
+        ctx.lineWidth = rimW * 0.45;
+        ctx.stroke();
+      }
+    }
+    // Brass pin heads.
+    const pegR = pegRadius(look);
+    ctx.beginPath();
+    for (let k = 0; k < pins.length; k += 2) {
+      ctx.moveTo(pins[k] + pegR, pins[k + 1]);
+      ctx.arc(pins[k], pins[k + 1], pegR, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = border === 'white' ? INK : BRASS;
+    ctx.fill();
+    if (border !== 'white') {
+      ctx.strokeStyle = BRASS_EDGE;
+      ctx.lineWidth = Math.max(0.6, 0.7 * scale);
+      ctx.stroke();
+    }
+  }
+
+  if (look.canvasHub) drawHub(ctx, look);
+}
+
+/** The glint of the brass pins stays up and to the left whatever the angle of
+ *  the wheel, like a light in the room: drawn at each frame, in the turned space. */
+function drawGlints(ctx: Ctx2D, pins: number[], look: Look, rotation: number) {
+  const pegR = pegRadius(look);
+  const off = pegR * 0.38;
+  const gx = -off * Math.cos(rotation) - off * Math.sin(rotation);
+  const gy = off * Math.sin(rotation) - off * Math.cos(rotation);
+  const gr = Math.max(0.6, pegR * 0.34);
+  ctx.beginPath();
+  for (let k = 0; k < pins.length; k += 2) {
+    ctx.moveTo(pins[k] + gx + gr, pins[k + 1] + gy);
+    ctx.arc(pins[k] + gx, pins[k + 1] + gy, gr, 0, Math.PI * 2);
+  }
+  ctx.fillStyle = 'rgba(255,250,228,0.85)';
+  ctx.fill();
+}
+
+/** A name over a picture reads upside down on the left half of the wheel: it is turned half a turn there. */
+function upsideDown(textMidAngle: number, rotation: number): boolean {
+  const visualAngle = ((textMidAngle + rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  return visualAngle > Math.PI / 2 && visualAngle < Math.PI * 3 / 2;
+}
+
+/** On a crowded wheel, a name over a picture is written only where its slice is as wide as its letters are tall. */
+function pictureNameFits(seg: Segment, look: Look): boolean {
+  const segAngle = seg.endAngle - seg.startAngle;
+  if (segAngle >= Math.PI) return true;
+  const textR = look.radius * 0.6;
+  const name = clipName(seg.pseudo, 15);
+  const fontSize = Math.max(8, Math.round(Math.min((2 * textR * Math.sin(segAngle / 2) * 0.82) / (name.length * 0.52), look.radius * 0.22)));
+  return 2 * textR * Math.sin(segAngle / 2) >= fontSize;
+}
+
+/**
+ * Over a picture: the dividers and the names, white with a dark halo, drawn
+ * turned by `rotation`. `flip` turns every name half a turn (true) or none
+ * (false), for the two bitmaps a spin is drawn from; null decides name by
+ * name, so that each reads upright at this angle.
+ */
+function drawPictureWords(ctx: Ctx2D, segs: Segment[], look: Look, rotation: number, flip: boolean | null) {
+  const { center, radius, scale } = look;
+  const n = segs.length;
+  const shown = n > CROWDED ? segs.map((seg) => pictureNameFits(seg, look)) : null;
+  ctx.save();
+  ctx.translate(center, center);
+  ctx.rotate(rotation);
+  ctx.translate(-center, -center);
+  segs.forEach((seg, i) => {
+    // Dividers
+    if (!shown || shown[i] || shown[(i + n - 1) % n]) {
+      ctx.beginPath();
+      ctx.moveTo(center, center);
+      ctx.lineTo(
+        center + Math.cos(seg.startAngle - Math.PI / 2) * radius,
+        center + Math.sin(seg.startAngle - Math.PI / 2) * radius
+      );
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = Math.max(1, Math.round(scale));
+      ctx.stroke();
+    }
+    if (shown && !shown[i]) return;
+    // Text
+    const textMidAngle2 = (seg.startAngle + seg.endAngle) / 2 - Math.PI / 2;
+    const segAngle2 = seg.endAngle - seg.startAngle;
+    const textR2 = radius * 0.6;
+    const arcChord2 = 2 * textR2 * Math.sin(segAngle2 / 2) * 0.82;
+    const displayName2 = clipName(seg.pseudo, 15);
+    const fontSize2 = Math.max(8, Math.round(Math.min(arcChord2 / (displayName2.length * 0.52), radius * 0.22)));
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius - 2, seg.startAngle - Math.PI / 2, seg.endAngle - Math.PI / 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.font = `700 ${fontSize2}px 'Space Grotesk', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const tx2 = center + Math.cos(textMidAngle2) * textR2;
+    const ty2 = center + Math.sin(textMidAngle2) * textR2;
+    ctx.save();
+    ctx.translate(tx2, ty2);
+    const turned = flip ?? upsideDown(textMidAngle2, rotation);
+    ctx.rotate(turned ? textMidAngle2 + Math.PI : textMidAngle2);
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = Math.round(3 * scale);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(displayName2, 0, 0);
+    ctx.restore();
+    ctx.restore(); // end segment clip
+  });
+  ctx.restore();
+}
+
+/** The face's outline (the round frame, or the shape): what a picture is clipped to. */
+function clipToFace(ctx: Ctx2D, look: Look) {
+  ctx.beginPath();
+  if (look.useShape) drawShapePath(ctx, look.center, look.center, look.radius, look.shape);
+  else ctx.arc(look.center, look.center, look.radius, 0, Math.PI * 2);
+  ctx.clip();
+}
+
+/** A shaped wheel's outline, with its glow, over everything. */
+function drawOutline(ctx: Ctx2D, look: Look) {
+  ctx.save();
+  drawShapePath(ctx, look.center, look.center, look.radius, look.shape);
+  const shapeStroke = look.border === 'gold' ? '#FFD700' : look.border === 'white' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.18)';
+  ctx.strokeStyle = shapeStroke;
+  ctx.lineWidth = Math.round(5 * look.scale);
+  ctx.shadowColor = shapeStroke;
+  ctx.shadowBlur = Math.round(18 * look.scale);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+/** One offscreen bitmap and its 2D context. */
+interface Surface { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }
+
+// The bitmaps are OffscreenCanvas where the browser has one that letters with
+// the page's fonts (checked once the wheel's typeface has loaded), canvases
+// kept off the page otherwise.
+let offscreenOk: boolean | undefined;
+function offscreenUsable(fontReady: boolean): boolean {
+  if (offscreenOk !== undefined) return offscreenOk;
+  if (typeof OffscreenCanvas === 'undefined') return (offscreenOk = false);
+  if (!fontReady) return true; // both draw the fallback face until it has loaded
+  try {
+    const off = new OffscreenCanvas(4, 4).getContext('2d');
+    const page = document.createElement('canvas').getContext('2d');
+    if (!off || !page) return (offscreenOk = false);
+    off.font = page.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
+    const sample = 'Wheel 2026 Agé';
+    offscreenOk = Math.abs(off.measureText(sample).width - page.measureText(sample).width) < 0.05;
+  } catch {
+    offscreenOk = false;
+  }
+  return offscreenOk;
+}
+
+function isOffscreen(s: Surface): boolean {
+  return typeof OffscreenCanvas !== 'undefined' && s.canvas instanceof OffscreenCanvas;
+}
+
+/** A bitmap of w × h pixels: the old one when it is of the right kind, else a new one. */
+function makeSurface(old: Surface | null | undefined, w: number, h: number, offscreen: boolean): Surface | null {
+  if (old && isOffscreen(old) === offscreen) {
+    if (old.canvas.width !== w) old.canvas.width = w;
+    if (old.canvas.height !== h) old.canvas.height = h;
+    return old;
+  }
+  if (old) freeSurface(old);
+  try {
+    if (offscreen) {
+      const canvas = new OffscreenCanvas(w, h);
+      const ctx = canvas.getContext('2d');
+      if (ctx) return { canvas, ctx };
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    return ctx ? { canvas, ctx } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Gives a bitmap's memory back at once (Safari counts canvas memory per page). */
+function freeSurface(s: Surface | null | undefined) {
+  if (!s) return;
+  try { s.canvas.width = 0; s.canvas.height = 0; } catch { /* already gone */ }
+}
+
+/** Clears a bitmap and sets it to draw in CSS pixels. */
+function blank(s: Surface, dpr: number): Ctx2D {
+  const c = s.ctx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.shadowBlur = 0;
+  c.clearRect(0, 0, s.canvas.width, s.canvas.height);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return c;
+}
+
+/** The same slices (names, colours, angles), whether or not in the same array. */
+function sameSlices(a: Segment[], b: Segment[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i];
+    const y = b[i];
+    if (x.pseudo !== y.pseudo || x.color !== y.color || x.startAngle !== y.startAngle || x.endAngle !== y.endAngle) return false;
+  }
+  return true;
+}
+
+/** The bitmaps a wheel is drawn from, and what they were drawn for. */
+interface Layers {
+  key: string;
+  w: number;
+  h: number;
+  segs: Segment[];
+  img: HTMLImageElement | null;
+  patterns?: Record<string, SliceMotif>;
+  /** The wheel's angle they were drawn at. */
+  angle: number;
+  labels: SliceLabel[] | null;
+  pins: number[];
+  /** The paint of the slices and their motifs. */
+  under: Surface;
+  /** Shade, dividers, names, rim, pins, canvas hub. */
+  over: Surface;
+  /** Both, for every frame without a flash. */
+  face: Surface;
+  /** Over a picture: the picture at the wheel's size, and the names read from either side. */
+  picture: Surface | null;
+  upright: Surface | null;
+  flipped: Surface | null;
+  /** Where the names of a frame are put together from those two. */
+  names: Surface | null;
+  /** What stands still on top: the hub over a picture, a shape's outline. */
+  front: Surface | null;
+}
+
+interface LayerJob {
+  w: number;
+  h: number;
+  key: string;
+  segs: Segment[];
+  look: Look;
+  img: HTMLImageElement | null;
+  angle: number;
+  /** Same list and look as `prev`: its names and pins are kept (only the angle changed). */
+  keepLabels: boolean;
+  offscreen: boolean;
+  motifs: (ctx: Ctx2D) => Map<string, CanvasPattern | null>;
+}
+
+/** Draws the bitmaps of a wheel at `job.angle`, reusing the previous ones' memory. Null: no bitmap could be had. */
+function buildLayers(prev: Layers | null, job: LayerJob): Layers | null {
+  const { w, h, segs, look, img, angle, offscreen } = job;
+  const under = makeSurface(prev?.under, w, h, offscreen);
+  const over = makeSurface(prev?.over, w, h, offscreen);
+  const face = makeSurface(prev?.face, w, h, offscreen);
+  if (!under || !over || !face) return null;
+  const labels = job.keepLabels && prev ? prev.labels : look.picture ? null : sliceLabels(over.ctx, segs, look);
+  const pins = job.keepLabels && prev ? prev.pins : pinPoints(segs, look);
+  const turn = (c: Ctx2D) => {
+    c.translate(look.center, look.center);
+    c.rotate(angle);
+    c.translate(-look.center, -look.center);
+    return c;
+  };
+  const u = turn(blank(under, look.dpr));
+  drawUnder(u, segs, look, job.motifs(u));
+  drawOver(turn(blank(over, look.dpr)), segs, labels, look, pins);
+  const f = blank(face, 1);
+  f.setTransform(1, 0, 0, 1, 0, 0);
+  f.drawImage(under.canvas, 0, 0);
+  f.drawImage(over.canvas, 0, 0);
+
+  let picture: Surface | null = null;
+  let upright: Surface | null = null;
+  let flipped: Surface | null = null;
+  let names: Surface | null = null;
+  if (look.picture && img) {
+    picture = makeSurface(prev?.picture, w, h, offscreen);
+    upright = makeSurface(prev?.upright, w, h, offscreen);
+    flipped = makeSurface(prev?.flipped, w, h, offscreen);
+    names = makeSurface(prev?.names, w, h, offscreen);
+    if (!picture || !upright || !flipped || !names) return null;
+    blank(picture, look.dpr).drawImage(img, look.center - look.radius, look.center - look.radius, look.radius * 2, look.radius * 2);
+    drawPictureWords(blank(upright, look.dpr), segs, look, angle, false);
+    drawPictureWords(blank(flipped, look.dpr), segs, look, angle, true);
+  } else if (prev) {
+    freeSurface(prev.picture);
+    freeSurface(prev.upright);
+    freeSurface(prev.flipped);
+    freeSurface(prev.names);
+  }
+
+  let front: Surface | null = null;
+  const hubOnTop = look.picture && !!img && look.canvasHub;
+  if (look.useShape || hubOnTop) {
+    front = makeSurface(prev?.front, w, h, offscreen);
+    if (!front) return null;
+    const c = blank(front, look.dpr);
+    if (hubOnTop) {
+      // Redrawn over the picture so it's always visible.
+      c.save();
+      drawHub(c, look);
+      c.restore();
+    }
+    if (look.useShape) drawOutline(c, look);
+  } else if (prev) {
+    freeSurface(prev.front);
+  }
+
+  return { key: job.key, w, h, segs, img, patterns: look.patterns, angle, labels, pins, under, over, face, picture, upright, flipped, names, front };
 }
 
 // Draw a rounded rectangle using arcTo (compatible with all browsers)
@@ -368,18 +1010,47 @@ const ED_SPIN_EASING = bezierEasing(0.17, 0.67, 0.16, 0.99);
 // Reduced motion (prefers-reduced-motion: reduce): a short spin of one turn and
 // a bit, gently slowing down (sine ease-out), as the shared wheel core does.
 const REDUCED_SPIN_MS = 1200;
+
+/**
+ * The spin starts from rest: over its first `a` (a share of the duration) the
+ * wheel picks up speed, then follows `ease`, as a hand pushes a real wheel
+ * (anticipation, one of the principles of animation). A cubic joins the curve
+ * at `a` with the same position and the same speed, so nothing jerks and the
+ * wheel still lands where `ease` takes it.
+ */
+function withWindup(ease: (x: number) => number, a: number): (x: number) => number {
+  const ya = ease(a);
+  const h = 1e-4;
+  const slope = (ease(a + h) - ease(a - h)) / (2 * h);
+  return (x: number) => {
+    if (x >= a) return ease(x);
+    if (x <= 0) return 0;
+    const t = x / a;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    // Hermite: starts at 0 with no speed, ends at (a, ya) with the curve's speed.
+    return (3 * t2 - 2 * t3) * ya + (t3 - t2) * slope * a;
+  };
+}
 const REDUCED_SPIN_TURNS = 1;
 const GENTLE_EASE_OUT = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.sin((x * Math.PI) / 2));
 
 export function SpinningWheel({
   participants, isSpinning, onComplete, mode, winnersCount,
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
-  size = 480, spinDuration = 5.4, clickToSpinLabel, clickToSpinSub, compact = false,
+  size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
+  // Under the hub: "tap here" on a touch screen. With a mouse, the keys that spin
+  // the wheel where the page has them, and nothing otherwise ("tap" would be wrong).
+  const [hubSub, setHubSub] = useState<string>(hubText[1]);
+  useEffect(() => {
+    const fine = typeof window.matchMedia === "function" && window.matchMedia("(pointer: fine)").matches;
+    setHubSub(fine ? (keysHint ? spinShortcutLabel() : "") : hubText[1]);
+  }, [keysHint, hubText]);
   // Read when a spin starts, like the callbacks below.
   const landOnRef = useRef(landOnIndex);
   landOnRef.current = landOnIndex;
@@ -416,14 +1087,10 @@ export function SpinningWheel({
   // wheel were then (a finger that scrolled the page must not spin).
   const touchStartRef = useRef<{ x: number; y: number; scrollX: number; scrollY: number; left: number; top: number } | null>(null);
 
-  const isAdvanced = mode === "advanced";
-
-  const themeColor = isAdvanced ? 'hsl(215, 92%, 44%)' : 'hsl(240, 3%, 12%)';
-  const themeColorLight = isAdvanced ? 'hsl(215, 92%, 56%)' : 'hsl(240, 3%, 30%)';
-  const themeColorDark = isAdvanced ? 'hsl(215, 92%, 36%)' : 'hsl(240, 3%, 8%)';
-  const themeColorGlow = isAdvanced ? 'hsla(215, 92%, 44%, 0.3)' : 'hsla(240, 3%, 12%, 0.3)';
-  const themeColorHalf = isAdvanced ? 'hsla(215, 92%, 44%, 0.5)' : 'hsla(240, 3%, 12%, 0.5)';
-  const themeStroke = isAdvanced ? 'hsl(215, 92%, 36%)' : 'hsl(240, 3%, 8%)';
+  // The ink of the canvas hub. Both modes wear the same colours: the mode only
+  // changes the size of the slices (equal, or by weight).
+  const themeColor = 'hsl(240, 3%, 12%)';
+  const themeColorHalf = 'hsla(240, 3%, 12%, 0.5)';
 
   const segments = useMemo<Segment[]>(() => {
     const totalWeight = participants.reduce((sum, p) => sum + (mode === "simple" ? 1 : p.weight), 0);
@@ -469,8 +1136,11 @@ export function SpinningWheel({
     fonts.load(`${LABEL_WEIGHT} 24px 'RWP Bitter'`).then(() => { if (alive) setFontReady(true); }).catch(() => { /* fallback face */ });
     return () => { alive = false; };
   }, []);
-  // Size and wording of each label, computed once per list (not per frame).
-  const labelCacheRef = useRef<{ segs: Segment[]; labels: { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }[] } | null>(null);
+  // The bitmaps the wheel is drawn from (see buildLayers), made again only
+  // when what they show changes, or at rest for the angle.
+  const layersRef = useRef<Layers | null>(null);
+  // Without bitmaps (the browser refused one): the names, measured once per list.
+  const plainLabelsRef = useRef<{ key: string; segs: Segment[]; labels: SliceLabel[] } | null>(null);
   // The flapper: knocked by each peg, it springs back.
   const pointerRef = useRef<HTMLDivElement>(null);
   const lastKickRef = useRef(0);
@@ -514,454 +1184,291 @@ export function SpinningWheel({
   const flashRafRef = useRef<number>();
   const resumeIdleRef = useRef<number>();
 
+  // Motif fills belong to the context they were made with.
+  const motifOwnerRef = useRef<Ctx2D | null>(null);
+  const motifsFor = (c: Ctx2D) => {
+    if (motifOwnerRef.current !== c) {
+      motifCacheRef.current.clear();
+      motifOwnerRef.current = c;
+    }
+    return motifCacheRef.current;
+  };
+  // The bitmaps the browser refused (for this look and size): drawn straight instead.
+  const refusedRef = useRef<string | null>(null);
+
   // ─── Draw effect ──────────────────────────────────────────────────────────
   useEffect(() => {
-    labelCacheRef.current = null;
-    const paint = (rotation: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    // During a spin and its win flash, the slices the spin was started with.
-    const segs = spinRef.current?.segments ?? segments;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const sz = canvasDisplaySize;
     const scale = sz / 480; // all fixed pixel values were designed for 480px canvas
     const center = sz / 2;
+    const useShape = wheelShape !== 'circle';
     // The rim reaches the edge of the round frame; shaped wheels keep a margin for their glow.
     const radius = wheelShape === 'circle' ? sz / 2 - Math.max(2, Math.round(2 * scale)) : sz / 2 - 20;
-
-    ctx.clearRect(0, 0, sz, sz);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
-
-    // ── Shape clip (wraps wheel body; pointer + click text stay outside) ──
-    const useShape = wheelShape !== 'circle';
-    if (useShape) {
-      ctx.save();
-      drawShapePath(ctx, center, center, radius, wheelShape);
-      ctx.clip();
-      // Dark background so the shape doesn't show transparent holes
-      drawShapePath(ctx, center, center, radius, wheelShape);
-      ctx.fillStyle = 'hsl(222, 40%, 8%)';
-      ctx.fill();
-    }
-
-    // ── Rotated context (wheel body) ──
-    ctx.save();
-    ctx.translate(center, center);
-    ctx.rotate(rotation);
-    ctx.translate(-center, -center);
-
-    // (outer glow removed — clip handled by CSS border-radius on wrapper)
-
-    // ── Wheel face ──────────────────────────────────────────────────────────
     const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(5, Math.round(12 * scale));
-    const faceR = radius - rimW;
-    const hasImage = !!bgImgRef.current;
+    // Center circle (hub) — themed. Not drawn when `showCenterSpin` is on: the
+    // React `.btn-spin-center` overlay sits on a clean wheel center.
+    const preset = HUB_PRESETS[hubTheme];
+    const plain: Look = {
+      sz, dpr, scale, center, radius, shape: wheelShape, useShape, rimW, faceR: radius - rimW,
+      border: borderStyle, picture: false, canvasHub: !showCenterSpin,
+      hub: {
+        bg: [preset?.bg[0] ?? 'hsl(222, 47%, 15%)', preset?.bg[1] ?? 'hsl(222, 47%, 8%)', preset?.bg[2] ?? 'hsl(222, 47%, 4%)'],
+        border: preset?.border ?? themeColor,
+        inner: preset?.inner ?? themeColorHalf,
+        dot: preset?.dot ?? themeColor,
+      },
+      patterns: slicePatterns,
+      percent: showPercent,
+    };
+    const withPicture: Look = { ...plain, picture: true };
+    // What the bitmaps depend on, besides the slices, the picture and the angle.
+    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, showPercent, fontReady, document.documentElement.lang].join('|');
 
-    // Slices: flat paint, no gradient.
-    segs.forEach((segment) => {
-      ctx.beginPath();
-      ctx.moveTo(center, center);
-      ctx.arc(center, center, faceR, segment.startAngle - Math.PI / 2, segment.endAngle - Math.PI / 2);
-      ctx.closePath();
-      // With a picture, slices are white so the image drawn afterwards covers them.
-      ctx.fillStyle = hasImage ? 'rgba(255,255,255,1)' : segment.color;
-      ctx.fill();
-      // A printed motif, like wrapping paper (same path, filled with the tile).
-      const motif = !hasImage && slicePatterns ? slicePatterns[segment.color] : undefined;
-      if (motif) {
-        const fill = motifFill(motifCacheRef.current, ctx, motif, segment.color, scale, dpr);
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      }
-    });
-    // The winning slice flashes when the wheel stops (labels stay on top).
-    const hl = highlightRef.current;
-    if (hl && hl.alpha > 0 && segs[hl.index]) {
-      const sg = segs[hl.index];
-      ctx.beginPath();
-      ctx.moveTo(center, center);
-      ctx.arc(center, center, faceR, sg.startAngle - Math.PI / 2, sg.endAngle - Math.PI / 2);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(255,252,236,${hl.alpha.toFixed(3)})`;
-      ctx.fill();
-    }
+    const paint = (rotation: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      // During a spin and its win flash, the slices the spin was started with.
+      const segs = spinRef.current?.segments ?? segments;
+      const img = bgImgRef.current;
+      const look = img ? withPicture : plain;
+      const layerKey = img ? `${key}|picture` : key;
+      const hl = highlightRef.current;
+      const flash = hl && hl.alpha > 0 ? segs[hl.index] : undefined;
 
-    if (!hasImage) {
-      // The face sits a little below the rim: a narrow shade along its edge.
-      // (Round, so it looks the same at every angle of the wheel.)
-      if (rimW > 0) {
-        const shade = ctx.createRadialGradient(center, center, faceR * 0.9, center, center, faceR);
-        shade.addColorStop(0, 'rgba(20,14,6,0)');
-        shade.addColorStop(1, 'rgba(20,14,6,0.2)');
-        ctx.beginPath();
-        ctx.arc(center, center, faceR, 0, Math.PI * 2);
-        ctx.fillStyle = shade;
-        ctx.fill();
-      }
-
-      // Dividers: thin painted lines between slices.
-      if (segs.length > 1) {
-        ctx.strokeStyle = 'rgba(255,251,242,0.9)';
-        ctx.lineWidth = Math.max(1, (segs.length > 40 ? 1 : 1.6) * scale);
-        ctx.beginPath();
-        segs.forEach((segment) => {
-          const a = segment.startAngle - Math.PI / 2;
-          ctx.moveTo(center, center);
-          ctx.lineTo(center + Math.cos(a) * faceR, center + Math.sin(a) * faceR);
+      // The bitmaps are drawn again when what they show has changed, and when
+      // the wheel rests at another angle than theirs (never mid-spin for that:
+      // a spin only turns them).
+      let layers = layersRef.current;
+      const sameList = !!layers && layers.key === layerKey && layers.patterns === slicePatterns && sameSlices(layers.segs, segs);
+      if (layers && sameList) layers.segs = segs;
+      const fresh = !!layers && sameList && layers.w === canvas.width && layers.h === canvas.height && layers.img === img;
+      if (!fresh || (layers && !animatingRef.current && layers.angle !== rotation)) {
+        const attempt = `${layerKey}|${canvas.width}x${canvas.height}`;
+        layers = refusedRef.current === attempt ? null : buildLayers(layers, {
+          w: canvas.width, h: canvas.height, key: layerKey, segs, look, img, angle: rotation,
+          keepLabels: sameList, offscreen: offscreenUsable(fontReady), motifs: motifsFor,
         });
-        ctx.stroke();
+        if (!layers) refusedRef.current = attempt;
+        layersRef.current = layers;
       }
 
-      // Lettering runs from the hub to the rim, so the name under the flapper
-      // (3 o'clock) reads level, left to right, as on a real prize wheel.
-      const rOut = faceR - Math.round(12 * scale);
-      const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
-      if (!labelCacheRef.current || labelCacheRef.current.segs !== segs) {
-        const minFs = Math.max(7, 9 * scale);
-        const labels = segs.map((segment) => {
-          const segAngle = segment.endAngle - segment.startAngle;
-          // Weighted wheels: the chance sits at the rim, the name just inside it.
-          let pct: string | undefined;
-          let pfs = 0;
-          let reserve = 0;
-          if (showPercent) {
-            const share = segAngle / (Math.PI * 2);
-            try { pct = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent', maximumFractionDigits: share < 0.1 ? 1 : 0 }).format(share); }
-            catch { pct = `${Math.round(share * 1000) / 10}%`; }
-            pfs = Math.floor(Math.min(faceR * 0.085, 2 * rOut * Math.tan(Math.min(segAngle, 1.2) / 2) * 0.62));
-            if (pfs >= minFs) { ctx.font = `${LABEL_WEIGHT} ${pfs}px ${LABEL_FONT}`; reserve = ctx.measureText(pct).width + pfs * 0.55; }
-            else pct = undefined;
-          }
-          const fit = (t: string) => {
-            ctx.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
-            const unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
-            let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
-            for (let k = 0; k < 10; k++) {
-              const rIn = rOut - reserve - unit * fs;
-              const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
-              if (fs * 0.92 <= room) break;
-              fs *= 0.88;
-            }
-            return fs;
-          };
-          const base = segment.pseudo.trim();
-          let text = base;
-          let fs = fit(text);
-          if (fs < minFs) {
-            // Too long to read at the smallest size: shortened, a whole
-            // character at a time (see graphemes).
-            const chars = graphemes(base);
-            let len = chars.length;
-            while (fs < minFs && len > 3) {
-              len = Math.max(3, Math.floor(len * 0.8));
-              text = chars.slice(0, len).join('').trimEnd() + '…';
-              fs = fit(text);
-            }
-          }
-          return { text, fs: Math.max(6, Math.floor(fs)), dark: needsDarkText(segment.color), pct, pfs, reserve };
-        });
-        labelCacheRef.current = { segs, labels };
-      }
-      labelCacheRef.current.labels.forEach((label, i) => {
-        const segment = segs[i];
-        if (!segment || !label.text) return;
-        const mid = (segment.startAngle + segment.endAngle) / 2 - Math.PI / 2;
-        ctx.save();
-        ctx.translate(center, center);
-        ctx.rotate(mid);
-        ctx.font = `${LABEL_WEIGHT} ${label.fs}px ${LABEL_FONT}`;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = label.dark ? INK : '#fffdf8';
-        ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.06);
-        if (label.pct && label.pfs) {
-          ctx.font = `${LABEL_WEIGHT} ${label.pfs}px ${LABEL_FONT}`;
-          ctx.globalAlpha = 0.85;
-          ctx.fillText(label.pct, rOut, label.pfs * 0.04);
-          ctx.globalAlpha = 1;
-        }
-        ctx.restore();
-      });
-    }
-
-    // Rim with one pin per slice boundary: the flapper clicks on the pins.
-    if (rimW > 0) {
-      const ringR = radius - rimW / 2;
-      ctx.beginPath();
-      ctx.arc(center, center, ringR, 0, Math.PI * 2);
-      ctx.strokeStyle = borderStyle === 'gold' ? '#c99a2e' : borderStyle === 'white' ? '#fbf8f1' : RIM;
-      ctx.lineWidth = rimW;
-      ctx.stroke();
-      // the turned inner edge of the rim catches a little light
-      ctx.beginPath();
-      ctx.arc(center, center, faceR + Math.max(0.5, 0.6 * scale), 0, Math.PI * 2);
-      ctx.strokeStyle = borderStyle === 'white' ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.18)';
-      ctx.lineWidth = Math.max(1, scale);
-      ctx.stroke();
-      if (borderStyle === 'rainbow') {
-        const steps = 12;
-        for (let ri = 0; ri < steps; ri++) {
-          ctx.beginPath();
-          ctx.arc(center, center, radius - rimW / 2, (ri / steps) * Math.PI * 2 - Math.PI / 2, ((ri + 1) / steps) * Math.PI * 2 - Math.PI / 2);
-          ctx.strokeStyle = `hsl(${ri * (360 / steps)}, 100%, 55%)`;
-          ctx.lineWidth = rimW * 0.45;
-          ctx.stroke();
-        }
-      }
-      // Brass pin heads; their glint stays up and to the left whatever the
-      // angle of the wheel, like a light in the room.
-      const step = Math.max(1, Math.ceil(segs.length / 60));
-      const pegR = Math.max(1.6, Math.min(rimW * 0.3, 3.4 * scale));
-      const pins: [number, number][] = [];
-      segs.forEach((segment, i) => {
-        if (i % step) return;
-        const a = segment.startAngle - Math.PI / 2;
-        pins.push([center + Math.cos(a) * ringR, center + Math.sin(a) * ringR]);
-      });
-      ctx.beginPath();
-      pins.forEach(([px, py]) => { ctx.moveTo(px + pegR, py); ctx.arc(px, py, pegR, 0, Math.PI * 2); });
-      ctx.fillStyle = borderStyle === 'white' ? INK : BRASS;
-      ctx.fill();
-      if (borderStyle !== 'white') {
-        ctx.strokeStyle = BRASS_EDGE;
-        ctx.lineWidth = Math.max(0.6, 0.7 * scale);
-        ctx.stroke();
-        const off = pegR * 0.38;
-        const gx = -off * Math.cos(rotation) - off * Math.sin(rotation);
-        const gy = off * Math.sin(rotation) - off * Math.cos(rotation);
-        const gr = Math.max(0.6, pegR * 0.34);
-        ctx.beginPath();
-        pins.forEach(([px, py]) => { ctx.moveTo(px + gx + gr, py + gy); ctx.arc(px + gx, py + gy, gr, 0, Math.PI * 2); });
-        ctx.fillStyle = 'rgba(255,250,228,0.85)';
-        ctx.fill();
-      }
-    }
-
-    // Center circle (hub) — themed. Skipped when `showCenterSpin` is on so the
-    // React `.btn-spin-center` overlay sits on a clean wheel center (no
-    // double-stack of canvas hub + button).
-    if (!showCenterSpin) {
-      const hub = HUB_PRESETS[hubTheme];
-      const hubBg0   = hub?.bg[0]  ?? 'hsl(222, 47%, 15%)';
-      const hubBg1   = hub?.bg[1]  ?? 'hsl(222, 47%, 8%)';
-      const hubBg2   = hub?.bg[2]  ?? 'hsl(222, 47%, 4%)';
-      const hubBorder = hub?.border ?? themeColor;
-      const hubInner  = hub?.inner  ?? themeColorHalf;
-      const hubDot    = hub?.dot    ?? themeColor;
-
-      const hubR = Math.round(30 * scale);
-      const hubInnerR = Math.round(18 * scale);
-      const hubDotR = Math.round(6 * scale);
-      const centerGrad = ctx.createRadialGradient(center - Math.round(5 * scale), center - Math.round(5 * scale), 0, center, center, Math.round(35 * scale));
-      centerGrad.addColorStop(0,   hubBg0);
-      centerGrad.addColorStop(0.5, hubBg1);
-      centerGrad.addColorStop(1,   hubBg2);
-      ctx.beginPath();
-      ctx.arc(center, center, hubR, 0, Math.PI * 2);
-      ctx.fillStyle = centerGrad;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(center, center, hubR, 0, Math.PI * 2);
-      ctx.strokeStyle = hubBorder;
-      ctx.lineWidth = Math.round(4 * scale);
-      ctx.shadowColor = hubBorder;
-      ctx.shadowBlur = Math.round(15 * scale);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      ctx.beginPath();
-      ctx.arc(center, center, hubInnerR, 0, Math.PI * 2);
-      ctx.strokeStyle = hubInner;
-      ctx.lineWidth = Math.round(2 * scale);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(center, center, hubDotR, 0, Math.PI * 2);
-      ctx.fillStyle = hubDot;
-      ctx.fill();
-    }
-
-    ctx.restore(); // end of rotated context
-
-    // ── Background image — FIXED (does not rotate with wheel) ──
-    // Drawn after rotated context so it overlays segments but stays static.
-    // Text + hub were already rendered inside the rotated ctx above.
-    // We redraw hub on top after the image so it stays crisp.
-    if (bgImgRef.current) {
-      // 1. Draw image at full opacity — covers the white segment fills completely
-      ctx.save();
-      ctx.beginPath();
-      if (useShape) drawShapePath(ctx, center, center, radius, wheelShape);
-      else ctx.arc(center, center, radius, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.globalAlpha = 1.0;
-      ctx.drawImage(bgImgRef.current, center - radius, center - radius, radius * 2, radius * 2);
-      ctx.globalAlpha = 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, sz, sz);
       ctx.globalCompositeOperation = 'source-over';
-      ctx.restore();
-
-      // 2. Second rotation pass: segment dividers + text drawn on top of image
-      ctx.save();
-      ctx.translate(center, center);
-      ctx.rotate(rotation);
-      ctx.translate(-center, -center);
-      segs.forEach((seg) => {
-        // Dividers
-        ctx.beginPath();
-        ctx.moveTo(center, center);
-        ctx.lineTo(
-          center + Math.cos(seg.startAngle - Math.PI / 2) * radius,
-          center + Math.sin(seg.startAngle - Math.PI / 2) * radius
-        );
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = Math.max(1, Math.round(scale));
-        ctx.stroke();
-        // Text
-        const textMidAngle2 = (seg.startAngle + seg.endAngle) / 2 - Math.PI / 2;
-        const segAngle2 = seg.endAngle - seg.startAngle;
-        const textR2 = radius * 0.6;
-        const arcChord2 = 2 * textR2 * Math.sin(segAngle2 / 2) * 0.82;
-        const displayName2 = clipName(seg.pseudo, 15);
-        const fontSize2 = Math.max(8, Math.round(Math.min(arcChord2 / (displayName2.length * 0.52), radius * 0.22)));
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(center, center);
-        ctx.arc(center, center, radius - 2, seg.startAngle - Math.PI / 2, seg.endAngle - Math.PI / 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.font = `700 ${fontSize2}px 'Space Grotesk', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const tx2 = center + Math.cos(textMidAngle2) * textR2;
-        const ty2 = center + Math.sin(textMidAngle2) * textR2;
-        ctx.save();
-        ctx.translate(tx2, ty2);
-        const visualAngle2 = ((textMidAngle2 + rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const textRot2 = (visualAngle2 > Math.PI / 2 && visualAngle2 < Math.PI * 3 / 2)
-          ? textMidAngle2 + Math.PI : textMidAngle2;
-        ctx.rotate(textRot2);
-        ctx.shadowColor = 'rgba(0,0,0,0.85)';
-        ctx.shadowBlur = Math.round(3 * scale);
-        ctx.fillStyle = '#fff';
-        ctx.fillText(displayName2, 0, 0);
-        ctx.restore();
-        ctx.restore(); // end segment clip
-      });
-      ctx.restore(); // end second rotation pass
-
-      // 3. Redraw hub on top so it's always visible over the image. Skipped
-      // when the React `.btn-spin-center` overlay handles the center.
-      if (!showCenterSpin) {
-        ctx.save();
-        const hub2 = HUB_PRESETS[hubTheme];
-        const hb0 = hub2?.bg[0] ?? 'hsl(222,47%,15%)';
-        const hb1 = hub2?.bg[1] ?? 'hsl(222,47%,8%)';
-        const hb2 = hub2?.bg[2] ?? 'hsl(222,47%,4%)';
-        const hBorder = hub2?.border ?? themeColor;
-        const hInner  = hub2?.inner  ?? themeColorHalf;
-        const hDot    = hub2?.dot    ?? themeColor;
-        const cg2 = ctx.createRadialGradient(center - Math.round(5*scale), center - Math.round(5*scale), 0, center, center, Math.round(35*scale));
-        cg2.addColorStop(0, hb0); cg2.addColorStop(0.5, hb1); cg2.addColorStop(1, hb2);
-        ctx.beginPath(); ctx.arc(center, center, Math.round(30*scale), 0, Math.PI * 2); ctx.fillStyle = cg2; ctx.fill();
-        ctx.beginPath(); ctx.arc(center, center, Math.round(30*scale), 0, Math.PI * 2);
-        ctx.strokeStyle = hBorder; ctx.lineWidth = Math.round(4*scale); ctx.shadowColor = hBorder; ctx.shadowBlur = Math.round(15*scale); ctx.stroke(); ctx.shadowBlur = 0;
-        ctx.beginPath(); ctx.arc(center, center, Math.round(18*scale), 0, Math.PI * 2); ctx.strokeStyle = hInner; ctx.lineWidth = Math.round(2*scale); ctx.stroke();
-        ctx.beginPath(); ctx.arc(center, center, Math.round(6*scale), 0, Math.PI * 2); ctx.fillStyle = hDot; ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Release shape clip, then draw shape outline on top
-    if (useShape) {
-      ctx.restore(); // end shape clip
-      ctx.save();
-      drawShapePath(ctx, center, center, radius, wheelShape);
-      const shapeStroke = borderStyle === 'gold' ? '#FFD700' : borderStyle === 'white' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.18)';
-      ctx.strokeStyle = shapeStroke;
-      ctx.lineWidth = Math.round(5 * scale);
-      ctx.shadowColor = shapeStroke;
-      ctx.shadowBlur = Math.round(18 * scale);
-      ctx.stroke();
+      ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
-      ctx.restore();
-    }
 
-    // The pointer is an element outside the round frame (see the markup below).
-
-    // ── "Click to spin" — arc text following the wheel curve (wheelofnames style) ──
-    // Skipped on dense wheels (6+ segments) where the labels already crowd the
-    // center area: arc text would visually collide with names like "Hannah" /
-    // "Alice" that extend inward from the segment midline. The pointer cursor
-    // + hub click affordance are enough on dense wheels.
-    // Also skipped when `showCenterSpin` is on — the React `.btn-spin-center`
-    // overlay already says "SPIN / tap to play", so arc text would be redundant.
-    if (clickToSpinLabel && !isAnimating && segs.length <= 5 && !showCenterSpin) {
-      ctx.save();
-      ctx.translate(center, center);
-
-      const fs    = Math.max(11, Math.round(sz * 0.038));
-      const subFs = Math.max(7,  Math.round(sz * 0.020));
-      // Push the arc closer to the hub (0.34 → was 0.42) so it sits in the
-      // ring between hub border and label inner edge.
-      const arcR  = radius * 0.34;
-
-      // Subtle dark backdrop ring so the white text stays legible above the
-      // segment colors. Drawn before text so it sits behind it.
-      ctx.beginPath();
-      ctx.arc(0, 0, arcR + fs * 0.7, 0, Math.PI * 2);
-      ctx.arc(0, 0, arcR - fs * 0.7, 0, Math.PI * 2, true);
-      ctx.fillStyle = 'rgba(10, 15, 26, 0.28)';
-      ctx.fill();
-
-      const drawArcText = (text: string, fontSize: number, fontWeight: string, arcRadius: number, color: string) => {
-        ctx.font = `${fontWeight} ${fontSize}px 'Space Grotesk', 'Inter', 'Arial', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const gap = fontSize * 0.22; // spacing between characters
-        const charWidths: number[] = [];
-        let totalWidth = 0;
-        for (const ch of text) {
-          const w = ctx.measureText(ch).width + gap;
-          charWidths.push(w);
-          totalWidth += w;
+      // ── Shape clip (wraps wheel body; pointer + click text stay outside) ──
+      if (useShape) {
+        ctx.save();
+        drawShapePath(ctx, center, center, radius, wheelShape);
+        ctx.clip();
+        // Dark background so the shape doesn't show transparent holes
+        drawShapePath(ctx, center, center, radius, wheelShape);
+        ctx.fillStyle = 'hsl(222, 40%, 8%)';
+        ctx.fill();
+      }
+      // The wheel's turned space, at this frame's angle.
+      const toWheel = () => {
+        ctx.translate(center, center);
+        ctx.rotate(rotation);
+        ctx.translate(-center, -center);
+      };
+      // A bitmap, turned from its own angle to this frame's (copied pixel for
+      // pixel when they agree, as at rest).
+      const pivot = center * dpr;
+      const blit = (src: Surface, turnBy: number) => {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (turnBy) {
+          ctx.translate(pivot, pivot);
+          ctx.rotate(turnBy);
+          ctx.translate(-pivot, -pivot);
         }
-
-        const totalAngle = totalWidth / arcRadius;
-        let angle = -Math.PI / 2 - totalAngle / 2;
-
-        for (let i = 0; i < text.length; i++) {
-          const charAngle = charWidths[i] / arcRadius;
-          const a = angle + charAngle / 2;
-          ctx.save();
-          ctx.translate(arcRadius * Math.cos(a), arcRadius * Math.sin(a));
-          ctx.rotate(a + Math.PI / 2);
-          // Subtle shadow only
-          ctx.shadowColor = 'rgba(0,0,0,0.55)';
-          ctx.shadowBlur = 4;
-          ctx.fillStyle = color;
-          ctx.fillText(text[i], 0, 0);
-          ctx.shadowBlur = 0;
-          ctx.restore();
-          angle += charAngle;
-        }
+        ctx.drawImage(src.canvas, 0, 0);
+        ctx.restore();
       };
 
-      drawArcText(clickToSpinLabel, fs, '600', arcR, '#ffffff');
-
-      if (clickToSpinSub) {
-        drawArcText(clickToSpinSub, subFs, '500', arcR * 0.68, 'rgba(255,255,255,0.75)');
+      if (layers) {
+        const turnBy = rotation - layers.angle;
+        if (hl && flash) {
+          // The winning slice flashes when the wheel stops (labels stay on top).
+          blit(layers.under, turnBy);
+          ctx.save();
+          toWheel();
+          drawFlash(ctx, flash, look, hl.alpha);
+          ctx.restore();
+          blit(layers.over, turnBy);
+        } else {
+          blit(layers.face, turnBy);
+        }
+        if (rimW > 0 && borderStyle !== 'white') {
+          ctx.save();
+          toWheel();
+          drawGlints(ctx, layers.pins, look, rotation);
+          ctx.restore();
+        }
+        if (img && layers.picture && layers.upright && layers.flipped) {
+          // ── Background image — FIXED (does not rotate with wheel) ──
+          // Drawn atop the turned face, inside its frame.
+          ctx.save();
+          clipToFace(ctx, look);
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(layers.picture.canvas, 0, 0);
+          ctx.restore();
+          // The dividers and names turn over it, each name upright: taken from
+          // the bitmap of names read from outside where that reads right, from
+          // the half-turned one elsewhere (one arc of the wheel each). The two
+          // are joined in a third bitmap, the second copied over the first
+          // inside its arcs (a divider on the join stays as it is), then turned.
+          const n = segs.length;
+          const turned = segs.map((seg) => upsideDown((seg.startAngle + seg.endAngle) / 2 - Math.PI / 2, rotation));
+          let from = -1;
+          for (let i = 0; i < n; i++) if (turned[i] !== turned[(i + n - 1) % n]) { from = i; break; }
+          if (from < 0 || !layers.names) {
+            blit(turned[0] ? layers.flipped : layers.upright, turnBy);
+          } else {
+            const join = blank(layers.names, dpr);
+            join.setTransform(1, 0, 0, 1, 0, 0);
+            join.drawImage(layers.upright.canvas, 0, 0);
+            join.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // the arcs of half-turned names, in the bitmaps' own turned space
+            join.translate(center, center);
+            join.rotate(layers.angle);
+            join.translate(-center, -center);
+            join.beginPath();
+            for (let k = 0; k < n;) {
+              let len = 0;
+              while (k + len < n && turned[(from + k + len) % n]) len++;
+              if (!len) { k++; continue; }
+              const first = segs[(from + k) % n];
+              const last = segs[(from + k + len - 1) % n];
+              const end = last.endAngle > first.startAngle ? last.endAngle : last.endAngle + Math.PI * 2;
+              join.moveTo(center, center);
+              join.arc(center, center, radius + 4, first.startAngle - Math.PI / 2, end - Math.PI / 2);
+              join.closePath();
+              k += len;
+            }
+            join.save();
+            join.clip();
+            join.globalCompositeOperation = 'copy';
+            join.setTransform(1, 0, 0, 1, 0, 0);
+            join.drawImage(layers.flipped.canvas, 0, 0);
+            join.restore();
+            blit(layers.names, turnBy);
+          }
+        }
+      } else {
+        // No bitmap (the browser refused one): the wheel is drawn straight,
+        // every frame, as it was before the bitmaps.
+        let named = plainLabelsRef.current;
+        if (!img && (!named || named.key !== layerKey || !sameSlices(named.segs, segs))) {
+          named = { key: layerKey, segs, labels: sliceLabels(ctx, segs, look) };
+          plainLabelsRef.current = named;
+        }
+        const pins = pinPoints(segs, look);
+        ctx.save();
+        toWheel();
+        drawUnder(ctx, segs, look, motifsFor(ctx));
+        if (hl && flash) drawFlash(ctx, flash, look, hl.alpha);
+        drawOver(ctx, segs, img ? null : named?.labels ?? null, look, pins);
+        if (rimW > 0 && borderStyle !== 'white') drawGlints(ctx, pins, look, rotation);
+        ctx.restore();
+        if (img) {
+          ctx.save();
+          clipToFace(ctx, look);
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.drawImage(img, center - radius, center - radius, radius * 2, radius * 2);
+          ctx.restore();
+          drawPictureWords(ctx, segs, look, rotation, null);
+        }
       }
 
-      ctx.restore();
-    }
+      if (useShape) ctx.restore(); // end shape clip
+      // What stands still on top: the hub over a picture, a shape's outline.
+      if (layers) {
+        if (layers.front) blit(layers.front, 0);
+      } else {
+        if (img && !showCenterSpin) {
+          ctx.save();
+          drawHub(ctx, look);
+          ctx.restore();
+        }
+        if (useShape) drawOutline(ctx, look);
+      }
+
+      // The pointer is an element outside the round frame (see the markup below).
+
+      // ── "Click to spin" — arc text following the wheel curve (wheelofnames style) ──
+      // Skipped on dense wheels (6+ segments) where the labels already crowd the
+      // center area: arc text would visually collide with names like "Hannah" /
+      // "Alice" that extend inward from the segment midline. The pointer cursor
+      // + hub click affordance are enough on dense wheels.
+      // Also skipped when `showCenterSpin` is on — the React `.btn-spin-center`
+      // overlay already says "SPIN / tap to play", so arc text would be redundant.
+      if (clickToSpinLabel && !isAnimating && segs.length <= 5 && !showCenterSpin) {
+        ctx.save();
+        ctx.translate(center, center);
+
+        const fs    = Math.max(11, Math.round(sz * 0.038));
+        const subFs = Math.max(7,  Math.round(sz * 0.020));
+        // Push the arc closer to the hub (0.34 → was 0.42) so it sits in the
+        // ring between hub border and label inner edge.
+        const arcR  = radius * 0.34;
+
+        // Subtle dark backdrop ring so the white text stays legible above the
+        // segment colors. Drawn before text so it sits behind it.
+        ctx.beginPath();
+        ctx.arc(0, 0, arcR + fs * 0.7, 0, Math.PI * 2);
+        ctx.arc(0, 0, arcR - fs * 0.7, 0, Math.PI * 2, true);
+        ctx.fillStyle = 'rgba(10, 15, 26, 0.28)';
+        ctx.fill();
+
+        const drawArcText = (text: string, fontSize: number, fontWeight: string, arcRadius: number, color: string) => {
+          ctx.font = `${fontWeight} ${fontSize}px 'Space Grotesk', 'Inter', 'Arial', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const gap = fontSize * 0.22; // spacing between characters
+          const charWidths: number[] = [];
+          let totalWidth = 0;
+          for (const ch of text) {
+            const w = ctx.measureText(ch).width + gap;
+            charWidths.push(w);
+            totalWidth += w;
+          }
+
+          const totalAngle = totalWidth / arcRadius;
+          let angle = -Math.PI / 2 - totalAngle / 2;
+
+          for (let i = 0; i < text.length; i++) {
+            const charAngle = charWidths[i] / arcRadius;
+            const a = angle + charAngle / 2;
+            ctx.save();
+            ctx.translate(arcRadius * Math.cos(a), arcRadius * Math.sin(a));
+            ctx.rotate(a + Math.PI / 2);
+            // Subtle shadow only
+            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = color;
+            ctx.fillText(text[i], 0, 0);
+            ctx.shadowBlur = 0;
+            ctx.restore();
+            angle += charAngle;
+          }
+        };
+
+        drawArcText(clickToSpinLabel, fs, '600', arcR, '#ffffff');
+
+        if (clickToSpinSub) {
+          drawArcText(clickToSpinSub, subFs, '500', arcR * 0.68, 'rgba(255,255,255,0.75)');
+        }
+
+        ctx.restore();
+      }
     };
     // A frame that fails (an odd size while the page resizes) must never stop a spin.
     drawRef.current = (rotation: number) => { try { paint(rotation); } catch { /* skip this frame */ } };
@@ -969,7 +1476,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorDark, themeColorGlow, themeColorHalf, themeColorLight, themeStroke, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, dpr, showCenterSpin, showPercent, slicePatterns]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, showPercent, slicePatterns]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself
@@ -1015,11 +1522,12 @@ export function SpinningWheel({
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The win: the slice flashes twice, the wheel gives a small jolt, and a few
-  // seconds later it starts turning slowly again.
+  // The win: the slice flashes twice and the wheel gives a small jolt. Then it
+  // stays on the winner, as a real wheel does: the pointer keeps showing the
+  // name the ticket shows (a screenshot or a video of the draw must agree with
+  // itself). The slow turn is only for a wheel that has not been spun yet.
   function celebrate(index: number) {
     window.clearTimeout(resumeIdleRef.current);
-    resumeIdleRef.current = window.setTimeout(startIdle, 4500);
     if (reducedMotion()) { showLiveList(); return; }
     const box = wrapRef.current;
     if (box) {
@@ -1049,6 +1557,10 @@ export function SpinningWheel({
     if (animationRef.current) cancelAnimationFrame(animationRef.current);
     window.clearTimeout(resumeIdleRef.current);
     if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
+    // The bitmaps' memory goes back at once.
+    const layers = layersRef.current;
+    layersRef.current = null;
+    if (layers) [layers.under, layers.over, layers.face, layers.picture, layers.upright, layers.flipped, layers.names, layers.front].forEach(freeSurface);
   }, []);
 
   // Fold the CSS idle angle into the drawn rotation and stop the CSS rotation.
@@ -1082,8 +1594,10 @@ export function SpinningWheel({
     if (flashRafRef.current) cancelAnimationFrame(flashRafRef.current);
     highlightRef.current = null;
     spinRef.current = null;
-    foldIdle();
+    // Turning from here on: the idle angle folded in below is only turned
+    // from the bitmaps, not drawn again.
     animatingRef.current = true;
+    foldIdle();
     setIsAnimating(true);
     startTimeRef.current = Date.now();
 
@@ -1148,7 +1662,8 @@ export function SpinningWheel({
     // Snappy initial kick (segments fly past), then a very long smooth
     // deceleration as the wheel coasts toward the winning slice. Matches
     // the `transition` declared on the SVG <g> in the zip prototype.
-    const ease = reduce ? GENTLE_EASE_OUT : ED_SPIN_EASING;
+    // About 0.3 s of push before the long coast.
+    const ease = reduce ? GENTLE_EASE_OUT : withWindup(ED_SPIN_EASING, Math.min(0.12, 320 / Math.max(1, duration)));
     const startRotation = currentRotation;
 
     const animate = () => {
@@ -1162,8 +1677,8 @@ export function SpinningWheel({
       // This avoids 60fps full component re-renders + 60fps full canvas redraws
       // (the draw effect would re-fire on every rotation state change). We sync
       // the React state once at the end of the spin below.
-      // Every frame is drawn: the face no longer uses per-slice gradients or
-      // text shadows, so a redraw is cheap.
+      // Every frame is drawn, and costs the same whatever the number of names:
+      // the face is a bitmap drawn once (buildLayers), turned and copied.
       drawRef.current?.(newRotation);
 
       {
@@ -1314,7 +1829,7 @@ export function SpinningWheel({
             ) : (
               <>
                 <span className="spin-label" style={hubCharsStyle(hubText[0])}>{hubText[0]}</span>
-                <span className="spin-sub">{hubText[1]}</span>
+                {hubSub && <span className="spin-sub">{hubSub}</span>}
               </>
             )}
           </button>

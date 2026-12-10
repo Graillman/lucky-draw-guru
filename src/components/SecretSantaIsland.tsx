@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SpinningWheel, type SliceMotif } from "@/components/SpinningWheel";
 import ChristmasWreath from "@/components/santa/ChristmasWreath";
+import GiftTag from "@/components/santa/GiftTag";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useWheelSound } from "@/hooks/useWheelSound";
@@ -12,6 +13,8 @@ import {
   decodeTicket, drawSanta, duplicateNames, encodeTicket, nameKey, parseNames, sameName, ticketCodeFromHash, wheelFor,
   type Exclusion, type SantaTicket,
 } from "@/lib/secretSanta";
+import { fingerprint, mendDraw, renewal, ticketDiff } from "@/lib/santaUpdate";
+import { COPY_PARAM, copyCodeFromHash, decodeCopy, encodeCopy, type SantaCopy } from "@/lib/santaCopy";
 
 // Secret Santa without a server.
 //
@@ -31,8 +34,16 @@ import {
 //
 // Nothing is sent anywhere: the names stay in this browser (localStorage) and
 // inside the links the organiser chooses to send.
+//
+// After the draw the group can still change (someone drops out or joins, a
+// wish comes late): the draw is mended, not drawn again (lib/santaUpdate.ts).
+// And since a browser can forget the group, the organiser can keep a copy of
+// it, a private link of their own (lib/santaCopy.ts, "#o=…").
 
 const STORE_KEY = "rwp_secret_santa_v1";
+const DAY = 86_400_000;
+/** A draw older than this belongs to an earlier season: it is drawn again, not updated. */
+const SEASON = 120 * DAY;
 const SOUND_PREF_KEY = "rwp:sound-on";
 
 // A Christmas wheel: cranberry, snow, fir, gold, winter blue, clementine,
@@ -52,23 +63,62 @@ type Wishes = Record<string, string>;
 interface StoredDraw {
   names: string[];
   to: number[];
-  /** One ticket per person, written once: a person's link never changes. */
+  /** One ticket per person, written once: a person's link changes only when the group does. */
   codes: string[];
   sent: boolean[];
   at: number;
-  /** What the links were written with (names, rules and details), to notice later changes. */
+  /** What the links were written with (names, rules and details), to notice later changes.
+   *  A draw opened from a copy keeps only its fingerprint (lib/santaUpdate.ts). */
   stamp: string;
+  /** When the group was last changed without a new draw. */
+  updated?: number;
+  /** Links written again after such a change, to be sent again. */
+  renewed?: boolean[];
 }
-interface Stored { names: string; rules: Rule[]; noSwaps: boolean; details: Details; draw: StoredDraw | null; wishes?: Wishes }
+/** The pairs of the draw before this one, to keep anybody from drawing the same person again. */
+interface Previous { at: number; pairs: [string, string][] }
+interface Stored {
+  names: string; rules: Rule[]; noSwaps: boolean; details: Details; draw: StoredDraw | null; wishes?: Wishes;
+  previous?: Previous | null; avoidPrev?: boolean;
+}
 
 const EMPTY_DETAILS: Details = { title: "", budget: "", date: "", note: "" };
+const trimDetails = (d: Details): Details => ({ title: d.title.trim(), budget: d.budget.trim(), date: d.date, note: d.note.trim() });
 
-const stampOf = (names: string[], rules: Rule[], noSwaps: boolean, d: Details, wishes: Wishes) => {
+/** `avoidAt`: the date of the previous draw when nobody may draw the same person again (0 otherwise). */
+const stampOf = (names: string[], rules: Rule[], noSwaps: boolean, d: Details, wishes: Wishes, avoidAt = 0) => {
   const w = names.map((n) => (wishes[nameKey(n)] ?? "").trim());
-  // (without wishes, the stamp of a draw made before they existed)
-  const base = [names, rules.map((r) => [r.a, r.b, r.both]), noSwaps, d.title.trim(), d.budget.trim(), d.date, d.note.trim()];
-  return JSON.stringify(w.some(Boolean) ? [...base, w] : base);
+  // (without wishes, or without the previous draw, the stamp of a draw made before they existed)
+  const base: unknown[] = [names, rules.map((r) => [r.a, r.b, r.both]), noSwaps, d.title.trim(), d.budget.trim(), d.date, d.note.trim()];
+  if (w.some(Boolean)) base.push(w);
+  if (avoidAt) base.push(["prev", avoidAt]);
+  return JSON.stringify(base);
 };
+/** Whether a draw was made from this stamp (kept whole, or as its fingerprint). */
+const madeFrom = (draw: StoredDraw, stamp: string) => draw.stamp === stamp || draw.stamp === fingerprint(stamp);
+
+/** The pairs of a draw, by name. */
+const pairsOf = (d: StoredDraw): [string, string][] => d.names.map((g, i) => [g, d.names[d.to[i]]]);
+/** A draw some links of which went out (or old enough for that): it is the "previous draw" once replaced. */
+const wasUsed = (d: StoredDraw) => d.sent.some(Boolean) || Date.now() - d.at > 2 * DAY;
+/** The pairs of the previous draw whose two people are in `names`. */
+const pairsAmong = (prev: Previous | null | undefined, names: string[]): [string, string][] =>
+  prev ? prev.pairs.filter(([g, r]) => names.some((n) => sameName(n, g)) && names.some((n) => sameName(n, r))) : [];
+
+/** What the links of a draw show (the details, each receiver's wishes), read back from the links themselves. */
+function shownBy(d: StoredDraw): { details: Details; wishes: Wishes; byReceiver: string[] } {
+  const tickets = d.codes.map((c) => decodeTicket(c));
+  const first = tickets.find(Boolean);
+  const details: Details = { title: first?.title ?? "", budget: first?.budget ?? "", date: first?.date ?? "", note: first?.note ?? "" };
+  const byReceiver = d.names.map(() => "");
+  const wishes: Wishes = {};
+  tickets.forEach((tk, i) => {
+    if (!tk) return;
+    byReceiver[d.to[i]] = tk.wish ?? "";
+    wishes[nameKey(d.names[d.to[i]])] = tk.wish ?? "";
+  });
+  return { details, wishes, byReceiver };
+}
 
 function readStore(): Stored | null {
   try {
@@ -78,7 +128,16 @@ function readStore(): Stored | null {
     if (typeof v !== "object" || v === null || typeof v.names !== "string") return null;
     const draw = v.draw && Array.isArray(v.draw.names) && Array.isArray(v.draw.to) && Array.isArray(v.draw.codes)
       && v.draw.names.length === v.draw.to.length && v.draw.names.length === v.draw.codes.length
-      ? { ...v.draw, sent: Array.isArray(v.draw.sent) ? v.draw.names.map((_, i) => !!v.draw!.sent[i]) : v.draw.names.map(() => false) }
+      ? {
+          ...v.draw,
+          sent: Array.isArray(v.draw.sent) ? v.draw.names.map((_, i) => !!v.draw!.sent[i]) : v.draw.names.map(() => false),
+          renewed: Array.isArray(v.draw.renewed) ? v.draw.names.map((_, i) => !!v.draw!.renewed![i]) : undefined,
+          updated: typeof v.draw.updated === "number" ? v.draw.updated : undefined,
+        }
+      : null;
+    const prev = v.previous;
+    const previous = prev && typeof prev.at === "number" && Array.isArray(prev.pairs)
+      ? { at: prev.at, pairs: prev.pairs.filter((p) => Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "string") }
       : null;
     return {
       names: v.names,
@@ -89,6 +148,8 @@ function readStore(): Stored | null {
       wishes: v.wishes && typeof v.wishes === "object"
         ? Object.fromEntries(Object.entries(v.wishes).filter(([, w]) => typeof w === "string")) as Wishes
         : {},
+      previous: previous && previous.pairs.length ? previous : null,
+      avoidPrev: !!v.avoidPrev,
     };
   } catch {
     return null;
@@ -113,6 +174,30 @@ function daysUntil(iso: string | undefined): number | null {
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - today) / 86400000);
+}
+
+/** A moment written as a day in the page's language ("3 December 2026"). */
+function dayOf(at: number, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(at));
+  } catch {
+    return new Date(at).toLocaleDateString();
+  }
+}
+
+/** Names joined as the page's language lists them ("Ana, Ben and Léo"). */
+function listOf(names: string[], locale: string): string {
+  try {
+    return new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
+/** The first names of a copied group ("Ana, Ben, Chloé…"). */
+function firstNames(c: SantaCopy, locale: string): string {
+  const list = c.draw ? c.draw.names : parseNames(c.namesText);
+  return list.length > 3 ? `${list.slice(0, 3).join(", ")}…` : listOf(list, locale);
 }
 
 /** An all-day calendar event (RFC 5545), with a reminder two days before. */
@@ -207,9 +292,11 @@ interface RevealProps {
   onBack?: (seen: boolean) => void;
   /** For a participant who wants to organise a draw of their own: this page, without the ticket. */
   onOrganize?: () => void;
+  /** Lines for a printed gift tag (the page's card lines); no tag without them. */
+  tagLines?: string[];
 }
 
-function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
+function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) {
   const { playTick, playMusicBox } = useWheelSound();
   const [spinning, setSpinning] = useState(false);
   const [shown, setShown] = useState(false);
@@ -219,6 +306,8 @@ function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
   // The slice the wheel stopped on: always the name of the ticket (checked by the tests).
   const [landed, setLanded] = useState("");
   const [afterSpin, setAfterSpin] = useState(false);
+  // The gift tag to print, in place of the wheel.
+  const [tagging, setTagging] = useState(false);
   const againRef = useRef<HTMLButtonElement>(null);
 
   const participants = useMemo(() => ticket.wheel.map((pseudo) => ({ pseudo, weight: 1 })), [ticket.wheel]);
@@ -272,6 +361,22 @@ function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
   }, [shown, hide]);
 
   const veilStyle = { ...(winColor ? { "--win": winColor } : {}), ...(afterSpin ? {} : { "--win-delay": "0s" }) } as CSSProperties;
+
+  if (tagging && tagLines) {
+    return (
+      <div className="santa-rv">
+        <GiftTag
+          to={ticket.to}
+          lines={tagLines}
+          t={t}
+          onClose={() => {
+            setTagging(false);
+            requestAnimationFrame(() => againRef.current?.focus({ preventScroll: true }));
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -371,6 +476,11 @@ function Reveal({ ticket, t, code, onBack, onOrganize }: RevealProps) {
                 )}
                 <p className="santa-secret">{t.rvSecret}</p>
                 {ideas && <button type="button" className="santa-link santa-ideas" onClick={goIdeas}>{t.rvIdeas}</button>}
+                {tagLines && !onBack && (
+                  <button type="button" className="santa-link santa-tagopen" onClick={() => { setShown(false); setAfterSpin(false); setTagging(true); window.scrollTo(0, 0); }}>
+                    {t.tagOpen}
+                  </button>
+                )}
                 <div className="win-actions">
                   <button type="button" className="win-again santa-hide" onClick={onBack ? () => onBack(true) : hide} autoFocus>
                     {onBack ? t.hoDone : t.rvHide}
@@ -405,7 +515,7 @@ function BadLink({ t, onOrganize }: { t: SantaStrings; onOrganize: () => void })
 
 type Mode = { kind: "organize" } | { kind: "reveal"; ticket: SantaTicket; code: string } | { kind: "bad" };
 
-const SecretSantaInner = ({ lang }: { lang: string }) => {
+const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[] }) => {
   const t = santaStrings(lang);
 
   const [mode, setMode] = useState<Mode>({ kind: "organize" });
@@ -431,12 +541,72 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   const [ruleA, setRuleA] = useState("");
   const [ruleB, setRuleB] = useState("");
   const [ruleBoth, setRuleBoth] = useState(true);
+  // The draw replaced by the current one, and whether nobody may draw the same person again.
+  const [previous, setPrevious] = useState<Previous | null>(null);
+  const [avoidPrev, setAvoidPrev] = useState(false);
+  // "Draw again" for a draw whose links went out: avoid its pairs this time?
+  const [askAvoid, setAskAvoid] = useState(false);
+  const [askError, setAskError] = useState("");
+  // What just happened (links updated, a copy opened), until the group is edited.
+  const [notice, setNotice] = useState("");
+  // A copy of a draw opened from its link, waiting for the organiser's yes.
+  const [incoming, setIncoming] = useState<{ copy: SantaCopy } | { bad: true } | null>(null);
+  const [keepCopied, setKeepCopied] = useState<"" | "this" | "local">("");
 
   const namesRef = useRef<HTMLTextAreaElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const askRef = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<number>();
   const pageTitle = useRef<string | null>(null);
+
+  // Opens a copy of a draw: the group, its rules and details, and the draw
+  // with its links, written again (each shows the same name as before).
+  const applyCopy = useCallback((c: SantaCopy) => {
+    setNamesText(c.namesText);
+    setRules(c.rules);
+    setNoSwaps(c.noSwaps);
+    setDetails({ ...EMPTY_DETAILS, ...c.details });
+    setWishes(c.wishes);
+    setPrevious(c.previous);
+    setAvoidPrev(c.avoidPrev);
+    if (c.draw) {
+      const d = c.draw;
+      const codes = d.names.map((from, i) => encodeTicket({
+        from, to: d.names[d.to[i]], wheel: wheelFor(d.names, i, d.to[i]), ...d.shown, wish: d.wishes[d.to[i]],
+      }));
+      setDraw({ names: d.names, to: d.to, codes, sent: d.sent, renewed: d.renewed, at: d.at, updated: d.updated, stamp: d.stamp });
+      setTab("links");
+    } else {
+      setDraw(null);
+      setTab("group");
+    }
+    setIncoming(null);
+    setAsk("");
+    setError("");
+    setNotice(t.restored);
+  }, [t]);
+
+  // A copy arrives: opened at once in an empty browser, not at all when the
+  // same draw is already here, after a question when it would replace another group.
+  const receiveCopy = useCallback((code: string, local: Stored | null) => {
+    const copy = decodeCopy(code);
+    if (!copy) {
+      setIncoming({ bad: true });
+      return;
+    }
+    if (!local || (!local.names.trim() && !local.draw)) {
+      applyCopy(copy);
+      return;
+    }
+    const a = local.draw;
+    const b = copy.draw;
+    if (a && b && a.at === b.at && a.names.length === b.names.length && a.names.every((n, i) => n === b.names[i])) {
+      setNotice(t.restoreSame);
+      setTab("links");
+      return;
+    }
+    setIncoming({ copy });
+  }, [applyCopy, t]);
 
   // A participant's tab is named after the draw, not after the generator.
   useEffect(() => {
@@ -485,13 +655,30 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
       setDetails(saved.details);
       setWishes(saved.wishes ?? {});
       setDraw(saved.draw);
+      setPrevious(saved.previous ?? null);
+      setAvoidPrev(!!saved.avoidPrev);
       if (saved.draw) setTab("links");
+    }
+    // The organiser's copy of a draw ("#o=…"), taken from the address by the
+    // page's <head> script too (never on a participant's page).
+    const w2 = window as Window & { __rwpSantaCopy?: string };
+    const copyCode = w2.__rwpSantaCopy ?? copyCodeFromHash(window.location.hash);
+    delete w2.__rwpSantaCopy;
+    if (copyCode && (code === undefined || code === null)) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch { /* */ }
+      receiveCopy(copyCode, saved);
     }
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
     setLoaded(true);
 
-    // A private link pasted in the address bar while the page is open.
+    // A private link, or a copy, pasted in the address bar while the page is open.
     const onHash = () => {
+      const kept = copyCodeFromHash(window.location.hash);
+      if (kept && !document.documentElement.classList.contains("santa-reveal")) {
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch { /* */ }
+        receiveCopy(kept, readStore());
+        return;
+      }
       const next = ticketCodeFromHash(window.location.hash);
       if (!next) return;
       try { history.replaceState({ rwpSanta: next }, "", window.location.pathname + window.location.search); } catch { /* */ }
@@ -502,19 +689,23 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+    // (once: the copy and the saved group are read when the page opens)
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The group is kept in this browser, and nowhere else.
   useEffect(() => {
     if (!loaded) return;
     try {
       const kept = Object.fromEntries(Object.entries(wishes).filter(([, w]) => w.trim())) as Wishes;
-      const empty = !namesText.trim() && !rules.length && !draw && !noSwaps
+      const empty = !namesText.trim() && !rules.length && !draw && !noSwaps && !previous
         && !details.title && !details.budget && !details.date && !details.note && !Object.keys(kept).length;
       if (empty) localStorage.removeItem(STORE_KEY);
-      else localStorage.setItem(STORE_KEY, JSON.stringify({ names: namesText, rules, noSwaps, details, draw, wishes: kept } satisfies Stored));
+      else {
+        const value: Stored = { names: namesText, rules, noSwaps, details, draw, wishes: kept, previous, avoidPrev };
+        localStorage.setItem(STORE_KEY, JSON.stringify(value));
+      }
     } catch { /* private browsing, storage full */ }
-  }, [loaded, namesText, rules, noSwaps, details, draw, wishes]);
+  }, [loaded, namesText, rules, noSwaps, details, draw, wishes, previous, avoidPrev]);
 
   const names = useMemo(() => parseNames(namesText), [namesText]);
   const dupes = useMemo(() => duplicateNames(names), [names]);
@@ -524,14 +715,41 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   const importNames = useCallback((entries: ImportedEntry[]) => {
     setNamesText(entries.map((e) => e.pseudo.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n"));
     setError("");
+    setNotice("");
   }, []);
   // Rules whose two people are still in the list.
   const liveRules = useMemo(
     () => rules.filter((r) => names.some((n) => sameName(n, r.a)) && names.some((n) => sameName(n, r.b))),
     [rules, names],
   );
-  const stamp = useMemo(() => stampOf(names, liveRules, noSwaps, details, wishes), [names, liveRules, noSwaps, details, wishes]);
-  const stale = !!draw && draw.stamp !== stamp;
+  // The pairs of the previous draw whose two people are still in the list.
+  const prevLive = useMemo(() => pairsAmong(previous, names), [previous, names]);
+  const avoiding = avoidPrev && prevLive.length > 0;
+  const stamp = useMemo(
+    () => stampOf(names, liveRules, noSwaps, details, wishes, avoiding && previous ? previous.at : 0),
+    [names, liveRules, noSwaps, details, wishes, avoiding, previous],
+  );
+  const stale = !!draw && !madeFrom(draw, stamp);
+  // A draw of an earlier season is drawn again, not updated.
+  const lastSeason = !!draw && Date.now() - draw.at > SEASON;
+
+  // What changed since the draw, for the organiser to see before updating.
+  const change = useMemo(() => {
+    if (!draw || !stale) return null;
+    const here = (n: string) => names.some((m) => sameName(m, n));
+    const shown = shownBy(draw);
+    const wishesChanged = draw.names.some((n) => here(n) && (shown.wishes[nameKey(n)] ?? "") !== (wishes[nameKey(n)] ?? "").trim());
+    // The rules: the stamp the draw would have today with its own names, details and wishes.
+    const ownRules = liveRules.filter((r) => draw.names.some((n) => sameName(n, r.a)) && draw.names.some((n) => sameName(n, r.b)));
+    const ownAvoid = avoidPrev && previous && pairsAmong(previous, draw.names).length ? previous.at : 0;
+    return {
+      gone: draw.names.filter((n) => !here(n)),
+      added: names.filter((n) => !draw.names.some((m) => sameName(m, n))),
+      details: JSON.stringify(shown.details) !== JSON.stringify(trimDetails(details)),
+      wishes: wishesChanged,
+      rules: !madeFrom(draw, stampOf(draw.names, ownRules, noSwaps, shown.details, shown.wishes, ownAvoid)),
+    };
+  }, [draw, stale, names, liveRules, noSwaps, details, wishes, avoidPrev, previous]);
 
   const wheelNames = names.length > 0 ? names.slice(0, 60) : t.examples;
   const participants = useMemo(() => wheelNames.map((pseudo) => ({ pseudo, weight: 1 })), [wheelNames]);
@@ -556,16 +774,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     });
   }, []);
 
-  const run = useCallback(() => {
-    setAsk("");
-    const issue = problem();
-    if (issue) {
-      setError(issue);
-      setTab("group");
-      requestAnimationFrame(() => namesRef.current?.focus());
-      return;
-    }
-    const index = (name: string) => names.findIndex((n) => sameName(n, name));
+  // The rules as [giver, receiver] positions in `list`, with the pairs of the
+  // previous draw that nobody may draw again.
+  const exclusionsFor = useCallback((list: string[], prevPairs: [string, string][]) => {
+    const index = (name: string) => list.findIndex((n) => sameName(n, name));
     const exclusions: Exclusion[] = [];
     for (const r of liveRules) {
       const a = index(r.a);
@@ -574,20 +786,55 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
       exclusions.push([a, b]);
       if (r.both) exclusions.push([b, a]);
     }
-    const result = drawSanta(names.length, { exclusions, noSwaps });
+    for (const [g, r] of prevPairs) {
+      const a = index(g);
+      const b = index(r);
+      if (a >= 0 && b >= 0 && a !== b) exclusions.push([a, b]);
+    }
+    return exclusions;
+  }, [liveRules]);
+
+  /** A new draw. `avoidChoice`: the answer to "nobody draws the same person as in this draw?" when it was asked. */
+  const run = useCallback((avoidChoice?: boolean) => {
+    setAskError("");
+    const issue = problem();
+    if (issue) {
+      setAsk("");
+      setError(issue);
+      setTab("group");
+      requestAnimationFrame(() => namesRef.current?.focus());
+      return;
+    }
+    // The draw being replaced becomes "the previous draw" once its links went out.
+    const prev: Previous | null = draw && wasUsed(draw) ? { at: draw.at, pairs: pairsOf(draw) } : previous;
+    const avoid = (avoidChoice ?? avoidPrev) && !!prev;
+    const prevPairs = avoid ? pairsAmong(prev, names) : [];
+    const result = drawSanta(names.length, { exclusions: exclusionsFor(names, prevPairs), noSwaps });
     // (compared with false: the type narrows without strict null checks too)
     if (result.ok === false) {
-      setError(result.reason === "few" ? t.needThree : result.reason === "impossible" ? t.impossible : t.hard);
+      // Only last time's pairs stand in the way: said where the choice was made.
+      if (prevPairs.length && avoidChoice !== undefined && drawSanta(names.length, { exclusions: exclusionsFor(names, []), noSwaps }).ok) {
+        setAskError(t.impossiblePrev);
+        return;
+      }
+      setAsk("");
+      setError(result.reason === "few" ? t.needThree : result.reason === "impossible" ? (prevPairs.length ? t.impossiblePrev : t.impossible) : t.hard);
       setTab("group");
       return;
     }
-    const d = { title: details.title.trim(), budget: details.budget.trim(), date: details.date, note: details.note.trim() };
+    const d = trimDetails(details);
     const codes = names.map((from, i) => {
       const to = names[result.to[i]];
       return encodeTicket({ from, to, wheel: wheelFor(names, i, result.to[i]), ...d, wish: (wishes[nameKey(to)] ?? "").trim() });
     });
-    setDraw({ names, to: result.to, codes, sent: names.map(() => false), at: Date.now(), stamp });
+    setPrevious(prev);
+    setAvoidPrev(avoid);
+    setDraw({
+      names, to: result.to, codes, sent: names.map(() => false), at: Date.now(),
+      stamp: stampOf(names, liveRules, noSwaps, details, wishes, prevPairs.length && prev ? prev.at : 0),
+    });
     setError("");
+    setNotice("");
     setAsk("");
     setSpoiler(false);
     setTab("links");
@@ -595,18 +842,75 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     setConfetti(true);
     if (soundAllowed()) playMusicBox("chime");
     showPanel();
-  }, [problem, names, liveRules, noSwaps, details, wishes, stamp, t, showPanel, playMusicBox]);
+  }, [problem, draw, previous, avoidPrev, names, exclusionsFor, liveRules, noSwaps, details, wishes, t, showPanel, playMusicBox]);
 
-  // "Draw names": straight away the first time, after a confirmation once links exist.
-  const launch = useCallback(() => {
-    if (draw) {
-      setTab("links");
-      setAsk("redraw");
-      setDoneOpen(false);
+  // The group changed after the draw: everyone keeps the name they drew,
+  // except the people the change affects (lib/santaUpdate.ts).
+  const update = useCallback(() => {
+    if (!draw) return;
+    const issue = problem();
+    if (issue) {
+      setError(issue);
+      setTab("group");
+      requestAnimationFrame(() => namesRef.current?.focus());
       return;
     }
-    run();
-  }, [draw, run]);
+    const res = mendDraw({ oldNames: draw.names, oldTo: draw.to, names, exclusions: exclusionsFor(names, avoiding ? prevLive : []), noSwaps });
+    if (res.ok === false) {
+      setError(res.reason === "few" ? t.needThree : res.reason === "impossible" ? t.impossible : t.hard);
+      setTab("group");
+      return;
+    }
+    const d = trimDetails(details);
+    const ticketOf = (g: number): SantaTicket => {
+      const to = names[res.to[g]];
+      return { from: names[g], to, wheel: [], ...d, wish: (wishes[nameKey(to)] ?? "").trim() };
+    };
+    const before = names.map((n) => draw.names.findIndex((m) => sameName(m, n)));
+    const diffs = names.map((_, g) => ticketDiff(before[g] >= 0 ? decodeTicket(draw.codes[before[g]]) : null, ticketOf(g)));
+    const { quiet, renew } = renewal({
+      oldNames: draw.names, oldTo: draw.to, names,
+      changed: diffs.map((x) => x.any), changedBesidesReceiver: diffs.map((x) => x.besidesReceiver),
+    });
+    const fresh = new Set(renew);
+    const keep = (g: number) => !fresh.has(g) && before[g] >= 0;
+    setDraw({
+      names,
+      to: res.to,
+      codes: names.map((_, g) => (keep(g) ? draw.codes[before[g]] : encodeTicket({ ...ticketOf(g), wheel: wheelFor(names, g, res.to[g]) }))),
+      sent: names.map((_, g) => (keep(g) ? draw.sent[before[g]] : false)),
+      renewed: names.map((_, g) => (keep(g) ? !!draw.renewed?.[before[g]] : true)),
+      at: draw.at,
+      updated: renew.length ? Date.now() : draw.updated,
+      stamp,
+    });
+    setError("");
+    setAsk("");
+    setSpoiler(false);
+    setTab("links");
+    setNotice(quiet ? t.updatedQuiet(renew.length) : t.updatedAll(names.length - res.moved.length, names.length));
+    showPanel();
+  }, [draw, problem, names, exclusionsFor, avoiding, prevLive, noSwaps, details, wishes, stamp, t, showPanel]);
+
+  const askRedraw = useCallback(() => {
+    // a new season: by default, nobody draws the person they had last time
+    setAskAvoid(lastSeason || avoidPrev);
+    setAskError("");
+    setAsk("redraw");
+  }, [lastSeason, avoidPrev]);
+
+  // The big button: the first draw at once; then the update of a changed
+  // group; otherwise a new draw, after a confirmation since links exist.
+  const launch = useCallback(() => {
+    if (!draw) {
+      run();
+      return;
+    }
+    setDoneOpen(false);
+    setTab("links");
+    if (stale && !lastSeason) update();
+    else askRedraw();
+  }, [draw, run, stale, lastSeason, update, askRedraw]);
 
   const eraseAll = useCallback(() => {
     setNamesText("");
@@ -615,6 +919,9 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     setDetails(EMPTY_DETAILS);
     setWishes({});
     setDraw(null);
+    setPrevious(null);
+    setAvoidPrev(false);
+    setNotice("");
     setAsk("");
     setSpoiler(false);
     setError("");
@@ -622,6 +929,36 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     setTab("group");
     requestAnimationFrame(() => namesRef.current?.focus());
   }, []);
+
+  // The organiser's copy: this browser's group and draw, as a private link.
+  const copyOfGroup = useCallback((): SantaCopy => {
+    const shown = draw ? shownBy(draw) : null;
+    return {
+      namesText, rules, noSwaps, details, wishes, previous, avoidPrev,
+      draw: draw && shown ? {
+        names: draw.names, to: draw.to, sent: draw.sent, renewed: draw.renewed ?? draw.names.map(() => false),
+        at: draw.at, updated: draw.updated,
+        stamp: draw.stamp.startsWith("#") ? draw.stamp : fingerprint(draw.stamp),
+        shown: shown.details, wishes: shown.byReceiver,
+      } : null,
+    };
+  }, [namesText, rules, noSwaps, details, wishes, previous, avoidPrev, draw]);
+  const keepLink = useMemo(
+    () => (draw && typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}#${COPY_PARAM}=${encodeCopy(copyOfGroup())}` : ""),
+    [draw, copyOfGroup],
+  );
+  const keepTimer = useRef<number>();
+  const keepCopy = useCallback(async (which: "this" | "local") => {
+    if (!keepLink || !(await copyText(keepLink))) return;
+    setKeepCopied(which);
+    window.clearTimeout(keepTimer.current);
+    keepTimer.current = window.setTimeout(() => setKeepCopied(""), 2200);
+  }, [keepLink]);
+  const keepShare = useCallback(async () => {
+    if (!keepLink) return;
+    try { await navigator.share({ text: t.keepMessage(details.title.trim(), keepLink) }); } catch { /* closed */ }
+  }, [keepLink, details.title, t]);
+  useEffect(() => () => window.clearTimeout(keepTimer.current), []);
 
   const linkOf = useCallback((i: number) => {
     if (!draw) return "";
@@ -693,13 +1030,14 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
     });
     setRuleB("");
     setError("");
+    setNotice("");
   }, [ruleA, ruleB, ruleBoth]);
 
   // A participant's page.
   if (mode.kind === "reveal") {
     return (
       <div className="santa santa-revealer">
-        <Reveal ticket={mode.ticket} code={mode.code} t={t} onOrganize={organize} />
+        <Reveal ticket={mode.ticket} code={mode.code} t={t} onOrganize={organize} tagLines={tagLines?.length ? tagLines : undefined} />
       </div>
     );
   }
@@ -728,14 +1066,64 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   }
 
   const sentCount = draw ? draw.sent.filter(Boolean).length : 0;
-  const drawnWhen = draw
-    ? (() => {
-        try { return new Intl.DateTimeFormat(t.locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(draw.at)); }
-        catch { return new Date(draw.at).toLocaleString(); }
-      })()
-    : "";
-  const launchLabel = draw ? t.redraw : t.draw;
+  const when = (at: number, time: boolean) => {
+    try { return new Intl.DateTimeFormat(t.locale, time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(new Date(at)); }
+    catch { return new Date(at).toLocaleString(); }
+  };
+  const drawnWhen = draw ? when(draw.at, true) : "";
+  // A changed group: the big button updates the links; a new draw is asked for in the list.
+  const updating = !!draw && stale && !lastSeason;
+  const launchLabel = !draw ? t.draw : updating ? t.update : t.redraw;
   const ruleChoices = names.filter((n, i) => names.findIndex((m) => sameName(m, n)) === i);
+  const edited = () => { setError(""); setNotice(""); };
+  const rulesCount = liveRules.length + (noSwaps ? 1 : 0) + (avoiding ? 1 : 0);
+  const usedDraw = !!draw && wasUsed(draw);
+  const title = details.title.trim();
+  const keepMail = keepLink
+    ? `mailto:?subject=${encodeURIComponent(t.keepSubject(title))}&body=${encodeURIComponent(t.keepMessage(title, keepLink))}`
+    : "";
+
+  // A copy of a draw opened from its link, before it replaces this browser's group.
+  if (incoming) {
+    const copyOf = "copy" in incoming ? incoming.copy : null;
+    const count = copyOf ? (copyOf.draw ? copyOf.draw.names.length : parseNames(copyOf.namesText).length) : 0;
+    return (
+      <div className="ws-bleed santa santa-organizer">
+        <div className="santa-restore" role="dialog" aria-labelledby="santa-restore-title">
+          <p className="santa-kicker">{t.rvKicker}</p>
+          <h2 id="santa-restore-title" className="santa-restore-title">{copyOf ? t.restoreTitle : t.restoreBadTitle}</h2>
+          {copyOf ? (
+            <>
+              <div className="santa-restore-card">
+                {/* (a group without a title is told by its first names) */}
+                <p className="santa-restore-name">{copyOf.details.title.trim() || firstNames(copyOf, t.locale)}</p>
+                <p className="santa-restore-meta">
+                  {t.count(count)}{copyOf.draw ? ` · ${t.drawnAt(when(copyOf.draw.at, false))}` : ""}
+                </p>
+              </div>
+              <p className="santa-restore-text">{t.restoreReplace(`${title || t.rvKicker} (${t.count(names.length)})`)}</p>
+              <div className="santa-restore-acts">
+                <button type="button" className="btn-launch" onClick={() => applyCopy(copyOf)} autoFocus>{t.restoreYes}</button>
+                <button type="button" className="santa-btn" onClick={() => setIncoming(null)}>{t.restoreNo}</button>
+              </div>
+              {keepLink && (
+                <button type="button" className="santa-link" onClick={() => keepCopy("local")}>
+                  <span aria-live="polite">{keepCopied === "local" ? t.keepCopied : t.restoreSaveFirst}</span>
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="santa-restore-text">{t.restoreBad}</p>
+              <div className="santa-restore-acts">
+                <button type="button" className="santa-btn is-main" onClick={() => setIncoming(null)} autoFocus>{t.close}</button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ws-bleed santa santa-organizer">
@@ -789,6 +1177,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
 
           {tab === "group" && (
             <div className="ws-panel-body" role="tabpanel" id="santa-pane-group" aria-labelledby="santa-tab-group">
+              {notice && !draw && <p className="santa-notice" role="status">{notice}</p>}
               <div className="santa-field ws-fill">
                 <div className="santa-label-row">
                   <label htmlFor="santa-names" className="santa-label">{t.namesLabel}</label>
@@ -802,7 +1191,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   ref={namesRef}
                   className="santa-input santa-names"
                   value={namesText}
-                  onChange={(e) => { setNamesText(e.target.value); setError(""); }}
+                  onChange={(e) => { setNamesText(e.target.value); edited(); }}
                   placeholder={t.examples.slice(0, 4).join("\n") + "\n…"}
                   rows={8}
                   spellCheck={false}
@@ -815,7 +1204,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
               {error && <p id="santa-error" className="santa-error" role="alert">{error}</p>}
 
               <details className="santa-more">
-                <summary>{t.rulesTitle}{liveRules.length + (noSwaps ? 1 : 0) > 0 && <span className="panel-tab-count">{liveRules.length + (noSwaps ? 1 : 0)}</span>}</summary>
+                <summary>{t.rulesTitle}{rulesCount > 0 && <span className="panel-tab-count">{rulesCount}</span>}</summary>
                 <div className="santa-more-body">
                   <p className="santa-sub">{t.exclTitle}</p>
                   <p className="santa-fine">{ruleChoices.length < 2 ? t.exclEmpty : t.exclHint}</p>
@@ -824,7 +1213,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                       {liveRules.map((r) => (
                         <li key={`${r.a}|${r.b}`}>
                           <span>{r.a} <i aria-hidden="true">{r.both ? "⇄" : "→"}</i><span className="sr-only"> {t.exclMid} </span> {r.b}{r.both && <span className="sr-only"> ({t.exclBoth})</span>}</span>
-                          <button type="button" onClick={() => setRules((list) => list.filter((x) => x !== r))} aria-label={t.exclRemove(r.a, r.b)}>×</button>
+                          <button type="button" onClick={() => { setRules((list) => list.filter((x) => x !== r)); edited(); }} aria-label={t.exclRemove(r.a, r.b)}>×</button>
                         </li>
                       ))}
                     </ul>
@@ -849,8 +1238,14 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   )}
                   <label className="santa-switch-row">
                     <span>{t.noSwaps}</span>
-                    <input type="checkbox" className="switch" role="switch" checked={noSwaps} onChange={(e) => { setNoSwaps(e.target.checked); setError(""); }} />
+                    <input type="checkbox" className="switch" role="switch" checked={noSwaps} onChange={(e) => { setNoSwaps(e.target.checked); edited(); }} />
                   </label>
+                  {previous && prevLive.length > 0 && (
+                    <label className="santa-switch-row">
+                      <span>{t.avoidPrev(dayOf(previous.at, t.locale))}</span>
+                      <input type="checkbox" className="switch" role="switch" checked={avoidPrev} onChange={(e) => { setAvoidPrev(e.target.checked); edited(); }} />
+                    </label>
+                  )}
                 </div>
               </details>
 
@@ -876,7 +1271,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                             placeholder={i === 0 ? t.wishPh : undefined}
                             aria-label={t.wishFor(n)}
                             autoComplete="off"
-                            onChange={(e) => setWishes((w) => ({ ...w, [nameKey(n)]: e.target.value }))}
+                            onChange={(e) => { setWishes((w) => ({ ...w, [nameKey(n)]: e.target.value })); edited(); }}
                           />
                         </li>
                       ))}
@@ -892,24 +1287,24 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   <div className="santa-field">
                     <label htmlFor="santa-title" className="santa-label">{t.fTitle}</label>
                     <input id="santa-title" className="santa-input" value={details.title} maxLength={TITLE_MAX} placeholder={t.fTitlePh} autoComplete="off"
-                      onChange={(e) => setDetails((d) => ({ ...d, title: e.target.value }))} />
+                      onChange={(e) => { setDetails((d) => ({ ...d, title: e.target.value })); edited(); }} />
                   </div>
                   <div className="santa-two">
                     <div className="santa-field">
                       <label htmlFor="santa-budget" className="santa-label">{t.fBudget}</label>
                       <input id="santa-budget" className="santa-input" value={details.budget} maxLength={BUDGET_MAX} placeholder={t.fBudgetPh} autoComplete="off"
-                        onChange={(e) => setDetails((d) => ({ ...d, budget: e.target.value }))} />
+                        onChange={(e) => { setDetails((d) => ({ ...d, budget: e.target.value })); edited(); }} />
                     </div>
                     <div className="santa-field">
                       <label htmlFor="santa-date" className="santa-label">{t.fDate}</label>
                       <input id="santa-date" type="date" className="santa-input" value={details.date}
-                        onChange={(e) => setDetails((d) => ({ ...d, date: e.target.value }))} />
+                        onChange={(e) => { setDetails((d) => ({ ...d, date: e.target.value })); edited(); }} />
                     </div>
                   </div>
                   <div className="santa-field">
                     <label htmlFor="santa-note" className="santa-label">{t.fNote}</label>
                     <textarea id="santa-note" className="santa-input" rows={2} value={details.note} maxLength={NOTE_MAX} placeholder={t.fNotePh}
-                      onChange={(e) => setDetails((d) => ({ ...d, note: e.target.value }))} />
+                      onChange={(e) => { setDetails((d) => ({ ...d, note: e.target.value })); edited(); }} />
                   </div>
                 </div>
               </details>
@@ -925,9 +1320,30 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   <div className="santa-links-head">
                     <p className="santa-sub">{t.drawnAt(drawnWhen)}</p>
                     <p className="santa-count" role="status">{t.sentCount(sentCount, draw.names.length)}</p>
+                    {draw.updated && <p className="santa-updated">{t.updatedOn(when(draw.updated, false))}</p>}
                   </div>
+                  {notice && <p className="santa-notice" role="status">{notice}</p>}
+                  {lastSeason && <p className="santa-stale">{t.oldDraw(dayOf(draw.at, t.locale))}</p>}
+                  {stale && change && !lastSeason ? (
+                    <div className="santa-change">
+                      <p className="santa-change-title" role="status">{t.changedTitle}</p>
+                      <ul className="santa-change-list">
+                        {change.gone.length > 0 && <li>{t.changedGone(listOf(change.gone, t.locale), change.gone.length)}</li>}
+                        {change.added.length > 0 && <li>{t.changedAdded(listOf(change.added, t.locale), change.added.length)}</li>}
+                        {change.details && <li>{t.changedDetails}</li>}
+                        {change.wishes && <li>{t.changedWishes}</li>}
+                        {change.rules && <li>{t.changedRules}</li>}
+                      </ul>
+                      <div className="santa-change-acts">
+                        <button type="button" className="santa-btn is-main" onClick={update}>{t.update}</button>
+                        <button type="button" className="santa-btn" onClick={askRedraw}>{t.redrawAll}</button>
+                      </div>
+                      <p className="santa-fine">{t.updateHint}</p>
+                    </div>
+                  ) : stale ? (
+                    <p className="santa-stale" role="status">{t.stale}</p>
+                  ) : null}
                   <p className="santa-fine">{t.linksIntro}</p>
-                  {stale && <p className="santa-stale" role="status">{t.stale}</p>}
                   <button type="button" className="santa-btn santa-group" onClick={copyGroup}>
                     <span aria-live="polite">{groupCopied ? t.groupCopied : t.groupCopy}</span>
                   </button>
@@ -941,7 +1357,9 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                             <label className="santa-who">
                               <input type="checkbox" checked={draw.sent[i]} onChange={(e) => markSent(i, e.target.checked)} aria-label={t.markSent(name)} />
                               <span className="santa-who-name">{name}</span>
-                              {draw.sent[i] && <span className="santa-sent">{t.sentTag}</span>}
+                              {draw.sent[i]
+                                ? <span className="santa-sent">{t.sentTag}</span>
+                                : draw.renewed?.[i] && <span className="santa-sent is-new">{t.newTag}</span>}
                             </label>
                             <button type="button" className="santa-link santa-here" onClick={() => { setDoneOpen(false); setHandover(i); window.scrollTo(0, 0); }}>{t.showHere}</button>
                           </div>
@@ -962,6 +1380,20 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                     })}
                   </ul>
 
+                  {/* The organiser's copy: the draw survives a browser that forgets it. */}
+                  <div className="santa-keep">
+                    <p className="santa-keep-title">{t.keepTitle}</p>
+                    <p className="santa-fine">{t.keepText}</p>
+                    <div className="santa-acts">
+                      {canShare && <button type="button" className="santa-btn is-main" onClick={keepShare}>{t.keepSend}</button>}
+                      <button type="button" className={`santa-btn ${canShare ? "" : "is-main"}`} onClick={() => keepCopy("this")}>
+                        <span aria-live="polite">{keepCopied === "this" ? t.keepCopied : t.keepCopy}</span>
+                      </button>
+                      {/* (a mail app cuts addresses that are too long) */}
+                      {!canShare && keepMail && keepMail.length < 1900 && <a className="santa-btn" href={keepMail}>{t.keepMail}</a>}
+                    </div>
+                  </div>
+
                   <details className="santa-more" onToggle={(e) => { if (!(e.currentTarget as HTMLDetailsElement).open) setSpoiler(false); }}>
                     <summary>{t.spoilerTitle}</summary>
                     <div className="santa-more-body">
@@ -981,8 +1413,15 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   {ask === "redraw" && (
                     <div ref={askRef} className="santa-ask" role="alertdialog" aria-label={t.redraw}>
                       <p>{t.redrawWarn}</p>
+                      {usedDraw && (
+                        <label className="santa-check">
+                          <input type="checkbox" checked={askAvoid} onChange={(e) => { setAskAvoid(e.target.checked); setAskError(""); }} />
+                          <span>{t.avoidThis}</span>
+                        </label>
+                      )}
+                      {askError && <p className="santa-error" role="alert">{askError}</p>}
                       <div>
-                        <button type="button" className="santa-btn is-main" onClick={run} autoFocus>{t.redrawYes}</button>
+                        <button type="button" className="santa-btn is-main" onClick={() => run(usedDraw ? askAvoid : undefined)} autoFocus>{t.redrawYes}</button>
                         <button type="button" className="santa-btn" onClick={() => setAsk("")}>{t.cancel}</button>
                       </div>
                     </div>
@@ -998,7 +1437,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
                   )}
                   {ask === "" && (
                     <div className="santa-after">
-                      <button type="button" className="santa-btn" onClick={() => setAsk("redraw")}>{t.redraw}</button>
+                      <button type="button" className="santa-btn" onClick={askRedraw}>{t.redraw}</button>
                       <button type="button" className="santa-link" onClick={() => setAsk("erase")}>{t.startOver}</button>
                     </div>
                   )}
@@ -1014,7 +1453,7 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
               <div className="ws-launch-desk">
                 <button type="button" className="btn-launch" onClick={launch}>{launchLabel}</button>
               </div>
-              <p className="santa-fine">{t.drawFoot}</p>
+              <p className="santa-fine">{updating ? t.updateHint : t.drawFoot}</p>
             </div>
           )}
         </aside>
@@ -1024,9 +1463,10 @@ const SecretSantaInner = ({ lang }: { lang: string }) => {
   );
 };
 
-const SecretSantaIsland = ({ lang = "en" }: { lang?: string }) => (
+/** `tagLines`: the page's card lines, offered on a participant's printed gift tag. */
+const SecretSantaIsland = ({ lang = "en", tagLines }: { lang?: string; tagLines?: string[] }) => (
   <LanguageProvider initial={lang}>
-    <SecretSantaInner lang={lang} />
+    <SecretSantaInner lang={lang} tagLines={tagLines} />
   </LanguageProvider>
 );
 

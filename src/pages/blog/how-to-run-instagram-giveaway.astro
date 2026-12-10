@@ -1,298 +1,212 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
-import HeaderIsland from '@/components/HeaderIsland';
-import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+// Instagram giveaways, feed and Stories (the former Stories guide redirects to
+// #stories). Instagram's rules are quoted from its Help Center page, read in
+// December 2026. The tool steps match /instagram-giveaway-picker.
+import Guide from './_Guide.astro';
 import AdPlaceholder from '@/components/AdPlaceholder';
-import RelatedPosts from '@/components/RelatedPosts.astro';
-import { ArrowRight, CheckCircle, AlertCircle, Trophy, Share2, Users, Star } from 'lucide-react';
 
-const title = "How to Run a Fair Instagram Giveaway: Complete 2026 Guide";
-const description = "Step-by-step guide to running a legitimate Instagram giveaway. Learn how to pick a random winner from comments fairly, avoid cheating, and grow your audience.";
-const canonical = "/blog/how-to-run-instagram-giveaway";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "How to Run a Fair Instagram Giveaway: Complete 2026 Guide",
-  "description": "Step-by-step guide to running a legitimate Instagram giveaway and picking a random winner from comments fairly.",
-  "author": { "@type": "Person", "name": "Real Wheel Picker Editorial Team", "url": "https://realwheelpicker.com/about" },
-  "publisher": { "@type": "Organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
-  "datePublished": "2025-01-15",
-  "dateModified": "2026-03-01",
-  "image": "https://realwheelpicker.com/og-default.png",
-  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://realwheelpicker.com/blog/how-to-run-instagram-giveaway" },
+const slug = "/blog/how-to-run-instagram-giveaway";
+const IG_RULES = "https://help.instagram.com/179379842258600";
+
+const TOC = [
+  { id: "rules", label: "What Instagram's rules ask" },
+  { id: "format", label: "Feed post, Reel or Stories?" },
+  { id: "caption", label: "A caption you can copy" },
+  { id: "stories", label: "Instagram Stories giveaways" },
+  { id: "collect", label: "Collect every comment" },
+  { id: "draw", label: "Draw the winner and backups" },
+  { id: "announce", label: "Announce and deliver" },
+  { id: "checklist", label: "Checklist" },
+];
+
+const FORMATS = [
+  { f: "Feed post or Reel, comment to enter", good: "Most giveaways. Comments are public, timestamped and can all be collected, so the list of entrants can be shown.", watch: "Ask for an answer to a question rather than \"done\": the comments become worth reading, and bots stand out." },
+  { f: "Stories, reply or DM a keyword", good: "Small accounts and short campaigns: one day, one keyword, people who already watch your Stories.", watch: "Replies land in your messages, and requests from accounts you do not follow go to Message requests. Nothing is public, so publish the entrant list yourself." },
+  { f: "Stories, poll or quiz sticker", good: "A light, one-tap entry: everyone who answers is in.", watch: "Responses are only visible to you for a limited time after posting: screenshot the list before it goes, or you cannot show who entered." },
+  { f: "Collab post with a brand", good: "Two audiences at once: the post appears on both profiles and the comments are shared.", watch: "Say who runs the giveaway, who picks the winner and who ships the prize." },
+];
+
+const CHECK = [
+  "Prize chosen, value known, in stock or confirmed by the supplier",
+  "Who may enter: minimum age, countries you ship to, staff excluded",
+  "One entry action you can check (a comment), tag rules decided",
+  "Closing date and time with a time zone, draw date",
+  "Caption with the release of Instagram and the non-affiliation line",
+  "Full rules linked from the caption or your bio",
+  "Winners and backups decided, claim deadline set (48 to 72 hours)",
+  "Screen recorder ready, or an official draw for a valuable prize",
+  "Announcement post or Story and message to the winner drafted",
+];
+
+const FAQ = [
+  { q: "What does Instagram require for a giveaway?", a: "Instagram makes the organizer responsible for the giveaway's lawful operation, including the official rules and eligibility. Every promotion must include a complete release of Instagram by each entrant and a statement that the promotion is not sponsored, endorsed or administered by, or associated with, Instagram. You must not tag content inaccurately or ask people to." },
+  { q: "Is \"tag a friend to enter\" allowed on Instagram?", a: "Instagram's promotion guidelines do not forbid tagging friends in comments; what they forbid is inaccurate tagging, such as asking people to tag themselves in a photo they are not in. On Facebook the rule is different: \"tag your friends in this post to enter\" is not permitted." },
+  { q: "How do I pick a random winner from Instagram comments?", a: "On a computer, open the post on instagram.com and click the bookmark of the <a href=\"/instagram-giveaway-picker\">Instagram giveaway picker</a>: it loads every comment and opens the picker with the commenters. Apply your rules (tags required, one entry per account), then draw the winner and backups while recording your screen." },
+  { q: "Can I check that the winner follows me?", a: "Comments do not show who follows you or liked the post, and checking every entrant is rarely practical. Check the winner's profile before announcing, and go to the first backup if they do not meet the rules." },
+  { q: "How long should an Instagram giveaway run?", a: "Long enough for your usual audience to see it, often three to seven days for a feed post and a single day for a Stories giveaway. Whatever you pick, state the closing time with its time zone." },
+  { q: "How do I run a giveaway from Instagram Stories?", a: "Ask for a reply or a direct message with a keyword, collect the usernames as they arrive (Stories expire after 24 hours), and save the list. Paste it into the <a href=\"/giveaway-picker\">giveaway picker</a>, draw on screen and post the recording as a new Story." },
+];
+
+const CTA = {
+  title: "Draw your Instagram winner",
+  text: "Every comment of your post in one click, your rules applied, winners and backups drawn. Free, no login.",
+  primary: { href: "/instagram-giveaway-picker", label: "Instagram giveaway picker" },
+  secondary: { href: "/wheel-spinner-for-presentations", label: "Official draw with certificate" },
 };
 
-const entryMethods = [
-  { rank: "1", method: "Tag friends in comments", desc: "Each tagged friend sees your post. 2–3 tags per entry is the sweet spot — more feels spammy.", impact: "Very High" },
-  { rank: "2", method: "Follow your account", desc: "Ensures new followers. Always combine with other requirements so entries have real value.", impact: "High" },
-  { rank: "3", method: "Like the post", desc: "Easy barrier, boosts engagement signal to the algorithm immediately.", impact: "High" },
-  { rank: "4", method: "Share to Stories", desc: "Exponential reach. Ask for screenshot as proof to count as a valid entry.", impact: "Very High" },
-  { rank: "5", method: "Comment with a specific word/emoji", desc: "Makes it easy to filter and count eligible entries when picking a winner.", impact: "Medium" },
-];
-
-const mistakes = [
-  { mistake: "Picking a winner manually", fix: "Always use a verifiable random tool like Real Wheel Picker — and record the screen." },
-  { mistake: "Running the giveaway for too long", fix: "3–5 days max. Longer giveaways lose momentum and attract fake accounts." },
-  { mistake: "Prizes irrelevant to your niche", fix: "An iPhone attracts everyone but converts nobody. A niche-specific prize attracts your ideal follower." },
-  { mistake: "No winner announcement", fix: "Always announce. Followers who didn't win will watch anyway, and it builds anticipation for next time." },
-  { mistake: "Not checking Instagram's promotion guidelines", fix: "Read Instagram's official promotions policy before running any giveaway to stay compliant." },
-];
-
-const checklist = [
-  "Prize chosen — relevant to your niche and audience",
-  "Entry requirements defined (follow, like, tag X friends)",
-  "End date set (3–5 days from now)",
-  "Caption includes Instagram non-affiliation disclaimer",
-  "Eligibility clearly stated (age, country, language)",
-  "Caption includes how and when winner will be chosen",
-  "Real Wheel Picker bookmarked for winner selection",
-  "Screen recording software ready (Loom, QuickTime, etc.)",
-  "Winner announced publicly within 24h of giveaway end",
-  "DM sent to winner with prize instructions",
+const SOURCES = [
+  { label: "Instagram Help Center: guidelines for promotions on Instagram", href: IG_RULES, note: "checked in December 2026; the page needs a browser, its wording was confirmed with Gleam's summary" },
+  { label: "Gleam: Instagram giveaway rules and guidelines", href: "https://gleam.io/blog/instagram-giveaway-rules/", note: "read in December 2026" },
+  { label: "Meta: Pages, Groups and Events Policies, Promotions", href: "https://www.facebook.com/policies_center/pages_groups_events", note: "checked in December 2026; the page blocks automated readers, its wording was confirmed with the archived Facebook Pages Guidelines and Gleam's summary" },
 ];
 ---
 
-<Layout ogType="article" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
-<SchemaBreadcrumb items={[{ name: "Home", url: "https://realwheelpicker.com/" }, { name: "Blog", url: "https://realwheelpicker.com/blog" }, { name: title, url: `https://realwheelpicker.com${canonical}` }]} />
-  <div style="background: var(--gradient-bg)">
-    <HeaderIsland client:load />
-    <main class="article max-w-3xl mx-auto px-4 py-10 space-y-10">
+<Guide
+  slug={slug}
+  crumb="Instagram Giveaway"
+  h1="How to Run an Instagram Giveaway: Rules, Caption and a Fair Draw"
+  lede="An Instagram giveaway lives or dies on three things: a prize your followers want, rules they can read before entering, and a draw they can see. This guide follows the order of the work, from Instagram's own requirements to the message you send the winner, for feed posts, Reels and Stories."
+  toc={TOC}
+  faq={FAQ}
+  cta={CTA}
+  sources={SOURCES}
+>
+  <aside class="callout">
+    <p><strong>In short.</strong> Ask for a comment (an answer to a question, a friend tagged if you want), close at a stated time, put Instagram's two required lines in the caption, collect every comment, draw the winner and two backups on screen, and announce in a Story with the recording.</p>
+  </aside>
 
-      {/* Hero */}
-      <section class="space-y-4">
-        <div class="flex items-center gap-2 text-sm text-muted-foreground">
-          <a href="/blog" class="hover:text-primary transition-colors">Blog</a>
-          <span>/</span>
-          <span>Instagram Giveaway Guide</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-          How to Run a Fair Instagram Giveaway: Complete 2026 Guide
-        </h1>
-        <p class="text-lg text-muted-foreground leading-relaxed">
-          Instagram giveaways are one of the fastest ways to grow your following and engage your audience — but only if done right. A poorly run giveaway can destroy trust and even get your account flagged. This guide covers everything: setup, rules, picking a winner, and proof of fairness.
-        </p>
-        <div class="flex items-center gap-4 text-sm text-muted-foreground">
-          <span>8 min read</span>
-          <span>·</span>
-          <span>Updated March 2026</span>
-        </div>
-      </section>
+  <section id="rules" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">What Instagram's rules ask</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Instagram's <a href={IG_RULES} rel="noopener">guidelines for promotions</a> are short. If you use Instagram to run a contest or a sweepstakes, you are responsible for running it lawfully: the official rules, the terms and eligibility (age, residence), and any registration or approval the law requires for the giveaway and its prizes. Then two items every promotion must include:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li>a complete release of Instagram by each entrant;</li>
+      <li>an acknowledgement that the promotion is in no way sponsored, endorsed or administered by, or associated with, Instagram.</li>
+    </ul>
+    <p class="text-muted-foreground leading-relaxed">
+      One prohibition: you must not tag content inaccurately or encourage people to (for example, asking them to tag themselves in a photo they are not in). Tagging friends in a comment is not covered by that prohibition, unlike on Facebook, whose rules forbid “tag your friends in this post to enter”.
+    </p>
+    <p class="text-sm text-muted-foreground">Read in December 2026. The law of the countries you open the giveaway to applies on top: see the <a href="/blog/giveaway-legal-guide" class="link-ink">giveaway legal guide</a>.</p>
+  </section>
 
-      {/* Table of Contents */}
-      <section class="ruled space-y-3">
-        <h2 class="font-bold text-foreground">In this guide</h2>
-        <ol class="space-y-1 text-sm text-primary list-decimal list-inside">
-          <li><a href="#why-giveaways" class="hover:underline">Why Instagram giveaways work</a></li>
-          <li><a href="#rules" class="hover:underline">Setting up your giveaway rules</a></li>
-          <li><a href="#entry-methods" class="hover:underline">Best entry methods</a></li>
-          <li><a href="#pick-winner" class="hover:underline">How to pick a random winner from comments</a></li>
-          <li><a href="#announce" class="hover:underline">Announcing and verifying the winner</a></li>
-          <li><a href="#mistakes" class="hover:underline">Common mistakes to avoid</a></li>
-          <li><a href="#checklist" class="hover:underline">Complete giveaway checklist</a></li>
-        </ol>
-      </section>
-
-      {/* Section 1 */}
-      <section id="why-giveaways" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Why Instagram Giveaways Work</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          When structured correctly, Instagram giveaways can generate hundreds or even thousands of new followers within 24–72 hours. The mechanics are simple: you offer something valuable, ask followers to like, comment, or tag friends as entry requirements, and the Instagram algorithm amplifies the post because of high engagement.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          In our experience analyzing giveaway campaigns, accounts that run well-structured giveaways consistently see their largest follower spikes during the campaign window — often outpacing normal growth by a significant margin. The key metric Instagram's algorithm rewards is <em>saves and shares</em> — both of which naturally spike during giveaways.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground">What makes a giveaway go viral?</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> A prize that your specific audience genuinely wants</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> A "tag a friend" entry requirement (each tag = new potential follower)</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> A clear, transparent winner selection process</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Short duration (3–5 days maximum)</li>
-          </ul>
-        </div>
-      </section>
-
-      <AdPlaceholder position="after-use-cases" client:visible />
-
-      {/* Section 2 */}
-      <section id="rules" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Setting Up Your Giveaway Rules</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Instagram requires giveaways to include a clear disclaimer stating the promotion is not affiliated with or endorsed by Instagram. Skipping this can result in post removal or account action.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Your rules should clearly state: who is eligible (age, country), how to enter, what the prize is, the end date, and how the winner will be chosen and notified.
-        </p>
-        <div class="ruled space-y-3">
-          <p class="font-semibold text-foreground">Example caption template:</p>
-          <div class="bg-muted/30 rounded-lg p-4 text-sm text-muted-foreground font-mono leading-relaxed">
-            🎁 GIVEAWAY — [Prize name]!<br /><br />
-            To enter:<br />
-            1. Follow @yourhandle<br />
-            2. Like this post<br />
-            3. Tag 2 friends in the comments<br /><br />
-            Winner announced [date]. Open to residents of [country], 18+.<br />
-            This promotion is not affiliated with or endorsed by Instagram.
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3 */}
-      <section id="entry-methods" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Best Entry Methods (Ranked by Effectiveness)</h2>
-        <div class="space-y-3">
-          {entryMethods.map((item) => (
-            <div class="ruled flex gap-4">
-              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span class="text-primary font-bold text-sm">{item.rank}</span>
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <h3 class="font-semibold text-foreground">{item.method}</h3>
-                  <span class="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{item.impact}</span>
-                </div>
-                <p class="text-sm text-muted-foreground">{item.desc}</p>
-              </div>
-            </div>
+  <section id="format" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Feed post, Reel or Stories?</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Format</th><th scope="col">Good for</th><th scope="col">Watch out</th></tr>
+        </thead>
+        <tbody>
+          {FORMATS.map((r) => (
+            <tr>
+              <th scope="row" class="is-wrap">{r.f}</th>
+              <td>{r.good}</td>
+              <td>{r.watch}</td>
+            </tr>
           ))}
-        </div>
-      </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      Whatever the format, choose one entry action you can check. A comment can be collected; a follow, a like or a share can only be checked for the winner. Extra steps (“tag three friends, share to your Story, follow these five accounts”) mean fewer entries and more disputes about who completed what.
+    </p>
+  </section>
 
-      {/* Section 4 */}
-      <section id="pick-winner" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">How to Pick a Random Winner from Instagram Comments</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          This is where most creators make mistakes. Scrolling through comments and "randomly" picking someone is not random — it's biased. People who comment first or comment multiple times get more visibility. Your audience will notice.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          The correct method: collect all eligible usernames, paste them into a random picker tool, and let the algorithm choose. This is provably fair and you can record the screen for proof.
-        </p>
+  <section id="caption" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">A caption you can copy</h2>
+    <p class="text-muted-foreground leading-relaxed">Replace the brackets. Keep the last two lines as they are: they are the two items Instagram requires.</p>
+    <div class="callout">
+      <p class="text-sm text-muted-foreground">
+        GIVEAWAY: win [prize] (value [amount]).<br />
+        To enter: follow @[account] and comment [your question, e.g. "which colour would you pick?"]. Tagging a friend is welcome, not required. One entry per person; comments count until [day, date, time, time zone].<br />
+        The winner and two backups are drawn at random on [date] and announced in our Stories. The winner has 48 hours to answer our message, after which the first backup wins.<br />
+        Open to [countries], aged [18]+. [Staff and their families cannot enter.] Full rules: [link in bio].<br />
+        By entering, you release Instagram from all liability. This giveaway is not sponsored, endorsed or administered by, or associated with, Instagram.
+      </p>
+    </div>
+    <p class="text-muted-foreground leading-relaxed">
+      The full rules can sit on a page of your site or a public document: organizer, dates, eligibility, how to enter, the prize and its value, how the winner is drawn and contacted, the claim deadline, what happens to entrants' data. The <a href="/giveaway-rules-template">giveaway rules template</a> writes them from a short form. The <a href="/blog/giveaway-legal-guide">legal guide</a> lists what the law adds in the US, the UK, Canada and the EU.
+    </p>
+  </section>
 
-        <div class="ruled space-y-4">
-          <h3 class="text-lg font-semibold text-foreground flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-primary" /> Step-by-step: fair winner selection
-          </h3>
-          <ol class="space-y-3 text-muted-foreground">
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold flex-shrink-0">1</span>
-              <span>Collect all comments that meet your entry requirements (followed + tagged friends)</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold flex-shrink-0">2</span>
-              <span>Copy all eligible usernames into a list (one per line)</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold flex-shrink-0">3</span>
-              <span>Paste the list into <a href="/instagram-giveaway-picker" class="text-primary hover:underline">Real Wheel Picker's Instagram Giveaway tool</a></span>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold flex-shrink-0">4</span>
-              <span>Screen-record the spin so you have proof of the selection</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold flex-shrink-0">5</span>
-              <span>Share the recording in your Stories when announcing the winner</span>
-            </li>
-          </ol>
-        </div>
+  <section id="stories" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Instagram Stories giveaways</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      A Stories giveaway is quick and personal, and it disappears after 24 hours, along with the proof of who entered. The same rules apply as for a post (release and non-affiliation line, on a slide or behind a link), and the work is in keeping a trace.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">A five-slide sequence</h3>
+    <ol class="list-decimal pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>The prize</strong>, shown for real: a photo or a short video, its value.</li>
+      <li><strong>How to enter</strong>, one action: “reply WIN to this Story” or “DM us WIN”.</li>
+      <li><strong>Who and until when</strong>: age, countries, the closing time with its time zone.</li>
+      <li><strong>The fine print</strong>: the release of Instagram, the non-affiliation line, a link to the full rules.</li>
+      <li><strong>A reminder</strong> a few hours before closing, if you post more Stories that day.</li>
+    </ol>
+    <h3 class="text-lg font-semibold text-foreground">Keyword replies and DMs</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Replies to a Story arrive as direct messages; those from accounts you do not follow land in Message requests, so check both. Copy each username into a document as entries arrive, with the time, and stop at the closing minute. Count one entry per account, then paste the list into the <a href="/giveaway-picker">giveaway picker</a>.
+    </p>
+    <h3 class="text-lg font-semibold text-foreground">Stickers and reshares</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      With a poll or quiz sticker, everyone who answers is in: the answers are visible to you for a limited time after posting, so screenshot the list before it disappears. An Add Yours prompt or a reshare of your post spreads further, but entries are scattered across other people's Stories and expire with them: keep a note of every mention as it comes in. If you cannot keep that list, choose a comment or a keyword reply instead.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      Because a Stories giveaway leaves nothing public, publish the entrant list (or a screenshot of it) in a Story before the draw, then the recording of the draw itself.
+    </p>
+  </section>
 
-        <div class="text-center">
-          <a
-            href="/instagram-giveaway-picker"
-            class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
-          >
-            Use the Instagram Giveaway Picker <ArrowRight className="w-4 h-4" />
-          </a>
-        </div>
-      </section>
+  <AdPlaceholder position="mid-article-1" client:visible />
 
-      <AdPlaceholder position="after-winners" client:visible />
+  <section id="collect" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Collect every comment</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Scrolling and copying names by hand misses comments and takes an evening. On a computer, the <a href="/instagram-giveaway-picker">Instagram giveaway picker</a> does it with a bookmark: drag its button to your bookmarks bar once, open the giveaway post on instagram.com and click the bookmark. It loads the comments, pressing Load more until no new one appears (for up to about a minute and a half; click again on a very large post), then opens the picker with every commenter. It reads the page you already have open: no login to give, nothing sent to Instagram.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">Then set the rules you announced:</p>
+    <ul class="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
+      <li><strong>One account, one entry</strong>, the default: someone who commented five times is in once. If your rules gave one chance per comment, turn on Each comment is an entry.</li>
+      <li><strong>Tagged friends required</strong>: set 1, 2 or 3; comments with fewer tags are set aside, and tagging yourself or the organizer's account does not count.</li>
+      <li><strong>Your own account</strong> is left out automatically; add any account to exclude (staff, a partner brand).</li>
+    </ul>
+  </section>
 
-      {/* Section 5 */}
-      <section id="announce" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Announcing and Verifying the Winner</h2>
-        <p class="text-muted-foreground leading-relaxed">
-          Announce the winner publicly in a new post or Story within 24 hours of the giveaway ending. Tag them directly. Send a DM simultaneously so they don't miss it.
-        </p>
-        <p class="text-muted-foreground leading-relaxed">
-          Give winners 48–72 hours to respond. If they don't, you can legitimately pick a runner-up using the same random selection process. Document this in your announcement.
-        </p>
-        <div class="callout space-y-2">
-          <p class="font-semibold text-foreground flex items-center gap-2"><Share2 className="w-4 h-4 text-primary" /> Winner announcement best practices</p>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Post the screen recording of the wheel spin as proof</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Tag the winner in both the post and a Story</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Send a DM with delivery instructions</li>
-            <li class="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /> Post a follow-up when the prize is delivered (builds trust for future giveaways)</li>
-          </ul>
-        </div>
-      </section>
+  <section id="draw" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Draw the winner and backups</h2>
+    <p class="text-muted-foreground leading-relaxed">
+      Set the number of winners and backups before you spin: backups are drawn in the same draw, so a winner who never answers does not mean a second, private draw. Start a screen recording, show the list, spin. The result ticket shows the date, the time and the number of entries; it goes into the announcement Story.
+    </p>
+    <p class="text-muted-foreground leading-relaxed">
+      For a prize of real value, choose Run it as an official draw, with a certificate, under the options: the same list goes to an <a href="/wheel-spinner-for-presentations">official draw</a> that shows a fingerprint of the result before the spin and gives a certificate anyone can open to check the draw. The <a href="/blog/verify-giveaway-fairness">fairness guide</a> explains what that proves.
+    </p>
+  </section>
 
-      {/* Section 6 */}
-      <section id="mistakes" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Common Mistakes That Kill Giveaway Credibility</h2>
-        <div class="space-y-3">
-          {mistakes.map((item, i) => (
-            <div class="ruled space-y-2">
-              <div class="flex items-start gap-2">
-                <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-                <p class="font-semibold text-foreground">{item.mistake}</p>
-              </div>
-              <p class="text-sm text-muted-foreground pl-7"><strong class="text-foreground">Fix:</strong> {item.fix}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+  <section id="announce" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Announce and deliver</h2>
+    <ol class="check-list">
+      <li>
+        <h3>Check the winner</h3>
+        <p>Do they follow you, if your rules required it? Are they old enough and in a country you ship to? If not, the first backup takes the place, and you say so in the announcement.</p>
+      </li>
+      <li>
+        <h3>Message, then announce</h3>
+        <p>Send the winner a direct message with the deadline to answer, then post a Story with the recording and the result, tagging them. Never ask for a password, a payment or card details: say in your rules that you never will, since fake accounts imitate giveaway hosts.</p>
+      </li>
+      <li>
+        <h3>Move to the backup on time</h3>
+        <p>No answer at the deadline: announce the first backup the same way, with the same recording.</p>
+      </li>
+      <li>
+        <h3>Close the loop</h3>
+        <p>Post when the prize arrives, and keep the list, the rules and the recording for a few months. Message templates are in the <a href="/blog/giveaway-winner-announcement">winner announcement guide</a>.</p>
+      </li>
+    </ol>
+  </section>
 
-      {/* Section 7 */}
-      <section id="checklist" class="space-y-4">
-        <h2 class="text-2xl font-bold text-foreground">Complete Instagram Giveaway Checklist</h2>
-        <div class="ruled space-y-3">
-          {checklist.map((item, i) => (
-            <label class="flex items-start gap-3 cursor-pointer group">
-              <div class="w-5 h-5 rounded border border-border bg-muted/30 flex-shrink-0 mt-0.5 group-hover:border-primary transition-colors" />
-              <span class="text-sm text-muted-foreground">{item}</span>
-            </label>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section class="cta-band space-y-4">
-        <Trophy className="w-10 h-10 text-primary mx-auto" />
-        <h2 class="text-2xl font-bold text-foreground">Ready to run your giveaway?</h2>
-        <p class="text-muted-foreground">Use our free Instagram Giveaway Picker to select a winner — no signup, no ads during selection, just fair randomness.</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/instagram-giveaway-picker" class="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-            Instagram Giveaway Picker <ArrowRight className="w-4 h-4" />
-          </a>
-          <a href="/giveaway-picker" class="inline-flex items-center gap-2 bg-card border border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:border-primary transition-colors">
-            General Giveaway Picker
-          </a>
-        </div>
-      </section>
-
-      {/* Related Articles */}
-      <section class="space-y-4">
-        <h2 class="text-xl font-bold text-foreground">Related guides</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <a href="/blog/online-giveaway-guide" class="ruled ruled-link space-y-2">
-            <p class="font-semibold text-foreground text-sm">How to Run a Fair Online Giveaway</p>
-            <p class="text-xs text-muted-foreground">Best practices for any platform — not just Instagram</p>
-            <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>
-          </a>
-          <a href="/blog/spin-wheel-ideas" class="ruled ruled-link space-y-2">
-            <p class="font-semibold text-foreground text-sm">50 Spin the Wheel Ideas</p>
-            <p class="text-xs text-muted-foreground">Creative ways to use a random wheel for prizes and fun</p>
-            <span class="text-xs text-primary flex items-center gap-1">Read guide <ArrowRight className="w-3 h-3" /></span>
-          </a>
-        </div>
-      </section>
-
-      <RelatedPosts currentSlug="/blog/how-to-run-instagram-giveaway" />
-      <AdPlaceholder position="bottom" client:visible />
-    </main>
-    <GlobalFooterIsland client:idle />
-  </div>
-</Layout>
+  <section id="checklist" class="space-y-4">
+    <h2 class="text-2xl font-bold text-foreground">Instagram giveaway checklist</h2>
+    <ul class="list-disc pl-5 space-y-1.5 text-muted-foreground leading-relaxed">
+      {CHECK.map((c) => <li>{c}</li>)}
+    </ul>
+  </section>
+</Guide>

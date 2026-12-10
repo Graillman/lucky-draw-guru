@@ -21,7 +21,7 @@ const ui: ExtraUI = {
     navAbout: 'हमारे बारे में', navBlog: 'ब्लॉग', navClassroom: 'कक्षा में छात्र चुनें', navCoinFlip: 'सिक्का उछालें', navDecisionWheel: 'फ़ैसले का पहिया',
     navExploreTools: 'और टूल', navFullscreen: 'पूरी स्क्रीन', navGiveaway: 'गिवअवे', navGiveawaySubtitle: 'इन्फ़्लुएंसर और क्रिएटर के लिए',
     navHome: 'होम', navImport: 'आयात', navImportCsv: 'CSV आयात करें', navImportTxt: 'TXT आयात करें', navNumberPicker: 'रैंडम नंबर',
-    navPartyWheel: 'पार्टी व्हील', navSpinBottle: 'बोतल घुमाओ', navSpinWheel: 'स्पिन व्हील', navTruthDare: 'ट्रुथ और डेयर',
+    navPartyWheel: 'पार्टी व्हील', navSpinBottle: 'बोतल घुमाओ', navSpinWheel: 'स्पिन व्हील', navTruthDare: 'ट्रुथ एंड डेयर',
     navWeighted: 'प्रतिशत वाला पहिया', navWeightedSubtitle: 'हर विकल्प की अपनी संभावना', navWheelOfNames: 'नामों का पहिया', navWheelOfNamesSubtitle: 'नाम चुनने का क्लासिक तरीका',
     navYesNo: 'हाँ या ना पहिया', onePerLine: 'हर पंक्ति में एक', participant: 'प्रतिभागी', participantList: 'प्रतिभागियों की सूची', participants: 'प्रतिभागी',
     privacy: 'गोपनीयता', probability: 'संभावना', removeDuplicates: 'दोहराए नाम हटाएँ', removeWheel: 'हटाएँ',

@@ -117,6 +117,61 @@ export interface SantaStrings {
   groupCopied: string;
   /** One message for the group's chat: the draw is done, the rules (budget, date). */
   groupMessage: (title: string, budget: string, when: string, n: number) => string;
+  /** The group changed after the draw: what changed (`n`: how many names in the list)… */
+  changedTitle: string;
+  changedGone: (names: string, n: number) => string;
+  changedAdded: (names: string, n: number) => string;
+  changedDetails: string;
+  changedWishes: string;
+  changedRules: string;
+  /** …and the update that keeps everyone's name, or a new draw for all. */
+  update: string;
+  updateHint: string;
+  redrawAll: string;
+  /** After an update: `n` links to send again, those alone (quiet), or every link (kept: people who keep their name). */
+  updatedQuiet: (n: number) => string;
+  updatedAll: (kept: number, n: number) => string;
+  /** On a link written again since it was sent. */
+  newTag: string;
+  /** After "Draw of …" (a draw is feminine or neuter in some languages). */
+  updatedOn: (when: string) => string;
+  /** A draw of an earlier season (`when`: its day). */
+  oldDraw: (when: string) => string;
+  /** Rules: nobody draws the person they had in the previous draw (of `when`), or in the one about to be replaced. */
+  avoidPrev: (when: string) => string;
+  avoidThis: string;
+  impossiblePrev: string;
+  /** The organiser's copy of the draw: a private link that brings it back. */
+  keepTitle: string;
+  keepText: string;
+  keepCopy: string;
+  keepCopied: string;
+  keepSend: string;
+  keepMail: string;
+  keepSubject: (title: string) => string;
+  keepMessage: (title: string, url: string) => string;
+  /** Opening a copy (`what`: the group it replaces, "Office party (8 names)"). */
+  restoreTitle: string;
+  restoreBadTitle: string;
+  restoreReplace: (what: string) => string;
+  restoreSaveFirst: string;
+  restoreYes: string;
+  restoreNo: string;
+  restored: string;
+  restoreSame: string;
+  restoreBad: string;
+  /** The participant's printed gift tag (components/santa/GiftTag.tsx). */
+  tagOpen: string;
+  tagTitle: string;
+  tagFor: string;
+  tagFromLabel: string;
+  /** The signature on the tag (a function: in Dutch it follows the season). */
+  tagFrom: () => string;
+  tagLine: string;
+  tagAnother: string;
+  tagPrint: string;
+  tagHint: string;
+  tagBack: string;
   /** Names on the wheel before anything is typed (never drawn). */
   examples: string[];
 }
@@ -224,6 +279,56 @@ const en: SantaStrings = {
   groupCopied: "Message copied",
   groupMessage: (title, budget, when, n) =>
     `The Secret Santa draw${title ? ` “${title}”` : ""} is done: ${n} names. Each of you will get a private link that shows one name, the person you give a gift to.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Exchange: ${when}.` : ""} Keep it secret!`,
+  changedTitle: "The group has changed since the draw.",
+  changedGone: (names) => `Removed: ${names}`,
+  changedAdded: (names) => `Added: ${names}`,
+  changedDetails: "The event details have changed.",
+  changedWishes: "Some wishes are new or different.",
+  changedRules: "The rules have changed.",
+  update: "Update the links",
+  updateHint: "Everyone keeps the name they drew, except the people the change affects.",
+  redrawAll: "Draw again for everyone",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nothing to send again: every link already sent is still right."
+      : n === 1 ? "Updated. One person has a new link, marked “New link”: send it to them."
+      : `Updated. ${n} people have a new link, marked “New link”: send each of them theirs.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Updated: everyone keeps the name they drew. Every link is new, so send each person theirs again."
+      : `Updated: ${kept === 1 ? "1 person keeps" : `${kept} people keep`} the name they drew. Every link is new, so that nobody can tell whose name changed: send each person theirs again.`,
+  newTag: "New link",
+  updatedOn: (when) => `updated ${when}`,
+  oldDraw: (when) => `This draw dates from ${when}. For this year’s exchange, draw again: you can make sure nobody gets the same person.`,
+  avoidPrev: (when) => `Nobody draws the same person as on ${when}`,
+  avoidThis: "Nobody draws the same person as in this draw",
+  impossiblePrev: "With these rules, someone could only draw the same person as last time. Allow it, or remove a rule.",
+  keepTitle: "Keep a copy of this draw",
+  keepText: "This browser keeps the group and its links, but it can forget them (private browsing, cleared data, an iPhone after a week without a visit). This private link brings everything back, on any device. Keep it to yourself: it shows who gives to whom.",
+  keepCopy: "Copy the link",
+  keepCopied: "Link copied",
+  keepSend: "Send it to myself",
+  keepMail: "Email it to myself",
+  keepSubject: (title) => `My copy of the Secret Santa draw${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `My copy of the Secret Santa draw${title ? ` “${title}”` : ""}. It brings back the group and every link. Keep it to yourself: it shows who gives to whom. ${url}`,
+  restoreTitle: "Open this copy of a draw?",
+  restoreBadTitle: "This copy is incomplete",
+  restoreReplace: (what) => `It will replace the group kept in this browser: ${what}.`,
+  restoreSaveFirst: "Keep a copy of that group first",
+  restoreYes: "Open the copy",
+  restoreNo: "Not now",
+  restored: "Draw opened from your copy: the group and every link are back.",
+  restoreSame: "This draw is already in this browser.",
+  restoreBad: "Part of its link was lost on the way. Open it again from where you kept it, in one piece.",
+  tagOpen: "Print a gift tag",
+  tagTitle: "A tag for the gift",
+  tagFor: "For",
+  tagFromLabel: "From",
+  tagFrom: () => "Your Secret Santa",
+  tagLine: "Your line",
+  tagAnother: "Another line",
+  tagPrint: "Print",
+  tagHint: "Typed and printed, the tag gives nothing away: nobody will recognise your handwriting.",
+  tagBack: "Back to the name",
   examples: ["Ana", "Ben", "Chloé", "David", "Emma", "Farid", "Grace", "Hugo"],
 };
 
@@ -331,6 +436,56 @@ const fr: SantaStrings = {
   groupCopied: "Message copié",
   groupMessage: (title, budget, when, n) =>
     `Le tirage du Secret Santa${title ? ` « ${title} »` : ""} est fait : ${n} prénoms. Chacun va recevoir un lien privé qui montre un seul prénom, celui de la personne à qui offrir un cadeau.${budget ? ` Budget : ${budget}.` : ""}${when ? ` Échange le ${when}.` : ""} Gardez le secret !`,
+  changedTitle: "Le groupe a changé depuis le tirage.",
+  changedGone: (names) => `En moins : ${names}`,
+  changedAdded: (names) => `En plus : ${names}`,
+  changedDetails: "Les détails de l’événement ont changé.",
+  changedWishes: "Des envies sont nouvelles ou différentes.",
+  changedRules: "Les règles ont changé.",
+  update: "Mettre à jour les liens",
+  updateHint: "Chacun garde le prénom qu’il a tiré, sauf les personnes que le changement concerne.",
+  redrawAll: "Refaire le tirage pour tous",
+  updatedQuiet: (n) =>
+    n === 0 ? "Rien à renvoyer : les liens déjà envoyés sont toujours bons."
+      : n === 1 ? "C’est à jour. Une personne a un nouveau lien, marqué « Nouveau lien » : envoyez-le-lui."
+      : `C’est à jour. ${n} personnes ont un nouveau lien, marqué « Nouveau lien » : envoyez à chacune le sien.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "C’est à jour : chacun garde le prénom qu’il a tiré. Tous les liens sont nouveaux : renvoyez à chacun le sien."
+      : `C’est à jour : ${kept === 1 ? "1 personne garde" : `${kept} personnes gardent`} le prénom tiré. Tous les liens sont nouveaux, pour que personne ne sache quel prénom a changé : renvoyez à chacun le sien.`,
+  newTag: "Nouveau lien",
+  updatedOn: (when) => `mis à jour le ${when}`,
+  oldDraw: (when) => `Ce tirage date du ${when}. Pour l’échange de cette année, refaites le tirage : vous pourrez éviter que quelqu’un retombe sur la même personne.`,
+  avoidPrev: (when) => `Personne ne retombe sur le même prénom que le ${when}`,
+  avoidThis: "Personne ne retombe sur le même prénom que cette fois-ci",
+  impossiblePrev: "Avec ces règles, quelqu’un ne pourrait tirer que la même personne que la dernière fois. Autorisez-le ou retirez une règle.",
+  keepTitle: "Garder une copie du tirage",
+  keepText: "Ce navigateur garde le groupe et ses liens, mais il peut les oublier (navigation privée, données effacées, iPhone après une semaine sans visite). Ce lien privé ramène tout, sur n’importe quel appareil. Gardez-le pour vous : il montre qui offre à qui.",
+  keepCopy: "Copier le lien",
+  keepCopied: "Lien copié",
+  keepSend: "Me l’envoyer",
+  keepMail: "Me l’envoyer par e-mail",
+  keepSubject: (title) => `Ma copie du tirage Secret Santa${title ? ` : ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Ma copie du tirage Secret Santa${title ? ` « ${title} »` : ""}. Elle ramène le groupe et tous les liens. À garder pour moi : elle montre qui offre à qui. ${url}`,
+  restoreTitle: "Ouvrir cette copie d’un tirage ?",
+  restoreBadTitle: "Cette copie est incomplète",
+  restoreReplace: (what) => `Elle remplacera le groupe gardé dans ce navigateur : ${what}.`,
+  restoreSaveFirst: "Garder d’abord une copie de ce groupe",
+  restoreYes: "Ouvrir la copie",
+  restoreNo: "Pas maintenant",
+  restored: "Tirage ouvert depuis votre copie : le groupe et tous les liens sont de retour.",
+  restoreSame: "Ce tirage est déjà dans ce navigateur.",
+  restoreBad: "Une partie de son lien s’est perdue en route. Rouvrez-le depuis l’endroit où vous l’avez gardé, en entier.",
+  tagOpen: "Imprimer une étiquette",
+  tagTitle: "L’étiquette du cadeau",
+  tagFor: "Pour",
+  tagFromLabel: "De la part de",
+  tagFrom: () => "Ton Père Noël secret",
+  tagLine: "Votre mot",
+  tagAnother: "Un autre mot",
+  tagPrint: "Imprimer",
+  tagHint: "Imprimée, l’étiquette ne trahit rien : personne ne reconnaîtra votre écriture.",
+  tagBack: "Revenir au prénom",
   examples: ["Léa", "Hugo", "Chloé", "Nathan", "Emma", "Karim", "Inès", "Louis"],
 };
 
@@ -437,6 +592,56 @@ const es: SantaStrings = {
   groupCopied: "Mensaje copiado",
   groupMessage: (title, budget, when, n) =>
     `¡El sorteo del amigo invisible${title ? ` «${title}»` : ""} está hecho! ${n} nombres. Cada uno recibirá un enlace privado que muestra un solo nombre: el de la persona a quien regala.${budget ? ` Presupuesto: ${budget}.` : ""}${when ? ` Intercambio: ${when}.` : ""} ¡Que nadie lo cuente!`,
+  changedTitle: "El grupo ha cambiado desde el sorteo.",
+  changedGone: (names, n) => `${n === 1 ? "Sale" : "Salen"} del sorteo: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Entra" : "Entran"} en el sorteo: ${names}`,
+  changedDetails: "Los datos del evento han cambiado.",
+  changedWishes: "Hay deseos nuevos o distintos.",
+  changedRules: "Las reglas han cambiado.",
+  update: "Actualizar los enlaces",
+  updateHint: "Cada uno conserva el nombre que le tocó, salvo las personas a las que afecta el cambio.",
+  redrawAll: "Repetir el sorteo para todos",
+  updatedQuiet: (n) =>
+    n === 0 ? "No hay nada que reenviar: los enlaces ya enviados siguen valiendo."
+      : n === 1 ? "Actualizado. Una persona tiene un enlace nuevo, marcado como «Enlace nuevo»: envíaselo."
+      : `Actualizado. ${n} personas tienen un enlace nuevo, marcado como «Enlace nuevo»: envía a cada una el suyo.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Actualizado: a todos les sigue tocando el mismo nombre. Todos los enlaces son nuevos: reenvía a cada persona el suyo."
+      : `Actualizado: a ${kept === 1 ? "1 persona le" : `${kept} personas les`} sigue tocando el mismo nombre. Todos los enlaces son nuevos, para que nadie sepa qué nombre ha cambiado: reenvía a cada persona el suyo.`,
+  newTag: "Enlace nuevo",
+  updatedOn: (when) => `actualizado el ${when}`,
+  oldDraw: (when) => `Este sorteo es del ${when}. Para el intercambio de este año, repite el sorteo: podrás evitar que a alguien le vuelva a tocar la misma persona.`,
+  avoidPrev: (when) => `A nadie le toca la misma persona que el ${when}`,
+  avoidThis: "A nadie le toca la misma persona que en este sorteo",
+  impossiblePrev: "Con estas reglas, a alguien solo le podría tocar la misma persona que la última vez. Permítelo o quita una regla.",
+  keepTitle: "Guardar una copia del sorteo",
+  keepText: "Este navegador guarda el grupo y sus enlaces, pero puede olvidarlos (navegación privada, datos borrados, un iPhone tras una semana sin entrar en la página). Este enlace privado lo recupera todo, en cualquier dispositivo. Guárdalo solo para ti: muestra quién regala a quién.",
+  keepCopy: "Copiar el enlace",
+  keepCopied: "Enlace copiado",
+  keepSend: "Enviármelo",
+  keepMail: "Enviármelo por correo",
+  keepSubject: (title) => `Mi copia del sorteo del amigo invisible${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Mi copia del sorteo del amigo invisible${title ? ` «${title}»` : ""}. Recupera el grupo y todos los enlaces. Solo para mí: muestra quién regala a quién. ${url}`,
+  restoreTitle: "¿Abrir esta copia de un sorteo?",
+  restoreBadTitle: "Esta copia está incompleta",
+  restoreReplace: (what) => `Sustituirá al grupo guardado en este navegador: ${what}.`,
+  restoreSaveFirst: "Guardar antes una copia de ese grupo",
+  restoreYes: "Abrir la copia",
+  restoreNo: "Ahora no",
+  restored: "Sorteo recuperado de tu copia: el grupo y todos los enlaces han vuelto.",
+  restoreSame: "Este sorteo ya está en este navegador.",
+  restoreBad: "Una parte del enlace se ha perdido por el camino. Ábrelo de nuevo, completo, desde donde lo guardaste.",
+  tagOpen: "Imprimir una etiqueta",
+  tagTitle: "La etiqueta del regalo",
+  tagFor: "Para",
+  tagFromLabel: "De",
+  tagFrom: () => "Tu amigo invisible",
+  tagLine: "Tu frase",
+  tagAnother: "Otra frase",
+  tagPrint: "Imprimir",
+  tagHint: "Impresa, la etiqueta no te delata: nadie reconocerá tu letra.",
+  tagBack: "Volver al nombre",
   examples: ["Lucía", "Hugo", "Martina", "Pablo", "Sofía", "Daniel", "Valeria", "Mateo"],
 };
 
@@ -544,6 +749,56 @@ const pt: SantaStrings = {
   groupCopied: "Mensagem copiada",
   groupMessage: (title, budget, when, n) =>
     `O sorteio do amigo secreto${title ? ` “${title}”` : ""} está feito: ${n} nomes. Cada um vai receber um link privado que mostra um só nome, o da pessoa que vai presentear.${budget ? ` Valor: ${budget}.` : ""}${when ? ` Troca de presentes: ${when}.` : ""} Guarde segredo!`,
+  changedTitle: "O grupo mudou depois do sorteio.",
+  changedGone: (names, n) => `${n === 1 ? "Saiu" : "Saíram"} do sorteio: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Entrou" : "Entraram"} no sorteio: ${names}`,
+  changedDetails: "Os detalhes do evento mudaram.",
+  changedWishes: "Há desejos novos ou diferentes.",
+  changedRules: "As regras mudaram.",
+  update: "Atualizar os links",
+  updateHint: "Cada um continua com o nome que tirou, menos as pessoas afetadas pela mudança.",
+  redrawAll: "Sortear de novo para todos",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nada para reenviar: os links já enviados continuam valendo."
+      : n === 1 ? "Atualizado. Uma pessoa tem um link novo, marcado como “Link novo”: envie para ela."
+      : `Atualizado. ${n} pessoas têm um link novo, marcado como “Link novo”: envie para cada uma o seu.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Atualizado: todo mundo continua com o nome que tirou. Todos os links são novos: reenvie para cada pessoa o seu."
+      : `Atualizado: ${kept === 1 ? "1 pessoa continua com o nome que tirou" : `${kept} pessoas continuam com o nome que tiraram`}. Todos os links são novos, para ninguém saber qual nome mudou: reenvie para cada pessoa o seu.`,
+  newTag: "Link novo",
+  updatedOn: (when) => `atualizado em ${when}`,
+  oldDraw: (when) => `Este sorteio é de ${when}. Para a troca deste ano, sorteie de novo: dá para evitar que alguém tire a mesma pessoa.`,
+  avoidPrev: (when) => `Ninguém tira a mesma pessoa do sorteio de ${when}`,
+  avoidThis: "Ninguém tira a mesma pessoa deste sorteio",
+  impossiblePrev: "Com essas regras, alguém só poderia tirar a mesma pessoa da última vez. Permita isso ou remova uma regra.",
+  keepTitle: "Guardar uma cópia do sorteio",
+  keepText: "Este navegador guarda o grupo e os links, mas pode esquecê-los (navegação anônima, dados apagados, iPhone depois de uma semana sem abrir a página). Este link privado traz tudo de volta, em qualquer aparelho. Guarde só para você: ele mostra quem tirou quem.",
+  keepCopy: "Copiar o link",
+  keepCopied: "Link copiado",
+  keepSend: "Enviar para mim",
+  keepMail: "Enviar para o meu e-mail",
+  keepSubject: (title) => `Minha cópia do sorteio do amigo secreto${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Minha cópia do sorteio do amigo secreto${title ? ` “${title}”` : ""}. Ela traz de volta o grupo e todos os links. Só para mim: mostra quem tirou quem. ${url}`,
+  restoreTitle: "Abrir esta cópia de um sorteio?",
+  restoreBadTitle: "Esta cópia está incompleta",
+  restoreReplace: (what) => `Ela vai substituir o grupo guardado neste navegador: ${what}.`,
+  restoreSaveFirst: "Guardar antes uma cópia desse grupo",
+  restoreYes: "Abrir a cópia",
+  restoreNo: "Agora não",
+  restored: "Sorteio recuperado da sua cópia: o grupo e todos os links estão de volta.",
+  restoreSame: "Este sorteio já está neste navegador.",
+  restoreBad: "Uma parte do link se perdeu no caminho. Abra de novo, completo, a partir de onde você guardou.",
+  tagOpen: "Imprimir uma etiqueta",
+  tagTitle: "A etiqueta do presente",
+  tagFor: "Para",
+  tagFromLabel: "De",
+  tagFrom: () => "Seu amigo secreto",
+  tagLine: "Sua frase",
+  tagAnother: "Outra frase",
+  tagPrint: "Imprimir",
+  tagHint: "Impressa, a etiqueta não entrega você: ninguém vai reconhecer sua letra.",
+  tagBack: "Voltar ao nome",
   examples: ["Ana", "Lucas", "Beatriz", "Pedro", "Júlia", "Rafael", "Larissa", "Gabriel"],
 };
 
@@ -650,6 +905,56 @@ const de: SantaStrings = {
   groupCopied: "Nachricht kopiert",
   groupMessage: (title, budget, when, n) =>
     `Die Wichtel-Auslosung${title ? ` „${title}“` : ""} ist fertig: ${n} Namen. Alle bekommen einen privaten Link, der nur einen Namen zeigt: den der Person, die man beschenkt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Geschenketausch: ${when}.` : ""} Nicht verraten!`,
+  changedTitle: "Die Gruppe hat sich seit der Auslosung geändert.",
+  changedGone: (names) => `Nicht mehr dabei: ${names}`,
+  changedAdded: (names) => `Neu dabei: ${names}`,
+  changedDetails: "Die Angaben zur Runde haben sich geändert.",
+  changedWishes: "Es gibt neue oder geänderte Wünsche.",
+  changedRules: "Die Regeln haben sich geändert.",
+  update: "Links aktualisieren",
+  updateHint: "Alle behalten den gezogenen Namen, außer den Personen, die die Änderung betrifft.",
+  redrawAll: "Für alle neu auslosen",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nichts neu zu verschicken: Die verschickten Links stimmen alle noch."
+      : n === 1 ? "Aktualisiert. Eine Person hat einen neuen Link, markiert mit „Neuer Link“: Schick ihn ihr."
+      : `Aktualisiert. ${n} Personen haben einen neuen Link, markiert mit „Neuer Link“: Schick jeder Person ihren.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Aktualisiert: Alle behalten den gezogenen Namen. Alle Links sind neu: Schick jeder Person ihren noch einmal."
+      : `Aktualisiert: ${kept === 1 ? "1 Person behält" : `${kept} Personen behalten`} den gezogenen Namen. Alle Links sind neu, damit niemand erkennt, wessen Name sich geändert hat: Schick jeder Person ihren noch einmal.`,
+  newTag: "Neuer Link",
+  updatedOn: (when) => `aktualisiert am ${when}`,
+  oldDraw: (when) => `Diese Auslosung ist vom ${when}. Für dieses Jahr lost du neu aus: Dabei kannst du verhindern, dass jemand dieselbe Person wieder zieht.`,
+  avoidPrev: (when) => `Niemand zieht dieselbe Person wie am ${when}`,
+  avoidThis: "Niemand zieht dieselbe Person wie bei dieser Auslosung",
+  impossiblePrev: "Mit diesen Regeln könnte jemand nur dieselbe Person wie beim letzten Mal ziehen. Lass es zu oder entferne eine Regel.",
+  keepTitle: "Eine Kopie der Auslosung aufheben",
+  keepText: "Dieser Browser merkt sich die Gruppe und ihre Links, kann sie aber vergessen (privates Surfen, gelöschte Daten, ein iPhone nach einer Woche ohne Besuch). Dieser private Link holt alles zurück, auf jedem Gerät. Behalte ihn für dich: Er zeigt, wer wen beschenkt.",
+  keepCopy: "Link kopieren",
+  keepCopied: "Link kopiert",
+  keepSend: "An mich selbst schicken",
+  keepMail: "Per E-Mail an mich",
+  keepSubject: (title) => `Meine Kopie der Wichtel-Auslosung${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Meine Kopie der Wichtel-Auslosung${title ? ` „${title}“` : ""}. Sie holt die Gruppe und alle Links zurück. Nur für mich: Sie zeigt, wer wen beschenkt. ${url}`,
+  restoreTitle: "Diese Kopie einer Auslosung öffnen?",
+  restoreBadTitle: "Diese Kopie ist unvollständig",
+  restoreReplace: (what) => `Sie ersetzt die Gruppe, die in diesem Browser gespeichert ist: ${what}.`,
+  restoreSaveFirst: "Vorher eine Kopie dieser Gruppe aufheben",
+  restoreYes: "Kopie öffnen",
+  restoreNo: "Jetzt nicht",
+  restored: "Auslosung aus deiner Kopie geöffnet: Die Gruppe und alle Links sind wieder da.",
+  restoreSame: "Diese Auslosung ist schon in diesem Browser.",
+  restoreBad: "Ein Teil des Links ist unterwegs verloren gegangen. Öffne ihn noch einmal vollständig, dort, wo du ihn aufbewahrt hast.",
+  tagOpen: "Geschenkanhänger drucken",
+  tagTitle: "Der Anhänger fürs Geschenk",
+  tagFor: "Für",
+  tagFromLabel: "Von",
+  tagFrom: () => "Dein Wichtel",
+  tagLine: "Deine Zeile",
+  tagAnother: "Andere Zeile",
+  tagPrint: "Drucken",
+  tagHint: "Gedruckt verrät der Anhänger nichts: Niemand erkennt deine Schrift.",
+  tagBack: "Zurück zum Namen",
   examples: ["Anna", "Ben", "Clara", "David", "Emma", "Felix", "Hannah", "Jonas"],
 };
 
@@ -756,6 +1061,56 @@ const it: SantaStrings = {
   groupCopied: "Messaggio copiato",
   groupMessage: (title, budget, when, n) =>
     `L’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""} è fatta: ${n} nomi. Ognuno riceverà un link privato che mostra un solo nome, quello della persona a cui fare il regalo.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Scambio dei regali: ${when}.` : ""} Acqua in bocca!`,
+  changedTitle: "Il gruppo è cambiato dopo l’estrazione.",
+  changedGone: (names, n) => `${n === 1 ? "Non partecipa" : "Non partecipano"} più: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Si aggiunge" : "Si aggiungono"}: ${names}`,
+  changedDetails: "I dettagli dell’evento sono cambiati.",
+  changedWishes: "Ci sono desideri nuovi o diversi.",
+  changedRules: "Le regole sono cambiate.",
+  update: "Aggiorna i link",
+  updateHint: "Ognuno tiene il nome che ha pescato, tranne le persone toccate dal cambiamento.",
+  redrawAll: "Rifai l’estrazione per tutti",
+  updatedQuiet: (n) =>
+    n === 0 ? "Niente da rimandare: i link già inviati sono ancora validi."
+      : n === 1 ? "Aggiornato. Una persona ha un link nuovo, segnato «Link nuovo»: mandaglielo."
+      : `Aggiornato. ${n} persone hanno un link nuovo, segnato «Link nuovo»: manda a ognuna il suo.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Aggiornato: ognuno tiene il nome che ha pescato. Tutti i link sono nuovi: rimanda a ognuno il suo."
+      : `Aggiornato: ${kept === 1 ? "1 persona tiene" : `${kept} persone tengono`} il nome pescato. Tutti i link sono nuovi, così nessuno può capire quale nome è cambiato: rimanda a ognuno il suo.`,
+  newTag: "Link nuovo",
+  updatedOn: (when) => `aggiornata il ${when}`,
+  oldDraw: (when) => `Questa estrazione risale al ${when}. Per lo scambio di quest’anno rifai l’estrazione: potrai evitare che qualcuno peschi di nuovo la stessa persona.`,
+  avoidPrev: (when) => `Nessuno pesca la stessa persona del ${when}`,
+  avoidThis: "Nessuno pesca la stessa persona di questa estrazione",
+  impossiblePrev: "Con queste regole qualcuno potrebbe pescare solo la stessa persona dell’ultima volta. Consentilo o togli una regola.",
+  keepTitle: "Conserva una copia dell’estrazione",
+  keepText: "Questo browser conserva il gruppo e i suoi link, ma può dimenticarli (navigazione privata, dati cancellati, un iPhone dopo una settimana senza visite). Questo link privato riporta tutto, su qualsiasi dispositivo. Tienilo per te: mostra chi fa il regalo a chi.",
+  keepCopy: "Copia il link",
+  keepCopied: "Link copiato",
+  keepSend: "Mandalo a me",
+  keepMail: "Mandamelo via email",
+  keepSubject: (title) => `La mia copia dell’estrazione del Babbo Natale segreto${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `La mia copia dell’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""}. Riporta il gruppo e tutti i link. Solo per me: mostra chi fa il regalo a chi. ${url}`,
+  restoreTitle: "Aprire questa copia di un’estrazione?",
+  restoreBadTitle: "Questa copia è incompleta",
+  restoreReplace: (what) => `Sostituirà il gruppo conservato in questo browser: ${what}.`,
+  restoreSaveFirst: "Conserva prima una copia di quel gruppo",
+  restoreYes: "Apri la copia",
+  restoreNo: "Non ora",
+  restored: "Estrazione riaperta dalla tua copia: il gruppo e tutti i link sono tornati.",
+  restoreSame: "Questa estrazione è già in questo browser.",
+  restoreBad: "Una parte del link si è persa per strada. Riaprilo per intero da dove l’hai conservato.",
+  tagOpen: "Stampa un’etichetta",
+  tagTitle: "L’etichetta del regalo",
+  tagFor: "Per",
+  tagFromLabel: "Da",
+  tagFrom: () => "Il tuo Babbo Natale segreto",
+  tagLine: "La tua frase",
+  tagAnother: "Un’altra frase",
+  tagPrint: "Stampa",
+  tagHint: "Stampata, l’etichetta non ti tradisce: nessuno riconoscerà la tua calligrafia.",
+  tagBack: "Torna al nome",
   examples: ["Giulia", "Marco", "Sofia", "Luca", "Chiara", "Matteo", "Elena", "Davide"],
 };
 
@@ -862,6 +1217,60 @@ const nl: SantaStrings = {
   groupCopied: "Bericht gekopieerd",
   groupMessage: (title, budget, when, n) =>
     `De lootjes${title ? ` voor ‘${title}’` : ""} zijn getrokken: ${n} namen. Iedereen krijgt een privélink die één naam laat zien: die van de persoon voor wie je een cadeau koopt.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Cadeaus uitpakken: ${when}.` : ""} Niets verklappen!`,
+  changedTitle: "De groep is veranderd sinds de trekking.",
+  changedGone: (names) => `Niet meer van de partij: ${names}`,
+  changedAdded: (names) => `Nieuw erbij: ${names}`,
+  changedDetails: "De gegevens van het feest zijn veranderd.",
+  changedWishes: "Er zijn nieuwe of andere wensen.",
+  changedRules: "De regels zijn veranderd.",
+  update: "Links bijwerken",
+  updateHint: "Iedereen houdt zijn of haar lootje, behalve wie de wijziging raakt.",
+  redrawAll: "Voor iedereen opnieuw trekken",
+  updatedQuiet: (n) =>
+    n === 0 ? "Niets opnieuw te versturen: de verstuurde links kloppen nog allemaal."
+      : n === 1 ? "Bijgewerkt. Eén persoon heeft een nieuwe link, gemarkeerd met ‘Nieuwe link’: stuur hem door."
+      : `Bijgewerkt. ${n} mensen hebben een nieuwe link, gemarkeerd met ‘Nieuwe link’: stuur ieder zijn eigen link.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Bijgewerkt: iedereen houdt zijn of haar lootje. Alle links zijn nieuw: stuur iedereen zijn eigen link opnieuw."
+      : `Bijgewerkt: ${kept === 1 ? "1 persoon houdt" : `${kept} mensen houden`} hetzelfde lootje. Alle links zijn nieuw, zodat niemand kan zien wiens naam is veranderd: stuur iedereen zijn eigen link opnieuw.`,
+  newTag: "Nieuwe link",
+  updatedOn: (when) => `bijgewerkt op ${when}`,
+  oldDraw: (when) => `Deze trekking is van ${when}. Trek opnieuw voor het feest van dit jaar: dan kun je voorkomen dat iemand dezelfde persoon trekt.`,
+  avoidPrev: (when) => `Niemand trekt dezelfde persoon als op ${when}`,
+  avoidThis: "Niemand trekt dezelfde persoon als bij deze trekking",
+  impossiblePrev: "Met deze regels kan iemand alleen dezelfde persoon trekken als vorige keer. Sta dat toe of haal een regel weg.",
+  keepTitle: "Een kopie van de trekking bewaren",
+  keepText: "Deze browser onthoudt de groep en de links, maar kan ze vergeten (privénavigatie, gewiste gegevens, een iPhone na een week zonder bezoek). Deze privélink haalt alles terug, op elk apparaat. Houd hem voor jezelf: hij laat zien wie wie heeft.",
+  keepCopy: "Link kopiëren",
+  keepCopied: "Link gekopieerd",
+  keepSend: "Naar mezelf sturen",
+  keepMail: "Naar mezelf mailen",
+  keepSubject: (title) => `Mijn kopie van de lootjestrekking${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Mijn kopie van de lootjestrekking${title ? ` ‘${title}’` : ""}. Hiermee komen de groep en alle links terug. Alleen voor mij: hij laat zien wie wie heeft. ${url}`,
+  restoreTitle: "Deze kopie van een trekking openen?",
+  restoreBadTitle: "Deze kopie is niet compleet",
+  restoreReplace: (what) => `Hij vervangt de groep die in deze browser staat: ${what}.`,
+  restoreSaveFirst: "Eerst een kopie van die groep bewaren",
+  restoreYes: "Kopie openen",
+  restoreNo: "Nu niet",
+  restored: "Trekking geopend vanuit je kopie: de groep en alle links zijn terug.",
+  restoreSame: "Deze trekking staat al in deze browser.",
+  restoreBad: "Een stuk van de link is onderweg verloren gegaan. Open hem opnieuw, in zijn geheel, vanaf de plek waar je hem bewaard hebt.",
+  tagOpen: "Cadeaulabel printen",
+  tagTitle: "Het label voor het cadeau",
+  tagFor: "Voor",
+  tagFromLabel: "Van",
+  // Sinterklaas brings the gifts until 5 December, the Kerstman after
+  tagFrom: () => {
+    const d = new Date();
+    return d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 5) ? "Sinterklaas" : "de Kerstman";
+  },
+  tagLine: "Jouw tekst",
+  tagAnother: "Andere tekst",
+  tagPrint: "Printen",
+  tagHint: "Geprint verraadt het label niets: niemand herkent je handschrift.",
+  tagBack: "Terug naar de naam",
   examples: ["Emma", "Daan", "Sophie", "Lucas", "Julia", "Sem", "Anna", "Finn"],
 };
 
@@ -999,6 +1408,56 @@ const pl: SantaStrings = {
   groupCopied: "Skopiowano wiadomość",
   groupMessage: (title, budget, when) =>
     `Losowanie mikołajkowe${title ? ` „${title}”` : ""} gotowe! Każdy dostanie prywatny link, który pokazuje tylko jedno imię: osoby, której robi prezent.${budget ? ` Budżet: ${budget}.` : ""}${when ? ` Wymiana prezentów: ${when}.` : ""} Ani słowa nikomu!`,
+  changedTitle: "Grupa zmieniła się od czasu losowania.",
+  changedGone: (names, n) => `${n === 1 ? "Nie bierze" : "Nie biorą"} już udziału: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Dołącza" : "Dołączają"}: ${names}`,
+  changedDetails: "Szczegóły wydarzenia się zmieniły.",
+  changedWishes: "Są nowe lub zmienione życzenia.",
+  changedRules: "Zasady się zmieniły.",
+  update: "Zaktualizuj linki",
+  updateHint: "Każdy zachowuje wylosowane imię, poza osobami, których dotyczy zmiana.",
+  redrawAll: "Losuj ponownie dla wszystkich",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nie trzeba nic wysyłać ponownie: wysłane linki są nadal aktualne."
+      : n === 1 ? "Zaktualizowano. Jedna osoba ma nowy link, oznaczony „Nowy link”: wyślij go jej."
+      : `Zaktualizowano. ${polishCount(n, "osoba ma", "osoby mają", "osób ma")} nowy link, oznaczony „Nowy link”: wyślij każdej z nich jej link.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Zaktualizowano: każdy zachowuje wylosowane imię. Wszystkie linki są nowe: wyślij każdemu jego link ponownie."
+      : `Zaktualizowano: ${polishCount(kept, "osoba zachowuje", "osoby zachowują", "osób zachowuje")} wylosowane imię. Wszystkie linki są nowe, żeby nikt nie wiedział, czyje imię się zmieniło: wyślij każdemu jego link ponownie.`,
+  newTag: "Nowy link",
+  updatedOn: (when) => `zaktualizowano ${when}`,
+  oldDraw: (when) => `To losowanie pochodzi z ${when}. Na tegoroczną wymianę losuj ponownie: możesz sprawić, że nikt nie trafi na tę samą osobę.`,
+  avoidPrev: (when) => `Nikt nie trafi na tę samą osobę co w losowaniu z ${when}`,
+  avoidThis: "Nikt nie trafi na tę samą osobę co w tym losowaniu",
+  impossiblePrev: "Przy tych zasadach ktoś mógłby wylosować tylko tę samą osobę co ostatnio. Zezwól na to albo usuń jedną zasadę.",
+  keepTitle: "Zachowaj kopię losowania",
+  keepText: "Ta przeglądarka pamięta grupę i jej linki, ale może je zapomnieć (tryb prywatny, wyczyszczone dane, iPhone po tygodniu bez odwiedzin). Ten prywatny link przywraca wszystko, na każdym urządzeniu. Zachowaj go dla siebie: pokazuje, kto kogo wylosował.",
+  keepCopy: "Kopiuj link",
+  keepCopied: "Skopiowano link",
+  keepSend: "Wyślij do siebie",
+  keepMail: "Wyślij do siebie e-mailem",
+  keepSubject: (title) => `Moja kopia losowania mikołajkowego${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Moja kopia losowania mikołajkowego${title ? ` „${title}”` : ""}. Przywraca grupę i wszystkie linki. Tylko dla mnie: pokazuje, kto kogo wylosował. ${url}`,
+  restoreTitle: "Otworzyć tę kopię losowania?",
+  restoreBadTitle: "Ta kopia jest niepełna",
+  restoreReplace: (what) => `Zastąpi grupę zapisaną w tej przeglądarce: ${what}.`,
+  restoreSaveFirst: "Najpierw zachowaj kopię tamtej grupy",
+  restoreYes: "Otwórz kopię",
+  restoreNo: "Nie teraz",
+  restored: "Losowanie otwarte z Twojej kopii: grupa i wszystkie linki wróciły.",
+  restoreSame: "To losowanie jest już w tej przeglądarce.",
+  restoreBad: "Część linku zgubiła się po drodze. Otwórz go ponownie, w całości, z miejsca, w którym jest zapisany.",
+  tagOpen: "Wydrukuj zawieszkę",
+  tagTitle: "Zawieszka na prezent",
+  tagFor: "Dla",
+  tagFromLabel: "Od",
+  tagFrom: () => "Twój Mikołaj",
+  tagLine: "Twoje życzenia",
+  tagAnother: "Inne życzenia",
+  tagPrint: "Drukuj",
+  tagHint: "Wydrukowana zawieszka nic nie zdradzi: nikt nie rozpozna Twojego pisma.",
+  tagBack: "Wróć do imienia",
   examples: ["Zuzanna", "Jakub", "Julia", "Antoni", "Maja", "Szymon", "Lena", "Filip"],
 };
 
@@ -1112,6 +1571,56 @@ const tr: SantaStrings = {
   groupCopied: "Mesaj kopyalandı",
   groupMessage: (title, budget, when, n) =>
     `Yılbaşı çekilişi${title ? ` “${title}”` : ""} yapıldı: ${n} kişi. Herkes yalnızca bir ismi gösteren özel bir bağlantı alacak: hediye alacağı kişinin ismini.${budget ? ` Bütçe: ${budget}.` : ""}${when ? ` Hediyeleşme: ${when}.` : ""} Sır olarak kalsın!`,
+  changedTitle: "Çekilişten sonra grup değişti.",
+  changedGone: (names) => `Artık katılmıyor: ${names}`,
+  changedAdded: (names) => `Yeni katılan: ${names}`,
+  changedDetails: "Etkinlik bilgileri değişti.",
+  changedWishes: "Yeni ya da değişen dilekler var.",
+  changedRules: "Kurallar değişti.",
+  update: "Bağlantıları güncelle",
+  updateHint: "Herkes çektiği ismi korur; yalnızca değişiklikten etkilenenlerin ismi değişir.",
+  redrawAll: "Herkes için yeniden çek",
+  updatedQuiet: (n) =>
+    n === 0 ? "Yeniden gönderilecek bir şey yok: gönderilen bağlantılar hâlâ geçerli."
+      : n === 1 ? "Güncellendi. Bir kişinin yeni bağlantısı var, “Yeni bağlantı” diye işaretli: ona gönder."
+      : `Güncellendi. ${n} kişinin yeni bağlantısı var, “Yeni bağlantı” diye işaretli: her birine kendi bağlantısını gönder.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Güncellendi: herkes çektiği ismi koruyor. Bağlantıların hepsi yeni: herkese kendi bağlantısını yeniden gönder."
+      : `Güncellendi: ${turkishCount(kept, "kişi")} çektiği ismi koruyor. Kimin isminin değiştiği anlaşılmasın diye bağlantıların hepsi yenilendi: herkese kendi bağlantısını yeniden gönder.`,
+  newTag: "Yeni bağlantı",
+  updatedOn: (when) => `güncelleme: ${when}`,
+  oldDraw: (when) => `Bu çekiliş ${when} tarihli. Bu yılki hediyeleşme için yeniden çek: kimsenin aynı kişiyi çekmemesini sağlayabilirsin.`,
+  avoidPrev: (when) => `Kimse ${when} tarihli çekilişteki kişiyi yeniden çekmesin`,
+  avoidThis: "Kimse bu çekilişteki kişiyi yeniden çekmesin",
+  impossiblePrev: "Bu kurallarla biri ancak geçen seferki kişiyi çekebilir. Buna izin ver ya da bir kuralı kaldır.",
+  keepTitle: "Çekilişin bir kopyasını sakla",
+  keepText: "Bu tarayıcı grubu ve bağlantıları saklar ama unutabilir (gizli sekme, silinen veriler, bir hafta açılmayan bir iPhone). Bu özel bağlantı, hangi cihazda olursa olsun her şeyi geri getirir. Kimseyle paylaşma: kimin kime hediye alacağını gösterir.",
+  keepCopy: "Bağlantıyı kopyala",
+  keepCopied: "Bağlantı kopyalandı",
+  keepSend: "Kendime gönder",
+  keepMail: "Kendime e-postayla gönder",
+  keepSubject: (title) => `Yılbaşı çekilişi kopyam${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Yılbaşı çekilişi kopyam${title ? ` (“${title}”)` : ""}. Grubu ve bütün bağlantıları geri getirir. Yalnızca bende kalsın: kimin kime hediye alacağını gösterir. ${url}`,
+  restoreTitle: "Bu çekiliş kopyası açılsın mı?",
+  restoreBadTitle: "Bu kopya eksik",
+  restoreReplace: (what) => `Bu tarayıcıda kayıtlı grubun yerini alacak: ${what}.`,
+  restoreSaveFirst: "Önce o grubun kopyasını sakla",
+  restoreYes: "Kopyayı aç",
+  restoreNo: "Şimdi değil",
+  restored: "Çekiliş kopyandan açıldı: grup ve bütün bağlantılar geri geldi.",
+  restoreSame: "Bu çekiliş zaten bu tarayıcıda.",
+  restoreBad: "Bağlantının bir kısmı yolda kaybolmuş. Sakladığın yerden, eksiksiz olarak yeniden aç.",
+  tagOpen: "Hediye etiketi yazdır",
+  tagTitle: "Hediyenin etiketi",
+  tagFor: "Kime",
+  tagFromLabel: "Kimden",
+  tagFrom: () => "Gizli Noel Baban",
+  tagLine: "Notun",
+  tagAnother: "Başka bir not",
+  tagPrint: "Yazdır",
+  tagHint: "Yazıcıdan çıkan etiket seni ele vermez: kimse el yazını tanımaz.",
+  tagBack: "İsme geri dön",
   examples: ["Zeynep", "Yusuf", "Elif", "Mehmet", "Defne", "Emir", "Asel", "Kerem"],
 };
 
@@ -1245,6 +1754,56 @@ const ru: SantaStrings = {
   groupCopied: "Сообщение скопировано",
   groupMessage: (title, budget, when, n) =>
     `Жеребьёвка Тайного Санты${title ? ` «${title}»` : ""} готова: ${n} ${ruN(n, "участник", "участника", "участников")}. Каждый получит личную ссылку с одним именем — того, кому он дарит подарок.${budget ? ` Бюджет: ${ruEnd(budget)}` : ""}${when ? ` Обмен подарками: ${ruEnd(when)}` : ""} Никому ни слова!`,
+  changedTitle: "После жеребьёвки группа изменилась.",
+  changedGone: (names, n) => `Больше не ${n === 1 ? "участвует" : "участвуют"}: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Новый участник" : "Новые участники"}: ${names}`,
+  changedDetails: "Изменились данные о празднике.",
+  changedWishes: "Появились новые или изменённые пожелания.",
+  changedRules: "Изменились правила.",
+  update: "Обновить ссылки",
+  updateHint: "Каждый сохраняет вытянутое имя, кроме тех, кого касается изменение.",
+  redrawAll: "Новая жеребьёвка для всех",
+  updatedQuiet: (n) =>
+    n === 0 ? "Ничего отправлять заново не нужно: отправленные ссылки по-прежнему верны."
+      : n === 1 ? "Готово. У одного участника новая ссылка с пометкой «Новая ссылка»: отправь её ему."
+      : `Готово. У ${n} ${ruN(n, "участника", "участников", "участников")} новые ссылки с пометкой «Новая ссылка»: отправь каждому его ссылку.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Готово: каждый сохраняет вытянутое имя. Все ссылки новые: отправь каждому его ссылку ещё раз."
+      : `Готово: ${kept} ${ruN(kept, "участник сохраняет", "участника сохраняют", "участников сохраняют")} вытянутое имя. Все ссылки новые, чтобы никто не понял, чьё имя изменилось: отправь каждому его ссылку ещё раз.`,
+  newTag: "Новая ссылка",
+  updatedOn: (when) => `обновлена ${when}`,
+  oldDraw: (when) => `Эта жеребьёвка от ${ruEnd(when)} Для обмена подарками в этом году проведи её заново: можно сделать так, чтобы никому не выпал тот же человек.`,
+  avoidPrev: (when) => `Никому не выпадет тот же человек, что в жеребьёвке от ${when}`,
+  avoidThis: "Никому не выпадет тот же человек, что в этой жеребьёвке",
+  impossiblePrev: "С такими правилами кому-то может выпасть только тот же человек, что и в прошлый раз. Разреши это или убери одно правило.",
+  keepTitle: "Сохранить копию жеребьёвки",
+  keepText: "Этот браузер хранит группу и ссылки, но может их забыть (приватный режим, очищенные данные, iPhone после недели без посещений). Эта личная ссылка возвращает всё на любом устройстве. Никому её не показывай: по ней видно, кто кому дарит.",
+  keepCopy: "Копировать ссылку",
+  keepCopied: "Ссылка скопирована",
+  keepSend: "Отправить себе",
+  keepMail: "Отправить себе на почту",
+  keepSubject: (title) => `Моя копия жеребьёвки Тайного Санты${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Моя копия жеребьёвки Тайного Санты${title ? ` «${title}»` : ""}. По ней возвращаются группа и все ссылки. Только для меня: по ней видно, кто кому дарит. ${url}`,
+  restoreTitle: "Открыть эту копию жеребьёвки?",
+  restoreBadTitle: "Копия неполная",
+  restoreReplace: (what) => `Она заменит группу, сохранённую в этом браузере: ${what}.`,
+  restoreSaveFirst: "Сначала сохранить копию той группы",
+  restoreYes: "Открыть копию",
+  restoreNo: "Не сейчас",
+  restored: "Жеребьёвка открыта из копии: группа и все ссылки на месте.",
+  restoreSame: "Эта жеребьёвка уже есть в этом браузере.",
+  restoreBad: "Часть ссылки потерялась по дороге. Открой её ещё раз целиком оттуда, где она сохранена.",
+  tagOpen: "Распечатать бирку",
+  tagTitle: "Бирка для подарка",
+  tagFor: "Кому",
+  tagFromLabel: "От кого",
+  tagFrom: () => "Твой Тайный Санта",
+  tagLine: "Пожелание",
+  tagAnother: "Другое пожелание",
+  tagPrint: "Распечатать",
+  tagHint: "Распечатанная бирка ничего не выдаст: никто не узнает твой почерк.",
+  tagBack: "Вернуться к имени",
   examples: ["Аня", "Дима", "Катя", "Миша", "Лена", "Артём", "Оля", "Саша"],
 };
 // </santa-lang ru>
@@ -1377,6 +1936,56 @@ const uk: SantaStrings = {
   groupCopied: "Повідомлення скопійовано",
   groupMessage: (title, budget, when, n) =>
     `Жеребкування Таємного Санти${title ? ` «${title}»` : ""} готове: ${n} ${ukN(n, "учасник", "учасники", "учасників")}. Кожен отримає особисте посилання з одним ім’ям — того, кому він дарує подарунок.${budget ? ` Бюджет: ${ukEnd(budget)}` : ""}${when ? ` Обмін подарунками: ${ukEnd(when)}` : ""} Нікому ані слова!`,
+  changedTitle: "Після жеребкування група змінилася.",
+  changedGone: (names, n) => `Більше не ${n === 1 ? "бере" : "беруть"} участі: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Новий учасник" : "Нові учасники"}: ${names}`,
+  changedDetails: "Змінилися дані про свято.",
+  changedWishes: "З’явилися нові або змінені побажання.",
+  changedRules: "Змінилися правила.",
+  update: "Оновити посилання",
+  updateHint: "Кожен зберігає витягнуте ім’я, крім тих, кого стосується зміна.",
+  redrawAll: "Нове жеребкування для всіх",
+  updatedQuiet: (n) =>
+    n === 0 ? "Нічого не треба надсилати знову: надіслані посилання досі правильні."
+      : n === 1 ? "Готово. Один учасник має нове посилання з позначкою «Нове посилання»: надішли його."
+      : `Готово. ${n} ${ukN(n, "учасник має", "учасники мають", "учасників мають")} нові посилання з позначкою «Нове посилання»: надішли кожному його посилання.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Готово: кожен зберігає витягнуте ім’я. Усі посилання нові: надішли кожному його посилання ще раз."
+      : `Готово: ${kept} ${ukN(kept, "учасник зберігає", "учасники зберігають", "учасників зберігають")} витягнуте ім’я. Усі посилання нові, щоб ніхто не зрозумів, чиє ім’я змінилося: надішли кожному його посилання ще раз.`,
+  newTag: "Нове посилання",
+  updatedOn: (when) => `оновлено ${when}`,
+  oldDraw: (when) => `Це жеребкування від ${ukEnd(when)} Для обміну подарунками цього року проведи його заново: можна зробити так, щоб нікому не випала та сама людина.`,
+  avoidPrev: (when) => `Нікому не випаде та сама людина, що в жеребкуванні від ${when}`,
+  avoidThis: "Нікому не випаде та сама людина, що в цьому жеребкуванні",
+  impossiblePrev: "З такими правилами комусь може випасти лише та сама людина, що й минулого разу. Дозволь це або прибери одне правило.",
+  keepTitle: "Зберегти копію жеребкування",
+  keepText: "Цей браузер зберігає групу й посилання, але може їх забути (приватний режим, очищені дані, iPhone після тижня без відвідувань). Це особисте посилання повертає все на будь-якому пристрої. Нікому його не показуй: з нього видно, хто кому дарує.",
+  keepCopy: "Копіювати посилання",
+  keepCopied: "Посилання скопійовано",
+  keepSend: "Надіслати собі",
+  keepMail: "Надіслати собі поштою",
+  keepSubject: (title) => `Моя копія жеребкування Таємного Санти${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Моя копія жеребкування Таємного Санти${title ? ` «${title}»` : ""}. Вона повертає групу й усі посилання. Лише для мене: з неї видно, хто кому дарує. ${url}`,
+  restoreTitle: "Відкрити цю копію жеребкування?",
+  restoreBadTitle: "Копія неповна",
+  restoreReplace: (what) => `Вона замінить групу, збережену в цьому браузері: ${what}.`,
+  restoreSaveFirst: "Спершу зберегти копію тієї групи",
+  restoreYes: "Відкрити копію",
+  restoreNo: "Не зараз",
+  restored: "Жеребкування відкрито з копії: група й усі посилання на місці.",
+  restoreSame: "Це жеребкування вже є в цьому браузері.",
+  restoreBad: "Частина посилання загубилася дорогою. Відкрий його ще раз повністю звідти, де воно збережене.",
+  tagOpen: "Роздрукувати бірку",
+  tagTitle: "Бірка для подарунка",
+  tagFor: "Кому",
+  tagFromLabel: "Від кого",
+  tagFrom: () => "Твій Таємний Санта",
+  tagLine: "Побажання",
+  tagAnother: "Інше побажання",
+  tagPrint: "Роздрукувати",
+  tagHint: "Роздрукована бірка нічого не видасть: ніхто не впізнає твій почерк.",
+  tagBack: "Повернутися до імені",
   examples: ["Оля", "Андрій", "Ірина", "Тарас", "Соломія", "Дмитро", "Оксана", "Богдан"],
 };
 // </santa-lang uk>
@@ -1495,6 +2104,56 @@ const cs: SantaStrings = {
   groupCopied: "Zpráva zkopírována",
   groupMessage: (title, budget, when, n) =>
     `Losování tajného Santy${title ? ` „${title}“` : ""} je hotové: ${n} ${csN(n, "jméno", "jména", "jmen")}. Každý dostane soukromý odkaz, ve kterém uvidí jediné jméno: toho, komu dává dárek.${budget ? ` Rozpočet: ${budget}.` : ""}${when ? ` Předávání dárků: ${when}.` : ""} Pst, nikomu ani slovo!`,
+  changedTitle: "Skupina se od losování změnila.",
+  changedGone: (names) => `Už se neúčastní: ${names}`,
+  changedAdded: (names, n) => `Nově ${n === 1 ? "přibývá" : "přibývají"}: ${names}`,
+  changedDetails: "Podrobnosti o akci se změnily.",
+  changedWishes: "Přibyla nová nebo změněná přání.",
+  changedRules: "Pravidla se změnila.",
+  update: "Aktualizovat odkazy",
+  updateHint: "Každý si ponechá vylosované jméno, kromě těch, kterých se změna týká.",
+  redrawAll: "Losovat znovu pro všechny",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nic není potřeba posílat znovu: odeslané odkazy stále platí."
+      : n === 1 ? "Aktualizováno. Jeden člověk má nový odkaz s označením „Nový odkaz“: pošlete mu ho."
+      : `Aktualizováno. ${n} ${csN(n, "člověk má", "lidé mají", "lidí má")} nový odkaz s označením „Nový odkaz“: pošlete každému jeho odkaz.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Aktualizováno: každý si ponechá vylosované jméno. Všechny odkazy jsou nové: pošlete každému jeho odkaz znovu."
+      : `Aktualizováno: ${kept} ${csN(kept, "člověk si ponechá", "lidé si ponechají", "lidí si ponechá")} vylosované jméno. Všechny odkazy jsou nové, aby nikdo nepoznal, čí jméno se změnilo: pošlete každému jeho odkaz znovu.`,
+  newTag: "Nový odkaz",
+  updatedOn: (when) => `aktualizováno ${when}`,
+  oldDraw: (when) => `Toto losování je z ${when}. Na letošní předávání dárků losujte znovu: můžete zařídit, aby si nikdo nevylosoval stejného člověka.`,
+  avoidPrev: (when) => `Nikdo si nevylosuje stejného člověka jako při losování ${when}`,
+  avoidThis: "Nikdo si nevylosuje stejného člověka jako při tomto losování",
+  impossiblePrev: "S těmito pravidly by si někdo mohl vylosovat jen stejného člověka jako minule. Povolte to, nebo odeberte jedno pravidlo.",
+  keepTitle: "Uschovat kopii losování",
+  keepText: "Tento prohlížeč si skupinu a její odkazy pamatuje, ale může je zapomenout (anonymní okno, smazaná data, iPhone po týdnu bez návštěvy). Tento soukromý odkaz vše vrátí, na jakémkoli zařízení. Nechte si ho pro sebe: je z něj vidět, kdo komu dává dárek.",
+  keepCopy: "Kopírovat odkaz",
+  keepCopied: "Odkaz zkopírován",
+  keepSend: "Poslat sobě",
+  keepMail: "Poslat sobě e-mailem",
+  keepSubject: (title) => `Moje kopie losování tajného Santy${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Moje kopie losování tajného Santy${title ? ` „${title}“` : ""}. Vrátí skupinu i všechny odkazy. Jen pro mě: je z ní vidět, kdo komu dává dárek. ${url}`,
+  restoreTitle: "Otevřít tuto kopii losování?",
+  restoreBadTitle: "Tato kopie je neúplná",
+  restoreReplace: (what) => `Nahradí skupinu uloženou v tomto prohlížeči: ${what}.`,
+  restoreSaveFirst: "Nejdřív uschovat kopii té skupiny",
+  restoreYes: "Otevřít kopii",
+  restoreNo: "Teď ne",
+  restored: "Losování otevřeno z kopie: skupina i všechny odkazy jsou zpět.",
+  restoreSame: "Toto losování už v tomto prohlížeči je.",
+  restoreBad: "Část odkazu se cestou ztratila. Otevřete ho znovu celý, tam, kde je uložený.",
+  tagOpen: "Vytisknout visačku",
+  tagTitle: "Visačka na dárek",
+  tagFor: "Pro",
+  tagFromLabel: "Od",
+  tagFrom: () => "Tvůj tajný Santa",
+  tagLine: "Váš vzkaz",
+  tagAnother: "Jiný vzkaz",
+  tagPrint: "Vytisknout",
+  tagHint: "Vytištěná visačka nic neprozradí: vaše písmo nikdo nepozná.",
+  tagBack: "Zpět ke jménu",
   examples: ["Tereza", "Jakub", "Lucie", "Petr", "Eliška", "Tomáš", "Kateřina", "Ondřej"],
 };
 // </santa-lang cs>
@@ -1608,6 +2267,56 @@ const sv: SantaStrings = {
   groupCopied: "Meddelandet kopierat",
   groupMessage: (title, budget, when, n) =>
     `Lottningen till hemlig tomte${title ? ` ”${title}”` : ""} är klar: ${n} namn. Alla får en privat länk som visar ett enda namn, den person man ska ge en julklapp till.${budget ? ` Budget: ${budget}.` : ""}${when ? ` Julklappsbyte: ${when}.` : ""} Säg inget till någon!`,
+  changedTitle: "Gruppen har ändrats sedan lottningen.",
+  changedGone: (names) => `Är inte med längre: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "Ny" : "Nya"} i gruppen: ${names}`,
+  changedDetails: "Detaljerna om julklappsbytet har ändrats.",
+  changedWishes: "Det finns nya eller ändrade önskemål.",
+  changedRules: "Reglerna har ändrats.",
+  update: "Uppdatera länkarna",
+  updateHint: "Alla behåller namnet de har dragit, utom de som ändringen gäller.",
+  redrawAll: "Lotta om för alla",
+  updatedQuiet: (n) =>
+    n === 0 ? "Inget behöver skickas igen: länkarna som har skickats stämmer fortfarande."
+      : n === 1 ? "Uppdaterat. En person har en ny länk, märkt ”Ny länk”: skicka den till personen."
+      : `Uppdaterat. ${n} personer har en ny länk, märkt ”Ny länk”: skicka var och en sin länk.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Uppdaterat: alla behåller namnet de har dragit. Alla länkar är nya: skicka var och en sin länk igen."
+      : `Uppdaterat: ${kept === 1 ? "1 person behåller" : `${kept} personer behåller`} namnet de har dragit. Alla länkar är nya, så att ingen kan se vems namn som har ändrats: skicka var och en sin länk igen.`,
+  newTag: "Ny länk",
+  updatedOn: (when) => `uppdaterad ${when}`,
+  oldDraw: (when) => `Den här lottningen är från ${when}. Lotta om inför årets julklappsbyte: du kan se till att ingen drar samma person igen.`,
+  avoidPrev: (when) => `Ingen drar samma person som den ${when}`,
+  avoidThis: "Ingen drar samma person som i den här lottningen",
+  impossiblePrev: "Med de här reglerna skulle någon bara kunna dra samma person som förra gången. Tillåt det eller ta bort en regel.",
+  keepTitle: "Spara en kopia av lottningen",
+  keepText: "Webbläsaren sparar gruppen och länkarna, men den kan glömma dem (privat surfning, rensad data, en iPhone efter en vecka utan besök). Den här privata länken hämtar tillbaka allt, på vilken enhet som helst. Behåll den för dig själv: den visar vem som ger till vem.",
+  keepCopy: "Kopiera länken",
+  keepCopied: "Länken kopierad",
+  keepSend: "Skicka till mig själv",
+  keepMail: "Mejla till mig själv",
+  keepSubject: (title) => `Min kopia av lottningen till hemlig tomte${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Min kopia av lottningen till hemlig tomte${title ? ` ”${title}”` : ""}. Den hämtar tillbaka gruppen och alla länkar. Bara för mig: den visar vem som ger till vem. ${url}`,
+  restoreTitle: "Öppna den här kopian av en lottning?",
+  restoreBadTitle: "Kopian är inte komplett",
+  restoreReplace: (what) => `Den ersätter gruppen som är sparad i den här webbläsaren: ${what}.`,
+  restoreSaveFirst: "Spara först en kopia av den gruppen",
+  restoreYes: "Öppna kopian",
+  restoreNo: "Inte nu",
+  restored: "Lottningen öppnad från din kopia: gruppen och alla länkar är tillbaka.",
+  restoreSame: "Den här lottningen finns redan i webbläsaren.",
+  restoreBad: "En del av länken föll bort på vägen. Öppna den igen, hela, från där du sparade den.",
+  tagOpen: "Skriv ut en etikett",
+  tagTitle: "Etiketten till julklappen",
+  tagFor: "Till",
+  tagFromLabel: "Från",
+  tagFrom: () => "Din hemliga tomte",
+  tagLine: "Din rad",
+  tagAnother: "En annan rad",
+  tagPrint: "Skriv ut",
+  tagHint: "Utskriven avslöjar etiketten ingenting: ingen känner igen din handstil.",
+  tagBack: "Tillbaka till namnet",
   examples: ["Maja", "Erik", "Elsa", "Johan", "Sara", "Oskar", "Linnea", "Ali"],
 };
 // </santa-lang sv>
@@ -1728,6 +2437,56 @@ const ro: SantaStrings = {
   groupCopied: "Mesaj copiat",
   groupMessage: (title, budget, when, n) =>
     `Tragerea la sorți pentru Secret Santa${title ? ` „${title}”` : ""} e gata, cu ${roCount(n, "participant", "participanți")}. Fiecare va primi un link privat care arată un singur nume: al persoanei căreia îi face cadou.${budget ? ` Buget: ${budget}.` : ""}${when ? ` Schimbul de cadouri: ${when}.` : ""} Păstrați secretul!`,
+  changedTitle: "Grupul s-a schimbat de la tragere.",
+  changedGone: (names) => `Nu mai participă: ${names}`,
+  changedAdded: (names, n) => `${n === 1 ? "S-a alăturat" : "S-au alăturat"}: ${names}`,
+  changedDetails: "Detaliile evenimentului s-au schimbat.",
+  changedWishes: "Există dorințe noi sau modificate.",
+  changedRules: "Regulile s-au schimbat.",
+  update: "Actualizează linkurile",
+  updateHint: "Fiecare păstrează numele tras, în afară de cei pe care îi privește schimbarea.",
+  redrawAll: "Refă tragerea pentru toți",
+  updatedQuiet: (n) =>
+    n === 0 ? "Nu trebuie retrimis nimic: linkurile trimise sunt încă valabile."
+      : n === 1 ? "Actualizat. O persoană are un link nou, marcat „Link nou”: trimite-i-l."
+      : `Actualizat. ${roCount(n, "persoană are", "persoane au")} un link nou, marcat „Link nou”: trimite-i fiecăreia linkul ei.`,
+  updatedAll: (kept, n) =>
+    kept === n ? "Actualizat: fiecare păstrează numele tras. Toate linkurile sunt noi: trimite-i fiecăruia din nou linkul lui."
+      : `Actualizat: ${roCount(kept, "persoană păstrează", "persoane păstrează")} numele tras. Toate linkurile sunt noi, ca să nu se știe al cui nume s-a schimbat: trimite-i fiecăruia din nou linkul lui.`,
+  newTag: "Link nou",
+  updatedOn: (when) => `actualizată pe ${when}`,
+  oldDraw: (when) => `Tragerea aceasta e din ${when}. Pentru schimbul de cadouri de anul acesta, refă tragerea: poți face în așa fel încât nimeni să nu nimerească aceeași persoană.`,
+  avoidPrev: (when) => `Nimeni nu trage aceeași persoană ca pe ${when}`,
+  avoidThis: "Nimeni nu trage aceeași persoană ca la această tragere",
+  impossiblePrev: "Cu aceste reguli, cineva ar putea trage doar aceeași persoană ca data trecută. Permite asta sau elimină o regulă.",
+  keepTitle: "Păstrează o copie a tragerii",
+  keepText: "Browserul păstrează grupul și linkurile, dar le poate uita (navigare privată, date șterse, un iPhone după o săptămână fără vizită). Acest link privat aduce totul înapoi, pe orice dispozitiv. Păstrează-l doar pentru tine: arată cine cui face cadou.",
+  keepCopy: "Copiază linkul",
+  keepCopied: "Link copiat",
+  keepSend: "Trimite-mi-l",
+  keepMail: "Trimite-mi-l pe e-mail",
+  keepSubject: (title) => `Copia mea a tragerii la sorți pentru Secret Santa${title ? `: ${title}` : ""}`,
+  keepMessage: (title, url) =>
+    `Copia mea a tragerii la sorți pentru Secret Santa${title ? ` „${title}”` : ""}. Aduce înapoi grupul și toate linkurile. Doar pentru mine: arată cine cui face cadou. ${url}`,
+  restoreTitle: "Deschizi această copie a unei trageri?",
+  restoreBadTitle: "Copia aceasta e incompletă",
+  restoreReplace: (what) => `Va înlocui grupul păstrat în acest browser: ${what}.`,
+  restoreSaveFirst: "Păstrează mai întâi o copie a acelui grup",
+  restoreYes: "Deschide copia",
+  restoreNo: "Nu acum",
+  restored: "Tragere deschisă din copia ta: grupul și toate linkurile s-au întors.",
+  restoreSame: "Tragerea aceasta e deja în acest browser.",
+  restoreBad: "O parte din link s-a pierdut pe drum. Deschide-l din nou, întreg, de unde l-ai păstrat.",
+  tagOpen: "Tipărește o etichetă",
+  tagTitle: "Eticheta cadoului",
+  tagFor: "Pentru",
+  tagFromLabel: "De la",
+  tagFrom: () => "Al tău Moș Crăciun secret",
+  tagLine: "Mesajul tău",
+  tagAnother: "Alt mesaj",
+  tagPrint: "Tipărește",
+  tagHint: "Tipărită, eticheta nu te dă de gol: nimeni nu-ți va recunoaște scrisul.",
+  tagBack: "Înapoi la nume",
   examples: ["Ioana", "Andrei", "Maria", "Mihai", "Elena", "Ștefan", "Ana", "Vlad"],
 };
 // </santa-lang ro>
