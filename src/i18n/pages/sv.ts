@@ -21,6 +21,7 @@ const page: LocalePage = {
   toolsTitle: 'Fler hjul',
   tools: [
     { href: '/hemlig-tomte', t: 'Hemlig tomte', d: 'Lotta julklappsbyte online: alla får en privat länk med namnet på den de ska ge en julklapp till.' },
+    { href: '/sanning-eller-konsekvens', t: 'Sanning eller konsekvens', d: 'Hjulet väljer vem som spelar: 480 frågor och konsekvenser, från barnkalas till fest.' },
     { href: '/wheel-spinner-for-presentations', t: 'Officiell lottning med certifikat', d: 'Vinnare och reserver en i taget, ett kontrollerbart certifikat och en bild till din story (på engelska).' },
     { href: '/weighted-random-picker', t: 'Hjul med procent', d: 'Ge varje alternativ en egen chans i procent (på engelska).' },
     { href: '/instagram-giveaway-picker', t: 'Utlottning på Instagram', d: 'Alla kommentarer på ett inlägg med ett klick, utan dubbletter (på engelska).' },
