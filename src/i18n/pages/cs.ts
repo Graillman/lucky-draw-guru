@@ -21,6 +21,7 @@ const page: LocalePage = {
   toolsTitle: 'Další kola',
   tools: [
     { href: '/tajny-santa', t: 'Tajný Santa', d: 'Online losování na výměnu dárků: každý dostane soukromý odkaz se jménem toho, koho obdarovává.' },
+    { href: '/pravda-nebo-ukol', t: 'Pravda nebo úkol', d: 'Kolo vybere, kdo hraje: 480 otázek a úkolů pro děti, kamarády, páry i na párty.' },
     { href: '/wheel-spinner-for-presentations', t: 'Oficiální losování s certifikátem', d: 'Vítězové a náhradníci postupně, ověřitelný certifikát a obrázek do stories (anglicky).' },
     { href: '/weighted-random-picker', t: 'Kolo s procenty', d: 'Dejte každé možnosti vlastní šanci v procentech (anglicky).' },
     { href: '/instagram-giveaway-picker', t: 'Soutěž na Instagramu', d: 'Všechny komentáře příspěvku jedním kliknutím, bez duplicit (anglicky).' },
