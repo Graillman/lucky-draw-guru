@@ -442,6 +442,10 @@
   animation: tod-drain var(--secs, 30s) linear forwards;
 }
 [dir="rtl"] .tod-timer-bar { transform-origin: right center; }
+
+/* Thai, Devanagari and Arabic are not spaced out letter by letter: the
+   tracking of the small capitals labels would pull a word apart. */
+:is(:lang(th), :lang(hi), :lang(ar)) :is(.tod-card-kind, .tod-pile-word, .tod-kicker, .tod-badge, .tod-label, .tod-col h4) { letter-spacing: 0; }
 @keyframes tod-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .tod-timer-num { position: relative; font-family: var(--wheel-font); font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--c); }
 .tod-timer.is-up { background: var(--c); animation: tod-ring 0.6s ease-in-out 3; }
