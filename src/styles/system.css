@@ -4794,14 +4794,6 @@ html.santa-reveal .santa-main { min-height: 100vh; min-height: 100svh; }
 
 .santa-organizer .ws-launch-desk { display: flex; }
 .santa-organizer .ws-launch-desk .btn-launch { width: 100%; min-width: 0; }
-@media (max-width: 1023.98px) {
-  /* On a phone the names come first; the wheel, under them, shows the group.
-     The "draw done" ticket would open out of sight on that wheel: the list of
-     links, which replaces the names in the panel, says it instead. */
-  .santa-organizer .ws-panel { order: -1; }
-  .santa-organizer .ws-stage { --wheel-cap: 320px; padding-bottom: 0.5rem; }
-  .santa-organizer .ws-stage > .santa-veil { display: none; }
-}
 
 .santa-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 .santa-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
@@ -5091,11 +5083,10 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
 .santa-bad { display: grid; gap: 0.75rem; max-width: 34rem; margin: 3rem auto 4rem; padding: 0 1rem; text-align: center; }
 
 /* ===========================================================================
- * Secret Santa: a winter night (components/SecretSantaPage.astro and
- * components/santa/*). Warm light in a cold night: the night is blue, every
- * light in it is gold. The objects are made by hand (a fir wreath, a wax
- * seal, a paper tag on a string), never clip art. The motion is slow: snow
- * that drifts, bulbs that breathe, and one crescendo, the name on its tag.
+ * Secret Santa: the Christmas night. The night itself (sky, title, wheel,
+ * glass panel) is in styles/santa-noel.css; here, what the rest of the page
+ * shares with it: the italic face, the name's paper tag, the bands of gift
+ * ideas, the last scene by the fire.
  * ========================================================================= */
 @font-face {
   /* Lora Italic, subset and renamed (OFL: public/fonts/conte-italic-OFL.txt) */
@@ -5116,299 +5107,15 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
   unicode-range: U+0400-045F, U+0490-0491, U+20B4, U+20BD, U+2116;
 }
 
-.santa-night {
-  --xm-conte: "RWP Conte", Georgia, "Times New Roman", serif;
-  --xm-snow: #fbf3e2;
-  --xm-gold: #f2cf7e;
-  position: relative;
-  isolation: isolate;
-  width: calc(100vw - var(--sbw, 0px));
-  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
-  padding-top: clamp(40px, 3.6vw, 52px);
-  color: #eef1f6;
-  background:
-    radial-gradient(1.2px 1.2px at 8% 22%, rgb(255 255 255 / 0.75), transparent 2px),
-    radial-gradient(1px 1px at 17% 9%, rgb(255 255 255 / 0.6), transparent 2px),
-    radial-gradient(1.4px 1.4px at 29% 31%, rgb(255 255 255 / 0.55), transparent 2px),
-    radial-gradient(1px 1px at 46% 12%, rgb(255 255 255 / 0.65), transparent 2px),
-    radial-gradient(1.3px 1.3px at 61% 26%, rgb(255 255 255 / 0.5), transparent 2px),
-    radial-gradient(1px 1px at 73% 8%, rgb(255 255 255 / 0.7), transparent 2px),
-    radial-gradient(1.5px 1.5px at 86% 19%, rgb(255 255 255 / 0.6), transparent 2px),
-    radial-gradient(1px 1px at 94% 34%, rgb(255 255 255 / 0.5), transparent 2px),
-    /* warm light behind the wheel, cold light of the moon on the right */
-    radial-gradient(55% 50% at 34% 52%, rgb(255 186 92 / 0.17), transparent 72%),
-    radial-gradient(36% 38% at 82% 24%, rgb(120 168 255 / 0.1), transparent 70%),
-    linear-gradient(180deg, #0b192c 0%, #0f2239 36%, #0f2830 74%, #0f2d29 100%);
-}
-/* (the snow sits behind everything in the night: a negative layer of its own
-   stacking context. Its island wrapper has no box of its own, so the canvas
-   is placed on the night, not on the wrapper.) */
-.santa-night .xm-snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* The frame of a wheel (SpinningWheel `frame`): centred, 18 % larger. */
+.wheel-frame { position: absolute; inset: -9%; z-index: 0; pointer-events: none; }
 
-/* The sky: a moon, warm lights out of focus, and the sleigh that crosses it. */
-.santa-night .xm-sky { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-.xm-moon {
-  position: absolute;
-  top: clamp(48px, 3.8vw, 56px);
-  right: clamp(4%, 9vw, 12%);
-  width: clamp(70px, 8vw, 118px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  /* soft grey seas, not spots */
-  background:
-    radial-gradient(ellipse 30% 24% at 34% 38%, rgb(190 176 140 / 0.22), transparent 70%),
-    radial-gradient(ellipse 26% 30% at 62% 58%, rgb(190 176 140 / 0.18), transparent 70%),
-    radial-gradient(ellipse 18% 14% at 56% 30%, rgb(190 176 140 / 0.14), transparent 70%),
-    radial-gradient(circle at 40% 40%, #fffbea, #f5e7c3 62%, #e9d6a6);
-  box-shadow: 0 0 40px 10px rgb(255 236 186 / 0.28), 0 0 120px 40px rgb(255 226 160 / 0.12);
-}
-.xm-bokeh {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--s);
-  aspect-ratio: 1;
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 196 110 / 0.16), rgb(255 196 110 / 0.06) 45%, transparent 70%);
-  animation: xm-drift 18s ease-in-out infinite alternate;
-  animation-delay: var(--d);
-}
-@keyframes xm-drift { to { transform: translate(18px, -14px) scale(1.08); } }
-.xm-sleigh {
-  position: absolute;
-  top: clamp(46px, 5.2vw, 72px);
-  left: 0;
-  width: clamp(150px, 21vw, 300px);
-  color: #07101d;
-  filter: drop-shadow(0 0 1.5px rgb(255 220 150 / 0.55));
-  opacity: 0;
-  animation: xm-fly 44s linear 2.5s infinite;
-}
-.xm-sleigh svg { position: relative; display: block; width: 100%; height: auto; }
-/* On a phone the title takes the width of the sky: no moon behind its letters. */
-@media (max-width: 639.98px) { .xm-moon { display: none; } }
-/* gold sparkles left behind by the sleigh */
-.xm-trail {
-  position: absolute;
-  top: 46%;
-  right: 96%;
-  width: 70%;
-  height: 26%;
-  background:
-    radial-gradient(circle, #ffe7a3 0 1px, transparent 1.6px) 0 0 / 11px 9px,
-    radial-gradient(circle, #fff6dc 0 0.8px, transparent 1.3px) 5px 4px / 13px 11px;
-  -webkit-mask: linear-gradient(to left, #000, transparent);
-  mask: linear-gradient(to left, #000, transparent);
-  animation: xm-twinkle 0.9s ease-in-out infinite;
-}
-@keyframes xm-fly {
-  0% { opacity: 0; transform: translate(-30vw, 70px) rotate(-3deg); }
-  2% { opacity: 1; }
-  48% { opacity: 1; transform: translate(105vw, -18px) rotate(-6deg); }
-  50%, 100% { opacity: 0; transform: translate(110vw, -24px) rotate(-6deg); }
-}
-
-/* The string of bulbs under the header. */
-.santa-night > .xm-garland {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  height: clamp(44px, 3.6vw, 56px);
-  overflow: hidden;
-  pointer-events: none;
-}
+/* A string of bulbs (santa/Garland.astro, hung over the last scene). */
 .xm-garland svg { display: block; width: 100%; height: 100%; }
 .xm-glow { animation: xm-breathe 3.4s ease-in-out infinite; }
 @keyframes xm-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 
-.santa-hero { padding: 6px 16px 18px; text-align: center; }
-.santa-h1 { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
-.santa-h1-main {
-  font-family: var(--xm-conte);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(31px, 1.55rem + 1.9vw, 54px);
-  line-height: 1.04;
-  letter-spacing: -0.005em;
-  color: var(--xm-snow);
-  text-shadow: 0 2px 22px rgb(255 190 100 / 0.28);
-  text-wrap: balance;
-}
-.santa-h1-sub {
-  max-width: 40ch;
-  font-size: clamp(14.5px, 0.82rem + 0.35vw, 17px);
-  font-weight: 500;
-  line-height: 1.4;
-  color: rgb(232 237 245 / 0.8);
-  text-wrap: balance;
-}
-.santa-countdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0 0;
-  font-family: var(--xm-conte);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(16px, 0.9rem + 0.3vw, 19px);
-  color: var(--xm-gold);
-}
-.santa-countdown[hidden] { display: none; }
-/* two small four-pointed sparkles around it */
-.santa-countdown::before,
-.santa-countdown::after {
-  content: "";
-  width: 9px;
-  height: 9px;
-  background: currentColor;
-  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-}
-
-/* The tool in the night. */
-.santa-night .santa {
-  --wheel-rim: #8e1a2e;
-}
-.santa-night .ws-stage {
-  /* the wreath takes 18 % more than the wheel: the wheel is a little smaller */
-  --wheel-fit: 74cqw;
-  --wheel-headroom: 395px;
-  /* room for the wreath above the wheel, and for the bow under it */
-  padding-block: clamp(30px, 3.6vw, 48px) clamp(44px, 5vw, 66px);
-}
-.santa-night .santa-organizer .ws-stage { --wheel-cap: 620px; }
-@media (max-width: 1023.98px) {
-  /* On a phone the wheel in its wreath comes first, small, then the names. */
-  .santa-night .santa-organizer .ws-panel { order: 0; }
-  .santa-night .santa-organizer .ws-stage { --wheel-cap: 290px; padding-block: 22px 26px; }
-}
-/* The night starts right under the header (pages with a wheel tool otherwise
-   leave a little room above it). */
-main.santa-main:has(.ws) { padding-top: 0 !important; }
-html:not(.dark) .santa-night .ws-panel {
-  background: #fffbf3;
-  border-color: rgb(214 170 84 / 0.5);
-  box-shadow: 0 34px 70px -34px rgb(0 0 0 / 0.85), 0 0 0 5px rgb(255 255 255 / 0.04);
-}
-html:not(.dark) .santa-night .santa-input { background: #fff; }
-.santa-night .btn-launch {
-  background: linear-gradient(180deg, #c3293f, #9b1a30);
-  color: #fff8ea;
-  box-shadow: 0 4px 0 #5c0c19, 0 14px 26px -12px rgb(120 10 30 / 0.75);
-}
-.santa-night .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #cf3149, #a81d34); }
-
-/* The frame of a wheel (SpinningWheel `frame`): centred, 18 % larger. */
-.wheel-frame { position: absolute; inset: -9%; z-index: 0; pointer-events: none; }
-.wheel-frame::before {
-  content: "";
-  position: absolute;
-  inset: 3%;
-  border-radius: 50%;
-  box-shadow: 0 22px 48px -14px rgb(0 0 0 / 0.65);
-}
-.xm-wreath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.xm-lights { position: absolute; inset: 0; }
-.xm-lights i {
-  position: absolute;
-  width: 2.2%;
-  aspect-ratio: 1;
-  margin: -1.1% 0 0 -1.1%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fffdf0 0 28%, #ffe08f 52%, rgb(255 196 92 / 0) 74%);
-  box-shadow: 0 0 7px 2px rgb(255 204 110 / 0.55);
-  animation: xm-twinkle 2.9s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.41s);
-  will-change: opacity;
-}
-@keyframes xm-twinkle { 0%, 100% { opacity: 1; } 40% { opacity: 0.5; } 60% { opacity: 0.92; } }
-/* while a participant's wheel turns, the lights run */
-.is-spinning .xm-lights i { animation-duration: 0.75s; animation-delay: calc(var(--i) * -0.05s); }
-
-/* The hub is a red wax seal, its word stamped in it. */
-.santa-night .btn-spin-center {
-  width: 23.5%;
-  color: #fbe3b6;
-  background: radial-gradient(circle at 38% 30%, #e45863 0%, #ba2a3e 36%, #8f172a 70%, #6a0d1c 100%);
-  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
-  box-shadow:
-    inset 0 max(1px, 0.3cqi) max(2px, 0.5cqi) rgb(255 255 255 / 0.3),
-    inset 0 max(-2px, -0.6cqi) max(4px, 1.2cqi) rgb(0 0 0 / 0.38),
-    0 0 0 max(1.5px, 0.4cqi) #6a0d1c,
-    0 1.6cqi 3.2cqi -1cqi rgb(0 0 0 / 0.62);
-}
-.santa-night .btn-spin-center::before {
-  content: "";
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 max(1.5px, 0.42cqi) rgb(255 214 160 / 0.34),
-    inset 0 max(1px, 0.3cqi) max(1px, 0.3cqi) rgb(0 0 0 / 0.22);
-  pointer-events: none;
-}
-.santa-night .btn-spin-center .spin-label {
-  letter-spacing: 0.07em;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 -1px 0 rgb(255 255 255 / 0.1);
-}
-.santa-night .btn-spin-center .spin-sub { color: #f6d9a6; opacity: 0.85; }
-.santa-night .btn-spin-center:focus-visible { outline-color: var(--xm-gold); }
-
-/* The row of the other draws, on the night. */
-.santa-nav { padding-top: 6px; }
-/* the night already spans the screen: no bleed (it made phones scroll sideways) */
-.santa-nav .draw-nav { margin-inline: 0; }
-.santa-night .draw-nav a {
-  color: rgb(238 240 246 / 0.86);
-  background: rgb(255 255 255 / 0.07);
-  border-color: rgb(255 255 255 / 0.2);
-}
-.santa-night .draw-nav a:hover { color: #fff; border-color: rgb(255 255 255 / 0.5); }
-.santa-night .draw-nav a[aria-current="page"] { color: #1d1b22; background: var(--xm-snow); border-color: var(--xm-snow); }
-
-/* The snowy ground where the page goes on, and three firs on the hill. */
-.santa-ground { position: relative; height: clamp(92px, 11vw, 160px); margin-top: clamp(4px, 1vw, 14px); }
-/* the village stands on the hills, which hide the bottom of its walls */
-.santa-village { position: absolute; left: 2.5%; bottom: 21%; width: clamp(170px, 23vw, 330px); height: auto; overflow: visible; }
-.xm-smoke circle { opacity: 0; animation: xm-smoke 6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes xm-smoke {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-  18% { opacity: 0.45; }
-  100% { opacity: 0; transform: translate(-9px, -34px) scale(2.6); }
-}
-.santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
-.santa-firs { position: absolute; right: 5%; bottom: 26%; width: clamp(64px, 8vw, 128px); height: auto; fill: #0a2119; }
-
-/* A participant's page, in the night. */
-.santa-night .santa-kicker { color: var(--xm-gold); }
-.santa-night .santa-rv-title {
-  font-family: var(--xm-conte);
-  font-style: italic;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--xm-snow);
-}
-.santa-night .santa-rv-lead,
-.santa-night .santa-rv-foot .santa-fine,
-.santa-night .santa-rv-foot .santa-link,
-.santa-night .santa-bad .santa-rv-lead { color: rgb(232 237 245 / 0.78); }
-.santa-night .santa-rv-foot .santa-link:hover:not(:disabled) { color: #fff; }
-.santa-night .santa-hidden { color: var(--xm-snow); }
-.santa-night .santa-own { border-top-color: rgb(255 255 255 / 0.16); }
-.santa-night .santa-own a { color: var(--xm-snow); }
-.santa-night .santa-own span { color: rgb(232 237 245 / 0.65); }
-.santa-night .santa-rv .santa-rv-stage { --wheel-cap: 500px; --wheel-headroom: 430px; }
-
 /* The name on a paper tag, tied with red and white twine. */
-.santa-night .santa-veil {
-  /* no box edge in the night: the veil fades out towards its sides */
-  background: radial-gradient(farthest-side, rgb(6 14 26 / 0.62), rgb(6 14 26 / 0.42) 62%, rgb(6 14 26 / 0.12));
-}
-html:not(.dark) .santa-night .santa-btn.is-main { border-color: #1d6648; background: #1d6648; color: #f6fbf7; }
-html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { background: #185a3f; }
-.santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
 .santa-ticket { --tag: #fffaf0; }
 .santa-ticket::before {
   /* the twine, through the eyelet. Short, and fading out just above the
@@ -5507,7 +5214,6 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-wish { background: #fff; border-left: 3px solid #1d6648; }
 .santa-ics { margin: 0 auto 10px; display: block; color: #5b4c3e; }
 .santa-ideas { display: block; margin: -2px auto 12px; color: #9c1c31; font-weight: 600; }
-.santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
 .santa-ticket .santa-secret { font-style: italic; color: #6b5d50; }
 
 /* The organiser's wishes and the group message. */
@@ -5837,103 +5543,12 @@ html.santa-reveal .hearth-cta { display: none; }
   .hh-window, .hh-corner { display: none; }
 }
 
-/* The first screen on a computer: the title, then the wheel in its wreath
-   and the panel, which share all the height left down to the bottom of the
-   window. The wheel is sized by that height (a size container), not by a
-   guess of the title's height: whatever the language and the length of its
-   title, nothing goes under the fold, and the wreath takes the height the
-   home's wheel takes. The panel has the same height as the wheel; its list
-   scrolls inside it. */
-@media (min-width: 1024px) {
-  .santa-night { --night-pt: 40px; padding-top: var(--night-pt); }
-  .santa-first:has(.santa-organizer > .ws) {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    height: max(560px, calc(100svh - 49px - var(--night-pt)));
-    margin-top: 0 !important;
-    padding-bottom: 12px;
-  }
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero { flex: none; position: relative; }
-  .santa-first:has(.santa-organizer > .ws) > astro-island {
-    display: flex !important;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-    margin-top: 0 !important;
-  }
-  .santa-first .santa-organizer:has(> .ws) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .santa-first .santa-organizer > .ws { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .santa-night .santa-first .santa-organizer .ws-stage {
-    position: relative;
-    top: auto;
-    align-self: stretch;
-    container-type: size;
-    padding-block: 0;
-  }
-  /* The wreath (the frame) is 18 % wider than the wheel (84 % of the stage's
-     width at most, so it never reaches the panel) and its bow hangs 5 % lower
-     still: 1.235 wheels of height in all. The whole is raised a
-     little, so the bow, not the wreath, fills the room at the bottom. */
-  .santa-night .santa-first .santa-organizer .ws-stage .wheel-box.is-fluid {
-    width: min(84cqw, calc((100cqh - 18px) / 1.235), 880px);
-  }
-  .santa-night .santa-first .santa-organizer .ws-stage > .wheel-root { position: relative; top: -1.3%; }
-  .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; }
-  .santa-first .santa-organizer .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
-  .santa-first .santa-organizer .santa-names { height: 6rem; min-height: 6rem; }
-  /* what follows starts under the fold, not as a sliver at its edge */
-  .santa-first:has(.santa-organizer > .ws) + * { margin-top: 28px; }
-
-  /* Three things on one line, as the three columns under them: the moon over
-     the balancing column, the title over the wheel (both centred on the
-     window), the date over the panel. */
-  .santa-night .santa-first > .santa-hero > .santa-countdown:not([hidden]) {
-    display: flex !important;
-    position: absolute;
-    top: 50%;
-    inset-inline-end: var(--ws-edge);
-    width: var(--ws-panel-w);
-    justify-content: center;
-    margin: 0 !important;
-    transform: translateY(-50%);
-  }
-  .santa-night .xm-moon {
-    --moon: clamp(64px, 5.6vw, 92px);
-    top: calc(var(--night-pt) + 8px);
-    right: auto;
-    left: auto;
-    inset-inline-start: calc(var(--ws-edge) + var(--ws-left-w) / 2 - var(--moon) / 2);
-    width: var(--moon);
-  }
-}
-
-/* A short laptop screen (768–860 px high): a tighter title, a shorter list,
-   so that the button under the names is not pushed below the screen. */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .santa-night { --night-pt: 36px; }
-  .santa-h1 { gap: 4px; }
-  .santa-h1-main { font-size: clamp(30px, 1.2rem + 1.6vw, 42px); }
-  .santa-countdown { font-size: 15.5px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .xm-glow, .xm-lights i, .xm-bokeh, .xm-trail { animation: none; }
+  .xm-glow { animation: none; opacity: 0.8; }
   /* by the fire: a still picture, the snow resting at different heights */
   .hh-flicker, .hh-flicker-soft, .hh-flame, .hh-candle, .hh-lights, .hh-star, .hh-cat, .hh-ember, .hh-flake { animation: none; }
   .hh-flake { transform: translate(0, var(--y, 60px)); }
   .hearth-cta { transition: none; }
-  .xm-glow { opacity: 0.8; }
-  .xm-smoke circle { animation: none; opacity: 0; }
-  /* the sleigh stays in front of the moon, as on an old Christmas card */
-  .xm-sleigh {
-    left: auto;
-    right: clamp(1%, 6vw, 9%);
-    top: clamp(70px, 7vw, 100px);
-    width: clamp(120px, 15vw, 220px);
-    opacity: 1;
-    animation: none;
-  }
 }
 
 /* ===========================================================================

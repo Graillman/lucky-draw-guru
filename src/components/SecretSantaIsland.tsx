@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { SpinningWheel, type SliceMotif } from "@/components/SpinningWheel";
-import ChristmasWreath from "@/components/santa/ChristmasWreath";
+import { SpinningWheel } from "@/components/SpinningWheel";
+import NoelWheelFrame from "@/components/santa/NoelWheelFrame";
+import { NOEL_COLORS, NOEL_SKIN } from "@/components/santa/noelSkin";
 import GiftTag from "@/components/santa/GiftTag";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/secretSanta";
 import { fingerprint, mendDraw, renewal, ticketDiff } from "@/lib/santaUpdate";
 import { COPY_PARAM, copyCodeFromHash, decodeCopy, encodeCopy, type SantaCopy } from "@/lib/santaCopy";
+import { budgetPicks } from "@/data/santaBudgets";
 
 // Secret Santa without a server.
 //
@@ -46,15 +48,30 @@ const DAY = 86_400_000;
 const SEASON = 120 * DAY;
 const SOUND_PREF_KEY = "rwp:sound-on";
 
-// A Christmas wheel: cranberry, snow, fir, gold, winter blue, clementine,
-// gingerbread and sage, each slice printed like wrapping paper. Dark and light
-// paints alternate, warm and cool too.
-const XMAS_COLORS = ["#b8283e", "#f5ecd9", "#1e6a4b", "#e7b450", "#24426f", "#ec8c3f", "#8d5432", "#a9c7a0"];
-const XMAS_MOTIFS: Record<string, SliceMotif> = {
-  "#b8283e": "dots", "#f5ecd9": "stripes", "#1e6a4b": "stars", "#e7b450": "dots",
-  "#24426f": "flakes", "#ec8c3f": "stripes", "#8d5432": "dots", "#a9c7a0": "stars",
-};
-const XMAS_FRAME = <ChristmasWreath />;
+// The Christmas wheel: cranberry, cream, pine and gold velvet with gold
+// ornaments (santa/noelSkin.ts), in a gold ring set with bulbs, on its stand
+// in the snow (santa/NoelWheelFrame.tsx).
+const XMAS_FRAME = <NoelWheelFrame />;
+/** The organiser's wheel turns this long for the draw; a participant's, for the name, a little longer. */
+const DRAW_SPIN_S = 3.2;
+const REVEAL_SPIN_S = 6;
+
+const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * The slices of a participant's wheel. A link holds the name drawn among
+ * other names of the group; the wheel of a very small group (or a link that
+ * holds the one name) is filled with ornament slices, which carry no name:
+ * never a made-up name, never anything the link does not hold.
+ */
+function wheelSlices(names: string[]): string[] {
+  const n = names.length;
+  if (n >= 6 || n === 0) return names;
+  const total = n <= 2 ? 6 : n * 2;
+  const out = Array.from({ length: total }, () => "");
+  names.forEach((name, k) => { out[Math.round((k * total) / n)] = name; });
+  return out;
+}
 
 interface Rule { a: string; b: string; both: boolean }
 interface Details { title: string; budget: string; date: string; note: string }
@@ -310,8 +327,9 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
   const [tagging, setTagging] = useState(false);
   const againRef = useRef<HTMLButtonElement>(null);
 
-  const participants = useMemo(() => ticket.wheel.map((pseudo) => ({ pseudo, weight: 1 })), [ticket.wheel]);
-  const target = useMemo(() => Math.max(0, ticket.wheel.indexOf(ticket.to)), [ticket]);
+  const slices = useMemo(() => wheelSlices(ticket.wheel), [ticket.wheel]);
+  const participants = useMemo(() => slices.map((pseudo) => ({ pseudo, weight: 1 })), [slices]);
+  const target = useMemo(() => Math.max(0, slices.indexOf(ticket.to)), [slices, ticket.to]);
   const when = longDate(ticket.date, t.locale);
   const days = daysUntil(ticket.date);
   // The gift ideas of the page, shown under a participant's wheel (system.css).
@@ -327,15 +345,13 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
     });
   }, []);
 
-  const spin = useCallback(() => {
-    if (spinning) return;
-    if (seen) setShown(true);
-    else setSpinning(true);
-  }, [spinning, seen]);
-
+  const revealed = useRef(false);
   const land = useCallback((winners: string[], color?: string) => {
     setSpinning(false);
     if (winners[0]) setLanded(winners[0]);
+    // "Skip" showed the name while the wheel was turning: the wheel stops behind it, nothing more.
+    if (revealed.current) return;
+    revealed.current = true;
     // After a spin the ticket waits for the winning slice to flash; otherwise it comes at once.
     setAfterSpin(!!winners[0]);
     setWinColor(color);
@@ -344,6 +360,14 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
     setConfetti(true);
     if (soundAllowed()) playMusicBox("jingle");
   }, [playMusicBox]);
+
+  const spin = useCallback(() => {
+    if (spinning) return;
+    if (seen) setShown(true);
+    // "Reduce motion": no spin, the name at once.
+    else if (reducedMotion()) land([]);
+    else setSpinning(true);
+  }, [spinning, seen, land]);
 
   const hide = useCallback(() => {
     setShown(false);
@@ -397,9 +421,10 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
             mode="simple"
             winnersCount={1}
             landOnIndex={target}
+            spinDuration={REVEAL_SPIN_S}
             hubLabel={t.rvHub}
-            colors={XMAS_COLORS}
-            slicePatterns={XMAS_MOTIFS}
+            colors={NOEL_COLORS}
+            skin={NOEL_SKIN}
             borderStyle="gold"
             frame={XMAS_FRAME}
           />
@@ -412,7 +437,8 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
                 {t.rvSpin(ticket.from)}
               </button>
               <p className="santa-fine">{t.rvNotYou(ticket.from)}</p>
-              <button type="button" className="santa-link" onClick={() => land([])} disabled={spinning}>
+              {/* (before the spin, and while the wheel turns: straight to the name) */}
+              <button type="button" className="santa-link" onClick={() => land([])}>
                 {t.rvSkip}
               </button>
             </>
@@ -535,7 +561,32 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
   const [spoiler, setSpoiler] = useState(false);
   const [copied, setCopied] = useState(-1);
   const [groupCopied, setGroupCopied] = useState(false);
-  const { playMusicBox } = useWheelSound();
+  const { playMusicBox, playTick } = useWheelSound();
+  // The wheel turns for the draw: what the draw gives is kept until it stops.
+  const [spinning, setSpinning] = useState(false);
+  const pending = useRef<(() => void) | null>(null);
+  const spinTimer = useRef<number>();
+  const stageRef = useRef<HTMLElement>(null);
+  // On a phone the launch button is written twice (under the wheel, and after
+  // the names): while the first is on the screen, the second is an outline.
+  const [topInView, setTopInView] = useState(false);
+  const topWatch = useRef<IntersectionObserver | null>(null);
+  const topLaunchRef = useCallback((el: HTMLDivElement | null) => {
+    topWatch.current?.disconnect();
+    topWatch.current = null;
+    if (!el || typeof IntersectionObserver !== "function") {
+      setTopInView(false);
+      return;
+    }
+    topWatch.current = new IntersectionObserver(([e]) => setTopInView(e.isIntersecting), { threshold: 0.6 });
+    topWatch.current.observe(el);
+  }, []);
+  // The person whose wish is being written (the prompts show under that field), and the browser's country.
+  const [wishFocus, setWishFocus] = useState("");
+  const [region, setRegion] = useState<string | undefined>();
+  useEffect(() => {
+    try { setRegion(new Intl.Locale(navigator.language).region); } catch { /* an old browser: the page's own amounts */ }
+  }, []);
   const [canShare, setCanShare] = useState(false);
   const [handover, setHandover] = useState(-1);
   const [ruleA, setRuleA] = useState("");
@@ -794,8 +845,29 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
     return exclusions;
   }, [liveRules]);
 
+  // The draw is shown once the wheel has stopped (or was taken off the page meanwhile).
+  const finish = useCallback(() => {
+    window.clearTimeout(spinTimer.current);
+    setSpinning(false);
+    const commit = pending.current;
+    pending.current = null;
+    commit?.();
+  }, []);
+  useEffect(() => () => window.clearTimeout(spinTimer.current), []);
+
+  // On a phone the wheel can be above what was just pressed: bring it into view for its spin.
+  const showStage = useCallback(() => {
+    requestAnimationFrame(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const r = stage.getBoundingClientRect();
+      if (r.top < 48 || r.bottom > window.innerHeight) stage.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }, []);
+
   /** A new draw. `avoidChoice`: the answer to "nobody draws the same person as in this draw?" when it was asked. */
   const run = useCallback((avoidChoice?: boolean) => {
+    if (pending.current) return;
     setAskError("");
     const issue = problem();
     if (issue) {
@@ -827,22 +899,38 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
       const to = names[result.to[i]];
       return encodeTicket({ from, to, wheel: wheelFor(names, i, result.to[i]), ...d, wish: (wishes[nameKey(to)] ?? "").trim() });
     });
-    setPrevious(prev);
-    setAvoidPrev(avoid);
-    setDraw({
+    const next: StoredDraw = {
       names, to: result.to, codes, sent: names.map(() => false), at: Date.now(),
       stamp: stampOf(names, liveRules, noSwaps, details, wishes, prevPairs.length && prev ? prev.at : 0),
-    });
+    };
+    const commit = () => {
+      setPrevious(prev);
+      setAvoidPrev(avoid);
+      setDraw(next);
+      setSpoiler(false);
+      setTab("links");
+      setDoneOpen(true);
+      setConfetti(true);
+      if (soundAllowed()) playMusicBox("chime");
+    };
     setError("");
     setNotice("");
     setAsk("");
-    setSpoiler(false);
-    setTab("links");
-    setDoneOpen(true);
-    setConfetti(true);
-    if (soundAllowed()) playMusicBox("chime");
-    showPanel();
-  }, [problem, draw, previous, avoidPrev, names, exclusionsFor, liveRules, noSwaps, details, wishes, t, showPanel, playMusicBox]);
+    setDoneOpen(false);
+    // "Reduce motion": no spin, the links at once.
+    if (reducedMotion()) {
+      commit();
+      showPanel();
+      return;
+    }
+    // The wheel turns; the links come when it stops (and, should the wheel
+    // never say so, a little after it was due to).
+    pending.current = commit;
+    setSpinning(true);
+    showStage();
+    window.clearTimeout(spinTimer.current);
+    spinTimer.current = window.setTimeout(finish, DRAW_SPIN_S * 1000 + 1500);
+  }, [problem, draw, previous, avoidPrev, names, exclusionsFor, liveRules, noSwaps, details, wishes, t, showPanel, showStage, finish, playMusicBox]);
 
   // The group changed after the draw: everyone keeps the name they drew,
   // except the people the change affects (lib/santaUpdate.ts).
@@ -902,6 +990,7 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
   // The big button: the first draw at once; then the update of a changed
   // group; otherwise a new draw, after a confirmation since links exist.
   const launch = useCallback(() => {
+    if (pending.current) return;
     if (!draw) {
       run();
       return;
@@ -1076,6 +1165,25 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
   const launchLabel = !draw ? t.draw : updating ? t.update : t.redraw;
   const ruleChoices = names.filter((n, i) => names.findIndex((m) => sameName(m, n)) === i);
   const edited = () => { setError(""); setNotice(""); };
+  // Where the organiser is: 1 the names, 2 the draw, 3 the links.
+  const step = draw && !spinning ? 3 : spinning || names.length >= SANTA_MIN ? 2 : 1;
+  const allSent = !!draw && draw.sent.every(Boolean);
+  // Under the wheel on a phone: the next thing to do.
+  const stepLabel = !draw ? t.draw : updating ? t.update : stale ? t.redraw : t.goLinks;
+  const picks = budgetPicks(lang, region);
+  // A prompt adds its words to a wish ("Size: "), and the field keeps the caret.
+  const addPrompt = (key: string, fieldId: string, words: string) => {
+    setWishes((w) => {
+      const cur = (w[key] ?? "").trimEnd();
+      return { ...w, [key]: Array.from(`${cur}${cur ? " · " : ""}${words}`).slice(0, WISH_MAX).join("") };
+    });
+    edited();
+    requestAnimationFrame(() => {
+      const field = document.getElementById(fieldId) as HTMLInputElement | null;
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
+    });
+  };
   const rulesCount = liveRules.length + (noSwaps ? 1 : 0) + (avoiding ? 1 : 0);
   const usedDraw = !!draw && wasUsed(draw);
   const title = details.title.trim();
@@ -1128,20 +1236,27 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
   return (
     <div className="ws-bleed santa santa-organizer">
       <div className="ws">
-        <section className="ws-stage">
+        <section ref={stageRef} className={`ws-stage${spinning ? " is-spinning" : ""}`}>
           <SpinningWheel
             participants={participants}
-            isSpinning={false}
-            onComplete={() => {}}
+            isSpinning={spinning}
+            onComplete={finish}
             onSpin={launch}
+            onTick={() => { if (soundAllowed()) playTick("click"); }}
             mode="simple"
             winnersCount={1}
+            spinDuration={DRAW_SPIN_S}
             hubLabel={t.hub}
-            colors={XMAS_COLORS}
-            slicePatterns={XMAS_MOTIFS}
+            colors={NOEL_COLORS}
+            skin={NOEL_SKIN}
             borderStyle="gold"
             frame={XMAS_FRAME}
           />
+          {/* under the wheel on a phone: the next thing to do (on a computer, the panel's button) */}
+          <div className="ws-launch-mobile" ref={topLaunchRef}>
+            <button type="button" className="btn-launch" onClick={draw && !stale ? goLinks : launch} disabled={spinning}>{stepLabel}</button>
+          </div>
+          {spinning && <button type="button" className="santa-skip" onClick={finish}>{t.skip}</button>}
           {doneOpen && draw && (
             <div className="ws-result santa-veil" style={{ "--win-delay": "0s" } as CSSProperties} onClick={() => setDoneOpen(false)}>
               <div className="win-rays" aria-hidden="true" />
@@ -1164,14 +1279,24 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
         </section>
 
         <aside className="ws-panel santa-panel" ref={panelRef}>
-          <div className="ws-panel-head" role="tablist">
-            <button type="button" role="tab" id="santa-tab-group" aria-controls="santa-pane-group" aria-selected={tab === "group"} onClick={() => setTab("group")} className={`panel-tab ${tab === "group" ? "is-active" : ""}`}>
-              {t.tabGroup}
-              {names.length > 0 && <span className="panel-tab-count">{names.length}</span>}
+          {/* The head of the panel: the three steps of a draw (names, draw,
+              links). The first and the third open their part of the panel;
+              the second is the launch button's business. */}
+          <div className="ws-panel-head santa-flow" role="tablist">
+            <button type="button" role="tab" id="santa-tab-group" aria-controls="santa-pane-group" aria-selected={tab === "group"} onClick={() => setTab("group")} className={`santa-flow-step ${step > 1 ? "is-done" : "is-current"}`}>
+              <span className="santa-flow-label">
+                {t.namesLabel}
+                {names.length > 0 && <span className="panel-tab-count">{names.length}</span>}
+              </span>
             </button>
-            <button type="button" role="tab" id="santa-tab-links" aria-controls="santa-pane-links" aria-selected={tab === "links"} onClick={() => setTab("links")} className={`panel-tab ${tab === "links" ? "is-active" : ""}`}>
-              {t.tabLinks}
-              {draw && <span className="panel-tab-count">{sentCount}/{draw.names.length}</span>}
+            <span className={`santa-flow-mark ${step > 2 ? "is-done" : step === 2 ? "is-current" : ""}`} aria-hidden="true">
+              <span className="santa-flow-label">{t.flowDraw}</span>
+            </span>
+            <button type="button" role="tab" id="santa-tab-links" aria-controls="santa-pane-links" aria-selected={tab === "links"} onClick={() => setTab("links")} className={`santa-flow-step ${allSent ? "is-done" : step === 3 ? "is-current" : ""}`}>
+              <span className="santa-flow-label">
+                {t.tabLinks}
+                {draw && <span className="panel-tab-count">{sentCount}/{draw.names.length}</span>}
+              </span>
             </button>
           </div>
 
@@ -1261,9 +1386,14 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
                   {ruleChoices.length > 0 && (
                     <ul className="santa-wishes">
                       {ruleChoices.map((n, i) => (
-                        <li key={nameKey(n)}>
+                        <li
+                          key={nameKey(n)}
+                          onFocus={() => setWishFocus(nameKey(n))}
+                          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setWishFocus(""); }}
+                        >
                           <span className="santa-wish-name" aria-hidden="true">{n}</span>
                           <input
+                            id={`santa-wish-${i}`}
                             className="santa-input"
                             value={wishes[nameKey(n)] ?? ""}
                             maxLength={WISH_MAX}
@@ -1273,6 +1403,23 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
                             autoComplete="off"
                             onChange={(e) => { setWishes((w) => ({ ...w, [nameKey(n)]: e.target.value })); edited(); }}
                           />
+                          {/* what helps whoever draws this name: ideas, a size, what to avoid */}
+                          {wishFocus === nameKey(n) && (
+                            <span className="santa-chips">
+                              {t.wishPrompts.map(([label, words]) => (
+                                <button
+                                  key={label}
+                                  type="button"
+                                  className="santa-chip"
+                                  // (the field keeps the focus, and a phone its keyboard)
+                                  onPointerDown={(e) => e.preventDefault()}
+                                  onClick={() => addPrompt(nameKey(n), `santa-wish-${i}`, words)}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </span>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -1300,6 +1447,20 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
                       <input id="santa-date" type="date" className="santa-input" value={details.date}
                         onChange={(e) => { setDetails((d) => ({ ...d, date: e.target.value })); edited(); }} />
                     </div>
+                  </div>
+                  {/* the amounts people set most, one tap each */}
+                  <div className="santa-chips" role="group" aria-label={t.fBudget}>
+                    {picks.map((amount) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        className="santa-chip"
+                        aria-pressed={details.budget.trim() === amount}
+                        onClick={() => { setDetails((d) => ({ ...d, budget: d.budget.trim() === amount ? "" : amount })); edited(); }}
+                      >
+                        {amount}
+                      </button>
+                    ))}
                   </div>
                   <div className="santa-field">
                     <label htmlFor="santa-note" className="santa-label">{t.fNote}</label>
@@ -1451,9 +1612,10 @@ const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[
           {(tab === "group" || !draw) && (
             <div className="ws-panel-foot">
               <div className="ws-launch-desk">
-                <button type="button" className="btn-launch" onClick={launch}>{launchLabel}</button>
+                <button type="button" className={`btn-launch${topInView ? " is-second" : ""}`} onClick={launch} disabled={spinning}>{launchLabel}</button>
               </div>
-              <p className="santa-fine">{updating ? t.updateHint : t.drawFoot}</p>
+              {/* beside the tool: where the draw happens, who sees what, and the way to how it works */}
+              <p className="santa-fine">{updating ? t.updateHint : t.drawFoot} <a className="santa-how" href="#how">{t.how}</a></p>
             </div>
           )}
         </aside>

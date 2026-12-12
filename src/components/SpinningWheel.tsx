@@ -146,6 +146,28 @@ interface SpinningWheelProps {
   frame?: ReactNode;
   /** A small printed motif on the slices of a colour, like wrapping paper: colour → motif. */
   slicePatterns?: Record<string, SliceMotif>;
+  /** A richer paint for a themed wheel (the Christmas wheel of the Secret Santa). */
+  skin?: WheelSkin;
+}
+
+/** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
+export type WheelSlice = Readonly<Segment>;
+/** The wheel's measures a skin draws with, in CSS pixels (`scale` = size / 480). */
+export interface WheelGeometry { sz: number; center: number; radius: number; faceR: number; scale: number }
+/**
+ * A skin paints on the wheel's face, in the bitmaps the wheel is drawn from:
+ * it turns with the wheel and costs nothing per frame. A wheel without a skin
+ * is drawn exactly as before.
+ */
+export interface WheelSkin {
+  /** Tells two skins apart: the bitmaps are drawn again when it changes. */
+  id: string;
+  /** Over the flat colours of the slices, under the dividers and the names. */
+  paintUnder?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, slices: readonly WheelSlice[], g: WheelGeometry) => void;
+  /** The lines between slices: colour, and width in px on a 480 px wheel. */
+  divider?: { color: string; width: number };
+  /** Ink of the names, on dark and on light slices. */
+  ink?: { onDark: string; onLight: string };
 }
 
 /** Motifs printed on a slice: polka dots, candy stripes, little stars, snowflakes. */
@@ -352,6 +374,7 @@ interface Look {
   hub: { bg: [string, string, string]; border: string; inner: string; dot: string };
   patterns?: Record<string, SliceMotif>;
   percent: boolean;
+  skin?: WheelSkin;
 }
 
 /** The lettering of one slice (an empty text: none). */
@@ -483,6 +506,11 @@ function drawUnder(ctx: Ctx2D, segs: Segment[], look: Look, motifs: Map<string, 
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     }
   });
+  if (!picture && look.skin?.paintUnder) {
+    ctx.save();
+    try { look.skin.paintUnder(ctx, segs, look); } catch { /* a skin never stops the wheel */ }
+    ctx.restore();
+  }
 }
 
 /** The winning slice flashes when the wheel stops (over its paint, under its name). */
@@ -509,7 +537,7 @@ function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Loo
     ctx.font = `${LABEL_WEIGHT} ${label.fs}px ${LABEL_FONT}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = label.dark ? INK : '#fffdf8';
+    ctx.fillStyle = label.dark ? (look.skin?.ink?.onLight ?? INK) : (look.skin?.ink?.onDark ?? '#fffdf8');
     ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.06);
     if (label.pct && label.pfs) {
       ctx.font = `${LABEL_WEIGHT} ${label.pfs}px ${LABEL_FONT}`;
@@ -596,8 +624,9 @@ function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look
     if (segs.length > 1) {
       const n = segs.length;
       const named = n > CROWDED ? labels : null;
-      ctx.strokeStyle = 'rgba(255,251,242,0.9)';
-      ctx.lineWidth = Math.max(1, (n > 40 ? 1 : 1.6) * scale);
+      const line = look.skin?.divider;
+      ctx.strokeStyle = line?.color ?? 'rgba(255,251,242,0.9)';
+      ctx.lineWidth = Math.max(1, (n > 40 ? 1 : line?.width ?? 1.6) * scale);
       ctx.beginPath();
       segs.forEach((segment, i) => {
         if (named && !named[i]?.text && !named[(i + n - 1) % n]?.text) return;
@@ -1040,7 +1069,7 @@ export function SpinningWheel({
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
@@ -1219,10 +1248,11 @@ export function SpinningWheel({
       },
       patterns: slicePatterns,
       percent: showPercent,
+      skin,
     };
     const withPicture: Look = { ...plain, picture: true };
     // What the bitmaps depend on, besides the slices, the picture and the angle.
-    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, showPercent, fontReady, document.documentElement.lang].join('|');
+    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, showPercent, fontReady, document.documentElement.lang, skin?.id ?? ''].join('|');
 
     const paint = (rotation: number) => {
       const canvas = canvasRef.current;
@@ -1476,7 +1506,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, showPercent, slicePatterns]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, showPercent, slicePatterns, skin]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself

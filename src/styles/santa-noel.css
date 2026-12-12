@@ -1,0 +1,663 @@
+/* ===========================================================================
+ * Secret Santa: the Christmas night (components/SecretSantaPage.astro,
+ * SecretSantaIsland.tsx, santa/NoelSky.tsx, santa/NoelWheelFrame.tsx,
+ * santa/noelSkin.ts).
+ *
+ * A deep-navy winter night under an aurora. Gold is kept for three things:
+ * the title, the wheel and the one button that launches the draw. Everything
+ * else is cream on night glass. The scene is a night in both themes.
+ * Loaded after system.css and santa-extra.css.
+ *
+ * Layers of the night, from the back: the sky (stars, aurora) · the tool's
+ * stage, which holds the landscape and the wheel · the falling snow · the
+ * title, the glass panel and what is written on the night.
+ * ========================================================================= */
+@font-face {
+  /* Lora, capitals only, subset and renamed (OFL: public/fonts/noel-OFL.txt) */
+  font-family: "RWP Noel";
+  src: url("/fonts/noel-caps-latin.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-0023, U+0026-003B, U+003F, U+0041-005A, U+00A0, U+00AB, U+00BB, U+00C0-00CF, U+00D1-00D6, U+00D8-00DD, U+0102, U+0104, U+0106, U+010C, U+010E, U+0118, U+011A, U+011E, U+0130, U+0141, U+0143, U+0147, U+0152, U+0158, U+015A, U+015E, U+0160, U+0162, U+0164, U+016E, U+0178-0179, U+017B, U+017D, U+0218, U+021A, U+1E9E, U+2013-2014, U+2018-2019, U+201C-201E, U+2026, U+2039-203A;
+}
+/* Russian and Ukrainian: a face of its own (capitals, figures, punctuation),
+   asked for on those two pages only */
+@font-face {
+  font-family: "RWP Noel Cyr";
+  src: url("/fonts/noel-caps-cyrillic.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.santa-night {
+  --xm-conte: "RWP Conte", Georgia, "Times New Roman", serif;
+  --xn-caps: "RWP Noel", Georgia, "Times New Roman", serif;
+  --xm-snow: #fbf3e2;
+  --xm-gold: #f2cf7e;
+  --xn-cream: #f6eedc;
+  --xn-hair: rgb(240 208 136 / 0.42);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  width: calc(100vw - var(--sbw, 0px));
+  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
+  padding-top: 0;
+  color: var(--xn-cream);
+  /* a violet haze high on the right, then the night, lighter towards the horizon */
+  background:
+    radial-gradient(90% 70% at 86% -12%, rgb(92 62 168 / 0.38), transparent 62%),
+    radial-gradient(70% 50% at 8% -8%, rgb(20 60 110 / 0.35), transparent 64%),
+    linear-gradient(180deg, #040919 0%, #07112c 30%, #0b1c47 62%, #13306b 100%) top / 100% min(100%, 100vh) no-repeat,
+    #13306b;
+}
+:lang(ru) .santa-night,
+:lang(uk) .santa-night { --xn-caps: "RWP Noel Cyr", "RWP Noel", Georgia, "Times New Roman", serif; }
+main.santa-main:has(.santa-night) { padding-top: 0 !important; }
+
+/* ── The sky (santa/NoelSky.tsx) ── */
+.xn-sky { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
+.xn-stars { position: absolute; top: 0; left: 0; width: 100%; height: min(100%, 78vh); }
+.xn-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(190 215 255 / 0.8);
+  animation: xn-twinkle 4.6s ease-in-out infinite;
+}
+@keyframes xn-twinkle { 0%, 100% { opacity: 0.95; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.7); } }
+.xn-aurora {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  width: 108%;
+  height: clamp(300px, 60vh, 660px);
+  filter: blur(9px);
+  mix-blend-mode: screen;
+  opacity: 0.82;
+  transform-origin: 60% 0;
+}
+.xn-aurora.is-b { opacity: 0.5; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* the two curtains breathe against each other (opacity and transform only) */
+  .xn-aurora { will-change: opacity, transform; animation: xn-aurora-a 19s ease-in-out infinite alternate; }
+  .xn-aurora.is-b { animation: xn-aurora-b 23s ease-in-out infinite alternate; }
+}
+@keyframes xn-aurora-a { from { opacity: 0.6; transform: translateX(-1.2%) skewX(-2deg); } to { opacity: 0.9; transform: translateX(1.4%) skewX(2.5deg); } }
+@keyframes xn-aurora-b { from { opacity: 0.62; transform: translateX(1.5%) skewX(3deg); } to { opacity: 0.3; transform: translateX(-1.5%) skewX(-2deg); } }
+@media (max-width: 1023.98px) {
+  /* on a phone the title stands in this part of the sky: a fainter aurora */
+  .xn-aurora { opacity: 0.6; height: clamp(280px, 52vh, 460px); }
+  .xn-aurora.is-b { opacity: 0.32; }
+}
+
+/* The falling snow passes in front of the landscape and the wheel, behind
+   what is read. */
+.santa-night .xm-snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* ── The title: gold capitals, a rule with a snowflake, a line in italics ── */
+.santa-hero { position: relative; z-index: 2; padding: 14px 16px 2px; text-align: center; container-type: inline-size; }
+.santa-h1 { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0; }
+.santa-h1-main {
+  font-family: var(--xn-caps);
+  font-weight: 700;
+  font-size: clamp(26px, 7.6cqi, 42px);
+  line-height: 1.06;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  /* a dark edge under the gold, then a soft shadow: the letters stand off the sky */
+  filter: drop-shadow(0 1.5px 0 #5a3706) drop-shadow(0 4px 12px rgb(0 0 0 / 0.55));
+}
+/* each word is gold from top to bottom; its first letter is a larger capital */
+.santa-h1-main > span {
+  display: inline-block;
+  color: #f1cf7c;
+  background: linear-gradient(180deg, #fff7d9 6%, #f8dc93 30%, #e6b651 52%, #bb8327 72%, #f1cb6c 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.santa-h1-main > span::first-letter { font-size: 1.22em; font-weight: 600; }
+.santa-h1-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 21rem);
+  margin: 10px auto 9px;
+  color: #f1cf7c;
+}
+.santa-h1-rule::before,
+.santa-h1-rule::after { content: ""; flex: 1 1 0; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, rgb(241 207 124 / 0), #f1cf7c 70%, #fff3c4); }
+.santa-h1-rule::after { transform: scaleX(-1); }
+.santa-h1-rule svg { flex: none; width: 22px; height: 22px; filter: drop-shadow(0 0 5px rgb(255 214 130 / 0.55)); }
+.santa-h1-sub {
+  max-width: 30ch;
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16px, 0.92rem + 0.35vw, 19px);
+  line-height: 1.34;
+  color: var(--xn-cream);
+  text-shadow: 0 1px 8px rgb(3 8 24 / 0.8);
+  text-wrap: balance;
+}
+.santa-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 9px;
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: var(--xm-gold);
+  text-shadow: 0 1px 8px rgb(3 8 24 / 0.8);
+}
+.santa-countdown[hidden] { display: none; }
+/* two small four-pointed sparkles around it */
+.santa-countdown::before,
+.santa-countdown::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* ── The tool on the night: cream ink, night surfaces (the same names the
+      tool's rules already read, given night values) ── */
+.santa-night .santa {
+  color-scheme: dark;
+  --foreground: 42 56% 93%;
+  --muted-foreground: 224 30% 82%;
+  --card: 225 48% 14%;
+  --background: 226 56% 9%;
+  --muted: 225 36% 20%;
+  --border: 222 22% 38%;
+  --primary: 42 78% 76%;
+  --primary-foreground: 226 56% 9%;
+  --destructive: 358 92% 74%;
+  color: hsl(var(--foreground));
+}
+/* …and paper stays paper: the name's tag, the gift tag, a copy's card */
+.santa-night :is(.santa-ticket, .xm-tag, .santa-restore-card) {
+  color-scheme: light;
+  --foreground: 240 3% 12%;
+  --muted-foreground: 240 3% 40%;
+  --card: 0 0% 100%;
+  --background: 240 11% 96.5%;
+  --muted: 240 8% 93%;
+  --border: 240 6% 86%;
+  --primary: 240 14% 10%;
+  --primary-foreground: 0 0% 100%;
+}
+
+/* The size of the wheel, shared by the wheel and by what is laid out around
+   it. Around the wheel's own square: the ring (6.7 % of the wheel on each
+   side), the bow above (14.6 %), the stand and its snow below (23.2 %). */
+.santa-night .ws-stage {
+  --nw: clamp(200px, min(74vw, calc(100svh - 400px)), 340px);
+  gap: 0;
+  padding-block: 0;
+}
+.santa-night .ws-stage > .wheel-root { margin-block: calc(var(--nw) * 0.15 + 4px) calc(var(--nw) * 0.235 + 8px); }
+.santa-night .ws-stage .wheel-box.is-fluid { width: var(--nw); }
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .santa-night .ws-stage { --nw: clamp(240px, min(52vw, calc(100svh - 420px)), 440px); }
+}
+/* a result is read without snow falling over it */
+.santa-night .ws-stage:has(> .ws-result),
+.santa-night .santa-rv:has(> .ws-result) { z-index: 2; }
+
+/* ── The launch button: the one gold thing to press ── */
+.santa-night .btn-launch {
+  position: relative;
+  min-height: 52px;
+  padding: 14px 28px 15px;
+  border-radius: 999px;
+  font-family: var(--xn-caps);
+  font-weight: 700;
+  font-size: 17.5px;
+  letter-spacing: 0.07em;
+  line-height: 1.1;
+  color: #3b2204;
+  background: linear-gradient(180deg, #fff3c2 0%, #f9dc8e 22%, #edc05c 54%, #d39f37 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #fff1bd,
+    inset 0 -3px 0 rgb(132 84 12 / 0.38),
+    0 0 0 1.5px #8a5a12,
+    0 4px 0 1px #6b430b,
+    0 14px 26px -10px rgb(0 0 0 / 0.7),
+    0 0 26px rgb(255 200 96 / 0.25);
+  text-shadow: 0 1px 0 rgb(255 246 208 / 0.7);
+}
+.santa-night .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #fff7d2 0%, #fbe3a0 22%, #f1c96a 54%, #d9a741 100%); }
+.santa-night .btn-launch:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.5px #fff1bd, inset 0 -2px 0 rgb(132 84 12 / 0.38), 0 0 0 1.5px #8a5a12, 0 1px 0 1px #6b430b, 0 8px 14px -8px rgb(0 0 0 / 0.7);
+}
+.santa-night .btn-launch:focus-visible { outline: 3px solid #fff6d6; outline-offset: 4px; }
+.santa-night .btn-launch:disabled { opacity: 0.6; }
+/* the play mark before its words */
+.santa-night .btn-launch::before {
+  content: "";
+  flex: none;
+  width: 0.72em;
+  height: 0.84em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+:dir(rtl) .santa-night .btn-launch::before { transform: scaleX(-1); }
+/* The same button written twice on a phone (under the wheel, and after the
+   names): the one that is not the first in view steps back to an outline. */
+.santa-night .btn-launch.is-second {
+  color: var(--xn-cream);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(246 217 143 / 0.75);
+  text-shadow: none;
+}
+.santa-night .btn-launch.is-second:hover:not(:disabled) { background: rgb(255 255 255 / 0.09); }
+.santa-night .ws-launch-mobile { position: relative; z-index: 2; padding: 0 16px; }
+.santa-night .ws-launch-mobile .btn-launch { width: min(100%, 23rem); min-width: 0; }
+/* "Skip", while the wheel turns: at the foot of the stage, where the phone's
+   launch button was a moment ago */
+.is-spinning > .ws-launch-mobile .btn-launch { visibility: hidden; }
+.santa-skip {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  z-index: 6;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 1px solid rgb(246 238 220 / 0.55);
+  border-radius: 999px;
+  background: rgb(7 14 34 / 0.72);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--xn-cream);
+  cursor: pointer;
+}
+.santa-skip:hover { background: rgb(7 14 34 / 0.9); border-color: var(--xn-cream); }
+.santa-skip:focus-visible { outline: 2px solid #fff6d6; outline-offset: 3px; }
+
+/* ── The panel: night glass with gold hairlines ── */
+.santa-night .ws-panel {
+  position: relative;
+  z-index: 2;
+  color: hsl(var(--foreground));
+  background: linear-gradient(180deg, rgb(15 26 60 / 0.93), rgb(8 15 37 / 0.95));
+  border: 1px solid var(--xn-hair);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 200 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.03),
+    0 30px 60px -28px rgb(0 0 0 / 0.85);
+}
+@media (min-width: 1024px) {
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    /* real glass where there is a computer to blur what lies behind it */
+    .santa-night .ws-panel {
+      background: linear-gradient(180deg, rgb(15 26 60 / 0.8), rgb(8 15 37 / 0.88));
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+  }
+}
+/* a brighter stroke of gold in the middle of its top and bottom edges */
+.santa-night .ws-panel::before,
+.santa-night .ws-panel::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  z-index: 3;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgb(246 217 143 / 0), #f6d98f 28%, #fff6d6 50%, #f6d98f 72%, rgb(246 217 143 / 0));
+  pointer-events: none;
+}
+.santa-night .ws-panel::before { top: -1px; }
+.santa-night .ws-panel::after { bottom: -1px; }
+.santa-night .ws-panel-head { border-bottom-color: rgb(240 208 136 / 0.22); overflow: visible; }
+.santa-night .ws-panel-foot { border-top-color: rgb(240 208 136 / 0.22); background: rgb(4 9 24 / 0.32); }
+.santa-night .ws-panel-body { scrollbar-width: thin; scrollbar-color: rgb(246 238 220 / 0.35) transparent; }
+
+/* The three steps of the draw, at the head of the panel: where you are. The
+   first and the third open their part of the panel. */
+.santa-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; padding: 12px 8px 0; counter-reset: flow; }
+.santa-flow > * {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 2px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+  counter-increment: flow;
+  overflow-wrap: anywhere;
+}
+.santa-flow-label { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 5px; }
+button.santa-flow-step { cursor: pointer; }
+button.santa-flow-step:disabled { cursor: default; }
+.santa-flow > *::before {
+  content: counter(flow);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid rgb(205 213 234 / 0.7);
+  border-radius: 50%;
+  background: #0c1735;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+/* the line from one step to the next */
+.santa-flow > * + *::after {
+  content: "";
+  position: absolute;
+  top: 12.25px;
+  inset-inline-end: calc(50% + 17px);
+  width: calc(100% - 34px);
+  height: 1.5px;
+  background: rgb(205 213 234 / 0.4);
+}
+.santa-flow > .is-done::before { content: ""; border-color: #5fd3a2; background: #5fd3a2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23071226' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.santa-flow > .is-done + *::after { background: #5fd3a2; }
+.santa-flow > .is-current { color: hsl(var(--foreground)); }
+.santa-flow > .is-current::before { border-color: var(--xn-cream); background: var(--xn-cream); color: #0a1430; }
+button.santa-flow-step:hover:not(:disabled) { color: hsl(var(--foreground)); }
+button.santa-flow-step:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 10px; }
+/* the part of the panel that is open: a cream line under its step */
+.santa-flow > [aria-selected="true"] { color: hsl(var(--foreground)); border-bottom-color: var(--xn-cream); }
+.santa-flow .panel-tab-count { background: rgb(246 238 220 / 0.14); color: hsl(var(--foreground)); font-weight: 600; }
+
+/* Fields: a darker well with a boundary that reads (3:1 and more). */
+.santa-night .santa-input {
+  border-color: #8492b8;
+  background: rgb(3 8 22 / 0.55);
+  color: hsl(var(--foreground));
+}
+.santa-night .santa-input::placeholder { color: #a9b3cf; opacity: 1; }
+.santa-night .santa-input:hover { border-color: #aab5d6; }
+.santa-night .santa-input:focus-visible { outline: 3px solid rgb(246 217 143 / 0.6); outline-offset: 1px; border-color: #f6d98f; }
+.santa-night .santa-more { border-top-color: rgb(205 213 234 / 0.22); }
+.santa-night .santa-more > summary { min-height: 44px; }
+.santa-night .santa-switch-row { border-top-color: rgb(205 213 234 / 0.22); }
+.santa-night .santa-links > li { border-color: rgb(205 213 234 / 0.22); }
+.santa-night .switch { background: #7c88ab; }
+.santa-night .switch:checked { background: #5fd3a2; }
+.santa-night .switch:checked::after { background: #06122a; }
+.santa-night .switch:focus-visible { outline-color: #f6d98f; }
+.santa-night .santa-check input,
+.santa-night .santa-who input { accent-color: #5fd3a2; }
+.santa-night .entry-tool.has-label { min-height: 36px; border: 1px solid rgb(205 213 234 / 0.5); color: hsl(var(--foreground)); }
+.santa-night .entry-tool.has-label:hover:not(:disabled) { background: rgb(246 238 220 / 0.1); }
+
+/* Secondary buttons: an outline on the glass; the main one of a row, a soft
+   cream tint. None is filled: the launch button alone is. */
+.santa-night .santa-btn {
+  border-color: rgb(205 213 234 / 0.6);
+  background: rgb(246 238 220 / 0.04);
+  color: hsl(var(--foreground));
+}
+.santa-night .santa-btn:hover:not(:disabled) { border-color: var(--xn-cream); background: rgb(246 238 220 / 0.1); }
+.santa-night .santa-btn.is-main,
+html:not(.dark) .santa-night .santa-btn.is-main {
+  border-color: rgb(246 238 220 / 0.85);
+  background: rgb(246 238 220 / 0.16);
+  color: #fffaf0;
+}
+.santa-night .santa-btn.is-main:hover:not(:disabled),
+html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { background: rgb(246 238 220 / 0.26); }
+.santa-night .santa-btn:focus-visible,
+.santa-night .santa-link:focus-visible { outline-color: #f6d98f; }
+@media (pointer: coarse) {
+  /* a finger: every target 44 px tall */
+  .santa-night .santa-btn { min-height: 44px; padding-inline: 0.9rem; }
+  .santa-night .santa-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .santa-night .santa-rules button { width: 2.25rem; height: 2.25rem; }
+  .santa-night .santa-who { min-height: 44px; }
+}
+
+/* Messages on the glass. */
+.santa-night .santa-error { border-left-color: #ff9c8c; background: rgb(255 120 100 / 0.14); color: #ffd2c9; }
+.santa-night .santa-notice { border-left-color: #5fd3a2; background: rgb(64 190 140 / 0.14); color: hsl(var(--foreground)); }
+.santa-night .santa-stale,
+.santa-night .santa-change { border-left-color: #f3b35c; background: rgb(244 183 47 / 0.13); color: hsl(var(--foreground)); }
+.santa-night .santa-change .santa-fine { color: hsl(var(--muted-foreground)); }
+.santa-night .santa-change-list li::before { background: #f3b35c; }
+.santa-night .santa-sent { background: rgb(64 190 140 / 0.2); color: #9ff0cd; }
+.santa-night .santa-sent.is-new { background: rgb(240 150 60 / 0.22); color: #ffd09c; }
+.santa-night .santa-keep { border-color: rgb(240 208 136 / 0.45); background: rgb(246 238 220 / 0.05); }
+.santa-night .santa-ask { border-color: rgb(246 238 220 / 0.7); background: rgb(3 8 22 / 0.6); }
+.santa-night .santa-rules li { background: rgb(246 238 220 / 0.1); }
+.santa-night .santa-rules button:hover { background: rgb(246 238 220 / 0.16); }
+
+/* Budget quick picks, and the prompts of a wish: small chips under a field. */
+.santa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.santa-chip {
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid rgb(205 213 234 / 0.55);
+  border-radius: 999px;
+  background: rgb(246 238 220 / 0.05);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.santa-chip:hover { border-color: var(--xn-cream); background: rgb(246 238 220 / 0.12); }
+.santa-chip:focus-visible { outline: 2px solid #f6d98f; outline-offset: 2px; }
+.santa-chip[aria-pressed="true"] { border-color: #5fd3a2; background: rgb(64 190 140 / 0.2); color: #c9f7e2; }
+@media (pointer: coarse) { .santa-chip { min-height: 44px; padding-inline: 14px; } }
+.santa-wishes li { grid-template-columns: minmax(4.5rem, 32%) minmax(0, 1fr); }
+.santa-wishes li > .santa-chips { grid-column: 2; }
+
+/* The trust line under the launch button, and the way to how it works. */
+.santa-night .ws-panel-foot .santa-fine { color: hsl(var(--muted-foreground)); }
+.santa-how { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.santa-how:hover { color: #fff; }
+.santa-how:focus-visible { outline: 2px solid #f6d98f; outline-offset: 2px; border-radius: 4px; }
+
+/* ── The first screen on a computer: the title in the left column, the wheel
+      in the middle of the window and of the height under the top bar, the
+      panel on the right. The night is exactly that screen. ── */
+@media (min-width: 1024px) {
+  .santa-night { --santa-pad: 16px; }
+  .santa-first:has(.santa-organizer > .ws) {
+    position: relative;
+    height: max(600px, calc(100vh - var(--santa-top, 49px)));
+    height: max(600px, calc(100svh - var(--santa-top, 49px)));
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .santa-first:has(.santa-organizer > .ws) > astro-island { display: block !important; height: 100%; margin-top: 0 !important; }
+  .santa-first .santa-organizer:has(> .ws) { height: 100%; padding-block: var(--santa-pad); }
+  .santa-first .santa-organizer > .ws { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  /* The wheel is as large as the height allows: half the screen holds half
+     the wheel, the stand under it (70 % of the wheel from its centre in all)
+     and a margin; or as large as the stage is wide, ring included. */
+  .santa-night .santa-first .santa-organizer .ws-stage {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+    padding: 0;
+    --nw: min(calc(100cqw / 1.16), calc((100cqh + 2 * var(--santa-pad) - 26px) / 1.4), 880px);
+  }
+  /* (centred by the stage: the room for the bow and the stand is in the sum above) */
+  .santa-night .santa-first .santa-organizer .ws-stage > .wheel-root { margin: 0; }
+  .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; }
+  .santa-first .santa-organizer .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
+  .santa-first .santa-organizer .ws-panel-body > * { flex-shrink: 0; }
+  .santa-first .santa-organizer .santa-names { height: 6.5rem; min-height: 6.5rem; }
+  /* the title, in the left column, from the top of the panel down */
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero {
+    position: absolute;
+    top: var(--santa-pad);
+    inset-inline-start: var(--ws-edge);
+    width: var(--ws-left-w);
+    margin: 0 !important;
+    padding: clamp(18px, 5.4vh, 56px) 6px 0 !important;
+  }
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-main { font-size: clamp(25px, 10.6cqi, 46px); }
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-sub { font-size: clamp(16px, 5.6cqi, 20px); }
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-countdown { margin-bottom: 14px; }
+  .santa-night .ws-launch-mobile { display: none; }
+}
+/* A short laptop screen: a tighter title. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero { padding-top: 12px !important; }
+  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-main { font-size: clamp(24px, 9.6cqi, 40px); }
+}
+
+/* ── A phone: the title, the wheel on its stand, the gold button, then the
+      panel ── */
+@media (max-width: 1023.98px) {
+  .santa-night .santa-organizer .ws-panel { order: 0; margin-top: 18px; }
+  .santa-night .santa-organizer .ws-stage { --wheel-cap: none; }
+  .santa-night .santa-organizer { padding-bottom: 20px; }
+  .santa-night .santa-organizer > .ws { gap: 0; }
+  .santa-night .santa-organizer .ws-launch-desk { display: flex; }
+}
+
+/* ── A participant's page, a copy to open, a link that is incomplete: one
+      column on the night ── */
+.santa-night .santa-kicker { color: var(--xm-gold); }
+.santa-night .santa-rv { position: relative; gap: 0.5rem; padding-top: 1.1rem; }
+.santa-night .santa-rv-head { position: relative; z-index: 2; }
+.santa-night .santa-rv-title {
+  font-family: var(--xm-conte);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--xm-snow);
+  text-shadow: 0 2px 14px rgb(3 8 24 / 0.8);
+}
+.santa-night .santa-rv-lead { color: var(--xn-cream); text-shadow: 0 1px 8px rgb(3 8 24 / 0.8); }
+.santa-night .santa-rv .santa-rv-stage {
+  --nw: clamp(210px, min(70vw, calc(100svh - 470px)), 460px);
+  max-width: none;
+}
+.santa-night .santa-rv-foot { position: relative; z-index: 2; gap: 0.6rem; }
+.santa-night .santa-rv-foot .santa-fine,
+.santa-night .santa-rv-foot .santa-link,
+.santa-night .santa-bad .santa-rv-lead { color: var(--xn-cream); }
+.santa-night .santa-rv-foot .santa-link:hover:not(:disabled) { color: #fff; }
+.santa-night .santa-hidden { color: var(--xm-snow); }
+.santa-night .santa-own { border-top-color: rgb(246 238 220 / 0.28); }
+.santa-night .santa-own a { color: var(--xm-snow); }
+.santa-night .santa-own span { color: hsl(var(--muted-foreground)); }
+.santa-night .santa-bad,
+.santa-night .santa-restore { position: relative; z-index: 2; }
+/* The name on its paper tag: the veil has no box edge in the night, it fades
+   out towards its sides. */
+.santa-night .santa-veil { background: radial-gradient(farthest-side, rgb(4 9 24 / 0.7), rgb(4 9 24 / 0.5) 62%, rgb(4 9 24 / 0.14)); }
+.santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
+.santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
+
+/* ── Where the night ends: a bank of snow, of the colour of the page ── */
+.santa-ground { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; height: clamp(14px, 2.2vw, 30px); margin: 0; pointer-events: none; }
+.santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
+/* the row of the other draws, on the page under the night */
+.santa-nav { padding-top: 14px; }
+.santa-nav .draw-nav { margin-inline: 0; }
+
+/* ── The wheel: its landscape and stand behind, its ring, bow and bulbs in
+      front (the layers of .wheel-frame take their own places around the disc,
+      which comes between them) ── */
+.santa-night .wheel-frame { z-index: auto; }
+.santa-night .wheel-frame::before { content: none; }
+.nw-back,
+.nw-front,
+.nw-bulbs { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nw-back,
+.nw-front { overflow: visible; }
+.nw-back { z-index: 0; }
+.nw-front,
+.nw-bulbs { z-index: 3; }
+/* the ring carries the wheel's shadow; the disc has none of its own */
+.santa-night .wheel-disc.has-shadow { box-shadow: none; }
+.nw-bulbs i {
+  position: absolute;
+  width: 5.6%;
+  aspect-ratio: 1;
+  margin: -2.8% 0 0 -2.8%;
+  border-radius: 50%;
+  /* the bulb, then its halo, in one paint: both scale with the wheel */
+  background: radial-gradient(circle closest-side, #fffef6 0 17%, #ffeeb0 27%, #ffd27a 34%, rgb(255 196 100 / 0.45) 39%, rgb(255 186 90 / 0.17) 58%, rgb(255 186 90 / 0) 100%);
+  animation: nw-twinkle 3.1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.47s);
+  will-change: opacity;
+}
+@keyframes nw-twinkle { 0%, 100% { opacity: 1; } 42% { opacity: 0.52; } 62% { opacity: 0.94; } }
+/* while the wheel turns, the lights run round the ring */
+.is-spinning .nw-bulbs i { animation-duration: 0.7s; animation-delay: calc(var(--i) * -0.05s); }
+/* the candles of the two lanterns */
+.nw-flicker { animation: nw-flicker 2.7s steps(5, jump-none) infinite alternate; }
+@keyframes nw-flicker { from { opacity: 0.72; } to { opacity: 1; } }
+
+/* The flapper is lacquered cranberry, on its brass pivot. */
+.santa-night .santa { --wheel-rim: #a11c30; }
+
+/* The hub: a gold bezel set with rubies around a cranberry enamel, its word
+   in cream capitals. */
+.santa-night .btn-spin-center {
+  width: 26%;
+  gap: 0.25cqi;
+  color: #fff4d8;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='40.5' stroke='%235f3b0a' stroke-width='7.4' stroke-dasharray='0 1' pathLength='18' opacity='.55'/%3E%3Ccircle cx='50' cy='50' r='40.5' stroke='%23c8142f' stroke-width='5.6' stroke-dasharray='0 1' pathLength='18'/%3E%3Ccircle cx='49.3' cy='49.2' r='40.5' stroke='%23ffb3b8' stroke-width='1.7' stroke-dasharray='0 1' pathLength='18' opacity='.85'/%3E%3Ccircle cx='50' cy='50' r='33.6' stroke='%236e460d' stroke-width='.9' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='47.4' stroke='%23fff3c4' stroke-width='.9' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    radial-gradient(circle closest-side, #d83a4e 0, #b01d33 36%, #86132a 60%, #6a0d1e 66%, transparent 67%),
+    conic-gradient(from 205deg, #fff3c4, #dcaa48 11%, #8a5a12 24%, #f3cf7a 37%, #fff3c4 50%, #c08a2a 62%, #7a4c0c 75%, #f0c860 88%, #fff3c4);
+  box-shadow:
+    0 0 0 max(1px, 0.22cqi) #5f3b0a,
+    0 1.6cqi 3.2cqi -0.9cqi rgb(0 0 0 / 0.65);
+}
+.santa-night .btn-spin-center::before { content: none; }
+.santa-night .btn-spin-center .spin-label {
+  font-family: var(--xn-caps, "RWP Noel", Georgia, "Times New Roman", serif);
+  font-weight: 700;
+  font-size: clamp(9px, min(3.5cqi, calc(18.5cqi / var(--hub-chars, 5))), 34px);
+  letter-spacing: 0.06em;
+  text-shadow: 0 max(1px, 0.2cqi) 0 rgb(60 6 16 / 0.7);
+}
+.santa-night .btn-spin-center .spin-sub {
+  font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
+  font-style: italic;
+  font-size: clamp(8px, 1.75cqi, 14px);
+  color: #ffe9bd;
+  opacity: 0.92;
+}
+.santa-night .btn-spin-center:focus-visible { outline-color: #fff3c4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-bulbs i, .nw-flicker, .xn-star { animation: none; }
+  /* the result comes in a short fade, nothing else moves */
+  .santa-night .ws-result { animation: ws-veil 0.3s ease-out both; }
+}
