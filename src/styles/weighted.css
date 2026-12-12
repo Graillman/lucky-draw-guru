@@ -1010,8 +1010,41 @@
 
 /* Its tools: right under the list (the list's own, in the panel, look the same). */
 .wp-board-tools { flex: none; margin-inline: 0; padding: 0 0.625rem 0.5rem; }
-/* The foot: where to start from (the examples). */
-.wp-board-foot { flex: none; display: grid; gap: 0.75rem; padding: 0.375rem 1rem 1rem; }
+/* The foot: where to start from (the examples) and, in season, the way to the
+   Secret Santa. */
+.wp-board-foot { flex: none; display: grid; gap: 0.625rem; padding: 0.375rem 1rem 1rem; }
+
+/* The Secret Santa of the language, from November to Christmas: the tool's
+   chip, its name, its benefit under it, on one quiet line that is a link. */
+.wp-santa {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--wp-hit);
+  margin-inline: -0.5rem;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 12px;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+.wp-santa:hover { background: hsl(var(--foreground) / 0.06); }
+.wp-santa:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.wp-santa > .tool-chip { flex: none; }
+.wp-santa > span:not(.tool-chip) { display: grid; min-width: 0; }
+.wp-santa b { font-size: 0.8125rem; font-weight: 650; line-height: 1.125rem; }
+.wp-santa small { font-size: 0.75rem; line-height: 1.0625rem; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+.wp-santa > svg { flex: none; width: 1rem; height: 1rem; margin-inline-start: auto; color: hsl(var(--muted-foreground)); }
+.wp-santa:hover > svg { color: hsl(var(--foreground)); }
+/* on the board, a hairline above it: another kind of thing (a way out of the page) */
+.wp-board-foot > .wp-santa { position: relative; margin-block-start: 0.375rem; }
+.wp-board-foot > .wp-santa::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  inset-block-start: -0.4375rem;
+  border-top: 1px solid hsl(var(--border));
+}
 @container wp-board (max-width: 17rem) {
   .wp-board-tools { gap: 0.125rem; }
   .wp-board-tools button svg { display: none; }
@@ -1031,8 +1064,9 @@
     contain: size;
   }
   .wp-board-card { max-height: calc(100% - 2.5rem); }
-  /* one action, one place: on a computer the examples are the board's */
-  .wp-panel .wp-examples { display: none; }
+  /* one action, one place: on a computer the examples, and the line that follows them in season, are the board's */
+  .wp-panel .wp-examples,
+  .wp-santa.is-panel { display: none; }
 }
 
 /* ── The window where a list is pasted (on the share window's frame) ──────── */
