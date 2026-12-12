@@ -1,6 +1,7 @@
 ---
 import '../index.css';
 import '../styles/system.css';
+import '../styles/first-screen.css';
 import CookieConsentBanner from '@/components/CookieConsentBanner';
 import { LANG_META } from '@/i18n/langs';
 
@@ -337,27 +338,133 @@ const isProd = import.meta.env.PROD;
       </script>
     )}
     {!bare && (
-      <!-- On a computer the first screen ends with the tool (wheel and panel):
-           what follows it starts under the fold, never as a strip of text cut
-           by the bottom of the window. The room left under the tool depends on
-           the title above it (its language, its length): measured here, and
-           again when the tool's height changes (fonts, the island waking). -->
+      <!-- The first screen of a tool page on a computer (styles/first-screen.css):
+           the tool is a box from the top bar to the bottom of the window, drawn
+           over the title the page writes above it; its wheel sits in the middle
+           of three rows, so the centre of the wheel is the centre of the area
+           under the bar. Three lengths cannot be known by the stylesheet: the
+           bottom of the bar (--fs-top), the height of what the page writes
+           between the bar and the tool (--fs-above), and the rows of the stage
+           above and under the wheel (--fs-over, --fs-under). They are measured
+           here and written on <html>: at once, then whenever a size changes (a
+           ResizeObserver runs after layout and before paint, so no frame is
+           drawn with an old measure).
+           The same script draws the cue at the bottom of the first screen: the
+           heading of the first section under the tool, with a chevron, so the
+           screen does not look like the whole page. A click scrolls to that
+           section. Its words are the page's own heading, in the page's
+           language; keyboards and screen readers reach the section as usual
+           (the cue is left out of their path: it only repeats the heading). -->
       <script is:inline>
         (function () {
-          var tool = document.querySelector('.ws-bleed');
-          // (the Secret Santa's first screen has a set height and its own margin)
-          if (!tool || !window.matchMedia || tool.closest('.santa-first')) return;
+          if (!window.ResizeObserver || !window.matchMedia) return;
+          var root = document.documentElement;
           var wide = window.matchMedia('(min-width: 1024px)');
+          var BOX = '.ws-bleed:not(.santa):not(.is-flow), .fs-box';
+          var watched = [], queued = false, barTop = 0, barHeight = 0;
+          var more = null, moreTo = null;
+          var ro = new ResizeObserver(fit);
+          function watch(el) {
+            if (el && watched.indexOf(el) < 0) { watched.push(el); ro.observe(el); }
+          }
+          function put(name, value) {
+            value = Math.max(0, Math.round(value * 100) / 100) + 'px';
+            if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+          }
+          function tall(el) {
+            var cs = getComputedStyle(el);
+            return el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+          }
+          function cue(box) {
+            // the first heading under the tool
+            var to = null, all = box ? document.querySelectorAll('h2') : [];
+            for (var i = 0; i < all.length && !to; i++) {
+              var h = all[i];
+              if ((box.compareDocumentPosition(h) & 4) && !box.contains(h) && h.getClientRects().length && h.textContent.trim()) to = h;
+            }
+            moreTo = to;
+            if (!to) { if (more) more.hidden = true; return; }
+            if (!more) {
+              more = document.createElement('button');
+              more.type = 'button';
+              more.className = 'fs-more';
+              more.tabIndex = -1;
+              more.setAttribute('aria-hidden', 'true');
+              more.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+              more.addEventListener('click', function () {
+                if (!moreTo) return;
+                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: moreTo.getBoundingClientRect().top + window.scrollY - barHeight - 16, behavior: calm ? 'auto' : 'smooth' });
+              });
+              document.body.appendChild(more);
+            }
+            var label = to.textContent.replace(/\s+/g, ' ').trim();
+            if (more.firstChild.textContent !== label) more.firstChild.textContent = label;
+            more.hidden = false;
+            // (in the last 28 px of the first screen)
+            var at = Math.round(box.getBoundingClientRect().bottom + window.scrollY - 28) + 'px';
+            if (more.style.top !== at) more.style.top = at;
+          }
           function fit() {
-            tool.style.marginBottom = '';
-            if (!wide.matches) return;
-            var room = window.innerHeight - (tool.getBoundingClientRect().bottom + window.scrollY);
-            if (room > 0 && room < 160) tool.style.marginBottom = Math.ceil(room + 16) + 'px';
+            var box = wide.matches ? document.querySelector(BOX) : null;
+            if (!box || !box.getClientRects().length) { cue(null); return; }
+            // The bottom of the top bar (the bar stays at the top of the window
+            // when the page scrolls: its place is read before any scrolling).
+            var bar = document.querySelector('body header');
+            if (bar && bar.contains(box)) bar = null;
+            var top = 0;
+            if (bar) {
+              var r = bar.getBoundingClientRect();
+              if (window.scrollY < 1) barTop = r.top;
+              barHeight = r.height;
+              top = barTop + r.height;
+            }
+            // Where the tool would stand if it were not drawn over what precedes it.
+            var pulled = parseFloat(getComputedStyle(box).top) || 0;
+            var above = box.getBoundingClientRect().top + window.scrollY - pulled - top;
+            // A tool placed after a long text is not a first screen: it keeps
+            // the plain flow of the page (see .is-flow).
+            if (above > Math.max(240, 0.34 * (window.innerHeight - top))) { box.classList.add('is-flow'); cue(null); return; }
+            // The rows of the stage above the wheel (row 1) and under it (row 3).
+            var over = 0, under = 0;
+            var stage = box.querySelector('.ws-stage, .fs-stage');
+            for (var k = stage && stage.firstElementChild; k; k = k.nextElementSibling) {
+              if (!k.getClientRects().length) continue;
+              var cs = getComputedStyle(k);
+              if (cs.position === 'absolute' || cs.position === 'fixed') continue;
+              if (cs.gridRowStart === '1') { over += tall(k); watch(k); }
+              else if (cs.gridRowStart === '3') { under += tall(k); watch(k); }
+            }
+            put('--fs-top', top);
+            put('--fs-above', above);
+            put('--fs-over', over);
+            put('--fs-under', under);
+            watch(document.body);
+            watch(bar);
+            watch(box);
+            cue(box);
+          }
+          function soon() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; fit(); });
           }
           fit();
           window.addEventListener('load', fit);
           window.addEventListener('resize', fit);
-          if (window.ResizeObserver) new ResizeObserver(fit).observe(tool);
+          if (wide.addEventListener) wide.addEventListener('change', fit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+          // A tool drawn or redrawn after this script (an island waking up), a
+          // row that appears under the wheel: measured before the next paint.
+          if (window.MutationObserver) {
+            new MutationObserver(function (list) {
+              for (var i = 0; i < list.length; i++) {
+                var a = list[i].addedNodes, d = list[i].removedNodes;
+                for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }
+                for (var n = 0; n < d.length; n++) if (d[n].nodeType === 1) { soon(); return; }
+              }
+            }).observe(document.body, { childList: true, subtree: true });
+          }
         })();
       </script>
     )}

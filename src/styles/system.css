@@ -2756,8 +2756,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
      layout's script, 0 with overlay scrollbars; without it, the wheel would sit
      half a scrollbar right of the window's centre on Windows) */
   width: calc(100vw - var(--sbw, 0px));
-  /* (from the start edge: the right one on an Arabic page) */
-  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
+  /* The same margin on both sides: the box with its margins is then exactly as
+     wide as its parent, so it lands on the window's centre whatever the parent
+     does with its children (a plain block, or a flex column that centres them:
+     with a margin on the start side only, such a parent centred the box and
+     its margin together, and the wheel sat half that margin off centre). */
+  margin-inline: calc(50% - 50vw + var(--sbw, 0px) / 2);
   padding-inline: clamp(12px, 2.2vw, 36px);
 }
 .ws {
