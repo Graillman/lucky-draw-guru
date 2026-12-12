@@ -41,9 +41,9 @@ for (const lang of LANGS) {
     const label = nav.barLabel(l);
     if (len(label) > 18 && !LONG_OK.has(`${lang}:${l.icon}`)) err(`${lang}: bar label of ${l.icon} is ${len(label)} characters: "${label}"`);
   }
-  for (const w of [words?.tools, words?.menu]) if (!w) err(`${lang}: a word of the bar is missing (tools/menu)`);
+  if (!words?.tools) err(`${lang}: the word of the phone's button is missing`);
   const groups = nav.toolGroups(links, lang, false);
-  table.push({ lang, home: t.navHome, santa: santa ? nav.barLabel(santa) : '—', featured: feat.map((l) => `${nav.barLabel(l)} [${l.icon}]`), more: t.navExploreTools, tools: words?.tools, count: links.length, groups: groups.map((g) => `${g.title} ${g.tools.length}`).join(' · ') });
+  table.push({ lang, home: t.navHome, santa: santa ? nav.barLabel(santa) : '—', featured: feat.map((l) => `${nav.barLabel(l)} [${l.icon}]`), more: nav.moreLabel(t, lang), tools: words?.tools, count: links.length, groups: groups.map((g) => `${g.title} ${g.tools.length}`).join(' · ') });
   if (process.argv.includes('--dump')) {
     console.log(`\n== ${lang}  home "${t.navHome}" → ${nav.homePath(lang)}   more "${t.navExploreTools}"   tools "${words?.tools}"`);
     for (const g of nav.toolGroups(links, lang, false)) {

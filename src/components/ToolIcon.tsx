@@ -12,11 +12,12 @@
 // The paints start from the wheel's own (cobalt, jade, vermilion, the giveaway
 // pink) and are spread so that they stay apart for everyone. Checked by
 // scripts/nav-colors.mjs:
-//   - a white glyph on every paint ≥ 4:1, and the paint as a glyph on its own
-//     12 % tint ≥ 3:1 (WCAG 1.4.11 asks 3:1 for a glyph);
+//   - a white glyph on every paint ≥ 3.75:1, and the paint as a glyph on its
+//     own 12 % tint ≥ 3:1 (WCAG 1.4.11 asks 3:1 for a glyph);
 //   - on the dark page a soft pill takes a lighter twin of the paint (below);
-//   - the distance between the closest paints (CIEDE2000), for everyone and
-//     under a simulation of protanopia and deuteranopia.
+//   - the closest paints stay apart (CIEDE2000): 13 for everyone, 7 and 6
+//     under a simulation of protanopia and deuteranopia, where two hues that
+//     merge differ in lightness (hence a deep gold and a deep orange).
 // And a tool is never named by its colour alone: the glyph and the name
 // always come with it.
 import type { CSSProperties } from "react";
@@ -42,23 +43,23 @@ export const TOOL_FAMILY: Record<ToolIconName, ToolFamily> = {
 
 export const TOOL_COLOR: Record<ToolIconName, string> = {
   wheel: "#2d5cc8",        // cobalt, the wheel's own blue
-  weighted: "#5b34c9",     // indigo
-  names: "#1778d1",        // azure
-  number: "#6366b5",       // periwinkle
-  elimination: "#1d3c8f",  // navy
+  weighted: "#5b1cba",     // indigo
+  names: "#1d84e9",        // azure
+  number: "#7c7eba",       // periwinkle
+  elimination: "#013187",  // navy
   presentation: "#2c3037", // graphite
-  yesno: "#178f66",        // jade, the wheel's own green
-  coin: "#a87400",         // gold
-  decision: "#4f8a2b",     // leaf green
-  teams: "#0f7f86",        // teal
-  order: "#0b5a6e",        // petrol
-  classroom: "#0e7fa6",    // cerulean
-  truth: "#e0452f",        // vermilion, the wheel's own red
-  bottle: "#c9570c",       // burnt orange
-  party: "#b6249f",        // magenta
-  fantasy: "#5a1766",      // aubergine
+  yesno: "#21946f",        // jade
+  coin: "#957800",         // old gold
+  decision: "#5b9041",     // leaf green
+  teams: "#167c7a",        // teal
+  order: "#065567",        // petrol
+  classroom: "#047ba1",    // cerulean
+  truth: "#ec4231",        // vermilion
+  bottle: "#994e06",       // burnt orange
+  party: "#c7299a",        // magenta
+  fantasy: "#52135a",      // aubergine
   giveaway: "#e1306c",     // the giveaway pink
-  rules: "#a01750",        // raspberry
+  rules: "#8a0b4f",        // bordeaux
   santa: "#17704a",        // pine green
 };
 

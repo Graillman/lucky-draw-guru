@@ -62,7 +62,7 @@ export function LanguageSelector({ mode = "simple" }: LanguageSelectorProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex items-center gap-1.5 px-2 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          className="lang-trigger flex items-center gap-1.5 px-2 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           aria-label={`${t.languageMenu} (${language.toUpperCase()})`}
           title={t.languageMenu}
         >

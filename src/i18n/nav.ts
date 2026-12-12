@@ -1,5 +1,5 @@
 // The tools of the site and where each one lives in each language. The top
-// bar (its pills, its "More tools" panel, the phone's row of shortcuts) and the
+// bar (its pills, its "More tools" panel) and the
 // footer's Tools column are all built from here, so they send a visitor to the
 // page written in their language whenever there is one (the pairs declared in
 // each page's hreflang), and to the English page otherwise. The colour and the
@@ -19,7 +19,7 @@ export interface ToolLink {
   icon: ToolIconName;
   /** Label of its pill in the bar, where `label` is long. */
   short?: string;
-  /** One or two words for the phone's row of shortcuts. */
+  /** A shorter label for the bar of a phone (the Secret Santa only). */
   tiny?: string;
   /** The page is written in the visitor's language (an English page otherwise). */
   local?: boolean;
@@ -73,9 +73,9 @@ const SANTA: Record<string, ToolLink> = {
   es: { path: '/amigo-invisible', label: 'Amigo invisible', subtitle: 'Enlace privado por persona', icon: 'santa' },
   pt: { path: '/amigo-secreto', label: 'Amigo secreto', subtitle: 'Um link privado por pessoa', icon: 'santa' },
   de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa', tiny: 'Wichteln' },
-  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa', tiny: 'Secret Santa' },
+  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa', short: 'Secret Santa' },
   nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa', tiny: 'Lootjes' },
-  pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdego', icon: 'santa', tiny: 'Mikołajki' },
+  pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdego', icon: 'santa', short: 'Mikołajki' },
   tr: { path: '/yilbasi-cekilisi', label: 'Hediye çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
   ru: { path: '/tainyi-santa', label: 'Тайный Санта', subtitle: 'Личная ссылка для каждого', icon: 'santa' },
   uk: { path: '/taiemnyi-santa', label: 'Таємний Санта', subtitle: 'Посилання для кожного', icon: 'santa' },
@@ -138,28 +138,28 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   // <draw-lang nl> Dutch
   nl: [
     SANTA.nl,
-    { path: '/teams-maken', label: 'Teams maken', subtitle: 'Gelijke teams, willekeurig', icon: 'teams', tiny: 'Teams' },
+    { path: '/teams-maken', label: 'Teams maken', subtitle: 'Gelijke teams, willekeurig', icon: 'teams' },
     { path: '/willekeurige-volgorde', label: 'Willekeurige volgorde', subtitle: 'Wie mag er eerst?', icon: 'order' },
   ],
   // </draw-lang nl>
   // <draw-lang pl> Polish
   pl: [
     SANTA.pl,
-    { path: '/losowanie-druzyn', label: 'Losowanie drużyn', subtitle: 'Równe drużyny z listy imion', icon: 'teams', tiny: 'Drużyny' },
+    { path: '/losowanie-druzyn', label: 'Losowanie drużyn', subtitle: 'Równe drużyny z listy imion', icon: 'teams' },
     { path: '/losowa-kolejnosc', label: 'Losowa kolejność', subtitle: 'Kto zaczyna?', icon: 'order' },
   ],
   // </draw-lang pl>
   // <draw-lang tr> Turkish
   tr: [
     SANTA.tr,
-    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams', tiny: 'Takımlar' },
+    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams' },
     { path: '/rastgele-siralama', label: 'Rastgele sıralama', subtitle: 'İlk kim başlıyor?', icon: 'order' },
   ],
   // </draw-lang tr>
   // <draw-lang ru> Russian
   ru: [
     SANTA.ru,
-    { path: '/razdelit-na-komandy', label: 'Разделить на команды', subtitle: 'Равные команды по жребию', icon: 'teams', short: 'Деление на команды', tiny: 'Команды' },
+    { path: '/razdelit-na-komandy', label: 'Разделить на команды', subtitle: 'Равные команды по жребию', icon: 'teams', short: 'Деление на команды' },
     { path: '/peremeshat-spisok', label: 'Перемешать список', subtitle: 'Кто идёт первым?', icon: 'order' },
   ],
   // </draw-lang ru>
@@ -181,13 +181,13 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   // </draw-lang ko>
   // <draw-lang vi> Vietnamese
   vi: [
-    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau', icon: 'teams', short: 'Chia nhóm', tiny: 'Chia nhóm' },
+    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau', icon: 'teams', short: 'Chia nhóm' },
     { path: '/sap-xep-ngau-nhien', label: 'Sắp xếp ngẫu nhiên', subtitle: 'Ai lên trước?', icon: 'order' },
   ],
   // </draw-lang vi>
   // <draw-lang id> Indonesian
   id: [
-    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, acak', icon: 'teams', tiny: 'Kelompok' },
+    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, acak', icon: 'teams' },
     { path: '/acak-urutan', label: 'Acak urutan', subtitle: 'Siapa maju duluan?', icon: 'order' },
   ],
   // </draw-lang id>
@@ -243,7 +243,7 @@ export const toolLinks = (t: Translations, lang: string): ToolLink[] => {
   }));
   const extra = (EXTRA_TOOLS[lang] ?? []).map((l): ToolLink => ({ ...l, local: true }));
   return [...common, ...extra]
-    .map((l) => ({ ...l, short: l.short ?? words.bar?.[l.icon], tiny: l.tiny ?? words.tiny?.[l.icon] }))
+    .map((l) => ({ ...l, short: l.short ?? words.bar?.[l.icon] }))
     .sort((a, b) => rank(a.icon) - rank(b.icon));
 };
 
@@ -258,14 +258,6 @@ export const featuredTools = (links: ToolLink[]): ToolLink[] =>
   FEATURED.map((icon) => links.find((l) => l.icon === icon && l.local))
     .filter((l): l is ToolLink => !!l)
     .slice(0, 3);
-
-/** The phone's row of shortcuts: the Secret Santa in season, the featured tools, and the wheel itself where a language has fewer than three of them. Four at most. */
-export const shortcutTools = (links: ToolLink[], santa: boolean): ToolLink[] => {
-  const featured = featuredTools(links);
-  const wheel = featured.length < 3 ? links.filter((l) => l.icon === 'wheel') : [];
-  const hat = santa ? links.filter((l) => l.icon === 'santa') : [];
-  return [...hat, ...wheel, ...featured].slice(0, 4);
-};
 
 export interface ToolGroup { family: ToolFamily; title: string; tools: ToolLink[] }
 
@@ -285,3 +277,9 @@ export const toolGroups = (links: ToolLink[], lang: string, santa: boolean): Too
 
 /** The label of a tool's pill in the bar: its short form where it has one. */
 export const barLabel = (l: ToolLink): string => l.short ?? l.label;
+
+/** Pills whose label is longer than 18 characters: the game's own name in the language, kept whole (people search it under that name, and these bars have room). */
+export const BAR_LABEL_EXCEPTIONS = ['ru:truth', 'pl:truth', 'sv:truth', 'ro:truth'];
+
+/** "More tools" in a language: the word of the interface files, or the one of navWords. */
+export const moreLabel = (t: Translations, lang: string): string => NAV_WORDS[lang]?.more ?? t.navExploreTools;
