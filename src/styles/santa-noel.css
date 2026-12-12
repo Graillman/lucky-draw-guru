@@ -994,3 +994,9 @@ html:is(.santa-reveal, .santa-solo) .santa-first {
 @media (prefers-reduced-motion: reduce) { .gi-tag.has-idea .gi-idea { animation: none; } }
 /* the page is dark elsewhere (the site's dark theme): the card stays paper */
 .dark .gi { border-color: #5b4a22; }
+
+/* The questions folded under the first ones (Secret Santa pages): their list
+   opens inside the same column, a step in. */
+.faq-more > summary { font-weight: 650; }
+.faq-more > .faq { margin: 0 0 0.5rem; padding-inline-start: clamp(0.75rem, 2vw, 1.5rem); }
+.faq-more > .faq > details:first-child { border-top: 0; }

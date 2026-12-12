@@ -48,6 +48,13 @@ export interface SantaPage {
   faqTitle: string;
   /** Plain text: the same questions are shown on the page and given to search engines. */
   faq: QA[];
+  /** The other questions, folded under the first ones (a list written for some languages only). */
+  faqMoreTitle?: string;
+  faqMore?: QA[];
+  /** One band on how to run the exchange through the group's chat, also far apart (steps). */
+  remoteTitle?: string;
+  remoteLede?: string;
+  remote?: Item[];
   linksTitle: string;
   links: LinkItem[];
   /** Gift ideas by budget (written language by language: a page without them shows no such band). */
@@ -95,7 +102,7 @@ const en: SantaPage = {
   path: "/secret-santa-generator",
   title: "Secret Santa Generator {year}: Draw Names Online, No Email",
   description:
-    "Free Secret Santa generator: write the names, add exclusions, and send each person a private link. A wheel reveals who they got. No email, no sign-up.",
+    "Free Secret Santa generator, no email, no sign-up: write the names, add exclusions, share each person’s private link. With a gift idea wheel by budget.",
   h1: "Secret Santa Generator",
   h1Sub: "Draw names online, one private link per person",
   how3: ["Write the names", "Draw the names", "Share each person’s private link"],
@@ -124,23 +131,37 @@ const en: SantaPage = {
   ],
   faqTitle: "Questions about the Secret Santa generator",
   faq: [
-    { q: "How does a Secret Santa generator work without email?", a: "You write the names and press Draw names. The page makes the draw in your browser and gives you one private link per person. You send each link yourself, by WhatsApp, text message or email. Nobody creates an account and no email address is asked for." },
-    { q: "Can the organizer take part without knowing who has whom?", a: "Yes. The page never shows you who gives to whom unless you ask for it. Send each link without opening it and open only your own: you will see the one name you drew, like everyone else." },
+    { q: "Is this Secret Santa generator free, with no account and no email?", a: "Yes. The draw is free, nobody creates an account and no email address is asked for, from you or from the group. You write the names, the page makes the draw in your browser and gives you one private link per person, which you send yourself by WhatsApp, text or email." },
+    { q: "Can participants see the other results? Can the organizer?", a: "No. Each link shows one name only: the one its owner drew. The organizer sees the list of links, never who gives to whom, unless they open See who gives to whom, after a warning. An organizer who takes part sends the links unopened and opens only their own." },
     { q: "Can I stop couples or family members from drawing each other?", a: "Yes. Open Rules, choose two people and add the rule. It applies both ways by default. If the rules make a draw impossible, for example three people of whom two are a couple, the page tells you." },
+    { q: "How do I send the links by WhatsApp or text?", a: "In the list of links, Share opens your phone’s share sheet with a ready message: the first name, the private link, the budget and the date. Pick WhatsApp, Messages or email, send, come back: the link is ticked off and the button moves to the next person. On a computer, Copy, WhatsApp and Email do the same. Always send a link privately, never in the group chat." },
+    { q: "What if someone loses their link, drops out or joins after the draw?", a: "A lost link can be copied again from the Links tab, in the browser you used for the draw, or from the copy you kept. If the group changes, edit the list and press Update the links: everyone keeps the name they drew, except the people the change affects, and the page tells you which links to send again." },
+    { q: "How much should we spend on a Secret Santa?", a: "An amount everyone can afford: most groups set $10, $15, $20 or $25 at work, and up to $50 for family or close friends (in the UK, £5 to £20). Set it before the draw in Event details: it shows on each person’s tag and sets the gift idea wheel. A pricier gift does not please more, research says." },
+    { q: "How do we run a Secret Santa remotely (a virtual Secret Santa)?", a: "Just as in person: everyone gets their link by message and sees their name from home. For the exchange, set a date, have each gift delivered to the person who receives it, and open them together on a video call." },
+  ],
+  faqMoreTitle: "More questions",
+  faqMore: [
+    { q: "Can the organizer take part without knowing who has whom?", a: "Yes. The page never shows you who gives to whom unless you ask for it. Send each link without opening it and open only your own: you will see the one name you drew, like everyone else." },
     { q: "Is the draw really random?", a: "Yes. The names are shuffled with crypto.getRandomValues(), the cryptographic generator of your browser, and the first shuffle that respects every rule is kept, so every valid draw has the same chance. When the rules are so tight that almost no shuffle passes, the draw is built one person at a time instead, still at random." },
     { q: "What if someone loses their link?", a: "Open this page again in the browser you used for the draw: the Links tab still holds every link, and you can copy theirs again. On another device, or if the browser has forgotten the draw, open the copy you kept (Keep a copy of this draw, in the Links tab). A person’s link only changes if you draw again or update the links." },
     { q: "What if someone drops out or joins after the draw?", a: "Change the list and press Update the links: everyone keeps the name they drew, except the people the change affects. If someone drops out, the person who had drawn them usually takes over the name they had drawn, and only that link changes. If someone joins, one person chosen at random gives to them instead; every link is then renewed so that nobody can tell who, and you send each person theirs again. The same button carries late wishes or a new date to the links without changing who gives to whom." },
     { q: "Can we avoid drawing the same person as last year?", a: "Yes. Open last year’s draw in this browser, or from the copy you kept, and press Draw again: tick Nobody draws the same person as in this draw, and last year’s pairs are left out. If you have neither, add last year’s pairs yourself in Rules, one way only (untick “and the other way round”)." },
     { q: "How many people can take part?", a: "From 3 to 100. With 2 people there is nothing to keep secret: each would know who has their name." },
     { q: "Do the links expire? Are the names stored on a server?", a: "No to both. A link holds its own information and works for as long as this page exists. The names stay in your browser and in the links you send; they are not sent to our server." },
-    { q: "What budget should we set for a Secret Santa?", a: "An amount everyone can afford: often $10 to $20 among colleagues, a little more for family or close friends. Set it before the draw in Event details: it appears on everyone’s gift tag. A pricier gift does not please more anyway, according to research on the subject." },
     { q: "How can each person say what they would like?", a: "Before the draw, open Wishes and note a few ideas next to each name: a book, tea, a size, things to avoid. The wishes travel in the link of the person who draws that name, and nowhere else. Ask the group for them in your chat before you draw." },
     { q: "Can I add the exchange date to my calendar?", a: "Yes. If the organizer set a date, each gift tag offers Add to my calendar: an .ics file that most calendars open (Apple Calendar, Outlook, Google Calendar on a computer), with a reminder two days before and the private link to find your name again." },
-    { q: "How do we run a Secret Santa remotely?", a: "Just as in person: everyone gets their link by message and sees their name from home. For the exchange, set a date, have each gift delivered to the person who receives it, and open them together on a video call." },
     { q: "What is a Secret Santa?", a: "A year-end gift exchange: each person draws the name of someone in the group and gives them a gift without saying it comes from them. The budget is the same for everyone, and people sometimes find out who their Secret Santa was on exchange day." },
     { q: "How do you organize a Secret Santa at work?", a: "Suggest it a few weeks before the holidays, agree on a budget and a date, then draw the names here: everyone gets their private link through the team’s chat. On the day, the gifts go under the tree or are handed over with a note." },
     { q: "How do you reveal who your Secret Santa was?", a: "Some groups never do. Others play it the Brazilian way: each person describes the one they drew, clue after clue, until the group guesses. You can also slip a clue into your note." },
     { q: "What Secret Santa gift for a man or a woman?", a: "Start from their tastes rather than their gender: coffee or tea, reading, games, cooking, plants, sport. The ideas by budget on this page suit everyone. If you know nothing, ask someone close to them discreetly or read the wishes written before the draw." },
+  ],
+  remoteTitle: "Secret Santa by WhatsApp or text, even far apart",
+  remoteLede: "The group already has its chat: everything happens there, and nobody installs anything.",
+  remote: [
+    { title: "Tell the group the rules", text: "Budget, date, place or video call: after the draw, <em>Copy a message for the group</em> writes the announcement for you. Paste it in the group chat." },
+    { title: "Send each link privately", text: "Never in the group chat: a link shows one name, to one person. <em>Share</em> opens WhatsApp, Messages or email with a ready message, then the page ticks that link off and moves to the next person." },
+    { title: "Far apart? Let the gifts travel", text: "Everyone posts their address in the group chat, so nobody gives away who they drew by asking for one. Mail your gift before the date, and open them all together on a video call." },
+    { title: "Someone has no phone at hand?", text: "<em>Show here</em> opens their wheel on your device: hand it over, they see their name, and you saw nothing." },
   ],
   ideasTitle: "Secret Santa gift ideas by budget",
   ideasLede: "Ideas that please almost anyone, for when you hardly know the person. If they wrote down wishes, those come first.",
@@ -238,7 +259,7 @@ const fr: SantaPage = {
   path: "/secret-santa-tirage-au-sort",
   title: "Tirage au sort Secret Santa {year} : gratuit, sans e-mail",
   description:
-    "Tirage au sort Secret Santa en ligne : écrivez les prénoms, ajoutez des exclusions, envoyez à chacun son lien privé. Gratuit, sans e-mail ni inscription.",
+    "Tirage au sort Secret Santa gratuit, sans e-mail ni inscription : écrivez les prénoms, partagez à chacun son lien privé. Exclusions et idées cadeaux par budget.",
   h1: "Tirage au sort Secret Santa",
   h1Sub: "Un lien privé par personne, sans e-mail ni inscription",
   how3: ["Écrivez les prénoms", "Lancez le tirage", "Partagez à chacun son lien privé"],
@@ -267,23 +288,37 @@ const fr: SantaPage = {
   ],
   faqTitle: "Questions sur le tirage au sort du Secret Santa",
   faq: [
-    { q: "Comment faire un Secret Santa en ligne sans adresse e-mail ?", a: "Écrivez les prénoms et lancez le tirage. La page fait le tirage dans votre navigateur et vous donne un lien privé par personne. Vous envoyez chaque lien vous-même, par WhatsApp, SMS ou e-mail. Personne ne crée de compte et aucune adresse n’est demandée." },
-    { q: "L’organisateur peut-il participer sans savoir qui offre à qui ?", a: "Oui. La page ne vous montre jamais qui offre à qui, sauf si vous le demandez. Envoyez chaque lien sans l’ouvrir et n’ouvrez que le vôtre : vous verrez le seul prénom que vous avez tiré, comme tout le monde." },
+    { q: "Le tirage au sort Secret Santa est-il gratuit, sans compte ni e-mail ?", a: "Oui. Le tirage est gratuit, personne ne crée de compte et aucune adresse e-mail n’est demandée, ni à vous ni aux participants. Vous écrivez les prénoms, la page fait le tirage dans votre navigateur et vous donne un lien privé par personne, que vous envoyez vous-même par WhatsApp, SMS ou e-mail." },
+    { q: "Les participants peuvent-ils voir le tirage des autres ? Et l’organisateur ?", a: "Non. Chaque lien ne montre qu’un prénom : celui que son destinataire a tiré. L’organisateur voit la liste des liens, jamais qui offre à qui, sauf s’il ouvre Voir qui offre à qui, après un avertissement. S’il participe au tirage, il envoie les liens sans les ouvrir et n’ouvre que le sien." },
     { q: "Peut-on empêcher un couple ou des proches de se tirer ?", a: "Oui. Ouvrez Règles, choisissez deux personnes et ajoutez la règle. Elle vaut dans les deux sens par défaut. Si les règles rendent le tirage impossible, par exemple trois personnes dont deux en couple, la page vous le dit." },
+    { q: "Comment envoyer les liens par WhatsApp ou par SMS ?", a: "Dans la liste des liens, le bouton Partager ouvre la feuille de partage du téléphone avec un message tout prêt : le prénom, le lien privé, le budget et la date. Choisissez WhatsApp, SMS ou e-mail, envoyez, revenez : le lien est coché et le bouton passe à la personne suivante. Sur ordinateur, Copier, WhatsApp et E-mail font la même chose. Envoyez toujours un lien en privé, jamais dans la conversation du groupe." },
+    { q: "Que faire si quelqu’un perd son lien, se désiste ou arrive après le tirage ?", a: "Un lien perdu se recopie depuis l’onglet Liens, dans le navigateur qui a servi au tirage, ou depuis la copie que vous avez gardée. Si le groupe change, modifiez la liste et appuyez sur Mettre à jour les liens : chacun garde le prénom qu’il a tiré, sauf les personnes que le changement concerne, et la page vous dit quels liens renvoyer." },
+    { q: "Quel budget fixer pour un Secret Santa ?", a: "Un montant que tout le monde peut se permettre : le plus souvent 10, 15 ou 20 € entre collègues, jusqu’à 30 € en famille ou entre amis proches. Fixez-le avant le tirage dans Détails de l’événement : il s’affiche sur l’étiquette de chacun et règle la roue des idées de cadeaux. Un cadeau plus cher ne fait d’ailleurs pas davantage plaisir, selon les études sur le sujet." },
+    { q: "Comment faire un Secret Santa à distance ?", a: "Comme sur place : chacun reçoit son lien par message et découvre son prénom depuis chez lui. Pour l’échange, fixez une date, faites livrer chaque cadeau chez la personne qui le reçoit, et ouvrez-les ensemble en appel vidéo." },
+  ],
+  faqMoreTitle: "Autres questions",
+  faqMore: [
+    { q: "L’organisateur peut-il participer sans savoir qui offre à qui ?", a: "Oui. La page ne vous montre jamais qui offre à qui, sauf si vous le demandez. Envoyez chaque lien sans l’ouvrir et n’ouvrez que le vôtre : vous verrez le seul prénom que vous avez tiré, comme tout le monde." },
     { q: "Le tirage est-il vraiment aléatoire ?", a: "Oui. Les prénoms sont mélangés avec crypto.getRandomValues(), le générateur cryptographique du navigateur, et le premier mélange qui respecte toutes les règles est gardé : chaque tirage valable a la même chance. Quand les règles sont si serrées que presque aucun mélange ne passe, le tirage est construit personne par personne, toujours au hasard." },
     { q: "Que faire si quelqu’un perd son lien ?", a: "Rouvrez cette page dans le navigateur qui a servi au tirage : l’onglet Liens contient toujours tous les liens, et vous pouvez recopier le sien. Sur un autre appareil, ou si le navigateur a oublié le tirage, ouvrez la copie que vous avez gardée (Garder une copie du tirage, dans l’onglet Liens). Le lien d’une personne ne change que si vous refaites le tirage ou mettez à jour les liens." },
     { q: "Que faire si quelqu’un se désiste ou arrive après le tirage ?", a: "Modifiez la liste et appuyez sur Mettre à jour les liens : chacun garde le prénom qu’il a tiré, sauf les personnes que le changement concerne. Si quelqu’un se désiste, la personne qui l’avait tiré reprend en général le prénom qu’il avait tiré, et seul ce lien change. Si quelqu’un arrive, une personne tirée au hasard lui offrira son cadeau à la place ; tous les liens sont alors renouvelés pour que personne ne sache qui, et vous renvoyez à chacun le sien. Le même bouton fait passer dans les liens des envies arrivées tard ou une nouvelle date, sans changer qui offre à qui." },
     { q: "Peut-on éviter de retomber sur la même personne que l’an dernier ?", a: "Oui. Ouvrez le tirage de l’an dernier dans ce navigateur, ou depuis la copie que vous avez gardée, et appuyez sur Refaire le tirage : cochez Personne ne retombe sur le même prénom que cette fois-ci, et les paires de l’an dernier sont écartées. Sans l’un ni l’autre, ajoutez vous-même ces paires dans Règles, dans un seul sens (décochez « et inversement »)." },
     { q: "Combien de personnes peuvent participer ?", a: "De 3 à 100. À 2, il n’y a rien à garder secret : chacun saurait qui a son prénom." },
     { q: "Les liens expirent-ils ? Les prénoms sont-ils enregistrés sur un serveur ?", a: "Non, dans les deux cas. Un lien contient ses propres informations et fonctionne tant que cette page existe. Les prénoms restent dans votre navigateur et dans les liens que vous envoyez ; ils ne sont pas envoyés à notre serveur." },
-    { q: "Quel budget fixer pour un Secret Santa ?", a: "Un montant que tout le monde peut se permettre : souvent 10 à 20 € entre collègues, un peu plus en famille ou entre amis proches. Fixez-le avant le tirage dans Détails de l’événement : il s’affiche sur l’étiquette de chacun. Un cadeau plus cher ne fait d’ailleurs pas davantage plaisir, selon les études sur le sujet." },
     { q: "Comment chacun peut-il dire ce qu’il aimerait recevoir ?", a: "Avant le tirage, ouvrez Envies de chacun et notez quelques idées à côté de chaque prénom : un livre, du thé, une taille, ce qu’il vaut mieux éviter. Ces envies voyagent dans le lien de la personne qui tire ce prénom, et nulle part ailleurs. Demandez-les au groupe dans votre discussion avant de lancer le tirage." },
     { q: "Peut-on ajouter la date de l’échange à son agenda ?", a: "Oui. Si l’organisateur a indiqué une date, l’étiquette de chacun propose Ajouter à mon agenda : un fichier .ics que la plupart des agendas savent ouvrir (Apple Calendrier, Outlook, Google Agenda sur ordinateur), avec un rappel deux jours avant et le lien privé pour retrouver son prénom." },
-    { q: "Comment faire un Secret Santa à distance ?", a: "Comme sur place : chacun reçoit son lien par message et découvre son prénom depuis chez lui. Pour l’échange, fixez une date, faites livrer chaque cadeau chez la personne qui le reçoit, et ouvrez-les ensemble en appel vidéo." },
     { q: "C’est quoi un Secret Santa ?", a: "Un échange de cadeaux de fin d’année : chaque participant tire au sort le nom d’une personne du groupe et lui offre un cadeau sans dire qu’il vient de lui. Le budget est le même pour tous, et l’on découvre parfois son Père Noël secret le jour de l’échange." },
     { q: "Comment organiser un Secret Santa au bureau ?", a: "Proposez-le quelques semaines avant les fêtes, fixez ensemble un budget et une date, puis faites le tirage ici : chacun reçoit son lien privé par la messagerie de l’équipe. Le jour venu, les cadeaux sont posés sous le sapin ou remis en main propre, avec un mot." },
     { q: "Comment révéler qui était son Père Noël secret ?", a: "Certains groupes ne le révèlent jamais. D’autres jouent à la brésilienne : chacun décrit la personne qu’il a tirée, indice après indice, jusqu’à ce que le groupe devine. On peut aussi glisser un indice dans son mot." },
     { q: "Quelle idée de cadeau Secret Santa pour un homme ou pour une femme ?", a: "Partez de ses goûts plutôt que de son genre : café ou thé, lecture, jeux, cuisine, plantes, sport. Les idées par budget de cette page conviennent à tout le monde. Si vous ne savez rien, demandez discrètement à un proche ou lisez les envies notées avant le tirage." },
+  ],
+  remoteTitle: "Secret Santa par WhatsApp, même à distance",
+  remoteLede: "Le groupe a déjà sa conversation : tout se passe là, et personne n’installe rien.",
+  remote: [
+    { title: "Annoncez les règles au groupe", text: "Budget, date, lieu ou appel vidéo : après le tirage, <em>Copier un message pour le groupe</em> écrit l’annonce pour vous. Collez-la dans la conversation commune." },
+    { title: "Envoyez chaque lien en privé", text: "Jamais dans la conversation du groupe : un lien montre un seul prénom, à une seule personne. <em>Partager</em> ouvre WhatsApp, SMS ou e-mail avec un message tout prêt, puis la page coche ce lien et passe à la personne suivante." },
+    { title: "À distance, faites voyager les cadeaux", text: "Chacun écrit son adresse dans la conversation commune : personne ne dévoile ainsi qui il a tiré en la demandant. On envoie son cadeau avant la date, et tout le monde ouvre le sien pendant l’appel vidéo." },
+    { title: "Quelqu’un n’a pas son téléphone ?", text: "<em>Montrer ici</em> affiche sa roue sur votre appareil : tendez-le-lui, il découvre son prénom, et vous n’avez rien vu." },
   ],
   ideasTitle: "Idées de cadeaux Secret Santa par budget",
   ideasLede: "Des idées qui plaisent à presque tout le monde, quand on connaît peu la personne. Si elle a noté des envies, elles passent avant.",
