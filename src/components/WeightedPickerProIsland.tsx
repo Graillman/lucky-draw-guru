@@ -426,6 +426,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const launchMobileRef = useRef<HTMLDivElement>(null);
   const launchDeskRef = useRef<HTMLDivElement>(null);
   const hintedRef = useRef(false);
+  // The visitor's own choice for the switch (none until they move it): the only thing kept on the device for it.
+  const oddsChoice = useRef<boolean | undefined>(undefined);
   const hasSpunRef = useRef(false);
   const undoTimer = useRef<number>();
   const hintTimer = useRef<number>();
@@ -480,7 +482,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   useEffect(() => {
     let ui: { odds?: unknown; more?: unknown; hinted?: unknown } = {};
     try { ui = JSON.parse(localStorage.getItem(UI_KEY) ?? '{}') ?? {}; } catch { /* private mode, or not ours */ }
-    if (typeof ui.odds === 'boolean') setOddsShown(ui.odds);
+    if (typeof ui.odds === 'boolean') { oddsChoice.current = ui.odds; setOddsShown(ui.odds); }
     if (ui.more === true) setMoreOpen(true);
     hintedRef.current = ui.hinted === true;
 
@@ -564,7 +566,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   }, [items, winnersCount, pctMode, loaded]);
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(UI_KEY, JSON.stringify({ odds: oddsShown, more: moreOpen, hinted: hintedRef.current || hint === 'on' })); } catch { /* private mode */ }
+    // (`odds` is written only once the visitor has moved the switch: the state a link
+    // carried is that wheel's, not their choice, and a visitor who never chose keeps
+    // following ODDS_SHOWN_BY_DEFAULT)
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ odds: oddsChoice.current, more: moreOpen, hinted: hintedRef.current || hint === 'on' })); } catch { /* private mode */ }
   }, [oddsShown, moreOpen, hint, loaded]);
 
   // ── Undo ──
@@ -765,6 +770,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // ── What the wheel shows ──
   const toggleOdds = useCallback((on: boolean) => {
     if (live.current.isSpinning) return;
+    oddsChoice.current = on;
     setOddsShown(on);
     if (!on) setView('wheel');
     // After a spin the wheel rests on its winner: slices of another size under
