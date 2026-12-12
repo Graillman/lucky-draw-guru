@@ -36,14 +36,16 @@ const EXAMPLES = [
   { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, the ones
+// people ask most first: can the percentages be hidden, is it fair, a total that
+// is not 100, sharing, several winners, then how to make the wheel.
 const FAQ = [
-  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt mit der Chance, die du festgelegt hast. Mit „Chancen anzeigen“ unter dem Rad siehst du die Prozente auf dem Rad, jedes Feld in seiner Größe." },
   { q: "Kann ich die Prozente auf dem Rad ausblenden?", a: "Ja, und so startet das Rad auch: Alle Felder sind gleich groß gezeichnet, ohne Prozentzahl, damit es spannend bleibt. Gezogen wird trotzdem mit den Chancen aus der Liste, und unter dem Rad steht „Gewichtetes Rad: Chancen ausgeblendet“, damit niemand es für ein Rad mit gleichen Chancen hält. Mit „Chancen anzeigen“ zeichnest du jedes Feld in seiner Größe und öffnest das Kreisdiagramm und den Simulator." },
-  { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
-  { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
   { q: "Kann das Ergebnis manipuliert sein?", a: "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen." },
+  { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
   { q: "Kann ich mein Glücksrad teilen?", a: "Ja: „Teilen“ kopiert einen Link mit den Feldern und Prozentsätzen. Wer ihn öffnet, sieht dasselbe Rad." },
+  { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
+  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt mit der Chance, die du festgelegt hast. Mit „Chancen anzeigen“ unter dem Rad siehst du die Prozente auf dem Rad, jedes Feld in seiner Größe." },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/ruota-con-percentuali", "Italiano", "it"]];

@@ -1069,5 +1069,12 @@
 /* (the window is drawn outside .wp: the button's own boundary) */
 .wp-paste .wp-btn { --wp-hit: 2.75rem; --wp-line: hsl(240 4% 54%); }
 
-/* ── Under the tool: the section the panel's "How it works" link goes to ──── */
+/* ── Under the tool ────────────────────────────────────────────────────────
+   The section the trust line of the panel links to. */
 #method { scroll-margin-top: 4.5rem; }
+/* The questions folded under the six people ask most ("All questions (n)"):
+   their list opens inside the same column, a step in. (The fold of the Secret
+   Santa pages, whose stylesheet these pages do not load: same three rules.) */
+.faq-more > summary { font-weight: 650; }
+.faq-more > .faq { margin: 0 0 0.5rem; padding-inline-start: clamp(0.75rem, 2vw, 1.5rem); }
+.faq-more > .faq > details:first-child { border-top: 0; }

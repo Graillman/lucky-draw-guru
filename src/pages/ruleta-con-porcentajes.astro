@@ -36,14 +36,16 @@ const EXAMPLES = [
   { title: "Juegos y retos", text: "Retos fáciles a menudo, retos difíciles de vez en cuando." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, the ones
+// people ask most first: can the percentages be hidden, is it fair, a total that
+// is not 100, sharing, several winners, then how to make the wheel.
 const FAQ = [
-  { q: "¿Cómo hago una ruleta con porcentajes?", a: "Escribe las opciones, pon un porcentaje al lado de cada una y gira: cada opción sale con la probabilidad que le has dado. Para ver los porcentajes en la ruleta, con cada porción a su tamaño, activa «Mostrar probabilidades» debajo de la ruleta." },
   { q: "¿Se pueden ocultar los porcentajes en la ruleta?", a: "Sí, y así se abre la ruleta: todas las porciones se dibujan del mismo tamaño y sin porcentaje, para mantener el suspense. El sorteo sigue respetando las probabilidades escritas en la lista, y debajo de la ruleta se indica «Ruleta ponderada: probabilidades ocultas», para que nadie la tome por una ruleta con probabilidades iguales. Activa «Mostrar probabilidades» para dibujar cada porción a su tamaño y abrir el gráfico y el simulador." },
-  { q: "¿Qué pasa si los porcentajes no suman 100 %?", a: "La ruleta reparte en proporción: con 50 y 25, la primera opción tiene el doble de probabilidad que la segunda. El botón «Ajustar a 100 %» corrige los números por ti." },
-  { q: "¿Puedo sortear varios ganadores?", a: "Sí. Elige el número de ganadores: salen sin repetir, y cada tirada respeta las probabilidades de las opciones que quedan." },
   { q: "¿El resultado puede estar trucado?", a: "No. El ganador sale del generador criptográfico de tu navegador, y el simulador permite comprobar la distribución con 10.000 tiradas." },
+  { q: "¿Qué pasa si los porcentajes no suman 100 %?", a: "La ruleta reparte en proporción: con 50 y 25, la primera opción tiene el doble de probabilidad que la segunda. El botón «Ajustar a 100 %» corrige los números por ti." },
   { q: "¿Puedo compartir mi ruleta?", a: "Sí: el botón «Compartir» copia un enlace con las opciones y los porcentajes. Quien lo abra verá la misma ruleta." },
+  { q: "¿Puedo sortear varios ganadores?", a: "Sí. Elige el número de ganadores: salen sin repetir, y cada tirada respeta las probabilidades de las opciones que quedan." },
+  { q: "¿Cómo hago una ruleta con porcentajes?", a: "Escribe las opciones, pon un porcentaje al lado de cada una y gira: cada opción sale con la probabilidad que le has dado. Para ver los porcentajes en la ruleta, con cada porción a su tamaño, activa «Mostrar probabilidades» debajo de la ruleta." },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/roleta-com-porcentagem", "Português", "pt"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
