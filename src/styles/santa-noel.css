@@ -38,6 +38,8 @@
   --xm-gold: #f2cf7e;
   --xn-cream: #f6eedc;
   --xn-hair: rgb(240 208 136 / 0.42);
+  /* the bank of snow that ends the night */
+  --sn-bank: clamp(14px, 2.2vw, 30px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -55,7 +57,7 @@
 }
 :lang(ru) .santa-night,
 :lang(uk) .santa-night { --xn-caps: "RWP Noel Cyr", "RWP Noel", Georgia, "Times New Roman", serif; }
-main.santa-main:has(.santa-night) { padding-top: 0 !important; }
+main.santa-main { padding-top: 0 !important; }
 
 /* ── The sky (santa/NoelSky.tsx) ── */
 .xn-sky { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
@@ -213,19 +215,20 @@ main.santa-main:has(.santa-night) { padding-top: 0 !important; }
   .santa-night .ws-stage { --nw: clamp(240px, min(52vw, calc(100svh - 420px)), 440px); }
 }
 /* a result is read without snow falling over it */
-.santa-night .ws-stage:has(> .ws-result),
-.santa-night .santa-rv:has(> .ws-result) { z-index: 2; }
+.santa-night .ws-stage.has-result,
+.santa-night .santa-rv.has-result { z-index: 2; }
 
 /* ── The launch button: the one gold thing to press ── */
 .santa-night .btn-launch {
   position: relative;
   min-height: 52px;
-  padding: 14px 28px 15px;
+  padding: 14px 20px 15px;
   border-radius: 999px;
   font-family: var(--xn-caps);
   font-weight: 700;
-  font-size: 17.5px;
-  letter-spacing: 0.07em;
+  /* (as large as the panel lets a two- or three-word label be on one line) */
+  font-size: clamp(15px, 5.1cqi, 17.5px);
+  letter-spacing: 0.06em;
   line-height: 1.1;
   color: #3b2204;
   background: linear-gradient(180deg, #fff3c2 0%, #f9dc8e 22%, #edc05c 54%, #d39f37 100%);
@@ -255,20 +258,7 @@ main.santa-main:has(.santa-night) { padding-top: 0 !important; }
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 :dir(rtl) .santa-night .btn-launch::before { transform: scaleX(-1); }
-/* The same button written twice on a phone (under the wheel, and after the
-   names): the one that is not the first in view steps back to an outline. */
-.santa-night .btn-launch.is-second {
-  color: var(--xn-cream);
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1.5px rgb(246 217 143 / 0.75);
-  text-shadow: none;
-}
-.santa-night .btn-launch.is-second:hover:not(:disabled) { background: rgb(255 255 255 / 0.09); }
-.santa-night .ws-launch-mobile { position: relative; z-index: 2; padding: 0 16px; }
-.santa-night .ws-launch-mobile .btn-launch { width: min(100%, 23rem); min-width: 0; }
-/* "Skip", while the wheel turns: at the foot of the stage, where the phone's
-   launch button was a moment ago */
-.is-spinning > .ws-launch-mobile .btn-launch { visibility: hidden; }
+/* "Skip", while the wheel turns: at the foot of the stage */
 .santa-skip {
   position: absolute;
   left: 50%;
@@ -402,7 +392,9 @@ button.santa-flow-step:focus-visible { outline: 2px solid hsl(var(--primary)); o
 .santa-night .santa-input:hover { border-color: #aab5d6; }
 .santa-night .santa-input:focus-visible { outline: 3px solid rgb(246 217 143 / 0.6); outline-offset: 1px; border-color: #f6d98f; }
 .santa-night .santa-more { border-top-color: rgb(205 213 234 / 0.22); }
-.santa-night .santa-more > summary { min-height: 44px; }
+.santa-night .santa-more > summary { min-height: 44px; padding-block: 0.55rem; }
+.santa-opts { display: grid; }
+.santa-opts > .santa-more:last-child { border-bottom: 1px solid rgb(205 213 234 / 0.22); }
 .santa-night .santa-switch-row { border-top-color: rgb(205 213 234 / 0.22); }
 .santa-night .santa-links > li { border-color: rgb(205 213 234 / 0.22); }
 .santa-night .switch { background: #7c88ab; }
@@ -434,6 +426,7 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-night .santa-link:focus-visible { outline-color: #f6d98f; }
 @media (pointer: coarse) {
   /* a finger: every target 44 px tall */
+  .santa-night .entry-tool.has-label { min-height: 44px; }
   .santa-night .santa-btn { min-height: 44px; padding-inline: 0.9rem; }
   .santa-night .santa-link { display: inline-flex; align-items: center; min-height: 44px; }
   .santa-night .santa-rules button { width: 2.25rem; height: 2.25rem; }
@@ -482,67 +475,224 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-how:hover { color: #fff; }
 .santa-how:focus-visible { outline: 2px solid #f6d98f; outline-offset: 2px; border-radius: 4px; }
 
-/* ── The first screen on a computer: the title in the left column, the wheel
-      in the middle of the window and of the height under the top bar, the
-      panel on the right. The night is exactly that screen. ── */
+/* ── How it works, in three steps, and who sees what (written by the page,
+      after the tool: under the title on a computer, under the wheel on a
+      phone) ── */
+.santa-how3 {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  width: min(100% - 32px, 26rem);
+  margin: 22px auto 0;
+  padding: 16px 18px 17px;
+  border: 1px solid rgb(240 208 136 / 0.3);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgb(13 23 54 / 0.78), rgb(8 15 37 / 0.84));
+  color: var(--xn-cream);
+  text-align: start;
+}
+.santa-how3-title {
+  margin: 0;
+  font-family: var(--xn-caps);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--xm-gold);
+}
+.santa-how3-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: how3; }
+.santa-how3-steps > li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  counter-increment: how3;
+  overflow-wrap: anywhere;
+}
+.santa-how3-steps > li::before {
+  content: counter(how3);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #f1cf7c;
+  border-radius: 50%;
+  font-family: var(--xn-caps);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f6d98f;
+}
+.santa-how3-privacy {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  margin: 2px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid rgb(240 208 136 / 0.24);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #dfe5f6;
+  text-wrap: pretty;
+}
+.santa-how3-privacy > svg { justify-self: center; margin-top: 1px; color: #f1cf7c; }
+html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
+
+/* The main button while the names are missing ("Write the names"): the same
+   gold button, its mark a pencil stroke instead of the play mark. */
+.santa-night .btn-launch.is-todo::before {
+  width: 0.95em;
+  height: 0.95em;
+  clip-path: polygon(0 100%, 6% 72%, 70% 8%, 92% 30%, 28% 94%);
+}
+
+/* ── The first screen on a computer ─────────────────────────────────────
+   A box as tall as the window under the top bar. Three columns, the two
+   sides of the same width: the title and "how it works" on the left, the
+   stage, the glass panel on the right. The stage is a grid of three rows,
+   minmax(0, 1fr) auto minmax(0, 1fr): the wheel is in the middle one. Its
+   centre is the centre of the box by construction, across and down, at every
+   window size and in every language (nothing written in a column or in a row
+   can move it).
+   The title and the steps are the page's (outside the tool): they lie over
+   the tool's own left column, which is empty. ── */
 @media (min-width: 1024px) {
-  .santa-night { --santa-pad: 16px; }
-  .santa-first:has(.santa-organizer > .ws) {
-    position: relative;
-    height: max(600px, calc(100vh - var(--santa-top, 49px)));
-    height: max(600px, calc(100svh - var(--santa-top, 49px)));
-    margin: 0 !important;
-    padding: 0 !important;
+  .santa-night {
+    --sn-pad: var(--fs-pad, 12px);
+    --sn-gutter: var(--fs-gutter, 16px);
+    --sn-gap: var(--fs-gap, 12px);
+    --sn-side: clamp(15.5rem, 22.5vw, 26rem);
+    --sn-h: max(560px, calc(100vh - var(--santa-top, var(--fs-top, 49px))));
   }
-  .santa-first:has(.santa-organizer > .ws) > astro-island { display: block !important; height: 100%; margin-top: 0 !important; }
-  .santa-first .santa-organizer:has(> .ws) { height: 100%; padding-block: var(--santa-pad); }
-  .santa-first .santa-organizer > .ws { height: 100%; grid-template-rows: minmax(0, 1fr); }
-  /* The wheel is as large as the height allows: half the screen holds half
-     the wheel, the stand under it (70 % of the wheel from its centre in all)
-     and a margin; or as large as the stage is wide, ring included. */
-  .santa-night .santa-first .santa-organizer .ws-stage {
+  @supports (height: 100svh) {
+    .santa-night { --sn-h: max(560px, calc(100svh - var(--santa-top, var(--fs-top, 49px)))); }
+  }
+  html:not(.santa-reveal, .santa-solo) .santa-first {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: var(--sn-side) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    width: min(100%, calc(var(--fs-max, 2000px) + 2 * var(--sn-gutter)));
+    height: var(--sn-h);
+    margin: 0 auto;
+    padding: var(--sn-pad) var(--sn-gutter);
+  }
+  /* the tool takes the whole box… */
+  html:not(.santa-reveal, .santa-solo) .santa-first > astro-island {
+    display: block;
+    grid-area: 1 / 1 / -1 / -1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0 !important;
+  }
+  html:not(.santa-reveal, .santa-solo) .santa-first .santa-organizer {
+    width: auto;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  html:not(.santa-reveal, .santa-solo) .santa-first .santa-organizer > .ws {
+    height: 100%;
+    max-width: none;
+    grid-template-columns: var(--sn-side) minmax(0, 1fr) var(--sn-side);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--sn-gap);
+  }
+  /* …the stage: band, wheel, band */
+  html:not(.santa-reveal, .santa-solo) .santa-night .santa-first .santa-organizer .ws-stage {
     position: relative;
     top: auto;
     align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: 0;
     min-height: 0;
-    container-type: size;
     padding: 0;
-    --nw: min(calc(100cqw / 1.16), calc((100cqh + 2 * var(--santa-pad) - 26px) / 1.4), 880px);
+    container-type: size;
+    /* The wheel is as large as the box allows: half the box holds half the
+       wheel and the stand under it (73.5 % of the wheel from its centre in
+       all), the foot of the stand in the bank of snow that ends the night;
+       or as large as the stage is wide, ring and flapper included. */
+    --nw: min(calc(100cqw / 1.16), calc((100cqh + 2 * var(--sn-pad) - 22px) / 1.4), 880px);
   }
-  /* (centred by the stage: the room for the bow and the stand is in the sum above) */
-  .santa-night .santa-first .santa-organizer .ws-stage > .wheel-root { margin: 0; }
-  .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; }
+  html:not(.santa-reveal, .santa-solo) .santa-first .santa-organizer .ws-stage > * { grid-area: 2 / 1; }
+  html:not(.santa-reveal, .santa-solo) .santa-first .santa-organizer .ws-stage > .wheel-root { margin: 0; }
+  html:not(.santa-reveal, .santa-solo) .santa-first .santa-organizer .ws-stage > .ws-result { grid-area: 1 / 1 / -1 / -1; }
+  /* the panel: as tall as the box less the bank of snow, its body scrolls */
+  .santa-first .santa-organizer > .ws > .ws-panel { min-height: 0; margin-bottom: max(0px, calc(var(--sn-bank) - var(--sn-pad) + 6px)); }
   .santa-first .santa-organizer .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
   .santa-first .santa-organizer .ws-panel-body > * { flex-shrink: 0; }
   .santa-first .santa-organizer .santa-names { height: 6.5rem; min-height: 6.5rem; }
-  /* the title, in the left column, from the top of the panel down */
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero {
-    position: absolute;
-    top: var(--santa-pad);
-    inset-inline-start: var(--ws-edge);
-    width: var(--ws-left-w);
-    margin: 0 !important;
-    padding: clamp(18px, 5.4vh, 56px) 6px 0 !important;
+  /* the title, then the steps, over the left column */
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero {
+    grid-area: 1 / 1;
+    align-self: start;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(10px, 4.6vh, 48px) 6px 0;
   }
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-main { font-size: clamp(25px, 10.6cqi, 46px); }
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-sub { font-size: clamp(16px, 5.6cqi, 20px); }
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-countdown { margin-bottom: 14px; }
-  .santa-night .ws-launch-mobile { display: none; }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-main { font-size: clamp(25px, 10.6cqi, 46px); }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-sub { font-size: clamp(16px, 5.6cqi, 20px); }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-countdown { margin-bottom: 14px; }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-how3 {
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-self: center;
+    width: min(100%, 21.5rem);
+    margin: clamp(12px, 3.2vh, 30px) 0 0;
+  }
 }
-/* A short laptop screen: a tighter title. */
-@media (min-width: 1024px) and (max-height: 760px) {
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero { padding-top: 12px !important; }
-  .santa-first:has(.santa-organizer > .ws) > .santa-hero .santa-h1-main { font-size: clamp(24px, 9.6cqi, 40px); }
+/* A short laptop screen: a tighter title, tighter steps. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-main { font-size: clamp(24px, 9.6cqi, 40px); }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-countdown { margin-bottom: 8px; }
+  .santa-first > .santa-how3 { gap: 8px; padding: 12px 14px 13px; }
+  .santa-first > .santa-how3 .santa-how3-steps { gap: 6px; }
+  .santa-first > .santa-how3 .santa-how3-steps > li { font-size: 14px; }
+  .santa-first > .santa-how3 .santa-how3-privacy { padding-top: 9px; font-size: 13px; line-height: 1.4; }
 }
 
-/* ── A phone: the title, the wheel on its stand, the gold button, then the
-      panel ── */
+/* ── A phone, a tablet: the title and its line, the names and the gold
+      button (the panel), then the wheel on its stand in the landscape, then
+      how it works ── */
 @media (max-width: 1023.98px) {
-  .santa-night .santa-organizer .ws-panel { order: 0; margin-top: 18px; }
-  .santa-night .santa-organizer .ws-stage { --wheel-cap: none; }
-  .santa-night .santa-organizer { padding-bottom: 20px; }
   .santa-night .santa-organizer > .ws { gap: 0; }
+  .santa-night .santa-organizer .ws-panel { order: -1; width: min(100%, 34rem); margin: 12px auto 0; }
+  .santa-night .santa-organizer .ws-stage { --wheel-cap: none; --nw: clamp(220px, 76vw, 360px); margin-top: 10px; }
   .santa-night .santa-organizer .ws-launch-desk { display: flex; }
+  .santa-night .santa-first { padding-bottom: 34px; }
+  /* the names: four lines are enough to start (the field can be pulled taller) */
+  .santa-night .santa-organizer .santa-names { height: 6.5rem; min-height: 6rem; }
+  .santa-night .santa-organizer .ws-fill textarea { flex: none; }
+  .santa-night .santa-organizer .ws-panel-body { gap: 0.625rem; padding: 0.75rem 1rem 0.5rem; }
+  .santa-night .santa-organizer .ws-panel-foot { padding: 0.75rem 1rem 0.875rem; }
+  .santa-night .santa-opts > .santa-more:last-child { border-bottom: 0; }
+  .santa-flow { padding-top: 7px; }
+  .santa-flow > * { gap: 3px; padding-bottom: 6px; }
+  .santa-flow > * + *::after { top: 12.25px; }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .santa-night .santa-organizer .ws-stage { --nw: clamp(300px, 52vw, 440px); }
+}
+@media (max-width: 639.98px) {
+  /* a phone: the title on two lines, close to the bar */
+  .santa-hero { padding: 5px 14px 0; }
+  .santa-h1-main { font-size: clamp(23px, 7.1cqi, 34px); line-height: 1.04; }
+  .santa-h1-rule { margin: 5px auto 4px; }
+  .santa-h1-rule svg { width: 18px; height: 18px; }
+  .santa-h1-sub { font-size: 15.5px; line-height: 1.28; }
+  .santa-countdown { margin-bottom: 2px; font-size: 14px; }
+  .santa-night .santa-organizer .ws-panel { margin-top: 8px; }
 }
 
 /* ── A participant's page, a copy to open, a link that is incomplete: one
@@ -581,7 +731,7 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
 
 /* ── Where the night ends: a bank of snow, of the colour of the page ── */
-.santa-ground { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; height: clamp(14px, 2.2vw, 30px); margin: 0; pointer-events: none; }
+.santa-ground { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; height: var(--sn-bank); margin: 0; pointer-events: none; }
 .santa-hills { position: absolute; inset: 0; width: 100%; height: 100%; fill: hsl(var(--background)); }
 /* the row of the other draws, on the page under the night */
 .santa-nav { padding-top: 14px; }

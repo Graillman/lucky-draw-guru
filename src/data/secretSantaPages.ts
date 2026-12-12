@@ -31,6 +31,10 @@ export interface SantaPage {
   description: string;
   h1: string;
   h1Sub: string;
+  /** Beside the tool, before the draw: three steps (names, draw, links) and one plain line on who sees what.
+   *  Without them the page takes steps 1, 3 and 4 of `steps` and the tool's own trust line. */
+  how3?: [string, string, string];
+  privacy?: string;
   /** Names in the breadcrumb data. */
   homeLabel: string;
   crumb: string;
@@ -94,6 +98,8 @@ const en: SantaPage = {
     "Free Secret Santa generator: write the names, add exclusions, and send each person a private link. A wheel reveals who they got. No email, no sign-up.",
   h1: "Secret Santa Generator",
   h1Sub: "Draw names online, one private link per person",
+  how3: ["Write the names", "Draw the names", "Share each person’s private link"],
+  privacy: "Each person sees only the name they drew. You don’t see who gives to whom either, unless you ask to. No account, no email.",
   homeLabel: "Home",
   crumb: "Secret Santa Generator",
   stepsTitle: "How to draw names for Secret Santa",
@@ -235,6 +241,8 @@ const fr: SantaPage = {
     "Tirage au sort Secret Santa en ligne : écrivez les prénoms, ajoutez des exclusions, envoyez à chacun son lien privé. Gratuit, sans e-mail ni inscription.",
   h1: "Tirage au sort Secret Santa",
   h1Sub: "Un lien privé par personne, sans e-mail ni inscription",
+  how3: ["Écrivez les prénoms", "Lancez le tirage", "Partagez à chacun son lien privé"],
+  privacy: "Chacun ne voit que le prénom qu’il a tiré. Vous non plus ne voyez pas qui offre à qui, sauf si vous le demandez. Sans compte ni e-mail.",
   homeLabel: "Accueil",
   crumb: "Tirage au sort Secret Santa",
   stepsTitle: "Comment faire le tirage au sort d’un Secret Santa",
