@@ -1,0 +1,435 @@
+/* ============================================================================
+ * The top bar, the "More tools" panel (a sheet on a phone) and the tools'
+ * chips. Markup: components/HeaderIsland.tsx (and the footer for its chips).
+ * The colours of the tools come from components/ToolIcon.tsx as --tool (and
+ * --tool-hi, its lighter twin for the dark page).
+ *
+ * The bar is 48 px high plus its 1 px border, at every width and in every
+ * language: the first-screen layout measures it.
+ * ========================================================================= */
+
+/* — A tool's glyph on a chip of its paint: the same enamel as the icons of the
+     action tiles under the wheel (a rounded square, a darker foot). — */
+.tool-chip {
+  --chip: 36px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--chip);
+  height: var(--chip);
+  border-radius: calc(var(--chip) * 0.28);
+  color: #fff;
+  background: var(--tool);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+.tool-chip > .tool-glyph { display: block; width: 58%; height: 58%; }
+.tool-chip.is-sm { --chip: 22px; box-shadow: inset 0 -1.5px 0 rgb(0 0 0 / 0.2); }
+.tool-chip.is-sm > .tool-glyph { width: 64%; height: 64%; }
+/* on the dark page the darkest paints (navy, graphite, aubergine) keep their
+   edge: a hairline of light instead of a different colour */
+.dark .tool-chip { box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+.tool-glyph { flex: none; overflow: visible; }
+/* the question mark of "truth or dare" reads the other way in Arabic */
+[dir="rtl"] .glyph-flip { transform: scaleX(-1); transform-origin: 12px 12px; }
+
+/* the footer's Tools column: the same chip, small, before each name */
+.footer-tool { display: inline-flex; align-items: center; gap: 8px; text-align: start; }
+.footer-tool > .tool-chip { --chip: 20px; border-radius: 6px; }
+.footer-tool.is-plain { padding-inline-start: 28px; } /* a link without a chip, on the same line of text */
+
+/* ----------------------------------------------------------------------------
+ * The bar: logo | home, pills, "More tools" | language, theme.
+ * The two sides are as wide as each other, so the middle group stands on the
+ * page's centre line, above the wheel.
+ * ------------------------------------------------------------------------- */
+.bar {
+  --bar-side: 12rem;
+  display: grid;
+  grid-template-columns: minmax(var(--bar-side), 1fr) minmax(0, max-content) minmax(var(--bar-side), 1fr);
+  align-items: center;
+  column-gap: 12px;
+  height: 48px;
+  max-width: 2000px; /* the width of the workspace under it */
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+.bar-logo { justify-self: start; }
+.bar-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Priority+, without a script. Lines that wrap, of which the bar shows the
+   first only:
+   - .bar-pills: the pills that fit; a pill that does not fit goes to a second
+     line, out of sight (it is still in the panel, with every other tool). The
+     pills are packed against "More tools", which never moves away;
+   - .bar-fit: that group, then the home link if it fits beside all of it (it
+     is laid out after the group and drawn before it: row-reverse + order), so
+     the home link, which the logo repeats, never takes the place of a tool.
+     Without it the group stays in the middle.
+   Never a pill cut in two, never two lines, and the bar is right before any
+   script runs. */
+.bar-fit,
+.bar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 24px 8px;
+  min-width: 0;
+  height: 48px;
+  /* room for the focus rings inside the clipped box */
+  padding-inline: 4px;
+  margin-inline: -4px;
+  overflow: hidden;
+  overflow: clip; /* no scrolling at all: a search in the page cannot bring the hidden line up */
+}
+.bar-fit { flex: 1 1 auto; flex-direction: row-reverse; justify-content: center; }
+.bar-group { order: 1; display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; height: 48px; }
+.bar-home { order: 2; flex: none; }
+.bar-pills { flex: 0 1 auto; justify-content: flex-end; padding-block: 6px; }
+.bar-pills > * { flex: none; }
+
+.bar-link,
+.bar-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.bar-link { border-radius: 999px; }
+.bar-more { flex: none; padding-inline: 12px 8px; color: hsl(var(--foreground)); }
+.bar-link:hover,
+.bar-more:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+.bar-link[aria-current="page"],
+.bar-more[aria-expanded="true"] { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+.bar-chevron { flex: none; transition: transform 0.15s ease; }
+.bar-more[aria-expanded="true"] > .bar-chevron { transform: rotate(180deg); }
+.bar-more-label.is-short { display: none; }
+
+/* A tool in the bar: its glyph in its colour, its name in ink, on a soft tint
+   of the colour. Only the Secret Santa is a solid pill. */
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  background: hsl(var(--muted));
+  background: color-mix(in srgb, var(--tool) 12%, transparent);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tool-pill > .tool-glyph { color: var(--tool); }
+/* the second tone of a glyph (a faded cross, a faded arm) holds on a pale pill */
+.tool-pill:not(.nav-santa) > .tool-glyph [opacity] { opacity: 0.62; }
+.tool-pill:hover { background: color-mix(in srgb, var(--tool) 21%, transparent); }
+.tool-pill[aria-current="page"] {
+  background: color-mix(in srgb, var(--tool) 21%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tool);
+}
+.dark .tool-pill { background: color-mix(in srgb, var(--tool-hi) 17%, transparent); }
+.dark .tool-pill > .tool-glyph { color: var(--tool-hi); }
+.dark .tool-pill:hover { background: color-mix(in srgb, var(--tool-hi) 27%, transparent); }
+.dark .tool-pill[aria-current="page"] { background: color-mix(in srgb, var(--tool-hi) 27%, transparent); box-shadow: inset 0 0 0 1.5px var(--tool-hi); }
+.pill-label.is-short { display: none; }
+
+/* From November to Christmas: the Secret Santa of the page's language, a
+   fir-green tag under the red hat. It is in every page of a language that has
+   the tool; the season (set on <html> while the page is read) shows it. */
+.tool-pill.nav-santa {
+  display: none;
+  padding-inline: 8px 12px;
+  font-weight: 650;
+  color: #fffdf8;
+  background: #17704a;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+[data-season="santa"] .tool-pill.nav-santa { display: inline-flex; }
+.tool-pill.nav-santa:hover { background: #125d3d; }
+.tool-pill.nav-santa[aria-current="page"] { background: #17704a; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 0 0 2px hsl(var(--background)), 0 0 0 4px #17704a; }
+.tool-pill.nav-santa > .tool-glyph { filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.2)); }
+.dark .tool-pill.nav-santa { background: #1b7f55; }
+.dark .tool-pill.nav-santa:hover { background: #218f60; }
+
+.bar-link:focus-visible,
+.bar-more:focus-visible,
+.tool-pill:focus-visible,
+.bar-icon:focus-visible,
+.tool-tile:focus-visible,
+.tools-theme:focus-visible { outline: 2.5px solid hsl(var(--primary)); outline-offset: 1px; }
+
+/* The end of the bar: language, theme. The share and full-screen buttons keep
+   their place there but show only on a page whose own tool does not offer the
+   action (one action, one place): the tools' tiles carry data-act. */
+.bar-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.bar-icon:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+.bar-icon > svg { width: 16px; height: 16px; }
+.lang-trigger { min-height: 36px; }
+:root:has(.ws-act[data-act="share"]) .bar-share,
+:root:has(.ws-act[data-act="fullscreen"]) .bar-fs { visibility: hidden; }
+
+/* ----------------------------------------------------------------------------
+ * "More tools": every tool as a tile, by family. A panel under the bar,
+ * centred on the page like the bar's group, never taller than the window.
+ * ------------------------------------------------------------------------- */
+.tools-backdrop { display: none; }
+.tools-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: min(45rem, calc(100vw - 24px));
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -12px rgb(0 0 0 / 0.28);
+  font-family: var(--sans);
+  text-align: start;
+}
+.tools-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  align-items: start;
+  column-gap: 8px;
+}
+.tools-group + .tools-group { margin-top: 8px; }
+.tools-group-title {
+  margin: 0;
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: hsl(var(--muted-foreground));
+}
+.tools-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tools-list.is-flat { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); column-gap: 8px; }
+.tool-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 7px;
+  border-radius: 12px;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.tool-tile:hover { background: hsl(var(--muted)); }
+.tool-tile-text { display: grid; gap: 1px; min-width: 0; }
+.tool-tile-label { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
+.tool-tile-sub { font-size: 12.5px; line-height: 1.3; color: hsl(var(--muted-foreground)); overflow-wrap: break-word; }
+/* the page one is on: the tool's own tint and a line of its colour */
+.tool-tile[aria-current="page"] {
+  background: color-mix(in srgb, var(--tool) 11%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tool);
+}
+.dark .tool-tile[aria-current="page"] { background: color-mix(in srgb, var(--tool-hi) 16%, transparent); box-shadow: inset 0 0 0 1.5px var(--tool-hi); }
+/* in season the Secret Santa leads the panel on its own fir-green tile */
+.tool-tile.is-santa {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  color: #fffdf8;
+  background: #17704a;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+.tool-tile.is-santa:hover { background: #125d3d; }
+.tool-tile.is-santa > .tool-chip { background: rgb(0 0 0 / 0.18); box-shadow: none; }
+.tool-tile.is-santa .tool-tile-sub { color: #fffdf8; opacity: 0.92; }
+.tool-tile.is-santa[aria-current="page"] { background: #17704a; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 0 0 2px hsl(var(--popover)), 0 0 0 4px #17704a; }
+.tools-theme { display: none; }
+
+/* ----------------------------------------------------------------------------
+ * Narrower windows.
+ * ------------------------------------------------------------------------- */
+/* a tablet: the sides take what they hold, the tools take the rest */
+@media (max-width: 1023.98px) {
+  .bar { --bar-side: max-content; column-gap: 8px; }
+  .bar-share, .bar-fs { display: none; }
+}
+/* fingers: 44 px to aim at */
+@media (pointer: coarse) {
+  .bar-link, .bar-more, .tool-pill, .bar-icon, .lang-trigger { min-height: 44px; }
+  .bar-icon { width: 44px; height: 44px; }
+  .bar-pills { padding-block: 2px; }
+}
+
+/* A phone: logo · Secret Santa (in season) · "Tools" · language; the panel is
+   a sheet as wide as the screen, with large tiles two by two. */
+@media (max-width: 767.98px) {
+  .bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; padding-inline: 12px 6px; }
+  .bar-wordmark { display: none; }
+  .bar-logo { min-height: 44px; padding-inline-end: 6px; }
+  .bar-nav { gap: 4px; }
+  .bar-fit { flex-direction: row; flex-wrap: nowrap; }
+  .bar-group { flex: 1 1 auto; gap: 4px; }
+  .bar-pills { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; padding-block: 2px; }
+  .bar-home, .bar-pills > .tool-pill:not(.nav-santa), .bar-theme { display: none; }
+  .bar-link, .bar-more, .tool-pill, .lang-trigger { min-height: 44px; }
+  .bar-more { padding-inline: 12px 8px; }
+  .bar-more-label.is-long { display: none; }
+  .bar-more-label.is-short { display: inline; }
+  .lang-trigger > svg { display: none; }
+  /* The Secret Santa keeps its (short) name while there is room for it; on a
+     narrow phone in a long language the name goes to a hidden second line and
+     the hat alone stays, on a round of the same green. The green is painted
+     by the hat's box and by the name's box (which starts under the hat's
+     round end), not by the link: without the name, no empty green is left. */
+  .tool-pill.nav-santa {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 24px 0;
+    min-width: 36px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .tool-pill.nav-santa:hover,
+  .tool-pill.nav-santa[aria-current="page"],
+  .dark .tool-pill.nav-santa,
+  .dark .tool-pill.nav-santa:hover { background: none; box-shadow: none; }
+  .tool-pill.nav-santa > * { flex: none; background: #17704a; }
+  .dark .tool-pill.nav-santa > * { background: #1b7f55; }
+  .tool-pill.nav-santa > .tool-glyph {
+    position: relative;
+    z-index: 1;
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 13px 9px;
+    border-radius: 999px;
+    filter: none;
+  }
+  .tool-pill.nav-santa > .pill-label {
+    align-items: center;
+    height: 44px;
+    margin-inline-start: -18px;
+    padding-inline: 16px 12px;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+  }
+  .pill-label.is-long { display: none; }
+  .tool-pill.nav-santa > .pill-label.is-short { display: inline-flex; }
+
+  .tools-backdrop {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: rgb(0 0 0 / 0.38);
+  }
+  .tools-panel {
+    top: 100%;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: auto;
+    max-height: calc(100vh - 49px);
+    max-height: calc(100dvh - 49px);
+    padding: 10px 12px 14px;
+    border-width: 0 0 1px;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35);
+  }
+  .tools-cols { display: block; }
+  .tools-col + .tools-col { margin-top: 8px; }
+  .tools-group-title { padding-inline: 2px; }
+  .tools-list, .tools-list.is-flat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tool-tile {
+    min-height: 56px;
+    height: 100%;
+    padding: 8px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .tool-tile-sub { display: none; }
+  /* a long word (Entscheidungsrad) breaks at a syllable, in the page's language */
+  .tool-tile-label { -webkit-hyphens: auto; hyphens: auto; }
+  .tool-tile.is-santa { height: auto; border: 0; }
+  .tool-tile.is-santa .tool-tile-sub { display: block; }
+  .tools-theme {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    text-align: start;
+    cursor: pointer;
+  }
+  .tools-theme > svg { flex: none; width: 18px; height: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-chevron, .tool-pill, .bar-link, .bar-more, .tool-tile { transition: none; }
+}
+@media print {
+  .tools-panel, .tools-backdrop { display: none; }
+}
