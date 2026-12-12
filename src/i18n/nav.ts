@@ -282,3 +282,6 @@ export const toolGroups = (links: ToolLink[], lang: string, santa: boolean): Too
     .map((f, i) => ({ family: f, title: words.fam[i], tools: links.filter((l) => family(l) === f && !(santa && l.icon === 'santa')) }))
     .filter((g) => g.tools.length > 0);
 };
+
+/** The label of a tool's pill in the bar: its short form where it has one. */
+export const barLabel = (l: ToolLink): string => l.short ?? l.label;

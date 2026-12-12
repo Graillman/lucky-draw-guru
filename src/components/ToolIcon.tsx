@@ -1,22 +1,22 @@
 // One colour and one glyph per tool, defined here once and used wherever a
-// tool is named: the pills of the top bar, the "More tools" panel, the row of
-// shortcuts on a phone, the footer (and, later, the tool's own page).
+// tool is named: the pills of the top bar, the "More tools" panel, the footer
+// (and, later, the tool's own page).
 //
 // The colour says the family, the glyph says the tool:
 //   Draw       blues and indigo     wheel, percentages, names, numbers, elimination, pro wheel
 //   Decide     greens and gold      yes / no, coin, decision
-//   Groups     teal and sky         teams, order, classroom
+//   Groups     teals                teams, order, classroom
 //   Games      red, orange, purple  truth or dare, bottle, party, fantasy
 //   Giveaways  the pinks            giveaway picker, rules template
 //   Christmas  pine green, red hat  Secret Santa
 // The paints start from the wheel's own (cobalt, jade, vermilion, the giveaway
-// pink) and were then spread so that they stay apart for everyone:
-//   - white on every paint ≥ 3.5:1, the paint on its own 12 % tint ≥ 3.1:1
-//     (WCAG 1.4.11: a glyph needs 3:1);
-//   - the two closest paints are 13.5 ΔE00 apart (jade and leaf green);
-//   - under a simulation of protanopia and of deuteranopia (Machado, Oliveira
-//     & Fernandes 2009, full severity) the closest pairs stay 7.2 and 5.8 ΔE00
-//     apart: where two hues merge for those eyes, their lightness differs.
+// pink) and are spread so that they stay apart for everyone. Checked by
+// scripts/nav-colors.mjs:
+//   - a white glyph on every paint ≥ 4:1, and the paint as a glyph on its own
+//     12 % tint ≥ 3:1 (WCAG 1.4.11 asks 3:1 for a glyph);
+//   - on the dark page a soft pill takes a lighter twin of the paint (below);
+//   - the distance between the closest paints (CIEDE2000), for everyone and
+//     under a simulation of protanopia and deuteranopia.
 // And a tool is never named by its colour alone: the glyph and the name
 // always come with it.
 import type { CSSProperties } from "react";
@@ -42,28 +42,52 @@ export const TOOL_FAMILY: Record<ToolIconName, ToolFamily> = {
 
 export const TOOL_COLOR: Record<ToolIconName, string> = {
   wheel: "#2d5cc8",        // cobalt, the wheel's own blue
-  weighted: "#5b1cba",     // indigo
-  names: "#1e89f3",        // azure
-  number: "#8183c2",       // periwinkle
-  elimination: "#013187",  // navy
+  weighted: "#5b34c9",     // indigo
+  names: "#1778d1",        // azure
+  number: "#6366b5",       // periwinkle
+  elimination: "#1d3c8f",  // navy
   presentation: "#2c3037", // graphite
-  yesno: "#229671",        // jade
-  coin: "#957800",         // old gold
-  decision: "#5d9443",     // leaf green
-  teams: "#167c7a",        // teal
-  order: "#065567",        // petrol
-  classroom: "#047ba1",    // cerulean
-  truth: "#ec4231",        // vermilion
-  bottle: "#994e06",       // burnt orange
-  party: "#c7299a",        // magenta
-  fantasy: "#52135a",      // aubergine
+  yesno: "#178f66",        // jade, the wheel's own green
+  coin: "#a87400",         // gold
+  decision: "#4f8a2b",     // leaf green
+  teams: "#0f7f86",        // teal
+  order: "#0b5a6e",        // petrol
+  classroom: "#0e7fa6",    // cerulean
+  truth: "#e0452f",        // vermilion, the wheel's own red
+  bottle: "#c9570c",       // burnt orange
+  party: "#b6249f",        // magenta
+  fantasy: "#5a1766",      // aubergine
   giveaway: "#e1306c",     // the giveaway pink
-  rules: "#8a0b4f",        // bordeaux
+  rules: "#a01750",        // raspberry
   santa: "#17704a",        // pine green
 };
 
-/** The tool's paint as a CSS variable (`--tool`): set on a pill, a tile or a chip. */
-export const toolVars = (name: ToolIconName): CSSProperties => ({ "--tool": TOOL_COLOR[name] }) as CSSProperties;
+// On the dark page a paint used as a glyph (the soft pills of the bar) would
+// sink into the background: it is mixed with white until it stands 4.5:1 above
+// the darkest soft pill it can sit on. Worked out here from the paint itself,
+// the same on the server and in the browser.
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const luminance = (c: number[]) => {
+  const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: number[], b: number[]) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+const DARK_CARD = [31, 31, 35];
+const lighter = (hex: string): string => {
+  const paint = channels(hex);
+  const pill = blend(DARK_CARD, paint, 0.2);
+  let twin = paint;
+  for (let t = 0; t <= 1 && ratio(twin, pill) < 4.5; t += 0.02) twin = blend(paint, [255, 255, 255], t);
+  return "#" + twin.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+};
+export const TOOL_COLOR_ON_DARK = Object.fromEntries(
+  (Object.keys(TOOL_COLOR) as ToolIconName[]).map((name) => [name, lighter(TOOL_COLOR[name])]),
+) as Record<ToolIconName, string>;
+
+/** The tool's paint as CSS variables (`--tool`, and `--tool-hi` for the dark page): set on a pill, a tile or a chip. */
+export const toolVars = (name: ToolIconName): CSSProperties =>
+  ({ "--tool": TOOL_COLOR[name], "--tool-hi": TOOL_COLOR_ON_DARK[name] }) as CSSProperties;
 
 // Two tones of one colour (the element's `color`): full, and this for what
 // stands behind. White on a chip of paint, the paint itself on a soft pill.
