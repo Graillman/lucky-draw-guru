@@ -448,10 +448,21 @@ const isProd = import.meta.env.PROD;
             watch(box);
             cue(box);
           }
+          // Before the next paint; and, in a tab that paints nothing (in the
+          // background, frames are not drawn but the page is still read), a
+          // little later all the same.
           function soon() {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(function () { queued = false; fit(); });
+            var timer = 0;
+            var run = function () {
+              if (!queued) return;
+              queued = false;
+              clearTimeout(timer);
+              fit();
+            };
+            requestAnimationFrame(run);
+            timer = setTimeout(run, 200);
           }
           // While the page is being read: at once, before any paint. After
           // that: before the next paint.
@@ -525,10 +536,21 @@ const isProd = import.meta.env.PROD;
           // A tool drawn after this script (an island that renders on waking
           // replaces its markup) is measured as soon as it is in the page.
           var queued = false;
+          // Before the next paint; and, in a tab that paints nothing (in the
+          // background, frames are not drawn but the page is still read), a
+          // little later all the same.
           function soon() {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(function () { queued = false; fit(); });
+            var timer = 0;
+            var run = function () {
+              if (!queued) return;
+              queued = false;
+              clearTimeout(timer);
+              fit();
+            };
+            requestAnimationFrame(run);
+            timer = setTimeout(run, 200);
           }
           if (window.MutationObserver) {
             new MutationObserver(function (list) {
