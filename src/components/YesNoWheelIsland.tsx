@@ -1,84 +1,55 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+/* YesNoWheelIsland.tsx — the yes or no wheel
+ * (/yes-no-wheel, /roue-oui-ou-non, /ruleta-si-o-no, /roleta-sim-ou-nao,
+ * /ja-oder-nein, /ruota-si-o-no).
+ *
+ * A question (optional), an even wheel, one very large answer, a tally.
+ *
+ *  - The draw is made by lib/yesNoDraw.ts (drawSpin), never by the wheel: one
+ *    slice is drawn among all, each with the same chance, and the wheel is
+ *    told which slice to stop on. Half of the slices say YES and half say NO;
+ *    with "maybe", each answer has a third. Custom odds live on the
+ *    percentage wheel.
+ *  - One tap on the wheel, the launch button, Space, or Enter in the question
+ *    box spins. The answer comes on a card laid on the wheel, with "Spin
+ *    again" under it (on a phone, where the launch button was).
+ *  - The panel: the question, the options, the tally with "Reset" (undone
+ *    from a toast for a few seconds), then the launch button and the tiles.
+ *  - Nothing is sent anywhere: the question stays in the page's memory. Kept
+ *    on the device: the "maybe" switch (rwp:yesno:ui) and the sound choice.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Lock, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { SpinningWheel } from "@/components/SpinningWheel";
-import { ConfettiEffect } from "@/components/ConfettiEffect";
+import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useToolKeys } from "@/hooks/useToolKeys";
+import { useWheelSound } from "@/hooks/useWheelSound";
+import { SLICES, drawSpin, type Answer, type Mode } from "@/lib/yesNoDraw";
+import { sentenceCase, wordEm, yesNoWords, type YesNoWords } from "@/i18n/yesNoWords";
+import "@/styles/yesno.css";
 
-// The yes or no wheel: a question, an even wheel, one big answer, a tally.
-// Odds are fixed on purpose: in "yes or no" half of the slices say YES and
-// half say NO; with "maybe", each answer has a third. Custom odds live on the
-// weighted wheel. Nothing is stored or sent: the question stays on the page.
-
-type Answer = "yes" | "no" | "maybe";
-type Mode = "yn" | "ynm";
-
-// Everything the tool says, by language of the page. `words` are the answers
-// as printed on the wheel and on the answer card.
-interface Ui {
-  words: Record<Answer, string>;
-  spin: string; again: string;
-  question: string; placeholder: string;
-  modes: string; yn: string; ynm: string;
-  reset: string; help: string; past: string;
-}
-const UI: Record<string, Ui> = {
-  en: {
-    words: { yes: "YES", no: "NO", maybe: "MAYBE" }, spin: "Spin the wheel", again: "Spin again",
-    question: "Your question", placeholder: "Type your question (optional)",
-    modes: "Answers on the wheel", yn: "Yes or no", ynm: "Yes, no or maybe",
-    reset: "Reset", help: "Press Space or Enter to spin. Your question stays on this page: nothing is stored or sent.", past: "Your last questions",
-  },
-  fr: {
-    words: { yes: "OUI", no: "NON", maybe: "PEUT-ÊTRE" }, spin: "Lancer la roue", again: "Relancer la roue",
-    question: "Votre question", placeholder: "Écrivez votre question (facultatif)",
-    modes: "Réponses sur la roue", yn: "Oui ou non", ynm: "Oui, non ou peut\u2011être",
-    reset: "Remettre à zéro", help: "Appuyez sur Espace ou Entrée pour lancer. Votre question reste sur cette page\u202F: rien n'est enregistré ni envoyé.", past: "Vos dernières questions",
-  },
-  es: {
-    words: { yes: "SÍ", no: "NO", maybe: "QUIZÁS" }, spin: "Girar la ruleta", again: "Girar de nuevo",
-    question: "Tu pregunta", placeholder: "Escribe tu pregunta (opcional)",
-    modes: "Respuestas en la ruleta", yn: "Sí o no", ynm: "Sí, no o quizás",
-    reset: "Reiniciar", help: "Pulsa Espacio o Intro para girar. Tu pregunta se queda en esta página: no se guarda ni se envía nada.", past: "Tus últimas preguntas",
-  },
-  pt: {
-    words: { yes: "SIM", no: "NÃO", maybe: "TALVEZ" }, spin: "Girar a roleta", again: "Girar novamente",
-    question: "Sua pergunta", placeholder: "Digite sua pergunta (opcional)",
-    modes: "Respostas na roleta", yn: "Sim ou não", ynm: "Sim, não ou talvez",
-    reset: "Zerar", help: "Aperte Espaço ou Enter para girar. Sua pergunta fica nesta página: nada é salvo nem enviado.", past: "Suas últimas perguntas",
-  },
-  de: {
-    words: { yes: "JA", no: "NEIN", maybe: "VIELLEICHT" }, spin: "Rad drehen", again: "Erneut drehen",
-    question: "Deine Frage", placeholder: "Frage eingeben (optional)",
-    modes: "Antworten auf dem Rad", yn: "Ja oder Nein", ynm: "Ja, Nein oder Vielleicht",
-    reset: "Zurücksetzen", help: "Drück die Leertaste oder Enter, um zu drehen. Deine Frage bleibt auf dieser Seite: Nichts wird gespeichert oder gesendet.", past: "Deine letzten Fragen",
-  },
-  it: {
-    words: { yes: "SÌ", no: "NO", maybe: "FORSE" }, spin: "Gira la ruota", again: "Gira di nuovo",
-    question: "La tua domanda", placeholder: "Scrivi la tua domanda (facoltativo)",
-    modes: "Risposte sulla ruota", yn: "Sì o no", ynm: "Sì, no o forse",
-    reset: "Azzera", help: "Premi Spazio o Invio per girare. La tua domanda resta su questa pagina: niente viene salvato né inviato.", past: "Le tue ultime domande",
-  },
-};
-/** "Peut-être" from "PEUT-ÊTRE": the word as written in a sentence or a chip. */
-const sentence = (w: string): string => w.charAt(0) + w.slice(1).toLowerCase();
 // Slice colours: the paints of the main wheel (jade, vermilion, marigold).
-const SLICE: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
-// More slices than answers so the wheel reads as a wheel; the pattern keeps
-// every answer on the same number of slices.
-const PATTERN: Record<Mode, Answer[]> = {
-  yn: ["yes", "no", "yes", "no", "yes", "no", "yes", "no"],
-  ynm: ["yes", "no", "maybe", "yes", "no", "maybe", "yes", "no", "maybe"],
-};
-type Past = { question: string; answer: Answer };
+const PAINT: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
+const ANSWERS: readonly Answer[] = ["yes", "no", "maybe"];
+type Tally = Record<Answer, number>;
+const ZERO: Tally = { yes: 0, no: 0, maybe: 0 };
+/** One answer given by the wheel. */
+interface Round { id: number; question: string; answer: Answer }
 
-/** The answer, on the wheel: its button spins again; Escape or a click
- *  outside the card closes it. */
-function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
-  answer: Answer;
-  /** The answer in the language of the page. */
-  word: string;
-  asked: string;
-  again: string;
+const UI_KEY = "rwp:yesno:ui";
+const SOUND_KEY = "rwp:sound-on";
+/** Seconds of a spin: long enough for the suspense, short enough for a yes or no. */
+const SPIN_SECONDS = 4.5;
+/** How long "Undo" stays after a reset (NN/g: undo beats a confirm window). */
+const UNDO_MS = 7000;
+/** Questions listed under the tally. */
+const PAST_SHOWN = 6;
+
+/** The answer, on the wheel: the word in very large type, then "Spin again".
+ *  Escape, the cross or a click outside the card closes it. */
+function AnswerCard({ round, w, onAgain, onClose }: {
+  round: Round;
+  w: YesNoWords;
   onAgain: () => void;
   /** `hadFocus`: the card had the focus, which must go somewhere visible. */
   onClose: (hadFocus: boolean) => void;
@@ -87,6 +58,7 @@ function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
   const againRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const word = w.words[round.answer];
 
   useEffect(() => {
     const card = cardRef.current;
@@ -96,7 +68,7 @@ function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
     const active = document.activeElement as HTMLElement | null;
     const typing = !!active && (active.matches("input, textarea, select") || active.isContentEditable);
     if (!typing) againRef.current?.focus({ preventScroll: true });
-    // On a short screen the answer can land below the fold: bring it into view.
+    // On a short screen the answer can land outside the window: bring it into view.
     const r = card.getBoundingClientRect();
     if (r.bottom > window.innerHeight || r.top < 0) {
       const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -107,8 +79,8 @@ function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       closeRef.current(card.contains(document.activeElement));
     };
-    // A click anywhere outside the card closes it (the veil, the panel, the
-    // page). Its own button spins again; the launch button spins as well.
+    // A click anywhere outside the card closes it (the wheel around it, the
+    // panel, the page). The launch button closes it and spins.
     const onClick = (e: MouseEvent) => {
       if (e.target instanceof Node && !card.contains(e.target)) closeRef.current(false);
     };
@@ -121,14 +93,20 @@ function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
   }, []);
 
   return (
-    <div className="ws-result" style={{ "--win": SLICE[answer] } as CSSProperties}>
-      {/* margin-block: centred on the veil, which scrolls if the card is taller */}
-      <div className="yn-answer" data-answer={answer} ref={cardRef} style={{ marginBlock: "auto", flexShrink: 0 }}>
-        {asked && <p className="yn-answer-q">{asked}</p>}
-        <p className="yn-answer-word" style={{ "--yn-chars": word.length } as CSSProperties}>{word}</p>
-        <button ref={againRef} type="button" className="ticket-btn ticket-btn-solid yn-again" style={{ marginTop: 12 }} onClick={onAgain}>
-          {again}
+    <div className="ws-result ynw-veil" style={{ "--win": PAINT[round.answer] } as CSSProperties}>
+      <div className="ynw-card" data-answer={round.answer} ref={cardRef} role="group" aria-label={w.answer}>
+        <button type="button" className="ynw-x" onClick={() => onClose(true)} aria-label={w.close} title={w.close}>
+          <X aria-hidden="true" />
         </button>
+        <div className="ynw-card-top">
+          {round.question && <p className="ynw-card-q">{round.question}</p>}
+          <p className="ynw-word" style={{ "--ynw-em": wordEm(word) } as CSSProperties}>{word}</p>
+        </div>
+        <div className="ynw-card-foot">
+          <div className="ynw-card-acts">
+            <button ref={againRef} type="button" className="win-again" onClick={onAgain}>{w.again}</button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -136,53 +114,109 @@ function AnswerCard({ answer, word, asked, again, onAgain, onClose }: {
 
 const YesNoWheelInner = () => {
   const { language } = useLanguage();
-  const ui = UI[language] ?? UI.en;
-  const WORD = ui.words;
-  const [mode, setMode] = useState<Mode>("yn");
+  const w = yesNoWords(language);
+  const act = actWords(language);
+  const { playTick, playWin } = useWheelSound();
+
+  const [maybe, setMaybe] = useState(false);
+  const mode: Mode = maybe ? "ynm" : "yn";
   const [question, setQuestion] = useState("");
-  const [isSpinning, setIsSpinning] = useState(false);
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [asked, setAsked] = useState("");
-  const [tally, setTally] = useState<Record<Answer, number>>({ yes: 0, no: 0, maybe: 0 });
-  const [past, setPast] = useState<Past[]>([]);
-  const [confetti, setConfetti] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  /** The slice drawn for the spin in progress: the wheel stops on it. */
+  const [landOn, setLandOn] = useState<number | undefined>(undefined);
+  /** The answer on screen. */
+  const [round, setRound] = useState<Round | null>(null);
+  const [tally, setTally] = useState<Tally>(ZERO);
+  const [past, setPast] = useState<Round[]>([]);
+  const [undo, setUndo] = useState<{ tally: Tally; past: Round[] } | null>(null);
+  const [soundOn, setSoundOn] = useState(true);
+
   const rootRef = useRef<HTMLDivElement>(null);
   const deskLaunchRef = useRef<HTMLButtonElement>(null);
   const mobileLaunchRef = useRef<HTMLButtonElement>(null);
   const refocusLaunch = useRef(false);
+  const spinningRef = useRef(false);
+  const pending = useRef<{ answer: Answer; question: string } | null>(null);
+  const lastId = useRef(0);
+  const soundRef = useRef(soundOn);
+  soundRef.current = soundOn;
 
-  const slices = PATTERN[mode];
-  const participants = useMemo(() => slices.map((a) => ({ pseudo: WORD[a], weight: 1 })), [slices, WORD]);
-  const colors = useMemo(() => slices.map((a) => SLICE[a]), [slices]);
+  // The visitor's choices, kept on the device.
+  const loaded = useRef(false);
+  useEffect(() => {
+    try {
+      const ui = JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") ?? {};
+      if (ui.maybe === true) setMaybe(true);
+      const s = localStorage.getItem(SOUND_KEY);
+      if (s !== null) setSoundOn(s === "1");
+    } catch { /* private mode, or not ours */ }
+    loaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ maybe })); } catch { /* private mode */ }
+  }, [maybe]);
+
+  const slices = SLICES[mode];
+  const participants = useMemo(() => slices.map((a) => ({ pseudo: w.words[a], weight: 1 })), [slices, w]);
+  const colors = useMemo(() => slices.map((a) => PAINT[a]), [slices]);
 
   const spin = useCallback(() => {
-    if (isSpinning) return;
-    setAnswer(null);
-    setAsked(question.trim());
-    setIsSpinning(true);
-  }, [isSpinning, question]);
+    if (spinningRef.current) return;
+    spinningRef.current = true;
+    // The answer is drawn here, before the wheel turns: the wheel only shows it.
+    const drawn = drawSpin(mode);
+    pending.current = { answer: drawn.answer, question: question.trim() };
+    setUndo(null);
+    setRound(null);
+    setLandOn(drawn.slice);
+    setSpinning(true);
+  }, [mode, question]);
 
-  const handleComplete = useCallback((drawn: string[]) => {
-    const a = (Object.keys(WORD) as Answer[]).find((k) => WORD[k] === drawn[0]) ?? null;
-    setIsSpinning(false);
-    if (!a) return;
-    setAnswer(a);
-    setTally((t) => ({ ...t, [a]: t[a] + 1 }));
-    setPast((list) => [{ question: asked, answer: a }, ...list].slice(0, 8));
-    if (a === "yes") setConfetti(true);
-  }, [asked, WORD]);
+  const handleComplete = useCallback((shown: string[]) => {
+    spinningRef.current = false;
+    setSpinning(false);
+    const drawn = pending.current;
+    pending.current = null;
+    // The card says the word under the pointer, which is the slice drawn.
+    const answer = ANSWERS.find((a) => w.words[a] === shown[0]) ?? drawn?.answer;
+    if (!answer) return;
+    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer };
+    setRound(next);
+    setTally((t) => ({ ...t, [answer]: t[answer] + 1 }));
+    setPast((list) => [next, ...list].slice(0, 30));
+    if (soundRef.current) playWin("chime");
+  }, [w, playWin]);
 
-  const changeMode = (m: Mode) => {
-    if (isSpinning || m === mode) return;
-    setMode(m);
-    setAnswer(null);
+  const toggleMaybe = (on: boolean) => {
+    if (spinningRef.current) return;
+    setMaybe(on);
+    setRound(null);
   };
 
+  const toggleSound = () => setSoundOn((v) => {
+    try { localStorage.setItem(SOUND_KEY, v ? "0" : "1"); } catch { /* private mode */ }
+    return !v;
+  });
+
+  // Reset acts at once; "Undo" stays for a few seconds.
   const reset = () => {
-    setTally({ yes: 0, no: 0, maybe: 0 });
+    setUndo({ tally, past });
+    setTally(ZERO);
     setPast([]);
-    setAnswer(null);
+    setRound(null);
   };
+  const undoReset = () => {
+    if (!undo) return;
+    setTally(undo.tally);
+    setPast(undo.past);
+    setUndo(null);
+  };
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
 
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
@@ -190,56 +224,61 @@ const YesNoWheelInner = () => {
 
   const closeAnswer = useCallback((hadFocus: boolean) => {
     refocusLaunch.current = hadFocus;
-    setAnswer(null);
+    setRound(null);
   }, []);
 
-  // The card closed with Escape while it had the focus: the focus goes to the
-  // launch button that is on screen (side panel, or under the wheel on phones).
+  // The card closed while it had the focus: the focus goes to the launch
+  // button that is on screen (side panel, or under the wheel on phones).
   useEffect(() => {
-    if (answer || !refocusLaunch.current) return;
+    if (round || !refocusLaunch.current) return;
     refocusLaunch.current = false;
     const button = [deskLaunchRef.current, mobileLaunchRef.current].find((b) => b && b.getClientRects().length > 0);
     button?.focus({ preventScroll: true });
-  }, [answer]);
+  }, [round]);
 
   const total = tally.yes + tally.no + tally.maybe;
-  const shown: Answer[] = mode === "ynm" || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
-  const showAnswer = answer !== null && !isSpinning;
+  const counted: Answer[] = maybe || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
+  const asked = past.filter((r) => r.question).slice(0, PAST_SHOWN);
+  const showAnswer = round !== null && !spinning;
+  const [keyBefore, keyAfter] = w.keyHint.split("{k}");
 
-  const launch = (ref: typeof deskLaunchRef) => (
-    <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={isSpinning}>
-      {answer ? ui.again : ui.spin}
+  const launch = (ref: RefObject<HTMLButtonElement>) => (
+    <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={spinning}>
+      {spinning ? w.spinning : round ? w.again : w.spin}
     </button>
   );
 
   return (
-    <div className="ws-bleed">
+    <div className="ws-bleed ynw">
       <div className="ws" ref={rootRef}>
         <section className="ws-stage">
           <SpinningWheel
             participants={participants}
             colors={colors}
-            isSpinning={isSpinning}
+            isSpinning={spinning}
             onComplete={handleComplete}
             onSpin={spin}
+            onTick={soundOn ? () => playTick() : undefined}
+            landOnIndex={landOn}
+            spinDuration={SPIN_SECONDS}
             mode="simple"
             winnersCount={1}
           />
-          {/* On phones the answer's veil covers the stage: the launch button
-              stays above it, so one tap spins again. */}
-          <div className="ws-launch-mobile" style={showAnswer ? { position: "relative", zIndex: 31 } : undefined}>
+          {/* On phones the answer card lies on the launch button, with its own
+              "Spin again" in the same place: one filled button on the screen. */}
+          <div className={`ws-launch-mobile${showAnswer ? " is-behind" : ""}`}>
             {launch(mobileLaunchRef)}
           </div>
-          {showAnswer && (
-            <AnswerCard answer={answer} word={WORD[answer]} asked={asked} again={ui.again} onAgain={spin} onClose={closeAnswer} />
-          )}
-          <p className="sr-only" aria-live="polite">{answer ? `${asked ? `${asked} ` : ""}${WORD[answer]}` : ""}</p>
+          {showAnswer && <AnswerCard key={round.id} round={round} w={w} onAgain={spin} onClose={closeAnswer} />}
         </section>
 
         <aside className="ws-panel">
           <div className="ws-panel-body">
-            <div className="yn-ask">
-              <label htmlFor="yn-question" className="text-sm font-semibold text-foreground">{ui.question}</label>
+            <div className="ynw-ask">
+              <label htmlFor="yn-question" className="ynw-ask-label">
+                {w.question}
+                <small>{w.optional}</small>
+              </label>
               <input
                 id="yn-question"
                 value={question}
@@ -250,60 +289,99 @@ const YesNoWheelInner = () => {
                   e.preventDefault();
                   spin();
                 }}
+                // A question already answered: typing the next one replaces it.
+                onFocus={(e) => { if (question && past[0]?.question === question.trim()) e.currentTarget.select(); }}
                 maxLength={120}
-                placeholder={ui.placeholder}
+                placeholder={w.placeholder}
                 autoComplete="off"
                 enterKeyHint="go"
               />
             </div>
 
-            <div className="seg yn-mode" role="radiogroup" aria-label={ui.modes}>
-              {([["yn", ui.yn], ["ynm", ui.ynm]] as [Mode, string][]).map(([m, label]) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === m}
-                  onClick={() => changeMode(m)}
-                  disabled={isSpinning}
-                  className={`seg-item ${mode === m ? "is-active" : ""}`}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="ynw-opts" role="group" aria-label={w.options}>
+              <label className="ynw-opt">
+                <span>{w.maybe}</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="switch"
+                  checked={maybe}
+                  disabled={spinning}
+                  aria-describedby={maybe ? "yn-maybe-note" : undefined}
+                  onChange={(e) => toggleMaybe(e.target.checked)}
+                />
+              </label>
+              {maybe && <p className="ynw-opt-note" id="yn-maybe-note">{w.maybeNote}</p>}
             </div>
 
-            {total > 0 ? (
-              <div className="yn-tally">
-                {shown.map((a) => (
-                  <span key={a} className="yn-chip">
-                    <span className="yn-dot" style={{ background: SLICE[a] }} aria-hidden="true" />
-                    {sentence(WORD[a])} {tally[a]}
-                  </span>
-                ))}
-                <button type="button" className="yn-reset" onClick={reset}>{ui.reset}</button>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">{ui.help}</p>
+            {total > 0 && (
+              <section className="ynw-tally" aria-labelledby="yn-tally">
+                <div className="ynw-tally-head">
+                  <h2 id="yn-tally">{w.tally}</h2>
+                  <button type="button" className="ynw-reset" onClick={reset}>
+                    <RotateCcw aria-hidden="true" />
+                    {w.reset}
+                  </button>
+                </div>
+                <ul className="ynw-counts">
+                  {counted.map((a) => (
+                    <li key={a} data-a={a}>
+                      <span className="ynw-dot" aria-hidden="true" />
+                      {sentenceCase(w.words[a])} <b>{tally[a]}</b>
+                    </li>
+                  ))}
+                </ul>
+                {asked.length > 0 && (
+                  <ol className="ynw-past" aria-label={w.past}>
+                    {asked.map((r) => (
+                      <li key={r.id}>
+                        <span className="ynw-past-q">{r.question}</span>
+                        <span className="ynw-past-a" data-a={r.answer}>
+                          <span className="ynw-dot" aria-hidden="true" />
+                          {w.words[r.answer]}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
             )}
 
-            {past.some((p) => p.question) && (
-              <ol className="yn-past" aria-label={ui.past}>
-                {past.filter((p) => p.question).map((p, i) => (
-                  <li key={`${p.question}-${i}`}>
-                    <span className="yn-past-q">{p.question}</span>
-                    <span className="yn-past-a" style={{ color: SLICE[p.answer] }}>{WORD[p.answer]}</span>
-                  </li>
-                ))}
-              </ol>
+            {/* Reset acts at once; the way back takes the tally's place for a few seconds */}
+            {undo && (
+              <p className="ynw-toast" role="status">
+                <span>{w.resetDone}</span>
+                <button type="button" onClick={undoReset}>
+                  <RotateCcw aria-hidden="true" />
+                  {w.undo}
+                </button>
+              </p>
             )}
+
+            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the method */}
+            <p className="ynw-trust">
+              <Lock aria-hidden="true" />
+              <span>{w.trust} <a href="#fair">{w.trustLink}</a></span>
+            </p>
+
           </div>
+
           <div className="ws-panel-foot">
             <div className="ws-launch-desk">{launch(deskLaunchRef)}</div>
+            <ActBar label={act.group}>
+              <button type="button" className="ws-act" data-act="sound" onClick={toggleSound} aria-pressed={soundOn}>
+                {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+                <span>{act.sound}</span>
+              </button>
+              <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
+            </ActBar>
+            <p className="ynw-key" aria-hidden="true">{keyBefore}<kbd className="kbd-ed">{w.key}</kbd>{keyAfter}</p>
           </div>
         </aside>
       </div>
-      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+      <p className="sr-only" aria-live="polite">
+        {showAnswer ? `${round.question ? `${round.question} ` : ""}${w.words[round.answer]}` : ""}
+      </p>
     </div>
   );
 };

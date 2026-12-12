@@ -10,6 +10,8 @@ import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { YESNO_HREFLANG } from '@/data/yesNoPages';
+// (the island imports it too; written here so that the page's stylesheet has it from the first paint)
+import '@/styles/yesno.css';
 
 // Search Console: "yes or no", "yes or no wheel", "spin the wheel yes or no",
 // "yes or no generator", "yes no coin flip", "yes or no dice" bring this page
@@ -117,6 +119,7 @@ const USES = [
       <Bands>
         <BandSteps title="How to use the yes or no wheel" steps={STEPS} />
         <BandFacts
+          id="fair"
           title="Why the answer is fair"
           lede="What happens between your click and the answer."
           layout="list"

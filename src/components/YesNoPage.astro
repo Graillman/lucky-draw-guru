@@ -13,6 +13,8 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { YESNO_PAGES, YESNO_HREFLANG, type YesNoLang } from '@/data/yesNoPages';
 import { homePath } from '@/i18n/nav';
+// (the island imports it too; written here so that the page's stylesheet has it from the first paint)
+import '@/styles/yesno.css';
 
 interface Props { lang: YesNoLang }
 const { lang } = Astro.props;
@@ -78,7 +80,7 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title={page.stepsTitle} steps={page.steps} />
-        <BandFacts title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
+        <BandFacts id="fair" title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
         <BandText title={page.researchTitle} paragraphs={page.research} />
         <BandFacts title={page.usesTitle} tint="jade" items={page.uses} />
         <BandFaq title={page.faqTitle} items={page.faq} />

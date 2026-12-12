@@ -1,0 +1,367 @@
+/* ============================================================================
+ * The yes or no wheel (components/YesNoWheelIsland.tsx): the six pages.
+ *
+ *  - beside the wheel, one card: the question (optional), the options, the
+ *    tally with "Reset" (undone from a toast), where the draw is made; then
+ *    the launch button and the action tiles;
+ *  - on the wheel, the answer: a card of two parts. Above, the colour of the
+ *    slice with the word, as large as the card allows (a third of the screen
+ *    on a phone: readable at arm's length). Below, on the card's own paper:
+ *    the gut check, then "Spin again".
+ *
+ * Rules kept (UI charter): one filled button per screen; 44 px targets; text
+ * at 4.5:1 and more (the paints of the card are the wheel's, deepened until
+ * white reads on them); a field and a switch keep a boundary of 3:1; logical
+ * properties only, so the layout mirrors itself in a right-to-left page.
+ * The old .yn-* rules of system.css are no longer used by the island.
+ * ========================================================================= */
+.ynw {
+  --ynw-hit: 2.75rem;
+  /* the boundary of the field, the track of a switch that is off: 3.6:1 on the card */
+  --ynw-line: hsl(240 4% 54%);
+  /* the wheel's jade and vermilion, deepened: white on them is 4.9:1 */
+  --ynw-yes: #14805b;
+  --ynw-no: #cc3b27;
+  --ynw-maybe: #f4b72f;
+}
+.dark .ynw { --ynw-line: hsl(240 4% 50%); }
+
+/* ── The question ─────────────────────────────────────────────────────────── */
+.ynw-ask { display: grid; gap: 0.375rem; }
+.ynw-ask-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+}
+.ynw-ask-label small { font-size: 0.75rem; font-weight: 500; color: hsl(var(--muted-foreground)); }
+.ynw-ask input {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding-inline: 0.875rem;
+  border: 1.5px solid var(--ynw-line);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  /* 16 px and more: an iPhone zooms into a smaller field */
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+.ynw-ask input::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+.ynw-ask input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; border-color: hsl(var(--foreground)); }
+
+/* ── The options: a label on the left, its switch on the right ────────────── */
+.ynw-opts { display: grid; border-block: 1px solid hsl(var(--border)); }
+.ynw-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ynw-opt:has(> .switch:disabled) { cursor: default; }
+.ynw-opt > .switch:disabled + span,
+.ynw-opt > span:has(+ .switch:disabled) { opacity: 0.55; }
+.ynw .switch { background: var(--ynw-line); }
+.ynw .switch:checked { background: hsl(var(--foreground)); }
+.ynw-opt-note { margin: -0.25rem 0 0.625rem; font-size: 0.8125rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
+.ynw-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+}
+.ynw-more > span { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+/* something inside is on while the group is closed */
+.ynw-more-mark { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ynw-yes); }
+.ynw-more svg { flex: none; width: 1.125rem; height: 1.125rem; color: hsl(var(--muted-foreground)); transition: transform 0.15s ease; }
+.ynw-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ynw-more:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 8px; }
+.ynw-more-body { display: grid; }
+.ynw-more-body > .ynw-opt { border-top: 1px solid hsl(var(--border)); }
+
+/* ── The tally ────────────────────────────────────────────────────────────── */
+.ynw-tally { display: grid; gap: 0.25rem; }
+.ynw-tally-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: var(--ynw-hit); }
+.ynw-tally-head h2 { margin: 0; font-size: 0.875rem; font-weight: 650; line-height: 1.3; color: hsl(var(--foreground)); }
+.ynw-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--ynw-hit);
+  margin-inline-end: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.ynw-reset svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
+.ynw-reset:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.06); }
+.ynw-reset:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.ynw-counts { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.ynw-counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.3125rem 0.6875rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.06);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+}
+.ynw-counts b { font-weight: 800; font-variant-numeric: tabular-nums; }
+/* the answer's paint: a dot beside the word, never the colour alone */
+.ynw-dot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--c, currentColor); }
+[data-a="yes"] { --c: #178f66; }
+[data-a="no"] { --c: #e0452f; }
+[data-a="maybe"] { --c: #f4b72f; }
+.ynw-past { margin: 0.375rem 0 0; padding: 0; list-style: none; border-top: 1px solid hsl(var(--border)); }
+.ynw-past li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.ynw-past-q { min-width: 0; overflow-wrap: anywhere; color: hsl(var(--foreground)); }
+.ynw-past-a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: hsl(var(--foreground));
+}
+
+/* ── Where the draw is made ───────────────────────────────────────────────── */
+.ynw-trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.ynw-trust svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.125rem; }
+.ynw-trust a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.ynw-trust a:hover { text-decoration-thickness: 2px; }
+.ynw-trust a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+
+/* ── What was just done, and "Undo": in the place of the tally it emptied ─── */
+.ynw-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding-block: 0.25rem;
+  padding-inline: 0.875rem 0.25rem;
+  border-radius: 12px;
+  background: #24212b;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  animation: ynw-rise 0.18s ease-out both;
+}
+.dark .ynw-toast { background: #f4f4f5; color: #17171f; }
+.ynw-toast > span { min-width: 0; padding-block: 0.375rem; }
+.ynw-toast button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+  border-radius: 9px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ynw-toast button svg { width: 0.9375rem; height: 0.9375rem; }
+.ynw-toast button:hover { background: rgb(127 127 127 / 0.28); }
+.ynw-toast button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@keyframes ynw-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── The foot of the card: launch button, tiles, the key ──────────────────── */
+.ynw-key { display: none; margin: 0; text-align: center; font-size: 0.75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .ynw-key { display: block; }
+}
+/* Phone and tablet: the launch button is under the wheel, so the foot holds
+   the tiles only; the button keeps one width whatever it says. */
+@media (max-width: 1023.98px) {
+  .ynw .ws-launch-mobile .btn-launch { width: min(100%, 22rem); min-width: 0; }
+  /* the answer card lies on it, with its own "Spin again" in the same place */
+  .ynw .ws-launch-mobile.is-behind { visibility: hidden; }
+}
+
+/* ── The answer, on the wheel ─────────────────────────────────────────────── */
+.ws-result.ynw-veil {
+  --win-delay: 0.45s;
+  align-items: center;
+  padding: 0.75rem;
+  /* no veil: the wheel stays in view around the card */
+  background: none;
+  overflow: visible;
+}
+.ynw-card {
+  --c: var(--ynw-yes);
+  --on-c: #fff;
+  position: relative;
+  flex: none;
+  width: min(100%, 27rem);
+  /* in the middle of the stage, which is the middle of the wheel */
+  margin-block: auto;
+  border-radius: 20px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 3px 0 rgb(0 0 0 / 0.12), 0 30px 60px -24px rgb(0 0 0 / 0.65);
+  overflow: hidden;
+  animation: ticket-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.12) calc(var(--win-delay, 0s) + 0.05s) both;
+}
+.ynw-card[data-answer="no"] { --c: var(--ynw-no); }
+.ynw-card[data-answer="maybe"] { --c: var(--ynw-maybe); --on-c: #1d1b22; }
+.dark .ynw-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 60px -24px rgb(0 0 0 / 0.9); }
+.ynw-card-top {
+  padding: 0.875rem 1.25rem 1.125rem;
+  text-align: center;
+  color: var(--on-c);
+  background: var(--c);
+  background: linear-gradient(180deg, var(--c) 40%, color-mix(in srgb, var(--c) 86%, #000));
+}
+/* the question that was asked, as it was typed (room for the cross on both sides) */
+.ynw-card-q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin: 0 2rem 0.25rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* The word: as tall as a third of the stage on a phone, 152 px at most, and
+   never wider than the card: --ynw-em is the measured width of the word in em
+   (i18n/yesNoWords.ts), with a twentieth of margin. */
+.ynw-word {
+  --ynw-cap: min(36cqi, 9.5rem);
+  margin: 0;
+  font-family: var(--wheel-font);
+  font-weight: 800;
+  font-size: min(var(--ynw-cap), calc((min(100cqi - 1.5rem, 27rem) - 2.5rem) / (var(--ynw-em, 2.2) * 1.05)));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 0.03em 0 rgb(0 0 0 / 0.16);
+}
+.ynw-card[data-answer="maybe"] .ynw-word { text-shadow: none; }
+/* no question above the word: the same air above and below it */
+.ynw-card-top > .ynw-word:first-child { padding-top: 0.375rem; }
+.ynw-x {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--ynw-hit);
+  height: var(--ynw-hit);
+  color: var(--on-c);
+  cursor: pointer;
+}
+.ynw-x svg { box-sizing: content-box; width: 1rem; height: 1rem; padding: 0.375rem; border-radius: 50%; background: rgb(0 0 0 / 0.18); }
+.ynw-x:hover svg { background: rgb(0 0 0 / 0.32); }
+.ynw-x:focus-visible { outline: none; }
+.ynw-x:focus-visible svg { outline: 2px solid var(--on-c); outline-offset: 1px; }
+.ynw-card-foot { display: grid; gap: 0.75rem; padding: 0.75rem 1rem 1rem; }
+.ynw-card-acts { display: flex; gap: 0.5rem; }
+/* "Spin again": the amber button of every result card of the site (.win-again),
+   the one filled button of the card; it does not nudge while the visitor reads. */
+.ynw-card-acts .win-again { flex: 1 1 auto; width: auto; min-width: 0; min-height: 3rem; padding: 14px 16px 13px; font-size: 17px; animation: none; }
+
+/* The gut check: three quiet choices, then one line in their place (the
+   block keeps its height, so the button under it never moves). */
+.ynw-feel { display: grid; align-content: center; gap: 0.375rem; min-height: 4.75rem; }
+.ynw-feel-ask { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; text-align: center; color: hsl(var(--muted-foreground)); }
+.ynw-feel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem; }
+.ynw-feel-chips button {
+  min-height: var(--ynw-hit);
+  padding-inline: 0.875rem;
+  border: 1px solid var(--ynw-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ynw-feel-chips button:hover { border-color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.05); }
+.ynw-feel-chips button:active { background: hsl(var(--foreground) / 0.1); }
+.ynw-feel-chips button:focus-visible,
+.ynw-feel-line button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.ynw-feel-line { margin: 0; font-size: 0.875rem; line-height: 1.45; color: hsl(var(--foreground)); animation: ynw-rise 0.2s ease-out both; }
+.ynw-feel-line button {
+  margin-inline-start: 0.25rem;
+  /* a word in a line of text: the target grows without moving the lines */
+  margin-block: -0.75rem;
+  padding: 0.75rem 0.25rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.ynw-feel-line button:hover { color: hsl(var(--foreground)); }
+
+/* Phone and tablet: the card stands on the bottom of the stage, so its "Spin
+   again" is where the launch button was: the thumb does not move. A card
+   taller than the stage runs past its top edge, over the title. */
+@media (max-width: 1023.98px) {
+  .ws-result.ynw-veil { align-items: flex-end; padding: 0.5rem 0 0; }
+  .ynw-card { margin-block: 0; }
+  /* (the card is as wide as the stage here) */
+  .ynw-word { font-size: min(var(--ynw-cap), calc((min(100cqi, 27rem) - 2.5rem) / (var(--ynw-em, 2.2) * 1.05))); }
+  .ynw-card-foot { padding-inline: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ynw-card { animation: ynw-fade 0.3s ease-out both; }
+  .ynw-toast, .ynw-feel-line { animation: none; }
+}
+@keyframes ynw-fade { from { opacity: 0; } to { opacity: 1; } }
