@@ -68,7 +68,7 @@
   .ws-stage:not(.gd-stage) > .ws-acts-mobile { order: 3; }
 }
 
-@media (min-width: 1024px) {
+@media screen and (min-width: 1024px) {
   :root {
     /* measured (Layout.astro) */
     --fs-top: 49px;
@@ -107,7 +107,7 @@
   }
 
   /* ── The box ─────────────────────────────────────────────────────────── */
-  .fs :is(.fs-island .ws-bleed, .fs-box) {
+  .fs :is(.fs-island .ws-bleed, .fs-box:not(.is-stage, .is-verify)) {
     position: relative;
     top: calc(-1 * var(--fs-above));
     /* (what follows the tool starts right under the fold) */
@@ -231,19 +231,18 @@
     text-shadow: none;
   }
 
-  /* a short line a page asks to keep under its title (class fs-sub): one line */
+  /* a short line a page asks to keep under its title (class fs-sub): one
+     line when it fits, never cut */
   .fs .fs-title.fs-title .fs-sub {
     display: flex !important;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 0 1.125rem;
+    gap: 2px 1.125rem;
     max-width: 100%;
     margin: 4px 0 0 !important;
     padding: 0 !important;
-    overflow: hidden;
     font-size: 0.8125rem !important;
     line-height: 1.3 !important;
-    white-space: nowrap;
   }
 
   /* The home's sign, at the same size. */
@@ -269,16 +268,15 @@
    grid; the script reads its rows 1 and 3 like those of .ws-stage). Their own
    modes (the wheel alone on the screen, a draw being verified) keep their own
    layout. */
-@media (min-width: 1024px) {
-  .fs .fs-box:not(.is-stage) {
+@media screen and (min-width: 1024px) {
+  .fs .fs-box:not(.is-stage, .is-verify) {
     box-sizing: border-box;
     width: calc(100vw - var(--sbw, 0px));
     max-width: none;
     margin-inline: calc(50% - 50vw + var(--sbw, 0px) / 2);
     justify-self: start;
   }
-  .fs .fs-box.is-stage { top: auto; margin: 0; height: auto; min-height: 0; pointer-events: auto; }
-  .fs .fs-box:not(.is-stage) > * { pointer-events: auto; }
+  .fs .fs-box:not(.is-stage, .is-verify) > * { pointer-events: auto; }
   .fs .fs-box:not(.is-stage, .is-verify) .fs-stage {
     grid-template-columns: var(--fs-side) minmax(0, 1fr) var(--fs-side);
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -367,7 +365,7 @@
    "difference": dark on a light page, light on a dark one, whatever the theme
    of the page. Phones do not need it: the list follows the wheel. */
 .fs-more { display: none; }
-@media (min-width: 1024px) {
+@media screen and (min-width: 1024px) {
   .fs-more:not([hidden]) {
     position: absolute;
     left: 50%;

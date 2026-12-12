@@ -300,7 +300,8 @@ const isProd = import.meta.env.PROD;
           if (!window.ResizeObserver || !window.MutationObserver || !window.matchMedia) return;
           var doc = document, root = doc.documentElement;
           var wide = window.matchMedia('(min-width: 1024px)');
-          var BOX = '.ws-bleed:not(.santa), .fs-box';
+          // (a tool that is not an island has modes of its own: the wheel alone on the screen, a draw being verified)
+          var BOX = '.ws-bleed:not(.santa), .fs-box:not(.is-stage):not(.is-verify)';
           var marks = [], watched = [], queued = false, barTop = 0, barHeight = 0;
           var more = null, moreTo = null;
           var ro = new ResizeObserver(fit);
