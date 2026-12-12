@@ -208,9 +208,20 @@ const HeaderIsland = () => {
     else { focusFirst.current = true; setOpen(true); }
   };
 
+  // A tool whose page is not written in the visitor's language says so before
+  // the click (its label is translated, its page is in English). The mark sits
+  // at the end of the tile on a computer and after the name in the narrow
+  // tiles of a phone: the style sheet shows one of the two.
+  const langTag = (where: string) => (
+    <span className={`tool-tile-lang ${where}`} lang="en" title="English">
+      <span aria-hidden="true">EN</span>
+      <span className="sr-only"> (English)</span>
+    </span>
+  );
   const tile = (tool: ToolLink) => (
     <a
       href={tool.path}
+      hrefLang={tool.local ? undefined : "en"}
       className="tool-tile"
       style={toolVars(tool.icon)}
       aria-current={current(tool.path)}
@@ -218,9 +229,13 @@ const HeaderIsland = () => {
     >
       <ToolChip name={tool.icon} />
       <span className="tool-tile-text">
-        <span className="tool-tile-label">{tool.label}</span>
+        <span className="tool-tile-label">
+          {tool.label}
+          {!tool.local && langTag("is-inline")}
+        </span>
         {tool.subtitle && <span className="tool-tile-sub">{tool.subtitle}</span>}
       </span>
+      {!tool.local && langTag("is-end")}
     </a>
   );
 
