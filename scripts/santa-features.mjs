@@ -211,6 +211,58 @@ if (/#o=/.test(link)) {
   await ctx3.close();
 }
 
+// ── 9. Sending the links one by one, on a phone that has a share sheet ──
+// (the sheet is replaced by a recorder: what would be sent, to nobody)
+{
+  const ctx5 = await browser.newContext({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  await ctx5.addInitScript(() => { window.__shared = []; navigator.share = async (data) => { window.__shared.push(String(data && data.text)); }; });
+  const p5 = await open(ctx5);
+  await p5.fill('#santa-names', NAMES.join('\n'));
+  await p5.evaluate(() => { document.querySelector('.santa-opts > details:nth-child(3)').open = true; });
+  await p5.waitForTimeout(150);
+  await p5.fill('#santa-title', 'Noël des cousins');
+  await press(p5, '.santa-more .santa-chips[role="group"] .santa-chip', 3);
+  await p5.fill('#santa-date', '2026-12-24');
+  await p5.waitForTimeout(150);
+  const budget5 = await p5.inputValue('#santa-budget');
+  await press(p5, LAUNCH);
+  await p5.waitForTimeout(450);
+  await closeTicket(p5);
+  await p5.waitForTimeout(300);
+  const first = await p5.$eval('.santa-next .btn-launch', (e) => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
+  say(first.includes(NAMES[0]), 'the main button of the list holds the first person to send to', first);
+  await shot(p5, 'f9-queue');
+  for (let k = 0; k < 3; k++) { await press(p5, '.santa-next .btn-launch'); await p5.waitForTimeout(250); }
+  const sentState = await p5.evaluate((k) => ({
+    shared: window.__shared,
+    sent: JSON.parse(localStorage.getItem(k)).draw.sent,
+    count: (document.querySelector('.santa-links-head .santa-count') || {}).textContent || '',
+    next: (document.querySelector('.santa-next .btn-launch') || {}).textContent || '',
+    bar: (document.querySelector('.santa-progress > i') || { style: {} }).style.width,
+  }), KEY);
+  const d5 = (await store(p5)).draw;
+  const okMessages = sentState.shared.length === 3 && sentState.shared.every((m, k) => (
+    m.includes(NAMES[k]) && m.includes(`#s=${d5.codes[k]}`) && m.includes(budget5) && /2026|24/.test(m) && m.includes('Noël des cousins')
+    && !NAMES.some((n, j) => j !== k && m.includes(n))
+  ));
+  say(okMessages, 'three presses send three messages: the first name, the event, that person\'s link, the budget and the date, no other name', (sentState.shared[0] || '').replace(/#s=[\w-]+/, '#s=…').replace(/\n/g, ' ⏎ '));
+  say(sentState.sent.join() === 'true,true,true,false,false' && /3/.test(sentState.count) && sentState.next.includes(NAMES[3]), 'the three are marked sent, the count says so, the button moves to the fourth', `${sentState.count} · next: ${sentState.next.replace(/\s+/g, ' ').trim()} · bar ${sentState.bar}`);
+  await shot(p5, 'f9-queue-3');
+  // undo: the mark of the second person is taken off
+  await press(p5, '.santa-links > li:nth-child(2) .santa-who input');
+  await p5.waitForTimeout(250);
+  const undone = await p5.evaluate((k) => ({ sent: JSON.parse(localStorage.getItem(k)).draw.sent, next: (document.querySelector('.santa-next .btn-launch') || {}).textContent || '', count: (document.querySelector('.santa-links-head .santa-count') || {}).textContent || '' }), KEY);
+  say(undone.sent[1] === false && undone.next.includes(NAMES[1]) && /2/.test(undone.count), 'a mark can be taken off: that person is the next again', `${undone.count} · next: ${undone.next.replace(/\s+/g, ' ').trim()}`);
+  // all sent: no main button left, the count is complete
+  for (let k = 0; k < 3; k++) { await press(p5, '.santa-next .btn-launch'); await p5.waitForTimeout(250); }
+  const all = await p5.evaluate(() => ({ next: !!document.querySelector('.santa-next'), count: (document.querySelector('.santa-links-head .santa-count') || {}).textContent || '', pairs: !!document.querySelector('.santa-pairs') }));
+  say(!all.next && /5/.test(all.count) && !all.pairs, 'when every link is out the button goes, and the pairs were never shown', all.count);
+  await shot(p5, 'f9-queue-done');
+  await ctx5.close();
+}
+
 await ctx.close();
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

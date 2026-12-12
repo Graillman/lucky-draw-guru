@@ -1086,10 +1086,17 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     setDraw((d) => (d ? { ...d, sent: d.sent.map((s, k) => (k === i ? value : s)) } : d));
   }, []);
 
+  // The message that carries a link: the first name, what it is, the link,
+  // then the budget and the date when they are set (on a line of their own,
+  // after the link: a chat app ends the address at the line break).
   const messageOf = useCallback((i: number) => {
     if (!draw) return "";
-    return t.message(draw.names[i], details.title.trim(), linkOf(i));
-  }, [draw, details.title, linkOf, t]);
+    const sep = t.locale.startsWith("fr") ? "\u00a0: " : ": ";
+    const when = longDate(details.date, t.locale);
+    const budget = details.budget.trim();
+    const facts = [budget && `${t.rvBudget}${sep}${budget}`, when && `${t.rvDate}${sep}${when}`].filter(Boolean).join(" · ");
+    return t.message(draw.names[i], details.title.trim(), linkOf(i)) + (facts ? `\n${facts}` : "");
+  }, [draw, details.title, details.budget, details.date, linkOf, t]);
 
   const share = useCallback(async (i: number) => {
     if (!draw) return;
@@ -1192,6 +1199,9 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
   }
 
   const sentCount = draw ? draw.sent.filter(Boolean).length : 0;
+  // The organiser's chore is to send the links one by one: the next person
+  // whose link has not gone out has the main button of the list.
+  const nextUp = draw ? draw.sent.findIndex((sent) => !sent) : -1;
   const when = (at: number, time: boolean) => {
     try { return new Intl.DateTimeFormat(t.locale, time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(new Date(at)); }
     catch { return new Date(at).toLocaleString(); }
@@ -1518,6 +1528,8 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                     <p className="santa-sub">{t.drawnAt(drawnWhen)}</p>
                     <p className="santa-count" role="status">{t.sentCount(sentCount, draw.names.length)}</p>
                     {draw.updated && <p className="santa-updated">{t.updatedOn(when(draw.updated, false))}</p>}
+                    {/* how far the sending is (the count beside it says it in words) */}
+                    <span className="santa-progress" aria-hidden="true"><i style={{ width: `${(sentCount / Math.max(1, draw.names.length)) * 100}%` }} /></span>
                   </div>
                   {notice && <p className="santa-notice" role="status">{notice}</p>}
                   {lastSeason && <p className="santa-stale">{t.oldDraw(dayOf(draw.at, t.locale))}</p>}
@@ -1541,6 +1553,21 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                     <p className="santa-stale" role="status">{t.stale}</p>
                   ) : null}
                   <p className="santa-fine">{t.linksIntro}</p>
+                  {/* One link after the other: the main button always holds the
+                      next person to send to (the share sheet of a phone; the
+                      message copied elsewhere), and moves on once it is done. */}
+                  {!stale && (nextUp >= 0 || copied >= 0) && (() => {
+                    const who = copied >= 0 && copied < draw.names.length ? copied : nextUp;
+                    const done = copied === who;
+                    return (
+                      <div className="santa-next">
+                        <button type="button" className="btn-launch is-share" onClick={() => (canShare ? share(who) : copy(who))} disabled={done}>
+                          <span aria-live="polite">{canShare ? t.send : done ? t.copied : t.copy}</span>
+                          <span className="santa-next-name">{draw.names[who]}</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
                   <button type="button" className="santa-btn santa-group" onClick={copyGroup}>
                     <span aria-live="polite">{groupCopied ? t.groupCopied : t.groupCopy}</span>
                   </button>
