@@ -285,7 +285,6 @@ function IoMenu({ L, disabled, onPaste, onFile, onCsv }: {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={L.ioAria}
         title={L.ioAria}
         onClick={() => setOpen((o) => !o)}
       >
