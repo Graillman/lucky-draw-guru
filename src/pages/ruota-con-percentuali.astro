@@ -9,6 +9,9 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+// The tool's own stylesheet (the island imports it too): named here so that it
+// comes after the layout's stylesheets.
+import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
@@ -16,13 +19,13 @@ const title = "Ruota della fortuna con percentuali: estrazione pesata";
 const description = "Crea una ruota con una percentuale per ogni opzione, girala e verifica l'equità con 10.000 giri simulati. Gratis e senza registrazione.";
 
 const STEPS = [
-  { title: "Scrivi le opzioni", text: "Una per riga dell'elenco: «Aggiungi» ne crea una nuova. Puoi anche incollare un elenco da Excel o Google Sheets con «Incolla un elenco»." },
+  { title: "Scrivi le opzioni", text: "Una per riga dell'elenco: «Aggiungi» ne crea una nuova. Con «Importa / esporta» incolli un elenco da Excel o Google Sheets." },
   { title: "Dai una percentuale a ognuna", text: "Se il totale non fa 100%, la ruota ripartisce in proporzione. Puoi anche toccare «Porta a 100%»." },
-  { title: "Gira la ruota", text: "Scegli quanti vincitori vuoi e clicca al centro della ruota o su «Gira la ruota». Con più vincitori, nessuno esce due volte." },
+  { title: "Gira la ruota", text: "Scegli quanti vincitori vuoi e clicca al centro della ruota o su «Gira la ruota». Con più vincitori, nessuno esce due volte. All'inizio la ruota nasconde le probabilità: «Mostra le probabilità», sotto la ruota, disegna ogni spicchio alla sua grandezza." },
 ];
 const FACTS = [
   { title: "Il 30% è il 30%", text: "Un'opzione al 30% vince in media 30 giri su 100. Ogni giro è indipendente: la stessa opzione può uscire due volte di fila." },
-  { title: "Percentuali o pesi", text: "In modalità «Pesi» (1, 2, 5…) conti i biglietti: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1. La ruota converte i pesi in percentuali e le mostra." },
+  { title: "Percentuali o pesi", text: "Con «Peso» (1, 2, 5…) conti i biglietti: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1. L'elenco mostra la percentuale che dà ogni peso." },
   { title: "Il caso viene dal browser", text: "Il vincitore è scelto con crypto.getRandomValues(), il generatore crittografico del browser, non con una formula prevedibile." },
   { title: "La tua lista resta tua", text: "È salvata nel tuo browser e viene condivisa solo se invii il link." },
 ];
@@ -35,7 +38,8 @@ const EXAMPLES = [
 
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
-  { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira. La grandezza di ogni spicchio segue la percentuale, quindi si vede subito quale opzione ha più probabilità." },
+  { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira: ogni opzione esce con la probabilità che le hai dato. Per vedere le percentuali sulla ruota, con ogni spicchio alla sua grandezza, attiva «Mostra le probabilità» sotto la ruota." },
+  { q: "Si possono nascondere le percentuali sulla ruota?", a: "Sì, ed è così che la ruota si apre: tutti gli spicchi sono disegnati della stessa grandezza e senza percentuale, per mantenere la suspense. L'estrazione segue comunque le probabilità scritte nell'elenco, e sotto la ruota compare «Ruota ponderata: probabilità nascoste», così nessuno la scambia per una ruota a probabilità uguali. Attiva «Mostra le probabilità» per disegnare ogni spicchio alla sua grandezza e aprire il grafico e il simulatore." },
   { q: "E se le percentuali non fanno 100%?", a: "La ruota ripartisce in proporzione: con 50 e 25, la prima opzione ha il doppio delle probabilità della seconda. Il pulsante «Porta a 100%» corregge i numeri per te." },
   { q: "Posso estrarre più vincitori?", a: "Sì. Scegli il numero di vincitori: escono senza ripetizioni, e ogni estrazione rispetta le probabilità delle opzioni rimaste." },
   { q: "Il risultato può essere truccato?", a: "No. Il vincitore esce dal generatore crittografico del tuo browser, e il simulatore permette di verificare la distribuzione su 10.000 giri." },
@@ -112,7 +116,7 @@ const jsonLd = {
 
         <WeightedPickerProIsland client:load lang="it" percent />
 
-        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">La grandezza di ogni spicchio segue la sua percentuale. La scheda Simulatore ripete 10.000 estrazioni per verificare che il caso rispetti le tue probabilità.</p>
+        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">L'estrazione segue le probabilità scritte nell'elenco, che la ruota le mostri o no. Avviene nel tuo browser, con il suo generatore crittografico; attiva «Mostra le probabilità» per vederle sulla ruota e ripetere 10.000 estrazioni.</p>
       </div>
 
       <Bands>
@@ -126,10 +130,11 @@ const jsonLd = {
         />
         <BandFacts title="Esempi di ruote con percentuali" items={EXAMPLES} />
         <BandText
+          id="method"
           title="Verifica tu stesso che sia equa"
           tint="jade"
           paragraphs={[
-            "Apri la scheda Simulatore e lancia 10.000 estrazioni: il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
+            "Attiva «Mostra le probabilità» sotto la ruota, apri la vista Simulatore e lancia 10.000 estrazioni: il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
           ]}
         />
         <BandFaq title="Domande frequenti" items={FAQ} />
