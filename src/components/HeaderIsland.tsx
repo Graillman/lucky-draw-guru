@@ -173,7 +173,7 @@ const HeaderIsland = () => {
   const onPanelKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"];
     if (!keys.includes(e.key) || !panelRef.current) return;
-    const tiles = Array.from(panelRef.current.querySelectorAll<HTMLElement>("a, button"));
+    const tiles = Array.from(panelRef.current.querySelectorAll<HTMLElement>("a, button")).filter((el) => el.offsetParent !== null);
     const from = document.activeElement as HTMLElement | null;
     if (!tiles.length) return;
     e.preventDefault();

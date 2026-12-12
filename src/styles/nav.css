@@ -144,6 +144,8 @@
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .tool-pill > .tool-glyph { color: var(--tool); }
+/* the second tone of a glyph (a faded cross, a faded arm) holds on a pale pill */
+.tool-pill:not(.nav-santa) > .tool-glyph [opacity] { opacity: 0.62; }
 .tool-pill:hover { background: color-mix(in srgb, var(--tool) 21%, transparent); }
 .tool-pill[aria-current="page"] {
   background: color-mix(in srgb, var(--tool) 21%, transparent);
@@ -212,7 +214,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 1;
-  width: min(46rem, calc(100vw - 24px));
+  width: min(45rem, calc(100vw - 24px));
   max-height: calc(100vh - 72px);
   max-height: calc(100dvh - 72px);
   overflow-y: auto;
@@ -255,7 +257,7 @@
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  padding: 6px 8px;
+  padding: 6px 7px;
   border-radius: 12px;
   color: hsl(var(--foreground));
   text-decoration: none;

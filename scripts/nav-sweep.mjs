@@ -145,6 +145,28 @@ async function desk(lang) {
       if (m.cut.length) fails.push(`${tag}: text cut in ${m.cut.join(' | ')}`);
       if (Math.abs(m.centre - m.vw / 2) > 1) fails.push(`${tag}: the panel is ${Math.round(m.centre - m.vw / 2)} px off centre`);
       if (w === 1440) menu = `${m.tiles} tiles, ${Math.round(m.h)} px${m.scroll ? ' (scrolls)' : ''}${m.two.length ? `, subtitle on two lines: ${m.two.join(' | ')}` : ''}${m.twoLabel.length ? `, label on two lines: ${m.twoLabel.join(' | ')}` : ''}`;
+      if (w === 1440) {
+        // the keyboard: down from the button to the first tile, arrows among the tiles, Tab out closes
+        await page.keyboard.press('Escape');
+        await page.focus('.bar-more');
+        await page.keyboard.press('ArrowDown');
+        await page.waitForSelector('.tools-panel');
+        await page.waitForTimeout(80);
+        const spot = () => page.evaluate(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); return { tile: e.classList.contains('tool-tile'), x: Math.round(r.left), y: Math.round(r.top), text: e.textContent.trim().slice(0, 20) }; });
+        const k0 = await spot();
+        await page.keyboard.press('ArrowDown'); const k1 = await spot();
+        await page.keyboard.press('ArrowDown'); const k2 = await spot();
+        await page.keyboard.press(lang === 'ar' ? 'ArrowLeft' : 'ArrowRight'); const k3 = await spot();
+        await page.keyboard.press('End'); const k4 = await spot();
+        if (!k0.tile) fails.push(`${tag}: ArrowDown on the button does not reach the first tile`);
+        if (!(k1.y > k0.y) || !(k2.y > k1.y)) fails.push(`${tag}: ArrowDown does not go down (${k0.text} → ${k1.text} → ${k2.text})`);
+        if (!(lang === 'ar' ? k3.x < k2.x : k3.x > k2.x)) fails.push(`${tag}: the side arrow does not change column (${k2.text} → ${k3.text})`);
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(80);
+        if (await page.evaluate(() => !!document.querySelector('.tools-panel'))) fails.push(`${tag}: the panel stays open when the keyboard leaves it (after ${k4.text})`);
+        if (!(await page.evaluate(() => !!document.querySelector('.tools-panel')))) await page.click('.bar-more');
+        await page.waitForSelector('.tools-panel');
+      }
       await page.keyboard.press('Escape');
       await page.waitForTimeout(60);
       const closed = await page.evaluate(() => ({ open: !!document.querySelector('.tools-panel'), focus: document.activeElement && document.activeElement.className }));

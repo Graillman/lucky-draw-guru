@@ -106,7 +106,7 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
     SANTA.fr,
     { path: '/tirage-au-sort-equipes', label: "Tirage d'équipes", subtitle: 'Des équipes équilibrées', icon: 'teams' },
     { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Qui passe en premier ?', icon: 'order' },
-    { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Le dernier nom restant gagne', icon: 'elimination' },
+    { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Le dernier restant gagne', icon: 'elimination' },
     { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran et vérifiable', icon: 'presentation' },
     { path: '/modele-reglement-jeu-concours', label: 'Modèle de règlement', subtitle: 'Pour votre jeu-concours', icon: 'rules' },
     { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Pour vos jeux de rôle', icon: 'fantasy' },
