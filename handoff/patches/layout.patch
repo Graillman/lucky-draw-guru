@@ -1,0 +1,548 @@
+diff --git a/src/components/HomepageIsland.tsx b/src/components/HomepageIsland.tsx
+index 02a0169..06d984b 100644
+--- a/src/components/HomepageIsland.tsx
++++ b/src/components/HomepageIsland.tsx
+@@ -1133,30 +1133,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
+           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
+             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
+             <p className="sr-only elim-said" role="status">{elimSaid}</p>
+-            {/* Title of the draw, above the wheel */}
+-            {editingTitle ? (
+-              <input
+-                ref={titleInputRef}
+-                autoFocus
+-                value={drawTitle}
+-                onChange={e => setDrawTitle(e.target.value)}
+-                onBlur={() => setEditingTitle(false)}
+-                onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
+-                placeholder={ui.titlePh}
+-                aria-label={ui.addTitle}
+-                className="home-title-input"
+-              />
+-            ) : (
+-              <button
+-                type="button"
+-                onClick={() => setEditingTitle(true)}
+-                className={`home-title group ${drawTitle ? "has-title" : ""}`}
+-              >
+-                <span>{drawTitle || ui.addTitle}</span>
+-                <Pencil className="home-title-pen" aria-hidden="true" />
+-              </button>
+-            )}
+-
+             <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "gap-7 overflow-x-auto" : "gap-2"}`}>
+               {roulette ? (
+                 <Roulette
+@@ -1267,6 +1243,34 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
+               />
+               )
+             )}
++
++            {/* The band under the wheel (see styles/first-screen.css): the title
++                of the draw, a quiet button until there is one. On a computer the
++                page's own title is above the wheel; this one balances it. */}
++            <div className="ws-under">
++              {editingTitle ? (
++                <input
++                  ref={titleInputRef}
++                  autoFocus
++                  value={drawTitle}
++                  onChange={e => setDrawTitle(e.target.value)}
++                  onBlur={() => setEditingTitle(false)}
++                  onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
++                  placeholder={ui.titlePh}
++                  aria-label={ui.addTitle}
++                  className="home-title-input"
++                />
++              ) : (
++                <button
++                  type="button"
++                  onClick={() => setEditingTitle(true)}
++                  className={`home-title group ${drawTitle ? "has-title" : ""}`}
++                >
++                  <span>{drawTitle || ui.addTitle}</span>
++                  <Pencil className="home-title-pen" aria-hidden="true" />
++                </button>
++              )}
++            </div>
+           </section>
+ 
+           {/* The list: as tall as the wheel, always in view */}
+diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
+index 22dac82..69c2bb2 100644
+--- a/src/layouts/Layout.astro
++++ b/src/layouts/Layout.astro
+@@ -1,6 +1,7 @@
+ ---
+ import '../index.css';
+ import '../styles/system.css';
++import '../styles/first-screen.css';
+ import CookieConsentBanner from '@/components/CookieConsentBanner';
+ import { LANG_META } from '@/i18n/langs';
+ 
+@@ -337,27 +338,133 @@ const isProd = import.meta.env.PROD;
+       </script>
+     )}
+     {!bare && (
+-      <!-- On a computer the first screen ends with the tool (wheel and panel):
+-           what follows it starts under the fold, never as a strip of text cut
+-           by the bottom of the window. The room left under the tool depends on
+-           the title above it (its language, its length): measured here, and
+-           again when the tool's height changes (fonts, the island waking). -->
++      <!-- The first screen of a tool page on a computer (styles/first-screen.css):
++           the tool is a box from the top bar to the bottom of the window, drawn
++           over the title the page writes above it; its wheel sits in the middle
++           of three rows, so the centre of the wheel is the centre of the area
++           under the bar. Three lengths cannot be known by the stylesheet: the
++           bottom of the bar (--fs-top), the height of what the page writes
++           between the bar and the tool (--fs-above), and the rows of the stage
++           above and under the wheel (--fs-over, --fs-under). They are measured
++           here and written on <html>: at once, then whenever a size changes (a
++           ResizeObserver runs after layout and before paint, so no frame is
++           drawn with an old measure).
++           The same script draws the cue at the bottom of the first screen: the
++           heading of the first section under the tool, with a chevron, so the
++           screen does not look like the whole page. A click scrolls to that
++           section. Its words are the page's own heading, in the page's
++           language; keyboards and screen readers reach the section as usual
++           (the cue is left out of their path: it only repeats the heading). -->
+       <script is:inline>
+         (function () {
+-          var tool = document.querySelector('.ws-bleed');
+-          // (the Secret Santa's first screen has a set height and its own margin)
+-          if (!tool || !window.matchMedia || tool.closest('.santa-first')) return;
++          if (!window.ResizeObserver || !window.matchMedia) return;
++          var root = document.documentElement;
+           var wide = window.matchMedia('(min-width: 1024px)');
++          var BOX = '.ws-bleed:not(.santa):not(.is-flow), .fs-box';
++          var watched = [], queued = false, barTop = 0, barHeight = 0;
++          var more = null, moreTo = null;
++          var ro = new ResizeObserver(fit);
++          function watch(el) {
++            if (el && watched.indexOf(el) < 0) { watched.push(el); ro.observe(el); }
++          }
++          function put(name, value) {
++            value = Math.max(0, Math.round(value * 100) / 100) + 'px';
++            if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
++          }
++          function tall(el) {
++            var cs = getComputedStyle(el);
++            return el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
++          }
++          function cue(box) {
++            // the first heading under the tool
++            var to = null, all = box ? document.querySelectorAll('h2') : [];
++            for (var i = 0; i < all.length && !to; i++) {
++              var h = all[i];
++              if ((box.compareDocumentPosition(h) & 4) && !box.contains(h) && h.getClientRects().length && h.textContent.trim()) to = h;
++            }
++            moreTo = to;
++            if (!to) { if (more) more.hidden = true; return; }
++            if (!more) {
++              more = document.createElement('button');
++              more.type = 'button';
++              more.className = 'fs-more';
++              more.tabIndex = -1;
++              more.setAttribute('aria-hidden', 'true');
++              more.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
++              more.addEventListener('click', function () {
++                if (!moreTo) return;
++                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
++                window.scrollTo({ top: moreTo.getBoundingClientRect().top + window.scrollY - barHeight - 16, behavior: calm ? 'auto' : 'smooth' });
++              });
++              document.body.appendChild(more);
++            }
++            var label = to.textContent.replace(/\s+/g, ' ').trim();
++            if (more.firstChild.textContent !== label) more.firstChild.textContent = label;
++            more.hidden = false;
++            // (in the last 28 px of the first screen)
++            var at = Math.round(box.getBoundingClientRect().bottom + window.scrollY - 28) + 'px';
++            if (more.style.top !== at) more.style.top = at;
++          }
+           function fit() {
+-            tool.style.marginBottom = '';
+-            if (!wide.matches) return;
+-            var room = window.innerHeight - (tool.getBoundingClientRect().bottom + window.scrollY);
+-            if (room > 0 && room < 160) tool.style.marginBottom = Math.ceil(room + 16) + 'px';
++            var box = wide.matches ? document.querySelector(BOX) : null;
++            if (!box || !box.getClientRects().length) { cue(null); return; }
++            // The bottom of the top bar (the bar stays at the top of the window
++            // when the page scrolls: its place is read before any scrolling).
++            var bar = document.querySelector('body header');
++            if (bar && bar.contains(box)) bar = null;
++            var top = 0;
++            if (bar) {
++              var r = bar.getBoundingClientRect();
++              if (window.scrollY < 1) barTop = r.top;
++              barHeight = r.height;
++              top = barTop + r.height;
++            }
++            // Where the tool would stand if it were not drawn over what precedes it.
++            var pulled = parseFloat(getComputedStyle(box).top) || 0;
++            var above = box.getBoundingClientRect().top + window.scrollY - pulled - top;
++            // A tool placed after a long text is not a first screen: it keeps
++            // the plain flow of the page (see .is-flow).
++            if (above > Math.max(240, 0.34 * (window.innerHeight - top))) { box.classList.add('is-flow'); cue(null); return; }
++            // The rows of the stage above the wheel (row 1) and under it (row 3).
++            var over = 0, under = 0;
++            var stage = box.querySelector('.ws-stage, .fs-stage');
++            for (var k = stage && stage.firstElementChild; k; k = k.nextElementSibling) {
++              if (!k.getClientRects().length) continue;
++              var cs = getComputedStyle(k);
++              if (cs.position === 'absolute' || cs.position === 'fixed') continue;
++              if (cs.gridRowStart === '1') { over += tall(k); watch(k); }
++              else if (cs.gridRowStart === '3') { under += tall(k); watch(k); }
++            }
++            put('--fs-top', top);
++            put('--fs-above', above);
++            put('--fs-over', over);
++            put('--fs-under', under);
++            watch(document.body);
++            watch(bar);
++            watch(box);
++            cue(box);
++          }
++          function soon() {
++            if (queued) return;
++            queued = true;
++            requestAnimationFrame(function () { queued = false; fit(); });
+           }
+           fit();
+           window.addEventListener('load', fit);
+           window.addEventListener('resize', fit);
+-          if (window.ResizeObserver) new ResizeObserver(fit).observe(tool);
++          if (wide.addEventListener) wide.addEventListener('change', fit);
++          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
++          // A tool drawn or redrawn after this script (an island waking up), a
++          // row that appears under the wheel: measured before the next paint.
++          if (window.MutationObserver) {
++            new MutationObserver(function (list) {
++              for (var i = 0; i < list.length; i++) {
++                var a = list[i].addedNodes, d = list[i].removedNodes;
++                for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }
++                for (var n = 0; n < d.length; n++) if (d[n].nodeType === 1) { soon(); return; }
++              }
++            }).observe(document.body, { childList: true, subtree: true });
++          }
+         })();
+       </script>
+     )}
+diff --git a/src/styles/first-screen.css b/src/styles/first-screen.css
+new file mode 100644
+index 0000000..0f21c0e
+--- /dev/null
++++ b/src/styles/first-screen.css
+@@ -0,0 +1,294 @@
++/* ============================================================================
++ * The first screen of a tool page on a computer (11 Dec 2026).
++ *
++ * One rule for every page that has a wheel, a coin or a bottle: the centre of
++ * the wheel is the centre of the page, across AND down the area under the top
++ * bar, in every language and at every window size (UI charter, rule 14).
++ *
++ * How it is built (window of 1024 px and more):
++ *  - The tool (.ws-bleed, or .fs-box for the tools that are not islands) is a
++ *    box that starts under the top bar and ends at the bottom of the window:
++ *    height = 100svh - --fs-top. What the page writes between the bar and the
++ *    tool (breadcrumb, title, subtitle) keeps its place in the page; the box
++ *    is drawn over it (top: -(--fs-above)), so the title sits in the band
++ *    above the wheel instead of pushing the wheel down.
++ *  - Three columns: a side column, the stage, the panel. Both sides have the
++ *    same width (--fs-side), so the stage is centred on the window.
++ *  - The stage is a grid of three rows, minmax(0, 1fr) auto minmax(0, 1fr):
++ *    the wheel is in the middle row, and the two bands around it are equal by
++ *    construction. Nothing the bands contain can move the wheel.
++ *  - The wheel takes what is left: the height of the box less twice the band
++ *    (--fs-band, as tall as the taller of what stands above the wheel and what
++ *    stands under it), or the width of the stage when the window is narrow.
++ *
++ * Three lengths are measured by the page (Layout.astro, "first screen"
++ * script) and written on <html>: --fs-top (bottom of the top bar), --fs-above
++ * (what the page writes between the bar and the tool), --fs-over / --fs-under
++ * (rows of the stage above and under the wheel). They only set the SIZE of
++ * the wheel and the place of the box; the centring itself is the grid's.
++ * Without the measure the values below apply: a 49 px bar, nothing above.
++ *
++ * Classes an island may use inside .ws-stage:
++ *   .ws-under  the band under the wheel (view controls of the wheel);
++ *   .ws-over   the band above it, for the rare tool that needs one.
++ * A tool that is not a first screen (.ws-bleed.is-flow: the draws without a
++ * wheel, a tool placed under a long text) keeps the plain flow of system.css.
++ * The Secret Santa page has its own first screen (.santa-first).
++ * ========================================================================= */
++
++/* The band under the wheel and the band over it, on every screen: a centred
++   row. (On a phone they are rows of the stage like the others.) */
++.ws-under,
++.ws-over {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: center;
++  gap: 0.5rem 0.75rem;
++  max-width: 100%;
++  min-width: 0;
++}
++.ws-under:empty,
++.ws-over:empty { display: none; }
++
++/* Phone and tablet: the wheel, its view controls, the launch button, the
++   action tiles (the band under the wheel is written last in the stage). */
++@media (max-width: 1023.98px) {
++  .ws-stage:not(.gd-stage) > .ws-under { order: 1; }
++  .ws-stage:not(.gd-stage) > .ws-launch-mobile { order: 2; }
++  .ws-stage:not(.gd-stage) > .ws-acts-mobile { order: 3; }
++}
++
++@media (min-width: 1024px) {
++  :root {
++    /* measured (Layout.astro) */
++    --fs-top: 49px;
++    --fs-above: 0px;
++    --fs-over: 0px;
++    --fs-under: 0px;
++    /* the frame */
++    --fs-pad: 12px;      /* from the bar, and from the bottom of the window, to the cards */
++    --fs-gutter: 16px;   /* from the window's edges to the cards */
++    --fs-gap: 12px;      /* between the stage and a card */
++    --fs-max: 2000px;
++    --fs-h: calc(100vh - var(--fs-top));
++    --fs-w: min(calc(100vw - var(--sbw, 0px) - 2 * var(--fs-gutter)), var(--fs-max));
++    /* The band above the wheel and the band under it: the same height, the
++       taller of the two contents plus a little air, and at least the room of
++       a title and a subtitle of one line each (64 px; down to 56 px on a
++       short window, where the height goes to the wheel). */
++    --fs-band: max(min(64px, max(56px, 7.5vh)), calc(var(--fs-above) + var(--fs-over) + 4px), calc(var(--fs-under) + 4px));
++    /* the wheel the height allows */
++    --fs-dh: max(260px, calc(var(--fs-h) - 2 * var(--fs-pad) - 2 * var(--fs-band)));
++    /* The side columns: 22.5 % of the window, less when the stage needs the
++       width to show the wheel the height allows (a 16:10 or 4:3 window), never
++       under 15.5rem nor over 26rem. The wheel needs its own width plus 6 % on
++       each side for the flapper, which may take 6 px of each gap. */
++    --fs-side: clamp(15.5rem, min(22.5vw, calc((var(--fs-w) - 2 * var(--fs-gap) + 12px - 1.12 * var(--fs-dh)) / 2)), 26rem);
++    --fs-stage: calc(var(--fs-w) - 2 * var(--fs-gap) - 2 * var(--fs-side));
++    /* the wheel */
++    --fs-d: min(calc((var(--fs-stage) + 12px) / 1.12), var(--fs-dh), 1080px);
++    /* from the bar to the top of the wheel, and the push that centres the
++       title in that room */
++    --fs-free: calc((var(--fs-h) - var(--fs-d)) / 2);
++    --fs-shift: max(0px, calc((var(--fs-free) - var(--fs-over) - var(--fs-above)) / 2));
++  }
++  @supports (height: 100svh) {
++    :root { --fs-h: calc(100svh - var(--fs-top)); }
++  }
++
++  /* ── The box ─────────────────────────────────────────────────────────── */
++  :is(.ws-bleed:not(.santa):not(.is-flow), .fs-box) {
++    position: relative;
++    top: calc(-1 * var(--fs-above));
++    /* (what follows the tool starts right under the fold) */
++    margin-bottom: calc(-1 * var(--fs-above));
++    height: var(--fs-h);
++    min-height: calc(260px + 2 * var(--fs-pad) + 2 * var(--fs-band));
++    padding-block: var(--fs-pad);
++    padding-inline: var(--fs-gutter);
++    /* the box lies over the title: clicks go through it, except on its parts */
++    pointer-events: none;
++  }
++  .ws-bleed:not(.santa):not(.is-flow) > .ws {
++    --ws-panel: var(--fs-side);
++    --ws-left-w: var(--fs-side);
++    height: 100%;
++    grid-template-columns: var(--fs-side) minmax(0, 1fr) var(--fs-side);
++    grid-template-rows: minmax(0, 1fr);
++    column-gap: var(--fs-gap);
++    max-width: var(--fs-max);
++  }
++  :where(.ws-bleed:not(.santa):not(.is-flow)) > :where(:not(.ws)),
++  :where(.ws-bleed:not(.santa):not(.is-flow) > .ws) > :where(:not(.ws-stage)),
++  :where(.ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage) > :where(*) { pointer-events: auto; }
++
++  /* ── The stage: band, wheel, band ────────────────────────────────────── */
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage {
++    position: relative;
++    top: auto;
++    align-self: stretch;
++    display: grid;
++    grid-template-columns: minmax(0, 1fr);
++    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
++    justify-items: center;
++    align-items: center;
++    gap: 0;
++    min-height: 0;
++    padding: 0;
++  }
++  /* the wheel, the coin, the table… */
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > * { grid-area: 2 / 1; }
++  /* …and what lies over the whole stage (the winner's ticket, a countdown) */
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > :is(.ws-result, .tool-countdown, .tod-veil) { grid-area: 1 / 1 / -1 / -1; }
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > .ws-over { grid-area: 1 / 1; align-self: end; padding-bottom: 8px; }
++  /* (tabs written above a wheel are view controls: they go under it too;
++     the last 18 px of the band are the cue's: see .fs-more) */
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > :is(.ws-under, [role="tablist"]) { grid-area: 3 / 1; margin-bottom: 18px; }
++
++  /* ── The wheel, the coin, the bottle's table ─────────────────────────── */
++  .ws-bleed:not(.santa):not(.is-flow) .ws-stage:not(.is-multi) .wheel-box.is-fluid {
++    width: min(var(--fs-d), calc((100cqw + 12px) / 1.12));
++  }
++  .ws-bleed:not(.santa):not(.is-flow) .ws-stage .cf-mat { width: min(var(--fs-d), 94cqw, 760px); }
++  .ws-bleed:not(.santa):not(.is-flow) .ws-stage .stb-table { width: min(var(--fs-d), 94cqw, 860px); }
++
++  /* ── The cards beside the stage: as tall as the box, their body scrolls ─ */
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel { min-height: 0; }
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel > .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
++  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel > .ws-panel-body > * { flex-shrink: 0; }
++
++  /* ── What the page writes above the tool ─────────────────────────────── */
++  /* The box that holds the tool gives up its top padding: the bar, then the
++     title's band. */
++  main:has(.ws-bleed:not(.santa):not(.is-flow)),
++  :is(div, section):has(> astro-island > .ws-bleed:not(.santa):not(.is-flow)) { padding-top: 0 !important; }
++  /* The title block (the element just before the tool, or just before the
++     plain box that holds it) and the breadcrumb before it: as wide as the
++     stage, centred in the room above the wheel. */
++  :is(div, section, header):is(
++      :has(+ astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(+ .ws-bleed:not(.santa):not(.is-flow)),
++      :has(+ .fs-box)),
++  nav:is(
++      :has(~ astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(~ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(~ .fs-box)) {
++    translate: 0 var(--fs-shift);
++    box-sizing: border-box;
++    width: 100%;
++    max-width: var(--fs-stage) !important;
++    margin: 0 auto !important;
++    padding: 0 !important;
++    text-align: center;
++  }
++  nav:is(
++      :has(~ astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(~ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
++      :has(~ .fs-box)) {
++    display: flex !important;
++    justify-content: center;
++    font-size: 0.75rem;
++    line-height: 1.125rem;
++    white-space: nowrap;
++    overflow: hidden;
++  }
++  /* (the island, or the plain box that holds it, follows without a gap) */
++  :is(div, section, header):has(+ astro-island .ws-bleed:not(.santa):not(.is-flow)) + astro-island { display: block; margin-top: 0 !important; }
++  :is(div, section, header):has(+ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)) + :is(section, div) { margin-top: 0 !important; }
++  .page-hero.is-compact:has(+ .ws-bleed:not(.santa):not(.is-flow)) { margin-bottom: 0 !important; }
++}
++
++/* ── The title above a tool: one line, and one short line under it ────────
++   On a computer the title is as large as the stage lets it be on one line of
++   about 40 letters (20 to 32 px); a longer title takes two lines and both
++   bands grow with it. The long description waits under the tool. */
++@media (min-width: 1024px) {
++  :is(div, section, header):is(
++      :has(+ astro-island .ws-bleed:not(.santa)),
++      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa)),
++      :has(+ .ws-bleed:not(.santa)),
++      :has(+ .fs-box)) > h1 {
++    font-size: clamp(1.25rem, calc(var(--fs-stage) / 24), 2rem) !important;
++    line-height: 1.1 !important;
++    margin: 0 !important;
++    padding: 0 !important;
++    overflow-wrap: break-word;
++  }
++  :is(div, section, header):is(
++      :has(+ astro-island .ws-bleed:not(.santa)),
++      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa)),
++      :has(+ .ws-bleed:not(.santa))) > :is(p, .text-5xl, div:not(:has(h1))) { display: none !important; }
++  /* the short subtitle written inside the title (yes/no, coin, draws…): its own line */
++  :is(div, section, header):is(
++      :has(+ astro-island .ws-bleed:not(.santa)),
++      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa))) > h1 > span.block {
++    display: block !important;
++    margin: 2px 0 0 !important;
++    font-family: var(--sans);
++    font-size: 0.9375rem !important;
++    font-weight: 500 !important;
++    line-height: 1.3 !important;
++    letter-spacing: 0;
++    text-shadow: none;
++  }
++
++  /* The home's sign, at the same size. */
++  .stage-band .stage-title { --gutter: 0px; }
++  .stage-band .home-h1 { column-gap: 0.65rem; row-gap: 2px; }
++  .stage-band .home-h1-main,
++  .stage-band.has-long-title .home-h1 {
++    font-size: clamp(1.25rem, calc(var(--fs-stage) / 24), 2rem);
++    line-height: 1.1;
++  }
++  .stage-band .home-h1-main { text-shadow: 2px 2px 0 #f4b72f; }
++  .dark .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
++  .stage-band .home-free { font-size: clamp(0.6875rem, calc(var(--fs-stage) / 52), 0.875rem); box-shadow: 0 2px 0 #9e2c1b, 0 6px 10px -6px rgb(0 0 0 / 0.45); }
++  .stage-band .home-h1-sub,
++  .stage-band.has-long-title .home-h1-sub { margin-top: 0; font-size: 0.9375rem; line-height: 1.3; }
++  .stage-band.has-long-title .home-h1-sub { margin-top: 2px; }
++}
++
++/* ── The cue at the bottom of the first screen ────────────────────────────
++   A first screen that looks complete stops people from scrolling (NN/g). In
++   the last 28 px of the screen, on the centre line: the heading of the first
++   section under the tool and a chevron; a click scrolls there. Written by the
++   layout's script (its words are the page's own heading), placed from the top
++   of the page so it leaves with the first screen. White letters blended in
++   "difference": dark on a light page, light on a dark one, whatever the theme
++   of the page. Phones do not need it: the list follows the wheel. */
++.fs-more { display: none; }
++@media (min-width: 1024px) {
++  .fs-more:not([hidden]) {
++    position: absolute;
++    left: 50%;
++    z-index: 1;
++    display: inline-flex;
++    align-items: center;
++    gap: 5px;
++    max-width: min(var(--fs-stage), 32rem);
++    height: 24px;
++    padding: 0 10px;
++    translate: -50% 0;
++    border: 0;
++    border-radius: 999px;
++    background: none;
++    font-family: var(--sans);
++    font-size: 0.8125rem;
++    font-weight: 550;
++    line-height: 1.25rem;
++    white-space: nowrap;
++    color: #fff;
++    mix-blend-mode: difference;
++    opacity: 0.62;
++    cursor: pointer;
++    transition: opacity 0.15s;
++  }
++  .fs-more:hover { opacity: 0.95; }
++  .fs-more > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
++  .fs-more > svg { flex: none; }
++  /* not over a result laid on the stage */
++  body:has(.ws-stage > :is(.ws-result, .tod-veil, .tool-countdown)) .fs-more { visibility: hidden; }
++}
++@media print { .fs-more { display: none !important; } }
+diff --git a/src/styles/system.css b/src/styles/system.css
+index 83b9da7..0762e2a 100644
+--- a/src/styles/system.css
++++ b/src/styles/system.css
+@@ -2756,8 +2756,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
+      layout's script, 0 with overlay scrollbars; without it, the wheel would sit
+      half a scrollbar right of the window's centre on Windows) */
+   width: calc(100vw - var(--sbw, 0px));
+-  /* (from the start edge: the right one on an Arabic page) */
+-  margin-inline-start: calc(50% - 50vw + var(--sbw, 0px) / 2);
++  /* The same margin on both sides: the box with its margins is then exactly as
++     wide as its parent, so it lands on the window's centre whatever the parent
++     does with its children (a plain block, or a flex column that centres them:
++     with a margin on the start side only, such a parent centred the box and
++     its margin together, and the wheel sat half that margin off centre). */
++  margin-inline: calc(50% - 50vw + var(--sbw, 0px) / 2);
+   padding-inline: clamp(12px, 2.2vw, 36px);
+ }
+ .ws {

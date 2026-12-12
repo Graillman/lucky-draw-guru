@@ -1,0 +1,1019 @@
+diff --git a/src/components/ToolIcon.tsx b/src/components/ToolIcon.tsx
+index c71506f..998d7f6 100644
+--- a/src/components/ToolIcon.tsx
++++ b/src/components/ToolIcon.tsx
+@@ -1,202 +1,283 @@
+-// Small pictures of the tools, for the "More tools" menu. Each one is the
+-// object the tool is about, drawn in the paints of the wheel: a wheel, a name
+-// tag, a pie of unequal shares, a coin, a signpost, a die, a gift…
++// One colour and one glyph per tool, defined here once and used wherever a
++// tool is named: the pills of the top bar, the "More tools" panel, the row of
++// shortcuts on a phone, the footer (and, later, the tool's own page).
++//
++// The colour says the family, the glyph says the tool:
++//   Draw       blues and indigo     wheel, percentages, names, numbers, elimination, pro wheel
++//   Decide     greens and gold      yes / no, coin, decision
++//   Groups     teal and sky         teams, order, classroom
++//   Games      red, orange, purple  truth or dare, bottle, party, fantasy
++//   Giveaways  the pinks            giveaway picker, rules template
++//   Christmas  pine green, red hat  Secret Santa
++// The paints start from the wheel's own (cobalt, jade, vermilion, the giveaway
++// pink) and were then spread so that they stay apart for everyone:
++//   - white on every paint ≥ 3.5:1, the paint on its own 12 % tint ≥ 3.1:1
++//     (WCAG 1.4.11: a glyph needs 3:1);
++//   - the two closest paints are 13.5 ΔE00 apart (jade and leaf green);
++//   - under a simulation of protanopia and of deuteranopia (Machado, Oliveira
++//     & Fernandes 2009, full severity) the closest pairs stay 7.2 and 5.8 ΔE00
++//     apart: where two hues merge for those eyes, their lightness differs.
++// And a tool is never named by its colour alone: the glyph and the name
++// always come with it.
++import type { CSSProperties } from "react";
+ 
+ export type ToolIconName =
+-  | "wheel" | "names" | "weighted" | "yesno" | "coin" | "decision" | "number"
+-  | "giveaway" | "classroom" | "truth" | "party" | "bottle" | "presentation" | "fantasy" | "santa"
+-  | "teams" | "order" | "elimination";
++  | "wheel" | "weighted" | "names" | "number" | "elimination" | "presentation"
++  | "yesno" | "coin" | "decision"
++  | "teams" | "order" | "classroom"
++  | "truth" | "bottle" | "party" | "fantasy"
++  | "giveaway" | "rules"
++  | "santa";
+ 
+-const P = {
+-  red: "#e0452f", gold: "#f4b72f", blue: "#2d5cc8", rose: "#f28c9b", jade: "#178f66",
+-  orange: "#f08a2a", violet: "#5b47a8", sky: "#7cc4d6", ink: "#24212b", cream: "#fffdf8", brass: "#e3bb5c",
++export type ToolFamily = "draw" | "decide" | "groups" | "games" | "giveaways" | "christmas";
++
++export const TOOL_FAMILY: Record<ToolIconName, ToolFamily> = {
++  wheel: "draw", weighted: "draw", names: "draw", number: "draw", elimination: "draw", presentation: "draw",
++  yesno: "decide", coin: "decide", decision: "decide",
++  teams: "groups", order: "groups", classroom: "groups",
++  truth: "games", bottle: "games", party: "games", fantasy: "games",
++  giveaway: "giveaways", rules: "giveaways",
++  santa: "christmas",
+ };
+ 
+-// Tile colour behind each picture (a pale wash of its main paint).
+-const TILE: Record<ToolIconName, string> = {
+-  wheel: "#fde9e5", names: "#fde9e5", weighted: "#e7edfb", yesno: "#e3f3ec", coin: "#fdf3dc",
+-  decision: "#e7edfb", number: "#efecf8", giveaway: "#fdf3dc", classroom: "#fde9e5", truth: "#fdebef",
+-  party: "#fdf3dc", bottle: "#e3f3ec", presentation: "#e7edfb", fantasy: "#efecf8", santa: "#e3f3ec",
+-  teams: "#e7edfb", order: "#fdf3dc", elimination: "#fde9e5",
++export const TOOL_COLOR: Record<ToolIconName, string> = {
++  wheel: "#2d5cc8",        // cobalt, the wheel's own blue
++  weighted: "#5b1cba",     // indigo
++  names: "#1e89f3",        // azure
++  number: "#8183c2",       // periwinkle
++  elimination: "#013187",  // navy
++  presentation: "#2c3037", // graphite
++  yesno: "#229671",        // jade
++  coin: "#957800",         // old gold
++  decision: "#5d9443",     // leaf green
++  teams: "#167c7a",        // teal
++  order: "#065567",        // petrol
++  classroom: "#047ba1",    // cerulean
++  truth: "#ec4231",        // vermilion
++  bottle: "#994e06",       // burnt orange
++  party: "#c7299a",        // magenta
++  fantasy: "#52135a",      // aubergine
++  giveaway: "#e1306c",     // the giveaway pink
++  rules: "#8a0b4f",        // bordeaux
++  santa: "#17704a",        // pine green
+ };
+ 
++/** The tool's paint as a CSS variable (`--tool`): set on a pill, a tile or a chip. */
++export const toolVars = (name: ToolIconName): CSSProperties => ({ "--tool": TOOL_COLOR[name] }) as CSSProperties;
++
++// Two tones of one colour (the element's `color`): full, and this for what
++// stands behind. White on a chip of paint, the paint itself on a soft pill.
++const S = 0.45;
++const line = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
++const solid = { fill: "currentColor", stroke: "currentColor", strokeLinejoin: "round" } as const;
++
++/** The glyph of a tool, drawn on a 24 × 24 grid in the current colour (the Santa hat alone keeps its red and cream). */
+ export function Glyph({ name }: { name: ToolIconName }) {
+   switch (name) {
+     case "wheel":
++      // the wheel: eight slices around its axle, the flapper on the right as on the real one
+       return (
+-        <>
+-          <path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12Z" fill={P.red} />
+-          <path d="M12 12h8.5A8.5 8.5 0 0 1 12 20.5Z" fill={P.gold} />
+-          <path d="M12 12v8.5A8.5 8.5 0 0 1 3.5 12Z" fill={P.blue} />
+-          <path d="M12 12H3.5A8.5 8.5 0 0 1 12 3.5Z" fill={P.jade} />
+-          <circle cx="12" cy="12" r="8.5" fill="none" stroke={P.ink} strokeWidth="1.6" />
+-          <circle cx="12" cy="12" r="2.4" fill={P.cream} stroke={P.ink} strokeWidth="1" />
+-        </>
++        <g fill="currentColor">
++          <path opacity={S} fillRule="evenodd" d="M2.2 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0-16.8 0Zm6.3 0a2.1 2.1 0 1 1 4.2 0a2.1 2.1 0 1 1-4.2 0Z" />
++          <path d="M18.36 15.21A8.4 8.4 0 0 1 13.81 19.76L11.4 13.94A2.1 2.1 0 0 0 12.54 12.8ZM7.39 19.76A8.4 8.4 0 0 1 2.84 15.21L8.66 12.8A2.1 2.1 0 0 0 9.8 13.94ZM2.84 8.79A8.4 8.4 0 0 1 7.39 4.24L9.8 10.06A2.1 2.1 0 0 0 8.66 11.2ZM13.81 4.24A8.4 8.4 0 0 1 18.36 8.79L12.54 11.2A2.1 2.1 0 0 0 11.4 10.06Z" />
++          <path {...solid} strokeWidth="1.1" d="M16.7 12 22.2 9.4v5.2Z" />
++        </g>
++      );
++    case "weighted":
++      // the percent sign people type when they look for this wheel
++      return (
++        <g {...line}>
++          <circle cx="7.3" cy="7.3" r="2.9" strokeWidth="2.2" />
++          <circle cx="16.7" cy="16.7" r="2.9" strokeWidth="2.2" />
++          <path strokeWidth="2.4" d="M18.2 4.8 5.8 19.2" />
++        </g>
+       );
+     case "names":
++      // a name sticker: its band, a first name written by hand
+       return (
+-        <>
+-          <rect x="3" y="5.5" width="18" height="13" rx="2.2" fill={P.cream} stroke={P.ink} strokeWidth="1.2" />
+-          <path d="M3 7.7A2.2 2.2 0 0 1 5.2 5.5h13.6A2.2 2.2 0 0 1 21 7.7V10H3Z" fill={P.red} />
+-          <path d="M6.5 14.4c1.2-1.3 2.2.9 3.4-.2s1.9-1.6 3.1-.1 2.2.4 4.5-.3" fill="none" stroke={P.ink} strokeWidth="1.3" strokeLinecap="round" />
+-        </>
++        <g fill="currentColor">
++          <rect x="2.8" y="4.6" width="18.4" height="14.8" rx="2.8" opacity={S} />
++          <path d="M2.8 7.4A2.8 2.8 0 0 1 5.6 4.6h12.8a2.8 2.8 0 0 1 2.8 2.8v3H2.8Z" />
++          <path {...line} strokeWidth="1.9" d="M6.3 16c1-2.5 2-2.8 2.8-1.3.8 1.6 1.8 1.5 2.6-.1.7-1.4 1.6-1.4 2.3.1.7 1.4 1.8 1.4 3.7-.6" />
++        </g>
+       );
+-    case "weighted":
++    case "number":
++      // a die
+       return (
+-        <>
+-          <path d="M12 12V3.5A8.5 8.5 0 1 1 4.3 15.6Z" fill={P.blue} />
+-          <path d="M12 12 4.3 15.6A8.5 8.5 0 0 1 6.5 5.5Z" fill={P.gold} />
+-          <path d="M12 12 6.5 5.5A8.5 8.5 0 0 1 12 3.5Z" fill={P.red} />
+-          <circle cx="12" cy="12" r="8.5" fill="none" stroke={P.ink} strokeWidth="1.4" />
+-        </>
++        <path
++          fill="currentColor"
++          fillRule="evenodd"
++          d="M7.8 3.6h8.4a4.2 4.2 0 0 1 4.2 4.2v8.4a4.2 4.2 0 0 1-4.2 4.2H7.8a4.2 4.2 0 0 1-4.2-4.2V7.8a4.2 4.2 0 0 1 4.2-4.2ZM6.6 8.2a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0ZM14.2 8.2a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0ZM10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0ZM6.6 15.8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0ZM14.2 15.8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z"
++        />
++      );
++    case "elimination":
++      // a wheel that loses a slice
++      return (
++        <g fill="currentColor">
++          <path d="M11.2 12.8L11.2 4.4A8.4 8.4 0 1 0 18.47 8.6Z" />
++          <path opacity={S} d="M13.1 11.3L13.1 2.9A8.4 8.4 0 0 1 20.37 7.1Z" />
++        </g>
++      );
++    case "presentation":
++      // the wheel on a big screen
++      return (
++        <g fill="currentColor">
++          <rect {...line} x="3" y="3.9" width="18" height="12.4" rx="2.4" strokeWidth="1.9" />
++          <path opacity={S} fillRule="evenodd" d="M8.1 10.1a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0Zm2.8 0a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1-2.2 0Z" />
++          <path d="M12 6.2A3.9 3.9 0 0 1 15.9 10.1L13.1 10.1A1.1 1.1 0 0 0 12 9ZM12 14A3.9 3.9 0 0 1 8.1 10.1L10.9 10.1A1.1 1.1 0 0 0 12 11.2Z" />
++          <path {...line} strokeWidth="1.9" d="M12 16.6v3.2M8.2 20.3h7.6" />
++        </g>
+       );
+     case "yesno":
++      // a tick and a cross
+       return (
+-        <>
+-          <path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill={P.jade} />
+-          <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill={P.red} />
+-          <path d="m5.6 12.2 1.8 1.8 3-3.4" fill="none" stroke={P.cream} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+-          <path d="m14.2 10.2 3.2 3.2m0-3.2-3.2 3.2" fill="none" stroke={P.cream} strokeWidth="1.6" strokeLinecap="round" />
+-        </>
++        <g {...line} strokeWidth="2.6">
++          <path d="M3.2 8.9l3.2 3.2 6.3-7" />
++          <path opacity="0.5" d="M13.4 13.4l6.6 6.6m0-6.6-6.6 6.6" />
++        </g>
+       );
+     case "coin":
+       return (
+-        <>
+-          <ellipse cx="12" cy="13.2" rx="8" ry="7.6" fill="#b8861b" />
+-          <circle cx="12" cy="11.6" r="7.8" fill={P.gold} stroke="#b8861b" strokeWidth="1" />
+-          <circle cx="12" cy="11.6" r="5.2" fill="none" stroke="#b8861b" strokeWidth="1" />
+-          <path d="M12 8.6v6" stroke="#9c6f10" strokeWidth="1.6" strokeLinecap="round" />
+-        </>
++        <g>
++          <circle cx="12" cy="12" r="9.2" fill="currentColor" opacity={S} />
++          <circle {...line} cx="12" cy="12" r="6.5" strokeWidth="1.6" />
++          <path {...solid} strokeWidth="0.6" d="M12 8.3 13 10.9l2.8.1-2.2 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.2-1.7 2.8-.1Z" />
++        </g>
+       );
+     case "decision":
++      // a signpost, one arm each way
+       return (
+-        <>
+-          <path d="M12 3v18" stroke={P.ink} strokeWidth="1.6" strokeLinecap="round" />
+-          <path d="M12.6 5.2h6.2l2 2.1-2 2.1h-6.2Z" fill={P.blue} />
+-          <path d="M11.4 11.2H5.2l-2 2.1 2 2.1h6.2Z" fill={P.red} />
+-        </>
++        <g>
++          <path {...line} strokeWidth="2.1" d="M12 2.8v18.4" />
++          <path {...solid} strokeWidth="1" d="M13.4 4.7h5.3l2.4 2.7-2.4 2.7h-5.3Z" />
++          <path {...solid} strokeWidth="1" opacity={S} d="M10.6 11.5H5.3l-2.4 2.7 2.4 2.7h5.3Z" />
++        </g>
+       );
+-    case "number":
++    case "teams":
++      // three people
+       return (
+-        <>
+-          <rect x="4" y="4" width="16" height="16" rx="3.4" fill={P.cream} stroke={P.ink} strokeWidth="1.4" />
+-          <circle cx="8.4" cy="8.4" r="1.5" fill={P.violet} />
+-          <circle cx="12" cy="12" r="1.5" fill={P.violet} />
+-          <circle cx="15.6" cy="15.6" r="1.5" fill={P.violet} />
+-        </>
++        <g fill="currentColor">
++          <circle cx="12" cy="8" r="3.1" />
++          <path d="M12 12.9c3.3 0 5.9 2.3 5.9 5.5v.7a1 1 0 0 1-1 1H7.1a1 1 0 0 1-1-1v-.7c0-3.2 2.6-5.5 5.9-5.5Z" />
++          <g opacity={S}>
++            <circle cx="4.7" cy="10" r="2.2" />
++            <circle cx="19.3" cy="10" r="2.2" />
++            <path d="M4.6 13.9c-1.9.3-3.4 1.9-3.4 4v1.2a1 1 0 0 0 1 1h1.9v-1.7c0-1.7.5-3.2 1.5-4.4-.3-.1-.7-.1-1-.1Z" />
++            <path d="M19.4 13.9c1.9.3 3.4 1.9 3.4 4v1.2a1 1 0 0 1-1 1h-1.9v-1.7c0-1.7-.5-3.2-1.5-4.4.3-.1.7-.1 1-.1Z" />
++          </g>
++        </g>
+       );
+-    case "giveaway":
++    case "order":
++      // two lines that cross: a list, shuffled
+       return (
+-        <>
+-          <rect x="4" y="9.5" width="16" height="10.5" rx="1.6" fill={P.gold} />
+-          <rect x="3" y="7.5" width="18" height="3.6" rx="1.2" fill="#e8a91d" />
+-          <path d="M10.6 7.5h2.8V20h-2.8Z" fill={P.red} />
+-          <path d="M12 7.4c-1.6-3.6-5.6-3-4.3-.6.6 1 2.4.9 4.3.6Zm0 0c1.6-3.6 5.6-3 4.3-.6-.6 1-2.4.9-4.3.6Z" fill={P.red} />
+-        </>
++        <g {...line} strokeWidth="2.1">
++          <path d="M2.8 7.2H6c1.5 0 2.9.7 3.7 2l4.6 5.6c.8 1.3 2.2 2 3.7 2h2.8" />
++          <path d="M18.4 14.2l2.9 2.6-2.9 2.6" />
++          <g opacity="0.5">
++            <path d="M2.8 16.8H6c1.5 0 2.9-.7 3.7-2l.4-.5M13.9 9.7l.4-.5c.8-1.3 2.2-2 3.7-2h2.8" />
++            <path d="M18.4 4.6l2.9 2.6-2.9 2.6" />
++          </g>
++        </g>
+       );
+     case "classroom":
++      // a mortarboard
+       return (
+-        <>
+-          <path d="M12 8.3c-2.3-1.5-6.6-.8-6.6 4 0 4.3 3 7.7 5.1 7.7.8 0 1-.4 1.5-.4s.7.4 1.5.4c2.1 0 5.1-3.4 5.1-7.7 0-4.8-4.3-5.5-6.6-4Z" fill={P.red} />
+-          <path d="M12 8.2c0-1.6.4-3.1 1.6-4.2" fill="none" stroke="#6b4b2a" strokeWidth="1.4" strokeLinecap="round" />
+-          <path d="M13 6.2c1.2-1.8 3.4-2 4.6-1.4-.7 1.6-2.7 2.2-4.6 1.4Z" fill={P.jade} />
+-        </>
++        <g fill="currentColor">
++          <path opacity={S} d="M6.3 12.7v3.7c0 1.5 2.5 2.8 5.7 2.8s5.7-1.3 5.7-2.8v-3.7L12 15.4Z" />
++          <path {...solid} strokeWidth="1.2" d="M12 4.3 22 9l-10 4.7L2 9Z" />
++          <path {...line} strokeWidth="1.7" d="M21.4 9.7v4.3" />
++          <circle cx="21.4" cy="15.4" r="1.25" />
++        </g>
+       );
+     case "truth":
++      // a question, a dare
+       return (
+-        <>
+-          <path d="M3.5 6.6a2.6 2.6 0 0 1 2.6-2.6h7.8a2.6 2.6 0 0 1 2.6 2.6v4.2a2.6 2.6 0 0 1-2.6 2.6H8.4l-3 2.6v-2.7a2.6 2.6 0 0 1-1.9-2.5Z" fill={P.rose} />
+-          <path d="M20.5 11.6a2.4 2.4 0 0 0-2.4-2.4h-.6v1.6a3.6 3.6 0 0 1-3.6 3.6H10v.7a2.4 2.4 0 0 0 2.4 2.4h4.3l2.8 2.3v-2.5a2.4 2.4 0 0 0 1-1.9Z" fill={P.violet} />
+-          <circle cx="10" cy="8.7" r="1.1" fill={P.ink} />
+-        </>
+-      );
+-    case "santa":
+-      // a red hat with its cream band and bobble
+-      return (
+-        <>
+-          <path d="M5.2 16.6C6 9.6 11.6 5 17.4 6.3C15.5 8.2 16.5 12.5 18.3 16.6Z" fill={P.red} />
+-          <rect x="3.6" y="15.6" width="16.4" height="4" rx="2" fill={P.cream} stroke="#d9cdb4" strokeWidth="0.7" />
+-          <circle cx="18.3" cy="6.2" r="2.1" fill={P.cream} stroke="#d9cdb4" strokeWidth="0.7" />
+-        </>
+-      );
+-    case "party":
+-      return (
+-        <>
+-          <path d="m4 20 3.4-10.6 7.2 7.2Z" fill={P.gold} stroke="#b8861b" strokeWidth="0.8" strokeLinejoin="round" />
+-          <circle cx="15.5" cy="5.5" r="1.4" fill={P.rose} />
+-          <circle cx="19" cy="10" r="1.2" fill={P.blue} />
+-          <circle cx="11.5" cy="4" r="1" fill={P.jade} />
+-          <path d="M13.2 9.8c1.6-1.9 3.4-2.3 5.6-1.6" fill="none" stroke={P.red} strokeWidth="1.4" strokeLinecap="round" />
+-        </>
++        <g className="glyph-flip">
++          <path {...line} strokeWidth="2.6" d="M5.6 8.3a4 4 0 1 1 5.9 3.5c-1.1.6-1.9 1.4-1.9 2.7v.3" />
++          <circle cx="9.6" cy="19.1" r="1.65" fill="currentColor" />
++          <g opacity="0.5">
++            <path {...line} strokeWidth="2.7" d="M17.7 4.4v10.4" />
++            <circle cx="17.7" cy="19.1" r="1.65" fill="currentColor" />
++          </g>
++        </g>
+       );
+     case "bottle":
++      // the bottle, spinning
+       return (
+-        <g transform="rotate(35 12 12)">
+-          <path d="M10.6 3h2.8v3.6c1.9.9 3 2.4 3 4.5V19a2 2 0 0 1-2 2h-4.8a2 2 0 0 1-2-2v-7.9c0-2.1 1.1-3.6 3-4.5Z" fill={P.jade} />
+-          <rect x="10.4" y="2.2" width="3.2" height="2" rx="0.6" fill={P.ink} />
+-          <path d="M9.6 12.6h4.8v4H9.6Z" fill={P.cream} />
++        <g>
++          <path fill="currentColor" transform="rotate(40 12 12)" d="M10.6 1.6h2.8v5.3c0 .9.4 1.5 1.1 2.1 1 .8 1.5 1.9 1.5 3.1v7.6a2.2 2.2 0 0 1-2.2 2.2h-3.6A2.2 2.2 0 0 1 8 19.7v-7.6c0-1.2.5-2.3 1.5-3.1.7-.6 1.1-1.2 1.1-2.1Z" />
++          <path {...line} strokeWidth="1.9" opacity="0.5" d="M3.1 10.2a9.4 9.4 0 0 1 4.2-6M20.9 13.8a9.4 9.4 0 0 1-4.2 6" />
+         </g>
+       );
+-    case "presentation":
++    case "party":
++      // a party popper
+       return (
+-        <>
+-          <rect x="3" y="4" width="18" height="12" rx="1.8" fill={P.cream} stroke={P.ink} strokeWidth="1.4" />
+-          <path d="M12 10V6.6A3.4 3.4 0 0 1 15.4 10Z" fill={P.red} />
+-          <path d="M12 10h3.4A3.4 3.4 0 0 1 12 13.4Z" fill={P.gold} />
+-          <path d="M12 10v3.4A3.4 3.4 0 0 1 8.6 10Z" fill={P.blue} />
+-          <path d="M12 10H8.6A3.4 3.4 0 0 1 12 6.6Z" fill={P.jade} />
+-          <path d="M12 16v3.4M8.5 20h7" stroke={P.ink} strokeWidth="1.4" strokeLinecap="round" />
+-        </>
++        <g fill="currentColor">
++          <path {...solid} strokeWidth="1.4" d="M3.6 20.4 7.2 9.7l7.1 7.1Z" />
++          <circle cx="15.2" cy="5" r="1.55" />
++          <path {...line} strokeWidth="1.8" d="M12.9 10.3c1.5-2 3.5-2.7 5.9-2" />
++          <g opacity="0.55">
++            <circle cx="20" cy="11.8" r="1.25" />
++            <circle cx="10.7" cy="4.3" r="1.15" />
++            <path {...line} strokeWidth="1.8" d="M17.4 15.2l1.5 1.5" />
++          </g>
++        </g>
+       );
+-    case "teams":
+-      // two team sheets, each with its coloured band
++    case "fantasy":
++      // a sword
+       return (
+-        <>
+-          <rect x="2.5" y="5.5" width="8.6" height="13" rx="1.7" fill={P.cream} stroke={P.ink} strokeWidth="1.1" />
+-          <path d="M2.5 7.2a1.7 1.7 0 0 1 1.7-1.7h5.2a1.7 1.7 0 0 1 1.7 1.7v2.1H2.5Z" fill={P.red} />
+-          <path d="M4.6 12.3h4.4M4.6 15h3" stroke={P.ink} strokeWidth="1.2" strokeLinecap="round" />
+-          <rect x="12.9" y="5.5" width="8.6" height="13" rx="1.7" fill={P.cream} stroke={P.ink} strokeWidth="1.1" />
+-          <path d="M12.9 7.2a1.7 1.7 0 0 1 1.7-1.7h5.2a1.7 1.7 0 0 1 1.7 1.7v2.1h-8.6Z" fill={P.blue} />
+-          <path d="M15 12.3h4.4M15 15h3" stroke={P.ink} strokeWidth="1.2" strokeLinecap="round" />
+-        </>
++        <g fill="currentColor" transform="rotate(45 12 12)">
++          <path d="M12 .6l2 3v10.2h-4V3.6Z" />
++          <rect x="6.8" y="13.8" width="10.4" height="2.4" rx="1.2" />
++          <rect x="10.9" y="16.2" width="2.2" height="4" opacity={S} />
++          <circle cx="12" cy="21.5" r="1.7" />
++        </g>
+       );
+-    case "elimination":
+-      // a wheel that has lost a slice: the one that was drawn, lifted out
++    case "giveaway":
++      // a gift
+       return (
+-        <>
+-          <path d="M12.6 12.6V4.1a8.5 8.5 0 0 1 8.5 8.5Z" fill={P.red} />
+-          <path d="M12.6 12.6h8.5a8.5 8.5 0 0 1-8.5 8.5Z" fill={P.gold} />
+-          <path d="M12.6 12.6v8.5a8.5 8.5 0 0 1-8.5-8.5Z" fill={P.blue} />
+-          <path d="M4.1 12.6h8.5V4.1a8.5 8.5 0 0 1 8.5 8.5 8.5 8.5 0 0 1-17 0Z" fill="none" stroke={P.ink} strokeWidth="1.4" strokeLinejoin="round" />
+-          <path d="M10.3 10.3H2.6a7.7 7.7 0 0 1 7.7-7.7Z" fill={P.cream} stroke={P.ink} strokeWidth="1" strokeDasharray="1.7 1.5" strokeLinejoin="round" />
+-        </>
++        <g fill="currentColor">
++          <rect x="4.2" y="10.6" width="15.6" height="9.8" rx="2" opacity={S} />
++          <rect x="3" y="6.9" width="18" height="4.3" rx="1.5" />
++          <path d="M10.7 11.2h2.6v9.2h-2.6Z" />
++          <path {...line} strokeWidth="1.7" d="M12 6.7c-1.6-3-4.4-3.6-5-2.2-.6 1.3 1.4 2.3 5 2.2Zm0 0c1.6-3 4.4-3.6 5-2.2.6 1.3-1.4 2.3-5 2.2Z" />
++        </g>
+       );
+-    case "order":
+-      // a numbered running order: three ranks, three lines
++    case "rules":
++      // the rules, with their seal
+       return (
+-        <>
+-          <circle cx="6" cy="6.2" r="2.5" fill={P.red} />
+-          <circle cx="6" cy="12" r="2.5" fill={P.blue} />
+-          <circle cx="6" cy="17.8" r="2.5" fill={P.gold} />
+-          <path d="M11.2 6.2h9M11.2 12h9M11.2 17.8h6" stroke={P.ink} strokeWidth="1.6" strokeLinecap="round" />
+-        </>
++        <g fill="currentColor">
++          <rect x="5" y="2.8" width="14" height="18.4" rx="2.6" opacity={S} />
++          <path {...line} strokeWidth="1.8" d="M8.4 7.6h7.2M8.4 11.2h7.2M8.4 14.8h2.6" />
++          <circle cx="15.6" cy="16.6" r="2.7" />
++        </g>
+       );
+-    case "fantasy":
++    case "santa":
++      // a red hat with its cream band and bobble
+       return (
+         <>
+-          <path d="m12 3 4.6 5.4L12 21l-4.6-12.6Z" fill={P.violet} />
+-          <path d="m12 3 4.6 5.4H7.4Z" fill="#8d7ad6" />
+-          <path d="M12 8.4 12 21" stroke="#3d2f80" strokeWidth="0.9" />
+-          <path d="M19 3.5v3M17.5 5h3M5 15v2.4M3.8 16.2h2.4" stroke={P.brass} strokeWidth="1.3" strokeLinecap="round" />
++          <path d="M5.2 16.6C6 9.6 11.6 5 17.4 6.3C15.5 8.2 16.5 12.5 18.3 16.6Z" fill="#e0452f" />
++          <rect x="3.6" y="15.6" width="16.4" height="4" rx="2" fill="#fffdf8" stroke="#d9cdb4" strokeWidth="0.7" />
++          <circle cx="18.3" cy="6.2" r="2.1" fill="#fffdf8" stroke="#d9cdb4" strokeWidth="0.7" />
+         </>
+       );
+   }
+ }
+ 
+-export function ToolIcon({ name }: { name: ToolIconName }) {
++/** The glyph alone, in the current colour: the pills of the bar. */
++export function ToolGlyph({ name, size = 18 }: { name: ToolIconName; size?: number }) {
++  return (
++    <svg className="tool-glyph" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
++      <Glyph name={name} />
++    </svg>
++  );
++}
++
++/** The glyph, white on a rounded square of the tool's paint: the tiles of the menu, the footer. */
++export function ToolChip({ name, size }: { name: ToolIconName; size?: "sm" }) {
+   return (
+-    <span className="tool-icon" style={{ background: TILE[name] }} aria-hidden="true">
+-      <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
++    <span className={`tool-chip${size ? ` is-${size}` : ""}`} style={toolVars(name)} aria-hidden="true">
++      <svg className="tool-glyph" viewBox="0 0 24 24" focusable="false">
+         <Glyph name={name} />
+       </svg>
+     </span>
+diff --git a/src/i18n/nav.ts b/src/i18n/nav.ts
+index 5d154fa..3ce996b 100644
+--- a/src/i18n/nav.ts
++++ b/src/i18n/nav.ts
+@@ -1,12 +1,29 @@
+-// The tools of the site and where each one lives in each language. The header
+-// menu and the footer's Tools column are both built from here, so they send a
+-// visitor to the page written in their language whenever there is one (the
+-// pairs declared in each page's hreflang), and to the English page otherwise.
++// The tools of the site and where each one lives in each language. The top
++// bar (its pills, its "More tools" panel, the phone's row of shortcuts) and the
++// footer's Tools column are all built from here, so they send a visitor to the
++// page written in their language whenever there is one (the pairs declared in
++// each page's hreflang), and to the English page otherwise. The colour and the
++// glyph of each tool are in components/ToolIcon.tsx; the short texts of the
++// bar and of the panel in i18n/navWords.ts.
+ import type { Translations } from '@/lib/i18n';
+-import type { ToolIconName } from '@/components/ToolIcon';
++import { TOOL_FAMILY, type ToolFamily, type ToolIconName } from '@/components/ToolIcon';
+ import { LANG_META, type LangMeta } from './langs';
++import { NAV_WORDS, type CommonTool } from './navWords';
+ 
+-export interface ToolLink { path: string; label: string; subtitle?: string; icon: ToolIconName }
++export interface ToolLink {
++  path: string;
++  label: string;
++  /** One line under the label, in the panel. */
++  subtitle?: string;
++  /** The tool: names its glyph and its colour. */
++  icon: ToolIconName;
++  /** Label of its pill in the bar, where `label` is long. */
++  short?: string;
++  /** One or two words for the phone's row of shortcuts. */
++  tiny?: string;
++  /** The page is written in the visitor's language (an English page otherwise). */
++  local?: boolean;
++}
+ 
+ /** Same tool, page written in the visitor's language. Without this the French menu sent people to English pages. */
+ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
+@@ -51,95 +68,99 @@ export const LOCAL_PATHS: Record<string, Record<string, string>> = {
+ 
+ /** Secret Santa has a page in fourteen languages, each under the name people search for. */
+ const SANTA: Record<string, ToolLink> = {
+-  en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'Draw names, one private link each', icon: 'santa' },
++  en: { path: '/secret-santa-generator', label: 'Secret Santa', subtitle: 'One private link per person', icon: 'santa' },
+   fr: { path: '/secret-santa-tirage-au-sort', label: 'Secret Santa', subtitle: 'Un lien privé par personne', icon: 'santa' },
+-  es: { path: '/amigo-invisible', label: 'Amigo invisible', subtitle: 'Un enlace privado por persona', icon: 'santa' },
++  es: { path: '/amigo-invisible', label: 'Amigo invisible', subtitle: 'Enlace privado por persona', icon: 'santa' },
+   pt: { path: '/amigo-secreto', label: 'Amigo secreto', subtitle: 'Um link privado por pessoa', icon: 'santa' },
+-  de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa' },
+-  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa' },
+-  nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa' },
+-  pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdej osoby', icon: 'santa' },
++  de: { path: '/wichteln-auslosen', label: 'Wichteln auslosen', subtitle: 'Ein privater Link pro Person', icon: 'santa', tiny: 'Wichteln' },
++  it: { path: '/babbo-natale-segreto', label: 'Babbo Natale segreto', subtitle: 'Un link privato a testa', icon: 'santa', tiny: 'Secret Santa' },
++  nl: { path: '/lootjes-trekken', label: 'Lootjes trekken', subtitle: 'Eén privélink per persoon', icon: 'santa', tiny: 'Lootjes' },
++  pl: { path: '/losowanie-mikolajkowe', label: 'Losowanie mikołajkowe', subtitle: 'Prywatny link dla każdego', icon: 'santa', tiny: 'Mikołajki' },
+   tr: { path: '/yilbasi-cekilisi', label: 'Hediye çekilişi', subtitle: 'Herkese özel bir bağlantı', icon: 'santa' },
+   ru: { path: '/tainyi-santa', label: 'Тайный Санта', subtitle: 'Личная ссылка для каждого', icon: 'santa' },
+-  uk: { path: '/taiemnyi-santa', label: 'Таємний Санта', subtitle: 'Особисте посилання для кожного', icon: 'santa' },
++  uk: { path: '/taiemnyi-santa', label: 'Таємний Санта', subtitle: 'Посилання для кожного', icon: 'santa' },
+   cs: { path: '/tajny-santa', label: 'Tajný Santa', subtitle: 'Soukromý odkaz pro každého', icon: 'santa' },
+   sv: { path: '/hemlig-tomte', label: 'Hemlig tomte', subtitle: 'En privat länk per person', icon: 'santa' },
+-  ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Un link privat pentru fiecare', icon: 'santa' },
++  ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Link privat pentru fiecare', icon: 'santa' },
+ };
+ 
+ /** The Secret Santa page of a language, if it has one (fourteen languages). */
+ export const santaLink = (lang: string): ToolLink | undefined => SANTA[lang];
+ 
+-/** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels and the rules template (English and French). */
++/** From November to Christmas the Secret Santa leads the bar and the panel. */
++export const isSantaSeason = (now: Date = new Date()): boolean =>
++  now.getMonth() === 10 || (now.getMonth() === 11 && now.getDate() <= 25);
++
++/** Tools outside the list common to every language: Secret Santa (fourteen languages), teams and order of passage (fourteen languages), the elimination wheel (English, French, Spanish, Portuguese, German, Italian), the presentation and fantasy wheels and the rules template (English and French). Each with its line for the panel, written to fit on one line. */
+ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
+   en: [
+     SANTA.en,
+-    { path: '/random-team-generator', label: 'Team Generator', subtitle: 'Even teams, picked at random', icon: 'teams' },
+-    { path: '/list-randomizer', label: 'List Randomizer', subtitle: 'A random order for any list', icon: 'order' },
+-    { path: '/elimination-wheel', label: 'Elimination Wheel', subtitle: 'One name out per spin, the last one wins', icon: 'elimination' },
+-    { path: '/wheel-spinner-for-presentations', label: 'Presentation Wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
+-    { path: '/giveaway-rules-template', label: 'Giveaway Rules Template', subtitle: 'Official rules, written from a form', icon: 'giveaway' },
+-    { path: '/fantasy-wheel-spinner', label: 'Fantasy Wheel', subtitle: 'Themed wheels for game nights', icon: 'fantasy' },
++    { path: '/random-team-generator', label: 'Team generator', subtitle: 'Even teams in one click', icon: 'teams' },
++    { path: '/list-randomizer', label: 'List randomizer', subtitle: 'Shuffle any list', icon: 'order' },
++    { path: '/elimination-wheel', label: 'Elimination wheel', subtitle: 'Last name standing wins', icon: 'elimination' },
++    { path: '/wheel-spinner-for-presentations', label: 'Presentation wheel', subtitle: 'Full screen, verifiable draw', icon: 'presentation' },
++    { path: '/giveaway-rules-template', label: 'Giveaway rules template', subtitle: 'Official rules from a form', icon: 'rules' },
++    { path: '/fantasy-wheel-spinner', label: 'Fantasy wheel', subtitle: 'Creatures, classes and loot', icon: 'fantasy' },
+   ],
+   fr: [
+     SANTA.fr,
+-    { path: '/tirage-au-sort-equipes', label: "Tirage d'équipes", subtitle: 'Des équipes égales, au hasard', icon: 'teams' },
+-    { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Une liste mélangée et numérotée', icon: 'order' },
+-    { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Un nom sort à chaque lancer, le dernier gagne', icon: 'elimination' },
+-    { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran, tirage vérifiable', icon: 'presentation' },
+-    { path: '/modele-reglement-jeu-concours', label: 'Modèle de règlement', subtitle: 'Le règlement de votre jeu-concours', icon: 'giveaway' },
+-    { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Roues à thème pour vos parties', icon: 'fantasy' },
++    { path: '/tirage-au-sort-equipes', label: "Tirage d'équipes", subtitle: 'Des équipes équilibrées', icon: 'teams' },
++    { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Qui passe en premier ?', icon: 'order' },
++    { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Le dernier nom restant gagne', icon: 'elimination' },
++    { path: '/tirage-au-sort-professionnel', label: 'Roue pro', subtitle: 'Plein écran et vérifiable', icon: 'presentation' },
++    { path: '/modele-reglement-jeu-concours', label: 'Modèle de règlement', subtitle: 'Pour votre jeu-concours', icon: 'rules' },
++    { path: '/roue-fantasy', label: 'Roue fantasy', subtitle: 'Pour vos jeux de rôle', icon: 'fantasy' },
+   ],
+   es: [
+     SANTA.es,
+-    { path: '/generador-de-equipos-aleatorios', label: 'Generador de equipos', subtitle: 'Equipos iguales, hechos al azar', icon: 'teams' },
+-    { path: '/orden-aleatorio', label: 'Orden aleatorio', subtitle: 'Una lista barajada y numerada', icon: 'order' },
+-    { path: '/ruleta-de-eliminacion', label: 'Ruleta de eliminación', subtitle: 'Un nombre fuera en cada giro, gana el último', icon: 'elimination' },
++    { path: '/generador-de-equipos-aleatorios', label: 'Generador de equipos', subtitle: 'Equipos igualados al azar', icon: 'teams' },
++    { path: '/orden-aleatorio', label: 'Orden aleatorio', subtitle: '¿Quién va primero?', icon: 'order' },
++    { path: '/ruleta-de-eliminacion', label: 'Ruleta de eliminación', subtitle: 'Gana el último que queda', icon: 'elimination' },
+   ],
+   pt: [
+     SANTA.pt,
+-    { path: '/sorteador-de-times', label: 'Sorteador de times', subtitle: 'Times iguais, sorteados na hora', icon: 'teams' },
+-    { path: '/embaralhar-lista', label: 'Embaralhar lista', subtitle: 'Uma lista embaralhada e numerada', icon: 'order' },
+-    { path: '/roleta-de-eliminacao', label: 'Roleta de eliminação', subtitle: 'Um nome sai a cada giro, ganha o último', icon: 'elimination' },
++    { path: '/sorteador-de-times', label: 'Sorteador de times', subtitle: 'Times equilibrados na hora', icon: 'teams' },
++    { path: '/embaralhar-lista', label: 'Embaralhar lista', subtitle: 'Quem vai primeiro?', icon: 'order' },
++    { path: '/roleta-de-eliminacao', label: 'Roleta de eliminação', subtitle: 'Ganha o último que sobrar', icon: 'elimination' },
+   ],
+   de: [
+     SANTA.de,
+-    { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Teams, per Zufall', icon: 'teams' },
+-    { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Eine Liste, gemischt und nummeriert', icon: 'order' },
+-    { path: '/gluecksrad-mit-ausscheiden', label: 'Glücksrad mit Ausscheiden', subtitle: 'Pro Drehung scheidet einer aus, der Letzte gewinnt', icon: 'elimination' },
++    { path: '/gruppen-einteilen', label: 'Gruppen einteilen', subtitle: 'Gleich große Zufallsteams', icon: 'teams' },
++    { path: '/liste-mischen', label: 'Liste mischen', subtitle: 'Wer ist zuerst dran?', icon: 'order' },
++    { path: '/gluecksrad-mit-ausscheiden', label: 'Glücksrad mit Ausscheiden', subtitle: 'Der Letzte im Rad gewinnt', icon: 'elimination' },
+   ],
+   it: [
+     SANTA.it,
+-    { path: '/generatore-di-squadre-casuali', label: 'Generatore di squadre', subtitle: 'Squadre uguali, formate a caso', icon: 'teams' },
+-    { path: '/ordine-casuale', label: 'Ordine casuale', subtitle: 'Un elenco mescolato e numerato', icon: 'order' },
+-    { path: '/ruota-a-eliminazione', label: 'Ruota a eliminazione', subtitle: "A ogni giro esce un nome, vince l'ultimo", icon: 'elimination' },
++    { path: '/generatore-di-squadre-casuali', label: 'Generatore di squadre', subtitle: 'Squadre equilibrate a caso', icon: 'teams' },
++    { path: '/ordine-casuale', label: 'Ordine casuale', subtitle: 'Chi comincia per primo?', icon: 'order' },
++    { path: '/ruota-a-eliminazione', label: 'Ruota a eliminazione', subtitle: "Vince l'ultimo che resta", icon: 'elimination' },
+   ],
+   // <draw-lang nl> Dutch
+   nl: [
+     SANTA.nl,
+-    { path: '/teams-maken', label: 'Teams maken', subtitle: 'Gelijke teams, willekeurig ingedeeld', icon: 'teams' },
+-    { path: '/willekeurige-volgorde', label: 'Willekeurige volgorde', subtitle: 'Een lijst, gehusseld en genummerd', icon: 'order' },
++    { path: '/teams-maken', label: 'Teams maken', subtitle: 'Gelijke teams, willekeurig', icon: 'teams', tiny: 'Teams' },
++    { path: '/willekeurige-volgorde', label: 'Willekeurige volgorde', subtitle: 'Wie mag er eerst?', icon: 'order' },
+   ],
+   // </draw-lang nl>
+   // <draw-lang pl> Polish
+   pl: [
+     SANTA.pl,
+-    { path: '/losowanie-druzyn', label: 'Losowanie drużyn', subtitle: 'Równe drużyny z listy imion', icon: 'teams' },
+-    { path: '/losowa-kolejnosc', label: 'Losowa kolejność', subtitle: 'Lista przetasowana i ponumerowana', icon: 'order' },
++    { path: '/losowanie-druzyn', label: 'Losowanie drużyn', subtitle: 'Równe drużyny z listy imion', icon: 'teams', tiny: 'Drużyny' },
++    { path: '/losowa-kolejnosc', label: 'Losowa kolejność', subtitle: 'Kto zaczyna?', icon: 'order' },
+   ],
+   // </draw-lang pl>
+   // <draw-lang tr> Turkish
+   tr: [
+     SANTA.tr,
+-    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams' },
+-    { path: '/rastgele-siralama', label: 'Rastgele sıralama', subtitle: 'Karıştırılmış, numaralı bir liste', icon: 'order' },
++    { path: '/rastgele-takim-olusturma', label: 'Takım oluşturma', subtitle: 'Kurayla eşit takımlar', icon: 'teams', tiny: 'Takımlar' },
++    { path: '/rastgele-siralama', label: 'Rastgele sıralama', subtitle: 'İlk kim başlıyor?', icon: 'order' },
+   ],
+   // </draw-lang tr>
+   // <draw-lang ru> Russian
+   ru: [
+     SANTA.ru,
+-    { path: '/razdelit-na-komandy', label: 'Разделить на команды', subtitle: 'Равные команды по жребию', icon: 'teams' },
+-    { path: '/peremeshat-spisok', label: 'Перемешать список', subtitle: 'Случайный порядок с номерами', icon: 'order' },
++    { path: '/razdelit-na-komandy', label: 'Разделить на команды', subtitle: 'Равные команды по жребию', icon: 'teams', short: 'Деление на команды', tiny: 'Команды' },
++    { path: '/peremeshat-spisok', label: 'Перемешать список', subtitle: 'Кто идёт первым?', icon: 'order' },
+   ],
+   // </draw-lang ru>
+   uk: [SANTA.uk],
+@@ -148,31 +169,31 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
+   ro: [SANTA.ro],
+   // <draw-lang ja> Japanese
+   ja: [
+-    { path: '/chiimu-wake', label: 'チーム分け', subtitle: '同じ人数のチームをランダムに作成', icon: 'teams' },
+-    { path: '/junban-kime', label: '順番決め', subtitle: 'リストをシャッフルして番号順に', icon: 'order' },
++    { path: '/chiimu-wake', label: 'チーム分け', subtitle: '同じ人数でランダムに分ける', icon: 'teams' },
++    { path: '/junban-kime', label: '順番決め', subtitle: '発表や順番をシャッフル', icon: 'order' },
+   ],
+   // </draw-lang ja>
+   // <draw-lang ko> Korean
+   ko: [
+-    { path: '/tim-nanugi', label: '팀 나누기', subtitle: '인원을 맞춰 무작위로 팀 구성', icon: 'teams' },
+-    { path: '/sunseo-jeonghagi', label: '순서 정하기', subtitle: '목록을 섞어 번호 순서대로', icon: 'order' },
++    { path: '/tim-nanugi', label: '팀 나누기', subtitle: '같은 인원으로 무작위 편성', icon: 'teams' },
++    { path: '/sunseo-jeonghagi', label: '순서 정하기', subtitle: '누가 먼저 할지 정하기', icon: 'order' },
+   ],
+   // </draw-lang ko>
+   // <draw-lang vi> Vietnamese
+   vi: [
+-    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau, chia ngẫu nhiên', icon: 'teams' },
+-    { path: '/sap-xep-ngau-nhien', label: 'Sắp xếp ngẫu nhiên', subtitle: 'Danh sách xáo trộn, có đánh số', icon: 'order' },
++    { path: '/chia-nhom-ngau-nhien', label: 'Chia nhóm ngẫu nhiên', subtitle: 'Các nhóm đều nhau', icon: 'teams', short: 'Chia nhóm', tiny: 'Chia nhóm' },
++    { path: '/sap-xep-ngau-nhien', label: 'Sắp xếp ngẫu nhiên', subtitle: 'Ai lên trước?', icon: 'order' },
+   ],
+   // </draw-lang vi>
+   // <draw-lang id> Indonesian
+   id: [
+-    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, diundi acak', icon: 'teams' },
+-    { path: '/acak-urutan', label: 'Acak urutan', subtitle: 'Daftar diacak dan diberi nomor', icon: 'order' },
++    { path: '/bagi-kelompok', label: 'Bagi kelompok', subtitle: 'Kelompok sama besar, acak', icon: 'teams', tiny: 'Kelompok' },
++    { path: '/acak-urutan', label: 'Acak urutan', subtitle: 'Siapa maju duluan?', icon: 'order' },
+   ],
+   // </draw-lang id>
+ };
+ 
+-/** The tools present in every language, with the address of their English page, ordered by search traffic. */
++/** The tools present in every language, with the address of their English page. */
+ export const buildToolLinks = (t: Translations): ToolLink[] => [
+   { path: '/', label: t.navSpinWheel, icon: 'wheel' },
+   { path: '/wheel-of-names', label: t.navWheelOfNames, subtitle: t.navWheelOfNamesSubtitle, icon: 'names' },
+@@ -197,8 +218,67 @@ export const homePath = (lang: string): string => LOCAL_PATHS[lang]?.['/'] ?? ME
+ export const localPath = (lang: string, path: string): string =>
+   path === '/' ? homePath(lang) : LOCAL_PATHS[lang]?.[path] ?? path;
+ 
+-/** Every tool of the menu, labelled in the language of `t`, each pointing to its page in `lang`. */
++// Order of the tools inside the panel and the footer: by family, the most
++// searched first in each.
++const ORDER: ToolIconName[] = [
++  'santa',
++  'wheel', 'weighted', 'names', 'number', 'elimination', 'presentation',
++  'yesno', 'coin', 'decision',
++  'teams', 'order', 'classroom',
++  'truth', 'bottle', 'party', 'fantasy',
++  'giveaway', 'rules',
++];
++const rank = (icon: ToolIconName) => ORDER.indexOf(icon);
++
++/** Every tool, labelled in the language of `t`, each pointing to its page in `lang`, with its short texts; ordered by family. */
+ export const toolLinks = (t: Translations, lang: string): ToolLink[] => {
+-  const base = buildToolLinks(t).map((l) => ({ ...l, path: localPath(lang, l.path) }));
+-  return [...base.slice(0, 3), ...(EXTRA_TOOLS[lang] ?? []), ...base.slice(3)];
++  const words = NAV_WORDS[lang] ?? NAV_WORDS.en;
++  const common = buildToolLinks(t).map((l): ToolLink => ({
++    ...l,
++    path: localPath(lang, l.path),
++    label: words.label?.[l.icon] ?? l.label,
++    subtitle: words.sub[l.icon as CommonTool] ?? l.subtitle,
++    // the home page of every language is written in it
++    local: lang === 'en' || l.path === '/' || !!LOCAL_PATHS[lang]?.[l.path],
++  }));
++  const extra = (EXTRA_TOOLS[lang] ?? []).map((l): ToolLink => ({ ...l, local: true }));
++  return [...common, ...extra]
++    .map((l) => ({ ...l, short: l.short ?? words.bar?.[l.icon], tiny: l.tiny ?? words.tiny?.[l.icon] }))
++    .sort((a, b) => rank(a.icon) - rank(b.icon));
++};
++
++// The pills of the bar after the Secret Santa: the first three of this list
++// that have a page written in the visitor's language. The order comes from
++// Search Console (10 Dec 2026): the percentage wheel brings 62 % of the
++// clicks, the yes/no wheel the most impressions, then the giveaway pickers.
++const FEATURED: ToolIconName[] = ['weighted', 'yesno', 'giveaway', 'names', 'truth', 'teams', 'number', 'coin', 'decision', 'order'];
++
++/** The tools shown as pills in the bar: three at most, each with a page in the visitor's language. */
++export const featuredTools = (links: ToolLink[]): ToolLink[] =>
++  FEATURED.map((icon) => links.find((l) => l.icon === icon && l.local))
++    .filter((l): l is ToolLink => !!l)
++    .slice(0, 3);
++
++/** The phone's row of shortcuts: the Secret Santa in season, the featured tools, and the wheel itself where a language has fewer than three of them. Four at most. */
++export const shortcutTools = (links: ToolLink[], santa: boolean): ToolLink[] => {
++  const featured = featuredTools(links);
++  const wheel = featured.length < 3 ? links.filter((l) => l.icon === 'wheel') : [];
++  const hat = santa ? links.filter((l) => l.icon === 'santa') : [];
++  return [...hat, ...wheel, ...featured].slice(0, 4);
++};
++
++export interface ToolGroup { family: ToolFamily; title: string; tools: ToolLink[] }
++
++/**
++ * The tools of the panel by family (draw, decide, groups, games, giveaways),
++ * each under its heading. In season the Secret Santa is left out: it has its
++ * own tile above the groups; the rest of the year it sits with the groups.
++ */
++export const toolGroups = (links: ToolLink[], lang: string, santa: boolean): ToolGroup[] => {
++  const words = NAV_WORDS[lang] ?? NAV_WORDS.en;
++  const families: ToolFamily[] = ['draw', 'decide', 'groups', 'games', 'giveaways'];
++  const family = (l: ToolLink): ToolFamily => (l.icon === 'santa' ? 'groups' : TOOL_FAMILY[l.icon]);
++  return families
++    .map((f, i) => ({ family: f, title: words.fam[i], tools: links.filter((l) => family(l) === f && !(santa && l.icon === 'santa')) }))
++    .filter((g) => g.tools.length > 0);
+ };
+diff --git a/src/i18n/navWords.ts b/src/i18n/navWords.ts
+new file mode 100644
+index 0000000..2b6f04a
+--- /dev/null
++++ b/src/i18n/navWords.ts
+@@ -0,0 +1,254 @@
++// Words of the top bar and of the "More tools" panel, in the 22 languages:
++// the headings of the families, one line under each tool, the shorter labels
++// of the bar's pills and the one or two words of the phone's shortcuts.
++// The tools' full labels stay where they were (lib/i18n.ts, i18n/ui/*.ts and,
++// for the tools a few languages have, i18n/nav.ts).
++import type { ToolIconName } from '@/components/ToolIcon';
++
++/** The tools present in every language. */
++export type CommonTool =
++  | 'wheel' | 'weighted' | 'names' | 'number' | 'yesno' | 'coin' | 'decision'
++  | 'classroom' | 'truth' | 'bottle' | 'party' | 'giveaway';
++
++export interface NavWords {
++  /** Headings of the panel: draw, decide, groups, games, giveaways. */
++  fam: [string, string, string, string, string];
++  /** One line under each tool: what it does, in the visitor's words. */
++  sub: Record<CommonTool, string>;
++  /** Label in the bar, where the menu's label is long (18 characters at most). */
++  bar?: Partial<Record<ToolIconName, string>>;
++  /** One or two words under the glyph, in the phone's row of shortcuts. */
++  tiny?: Partial<Record<ToolIconName, string>>;
++  /** A label of the menu written here instead of lib/i18n.ts (English: sentence case). */
++  label?: Partial<Record<ToolIconName, string>>;
++}
++
++export const NAV_WORDS: Record<string, NavWords> = {
++  en: {
++    fam: ['Wheels', 'Decisions', 'Groups', 'Games', 'Giveaways'],
++    sub: {
++      wheel: 'Any list, one random pick', weighted: 'Set the odds of each slice', names: 'Pick a name at random',
++      number: 'Random numbers, any range', yesno: 'One spin, one answer', coin: 'Heads or tails, instantly',
++      decision: 'Can’t choose? Let it pick', classroom: 'Pick a student at random', truth: 'Questions and dares to spin',
++      bottle: 'The party classic, online', party: 'Party games on a wheel', giveaway: 'Draw a winner from a list',
++    },
++    label: {
++      wheel: 'Spin the wheel', names: 'Wheel of names', yesno: 'Yes or no wheel', coin: 'Coin flip', decision: 'Decision wheel',
++      number: 'Number picker', giveaway: 'Giveaway picker', classroom: 'Classroom picker', truth: 'Truth or dare',
++      party: 'Party wheel', bottle: 'Spin the bottle',
++    },
++    bar: { weighted: 'Percentage wheel' },
++    tiny: { weighted: 'Percentages', yesno: 'Yes / no', giveaway: 'Giveaway' },
++  },
++  fr: {
++    fam: ['Tirages', 'Décisions', 'Groupes', 'Jeux', 'Concours'],
++    sub: {
++      wheel: 'Une liste, un nom au hasard', weighted: 'Un pourcentage par part', names: 'Des prénoms sur une roue',
++      number: 'Des numéros tirés au sort', yesno: 'Une question, une réponse', coin: 'Une pièce lancée en ligne',
++      decision: 'Pour trancher sans débat', classroom: 'Un élève désigné au hasard', truth: 'Des questions et des défis',
++      bottle: 'Le classique des soirées', party: 'Jeux et défis de soirée', giveaway: 'Tirez au sort votre gagnant',
++    },
++    bar: { weighted: 'Roue pourcentage' },
++    tiny: { weighted: 'Pourcentage', yesno: 'Oui / non', giveaway: 'Concours' },
++  },
++  es: {
++    fam: ['Ruletas', 'Decisiones', 'Grupos', 'Juegos', 'Sorteos'],
++    sub: {
++      wheel: 'Una lista, un nombre al azar', weighted: 'Un porcentaje por opción', names: 'Elige un nombre al azar',
++      number: 'Números sorteados al azar', yesno: 'Una pregunta, una respuesta', coin: 'Lanza una moneda en línea',
++      decision: 'Para cuando no te decides', classroom: 'Para preguntar en clase', truth: 'Preguntas y retos',
++      bottle: 'El clásico de las fiestas', party: 'Juegos y retos de fiesta', giveaway: 'Elige al ganador al azar',
++    },
++    bar: { weighted: 'Ruleta porcentajes' },
++    tiny: { weighted: 'Porcentajes', yesno: 'Sí / no', names: 'Nombres' },
++  },
++  pt: {
++    fam: ['Roletas', 'Decisões', 'Grupos', 'Jogos', 'Sorteios'],
++    sub: {
++      wheel: 'Uma lista, um nome sorteado', weighted: 'Uma porcentagem por opção', names: 'Sorteie um nome da lista',
++      number: 'Números sorteados na hora', yesno: 'Uma pergunta, uma resposta', coin: 'Jogue uma moeda online',
++      decision: 'Para quando bate a dúvida', classroom: 'Um aluno sorteado na hora', truth: 'Perguntas e desafios',
++      bottle: 'O clássico das festas', party: 'Jogos e desafios de festa', giveaway: 'Sorteie o ganhador da lista',
++    },
++    bar: { weighted: 'Roleta porcentagem' },
++    tiny: { weighted: 'Porcentagem', yesno: 'Sim / não', names: 'Nomes' },
++  },
++  de: {
++    fam: ['Glücksräder', 'Entscheidungen', 'Gruppen', 'Spiele', 'Gewinnspiele'],
++    sub: {
++      wheel: 'Eine Liste, ein Gewinner', weighted: 'Ein Prozentwert pro Feld', names: 'Einen Namen auslosen',
++      number: 'Zahlen im Wunschbereich', yesno: 'Eine Frage, eine Antwort', coin: 'Kopf oder Zahl, sofort',
++      decision: 'Wenn die Wahl schwerfällt', classroom: 'Wer kommt dran?', truth: 'Fragen und Aufgaben',
++      bottle: 'Der Partyklassiker, online', party: 'Partyspiele am Rad', giveaway: 'Gewinner fair auslosen',
++    },
++    bar: { weighted: 'Prozentrad', names: 'Namenrad' },
++    tiny: { weighted: 'Prozent', yesno: 'Ja / Nein', names: 'Namen' },
++  },
++  it: {
++    fam: ['Ruote', 'Decisioni', 'Gruppi', 'Giochi', 'Giveaway'],
++    sub: {
++      wheel: 'Una lista, un nome a caso', weighted: 'Una percentuale per spicchio', names: 'Estrai un nome a caso',
++      number: 'Numeri estratti a caso', yesno: 'Una domanda, una risposta', coin: 'Lancia una moneta online',
++      decision: 'Quando non sai scegliere', classroom: 'Chi viene interrogato?', truth: 'Domande e sfide',
++      bottle: 'Il classico delle feste', party: 'Giochi e sfide per la serata', giveaway: 'Estrai il vincitore',
++    },
++    bar: { weighted: 'Ruota percentuali' },
++    tiny: { weighted: 'Percentuali', yesno: 'Sì / no', names: 'Nomi' },
++  },
++  ja: {
++    fam: ['ルーレット', '決める', 'グループ', 'ゲーム', 'プレゼント企画'],
++    sub: {
++      wheel: 'リストからランダムに1つ', weighted: '項目ごとに当たる確率を設定', names: '名前をランダムに選ぶ',
++      number: '範囲を決めて数字を抽選', yesno: '質問ひとつ、答えひとつ', coin: '表か裏か、すぐに決まる',
++      decision: '迷ったときはおまかせ', classroom: '生徒をランダムに指名', truth: '質問とお題で盛り上がる',
++      bottle: 'パーティーの定番ゲーム', party: '飲み会やパーティーのお題', giveaway: '当選者を公平に抽選',
++    },
++    tiny: { number: '乱数' },
++  },
++  ko: {
++    fam: ['돌림판', '결정', '그룹', '게임', '경품 추첨'],
++    sub: {
++      wheel: '목록에서 하나를 무작위로', weighted: '항목마다 확률을 설정', names: '이름을 무작위로 뽑기',
++      number: '범위를 정해 숫자 추첨', yesno: '질문 하나, 답 하나', coin: '앞면 또는 뒷면, 바로 결정',
++      decision: '고민될 땐 돌림판에게', classroom: '발표할 학생을 무작위로', truth: '질문과 미션으로 즐기기',
++      bottle: '파티의 단골 게임', party: '모임을 살리는 게임과 벌칙', giveaway: '당첨자를 공정하게 추첨',
++    },
++  },
++  zh: {
++    fam: ['转盘', '做决定', '小组', '游戏', '抽奖活动'],
++    sub: {
++      wheel: '输入名单，随机选一个', weighted: '为每个选项设置概率', names: '随机抽取一个名字',
++      number: '设定范围，随机抽号', yesno: '一个问题，一个答案', coin: '正面还是反面，马上揭晓',
++      decision: '拿不定主意时让它选', classroom: '随机抽一名学生回答', truth: '真心话和大冒险题目',
++      bottle: '聚会经典游戏', party: '聚会游戏和小挑战', giveaway: '公平抽出中奖者',
++    },
++    tiny: { wheel: '转盘' },
++  },
++  ru: {
++    fam: ['Жребий', 'Решения', 'Группы', 'Игры', 'Розыгрыши'],
++    sub: {
++      wheel: 'Список — и случайный выбор', weighted: 'Шансы задаёте вы', names: 'Случайное имя из списка',
++      number: 'Числа в нужном диапазоне', yesno: 'Один вопрос — один ответ', coin: 'Монетка онлайн',
++      decision: 'Когда трудно выбрать', classroom: 'Случайный ученик', truth: 'Вопросы и задания',
++      bottle: 'Классика любой вечеринки', party: 'Игры для компании', giveaway: 'Честный выбор победителя',
++    },
++    bar: { teams: 'Деление на команды' },
++    tiny: { teams: 'Команды', number: 'Числа' },
++  },
++  pl: {
++    fam: ['Losowanie', 'Decyzje', 'Grupy', 'Gry', 'Konkursy'],
++    sub: {
++      wheel: 'Lista i jeden losowy wybór', weighted: 'Własna szansa każdego pola', names: 'Wylosuj imię z listy',
++      number: 'Liczby z wybranego zakresu', yesno: 'Pytanie i szybka odpowiedź', coin: 'Orzeł czy reszka, od razu',
++      decision: 'Gdy trudno się zdecydować', classroom: 'Kto idzie do odpowiedzi?', truth: 'Pytania i wyzwania',
++      bottle: 'Klasyk każdej imprezy', party: 'Gry i zadania na imprezę', giveaway: 'Uczciwe losowanie zwycięzcy',
++    },
++    tiny: { santa: 'Mikołajki', teams: 'Drużyny', number: 'Liczby' },
++  },
++  tr: {
++    fam: ['Çarklar', 'Kararlar', 'Gruplar', 'Oyunlar', 'Çekilişler'],
++    sub: {
++      wheel: 'Listeden rastgele bir seçim', weighted: 'Her dilime kendi şansı', names: 'Listeden rastgele bir isim',
++      number: 'Seçtiğiniz aralıkta sayılar', yesno: 'Bir soru, bir cevap', coin: 'Anında yazı mı tura mı',
++      decision: 'Karar veremediğinizde', classroom: 'Rastgele bir öğrenci', truth: 'Sorular ve görevler',
++      bottle: 'Partilerin klasiği', party: 'Parti oyunları ve görevler', giveaway: 'Kazananı adil şekilde seçin',
++    },
++    bar: { truth: 'Doğruluk cesaret' },
++    tiny: { teams: 'Takımlar', number: 'Sayılar' },
++  },
++  nl: {
++    fam: ['Raderen', 'Beslissingen', 'Groepen', 'Spellen', 'Winacties'],
++    sub: {
++      wheel: 'Een lijst, één winnaar', weighted: 'Een eigen kans per vak', names: 'Kies willekeurig een naam',
++      number: 'Getallen uit jouw bereik', yesno: 'Eén vraag, één antwoord', coin: 'Gooi online een muntje op',
++      decision: 'Als je niet kunt kiezen', classroom: 'Wie krijgt de beurt?', truth: 'Vragen en opdrachten',
++      bottle: 'De klassieker op elk feest', party: 'Spellen en opdrachten', giveaway: 'Eerlijk een winnaar trekken',
++    },
++    tiny: { santa: 'Lootjes', teams: 'Teams', number: 'Getallen' },
++  },
++  id: {
++    fam: ['Roda', 'Keputusan', 'Kelompok', 'Permainan', 'Giveaway'],
++    sub: {
++      wheel: 'Pilih acak dari daftar Anda', weighted: 'Atur peluang tiap pilihan', names: 'Pilih satu nama secara acak',
++      number: 'Angka acak dari rentang Anda', yesno: 'Satu tanya, satu jawaban', coin: 'Angka atau gambar, seketika',
++      decision: 'Saat sulit memilih', classroom: 'Tunjuk murid secara acak', truth: 'Pertanyaan dan tantangan',
++      bottle: 'Permainan klasik saat kumpul', party: 'Permainan seru untuk pesta', giveaway: 'Undi pemenang dengan adil',
++    },
++    tiny: { teams: 'Kelompok' },
++  },
++  vi: {
++    fam: ['Vòng quay', 'Quyết định', 'Nhóm', 'Trò chơi', 'Minigame'],
++    sub: {
++      wheel: 'Chọn ngẫu nhiên từ danh sách', weighted: 'Mỗi ô một tỉ lệ riêng', names: 'Chọn ngẫu nhiên một cái tên',
++      number: 'Quay số trong khoảng tùy ý', yesno: 'Một câu hỏi, một câu trả lời', coin: 'Sấp hay ngửa, biết ngay',
++      decision: 'Khi bạn khó chọn', classroom: 'Gọi ngẫu nhiên một học sinh', truth: 'Câu hỏi và thử thách',
++      bottle: 'Trò chơi tiệc tùng kinh điển', party: 'Trò chơi và thử thách vui', giveaway: 'Chọn người thắng công bằng',
++    },
++    bar: { teams: 'Chia nhóm' },
++    tiny: { teams: 'Chia nhóm', number: 'Quay số' },
++  },
++  ar: {
++    fam: ['العجلات', 'القرارات', 'المجموعات', 'الألعاب', 'المسابقات'],
++    sub: {
++      wheel: 'قائمة واحدة واختيار عشوائي', weighted: 'نسبة خاصة لكل خيار', names: 'اختيار اسم عشوائي',
++      number: 'أرقام ضمن النطاق الذي تحدده', yesno: 'سؤال واحد وجواب واحد', coin: 'صورة أم كتابة في لحظة',
++      decision: 'عندما يصعب الاختيار', classroom: 'طالب عشوائي من القائمة', truth: 'أسئلة وتحديات',
++      bottle: 'لعبة السهرات المعروفة', party: 'ألعاب وتحديات للسهرة', giveaway: 'اختيار الفائز بنزاهة',
++    },
++  },
++  th: {
++    fam: ['วงล้อ', 'ตัดสินใจ', 'กลุ่ม', 'เกม', 'แจกของรางวัล'],
++    sub: {
++      wheel: 'ใส่รายชื่อ แล้วสุ่มหนึ่งรายการ', weighted: 'กำหนดโอกาสให้แต่ละช่อง', names: 'สุ่มเลือกหนึ่งชื่อ',
++      number: 'สุ่มเลขในช่วงที่กำหนด', yesno: 'หนึ่งคำถาม หนึ่งคำตอบ', coin: 'หัวหรือก้อย รู้ผลทันที',
++      decision: 'เมื่อเลือกไม่ถูก', classroom: 'สุ่มเรียกนักเรียนหนึ่งคน', truth: 'คำถามและคำท้า',
++      bottle: 'เกมคลาสสิกในวงปาร์ตี้', party: 'เกมและคำท้าสำหรับปาร์ตี้', giveaway: 'สุ่มผู้โชคดีอย่างยุติธรรม',
++    },
++  },
++  hi: {
++    fam: ['व्हील', 'फ़ैसले', 'ग्रुप', 'गेम', 'गिवअवे'],
++    sub: {
++      wheel: 'एक सूची, एक रैंडम चुनाव', weighted: 'हर विकल्प का अपना चांस', names: 'रैंडम तरीके से एक नाम',
++      number: 'अपनी रेंज में रैंडम नंबर', yesno: 'एक सवाल, एक जवाब', coin: 'हेड या टेल, तुरंत',
++      decision: 'जब चुनना मुश्किल हो', classroom: 'रैंडम तरीके से एक छात्र', truth: 'सवाल और चुनौतियाँ',
++      bottle: 'पार्टी का पुराना खेल', party: 'पार्टी के खेल और डेयर', giveaway: 'विजेता का निष्पक्ष चुनाव',
++    },
++  },
++  uk: {
++    fam: ['Жереб', 'Рішення', 'Групи', 'Ігри', 'Розіграші'],
++    sub: {
++      wheel: 'Один зі списку навмання', weighted: 'Шанси задаєте ви', names: 'Випадкове ім’я зі списку',
++      number: 'Числа з вашого діапазону', yesno: 'Питання — і відповідь', coin: 'Орел чи решка онлайн',
++      decision: 'Коли важко обрати', classroom: 'Випадковий учень', truth: 'Запитання і завдання',
++      bottle: 'Класика будь-якої вечірки', party: 'Ігри для компанії', giveaway: 'Чесний вибір переможця',
++    },
++    tiny: { wheel: 'Колесо' },
++  },
++  sv: {
++    fam: ['Hjul', 'Beslut', 'Grupper', 'Spel', 'Utlottningar'],
++    sub: {
++      wheel: 'En lista, ett slumpat val', weighted: 'Egen chans för varje fält', names: 'Slumpa fram ett namn',
++      number: 'Tal i valfritt intervall', yesno: 'En fråga, ett svar', coin: 'Krona eller klave direkt',
++      decision: 'När du inte kan välja', classroom: 'Slumpa fram en elev', truth: 'Frågor och utmaningar',
++      bottle: 'Festklassikern, online', party: 'Lekar och utmaningar', giveaway: 'Lotta fram en vinnare',
++    },
++  },
++  cs: {
++    fam: ['Losování', 'Rozhodování', 'Skupiny', 'Hry', 'Soutěže'],
++    sub: {
++      wheel: 'Jeden seznam, jeden los', weighted: 'Vlastní šance každé volby', names: 'Vylosujte jméno ze seznamu',
++      number: 'Čísla ze zvoleného rozsahu', yesno: 'Jedna otázka, jedna odpověď', coin: 'Panna, nebo orel? Hned.',
++      decision: 'Když si nemůžete vybrat', classroom: 'Kdo půjde k tabuli?', truth: 'Otázky a úkoly',
++      bottle: 'Klasika každé párty', party: 'Hry a úkoly na večírek', giveaway: 'Férové losování výherce',
++    },
++  },
++  ro: {
++    fam: ['Roți', 'Decizii', 'Grupuri', 'Jocuri', 'Concursuri'],
++    sub: {
++      wheel: 'O listă, un nume extras', weighted: 'Șanse setate de tine', names: 'Extrage un nume din listă',
++      number: 'Numere din intervalul ales', yesno: 'O întrebare, un răspuns', coin: 'Dă cu banul online',
++      decision: 'Când nu te poți hotărî', classroom: 'Cine iese la tablă?', truth: 'Întrebări și provocări',
++      bottle: 'Clasicul petrecerilor', party: 'Jocuri și provocări', giveaway: 'Alege corect câștigătorul',
++    },
++  },
++};
+diff --git a/src/styles/nav.css b/src/styles/nav.css
+new file mode 100644
+index 0000000..d80a1ea
+--- /dev/null
++++ b/src/styles/nav.css
+@@ -0,0 +1,29 @@
++/* ============================================================================
++ * The top bar, the "More tools" panel and the phone's row of shortcuts.
++ * Loaded by HeaderIsland (and by the footer for its chips). The colours of the
++ * tools come from components/ToolIcon.tsx as --tool.
++ * ========================================================================= */
++
++/* — A tool's glyph on a chip of its paint: the same enamel as the icons of the
++     action tiles under the wheel (a rounded square, a darker foot). — */
++.tool-chip {
++  --chip: 36px;
++  display: grid;
++  place-items: center;
++  flex: none;
++  width: var(--chip);
++  height: var(--chip);
++  border-radius: calc(var(--chip) * 0.3);
++  color: #fff;
++  background: var(--tool);
++  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
++}
++.tool-chip > .tool-glyph { display: block; width: 58%; height: 58%; }
++.tool-chip.is-sm { --chip: 22px; box-shadow: inset 0 -1.5px 0 rgb(0 0 0 / 0.2); }
++.tool-chip.is-sm > .tool-glyph { width: 64%; height: 64%; }
++/* on the dark page the darkest paints (navy, graphite, aubergine) keep their
++   edge: a hairline of light instead of a different colour */
++.dark .tool-chip { box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.16); }
++.tool-glyph { flex: none; overflow: visible; }
++/* the question mark of "truth or dare" reads the other way in Arabic */
++[dir="rtl"] .glyph-flip { transform: scaleX(-1); transform-origin: 12px 12px; }
