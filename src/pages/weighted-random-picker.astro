@@ -17,12 +17,12 @@ import '@/styles/weighted.css';
 const title = "Weighted Random Picker: Spin a Wheel with Percentages";
 const description = "Give each entry its own chance, as a percentage or a weight, then spin. Check the odds with 10,000 simulated spins. Several winners, no repeats. Free.";
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions. The six
+// people ask most stay in view, in this order: can the odds be hidden, is it
+// fair, a total that is not 100, sharing, several winners (each one leaves the
+// draw), what makes it differ from an ordinary wheel. The others fold under one
+// line (FAQ_MORE), in the order the page had them.
 const FAQ = [
-  {
-    q: "What is a weighted random picker and how is it different from a normal random picker?",
-    a: "A weighted random picker assigns each entry a probability proportional to its weight, instead of equal odds for everyone. If Alice has weight 3 and Bob has weight 1, Alice is selected 75% of the time and Bob 25%. A standard random picker gives both 50%. Weighted picking is the right tool for raffles with multiple ticket holders, loyalty rewards, or any draw where some participants earned extra entries.",
-  },
   {
     q: "Can I hide the odds on the wheel?",
     a: "Yes, and that is how the wheel opens: every slice is drawn the same size, with no percentage on it, so the wheel keeps its suspense. The draw still follows the chances typed in the list, and a caption under the wheel says “Weighted wheel: odds hidden”, so nobody takes it for an even wheel. Turn on “Show the odds” under the wheel to size each slice by its chance, print the percentages and open the pie chart and the simulator. Your choice is remembered, and a shared link carries it.",
@@ -32,9 +32,23 @@ const FAQ = [
     a: "Turn on “Show the odds” under the wheel and open the Simulator view. It runs ten thousand draws against your current weights, shows the observed frequencies side by side with the expected ones, and computes a chi-squared goodness-of-fit statistic. If the p-value is above 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce.",
   },
   {
+    q: "How can I share the same weighted draw configuration with someone else?",
+    a: "Click “Share”. The picker puts your entries, weights and number of winners into a link, after the # sign, a part of an address that browsers don't send to servers. Anyone who opens that link sees your exact configuration loaded. Useful for team draws on calls, public lottery configurations, or saving a complex weighted draw for next time.",
+  },
+  {
+    q: "Can I pick multiple winners without replacement?",
+    a: "Yes. Set “Winners to draw” to any number from 1 to the number of entries. Each winner is removed from the pool and the remaining weights are re-normalized before the next draw, so no entry can win twice in the same draw. This is standard successive weighted sampling without replacement.",
+  },
+  {
+    q: "What is a weighted random picker and how is it different from a normal random picker?",
+    a: "A weighted random picker assigns each entry a probability proportional to its weight, instead of equal odds for everyone. If Alice has weight 3 and Bob has weight 1, Alice is selected 75% of the time and Bob 25%. A standard random picker gives both 50%. Weighted picking is the right tool for raffles with multiple ticket holders, loyalty rewards, or any draw where some participants earned extra entries.",
+  },
+  {
     q: "What is the maximum number of entries and the maximum weight?",
     a: "Up to 100 entries per draw, with weights from 0.01 to 9,999 each (decimals allowed). That covers raffles of up to about one million weighted tickets in total. For a longer list with equal odds, the <a class=\"link-ink\" href=\"/wheel-of-names\">wheel of names</a> takes any number of entries.",
   },
+];
+const FAQ_MORE = [
   {
     q: "Can I import a participant list from a spreadsheet?",
     a: "Yes. Open “Import / export”, choose “Paste a list” and paste any of these formats: comma-separated, tab-separated (copy-paste from Excel or Google Sheets), or one entry per line with the weight after a colon (“Alice: 3”), an equal sign (“Alice = 3”) or in parentheses (“Alice (3)”). A line that ends with “5%” is read as a percentage. Lines with no number default to 1.",
@@ -48,10 +62,6 @@ const FAQ = [
     a: "Real Wheel Picker is an independent site, and this page is built around weighted draws: every entry shows its exact percentage, chances can be typed as weights or as percentages, presets fill common weight patterns in one click, several winners can be drawn without replacement, and the 10,000-draw simulation ends with a chi-squared verdict you can show your audience. Nothing needs an account, and the whole configuration can be shared as a link.",
   },
   {
-    q: "Can I pick multiple winners without replacement?",
-    a: "Yes. Set “Winners to draw” to any number from 1 to the number of entries. Each winner is removed from the pool and the remaining weights are re-normalized before the next draw, so no entry can win twice in the same draw. This is standard successive weighted sampling without replacement.",
-  },
-  {
     q: "Can I use decimal weights, or only whole numbers?",
     a: "Both. Any positive number from 0.01 to 9,999 works, with up to two decimals — 0.5, 1.5, 2.7. Decimal weights are useful when scaling from percentages (Percent mode does it for you) or when downgrading bonus entries (a partial-eligibility entry might get weight 0.5).",
   },
@@ -59,11 +69,8 @@ const FAQ = [
     q: "Will my participant list be saved or sent to a server?",
     a: "It is never sent anywhere. The picker runs entirely in your browser. The participant list, weights and settings are stored only in your browser's local storage (so you can refresh without losing your draw) and are never transmitted to any server. We have no database of past draws and cannot see your data.",
   },
-  {
-    q: "How can I share the same weighted draw configuration with someone else?",
-    a: "Click “Share”. The picker puts your entries, weights and number of winners into a link, after the # sign, a part of an address that browsers don't send to servers. Anyone who opens that link sees your exact configuration loaded. Useful for team draws on calls, public lottery configurations, or saving a complex weighted draw for next time.",
-  },
 ];
+const FAQ_ALL = [...FAQ, ...FAQ_MORE];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -139,7 +146,7 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": FAQ.map(({ q, a }) => ({
+      "mainEntity": FAQ_ALL.map(({ q, a }) => ({
         "@type": "Question",
         "name": q,
         "acceptedAnswer": { "@type": "Answer", "text": a },
@@ -314,7 +321,20 @@ const ALGORITHM = [
             "Re-rolling on tie-breaks (it introduces a bias against the last entry), using <code>Math.random()</code> (a pseudo-random generator that is not designed to be unpredictable), and modulo bias on the random integer (<code>u × total</code> is used instead of <code>int % total</code>).",
           ]}
         />
-        <BandFaq title="Frequently asked questions" items={FAQ} />
+        <BandFaq title="Frequently asked questions" items={FAQ}>
+          {/* the other questions, folded: one line that opens the list (as on the Secret Santa pages) */}
+          <details class="faq-more">
+            <summary>All questions ({FAQ_ALL.length})</summary>
+            <div class="faq">
+              {FAQ_MORE.map(({ q, a }) => (
+                <details>
+                  <summary>{q}</summary>
+                  <p set:html={a} />
+                </details>
+              ))}
+            </div>
+          </details>
+        </BandFaq>
         <BandLinks
           title="Related tools"
           tint="gold"

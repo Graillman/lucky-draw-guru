@@ -15,7 +15,12 @@
 //  5. the note said once at the switch, after the first chance typed;
 //  6. the spin: with the odds hidden and with the odds shown, the slice under
 //     the pointer when the wheel stops is the winner written on the ticket,
-//     and the ticket prints the chance only while the switch is on.
+//     and the ticket prints the chance only while the switch is on;
+//  7. the board left of the wheel on a computer: three steps and the one-tap
+//     examples (which are no longer in the panel there), then the results,
+//     newest first, with the chance only while the switch is on; Clear and
+//     Undo; the wheel does not move by a pixel whatever the board holds; on a
+//     phone the examples stay in the panel and the results follow the list.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -248,6 +253,90 @@ console.log(`\n6. ${SPINS} spins with the odds hidden, ${SPINS} with the odds sh
     ok(noteOk === SPINS, shown ? 'the ticket prints the winner\'s chance' : 'the ticket prints no chance, and says the wheel is weighted', `${notes}/${SPINS} tickets with a number`);
   }
   await ctx.close();
+}
+
+// ── 7. The board ────────────────────────────────────────────────────────────
+console.log('\n7. The board, left of the wheel');
+{
+  const shown = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'), sel);
+  const wheel = (p) => p.evaluate(() => { const r = document.querySelector('.wheel-root').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100).join(' '); });
+  const board = (p) => p.evaluate(() => ({
+    rows: [...document.querySelectorAll('.wp-board .wp-result')].map((li) => ({ n: li.querySelector('.wp-result-n').textContent, name: li.querySelector('.wp-result-name').textContent.trim(), meta: li.querySelector('.wp-result-meta').textContent })),
+    steps: document.querySelectorAll('.wp-board .wp-steps li').length,
+    count: document.querySelector('.wp-board .wp-count')?.textContent ?? null,
+  }));
+  const spin = async (p, launch) => {
+    await click(p, launch);
+    await p.waitForSelector('.ws-result .ticket-name', { timeout: 30000 });
+    await p.waitForTimeout(300);
+    const name = await p.evaluate(() => document.querySelector('.ws-result .ticket-name').textContent.trim());
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.ws-result', { state: 'detached', timeout: 5000 }).catch(() => {});
+    return name;
+  };
+
+  // a computer
+  const ctx = await fresh();
+  const p = await open(ctx);
+  const place = await p.evaluate(() => {
+    const b = document.querySelector('.wp-board .wp-board-card').getBoundingClientRect(), w = document.querySelector('.wheel-root').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect();
+    return { left: b.right <= w.left, top: Math.abs(b.top - a.top), width: Math.abs(b.width - a.width), inside: b.bottom <= window.innerHeight };
+  });
+  ok(place.left && place.top < 0.5 && place.width < 0.5 && place.inside, 'the board stands left of the wheel, its top on the panel\'s top, as wide as the panel', JSON.stringify(place));
+  const b0 = await board(p);
+  ok(b0.steps === 3 && b0.rows.length === 0, 'before the first spin: three steps, no result');
+  ok(await shown(p, '.wp-board .wp-examples button') && !(await shown(p, '.wp-panel .wp-examples button')), 'the examples are on the board, and only there');
+  const at0 = await wheel(p);
+  const first = (await state(p)).rows;
+  await click(p, '.wp-board .wp-examples button:not([aria-pressed="true"])');
+  await p.waitForTimeout(300);
+  ok(JSON.stringify((await state(p)).rows) !== JSON.stringify(first), 'one tap on an example fills the wheel');
+  if ((await state(p)).on) { await click(p, '.wp-switch input'); await p.waitForTimeout(300); }
+  const w1 = await spin(p, '.ws-launch-desk .btn-launch');
+  const w2 = await spin(p, '.ws-launch-desk .btn-launch');
+  let b = await board(p);
+  ok(b.rows.length === 2 && b.rows[0].name === w2 && b.rows[1].name === w1 && b.rows[0].n === '2' && b.count === '2' && b.steps === 0,
+    'after two spins: the results, numbered, newest first, with the names the tickets printed', b.rows.map((r) => `${r.n} ${r.name}`).join(' · '));
+  ok(b.rows.every((r) => /\d/.test(r.meta) && !/%/.test(r.meta)), 'odds hidden: each result gives its time and no chance', b.rows[0].meta);
+  await click(p, '.wp-switch input');
+  await p.waitForTimeout(300);
+  b = await board(p);
+  ok(b.rows.every((r) => /%/.test(r.meta)), 'odds shown: each result gives the chance its slice had', b.rows[0].meta);
+  ok(await shown(p, '.wp-board .wp-examples button'), 'the examples stay on the board while the list is still an example');
+  // many results: the list scrolls inside the board, the board stays inside the window
+  for (let k = 0; k < 24; k++) await spin(p, '.ws-launch-desk .btn-launch');
+  const many = await p.evaluate(() => { const m = document.querySelector('.wp-board .wp-results'), c = document.querySelector('.wp-board-card').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect(); return { rows: m.children.length, scrolls: m.scrollHeight > m.clientHeight + 1, bottom: Math.round((a.bottom - c.bottom) * 100) / 100, tools: document.querySelector('.wp-board-tools').getBoundingClientRect().bottom <= c.bottom }; });
+  ok(many.rows === 26 && many.scrolls && many.bottom >= 40 && many.tools, '26 results: the list scrolls inside the board, its tools in view; the board ends 40 px above the panel\'s end (the corner is the consent message\'s)', JSON.stringify(many));
+  ok(await wheel(p) === at0, 'the wheel has not moved by a hundredth of a pixel', at0);
+  // Clear, then Undo
+  await click(p, '.wp-board-tools button:last-child');
+  await p.waitForTimeout(250);
+  b = await board(p);
+  const note = await p.evaluate(() => document.querySelector('.wp-board [role="status"]')?.textContent ?? null);
+  ok(b.rows.length === 0 && !!note, 'Clear empties the results at once and says so', note ?? '');
+  await click(p, '.wp-board [role="status"] button');
+  await p.waitForTimeout(250);
+  b = await board(p);
+  ok(b.rows.length === 26 && b.rows[0].n === '26', 'Undo brings them back, with their numbers');
+  await click(p, '.wp-board-tools button:last-child');
+  await p.waitForTimeout(250);
+  const again = await spin(p, '.ws-launch-desk .btn-launch');
+  b = await board(p);
+  ok(b.rows.length === 1 && b.rows[0].n === '1' && b.rows[0].name === again, 'cleared, then a spin: the numbering starts again at 1');
+  ok(await wheel(p) === at0, 'nor has the wheel moved after all that');
+  await ctx.close();
+
+  // a phone: no left column
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const q = await open(pctx);
+  ok(!(await shown(q, '.wp-board')) && await shown(q, '.wp-panel .wp-examples button'), 'on a phone: no board before a spin, the examples are in the panel');
+  const pw = await spin(q, '.ws-launch-mobile .btn-launch');
+  const after = await q.evaluate(() => {
+    const c = document.querySelector('.wp-board-card').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect();
+    return { under: c.top >= a.bottom, name: document.querySelector('.wp-board .wp-result-name')?.textContent.trim(), wide: c.right <= window.innerWidth && c.left >= 0, ex: [...document.querySelectorAll('.wp-board .wp-examples button')].some((e) => e.getClientRects().length > 0) };
+  });
+  ok(after.under && after.name === pw && after.wide && !after.ex, 'after a spin: the results follow the list, inside the screen', JSON.stringify(after));
+  await pctx.close();
 }
 
 await browser.close();

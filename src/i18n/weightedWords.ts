@@ -115,7 +115,22 @@ export interface WeightedWords {
   importedNone: string;
   undo: string;
 
-  /** At the end of the panel: where the draw is made (the trust line), and the link to the method further down the page. */
+  // ── The board, left of the wheel on a computer ──
+  /** Before the first spin: its title, then three steps written for this tool (the slices and their chances, the spin, the winner). */
+  howTitle: string;
+  steps: readonly [string, string, string];
+  /** From the first spin on: its title, and the number of draws read aloud beside it. */
+  resultsTitle: string;
+  resultsCount: (n: number) => string;
+  /** The word that empties the results (the word the home wheel uses for its own), and what the note says once done. */
+  resultsClear: string;
+  resultsCleared: string;
+  /** The results as a file: number of the draw, when, who won, the chance that slice had (written only while the odds are shown). */
+  resultsHead: readonly [string, string, string, string];
+  resultsFile: string;
+
+  /** At the end of the panel: where the draw is made (the trust line), and the link to the section of the page where the
+   *  visitor checks it (its words are that section's title, shortened: "How it works" is the board's title). */
   trust: string;
   trustLink: string;
   /** Under the winner's name while the odds are shown: the chance that slice had (`p` ends with the percent sign). */
@@ -196,8 +211,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n === 1 ? "1 slice imported." : `${n} slices imported.`), importedNone: "No slice found in this file.",
     undo: "Undo",
 
+    howTitle: "How it works",
+    steps: ["Name the slices and give each one its chance.", "Spin the wheel.", "The winner shows up here."],
+    resultsTitle: "Results", resultsCount: (n) => (n === 1 ? "1 draw" : `${n} draws`),
+    resultsClear: "Clear", resultsCleared: "Results cleared.",
+    resultsHead: ["No.", "Timestamp", "Winner", "Chance (%)"], resultsFile: "percentage-wheel-results",
+
     trust: "Cryptographic draw, made in your browser.",
-    trustLink: "How it works",
+    trustLink: "Verify it yourself",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Unequal odds, not shown on the wheel",
 
     pasteTitle: "Paste a list",
@@ -263,8 +284,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n > 1 ? `${n} parts importées.` : "1 part importée."), importedNone: "Aucune part trouvée dans ce fichier.",
     undo: "Annuler",
 
+    howTitle: "Comment ça marche",
+    steps: ["Nommez les parts et donnez à chacune sa chance.", "Lancez la roue.", "Le gagnant s’affiche ici."],
+    resultsTitle: "Résultats", resultsCount: (n) => (n > 1 ? `${n} tirages` : `${n} tirage`),
+    resultsClear: "Effacer", resultsCleared: "Résultats effacés.",
+    resultsHead: ["N°", "Horodatage", "Gagnant", "Chance (%)"], resultsFile: "roue-pourcentage-resultats",
+
     trust: "Tirage cryptographique, fait dans votre navigateur.",
-    trustLink: "Comment ça marche",
+    trustLink: "Vérifiez-le vous-même",
     chanceNote: (p) => `Chance${NN}: ${p}`, videoCaption: "Chances inégales, non affichées sur la roue",
 
     pasteTitle: "Coller une liste",
@@ -330,8 +357,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n === 1 ? "1 porción importada." : `${n} porciones importadas.`), importedNone: "No se ha encontrado ninguna porción en este archivo.",
     undo: "Deshacer",
 
+    howTitle: "Cómo funciona",
+    steps: ["Pon nombre a las porciones y dale a cada una su probabilidad.", "Gira la ruleta.", "El ganador aparece aquí."],
+    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteo" : `${n} sorteos`),
+    resultsClear: "Borrar", resultsCleared: "Resultados borrados.",
+    resultsHead: ["N.º", "Fecha y hora", "Ganador", "Probabilidad (%)"], resultsFile: "ruleta-porcentajes-resultados",
+
     trust: "Sorteo criptográfico, hecho en tu navegador.",
-    trustLink: "Cómo funciona",
+    trustLink: "Compruébalo tú mismo",
     chanceNote: (p) => `Probabilidad: ${p}`, videoCaption: "Probabilidades desiguales, no mostradas",
 
     pasteTitle: "Pegar una lista",
@@ -397,8 +430,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n === 1 ? "1 fatia importada." : `${n} fatias importadas.`), importedNone: "Nenhuma fatia encontrada neste arquivo.",
     undo: "Desfazer",
 
+    howTitle: "Como funciona",
+    steps: ["Dê um nome às fatias e defina a chance de cada uma.", "Gire a roleta.", "O ganhador aparece aqui."],
+    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteio" : `${n} sorteios`),
+    resultsClear: "Limpar", resultsCleared: "Resultados apagados.",
+    resultsHead: ["Nº", "Data e hora", "Ganhador", "Chance (%)"], resultsFile: "roleta-porcentagem-resultados",
+
     trust: "Sorteio criptográfico, feito no seu navegador.",
-    trustLink: "Como funciona",
+    trustLink: "Confira você mesmo",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Chances diferentes, não mostradas na roleta",
 
     pasteTitle: "Colar uma lista",
@@ -464,8 +503,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n === 1 ? "1 Feld importiert." : `${n} Felder importiert.`), importedNone: "In dieser Datei wurde kein Feld gefunden.",
     undo: "Rückgängig",
 
+    howTitle: "So funktioniert’s",
+    steps: ["Benenne die Felder und gib jedem seine Chance.", "Dreh das Rad.", "Der Gewinner erscheint hier."],
+    resultsTitle: "Ergebnisse", resultsCount: (n) => (n === 1 ? "1 Ziehung" : `${n} Ziehungen`),
+    resultsClear: "Löschen", resultsCleared: "Ergebnisse gelöscht.",
+    resultsHead: ["Nr.", "Zeitpunkt", "Gewinner", "Chance (%)"], resultsFile: "gluecksrad-prozent-ergebnisse",
+
     trust: "Kryptografische Ziehung, direkt in deinem Browser.",
-    trustLink: "So funktioniert’s",
+    trustLink: "Prüf es selbst",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Ungleiche Chancen, auf dem Rad nicht angezeigt",
 
     pasteTitle: "Liste einfügen",
@@ -531,8 +576,14 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     imported: (n) => (n === 1 ? "1 spicchio importato." : `${n} spicchi importati.`), importedNone: "Nessuno spicchio trovato in questo file.",
     undo: "Annulla",
 
+    howTitle: "Come funziona",
+    steps: ["Dai un nome agli spicchi e a ciascuno la sua probabilità.", "Gira la ruota.", "Il vincitore compare qui."],
+    resultsTitle: "Risultati", resultsCount: (n) => (n === 1 ? "1 estrazione" : `${n} estrazioni`),
+    resultsClear: "Cancella", resultsCleared: "Risultati cancellati.",
+    resultsHead: ["N.", "Data e ora", "Vincitore", "Probabilità (%)"], resultsFile: "ruota-percentuali-risultati",
+
     trust: "Estrazione crittografica, fatta nel tuo browser.",
-    trustLink: "Come funziona",
+    trustLink: "Verificalo tu stesso",
     chanceNote: (p) => `Probabilità: ${p}`, videoCaption: "Probabilità diverse, non mostrate sulla ruota",
 
     pasteTitle: "Incolla un elenco",
