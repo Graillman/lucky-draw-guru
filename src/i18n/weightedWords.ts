@@ -88,6 +88,8 @@ export interface WeightedWords {
   exPrizes: string;
   exNames: string;
   exYesNo: string;
+  /** The Christmas example, offered in season only (isSantaSeason). */
+  exXmas: string;
   winnersLabel: string;
   fewer: string;
   more: string;
@@ -141,6 +143,8 @@ export interface WeightedWords {
   prizes: ExampleList;
   names: ExampleList;
   yesNo: ExampleList;
+  /** A Christmas raffle: one big present, sweets of the country, a dare, a second try. */
+  xmas: ExampleList;
 }
 
 const NN = " "; // narrow no-break space: before "%" and ":" where the language asks for one
@@ -180,7 +184,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "The wheel keeps the proportions.",
     adjust: "Adjust to 100%",
     weightHelp: "A weight of 2 gives twice the chance of a weight of 1.",
-    examples: "Examples", exPrizes: "Prizes", exNames: "First names", exYesNo: "Yes / No",
+    examples: "Examples", exPrizes: "Prizes", exNames: "First names", exYesNo: "Yes / No", exXmas: "Christmas",
     winnersLabel: "Winners to draw", fewer: "One winner fewer", more: "One more winner",
     winnersNote: "Nobody wins twice in the same draw.",
     moreOptions: "More options",
@@ -207,6 +211,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Timestamp", "Slice", "Value typed", "Chance (%)", "Winner"], yes: "Yes", no: "No", csvFile: "percentage-wheel",
 
     prizes: [["Jackpot", 5], ["Big prize", 15], ["Small prize", 30], ["Spin again", 50]],
+
+    xmas: [["Big present", 5], ["Chocolates", 25], ["Candy cane", 30], ["A dare", 15], ["Spin again", 25]],
     names: [["Alice", 40], ["Bob", 30], ["Carol", 20], ["David", 10]],
     yesNo: [["Yes", 45], ["No", 45], ["Maybe", 10]],
   },
@@ -245,7 +251,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "La roue garde les proportions.",
     adjust: `Ajuster à 100${NN}%`,
     weightHelp: "Un poids de 2 donne deux fois plus de chances qu’un poids de 1.",
-    examples: "Exemples", exPrizes: "Lots", exNames: "Prénoms", exYesNo: "Oui / Non",
+    examples: "Exemples", exPrizes: "Lots", exNames: "Prénoms", exYesNo: "Oui / Non", exXmas: "Noël",
     winnersLabel: "Gagnants à tirer", fewer: "Un gagnant de moins", more: "Un gagnant de plus",
     winnersNote: "Personne ne gagne deux fois dans le même tirage.",
     moreOptions: "Plus d’options",
@@ -272,6 +278,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Horodatage", "Part", "Valeur saisie", "Chance (%)", "Gagnant"], yes: "Oui", no: "Non", csvFile: "roue-pourcentage",
 
     prizes: [["Gros lot", 5], ["Lot moyen", 15], ["Petit lot", 30], ["Rejouez", 50]],
+
+    xmas: [["Gros cadeau", 5], ["Chocolats", 25], ["Clémentine", 30], ["Un gage", 15], ["Rejouez", 25]],
     names: [["Alice", 40], ["Bastien", 30], ["Chloé", 20], ["David", 10]],
     yesNo: [["Oui", 45], ["Non", 45], ["Peut-être", 10]],
   },
@@ -310,7 +318,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "La ruleta mantiene las proporciones.",
     adjust: `Ajustar a 100${NN}%`,
     weightHelp: "Un peso de 2 da el doble de probabilidades que un peso de 1.",
-    examples: "Ejemplos", exPrizes: "Premios", exNames: "Nombres", exYesNo: "Sí / No",
+    examples: "Ejemplos", exPrizes: "Premios", exNames: "Nombres", exYesNo: "Sí / No", exXmas: "Navidad",
     winnersLabel: "Ganadores a sortear", fewer: "Un ganador menos", more: "Un ganador más",
     winnersNote: "Nadie gana dos veces en el mismo sorteo.",
     moreOptions: "Más opciones",
@@ -337,6 +345,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Fecha y hora", "Porción", "Valor escrito", "Probabilidad (%)", "Ganador"], yes: "Sí", no: "No", csvFile: "ruleta-porcentajes",
 
     prizes: [["Gran premio", 5], ["Premio medio", 15], ["Premio menor", 30], ["Otra tirada", 50]],
+
+    xmas: [["Gran regalo", 5], ["Bombones", 25], ["Turrón", 30], ["Un reto", 15], ["Otra tirada", 25]],
     names: [["Ana", 40], ["Bruno", 30], ["Carmen", 20], ["Diego", 10]],
     yesNo: [["Sí", 45], ["No", 45], ["Quizás", 10]],
   },
@@ -375,7 +385,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "A roleta mantém as proporções.",
     adjust: "Ajustar para 100%",
     weightHelp: "Um peso 2 dá o dobro de chances de um peso 1.",
-    examples: "Exemplos", exPrizes: "Prêmios", exNames: "Nomes", exYesNo: "Sim / Não",
+    examples: "Exemplos", exPrizes: "Prêmios", exNames: "Nomes", exYesNo: "Sim / Não", exXmas: "Natal",
     winnersLabel: "Ganhadores a sortear", fewer: "Um ganhador a menos", more: "Um ganhador a mais",
     winnersNote: "Ninguém ganha duas vezes no mesmo sorteio.",
     moreOptions: "Mais opções",
@@ -402,6 +412,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Data e hora", "Fatia", "Valor digitado", "Chance (%)", "Ganhador"], yes: "Sim", no: "Não", csvFile: "roleta-porcentagem",
 
     prizes: [["1º prêmio", 5], ["2º prêmio", 15], ["Brinde", 30], ["Gire de novo", 50]],
+
+    xmas: [["Presentão", 5], ["Bombons", 25], ["Panetone", 30], ["Um desafio", 15], ["Gire de novo", 25]],
     names: [["Ana", 40], ["Bruno", 30], ["Camila", 20], ["Daniel", 10]],
     yesNo: [["Sim", 45], ["Não", 45], ["Talvez", 10]],
   },
@@ -440,7 +452,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "Das Rad behält die Verhältnisse bei.",
     adjust: `Auf 100${NN}% anpassen`,
     weightHelp: "Gewicht 2 heißt: doppelt so große Chance wie Gewicht 1.",
-    examples: "Beispiele", exPrizes: "Preise", exNames: "Vornamen", exYesNo: "Ja / Nein",
+    examples: "Beispiele", exPrizes: "Preise", exNames: "Vornamen", exYesNo: "Ja / Nein", exXmas: "Weihnachten",
     winnersLabel: "Anzahl Gewinner", fewer: "Ein Gewinner weniger", more: "Ein Gewinner mehr",
     winnersNote: "Niemand gewinnt zweimal in derselben Ziehung.",
     moreOptions: "Weitere Optionen",
@@ -467,6 +479,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Zeitpunkt", "Feld", "Eingegebener Wert", "Chance (%)", "Gewonnen"], yes: "Ja", no: "Nein", csvFile: "gluecksrad-prozent",
 
     prizes: [["Hauptgewinn", 5], ["Großer Preis", 15], ["Kleiner Preis", 30], ["Noch einmal", 50]],
+
+    xmas: [["Großes Geschenk", 5], ["Schokolade", 25], ["Plätzchen", 30], ["Eine Aufgabe", 15], ["Noch einmal", 25]],
     names: [["Anna", 40], ["Ben", 30], ["Clara", 20], ["David", 10]],
     yesNo: [["Ja", 45], ["Nein", 45], ["Vielleicht", 10]],
   },
@@ -505,7 +519,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     totalNote: "La ruota mantiene le proporzioni.",
     adjust: "Porta a 100%",
     weightHelp: "Un peso di 2 dà il doppio delle probabilità di un peso di 1.",
-    examples: "Esempi", exPrizes: "Premi", exNames: "Nomi", exYesNo: "Sì / No",
+    examples: "Esempi", exPrizes: "Premi", exNames: "Nomi", exYesNo: "Sì / No", exXmas: "Natale",
     winnersLabel: "Vincitori da estrarre", fewer: "Un vincitore in meno", more: "Un vincitore in più",
     winnersNote: "Nessuno vince due volte nella stessa estrazione.",
     moreOptions: "Altre impostazioni",
@@ -532,6 +546,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     csvHead: ["Data e ora", "Spicchio", "Valore inserito", "Probabilità (%)", "Vincitore"], yes: "Sì", no: "No", csvFile: "ruota-percentuali",
 
     prizes: [["Primo premio", 5], ["Premio medio", 15], ["Piccolo premio", 30], ["Gira ancora", 50]],
+
+    xmas: [["Regalone", 5], ["Cioccolatini", 25], ["Torrone", 30], ["Una penitenza", 15], ["Gira ancora", 25]],
     names: [["Alessia", 40], ["Bruno", 30], ["Chiara", 20], ["Davide", 10]],
     yesNo: [["Sì", 45], ["No", 45], ["Forse", 10]],
   },

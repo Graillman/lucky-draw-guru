@@ -22,6 +22,7 @@
  *    of winners and the state of the switch.
  */
 import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { isSantaSeason } from '@/i18n/nav';
 import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
@@ -92,7 +93,7 @@ const ALL_WORDS = Object.values(WEIGHTED_WORDS);
 
 /** One of the examples (of any language: the saved list is shared by the six pages), never edited. */
 const isExample = (list: Item[]) =>
-  sameAs(list, OLD_EXAMPLE) || ALL_WORDS.some((w) => sameAs(list, w.prizes) || sameAs(list, w.names) || sameAs(list, w.yesNo));
+  sameAs(list, OLD_EXAMPLE) || ALL_WORDS.some((w) => sameAs(list, w.prizes) || sameAs(list, w.names) || sameAs(list, w.yesNo) || sameAs(list, w.xmas));
 
 /** The two rows an emptied list starts again from. */
 const isBlank = (list: Item[]) =>
@@ -469,6 +470,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const winnersNow = Math.max(1, Math.min(winnersCount, items.length));
   const participants = useMemo(() => items.map((i) => ({ pseudo: i.name, weight: i.weight })), [items]);
   const starter = isStarter(items);
+  // From November to Christmas a fourth example leads the row: a Christmas raffle.
+  // Read after the first paint, so that the page built in another month still matches.
+  const [xmasSeason, setXmasSeason] = useState(false);
+  useEffect(() => { setXmasSeason(isSantaSeason()); }, []);
   // While the wheel turns or its ticket is open, the list and what the wheel shows are locked.
   const ticketOpen = winners.length > 0 && !isSpinning;
   const stageLocked = isSpinning || ticketOpen;
@@ -1339,7 +1344,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <div className="wp-examples">
                 <span id={`${tabsId}-ex`}>{L.examples}</span>
                 <div role="group" aria-labelledby={`${tabsId}-ex`}>
-                  {([[L.exPrizes, L.prizes], [L.exNames, L.names], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
+                  {([...(xmasSeason ? [[L.exXmas, L.xmas] as const] : []), [L.exPrizes, L.prizes], [L.exNames, L.names], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
                     <button key={word} type="button" aria-pressed={sameAs(items, ex)} disabled={isSpinning} onClick={() => loadExample(ex)}>{word}</button>
                   ))}
                 </div>
