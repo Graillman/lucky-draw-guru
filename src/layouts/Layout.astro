@@ -308,10 +308,15 @@ const isProd = import.meta.env.PROD;
           function watch(el) {
             if (el && watched.indexOf(el) < 0) { watched.push(el); ro.observe(el); }
           }
+          // A value closer than a quarter of a pixel to the one in place is kept.
+          // What is measured depends on sub-pixel snapping, and the snapping on
+          // the value written: without this dead band two values 0.02 px apart
+          // replaced each other on every frame, on some window sizes.
           function put(name, value) {
-            value = Math.max(0, Math.round(value * 100) / 100) + 'px';
-            if (root.style.getPropertyValue(name) === value) return 0;
-            root.style.setProperty(name, value);
+            value = Math.max(0, Math.round(value * 100) / 100);
+            var old = parseFloat(root.style.getPropertyValue(name));
+            if (old === old && Math.abs(value - old) < 0.25) return 0;
+            root.style.setProperty(name, value + 'px');
             return 1;
           }
           function tall(el) {
