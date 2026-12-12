@@ -8,7 +8,6 @@ import YesNoWheelIsland from '@/components/YesNoWheelIsland';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
-import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { YESNO_PAGES, YESNO_HREFLANG, type YesNoLang } from '@/data/yesNoPages';
@@ -81,8 +80,6 @@ const jsonLd = {
       <Bands>
         <BandSteps title={page.stepsTitle} steps={page.steps} />
         <BandFacts id="fair" title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
-        <BandText title={page.researchTitle} paragraphs={page.research} />
-        <BandFacts title={page.usesTitle} tint="jade" items={page.uses} />
         <BandFaq title={page.faqTitle} items={page.faq} />
         <BandLinks title={page.linksTitle} tint="gold" links={page.links} />
       </Bands>

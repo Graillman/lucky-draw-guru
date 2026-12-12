@@ -17,12 +17,19 @@
 //     it back;
 //  6. the wheel stops on the slice it was told: every slice of both wheels
 //     (8 and 9) is forced in turn, and the card says the word painted on it;
-//  7. nothing leaves the device: no request carries the question.
+//  7. nothing leaves the device: no request carries the question;
+//  8. under the tool: four to six questions in an accordion, the same ones
+//     given to search engines (FAQ structured data), and every link of the
+//     text leads to a page of the site (the decision wheel among them).
+// With --light, only 1 and 8 (for the four other languages).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const [base = 'http://127.0.0.1:8816', langsArg = 'fr,en'] = process.argv.slice(2);
+const [base = 'http://127.0.0.1:8816', langsArg = 'fr,en'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const light = process.argv.includes('--light');
+const DECISION = { en: '/decision-wheel', fr: '/roue-de-decision', es: '/ruleta-de-decisiones', pt: '/roleta-de-decisoes', de: '/entscheidungsrad', it: '/ruota-delle-decisioni' };
+const routes = new Set((await (await fetch(base + '/__list')).json()).routes);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROUTES = { en: '/yes-no-wheel', fr: '/roue-oui-ou-non', es: '/ruleta-si-o-no', pt: '/roleta-sim-ou-nao', de: '/ja-oder-nein', it: '/ruota-si-o-no' };
 const QUESTION = { en: 'Should I text them tonight?', fr: 'Est-ce que je lui écris ce soir ?', es: '¿Le escribo esta noche?', pt: 'Mando mensagem hoje à noite?', de: 'Soll ich ihr heute Abend schreiben?', it: 'Le scrivo stasera?' };
@@ -113,6 +120,34 @@ for (const lang of langsArg.split(',')) {
     ok(first.value === '' && !first.required, 'the question box is empty and optional');
     ok(first.wheel && first.launchInView && first.fieldInView, 'the whole wheel, the launch button and the question box are on the first screen');
     ok(first.filled === 1, 'one filled button on the screen');
+
+    // 8. the text under the tool
+    if (device === 'computer') {
+      const text = await p.evaluate(() => {
+        const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((el) => { try { const j = JSON.parse(el.textContent); return j['@graph'] ?? [j]; } catch { return [{ bad: true }]; } });
+        const faq = nodes.find((n) => n['@type'] === 'FAQPage');
+        return {
+          bad: nodes.some((n) => n.bad),
+          given: (faq?.mainEntity ?? []).map((q) => q.name),
+          // (as text: the page writes a no-break space as an entity, the data as the character)
+          answers: (faq?.mainEntity ?? []).map((q) => { const d = document.createElement('div'); d.innerHTML = q.acceptedAnswer?.text ?? ''; return d.textContent.trim(); }),
+          shown: [...document.querySelectorAll('.faq summary')].map((el) => el.textContent.trim()),
+          shownAnswers: [...document.querySelectorAll('.faq details > p')].map((el) => el.textContent.trim()),
+          links: [...document.querySelectorAll('main section a[href^="/"]')].map((a) => a.getAttribute('href')),
+          fair: !!document.querySelector('#fair'),
+          canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
+          hreflang: document.querySelectorAll('link[rel="alternate"][hreflang]').length,
+        };
+      });
+      ok(!text.bad && text.shown.length >= 4 && text.shown.length <= 6, 'four to six questions in the accordion', `${text.shown.length}`);
+      ok(text.given.join('|') === text.shown.join('|') && text.answers.every((a, i) => a.length > 40 && a === text.shownAnswers[i]), 'the structured data gives the same questions and answers as the page');
+      const dead = text.links.filter((h) => !routes.has(h.split('#')[0]));
+      ok(dead.length === 0 && text.links.length >= 6, 'every link under the tool leads to a page of the site', dead.join(', ') || `${text.links.length} links`);
+      ok(text.links.includes(DECISION[lang]), 'the decision wheel is linked for more than two options', DECISION[lang]);
+      ok(text.fair, '"How it works", beside the wheel, has its section (#fair)');
+      ok(text.canonical.endsWith(ROUTES[lang]) && text.hreflang === 7, 'canonical and the seven hreflang links are in place', text.canonical);
+    }
+    if (light) { await ctx.close(); continue; }
 
     // 2. one tap on the wheel
     // (a real tap, on a slice and not on the hub: a third of the radius left of the centre)
