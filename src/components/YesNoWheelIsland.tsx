@@ -12,6 +12,10 @@
  *  - One tap on the wheel, the launch button, Space, or Enter in the question
  *    box spins. The answer comes on a card laid on the wheel, with "Spin
  *    again" under it (on a phone, where the launch button was).
+ *  - The gut check, on the answer card: three quiet choices (relieved,
+ *    disappointed, not sure), then ONE modest line. A random answer helps
+ *    people notice what they already lean toward (Jaffé, Reutner & Greifeneder,
+ *    2019); the line says a reaction CAN be a clue, never that the wheel knows.
  *  - The panel: the question, the options, the tally with "Reset" (undone
  *    from a toast for a few seconds), then the launch button and the tiles.
  *  - Nothing is sent anywhere: the question stays in the page's memory. Kept
@@ -25,7 +29,7 @@ import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useToolKeys } from "@/hooks/useToolKeys";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { SLICES, drawSpin, type Answer, type Mode } from "@/lib/yesNoDraw";
-import { sentenceCase, wordEm, yesNoWords, type YesNoWords } from "@/i18n/yesNoWords";
+import { sentenceCase, wordEm, yesNoWords, type Feel, type YesNoWords } from "@/i18n/yesNoWords";
 import "@/styles/yesno.css";
 
 // Slice colours: the paints of the main wheel (jade, vermilion, marigold).
@@ -33,8 +37,9 @@ const PAINT: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#
 const ANSWERS: readonly Answer[] = ["yes", "no", "maybe"];
 type Tally = Record<Answer, number>;
 const ZERO: Tally = { yes: 0, no: 0, maybe: 0 };
-/** One answer given by the wheel. */
-interface Round { id: number; question: string; answer: Answer }
+/** One answer given by the wheel, and what the visitor said they felt. */
+interface Round { id: number; question: string; answer: Answer; feel?: Feel }
+const FEELS: readonly Feel[] = ["relieved", "disappointed", "unsure"];
 
 const UI_KEY = "rwp:yesno:ui";
 const SOUND_KEY = "rwp:sound-on";
@@ -47,10 +52,11 @@ const PAST_SHOWN = 6;
 
 /** The answer, on the wheel: the word in very large type, then "Spin again".
  *  Escape, the cross or a click outside the card closes it. */
-function AnswerCard({ round, w, onAgain, onClose }: {
+function AnswerCard({ round, w, onAgain, onFeel, onClose }: {
   round: Round;
   w: YesNoWords;
   onAgain: () => void;
+  onFeel: (feel: Feel | undefined) => void;
   /** `hadFocus`: the card had the focus, which must go somewhere visible. */
   onClose: (hadFocus: boolean) => void;
 }) {
@@ -59,6 +65,16 @@ function AnswerCard({ round, w, onAgain, onClose }: {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const word = w.words[round.answer];
+  const feelRef = useRef<HTMLDivElement>(null);
+  const feel = round.feel;
+
+  // A choice takes the three buttons away, "Change" brings them back: the
+  // focus follows to the control that took their place.
+  const feltOnce = useRef(false);
+  useEffect(() => {
+    if (!feltOnce.current) { feltOnce.current = feel !== undefined; return; }
+    feelRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [feel]);
 
   useEffect(() => {
     const card = cardRef.current;
@@ -103,6 +119,23 @@ function AnswerCard({ round, w, onAgain, onClose }: {
           <p className="ynw-word" style={{ "--ynw-em": wordEm(word) } as CSSProperties}>{word}</p>
         </div>
         <div className="ynw-card-foot">
+          <div className="ynw-feel" ref={feelRef}>
+            {feel === undefined ? (
+              <>
+                <p className="ynw-feel-ask" id="yn-feel-ask">{w.feelAsk}</p>
+                <div className="ynw-feel-chips" role="group" aria-labelledby="yn-feel-ask">
+                  {FEELS.map((f) => (
+                    <button key={f} type="button" data-feel={f} onClick={() => onFeel(f)}>{w.feel[f]}</button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="ynw-feel-line" role="status" data-feel={feel}>
+                {w.feelLine[feel]}
+                <button type="button" onClick={() => onFeel(undefined)}>{w.feelChange}</button>
+              </p>
+            )}
+          </div>
           <div className="ynw-card-acts">
             <button ref={againRef} type="button" className="win-again" onClick={onAgain}>{w.again}</button>
           </div>
@@ -222,6 +255,12 @@ const YesNoWheelInner = () => {
   // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
   useToolKeys(rootRef, spin);
 
+  // The reaction is kept with the answer it was about (card and list).
+  const setFeel = useCallback((id: number, feel: Feel | undefined) => {
+    setRound((r) => (r && r.id === id ? { ...r, feel } : r));
+    setPast((list) => list.map((r) => (r.id === id ? { ...r, feel } : r)));
+  }, []);
+
   const closeAnswer = useCallback((hadFocus: boolean) => {
     refocusLaunch.current = hadFocus;
     setRound(null);
@@ -269,7 +308,9 @@ const YesNoWheelInner = () => {
           <div className={`ws-launch-mobile${showAnswer ? " is-behind" : ""}`}>
             {launch(mobileLaunchRef)}
           </div>
-          {showAnswer && <AnswerCard key={round.id} round={round} w={w} onAgain={spin} onClose={closeAnswer} />}
+          {showAnswer && (
+            <AnswerCard key={round.id} round={round} w={w} onAgain={spin} onFeel={(f) => setFeel(round.id, f)} onClose={closeAnswer} />
+          )}
         </section>
 
         <aside className="ws-panel">
@@ -335,7 +376,10 @@ const YesNoWheelInner = () => {
                   <ol className="ynw-past" aria-label={w.past}>
                     {asked.map((r) => (
                       <li key={r.id}>
-                        <span className="ynw-past-q">{r.question}</span>
+                        <span className="ynw-past-q">
+                          {r.question}
+                          {r.feel && <small>{w.feel[r.feel]}</small>}
+                        </span>
                         <span className="ynw-past-a" data-a={r.answer}>
                           <span className="ynw-dot" aria-hidden="true" />
                           {w.words[r.answer]}
