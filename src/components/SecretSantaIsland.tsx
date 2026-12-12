@@ -300,6 +300,14 @@ const soundAllowed = () => {
   try { return localStorage.getItem(SOUND_PREF_KEY) !== "0"; } catch { return true; }
 };
 
+/** The budget of the event, for the idea wheel of the page (santa/GiftIdeaWheel.tsx: it opens on that amount). */
+function tellBudget(budget: string | undefined) {
+  try {
+    (window as Window & { __rwpSantaBudget?: string }).__rwpSantaBudget = budget || undefined;
+    window.dispatchEvent(new CustomEvent("rwp:santa-budget", { detail: budget || "" }));
+  } catch { /* an old browser: the wheel keeps its own amount */ }
+}
+
 // ── A participant's side: one wheel, one name ───────────────────────────────
 
 interface RevealProps {
@@ -329,6 +337,7 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
   const [tagging, setTagging] = useState(false);
   const againRef = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => { tellBudget(ticket.budget); }, [ticket.budget]);
   const slices = useMemo(() => wheelSlices(ticket.wheel), [ticket.wheel]);
   const participants = useMemo(() => slices.map((pseudo) => ({ pseudo, weight: 1 })), [slices]);
   const target = useMemo(() => Math.max(0, slices.indexOf(ticket.to)), [slices, ticket.to]);
@@ -450,6 +459,8 @@ function Reveal({ ticket, t, code, onBack, onOrganize, tagLines }: RevealProps) 
               <button ref={againRef} type="button" className="btn-launch" onClick={() => setShown(true)}>
                 {t.rvAgain}
               </button>
+              {/* (the name is known: what to give? the ideas of the page, lower down) */}
+              {ideas && !shown && <button type="button" className="santa-link santa-ideas-foot" onClick={goIdeas}>{t.rvIdeas}</button>}
             </>
           )}
           {onBack && (
@@ -746,6 +757,11 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     } catch { /* private browsing, storage full */ }
   }, [loaded, namesText, rules, noSwaps, details, draw, wishes, previous, avoidPrev]);
 
+  // The organiser's budget sets the idea wheel under the tool.
+  useEffect(() => {
+    if (loaded && mode.kind === "organize") tellBudget(details.budget.trim());
+  }, [loaded, mode.kind, details.budget]);
+
   const names = useMemo(() => parseNames(namesText), [namesText]);
   const dupes = useMemo(() => duplicateNames(names), [names]);
   // A file of names (Excel, CSV, text) replaces the list, one name per line.
@@ -852,6 +868,17 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
       if (r.top < 48 || r.bottom > window.innerHeight) stage.scrollIntoView({ block: "center", behavior: "smooth" });
     });
   }, []);
+
+  // On a phone the list of links takes the place of the names, above the
+  // wheel, and pushes it down the page: the wheel and its "draw done" ticket
+  // stay in view (set before the browser paints the longer page).
+  useBeforePaint(() => {
+    if (!doneOpen) return;
+    const stage = stageRef.current;
+    if (!stage || typeof window.matchMedia !== "function" || !window.matchMedia("(max-width: 1023.98px)").matches) return;
+    const r = stage.getBoundingClientRect();
+    if (r.top < 48 || r.bottom > window.innerHeight) stage.scrollIntoView({ block: "center", behavior: "auto" });
+  }, [doneOpen]);
 
   /** A new draw. `avoidChoice`: the answer to "nobody draws the same person as in this draw?" when it was asked. */
   const run = useCallback((avoidChoice?: boolean) => {

@@ -81,6 +81,13 @@ for (const lang of langs) {
   // 2. Five names, then the draw.
   await page.fill('#santa-names', NAMES.join('\n'));
   await page.waitForTimeout(250);
+  // (a budget for the event, the fourth quick pick: the idea wheels must follow it)
+  await page.evaluate(() => { document.querySelector('.santa-opts > details:nth-child(3)').open = true; });
+  await page.waitForTimeout(150);
+  await press(page, '.santa-more .santa-chips[role="group"] .santa-chip:nth-child(4)');
+  const budget = await page.inputValue('#santa-budget');
+  await page.evaluate(() => { document.querySelector('.santa-opts > details:nth-child(3)').open = false; });
+  await page.waitForTimeout(150);
   const ready = await visibleText(page, LAUNCH);
   say(!!ready && ready !== before, 'with names, the button becomes the launch', `"${before}" → "${ready}"`);
   if (shots) await page.screenshot({ path: `${shots}/${lang}-${W}-1-names.png` });
@@ -174,6 +181,30 @@ for (const lang of langs) {
   say(shown.store === null, 'nothing of the draw is stored in the participant\'s browser');
   await p2.waitForTimeout(900);
   if (shots) await p2.screenshot({ path: `${shots}/${lang}-${W}-6-reveal.png` });
+  // 5. The gift-idea wheel, where the language has one: under the tool for the
+  //    organiser, under the name for the participant, both on the event's budget.
+  for (const [who2, pg] of [['organiser', page], ['participant', p2]]) {
+    if (!(await pg.$('.gi'))) { console.log(`       (no idea wheel in ${lang} for the ${who2})`); continue; }
+    if (who2 === 'participant') {
+      // from the name's tag: "gift ideas?" closes the tag and goes to the wheel
+      const link = await pg.$('.santa-veil .santa-ideas');
+      say(!!link, 'the name\'s tag offers gift ideas');
+      if (link) { await press(pg, '.santa-veil .santa-ideas'); await pg.waitForTimeout(900); }
+    }
+    await pg.evaluate(() => document.querySelector('.gi').scrollIntoView({ block: 'center' }));
+    await pg.waitForTimeout(400);
+    const pressed = await pg.$eval('.gi-row:nth-of-type(1) .gi-chip[aria-pressed="true"], .gi-chip[aria-pressed="true"]', (e) => e.textContent.trim());
+    say(pressed === budget, `the idea wheel of the ${who2} opens on the event's budget`, `${pressed} (event: ${budget})`);
+    const seen = new Set();
+    for (let k = 0; k < 3; k++) {
+      await press(pg, '.gi-spin');
+      await pg.waitForFunction(() => !document.querySelector('.gi.is-spinning') && document.querySelector('.gi-tag.has-idea'), null, { timeout: 8000 }).catch(() => {});
+      await pg.waitForTimeout(250);
+      seen.add(await pg.$eval('.gi-idea', (e) => e.textContent.trim()));
+    }
+    say(seen.size === 3, `three spins give three different ideas (${who2})`, [...seen].join(' / '));
+    if (shots) await pg.screenshot({ path: `${shots}/${lang}-${W}-7-ideas-${who2}.png` });
+  }
   say(errors.length === 0, 'no script error', errors.join(' / '));
   await ctx2.close();
   await ctx.close();

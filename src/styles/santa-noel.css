@@ -124,6 +124,8 @@ main.santa-main { padding-top: 0 !important; }
   -webkit-text-fill-color: transparent;
 }
 .santa-h1-main > span::first-letter { font-size: 1.22em; font-weight: 600; }
+/* a long title (the page says so): smaller capitals, the same number of lines */
+.santa-h1.is-long .santa-h1-main { font-size: clamp(22px, 6.4cqi, 36px); letter-spacing: 0.02em; }
 .santa-h1-rule {
   display: flex;
   align-items: center;
@@ -403,7 +405,13 @@ button.santa-flow-step:focus-visible { outline: 2px solid hsl(var(--primary)); o
 .santa-night .switch:focus-visible { outline-color: #f6d98f; }
 .santa-night .santa-check input,
 .santa-night .santa-who input { accent-color: #5fd3a2; }
-.santa-night .entry-tool.has-label { min-height: 36px; border: 1px solid rgb(205 213 234 / 0.5); color: hsl(var(--foreground)); }
+.santa-night .entry-tool.has-label { min-height: 36px; border: 1px solid rgb(205 213 234 / 0.5); color: hsl(var(--foreground)); white-space: nowrap; }
+/* a narrow panel (a 1024 px window): the count beside the label goes, the
+   panel's head already shows it */
+@container ws-panel (max-width: 290px) {
+  .santa-label-row .santa-count { display: none; }
+  .santa-two { grid-template-columns: minmax(0, 1fr); }
+}
 .santa-night .entry-tool.has-label:hover:not(:disabled) { background: rgb(246 238 220 / 0.1); }
 
 /* Secondary buttons: an outline on the glass; the main one of a row, a soft
@@ -432,6 +440,10 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
   .santa-night .santa-rules button { width: 2.25rem; height: 2.25rem; }
   .santa-night .santa-who { min-height: 44px; }
 }
+
+/* Two fields side by side (budget, date): a label on two lines does not
+   push its field under the other. */
+.santa-night .santa-two { align-items: end; }
 
 /* Messages on the glass. */
 .santa-night .santa-error { border-left-color: #ff9c8c; background: rgb(255 120 100 / 0.14); color: #ffd2c9; }
@@ -642,6 +654,7 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
     padding: clamp(10px, 4.6vh, 48px) 6px 0;
   }
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-main { font-size: clamp(25px, 10.6cqi, 46px); }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1.is-long .santa-h1-main { font-size: clamp(22px, 8.6cqi, 38px); }
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-sub { font-size: clamp(16px, 5.6cqi, 20px); }
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-countdown { margin-bottom: 14px; }
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-how3 {
@@ -655,6 +668,7 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
 /* A short laptop screen: a tighter title, tighter steps. */
 @media (min-width: 1024px) and (max-height: 800px) {
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1-main { font-size: clamp(24px, 9.6cqi, 40px); }
+  html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-h1.is-long .santa-h1-main { font-size: clamp(21px, 8cqi, 34px); }
   html:not(.santa-reveal, .santa-solo) .santa-first > .santa-hero .santa-countdown { margin-bottom: 8px; }
   .santa-first > .santa-how3 { gap: 8px; padding: 12px 14px 13px; }
   .santa-first > .santa-how3 .santa-how3-steps { gap: 6px; }
@@ -688,6 +702,7 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
   /* a phone: the title on two lines, close to the bar */
   .santa-hero { padding: 5px 14px 0; }
   .santa-h1-main { font-size: clamp(23px, 7.1cqi, 34px); line-height: 1.04; }
+  .santa-h1.is-long .santa-h1-main { font-size: clamp(20px, 6cqi, 30px); }
   .santa-h1-rule { margin: 5px auto 4px; }
   .santa-h1-rule svg { width: 18px; height: 18px; }
   .santa-h1-sub { font-size: 15.5px; line-height: 1.28; }
@@ -695,8 +710,16 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
   .santa-night .santa-organizer .ws-panel { margin-top: 8px; }
 }
 
-/* ── A participant's page, a copy to open, a link that is incomplete: one
-      column on the night ── */
+/* ── A participant's page, one person's name on the organiser's device, a
+      copy to open, a link that is incomplete: one column on the night, which
+      fills the window; the page's own title makes way ── */
+html.santa-solo .santa-hero { display: none; }
+html:is(.santa-reveal, .santa-solo) .santa-first {
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--santa-top, 49px));
+  min-height: calc(100svh - var(--santa-top, 49px));
+  padding-bottom: calc(var(--sn-bank) + 24px);
+}
 .santa-night .santa-kicker { color: var(--xm-gold); }
 .santa-night .santa-rv { position: relative; gap: 0.5rem; padding-top: 1.1rem; }
 .santa-night .santa-rv-head { position: relative; z-index: 2; }
@@ -729,6 +752,7 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
 .santa-night .santa-veil { background: radial-gradient(farthest-side, rgb(4 9 24 / 0.7), rgb(4 9 24 / 0.5) 62%, rgb(4 9 24 / 0.14)); }
 .santa-night .santa-veil .win-rays { background: repeating-conic-gradient(from var(--rays-a), rgb(255 214 140 / 0.16) 0deg 6deg, transparent 6deg 18deg); }
 .santa-night .santa-ticket .win-again { background: #8e1a2e; color: #fff8ea; }
+.santa-night .win-ticket .santa-done-count { font-size: clamp(26px, 1.1rem + 1.5vw, 42px); line-height: 1.12; text-wrap: balance; }
 
 /* ── Where the night ends: a bank of snow, of the colour of the page ── */
 .santa-ground { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; height: var(--sn-bank); margin: 0; pointer-events: none; }
@@ -776,7 +800,8 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
 
 /* The hub: a gold bezel set with rubies around a cranberry enamel, its word
    in cream capitals. */
-.santa-night .btn-spin-center {
+.santa-night .btn-spin-center,
+.gi .btn-spin-center {
   width: 26%;
   gap: 0.25cqi;
   color: #fff4d8;
@@ -789,8 +814,10 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
     0 0 0 max(1px, 0.22cqi) #5f3b0a,
     0 1.6cqi 3.2cqi -0.9cqi rgb(0 0 0 / 0.65);
 }
-.santa-night .btn-spin-center::before { content: none; }
-.santa-night .btn-spin-center .spin-label {
+.santa-night .btn-spin-center::before,
+.gi .btn-spin-center::before { content: none; }
+.santa-night .btn-spin-center .spin-label,
+.gi .btn-spin-center .spin-label {
   font-family: var(--xn-caps, "RWP Noel", Georgia, "Times New Roman", serif);
   font-weight: 700;
   font-size: clamp(9px, min(3.5cqi, calc(18.5cqi / var(--hub-chars, 5))), 34px);
@@ -805,9 +832,145 @@ html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
   opacity: 0.92;
 }
 .santa-night .btn-spin-center:focus-visible { outline-color: #fff3c4; }
+.gi .btn-spin-center { width: 34%; }
+.gi .btn-spin-center .spin-label { font-size: clamp(11px, 6.4cqi, 18px); }
+.gi .btn-spin-center:focus-visible { outline: 3px solid #1d1b22; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .nw-bulbs i, .nw-flicker, .xn-star { animation: none; }
   /* the result comes in a short fade, nothing else moves */
   .santa-night .ws-result { animation: ws-veil 0.3s ease-out both; }
 }
+
+/* ===========================================================================
+ * The gift-idea wheel (santa/GiftIdeaWheel.tsx): a white card at the head of
+ * the band of gift ideas, on the page under the night. A small Christmas
+ * wheel without words; beside it, the budget, who the gift is for, and the
+ * idea on a paper tag. One filled button: the one that draws an idea.
+ * ========================================================================= */
+.gi {
+  --wheel-rim: #a11c30;
+  --gi-wheel: min(10.5rem, 46vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "side" "wheel" "out";
+  justify-items: center;
+  gap: 16px 34px;
+  max-width: 54rem;
+  margin: 1.5rem 0 2.25rem;
+  padding: 20px 16px 22px;
+  border: 1px solid #ead9b0;
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 14px 34px -22px rgb(90 60 10 / 0.4);
+  color: #1d1b22;
+}
+.gi-wheel { grid-area: wheel; padding: 2px 7% 0; }
+/* a thin gold ring and a soft shadow around the small wheel */
+.gi-wheel .wheel-disc { box-shadow: 0 0 0 3px #e8c06a, 0 0 0 4.5px #8a5a12, 0 12px 22px -12px rgb(60 30 0 / 0.55); }
+.gi-side { grid-area: side; display: grid; gap: 12px; width: 100%; min-width: 0; }
+.gi-out { grid-area: out; display: grid; gap: 12px; width: 100%; min-width: 0; }
+.gi-title { margin: 0; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.gi-lede { margin: -4px 0 2px; max-width: 46ch; font-size: 0.9375rem; line-height: 1.5; color: #55525e; }
+.gi-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.gi-label { font-size: 0.8125rem; font-weight: 650; color: #44414d; }
+.gi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gi-chip {
+  min-height: 40px;
+  padding: 6px 13px;
+  border: 1px solid #8f8a99;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: #1d1b22;
+  cursor: pointer;
+}
+.gi-chip:hover { border-color: #1d1b22; }
+.gi-chip:focus-visible { outline: 2.5px solid #1d1b22; outline-offset: 2px; }
+.gi-chip[aria-pressed="true"] { border-color: #15513a; background: #15513a; color: #fff; }
+@media (pointer: coarse) { .gi-chip { min-height: 44px; padding-inline: 15px; } }
+/* the idea, on its paper tag: the room of three lines is kept, nothing moves when it comes */
+.gi-tag {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 6.6rem;
+  padding: 12px 16px 13px 30px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fdf6e4, #f9edd2);
+  box-shadow: inset 0 0 0 1px #e6d3a3;
+}
+.gi-tag::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border: 2px solid #c79a3f;
+  border-radius: 50%;
+  background: #fffdf8;
+}
+.gi-kicker { margin: 0; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.02em; color: #6b5a33; }
+.gi-idea { margin: 0; font-family: var(--xm-conte, "RWP Conte", Georgia, serif); font-size: 1.0625rem; font-style: italic; line-height: 1.35; color: #6b5a33; text-wrap: balance; }
+.gi-tag.has-idea .gi-idea { font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem); font-weight: 600; line-height: 1.25; color: #231a12; animation: gi-in 0.35s ease-out both; }
+@keyframes gi-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.gi-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gi-spin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #8e1a2e;
+  box-shadow: 0 3px 0 #5c0d1b, 0 12px 20px -12px rgb(60 0 10 / 0.6);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff8ea;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.gi-spin::before { content: ""; flex: none; width: 0.66em; height: 0.78em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+:dir(rtl) .gi-spin::before { transform: scaleX(-1); }
+.gi-spin:hover:not(:disabled) { background: #a01f35; }
+.gi-spin:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #5c0d1b; }
+.gi-spin:focus-visible { outline: 3px solid #1d1b22; outline-offset: 3px; }
+.gi-spin:disabled { opacity: 0.6; cursor: default; }
+.gi-copy {
+  min-height: 44px;
+  min-width: 5.5rem;
+  padding: 8px 16px;
+  border: 1px solid #8f8a99;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1d1b22;
+  cursor: pointer;
+}
+.gi-copy:hover { border-color: #1d1b22; }
+.gi-copy:focus-visible { outline: 2.5px solid #1d1b22; outline-offset: 2px; }
+.gi-note { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: #55525e; }
+@media (min-width: 760px) {
+  .gi {
+    --gi-wheel: 14.5rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "wheel side" "wheel out";
+    align-items: start;
+    padding: 26px 30px 26px 22px;
+  }
+  .gi-wheel { align-self: center; }
+  .gi-row { grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .gi-tag.has-idea .gi-idea { animation: none; } }
+/* the page is dark elsewhere (the site's dark theme): the card stays paper */
+.dark .gi { border-color: #5b4a22; }
