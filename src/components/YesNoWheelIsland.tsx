@@ -16,15 +16,19 @@
  *    disappointed, not sure), then ONE modest line. A random answer helps
  *    people notice what they already lean toward (Jaffé, Reutner & Greifeneder,
  *    2019); the line says a reaction CAN be a clue, never that the wheel knows.
+ *  - The verdict card ("Share", on the answer card and among the tiles): the
+ *    answer as an image made in the browser (lib/yesNoCard.ts), to save or to
+ *    share; the question is printed on it only if the visitor ticks the box.
  *  - The panel: the question, the options, the tally with "Reset" (undone
  *    from a toast for a few seconds), then the launch button and the tiles.
  *  - Nothing is sent anywhere: the question stays in the page's memory. Kept
  *    on the device: the "maybe" switch (rwp:yesno:ui) and the sound choice.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Lock, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { Lock, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
+import YesNoVerdictDialog from "@/components/YesNoVerdictDialog";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useToolKeys } from "@/hooks/useToolKeys";
 import { useWheelSound } from "@/hooks/useWheelSound";
@@ -38,7 +42,7 @@ const ANSWERS: readonly Answer[] = ["yes", "no", "maybe"];
 type Tally = Record<Answer, number>;
 const ZERO: Tally = { yes: 0, no: 0, maybe: 0 };
 /** One answer given by the wheel, and what the visitor said they felt. */
-interface Round { id: number; question: string; answer: Answer; feel?: Feel }
+interface Round { id: number; question: string; answer: Answer; feel?: Feel; at: number }
 const FEELS: readonly Feel[] = ["relieved", "disappointed", "unsure"];
 
 const UI_KEY = "rwp:yesno:ui";
@@ -52,11 +56,13 @@ const PAST_SHOWN = 6;
 
 /** The answer, on the wheel: the word in very large type, then "Spin again".
  *  Escape, the cross or a click outside the card closes it. */
-function AnswerCard({ round, w, onAgain, onFeel, onClose }: {
+function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }: {
   round: Round;
   w: YesNoWords;
+  shareLabel: string;
   onAgain: () => void;
   onFeel: (feel: Feel | undefined) => void;
+  onShare: () => void;
   /** `hadFocus`: the card had the focus, which must go somewhere visible. */
   onClose: (hadFocus: boolean) => void;
 }) {
@@ -91,13 +97,16 @@ function AnswerCard({ round, w, onAgain, onFeel, onClose }: {
       card.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
     }
 
+    // (a window open above the page, the verdict card's, takes Escape and its own clicks)
+    const windowOpen = () => !!document.querySelector("dialog[open]");
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.key !== "Escape" || e.defaultPrevented || windowOpen()) return;
       closeRef.current(card.contains(document.activeElement));
     };
     // A click anywhere outside the card closes it (the wheel around it, the
     // panel, the page). The launch button closes it and spins.
     const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("dialog")) return;
       if (e.target instanceof Node && !card.contains(e.target)) closeRef.current(false);
     };
     window.addEventListener("keydown", onKey);
@@ -138,6 +147,10 @@ function AnswerCard({ round, w, onAgain, onFeel, onClose }: {
           </div>
           <div className="ynw-card-acts">
             <button ref={againRef} type="button" className="win-again" onClick={onAgain}>{w.again}</button>
+            <button type="button" className="ynw-share" onClick={onShare}>
+              <Share2 aria-hidden="true" />
+              {shareLabel}
+            </button>
           </div>
         </div>
       </div>
@@ -163,6 +176,8 @@ const YesNoWheelInner = () => {
   const [past, setPast] = useState<Round[]>([]);
   const [undo, setUndo] = useState<{ tally: Tally; past: Round[] } | null>(null);
   const [soundOn, setSoundOn] = useState(true);
+  /** The answer whose verdict card is open. */
+  const [sharing, setSharing] = useState<Round | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const deskLaunchRef = useRef<HTMLButtonElement>(null);
@@ -214,7 +229,7 @@ const YesNoWheelInner = () => {
     // The card says the word under the pointer, which is the slice drawn.
     const answer = ANSWERS.find((a) => w.words[a] === shown[0]) ?? drawn?.answer;
     if (!answer) return;
-    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer };
+    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer, at: Date.now() };
     setRound(next);
     setTally((t) => ({ ...t, [answer]: t[answer] + 1 }));
     setPast((list) => [next, ...list].slice(0, 30));
@@ -253,7 +268,7 @@ const YesNoWheelInner = () => {
 
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
-  useToolKeys(rootRef, spin);
+  useToolKeys(rootRef, spin, { enabled: !sharing });
 
   // The reaction is kept with the answer it was about (card and list).
   const setFeel = useCallback((id: number, feel: Feel | undefined) => {
@@ -309,7 +324,16 @@ const YesNoWheelInner = () => {
             {launch(mobileLaunchRef)}
           </div>
           {showAnswer && (
-            <AnswerCard key={round.id} round={round} w={w} onAgain={spin} onFeel={(f) => setFeel(round.id, f)} onClose={closeAnswer} />
+            <AnswerCard
+              key={round.id}
+              round={round}
+              w={w}
+              shareLabel={act.share}
+              onAgain={spin}
+              onFeel={(f) => setFeel(round.id, f)}
+              onShare={() => setSharing(round)}
+              onClose={closeAnswer}
+            />
           )}
         </section>
 
@@ -413,6 +437,13 @@ const YesNoWheelInner = () => {
           <div className="ws-panel-foot">
             <div className="ws-launch-desk">{launch(deskLaunchRef)}</div>
             <ActBar label={act.group}>
+              {/* The last answer as an image: there once the wheel has answered */}
+              {past.length > 0 && (
+                <button type="button" className="ws-act" data-act="share" onClick={() => setSharing(past[0])} disabled={spinning}>
+                  <Share2 aria-hidden="true" />
+                  <span>{act.share}</span>
+                </button>
+              )}
               <button type="button" className="ws-act" data-act="sound" onClick={toggleSound} aria-pressed={soundOn}>
                 {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
                 <span>{act.sound}</span>
@@ -423,6 +454,7 @@ const YesNoWheelInner = () => {
           </div>
         </aside>
       </div>
+      {sharing && <YesNoVerdictDialog verdict={sharing} w={w} lang={language} onClose={() => setSharing(null)} />}
       <p className="sr-only" aria-live="polite">
         {showAnswer ? `${round.question ? `${round.question} ` : ""}${w.words[round.answer]}` : ""}
       </p>

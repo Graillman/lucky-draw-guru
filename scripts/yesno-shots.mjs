@@ -59,6 +59,9 @@ const steps = {
   toast: async (p, lang) => { await steps.tally(p, lang); await click(p, '.ynw-reset'); await p.waitForTimeout(400); },
   feel: async (p, lang) => { await type(p, lang); await spin(p, 1); await click(p, '.ynw-feel-chips button:nth-child(2)'); await p.waitForTimeout(400); },
   feelask: async (p, lang) => { await type(p, lang); await spin(p, 0); },
+  card: async (p, lang) => { await type(p, lang); await spin(p, 0); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await p.waitForTimeout(500); },
+  cardq: async (p, lang) => { await type(p, lang); await spin(p, 1); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await click(p, '.ynw-dlg-check input'); await p.waitForTimeout(500); },
+  cardmaybe: async (p, lang) => { await click(p, '.ynw-opt .switch'); await spin(p, 2); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await p.waitForTimeout(500); },
 };
 
 const files = [];
@@ -88,6 +91,11 @@ for (const [w, h] of sizes) {
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const f = path.join(outdir, `${state}_${lang}_${w}${dark ? '_dark' : ''}.png`);
       await p.screenshot({ path: f, fullPage: !!flag('full', false) });
+      // the verdict card itself, as the visitor would save it
+      if (flag('png', false) && (await p.$('.ynw-dlg-card'))) {
+        const data = await p.evaluate(() => document.querySelector('.ynw-dlg-card').toDataURL('image/png'));
+        fs.writeFileSync(f.replace(/\.png$/, '_image.png'), Buffer.from(data.split(',')[1], 'base64'));
+      }
       files.push(f);
       if (errors.length) console.log(`!! ${state} ${lang} ${w}: ${errors.join(' | ')}`);
       await ctx.close();
