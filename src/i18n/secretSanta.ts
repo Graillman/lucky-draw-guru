@@ -7,7 +7,7 @@ export type SantaLang = "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "pl" | 
 export interface SantaStrings {
   /** BCP 47 tag used to write dates. */
   locale: string;
-  tabGroup: string;
+  /** The third step of the panel's head, and the name the page's texts give that part of the panel. */
   tabLinks: string;
   namesLabel: string;
   namesHint: string;
@@ -47,9 +47,18 @@ export interface SantaStrings {
   doneCount: (n: number) => string;
   doneText: string;
   goLinks: string;
+  /** The second step of the panel's head, between the names and the links: the draw. */
+  flowDraw: string;
+  /** While the wheel turns: straight to the result. */
+  skip: string;
+  /** After the line under the launch button: goes to how the draw works, lower on the page. */
+  how: string;
+  /** Prompts under a wish being written: [what the chip says, what it writes in the field]. */
+  wishPrompts: [string, string][];
   close: string;
   linksIntro: string;
   sentCount: (sent: number, n: number) => string;
+  /** The button that opens the device's share sheet with a person's link: the word of that sheet. */
   send: string;
   copy: string;
   copied: string;
@@ -178,7 +187,6 @@ export interface SantaStrings {
 
 const en: SantaStrings = {
   locale: "en",
-  tabGroup: "Group",
   tabLinks: "Links",
   namesLabel: "Names",
   namesHint: "One per line.",
@@ -214,11 +222,15 @@ const en: SantaStrings = {
   doneBanner: "Draw done",
   doneCount: (n) => `${n} names drawn`,
   doneText: "Nobody drew their own name, and you have not seen who gives to whom.",
-  goLinks: "Send the links",
+  goLinks: "Share the links",
+  flowDraw: "Draw",
+  skip: "Skip",
+  how: "How it works",
+  wishPrompts: [["3 ideas", "Ideas: "], ["Size", "Size: "], ["No…", "No "]],
   close: "Close",
   linksIntro: "Send each person their own link. A link shows one name: do not open the others’.",
   sentCount: (sent, n) => `${sent} of ${n} sent`,
-  send: "Send",
+  send: "Share",
   copy: "Copy",
   copied: "Copied",
   whatsapp: "WhatsApp",
@@ -335,7 +347,6 @@ const en: SantaStrings = {
 // French: « vous », narrow no-break spaces before ? ! : ; and inside « ».
 const fr: SantaStrings = {
   locale: "fr",
-  tabGroup: "Groupe",
   tabLinks: "Liens",
   namesLabel: "Prénoms",
   namesHint: "Un par ligne.",
@@ -371,11 +382,15 @@ const fr: SantaStrings = {
   doneBanner: "Tirage fait",
   doneCount: (n) => `${n} prénoms tirés`,
   doneText: "Personne n’a tiré son propre prénom, et vous n’avez pas vu qui offre à qui.",
-  goLinks: "Envoyer les liens",
+  goLinks: "Partager les liens",
+  flowDraw: "Tirage",
+  skip: "Passer",
+  how: "Comment ça marche",
+  wishPrompts: [["3 idées", "Idées\u202f: "], ["Taille", "Taille\u202f: "], ["Pas de…", "Pas de "]],
   close: "Fermer",
   linksIntro: "Envoyez à chaque personne son lien. Un lien montre un seul prénom : n’ouvrez pas ceux des autres.",
   sentCount: (sent, n) => `${sent} sur ${n} envoyé${sent > 1 ? "s" : ""}`,
-  send: "Envoyer",
+  send: "Partager",
   copy: "Copier",
   copied: "Copié",
   whatsapp: "WhatsApp",
@@ -491,7 +506,6 @@ const fr: SantaStrings = {
 
 const es: SantaStrings = {
   locale: "es",
-  tabGroup: "Grupo",
   tabLinks: "Enlaces",
   namesLabel: "Nombres",
   namesHint: "Uno por línea.",
@@ -527,11 +541,15 @@ const es: SantaStrings = {
   doneBanner: "Sorteo hecho",
   doneCount: (n) => `${n} nombres sorteados`,
   doneText: "A nadie le ha tocado su propio nombre, y tú no has visto quién regala a quién.",
-  goLinks: "Enviar los enlaces",
+  goLinks: "Compartir los enlaces",
+  flowDraw: "Sorteo",
+  skip: "Saltar",
+  how: "Cómo funciona",
+  wishPrompts: [["3 ideas", "Ideas: "], ["Talla", "Talla: "], ["Nada de…", "Nada de "]],
   close: "Cerrar",
   linksIntro: "Envía a cada persona su enlace. Cada enlace muestra un solo nombre: no abras los de los demás.",
   sentCount: (sent, n) => `${sent} de ${n} enviado${sent === 1 ? "" : "s"}`,
-  send: "Enviar",
+  send: "Compartir",
   copy: "Copiar",
   copied: "Copiado",
   whatsapp: "WhatsApp",
@@ -648,7 +666,6 @@ const es: SantaStrings = {
 // Brazilian Portuguese.
 const pt: SantaStrings = {
   locale: "pt-BR",
-  tabGroup: "Grupo",
   tabLinks: "Links",
   namesLabel: "Nomes",
   namesHint: "Um por linha.",
@@ -684,11 +701,15 @@ const pt: SantaStrings = {
   doneBanner: "Sorteio feito",
   doneCount: (n) => `${n} nomes sorteados`,
   doneText: "Ninguém tirou o próprio nome, e você não viu quem tirou quem.",
-  goLinks: "Enviar os links",
+  goLinks: "Compartilhar os links",
+  flowDraw: "Sorteio",
+  skip: "Pular",
+  how: "Como funciona",
+  wishPrompts: [["3 ideias", "Ideias: "], ["Tamanho", "Tamanho: "], ["Nada de…", "Nada de "]],
   close: "Fechar",
   linksIntro: "Envie a cada pessoa o link dela. Cada link mostra um só nome: não abra os dos outros.",
   sentCount: (sent, n) => `${sent} de ${n} enviado${sent === 1 ? "" : "s"}`,
-  send: "Enviar",
+  send: "Compartilhar",
   copy: "Copiar",
   copied: "Copiado",
   whatsapp: "WhatsApp",
@@ -804,7 +825,6 @@ const pt: SantaStrings = {
 
 const de: SantaStrings = {
   locale: "de",
-  tabGroup: "Gruppe",
   tabLinks: "Links",
   namesLabel: "Namen",
   namesHint: "Einer pro Zeile.",
@@ -840,11 +860,15 @@ const de: SantaStrings = {
   doneBanner: "Ausgelost",
   doneCount: (n) => `${n} Namen gezogen`,
   doneText: "Niemand hat sich selbst gezogen, und du hast nicht gesehen, wer wen beschenkt.",
-  goLinks: "Links verschicken",
+  goLinks: "Links teilen",
+  flowDraw: "Auslosung",
+  skip: "Überspringen",
+  how: "So funktioniert’s",
+  wishPrompts: [["3 Ideen", "Ideen: "], ["Größe", "Größe: "], ["Bitte nicht…", "Bitte nicht: "]],
   close: "Schließen",
   linksIntro: "Schicke jeder Person ihren eigenen Link. Ein Link zeigt genau einen Namen: Öffne die Links der anderen nicht.",
   sentCount: (sent, n) => `${sent} von ${n} verschickt`,
-  send: "Senden",
+  send: "Teilen",
   copy: "Kopieren",
   copied: "Kopiert",
   whatsapp: "WhatsApp",
@@ -960,7 +984,6 @@ const de: SantaStrings = {
 
 const it: SantaStrings = {
   locale: "it",
-  tabGroup: "Gruppo",
   tabLinks: "Link",
   namesLabel: "Nomi",
   namesHint: "Uno per riga.",
@@ -996,11 +1019,15 @@ const it: SantaStrings = {
   doneBanner: "Estrazione fatta",
   doneCount: (n) => `${n} nomi estratti`,
   doneText: "Nessuno ha pescato sé stesso, e tu non hai visto chi fa il regalo a chi.",
-  goLinks: "Invia i link",
+  goLinks: "Condividi i link",
+  flowDraw: "Estrazione",
+  skip: "Salta",
+  how: "Come funziona",
+  wishPrompts: [["3 idee", "Idee: "], ["Taglia", "Taglia: "], ["Niente…", "Niente "]],
   close: "Chiudi",
   linksIntro: "Invia a ogni persona il suo link. Ogni link mostra un solo nome: non aprire quelli degli altri.",
   sentCount: (sent, n) => `${sent} su ${n} inviat${sent === 1 ? "o" : "i"}`,
-  send: "Invia",
+  send: "Condividi",
   copy: "Copia",
   copied: "Copiato",
   whatsapp: "WhatsApp",
@@ -1116,7 +1143,6 @@ const it: SantaStrings = {
 
 const nl: SantaStrings = {
   locale: "nl",
-  tabGroup: "Groep",
   tabLinks: "Links",
   namesLabel: "Namen",
   namesHint: "Eén per regel.",
@@ -1152,11 +1178,15 @@ const nl: SantaStrings = {
   doneBanner: "Lootjes getrokken",
   doneCount: (n) => `${n} namen getrokken`,
   doneText: "Niemand heeft zichzelf getrokken, en jij hebt niet gezien wie wie heeft.",
-  goLinks: "Links versturen",
+  goLinks: "Links delen",
+  flowDraw: "Trekking",
+  skip: "Overslaan",
+  how: "Zo werkt het",
+  wishPrompts: [["3 ideeën", "Ideeën: "], ["Maat", "Maat: "], ["Liever geen…", "Liever geen "]],
   close: "Sluiten",
   linksIntro: "Stuur iedereen zijn of haar eigen link. Een link toont één naam: open die van de anderen niet.",
   sentCount: (sent, n) => `${sent} van ${n} verstuurd`,
-  send: "Versturen",
+  send: "Delen",
   copy: "Kopiëren",
   copied: "Gekopieerd",
   whatsapp: "WhatsApp",
@@ -1307,7 +1337,6 @@ export const turkishCount = (n: number, noun: string): string => `${n} ${noun}`;
 // draw before Wigilia; people call the draw "losowanie mikołajkowe".
 const pl: SantaStrings = {
   locale: "pl-PL",
-  tabGroup: "Grupa",
   tabLinks: "Linki",
   namesLabel: "Imiona",
   namesHint: "Jedno w wierszu.",
@@ -1343,11 +1372,15 @@ const pl: SantaStrings = {
   doneBanner: "Losowanie gotowe",
   doneCount: (n) => polishCount(n, "imię wylosowane", "imiona wylosowane", "imion wylosowanych"),
   doneText: "Nikt nie wylosował samego siebie, a Ty nie wiesz, kto kogo wylosował.",
-  goLinks: "Wyślij linki",
+  goLinks: "Udostępnij linki",
+  flowDraw: "Losowanie",
+  skip: "Pomiń",
+  how: "Jak to działa",
+  wishPrompts: [["3 pomysły", "Pomysły: "], ["Rozmiar", "Rozmiar: "], ["Tylko nie…", "Tylko nie "]],
   close: "Zamknij",
   linksIntro: "Wyślij każdej osobie jej link. Link pokazuje jedno imię: nie otwieraj cudzych.",
   sentCount: (sent, n) => `Wysłano ${sent} z ${n}`,
-  send: "Wyślij",
+  send: "Udostępnij",
   copy: "Kopiuj",
   copied: "Skopiowano",
   whatsapp: "WhatsApp",
@@ -1470,7 +1503,6 @@ const pl: SantaStrings = {
 // written in capitals here, with their dotted İ.
 const tr: SantaStrings = {
   locale: "tr-TR",
-  tabGroup: "Grup",
   tabLinks: "Bağlantılar",
   namesLabel: "İsimler",
   namesHint: "Her satıra bir isim.",
@@ -1506,11 +1538,15 @@ const tr: SantaStrings = {
   doneBanner: "Çekiliş tamam",
   doneCount: (n) => `${turkishCount(n, "isim")} çekildi`,
   doneText: "Kimse kendine çıkmadı; kimin kime hediye alacağını sen de görmedin.",
-  goLinks: "Bağlantıları gönder",
+  goLinks: "Bağlantıları paylaş",
+  flowDraw: "Çekiliş",
+  skip: "Geç",
+  how: "Nasıl çalışır?",
+  wishPrompts: [["3 fikir", "Fikirler: "], ["Beden", "Beden: "], ["Olmasın…", "Olmasın: "]],
   close: "Kapat",
   linksIntro: "Herkese kendi bağlantısını gönder. Bir bağlantı tek bir isim gösterir: başkalarının bağlantısını açma.",
   sentCount: (sent, n) => `Gönderilen: ${sent}/${n}`,
-  send: "Gönder",
+  send: "Paylaş",
   copy: "Kopyala",
   copied: "Kopyalandı",
   whatsapp: "WhatsApp",
@@ -1650,7 +1686,6 @@ const ruEnd = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
 
 const ru: SantaStrings = {
   locale: "ru-RU",
-  tabGroup: "Группа",
   tabLinks: "Ссылки",
   namesLabel: "Имена",
   namesHint: "По одному имени в строке.",
@@ -1686,11 +1721,15 @@ const ru: SantaStrings = {
   doneBanner: "Жеребьёвка готова",
   doneCount: (n) => `${n} ${ruN(n, "участник", "участника", "участников")}`,
   doneText: "Никто не вытянул собственное имя, а кто кому дарит, не знаешь даже ты.",
-  goLinks: "Отправить ссылки",
+  goLinks: "Поделиться ссылками",
+  flowDraw: "Жеребьёвка",
+  skip: "Пропустить",
+  how: "Как это работает",
+  wishPrompts: [["3 идеи", "Идеи: "], ["Размер", "Размер: "], ["Только не…", "Только не "]],
   close: "Закрыть",
   linksIntro: "Отправь каждому его личную ссылку. В каждой — одно имя: чужие ссылки не открывай.",
   sentCount: (sent, n) => `Отправлено: ${sent} из ${n}`,
-  send: "Отправить",
+  send: "Поделиться",
   copy: "Копировать",
   copied: "Скопировано",
   whatsapp: "WhatsApp",
@@ -1832,7 +1871,6 @@ const ukEnd = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
 
 const uk: SantaStrings = {
   locale: "uk-UA",
-  tabGroup: "Група",
   tabLinks: "Посилання",
   namesLabel: "Імена",
   namesHint: "По одному імені в рядку.",
@@ -1868,11 +1906,15 @@ const uk: SantaStrings = {
   doneBanner: "Жеребкування готове",
   doneCount: (n) => `${n} ${ukN(n, "учасник", "учасники", "учасників")}`,
   doneText: "Ніхто не витягнув власного імені, а хто кому дарує, не знаєш навіть ти.",
-  goLinks: "Надіслати посилання",
+  goLinks: "Поділитися посиланнями",
+  flowDraw: "Жеребкування",
+  skip: "Пропустити",
+  how: "Як це працює",
+  wishPrompts: [["3 ідеї", "Ідеї: "], ["Розмір", "Розмір: "], ["Тільки не…", "Тільки не "]],
   close: "Закрити",
   linksIntro: "Надішли кожному його особисте посилання. У кожному — одне ім’я: чужих посилань не відкривай.",
   sentCount: (sent, n) => `Надіслано: ${sent} з ${n}`,
-  send: "Надіслати",
+  send: "Поділитися",
   copy: "Копіювати",
   copied: "Скопійовано",
   whatsapp: "WhatsApp",
@@ -2003,7 +2045,6 @@ const csN = (n: number, one: string, few: string, many: string): string =>
   n === 1 ? one : n >= 2 && n <= 4 ? few : many;
 const cs: SantaStrings = {
   locale: "cs",
-  tabGroup: "Skupina",
   tabLinks: "Odkazy",
   namesLabel: "Jména",
   namesHint: "Jedno na řádek.",
@@ -2039,11 +2080,15 @@ const cs: SantaStrings = {
   doneBanner: "Vylosováno",
   doneCount: (n) => `${n} ${csN(n, "vylosované jméno", "vylosovaná jména", "vylosovaných jmen")}`,
   doneText: "Nikdo si nevylosoval sám sebe a vy nevíte, kdo komu dává dárek.",
-  goLinks: "Poslat odkazy",
+  goLinks: "Sdílet odkazy",
+  flowDraw: "Losování",
+  skip: "Přeskočit",
+  how: "Jak to funguje",
+  wishPrompts: [["3 nápady", "Nápady: "], ["Velikost", "Velikost: "], ["Raději ne…", "Raději ne: "]],
   close: "Zavřít",
   linksIntro: "Pošlete každému jeho vlastní odkaz. Odkaz ukazuje jediné jméno: cizí odkazy neotevírejte.",
   sentCount: (sent, n) => `Odesláno ${sent} z ${n}`,
-  send: "Poslat",
+  send: "Sdílet",
   copy: "Kopírovat",
   copied: "Zkopírováno",
   whatsapp: "WhatsApp",
@@ -2166,7 +2211,6 @@ const cs: SantaStrings = {
 // sentences say "personen", "den som" or "alla".
 const sv: SantaStrings = {
   locale: "sv",
-  tabGroup: "Grupp",
   tabLinks: "Länkar",
   namesLabel: "Namn",
   namesHint: "Ett per rad.",
@@ -2202,11 +2246,15 @@ const sv: SantaStrings = {
   doneBanner: "Lottningen är klar",
   doneCount: (n) => `${n} namn ${n === 1 ? "draget" : "dragna"}`,
   doneText: "Ingen har dragit sitt eget namn, och du har inte sett vem som ger till vem.",
-  goLinks: "Skicka länkarna",
+  goLinks: "Dela länkarna",
+  flowDraw: "Lottning",
+  skip: "Hoppa över",
+  how: "Så funkar det",
+  wishPrompts: [["3 idéer", "Idéer: "], ["Storlek", "Storlek: "], ["Helst inte…", "Helst inte "]],
   close: "Stäng",
   linksIntro: "Skicka varje person sin egen länk. En länk visar bara ett namn: öppna inte de andras.",
   sentCount: (sent, n) => `Skickat: ${sent} av ${n}`,
-  send: "Skicka",
+  send: "Dela",
   copy: "Kopiera",
   copied: "Kopierat",
   whatsapp: "WhatsApp",
@@ -2336,7 +2384,6 @@ const roCount = (n: number, one: string, many: string): string =>
 
 const ro: SantaStrings = {
   locale: "ro-RO",
-  tabGroup: "Grup",
   tabLinks: "Linkuri",
   namesLabel: "Nume",
   namesHint: "Câte unul pe rând.",
@@ -2372,11 +2419,15 @@ const ro: SantaStrings = {
   doneBanner: "Tragerea e gata",
   doneCount: (n) => roCount(n, "nume extras", "nume extrase"),
   doneText: "Nimeni nu și-a tras propriul nume, iar tu nu ai văzut cine cui face cadou.",
-  goLinks: "Trimite linkurile",
+  goLinks: "Distribuie linkurile",
+  flowDraw: "Tragere",
+  skip: "Sari peste",
+  how: "Cum funcționează",
+  wishPrompts: [["3 idei", "Idei: "], ["Mărime", "Mărime: "], ["Fără…", "Fără "]],
   close: "Închide",
   linksIntro: "Trimite-i fiecăruia propriul link. Un link arată un singur nume: nu le deschide pe ale celorlalți.",
   sentCount: (sent, n) => `Trimise: ${sent} din ${n}`,
-  send: "Trimite",
+  send: "Distribuie",
   copy: "Copiază",
   copied: "Copiat",
   whatsapp: "WhatsApp",
