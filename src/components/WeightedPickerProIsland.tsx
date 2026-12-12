@@ -1017,8 +1017,13 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
 
   // Hidden odds: what the wheel does not say, said beside the switch.
   const caption = unequal ? L.capWeighted : L.capEqual;
-  // The winner's chance is printed on the ticket only while the odds are shown.
-  const ticketNote = oddsShown && ticketChance !== null ? L.chanceNote(fmtPct(ticketChance)) : undefined;
+  // Under the winner's name. Odds shown: the chance that slice had (never
+  // printed while the switch is off). Odds hidden and unequal: the caption of
+  // the band, which the ticket covers on a small window: a ticket, and a
+  // picture of it, never pass a weighted wheel off as an even one.
+  const ticketNote = oddsShown
+    ? (ticketChance !== null ? L.chanceNote(fmtPct(ticketChance)) : undefined)
+    : (unequal ? L.capWeighted : undefined);
 
   return (
     <div className="ws-bleed wp">

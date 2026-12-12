@@ -201,7 +201,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     pasteFormats: ["Jackpot 5%", "Alice, 3", "Alice (3)"],
     pasteSample: "Jackpot 5%\nBig prize 15%\nSmall prize 30%\nSpin again 50%",
     pasteArea: "List to paste", cancel: "Cancel",
-    pasteReplace: (n) => (n === 1 ? "Replace the list" : `Replace with these ${n} slices`),
+    pasteReplace: (n) => (n > 1 ? `Replace with these ${n} slices` : "Replace the list"),
 
     spinFromList: "Spin the wheel",
     csvHead: ["Timestamp", "Slice", "Value typed", "Chance (%)", "Winner"], yes: "Yes", no: "No", csvFile: "percentage-wheel",
@@ -331,7 +331,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     pasteFormats: [`Gran premio 5${NN}%`, "Ana, 3", "Ana (3)"],
     pasteSample: "Gran premio 5 %\nPremio medio 15 %\nPremio menor 30 %\nOtra tirada 50 %",
     pasteArea: "Lista para pegar", cancel: "Cancelar",
-    pasteReplace: (n) => (n === 1 ? "Reemplazar la lista" : `Reemplazar por estas ${n} porciones`),
+    pasteReplace: (n) => (n > 1 ? `Reemplazar por estas ${n} porciones` : "Reemplazar la lista"),
 
     spinFromList: "Girar la ruleta",
     csvHead: ["Fecha y hora", "Porción", "Valor escrito", "Probabilidad (%)", "Ganador"], yes: "Sí", no: "No", csvFile: "ruleta-porcentajes",
@@ -396,7 +396,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     pasteFormats: ["1º prêmio 5%", "Ana, 3", "Ana (3)"],
     pasteSample: "1º prêmio 5%\n2º prêmio 15%\nBrinde 30%\nGire de novo 50%",
     pasteArea: "Lista para colar", cancel: "Cancelar",
-    pasteReplace: (n) => (n === 1 ? "Substituir a lista" : `Substituir por estas ${n} fatias`),
+    pasteReplace: (n) => (n > 1 ? `Substituir por estas ${n} fatias` : "Substituir a lista"),
 
     spinFromList: "Girar a roleta",
     csvHead: ["Data e hora", "Fatia", "Valor digitado", "Chance (%)", "Ganhador"], yes: "Sim", no: "Não", csvFile: "roleta-porcentagem",
@@ -461,7 +461,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     pasteFormats: [`Hauptgewinn 5${NN}%`, "Anna, 3", "Anna (3)"],
     pasteSample: "Hauptgewinn 5 %\nGroßer Preis 15 %\nKleiner Preis 30 %\nNoch einmal 50 %",
     pasteArea: "Liste zum Einfügen", cancel: "Abbrechen",
-    pasteReplace: (n) => (n === 1 ? "Liste ersetzen" : `Durch diese ${n} Felder ersetzen`),
+    pasteReplace: (n) => (n > 1 ? `Durch diese ${n} Felder ersetzen` : "Liste ersetzen"),
 
     spinFromList: "Rad drehen",
     csvHead: ["Zeitpunkt", "Feld", "Eingegebener Wert", "Chance (%)", "Gewonnen"], yes: "Ja", no: "Nein", csvFile: "gluecksrad-prozent",
@@ -526,7 +526,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     pasteFormats: ["Primo premio 5%", "Alessia, 3", "Alessia (3)"],
     pasteSample: "Primo premio 5%\nPremio medio 15%\nPiccolo premio 30%\nGira ancora 50%",
     pasteArea: "Elenco da incollare", cancel: "Annulla",
-    pasteReplace: (n) => (n === 1 ? "Sostituisci l’elenco" : `Sostituisci con questi ${n} spicchi`),
+    pasteReplace: (n) => (n > 1 ? `Sostituisci con questi ${n} spicchi` : "Sostituisci l’elenco"),
 
     spinFromList: "Gira la ruota",
     csvHead: ["Data e ora", "Spicchio", "Valore inserito", "Probabilità (%)", "Vincitore"], yes: "Sì", no: "No", csvFile: "ruota-percentuali",

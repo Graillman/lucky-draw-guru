@@ -489,7 +489,8 @@
 .wp-num.has-suffix input { width: 2.75rem; padding-inline: 0.25rem 0.125rem; }
 .wp-num-suffix {
   padding-inline-end: 0.5rem;
-  font-size: 0.8125rem;
+  /* (the size of the number beside it: both sit on one line) */
+  font-size: 0.875rem;
   font-weight: 600;
   color: hsl(var(--muted-foreground));
   pointer-events: none;
@@ -822,7 +823,7 @@
   .wp-num input { width: 4rem; }
   .wp-num.has-suffix input { width: 3.25rem; }
   .wp-num.has-result input { width: 3rem; }
-  .wp-num-suffix { padding-inline-end: 0.625rem; font-size: 0.875rem; }
+  .wp-num-suffix { padding-inline-end: 0.625rem; font-size: 1rem; }
   .wp-num-result { min-width: 3.5rem; font-size: 0.8125rem; }
   .wp-del { width: var(--wp-hit); }
   .wp .stepper button { width: var(--wp-hit); height: var(--wp-hit); }
