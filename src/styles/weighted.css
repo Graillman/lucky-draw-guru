@@ -1,12 +1,14 @@
 /* ============================================================================
  * The percentage wheel (components/WeightedPickerProIsland.tsx).
  *
- * Two places:
+ * Three places:
  *  - under the wheel, the band of the view controls: the switch "Show the
  *    odds", then a caption (odds hidden) or the Wheel / Pie / Simulator views
  *    (odds shown), on one white pill;
  *  - beside the wheel, the panel: title + count + import, the unit, one line
- *    per slice, the total, the list's tools, the options, a line of trust.
+ *    per slice, the total, the list's tools, the options, a line of trust;
+ *  - on the other side of the wheel (computers), the board: how the tool
+ *    works and the examples, then the results.
  *
  * Rules kept here (UI charter): one filled button per screen (the launch
  * button: nothing here is filled, except the button that confirms inside the
@@ -857,6 +859,180 @@
   .wp-opt-label { font-size: 0.8125rem; }
   .wp .stepper button { width: 1.875rem; height: 1.875rem; }
   .wp .stepper-value { min-width: 1.5rem; }
+}
+
+/* ── The board: the column left of the wheel on a computer ───────────────────
+   The frame of a tool is three columns, side | stage | side (.ws; on a first
+   screen, first-screen.css: var(--fs-side) minmax(0, 1fr) var(--fs-side)). The
+   stage is placed in the second, the panel in the third; the first stood
+   empty. The board is a third child of .ws, placed in that column: no slot had
+   to be added, and nothing of the frame is changed.
+   It can never move or resize the wheel: its box takes the column's width and
+   the row's height and gives nothing back (size containment: whatever it
+   holds, the row is as tall as the stage makes it). Inside, a card as tall as
+   what it says (three steps, a few results: a card as tall as the column
+   would stand mostly empty), its top on the panel's top, and never taller
+   than the column less 40 px: a long list of results scrolls inside the card,
+   and the bottom corner of the window on this side stays free for the consent
+   message and the "Cookies" button it folds into (CookieConsentBanner: fixed,
+   12 px from the corner), which would otherwise lie over the board's foot.
+   (To try the board as tall as the panel: `height: 100%` on .wp-board-card and
+   `margin-block-start: auto` on .wp-board-foot.)
+   Under 1024 px the page is one column: no board until there is a result;
+   then it follows the list (the examples stay in the panel). */
+.wp-board { display: none; min-width: 0; }
+.wp-board.is-results { display: block; }
+.wp-board-card {
+  container: wp-board / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* the panel's card */
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.28);
+  overflow: hidden;
+}
+/* (the head of the panel: same height, same title, same line) */
+.wp-board-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+/* what the card is about: the steps, or the results; the only part that scrolls */
+.wp-board-main {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Three steps, numbered. */
+.wp-steps {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  list-style: none;
+  counter-reset: wp-step;
+}
+.wp-steps li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.625rem;
+  counter-increment: wp-step;
+}
+.wp-steps li::before {
+  content: counter(wp-step);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: hsl(var(--foreground));
+}
+.wp-steps p {
+  margin: 0;
+  padding-block-start: 0.125rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: hsl(var(--foreground));
+  text-wrap: pretty;
+}
+
+/* The results, newest first: number, colour of the slice and name; then the
+   chance (while the odds are shown) and the hour, which go under a long name. */
+.wp-results { display: grid; padding: 0.375rem 0.5rem 0.25rem; list-style: none; }
+.wp-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.wp-result-n {
+  flex: none;
+  min-width: 1.125rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: hsl(var(--muted-foreground));
+}
+.wp-result-name { flex: 1 1 5.5rem; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.wp-result-name > i {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.4375rem;
+  border-radius: 999px;
+  vertical-align: 0.0625rem;
+}
+.wp-result-meta {
+  flex: none;
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* the result that has just come in */
+  .wp-result:first-child { animation: wp-new 1.6s ease-out both; }
+}
+@keyframes wp-new {
+  from { background: hsl(var(--foreground) / 0.1); }
+  to { background: hsl(var(--foreground) / 0); }
+}
+
+/* Emptied: one line in the list's place, the note with "Undo" first. */
+.wp-board-empty { display: flex; align-items: center; min-height: 3.5rem; padding: 0.375rem 1rem; overflow: visible; }
+.wp-board-empty > p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; color: hsl(var(--muted-foreground)); }
+.wp-board-empty > .wp-toast.is-inline { position: static; flex: 1 1 auto; margin-inline: -0.5rem; color: #fff; }
+.dark .wp-board-empty > .wp-toast.is-inline { color: #17171f; }
+
+/* Its tools: right under the list (the list's own, in the panel, look the same). */
+.wp-board-tools { flex: none; margin-inline: 0; padding: 0 0.625rem 0.5rem; }
+/* The foot: where to start from (the examples). */
+.wp-board-foot { flex: none; display: grid; gap: 0.75rem; padding: 0.375rem 1rem 1rem; }
+@container wp-board (max-width: 17rem) {
+  .wp-board-tools { gap: 0.125rem; }
+  .wp-board-tools button svg { display: none; }
+}
+
+@media (max-width: 1023.98px) {
+  /* after the list: the page scrolls, a long list of results keeps to itself */
+  .wp-board-main { max-height: 22.5rem; }
+  .wp-board-foot { display: none; }
+}
+@media (min-width: 1024px) {
+  .wp .ws > .wp-board {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    contain: size;
+  }
+  .wp-board-card { max-height: calc(100% - 2.5rem); }
+  /* one action, one place: on a computer the examples are the board's */
+  .wp-panel .wp-examples { display: none; }
 }
 
 /* ── The window where a list is pasted (on the share window's frame) ──────── */

@@ -17,17 +17,22 @@
  *  - The panel: the list (a colour, a name, a chance, a cross per slice, then
  *    "Add a slice"), the total, the list's tools, the options; then the launch
  *    button and the action tiles.
+ *  - The board, left of the wheel on a computer (the column that mirrors the
+ *    panel): before the first spin, how the tool works in three steps and the
+ *    one-tap examples; from the first spin on, the results, newest first, with
+ *    Copy, CSV and Clear. Under 1024 px there is no left column: the examples
+ *    stay in the panel and the results come after it.
  *  - Kept on the device: the list (rwp:weighted-pro:v1) and the visitor's
  *    choices (rwp:weighted:ui). A link carries the list, the unit, the number
  *    of winners and the state of the switch.
  */
 import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { isSantaSeason } from '@/i18n/nav';
-import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock } from 'lucide-react';
+import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock, Copy } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
-import WinnerResult, { parseCssColor } from '@/components/WinnerResult';
+import WinnerResult, { parseCssColor, writeClipboard } from '@/components/WinnerResult';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { ActBar, FullscreenAct, actWords } from '@/components/WheelActions';
 import { IMPORT_ACCEPT } from '@/components/ImportListButton';
@@ -57,9 +62,23 @@ interface Item {
 }
 interface Snapshot { items: Item[]; winnersCount: number; pctMode: boolean }
 type View = 'wheel' | 'pie' | 'sim';
+/** One draw, as the board lists it. */
+interface Result {
+  /** Number of the draw (the one its ticket printed). */
+  n: number;
+  names: string[];
+  /** The chance the winning slice had; none when several winners were drawn together. */
+  chance: number | null;
+  /** The paint of the winning slice. */
+  color?: string;
+  /** When the wheel stopped (ms). */
+  at: number;
+}
 
 const MAX_ENTRIES = 100;
 const MAX_WEIGHT = 9999;
+/** The board keeps the last draws of the visit; older ones leave the list. */
+const MAX_RESULTS = 500;
 const SIM_RUNS = 10000;
 const LIST_KEY = 'rwp:weighted-pro:v1';
 const UI_KEY = 'rwp:weighted:ui';
@@ -74,6 +93,32 @@ const CSV_SEMICOLON: ReadonlySet<WLang> = new Set<WLang>(['fr', 'de', 'es', 'it'
 
 // ───── Helpers ──────────────────────────────────────────────────────────────
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+/** What a CSV file of this tool is written with (the list, the results): the
+ *  separator and the decimal mark the language's spreadsheet reads, cells, and
+ *  the download itself. */
+function csvKit(lang: WLang) {
+  const sep = CSV_SEMICOLON.has(lang) ? ';' : ',';
+  const num = (n: string) => (sep === ';' ? n.replace('.', ',') : n);
+  const cell = (s: string, quote = false) => (quote || s.includes(sep) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  // A name starting like a formula would be run by the spreadsheet: shown as text.
+  const text = (s: string) => cell(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s, true);
+  /** Saves the rows as `<file>-<date and time>.csv`: UTF-8 with a BOM (Excel reads accents right). */
+  const save = (rows: string[], file: string, ts: string) => {
+    const blob = new Blob(['\uFEFF' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${file}-${ts.replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Revoked once the download has started (at once, some browsers cancel it).
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  return { sep, num, cell, text, save };
+}
 
 function clampWeight(w: number, pct: boolean): number {
   if (!Number.isFinite(w) || w <= 0) return 1;
@@ -406,6 +451,13 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [lastWinners, setLastWinners] = useState<string[]>([]);
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
+  // ── The board ──
+  // The draws of this visit, newest first; from the first one on, the board is the results' (it stays so once emptied).
+  const [results, setResults] = useState<Result[]>([]);
+  const [boardResults, setBoardResults] = useState(false);
+  // The results just cleared, while the board offers the way back.
+  const [resultsUndo, setResultsUndo] = useState<{ rows: Result[]; count: number; last: string[] } | null>(null);
+  const [resultsCopied, setResultsCopied] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [wheelKey, setWheelKey] = useState(0);
   // ── Windows, messages ──
@@ -431,6 +483,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const hasSpunRef = useRef(false);
   const undoTimer = useRef<number>();
   const hintTimer = useRef<number>();
+  const resultsUndoTimer = useRef<number>();
+  const copiedTimer = useRef<number>();
   const pendingRef = useRef<{ names: string[]; chance: number } | null>(null);
   // The values of a list before it was rewritten as percentages: going back to weights gives them back.
   const unitMemo = useRef<{ ids: string[]; weights: number[]; converted: number[] } | null>(null);
@@ -479,8 +533,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const stageLocked = isSpinning || ticketOpen;
 
   // The latest values, for what runs later (a timer, the end of a spin).
-  const live = useRef({ items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown });
-  live.current = { items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown };
+  const live = useRef({ items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners });
+  live.current = { items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners };
 
   // ── Opening: a shared wheel, a link that carries the list, or the saved list ──
   useEffect(() => {
@@ -596,7 +650,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     window.clearTimeout(undoTimer.current);
     setUndo(null);
   }, [undo]);
-  useEffect(() => () => { window.clearTimeout(undoTimer.current); window.clearTimeout(hintTimer.current); }, []);
+  useEffect(() => () => {
+    for (const timer of [undoTimer, hintTimer, resultsUndoTimer, copiedTimer]) window.clearTimeout(timer.current);
+  }, []);
 
   // ── Editing the list ──
   const editList = useCallback((next: Item[] | ((prev: Item[]) => Item[])) => {
@@ -822,6 +878,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setWinners([]);
     setTicketChance(null);
     setIsSpinning(true);
+    // (the results cleared a moment ago can no longer come back: a new list of results starts)
+    window.clearTimeout(resultsUndoTimer.current);
+    setResultsUndo(null);
   }, []);
 
   const handleDraw = useCallback(() => {
@@ -852,6 +911,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setTicketChance(drawn && names.length === 1 ? drawn.chance : null);
     setIsSpinning(false);
     if (names.length === 0) return;
+    // On the board: the number its ticket prints, who won, the chance that slice had, when.
+    const row: Result = { n: now.drawCount + 1, names, chance: drawn && names.length === 1 ? drawn.chance : null, color, at: Date.now() };
+    setResults((prev) => [row, ...prev].slice(0, MAX_RESULTS));
+    setBoardResults(true);
     videoDoneRef.current(names.join(', '), color);
     if (now.config.launchConfetti) setShowConfetti(true);
     if (now.soundOn && now.config.resultSoundEnabled) playWin(now.config.winSound, now.config.resultSoundVolume / 100);
@@ -915,11 +978,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // UTF-8 with a BOM (Excel reads accents right), ";" and decimal commas where
   // Excel expects them (fr, de, es, it, pt), "," and decimal points in English.
   const exportCsv = useCallback(() => {
-    const sep = CSV_SEMICOLON.has(wlang) ? ';' : ',';
-    const num = (n: string) => (sep === ';' ? n.replace('.', ',') : n);
-    const cell = (s: string, quote = false) => (quote || s.includes(sep) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-    // A name starting like a formula would be run by the spreadsheet: shown as text.
-    const text = (s: string) => cell(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s, true);
+    const { sep, num, cell, text, save } = csvKit(wlang);
     const ts = new Date().toISOString();
     const rows = [
       L.csvHead.map((h) => cell(h)).join(sep),
@@ -931,18 +990,63 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         lastWinners.includes(i.name) ? L.yes : L.no,
       ].join(sep)),
     ];
-    const blob = new Blob(['﻿' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${L.csvFile}-${ts.replace(/[:.]/g, '-').slice(0, 19)}.csv`;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    // Revoked once the download has started (at once, some browsers cancel it).
-    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    save(rows, L.csvFile, ts);
   }, [items, shares, lastWinners, L, wlang]);
+
+  // ── The results on the board: copy, file, clear ──
+  /** The hour of a draw, as the language writes it (14:02, 2:02 PM). */
+  const timeOf = useCallback((at: number) => {
+    try { return new Date(at).toLocaleTimeString(locale, { timeStyle: 'short' }); } catch { return new Date(at).toLocaleTimeString(locale); }
+  }, [locale]);
+  // As text, oldest first: "1. Jackpot · 14:02". The chance is written only
+  // while the wheel shows the odds, on the board, in the text and in the file,
+  // as on the winner's ticket.
+  const copyResults = useCallback(async () => {
+    const now = live.current;
+    if (now.results.length === 0) return;
+    const lines = [...now.results].reverse().map((r) =>
+      `${r.n}. ${r.names.join(', ')}${now.oddsShown && r.chance !== null ? ` · ${fmtPct(r.chance)}` : ''} · ${timeOf(r.at)}`);
+    if (!(await writeClipboard(lines.join('\n')))) return;
+    setResultsCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setResultsCopied(false), 1800);
+  }, [fmtPct, timeOf]);
+  const exportResults = useCallback(() => {
+    const now = live.current;
+    if (now.results.length === 0) return;
+    const { sep, num, cell, text, save } = csvKit(wlang);
+    const head = now.oddsShown ? L.resultsHead : L.resultsHead.slice(0, 3);
+    const rows = [
+      head.map((h) => cell(h)).join(sep),
+      ...[...now.results].reverse().map((r) => [
+        String(r.n),
+        new Date(r.at).toISOString(),
+        text(r.names.join(', ')),
+        ...(now.oddsShown ? [r.chance === null ? '' : num((r.chance * 100).toFixed(2))] : []),
+      ].join(sep)),
+    ];
+    save(rows, L.resultsFile, new Date().toISOString());
+  }, [L, wlang]);
+  // Clear asks nothing (NN/g: undo beats a confirm window): the list empties,
+  // the numbering starts again at 1, and the board offers the way back.
+  const clearResults = useCallback(() => {
+    const now = live.current;
+    if (now.isSpinning || now.results.length === 0) return;
+    window.clearTimeout(resultsUndoTimer.current);
+    setResultsUndo({ rows: now.results, count: now.drawCount, last: now.lastWinners });
+    resultsUndoTimer.current = window.setTimeout(() => setResultsUndo(null), UNDO_MS);
+    setResults([]);
+    setDrawCount(0);
+    setLastWinners([]);
+  }, []);
+  const undoClearResults = useCallback(() => {
+    if (!resultsUndo || live.current.isSpinning) return;
+    setResults(resultsUndo.rows);
+    setDrawCount(resultsUndo.count);
+    setLastWinners(resultsUndo.last);
+    window.clearTimeout(resultsUndoTimer.current);
+    setResultsUndo(null);
+  }, [resultsUndo]);
 
   /** The link that carries the list itself: nothing is stored anywhere. */
   const localLink = () => {
@@ -1023,6 +1127,21 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
       </button>
       <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
     </ActBar>
+  );
+
+  // One tap fills the wheel: offered while the list is still an example or
+  // empty. One action, one place: on the board on a computer, under the list
+  // where there is no board (rendered twice, one copy hidden, like the launch
+  // button).
+  const examples = (where: 'panel' | 'board') => starter && (
+    <div className={`wp-examples is-${where}`}>
+      <span id={`${tabsId}-ex-${where}`}>{L.examples}</span>
+      <div role="group" aria-labelledby={`${tabsId}-ex-${where}`}>
+        {([...(xmasSeason ? [[L.exXmas, L.xmas] as const] : []), [L.exPrizes, L.prizes], [L.exNames, L.names], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
+          <button key={word} type="button" aria-pressed={sameAs(items, ex)} disabled={isSpinning} onClick={() => loadExample(ex)}>{word}</button>
+        ))}
+      </div>
+    </div>
   );
 
   // Hidden odds: what the wheel does not say, said beside the switch.
@@ -1338,18 +1457,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <button type="button" onClick={clearList} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.clear}</span></button>
             </div>
 
-            {/* One tap fills the wheel: offered while the list is still an example or empty
-                (under the list, so that it can leave without moving the line being typed) */}
-            {starter && (
-              <div className="wp-examples">
-                <span id={`${tabsId}-ex`}>{L.examples}</span>
-                <div role="group" aria-labelledby={`${tabsId}-ex`}>
-                  {([...(xmasSeason ? [[L.exXmas, L.xmas] as const] : []), [L.exPrizes, L.prizes], [L.exNames, L.names], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
-                    <button key={word} type="button" aria-pressed={sameAs(items, ex)} disabled={isSpinning} onClick={() => loadExample(ex)}>{word}</button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* The one-tap examples, where there is no board (under the list, so that they can
+                leave without moving the line being typed) */}
+            {examples('panel')}
 
             <div className="wp-opts">
               <div className="wp-opt">
@@ -1419,6 +1529,71 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           <div className="ws-panel-foot is-desk-only">
             <div ref={launchDeskRef} className="ws-launch-desk">{launch}</div>
             <div className="ws-acts-desk">{actionBar}</div>
+          </div>
+        </aside>
+
+        {/* The board: the column left of the wheel on a computer, the mirror of the panel
+            (the first column of the frame, which stood empty). Written after the panel:
+            the wheel and the list come first for the keyboard and for a screen reader,
+            and where the page is one column (under 1024 px) the results follow the list.
+            Before the first spin: how the tool works, in three steps, and the examples.
+            From the first spin on: the results, newest first; emptied, it says so in the
+            list's place and offers the way back. */}
+        <aside className={`wp-board${boardResults ? ' is-results' : ''}`} aria-labelledby={`${tabsId}-board`}>
+          <div className="wp-board-card">
+            <div className="wp-board-head">
+              <h2 className="wp-title" id={`${tabsId}-board`}>
+                {boardResults ? L.resultsTitle : L.howTitle}
+                {results.length > 0 && <span className="wp-count" aria-label={L.resultsCount(results.length)}>{results.length}</span>}
+              </h2>
+            </div>
+            {!boardResults ? (
+              <ol className="wp-board-main wp-steps" role="list">
+                {L.steps.map((step) => <li key={step}><p>{step}</p></li>)}
+              </ol>
+            ) : results.length > 0 ? (
+              <ol className="wp-board-main wp-results" role="list" aria-labelledby={`${tabsId}-board`}>
+                {results.map((r) => (
+                  <li key={r.n} className="wp-result">
+                    <span className="wp-result-n">{r.n}</span>
+                    <span className="wp-result-name">
+                      <i style={{ background: r.color ?? 'hsl(var(--muted-foreground))' }} aria-hidden="true" />
+                      {r.names.join(', ')}
+                    </span>
+                    <span className="wp-result-meta">
+                      {oddsShown && r.chance !== null && <span>{fmtPct(r.chance)}</span>}
+                      <time dateTime={new Date(r.at).toISOString()}>{timeOf(r.at)}</time>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="wp-board-main wp-board-empty">
+                {resultsUndo ? (
+                  <p className="wp-toast is-inline" role="status">
+                    <span>{L.resultsCleared}</span>
+                    <button type="button" onClick={undoClearResults} disabled={isSpinning}>
+                      <RotateCcw aria-hidden="true" />
+                      {L.undo}
+                    </button>
+                  </p>
+                ) : (
+                  <p>{L.steps[2]}</p>
+                )}
+              </div>
+            )}
+            {results.length > 0 && (
+              <div className="wp-tools wp-board-tools" role="group" aria-labelledby={`${tabsId}-board`}>
+                <button type="button" onClick={copyResults}>
+                  {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                </button>
+                <button type="button" onClick={exportResults} aria-label={L.ioCsv} title={L.ioCsv}><Download aria-hidden="true" /><span>CSV</span></button>
+                <button type="button" onClick={clearResults} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.resultsClear}</span></button>
+              </div>
+            )}
+            {/* At the foot of the board, in both states: where to start from */}
+            {starter && <div className="wp-board-foot">{examples('board')}</div>}
           </div>
         </aside>
       </div>
