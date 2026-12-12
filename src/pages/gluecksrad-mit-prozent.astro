@@ -19,13 +19,13 @@ const title = "Glücksrad mit Prozent: Wahrscheinlichkeiten selbst festlegen";
 const description = "Erstelle ein Glücksrad mit einem Prozentsatz pro Feld, dreh es und prüfe die Fairness mit 10.000 simulierten Drehungen. Kostenlos, ohne Anmeldung.";
 
 const STEPS = [
-  { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „Hinzufügen“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du mit „Liste einfügen“ ein." },
+  { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „+ Feld“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du über „Import / Export“ ein." },
   { title: "Prozent vergeben", text: "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen." },
-  { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen." },
+  { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen. Das Rad blendet die Chancen zunächst aus: „Chancen anzeigen“ unter dem Rad zeichnet jedes Feld in seiner Größe." },
 ];
 const FACTS = [
   { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
-  { title: "Prozent oder Gewichte", text: "Im Modus „Gewichte“ (1, 2, 5 …) zählst du Lose: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1. Das Rad rechnet die Gewichte in Prozent um und zeigt sie an." },
+  { title: "Prozent oder Gewichte", text: "Mit „Gewicht“ (1, 2, 5 …) zählst du Lose: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1. Die Liste zeigt, wie viel Prozent jedes Gewicht ergibt." },
   { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
   { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
 ];
@@ -38,7 +38,8 @@ const EXAMPLES = [
 
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
-  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad. Die Größe jedes Feldes folgt seinem Prozentsatz, so siehst du sofort, welches Feld die besten Chancen hat." },
+  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt mit der Chance, die du festgelegt hast. Mit „Chancen anzeigen“ unter dem Rad siehst du die Prozente auf dem Rad, jedes Feld in seiner Größe." },
+  { q: "Kann ich die Prozente auf dem Rad ausblenden?", a: "Ja, und so startet das Rad auch: Alle Felder sind gleich groß gezeichnet, ohne Prozentzahl, damit es spannend bleibt. Gezogen wird trotzdem mit den Chancen aus der Liste, und unter dem Rad steht „Gewichtetes Rad: Chancen ausgeblendet“, damit niemand es für ein Rad mit gleichen Chancen hält. Mit „Chancen anzeigen“ zeichnest du jedes Feld in seiner Größe und öffnest das Kreisdiagramm und den Simulator." },
   { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
   { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
   { q: "Kann das Ergebnis manipuliert sein?", a: "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen." },
@@ -115,7 +116,7 @@ const jsonLd = {
 
         <WeightedPickerProIsland client:load lang="de" percent />
 
-        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">Die Größe jedes Feldes entspricht seinem Prozentsatz. Der Tab Simulator wiederholt 10.000 Ziehungen, damit du prüfen kannst, ob der Zufall deine Chancen einhält.</p>
+        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">Gezogen wird mit den Chancen aus der Liste, ob das Rad sie zeigt oder nicht – direkt in deinem Browser, mit dessen kryptografischem Zufallsgenerator. Mit „Chancen anzeigen“ siehst du sie auf dem Rad und kannst 10.000 Ziehungen wiederholen.</p>
       </div>
 
       <Bands>
@@ -129,10 +130,11 @@ const jsonLd = {
         />
         <BandFacts title="Beispiele für ein Glücksrad mit Prozent" items={EXAMPLES} />
         <BandText
+          id="method"
           title="Prüfe selbst, ob es fair ist"
           tint="jade"
           paragraphs={[
-            "Öffne den Tab „Simulator“ und starte 10.000 Ziehungen: Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
+            "Schalte unter dem Rad „Chancen anzeigen“ ein, öffne die Ansicht „Simulator“ und starte 10.000 Ziehungen: Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
           ]}
         />
         <BandFaq title="Häufige Fragen" items={FAQ} />

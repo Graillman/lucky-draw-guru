@@ -892,3 +892,6 @@
 .wp-paste-actions .wp-btn { min-height: 2.75rem; }
 /* (the window is drawn outside .wp: the button's own boundary) */
 .wp-paste .wp-btn { --wp-hit: 2.75rem; --wp-line: hsl(240 4% 54%); }
+
+/* ── Under the tool: the section the panel's "How it works" link goes to ──── */
+#method { scroll-margin-top: 4.5rem; }

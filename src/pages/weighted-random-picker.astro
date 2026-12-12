@@ -24,8 +24,12 @@ const FAQ = [
     a: "A weighted random picker assigns each entry a probability proportional to its weight, instead of equal odds for everyone. If Alice has weight 3 and Bob has weight 1, Alice is selected 75% of the time and Bob 25%. A standard random picker gives both 50%. Weighted picking is the right tool for raffles with multiple ticket holders, loyalty rewards, or any draw where some participants earned extra entries.",
   },
   {
+    q: "Can I hide the odds on the wheel?",
+    a: "Yes, and that is how the wheel opens: every slice is drawn the same size, with no percentage on it, so the wheel keeps its suspense. The draw still follows the chances typed in the list, and a caption under the wheel says “Weighted wheel: odds hidden”, so nobody takes it for an even wheel. Turn on “Show the odds” under the wheel to size each slice by its chance, print the percentages and open the pie chart and the simulator. Your choice is remembered, and a shared link carries it.",
+  },
+  {
     q: "How do I prove the weighted draw is fair?",
-    a: "Use the built-in 10,000-draw simulator inside the picker. It runs ten thousand draws against your current weights, shows the observed frequencies side by side with the expected ones, and computes a chi-squared goodness-of-fit statistic. If the p-value is above 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce.",
+    a: "Turn on “Show the odds” under the wheel and open the Simulator view. It runs ten thousand draws against your current weights, shows the observed frequencies side by side with the expected ones, and computes a chi-squared goodness-of-fit statistic. If the p-value is above 0.05, the distribution matches your declared weights — mathematical evidence your audience can reproduce.",
   },
   {
     q: "What is the maximum number of entries and the maximum weight?",
@@ -33,7 +37,7 @@ const FAQ = [
   },
   {
     q: "Can I import a participant list from a spreadsheet?",
-    a: "Yes. Click “Bulk paste” and paste any of these formats: comma-separated, tab-separated (copy-paste from Excel or Google Sheets), or one entry per line with the weight after a colon (“Alice: 3”), an equal sign (“Alice = 3”) or in parentheses (“Alice (3)”). Lines with no weight default to 1.",
+    a: "Yes. Open “Import / export”, choose “Paste a list” and paste any of these formats: comma-separated, tab-separated (copy-paste from Excel or Google Sheets), or one entry per line with the weight after a colon (“Alice: 3”), an equal sign (“Alice = 3”) or in parentheses (“Alice (3)”). A line that ends with “5%” is read as a percentage. Lines with no number default to 1.",
   },
   {
     q: "Is the randomness actually cryptographic, or is it Math.random() with extra steps?",
@@ -82,7 +86,7 @@ const jsonLd = {
         "Weights from 0.01 to 9,999 per entry, or a percentage per entry",
         "Up to 100 entries per draw",
         "Bulk paste from Excel, Google Sheets, CSV, or any text",
-        "4 weight presets: equal, geometric, tier-based, draft-priority",
+        "4 presets to spread the chances: same for all, double each line, gold-silver-bronze, stairs",
         "Live pie chart and probability bars",
         "10,000-spin simulation with chi-squared goodness-of-fit test",
         "Multi-winner mode without replacement",
@@ -105,19 +109,19 @@ const jsonLd = {
           "@type": "HowToStep",
           "position": 1,
           "name": "Add your participants",
-          "text": "Type each name into the entry list, or click Bulk paste and paste a list from Excel or Google Sheets. Up to 100 entries are supported."
+          "text": "Type each name into the entry list, or open Import / export and paste a list from Excel or Google Sheets. Up to 100 entries are supported."
         },
         {
           "@type": "HowToStep",
           "position": 2,
           "name": "Assign weights",
-          "text": "Set a weight from 0.01 to 9,999 for each entry, or a percentage in Percent mode — the higher the weight, the higher the odds. Use a preset (Equal, Geometric, Tier, Draft priority) or set values manually. The probability column updates live."
+          "text": "Type a percentage beside each entry, or switch to Weight and give each entry a weight from 0.01 to 9,999 — the higher the number, the higher the odds. Under More options, a preset (Same for all, Double each line, Gold-silver-bronze, Stairs) fills the list for you."
         },
         {
           "@type": "HowToStep",
           "position": 3,
           "name": "(Optional) Verify fairness with the simulator",
-          "text": "Click Run 10,000 simulations to verify that the algorithm respects your weights. The picker reports observed vs expected frequencies and computes a chi-squared goodness-of-fit statistic."
+          "text": "Turn on Show the odds under the wheel, open the Simulator view and run 10,000 draws to verify that the algorithm respects your weights. The picker reports observed vs expected frequencies and computes a chi-squared goodness-of-fit statistic."
         },
         {
           "@type": "HowToStep",
@@ -162,15 +166,15 @@ const USES = [
   },
   {
     title: "Loyalty and tier rewards",
-    text: "Give Bronze members weight 1, Silver 3 and Gold 9; the Tier preset fills 9, 3, 1 in turn down the list as a starting point. For Patreon, membership clubs or any loyalty program that promises higher odds to long-term members.",
+    text: "Give Bronze members weight 1, Silver 3 and Gold 9; the “Gold, silver, bronze” preset (under More options) fills 9, 3, 1 in turn down the list as a starting point. For Patreon, membership clubs or any loyalty program that promises higher odds to long-term members.",
   },
   {
     title: "Fantasy sports draft order",
-    text: "List the teams from last place to champion and use the Draft priority preset: with 5 teams, last place gets weight 5, the next 4, down to 1 for the champion. Run it on a group call, screen-record, post the result.",
+    text: "List the teams from last place to champion and use the “Stairs” preset: with 5 teams, last place gets weight 5, the next 4, down to 1 for the champion. Run it on a group call, screen-record, post the result.",
   },
   {
     title: "Probability-weighted simulations",
-    text: "Need to draw from a non-uniform distribution? Type your discrete probabilities in Percent mode and spin — or run 10,000 simulations to validate the empirical distribution.",
+    text: "Need to draw from a non-uniform distribution? Type your discrete probabilities as percentages and spin — or run 10,000 simulations to validate the empirical distribution.",
   },
   {
     title: "Workload distribution",
@@ -182,15 +186,15 @@ const USES = [
 const FEATURES = [
   {
     title: "Weights or percentages",
-    text: "Give each entry a weight from 0.01 to 9,999, or switch to Percent mode and type each entry's chance; “Adjust to 100%” rescales the list.",
+    text: "Type each entry's chance as a percentage, or switch to Weight and give each entry a weight from 0.01 to 9,999; “Adjust to 100%” rescales the list.",
   },
   {
     title: "Exact odds on screen",
-    text: "Every entry shows its probability in the list and on the wheel, and the Pie chart tab draws the whole distribution.",
+    text: "The list always shows each entry's chance. The wheel hides the odds until you turn on “Show the odds”: it then sizes each slice by its chance, prints the percentages and opens a pie chart of the whole distribution.",
   },
   {
     title: "Presets",
-    text: "Equal, Geometric ×2, Tier (Gold/Silver/Bronze) and Draft priority fill common weight patterns in one click.",
+    text: "Same for all, Double each line, Gold-silver-bronze and Stairs fill common patterns in one click (under More options).",
   },
   {
     title: "Several winners, no repeats",
@@ -198,7 +202,7 @@ const FEATURES = [
   },
   {
     title: "A 10,000-draw test",
-    text: "The Simulator tab replays 10,000 draws against your weights and ends with a chi-squared verdict.",
+    text: "With the odds shown, the Simulator view replays 10,000 draws against your weights and ends with a chi-squared verdict.",
   },
   {
     title: "Share and export",
@@ -212,7 +216,7 @@ const FEATURES = [
 
 const ALGORITHM = [
   { title: "Add up the weights", text: "Compute <code>total = Σ weight[i]</code>." },
-  { title: "Draw one random number", text: "Generate <code>u = crypto.getRandomValues(Uint32Array)[0] / 2³²</code> — a uniform real in [0, 1)." },
+  { title: "Draw one random number", text: "Take 53 random bits from <code>crypto.getRandomValues()</code> and divide by 2⁵³: <code>u</code>, a uniform real in [0, 1) with the full precision of a number." },
   { title: "Scale it", text: "Compute the target <code>t = u × total</code>." },
   { title: "Walk the entries", text: "Walk through the entries, accumulating their weights, until the running sum exceeds <code>t</code> — return that entry." },
 ];
@@ -259,7 +263,7 @@ const ALGORITHM = [
         <WeightedPickerProIsland client:load />
 
         <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">
-          Each slice is as large as its odds. The Simulator tab replays 10,000 draws so you can check that chance follows your weights.
+          The draw follows the chances typed in the list, whether the wheel shows them or not. It is made in your browser, with its cryptographic generator; turn on “Show the odds” to see them on the wheel and replay 10,000 draws.
         </p>
 
         <DrawNav lang="en" current="/weighted-random-picker" />
@@ -271,7 +275,7 @@ const ALGORITHM = [
           title="How weighted random selection actually works"
           paragraphs={[
             "A weighted draw assigns each entry a probability proportional to its weight, not equal probability for everyone. If Alice has weight 3, Bob weight 1 and Carol weight 1, the wheel is divided into segments of size 3/5, 1/5 and 1/5 — Alice's odds are 60%, Bob's and Carol's 20% each.",
-            "Real Wheel Picker uses inverse cumulative distribution sampling: a 32-bit random integer from <code>window.crypto.getRandomValues()</code>, scaled into the [0, total weight) range, falls in the entry whose cumulative range contains it — that is how the simulator draws. On the wheel, each entry's slice is its share of the circle and the angle where the wheel stops is drawn with the same generator, which comes to the same thing. It is mathematically equivalent to drawing a weighted ticket from a drum, but cryptographically secure and instantaneous.",
+            "Real Wheel Picker uses inverse cumulative distribution sampling: a random number of 53 bits from <code>window.crypto.getRandomValues()</code>, scaled into the [0, total weight) range, falls in the entry whose cumulative range contains it. The winner is drawn first, by that one function; the wheel is then told which slice to stop on, and the simulator replays the same function. That is why the chances are the same whether the wheel shows the odds or hides them. It is mathematically equivalent to drawing a weighted ticket from a drum, but cryptographically secure and instantaneous.",
           ]}
         />
         <BandFacts title="When weighted odds are the right tool" layout="list" tint="jade" items={USES} />
@@ -282,10 +286,11 @@ const ALGORITHM = [
           items={FEATURES}
         />
         <BandText
+          id="method"
           title="Verify the fairness yourself"
           tint="blue"
           paragraphs={[
-            "You don't have to take our word for it: the maths is exposed so you can check it. Inside the picker above, switch to the <strong>Simulator</strong> tab and click <strong>Run 10,000 simulations</strong>.",
+            "You don't have to take our word for it: the maths is exposed so you can check it. In the picker above, turn on <strong>Show the odds</strong> under the wheel, open the <strong>Simulator</strong> view and click <strong>Run 10,000 draws</strong>.",
             "The picker spins ten thousand times against your current weights, counts the observed frequency of each entry, compares it with the expected frequency, and computes a chi-squared goodness-of-fit statistic. If the p-value is greater than 0.05, no significant deviation from your declared weights was detected — evidence your audience can reproduce, not a marketing claim.",
             "Example output for weights Alice 3, Bob 1, Carol 1:",
           ]}
