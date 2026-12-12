@@ -9,17 +9,20 @@
  *    therefore the same whether the wheel shows them or not.
  *  - "Show the odds", the switch under the wheel, turns on together: slices
  *    sized by chance, "%" on the slices, and the Wheel / Pie / Simulator
- *    views. Off (the default: ODDS_SHOWN_BY_DEFAULT), the slices look alike
- *    and a line beside the switch says that the chances still count.
- *  - The panel: the list (a name, a chance with − and +, the resulting chance
- *    on a bar), its tools, the total, the options; then the launch button and
- *    the action tiles.
+ *    views. Off, the slices look alike and a caption beside the switch says
+ *    "weighted wheel: odds hidden" whenever the chances differ.
+ *    What a new visitor gets is ONE constant: ODDS_SHOWN_BY_DEFAULT, in
+ *    lib/weightedDraw.ts. The visitor's own choice (kept on the device) and
+ *    the state carried by a share link always win over it.
+ *  - The panel: the list (a colour, a name, a chance, a cross per slice, then
+ *    "Add a slice"), the total, the list's tools, the options; then the launch
+ *    button and the action tiles.
  *  - Kept on the device: the list (rwp:weighted-pro:v1) and the visitor's
  *    choices (rwp:weighted:ui). A link carries the list, the unit, the number
  *    of winners and the state of the switch.
  */
-import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2 } from 'lucide-react';
+import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
@@ -41,20 +44,8 @@ import { cryptoShuffle } from '@/lib/cryptoRandom';
 import { fairWords } from '@/i18n/fairWords';
 import { shareWords } from '@/i18n/share';
 import { WEIGHTED_WORDS, weightedWords, isWLang, type WLang, type WeightedWords, type ExampleList } from '@/i18n/weightedWords';
-import { adjustTo100, chances, decodeShared, drawWinners, encodeShared, equalShares, parseList, simulate, sumsTo100, type SimResult } from '@/lib/weightedDraw';
+import { ODDS_SHOWN_BY_DEFAULT, adjustTo100, chances, decodeShared, drawWinners, encodeShared, equalShares, parseList, simulate, sumsTo100, type SimResult } from '@/lib/weightedDraw';
 import '@/styles/weighted.css';
-
-// ───── The one line to flip ─────────────────────────────────────────────────
-/**
- * What a first-time visitor sees on the wheel.
- *   false — slices of equal size and no "%" on them: the wheel keeps its
- *           suspense; the chances are typed in the list, each with its bar.
- *   true  — slices sized by chance, "%" on each, and the Wheel / Pie /
- *           Simulator views open.
- * Either way the draw follows the chances. A visitor who moves the switch
- * keeps their own choice on this device, and a shared link carries it.
- */
-const ODDS_SHOWN_BY_DEFAULT = false;
 
 // ───── Types and constants ──────────────────────────────────────────────────
 interface Item {
@@ -62,15 +53,12 @@ interface Item {
   name: string;
   /** The number typed: a percentage or a weight, by the unit chosen. */
   weight: number;
-  /** Limited prizes: how many are left (no value: no limit). */
-  qty?: number;
 }
-interface Snapshot { items: Item[]; winnersCount: number; pctMode: boolean; limited: boolean }
+interface Snapshot { items: Item[]; winnersCount: number; pctMode: boolean }
 type View = 'wheel' | 'pie' | 'sim';
 
 const MAX_ENTRIES = 100;
 const MAX_WEIGHT = 9999;
-const MAX_QTY = 999;
 const SIM_RUNS = 10000;
 const LIST_KEY = 'rwp:weighted-pro:v1';
 const UI_KEY = 'rwp:weighted:ui';
@@ -96,7 +84,7 @@ const exampleItems = (ex: ExampleList, fixed = false): Item[] =>
   ex.map(([name, weight], i) => ({ id: fixed ? `ex${i}` : uid(), name, weight }));
 
 const sameAs = (list: Item[], ex: ExampleList) =>
-  list.length === ex.length && list.every((it, i) => it.name === ex[i][0] && it.weight === ex[i][1] && it.qty === undefined);
+  list.length === ex.length && list.every((it, i) => it.name === ex[i][0] && it.weight === ex[i][1]);
 
 // The example of the page before percentages were the default.
 const OLD_EXAMPLE: ExampleList = [['Alice', 30], ['Bob', 20], ['Carol', 20], ['David', 10]];
@@ -108,7 +96,7 @@ const isExample = (list: Item[]) =>
 
 /** The two rows an emptied list starts again from. */
 const isBlank = (list: Item[]) =>
-  list.length === 2 && list[0].weight === list[1].weight && list.every((it) => it.qty === undefined)
+  list.length === 2 && list[0].weight === list[1].weight
   && ALL_WORDS.some((w) => list[0].name === w.entry(1) && list[1].name === w.entry(2));
 
 /** Nothing of the visitor's own yet: an example, or the two rows of an emptied list. */
@@ -163,20 +151,25 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // The name and the chance inside the slice when it is wide enough
-      if (s.share > 0.045) {
+      // Inside the slice: its name and its chance when it is wide enough for
+      // both, its chance alone when it is thin (the list names every slice).
+      if (s.share > 0.028) {
         const mid = angle + sweep / 2;
-        const lx = cx + Math.cos(mid) * r * 0.66;
-        const ly = cy + Math.sin(mid) * r * 0.66;
+        const wide = s.share > 0.085;
+        const at = wide ? 0.66 : 0.8;
+        const lx = cx + Math.cos(mid) * r * at;
+        const ly = cy + Math.sin(mid) * r * at;
         ctx.fillStyle = inkOn(s.color);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `700 19px ${face}`;
-        const name = s.name.length > 14 ? `${s.name.slice(0, 13)}…` : s.name;
-        ctx.fillText(name, lx, ly - 11);
-        ctx.font = `600 16px ${face}`;
+        if (wide) {
+          ctx.font = `700 19px ${face}`;
+          const name = s.name.length > 14 ? `${s.name.slice(0, 13)}…` : s.name;
+          ctx.fillText(name, lx, ly - 11);
+        }
+        ctx.font = `600 ${wide ? 16 : 14}px ${face}`;
         const pct = (s.share * 100).toLocaleString(locale, { maximumFractionDigits: 1 });
-        ctx.fillText(`${pct}${pctSign}`, lx, ly + 12);
+        ctx.fillText(`${pct}${pctSign}`, lx, wide ? ly + 12 : ly);
       }
       angle += sweep;
     });
@@ -194,55 +187,60 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
   return <canvas ref={canvasRef} className="wp-pie" role="img" aria-label={label} />;
 }
 
-// ───── A chance: a number box with − and + ──────────────────────────────────
-// A stepper for small moves and a field that takes typing (NN/g, input
-// steppers); no slider: a percentage is a precise number.
+// ───── A chance: a number box ───────────────────────────────────────────────
+// A field that takes typing: a percentage is a precise number, typed faster
+// than it is stepped to (NN/g, input steppers: steppers suit values changed by
+// one or two units). The arrow keys still move it by 1.
 
 /** Number box that keeps what is being typed (including "0," or "12.") and only reports valid positive numbers. Accepts a decimal comma. */
-function NumField({ value, onCommit, ariaLabel, locale, disabled = false, suffix, onEnter, whole = false, allowZero = false, row }: {
-  value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string; disabled?: boolean;
-  suffix?: string; onEnter?: () => void; whole?: boolean; allowZero?: boolean; row?: string;
+function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, suffix, result, resultTitle, onEnter, row }: {
+  value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string; max: number; disabled?: boolean;
+  /** The unit, after the number ("%"). */
+  suffix?: string;
+  /** With weights, in the unit's place: the chance this weight gives ("37.5%"), and what that number is. */
+  result?: string; resultTitle?: string;
+  onEnter?: () => void; row?: string;
 }) {
+  const resultId = useId();
   const show = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false });
   const [text, setText] = useState(show(value));
   const focused = useRef(false);
   useEffect(() => { if (!focused.current) setText(show(value)); }, [value, locale]); // eslint-disable-line react-hooks/exhaustive-deps
+  const step = (d: number) => {
+    const n = Math.min(max, Math.round((value + d) * 100) / 100);
+    if (n < 0.01 || n === value) return;
+    setText(show(n));
+    onCommit(n);
+  };
   return (
-    <span className={`wp-num${suffix ? ' has-suffix' : ''}`}>
+    <span className={`wp-num${suffix ? ' has-suffix' : ''}${result ? ' has-result' : ''}`}>
       <input
         type="text"
-        inputMode={whole ? 'numeric' : 'decimal'}
+        inputMode="decimal"
         autoComplete="off"
         value={text}
         data-chance={row}
         onFocus={(e) => { focused.current = true; e.target.select(); }}
         // what was typed is checked when the field is left, not at each key (an invalid entry goes back to the last value)
         onBlur={() => { focused.current = false; setText(show(value)); }}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); } }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); step(1); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); }
+        }}
         onChange={(e) => {
           const raw = e.target.value.replace(',', '.').trim();
-          if (!(whole ? /^\d{0,3}$/ : /^\d{0,4}\.?\d{0,2}$/).test(raw)) return;
+          if (!/^\d{0,4}\.?\d{0,2}$/.test(raw)) return;
           setText(e.target.value);
           const n = parseFloat(raw);
-          if (Number.isFinite(n) && (n > 0 || (allowZero && n === 0))) onCommit(n);
+          if (Number.isFinite(n) && n > 0) onCommit(n);
         }}
         disabled={disabled}
         aria-label={ariaLabel}
+        aria-describedby={result ? resultId : undefined}
       />
-      {suffix && <span className="wp-num-suffix" aria-hidden="true">{suffix.trim()}</span>}
-    </span>
-  );
-}
-
-function Stepper({ value, onCommit, max, min = 1, disabled, less, more, children }: {
-  value: number; onCommit: (n: number) => void; max: number; min?: number; disabled: boolean; less: string; more: string; children: ReactNode;
-}) {
-  const step = (d: number) => onCommit(Math.min(max, Math.max(min, Math.round((value + d) * 100) / 100)));
-  return (
-    <span className="wp-step">
-      <button type="button" onClick={() => step(-1)} disabled={disabled || value <= min} aria-label={less} title={less}><Minus aria-hidden="true" /></button>
-      {children}
-      <button type="button" onClick={() => step(1)} disabled={disabled || value >= max} aria-label={more} title={more}><Plus aria-hidden="true" /></button>
+      {suffix && <span className="wp-num-suffix" aria-hidden="true">{suffix}</span>}
+      {result && <span className="wp-num-result" id={resultId} title={resultTitle}><span className="sr-only">{resultTitle}: </span>{result}</span>}
     </span>
   );
 }
@@ -391,8 +389,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // The number beside each slice is a percentage (the default) or a weight.
   const [pctMode, setPctMode] = useState(true);
   const [winnersCount, setWinnersCount] = useState(1);
-  // Limited prizes: each slice has a stock, and leaves the wheel at zero.
-  const [limited, setLimited] = useState(false);
   // ── What the wheel shows ──
   const [oddsShown, setOddsShown] = useState(ODDS_SHOWN_BY_DEFAULT);
   const [view, setView] = useState<View>('wheel');
@@ -401,7 +397,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [isSpinning, setIsSpinning] = useState(false);
   const [landOn, setLandOn] = useState<number | undefined>(undefined);
   const [winners, setWinners] = useState<string[]>([]);
-  const [ticket, setTicket] = useState<{ chance?: number; left?: number } | null>(null);
+  // The chance the winning slice had (printed on its ticket while the odds are shown).
+  const [ticketChance, setTicketChance] = useState<number | null>(null);
   // Winners of the last draw: they stay marked in the CSV after the ticket is closed.
   const [lastWinners, setLastWinners] = useState<string[]>([]);
   const [winColor, setWinColor] = useState<string | undefined>();
@@ -429,7 +426,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const hasSpunRef = useRef(false);
   const undoTimer = useRef<number>();
   const hintTimer = useRef<number>();
-  const pendingRef = useRef<{ ids: string[]; names: string[]; chance: number; left?: number } | null>(null);
+  const pendingRef = useRef<{ names: string[]; chance: number } | null>(null);
   // The values of a list before it was rewritten as percentages: going back to weights gives them back.
   const unitMemo = useRef<{ ids: string[]; weights: number[]; converted: number[] } | null>(null);
   const tabsId = useId();
@@ -454,29 +451,27 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     });
   }, []);
 
-  // ── What is on the wheel, and each slice's chance ──
-  // (a prize whose stock is at zero has left the wheel; the chances of the
-  // others are their share of what remains)
-  const onWheel = useMemo(() => (limited ? items.filter((i) => i.qty === undefined || i.qty > 0) : items), [items, limited]);
+  // ── Each slice's chance ──
   const shares = useMemo(() => {
-    const p = chances(onWheel.map((i) => i.weight));
-    return new Map(onWheel.map((it, k) => [it.id, p[k]]));
-  }, [onWheel]);
-  const colorOf = useMemo(() => new Map(onWheel.map((it, k) => [it.id, sliceColor(palette, k, onWheel.length)])), [onWheel, palette]);
-  const total = useMemo(() => onWheel.reduce((s, i) => s + i.weight, 0), [onWheel]);
+    const p = chances(items.map((i) => i.weight));
+    return new Map(items.map((it, k) => [it.id, p[k]]));
+  }, [items]);
+  const colorOf = useMemo(() => new Map(items.map((it, k) => [it.id, sliceColor(palette, k, items.length)])), [items, palette]);
+  const total = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const totalIs100 = Math.abs(total - 100) < 0.05;
-  const unequal = onWheel.some((i) => Math.abs(i.weight - onWheel[0].weight) > 1e-9);
-  const canDraw = onWheel.length >= 2;
-  const winnersNow = Math.max(1, Math.min(winnersCount, onWheel.length));
-  const participants = useMemo(() => onWheel.map((i) => ({ pseudo: i.name, weight: i.weight })), [onWheel]);
-  const starter = isStarter(items) && !limited;
+  /** The chances differ: the wheel is a weighted one. */
+  const unequal = items.some((i) => Math.abs(i.weight - items[0].weight) > 1e-9);
+  const canDraw = items.length >= 2;
+  const winnersNow = Math.max(1, Math.min(winnersCount, items.length));
+  const participants = useMemo(() => items.map((i) => ({ pseudo: i.name, weight: i.weight })), [items]);
+  const starter = isStarter(items);
   // While the wheel turns or its ticket is open, the list and what the wheel shows are locked.
   const ticketOpen = winners.length > 0 && !isSpinning;
   const stageLocked = isSpinning || ticketOpen;
 
   // The latest values, for what runs later (a timer, the end of a spin).
-  const live = useRef({ items, onWheel, winnersCount, pctMode, limited, isSpinning, config, soundOn, shares, oddsShown });
-  live.current = { items, onWheel, winnersCount, pctMode, limited, isSpinning, config, soundOn, shares, oddsShown };
+  const live = useRef({ items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown });
+  live.current = { items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown };
 
   // ── Opening: a shared wheel, a link that carries the list, or the saved list ──
   useEffect(() => {
@@ -486,12 +481,13 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     if (ui.more === true) setMoreOpen(true);
     hintedRef.current = ui.hinted === true;
 
-    const apply = (list: Item[], opts: { winners?: number; percent?: boolean; odds?: boolean; limited?: boolean }) => {
+    // The switch: a link's own state first, then the visitor's remembered
+    // choice (read just above), then ODDS_SHOWN_BY_DEFAULT (the first render).
+    const apply = (list: Item[], opts: { winners?: number; percent?: boolean; odds?: boolean }) => {
       setItems(list);
       setWinnersCount(Math.max(1, Math.min(list.length, opts.winners ?? 1)));
       // A list whose values add up to 100 was written as percentages.
       setPctMode(opts.percent ?? sumsTo100(list.map((i) => i.weight)));
-      setLimited(opts.limited ?? list.some((i) => i.qty !== undefined));
       if (opts.odds !== undefined) setOddsShown(opts.odds);
     };
 
@@ -500,12 +496,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     if (sharedId) {
       loadSharedWheel(sharedId).then((w) => {
         if (w) {
-          const qty = Array.isArray(w.settings.q) ? (w.settings.q as unknown[]) : [];
-          const list = w.entries.slice(0, MAX_ENTRIES).map((e, k) => {
-            const q = Number(qty[k]);
-            const item: Item = { id: uid(), name: e.pseudo.slice(0, 60), weight: clampWeight(e.weight, false) };
-            return Number.isInteger(q) && q >= 0 ? { ...item, qty: Math.min(MAX_QTY, q) } : item;
-          });
+          const list: Item[] = w.entries.slice(0, MAX_ENTRIES).map((e) => ({ id: uid(), name: e.pseudo.slice(0, 60), weight: clampWeight(e.weight, false) }));
           const pm = settingOf<number>(w.settings, 'pm', 'number');
           const od = settingOf<number>(w.settings, 'od', 'number');
           apply(list, {
@@ -529,7 +520,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const shared = code ? decodeShared(code, MAX_ENTRIES) : null;
     if (shared) {
       apply(
-        shared.entries.map((e) => ({ id: uid(), name: e.name, weight: clampWeight(e.weight, false), ...(e.qty !== undefined ? { qty: Math.min(MAX_QTY, e.qty) } : {}) })),
+        shared.entries.map((e) => ({ id: uid(), name: e.name, weight: clampWeight(e.weight, false) })),
         { winners: shared.winners, percent: shared.percent, odds: shared.odds },
       );
       // The list is now this visitor's: a reload shows their changes, not the link's list.
@@ -539,20 +530,18 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     }
 
     try {
-      const saved = JSON.parse(localStorage.getItem(LIST_KEY) ?? 'null') as { items?: unknown; winnersCount?: unknown; pctMode?: unknown; limited?: unknown } | null;
+      const saved = JSON.parse(localStorage.getItem(LIST_KEY) ?? 'null') as { items?: unknown; winnersCount?: unknown; pctMode?: unknown } | null;
       if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
         const list: Item[] = [];
         for (const raw of saved.items.slice(0, MAX_ENTRIES) as Partial<Item>[]) {
           if (!raw || typeof raw.name !== 'string' || typeof raw.weight !== 'number') continue;
-          const item: Item = { id: uid(), name: raw.name.slice(0, 60), weight: clampWeight(raw.weight, false) };
-          list.push(typeof raw.qty === 'number' && Number.isInteger(raw.qty) && raw.qty >= 0 ? { ...item, qty: Math.min(MAX_QTY, raw.qty) } : item);
+          list.push({ id: uid(), name: raw.name.slice(0, 60), weight: clampWeight(raw.weight, false) });
         }
         // An example saved by an earlier version of the page was never the visitor's work: the page keeps its own.
         if (list.length > 0 && !isExample(list)) {
           apply(list, {
             winners: typeof saved.winnersCount === 'number' ? saved.winnersCount : 1,
             percent: typeof saved.pctMode === 'boolean' ? saved.pctMode : undefined,
-            limited: saved.limited === true,
           });
         }
       }
@@ -566,10 +555,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     try {
       // Nothing of the visitor's own (an example, an emptied list): nothing is
       // kept, and each language's page shows its own example.
-      if (isStarter(items) && winnersCount === 1 && pctMode && !limited) localStorage.removeItem(LIST_KEY);
-      else localStorage.setItem(LIST_KEY, JSON.stringify({ items: items.map(({ name, weight, qty }) => ({ name, weight, qty })), winnersCount, pctMode, limited }));
+      if (isStarter(items) && winnersCount === 1 && pctMode) localStorage.removeItem(LIST_KEY);
+      else localStorage.setItem(LIST_KEY, JSON.stringify({ items: items.map(({ name, weight }) => ({ name, weight })), winnersCount, pctMode }));
     } catch { /* private mode, storage full */ }
-  }, [items, winnersCount, pctMode, limited, loaded]);
+  }, [items, winnersCount, pctMode, loaded]);
   useEffect(() => {
     if (!loaded) return;
     try { localStorage.setItem(UI_KEY, JSON.stringify({ odds: oddsShown, more: moreOpen, hinted: hintedRef.current || hint === 'on' })); } catch { /* private mode */ }
@@ -578,7 +567,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // ── Undo ──
   const snapshot = useCallback((): Snapshot => {
     const now = live.current;
-    return { items: now.items, winnersCount: now.winnersCount, pctMode: now.pctMode, limited: now.limited };
+    return { items: now.items, winnersCount: now.winnersCount, pctMode: now.pctMode };
   }, []);
   const say = useCallback((label: string, before: Snapshot | null) => {
     window.clearTimeout(undoTimer.current);
@@ -591,7 +580,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setItems(b.items);
     setWinnersCount(b.winnersCount);
     setPctMode(b.pctMode);
-    setLimited(b.limited);
     setSimResult(null);
     window.clearTimeout(undoTimer.current);
     setUndo(null);
@@ -617,10 +605,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setHint((h) => (h === 'off' && !hintedRef.current && !live.current.oddsShown ? 'wait' : h));
   }, [editList]);
 
-  const updateQty = useCallback((id: string, q: number) => {
-    editList((prev) => prev.map((i) => (i.id === id ? { ...i, qty: Math.max(0, Math.min(MAX_QTY, Math.round(q))) } : i)));
-  }, [editList]);
-
   const addItem = useCallback(() => {
     const now = live.current;
     if (now.items.length >= MAX_ENTRIES || now.isSpinning) return;
@@ -629,7 +613,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const left = Math.round((100 - sum) * 100) / 100;
     const weight = now.pctMode ? (left >= 0.01 ? left : 10) : 1;
     const id = uid();
-    editList((prev) => [...prev, { id, name: L.entry(prev.length + 1), weight, ...(now.limited ? { qty: 1 } : {}) }]);
+    editList((prev) => [...prev, { id, name: L.entry(prev.length + 1), weight }]);
     setFocusRow(id);
   }, [editList, L]);
 
@@ -656,11 +640,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setItems(list);
     setPctMode(pct);
     setWinnersCount((c) => Math.max(1, Math.min(c, list.length)));
-    setLimited(list.some((i) => i.qty !== undefined));
     setLastWinners([]);
     setSimResult(null);
     unitMemo.current = null;
-    if (isStarter(before.items) && !before.limited) { window.clearTimeout(undoTimer.current); setUndo(null); }
+    if (isStarter(before.items)) { window.clearTimeout(undoTimer.current); setUndo(null); }
     else say(label, before);
   }, [snapshot, say]);
 
@@ -769,21 +752,12 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const first = uid();
     setItems([{ id: first, name: L.entry(1), weight: half }, { id: uid(), name: L.entry(2), weight: half }]);
     setWinnersCount(1);
-    setLimited(false);
     setLastWinners([]);
     setSimResult(null);
     unitMemo.current = null;
     setFocusRow(first);
     say(L.cleared, before);
   }, [snapshot, say, L]);
-
-  const toggleLimited = useCallback((on: boolean) => {
-    if (live.current.isSpinning) return;
-    setLimited(on);
-    // Each slice starts with one in stock; turning the option off forgets the stocks.
-    setItems((prev) => prev.map((it) => (on ? { ...it, qty: it.qty ?? 1 } : { id: it.id, name: it.name, weight: it.weight })));
-    setSimResult(null);
-  }, []);
 
   // ── What the wheel shows ──
   const toggleOdds = useCallback((on: boolean) => {
@@ -821,26 +795,24 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // wheel turns; the wheel then stops on the first of them.
   const startSpin = useCallback(() => {
     const now = live.current;
-    if (now.isSpinning || now.onWheel.length < 2) return;
-    const count = Math.max(1, Math.min(now.winnersCount, now.onWheel.length));
-    const order = drawWinners(now.onWheel.map((i) => i.weight), count);
+    if (now.isSpinning || now.items.length < 2) return;
+    const count = Math.max(1, Math.min(now.winnersCount, now.items.length));
+    // THE draw: the same call, with the same numbers, whether the wheel shows the odds or hides them.
+    const order = drawWinners(now.items.map((i) => i.weight), count);
     if (order.length === 0) return;
-    const first = now.onWheel[order[0]];
     pendingRef.current = {
-      ids: order.map((k) => now.onWheel[k].id),
-      names: order.map((k) => now.onWheel[k].name),
-      chance: now.shares.get(first.id) ?? 0,
-      left: now.limited && first.qty !== undefined ? Math.max(0, first.qty - 1) : undefined,
+      names: order.map((k) => now.items[k].name),
+      chance: now.shares.get(now.items[order[0]].id) ?? 0,
     };
     setLandOn(order[0]);
     setView('wheel');
     setWinners([]);
-    setTicket(null);
+    setTicketChance(null);
     setIsSpinning(true);
   }, []);
 
   const handleDraw = useCallback(() => {
-    if (live.current.isSpinning || live.current.onWheel.length < 2) return;
+    if (live.current.isSpinning || live.current.items.length < 2) return;
     startSpin();
     // only when the wheel is partly off screen (a spin from the list, on a phone)
     const stage = stageRef.current;
@@ -864,13 +836,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setDrawCount((n) => n + 1);
     setWinners(names);
     setLastWinners(names);
-    setTicket(drawn && names.length === 1 ? { chance: drawn.chance, left: drawn.left } : null);
+    setTicketChance(drawn && names.length === 1 ? drawn.chance : null);
     setIsSpinning(false);
     if (names.length === 0) return;
-    // Limited prizes: each win takes one from the stock.
-    if (now.limited && drawn) {
-      setItems((prev) => prev.map((it) => (drawn.ids.includes(it.id) && it.qty !== undefined ? { ...it, qty: Math.max(0, it.qty - 1) } : it)));
-    }
     videoDoneRef.current(names.join(', '), color);
     if (now.config.launchConfetti) setShowConfetti(true);
     if (now.soundOn && now.config.resultSoundEnabled) playWin(now.config.winSound, now.config.resultSoundVolume / 100);
@@ -910,8 +878,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
 
   // Take the winners off the list and spin again (a draft: each pick leaves the draw).
   const afterWinners = useMemo(() => items.filter((i) => !winners.includes(i.name)), [items, winners]);
-  const canRemoveWinners = config.showRemoveButton && winners.length > 0
-    && (limited ? afterWinners.filter((i) => i.qty === undefined || i.qty > 0) : afterWinners).length >= 2;
+  const canRemoveWinners = config.showRemoveButton && winners.length > 0 && afterWinners.length >= 2;
   const handleRemoveAndRespin = useCallback(() => {
     if (isSpinning || !canRemoveWinners) return;
     setItems(afterWinners);
@@ -926,7 +893,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setIsSimulating(true);
     // let the button say "Running…" before the count
     window.setTimeout(() => {
-      setSimResult(simulate(live.current.onWheel.map((i) => i.weight), SIM_RUNS));
+      setSimResult(simulate(live.current.items.map((i) => i.weight), SIM_RUNS));
       setIsSimulating(false);
     }, 16);
   }, [isSimulating, canDraw]);
@@ -967,7 +934,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   /** The link that carries the list itself: nothing is stored anywhere. */
   const localLink = () => {
     const code = encodeShared({
-      entries: items.map((i) => ({ name: i.name, weight: i.weight, ...(limited && i.qty !== undefined ? { qty: i.qty } : {}) })),
+      entries: items.map((i) => ({ name: i.name, weight: i.weight })),
       winners: winnersCount,
       percent: pctMode,
       odds: oddsShown,
@@ -994,13 +961,13 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
 
   // ── Render ─────────────────────────────────────────────────────
   // The button stays in place during the spin (disabled, "Spinning…"); under 2
-  // slices on the wheel it is disabled and says to add at least 2.
+  // slices it is disabled and says to add at least 2.
   const launch = (
-    <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={!canDraw} participantCount={canDraw ? onWheel.length : 0} mode="advanced" />
+    <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={!canDraw} participantCount={canDraw ? items.length : 0} mode="advanced" />
   );
   const pieSlices = useMemo(
-    () => onWheel.map((i) => ({ name: i.name || '—', share: shares.get(i.id) ?? 0, color: colorOf.get(i.id) ?? '#888' })),
-    [onWheel, shares, colorOf],
+    () => items.map((i) => ({ name: i.name || '—', share: shares.get(i.id) ?? 0, color: colorOf.get(i.id) ?? '#888' })),
+    [items, shares, colorOf],
   );
   // Screen-reader text of the pie: every slice and its chance.
   const pieLabel = `${L.pieAria}: ${pieSlices.map((s) => `${s.name} ${fmtPct(s.share)}`).join(', ')}`;
@@ -1024,7 +991,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // The action tiles: under the launch button in the panel on a computer,
   // under the wheel's own launch button on a phone (rendered twice, one copy
   // hidden). The home's set, less "Embed": the wheel other sites show in a
-  // frame draws every name with the same chance.
+  // frame (/embed) draws every name with the same chance, so a weighted wheel
+  // embedded there would lie about its odds.
   const actionBar = (
     <ActBar label={act.group}>
       <button type="button" onClick={() => setShareOpen(true)} disabled={isSpinning} className="ws-act" data-act="share" title={t.shareWheelHint}>
@@ -1044,11 +1012,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     </ActBar>
   );
 
-  const helpText = pctMode ? L.oddsHelpPct : L.oddsHelpWeight;
-  const ticketNote = ticket
-    ? [oddsShown && ticket.chance !== undefined ? L.chanceNote(fmtPct(ticket.chance)) : '', ticket.left !== undefined ? L.leftAfter(ticket.left) : ''].filter(Boolean).join(' · ') || undefined
-    : undefined;
-  const moreActive = limited;
+  // Hidden odds: what the wheel does not say, said beside the switch.
+  const caption = unequal ? L.capWeighted : L.capEqual;
+  // The winner's chance is printed on the ticket only while the odds are shown.
+  const ticketNote = oddsShown && ticketChance !== null ? L.chanceNote(fmtPct(ticketChance)) : undefined;
 
   return (
     <div className="ws-bleed wp">
@@ -1059,13 +1026,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           onClose={() => setShareOpen(false)}
           lang={wlang}
           entries={items.map((i) => ({ pseudo: i.name, weight: i.weight }))}
-          settings={{
-            p: window.location.pathname,
-            wc: winnersCount,
-            pm: pctMode ? 1 : 0,
-            od: oddsShown ? 1 : 0,
-            ...(limited ? { q: items.map((i) => i.qty ?? -1) } : {}),
-          }}
+          settings={{ p: window.location.pathname, wc: winnersCount, pm: pctMode ? 1 : 0, od: oddsShown ? 1 : 0 }}
           fallbackUrl={localLink()}
         />
       )}
@@ -1124,7 +1085,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                         <span>{L.simObserved} · {L.simExpected}</span>
                       </p>
                       <ul>
-                        {onWheel.map((item, i) => (
+                        {items.map((item, i) => (
                           <li key={item.id}>
                             <span className="wp-sim-name"><i style={{ background: colorOf.get(item.id) }} aria-hidden="true" />{item.name}</span>
                             <span className="wp-sim-nums">
@@ -1152,66 +1113,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
             )}
           </div>
 
-          {/* What the wheel shows: one switch, in the band right under the wheel, centred.
-              Why here:
-              - it changes what the wheel draws, so it stands against the wheel and not in
-                the list's panel (Norman, natural mapping; Gestalt, proximity);
-              - under, not over: the title is above, and on a phone the zone under the wheel
-                is the thumb's (Hoober's reach studies; Fitts);
-              - one place for the "view" controls of every tool of the site (consistency).
-              It comes before the phone's launch button in the page, so that the order read
-              and the order seen are the same: the wheel, the switch, the launch.
-              Off, the line beside it says that the chances count although they are not
-              drawn: a weighted wheel is never passed off as an even one. On, the views sit
-              in its place. Both lie in one cell, so the band keeps its height and the wheel
-              never moves when the switch does. */}
-          <div className="ws-under">
-            <div className={`wp-odds${oddsShown ? ' is-on' : ''}`}>
-              <div className="wp-odds-main">
-                <label className="wp-switch" ref={switchRef}>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="switch"
-                    checked={oddsShown}
-                    disabled={stageLocked}
-                    aria-describedby={oddsShown ? undefined : `${tabsId}-help`}
-                    onChange={(e) => toggleOdds(e.target.checked)}
-                  />
-                  <span>{L.oddsLabel}</span>
-                </label>
-                {hint === 'on' && (
-                  <div className="wp-hint" role="status">
-                    <p>{pctMode ? L.hintPct : L.hintWeight}</p>
-                    <button type="button" onClick={closeHint} aria-label={L.hintClose} title={L.hintClose}><X aria-hidden="true" /></button>
-                  </div>
-                )}
-              </div>
-              <div className="wp-odds-side">
-                <p id={`${tabsId}-help`} className="wp-odds-help" aria-hidden={oddsShown || undefined}>{helpText}</p>
-                <div className="seg is-inline wp-viewseg" role="tablist" aria-label={L.viewsAria} aria-hidden={!oddsShown || undefined} onKeyDown={onTabKeys}>
-                  {views.map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      role="tab"
-                      id={`${tabsId}-${v.id}`}
-                      aria-selected={view === v.id}
-                      aria-controls={`${tabsId}-panel`}
-                      tabIndex={view === v.id ? 0 : -1}
-                      // Leaving the wheel would take the turning wheel off the page.
-                      disabled={!oddsShown || (stageLocked && v.id !== 'wheel')}
-                      className={`seg-item${view === v.id ? ' is-active' : ''}`}
-                      onClick={() => setView(v.id)}
-                    >
-                      {v.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div ref={launchMobileRef} className="ws-launch-mobile">{launch}</div>
           <div className="ws-acts-mobile">{actionBar}</div>
           {ticketOpen && (
@@ -1223,12 +1124,72 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               onRemoveWinnersAndRespin={handleRemoveAndRespin}
               canRemoveWinners={canRemoveWinners}
               mode="advanced"
-              entries={onWheel.length}
+              entries={items.length}
               accent={winColor}
               drawNumber={drawCount}
               note={ticketNote}
             />
           )}
+
+          {/* What the wheel shows: ONE switch, in the band right under the wheel, centred
+              (.ws-under, the last child of the stage: the layout places it in the stage's
+              third row on a computer, between the wheel and the launch button on a phone).
+              Why here, and not in the panel or above the wheel:
+              - it changes what the wheel draws, so it stands against the wheel and not in
+                the list's panel (Norman, natural mapping; Gestalt, proximity);
+              - under, not over: the title is above, and on a phone the zone under the wheel
+                is the thumb's (Hoober's thumb-reach studies; Fitts);
+              - one place for the "view" controls of every tool of the site (consistency).
+              Off: the caption beside it says what the wheel does not ("weighted wheel: odds
+              hidden", or "equal odds" when they are equal): a weighted wheel is never passed
+              off as an even one, in any state of the page (normal, full screen, a shared
+              link: the band is part of the stage in all of them).
+              On: the Wheel / Pie / Simulator views take the caption's place. Both lie in one
+              cell, so the band keeps its size and the wheel never moves when the switch does. */}
+          <div className="ws-under">
+            <div className={`wp-odds${oddsShown ? ' is-on' : ''}`}>
+              <label className="wp-switch" ref={switchRef}>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="switch"
+                  checked={oddsShown}
+                  disabled={stageLocked}
+                  aria-describedby={oddsShown ? undefined : `${tabsId}-cap`}
+                  onChange={(e) => toggleOdds(e.target.checked)}
+                />
+                <span>{L.oddsLabel}</span>
+              </label>
+              <div className="wp-odds-side">
+                <p id={`${tabsId}-cap`} className={`wp-odds-cap${unequal ? ' is-weighted' : ''}`} aria-hidden={oddsShown || undefined}>{caption}</p>
+                <div className="seg is-inline wp-viewseg" role="tablist" aria-label={L.viewsAria} aria-hidden={!oddsShown || undefined} onKeyDown={onTabKeys}>
+                  {views.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      role="tab"
+                      id={`${tabsId}-${v.id}`}
+                      aria-selected={view === v.id}
+                      aria-controls={`${tabsId}-panel`}
+                      tabIndex={oddsShown && view === v.id ? 0 : -1}
+                      // Leaving the wheel would take the turning wheel off the page.
+                      disabled={!oddsShown || (stageLocked && v.id !== 'wheel')}
+                      className={`seg-item${view === v.id ? ' is-active' : ''}`}
+                      onClick={() => setView(v.id)}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {hint === 'on' && (
+                <div className="wp-hint" role="status">
+                  <p>{pctMode ? L.hintPct : L.hintWeight}</p>
+                  <button type="button" onClick={closeHint} aria-label={L.hintClose} title={L.hintClose}><X aria-hidden="true" /></button>
+                </div>
+              )}
+            </div>
+          </div>
         </section>
 
         {/* The list and its options */}
@@ -1244,7 +1205,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           <div className="ws-panel-body wp-body">
             {sharedMissing && <p className="wp-note" role="status">{shareWords(wlang).missing}</p>}
 
-            {/* The unit, above the column of numbers it changes */}
+            {/* The unit, above the column of numbers it changes: a label on the left, the
+                choice on the right, like every option of the panel. Percent first. */}
             <div className="wp-unit">
               <span id={`${tabsId}-unit`}>{L.unitLabel}</span>
               <div className="seg is-inline" role="radiogroup" aria-labelledby={`${tabsId}-unit`}>
@@ -1264,41 +1226,46 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               </div>
             </div>
 
-            <ul className={`wp-rows${limited ? ' has-stock' : ''}`} ref={listRef} aria-label={L.listTitle}>
-              {items.map((item, idx) => {
-                const share = shares.get(item.id) ?? 0;
-                const gone = limited && item.qty === 0;
-                const color = gone ? undefined : colorOf.get(item.id);
-                const isLast = idx === items.length - 1;
-                const label = item.name || L.entry(idx + 1);
-                return (
-                  <li key={item.id} className={`wp-row${gone ? ' is-gone' : ''}`} style={{ '--c': color ?? 'hsl(var(--muted-foreground))', '--p': `${share * 100}%` } as CSSProperties}>
-                    <span className="wp-dot" aria-hidden="true" />
-                    <input
-                      type="text"
-                      className="wp-name"
-                      value={item.name}
-                      data-name={item.id}
-                      onChange={(e) => updateName(item.id, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
-                        e.preventDefault();
-                        listRef.current?.querySelector<HTMLInputElement>(`input[data-chance="${item.id}"]`)?.focus();
-                      }}
-                      disabled={isSpinning}
-                      placeholder={L.namePh}
-                      maxLength={60}
-                      autoComplete="off"
-                      aria-label={L.nameAria(idx + 1)}
-                    />
-                    <Stepper value={item.weight} onCommit={(n) => updateWeight(item.id, n)} max={pctMode ? 100 : MAX_WEIGHT} disabled={isSpinning} less={L.lessAria(label)} more={L.moreAria(label)}>
+            {/* One line per slice: its colour, its name, its chance, a cross. Along the
+                bottom of the line, a bar as long as the slice's real chance: the list reads
+                as a small chart whatever the wheel shows. */}
+            <div className="wp-list">
+              <ul className="wp-rows" ref={listRef} aria-label={L.listTitle}>
+                {items.map((item, idx) => {
+                  const share = shares.get(item.id) ?? 0;
+                  const isLast = idx === items.length - 1;
+                  const label = item.name || L.entry(idx + 1);
+                  return (
+                    <li key={item.id} className="wp-row" style={{ '--c': colorOf.get(item.id) ?? 'hsl(var(--muted-foreground))', '--p': `${share * 100}%` } as CSSProperties}>
+                      <span className="wp-dot" aria-hidden="true" />
+                      <input
+                        type="text"
+                        className="wp-name"
+                        value={item.name}
+                        data-name={item.id}
+                        onChange={(e) => updateName(item.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter') return;
+                          e.preventDefault();
+                          listRef.current?.querySelector<HTMLInputElement>(`input[data-chance="${item.id}"]`)?.focus();
+                        }}
+                        disabled={isSpinning}
+                        placeholder={L.namePh}
+                        maxLength={60}
+                        autoComplete="off"
+                        aria-label={L.nameAria(idx + 1)}
+                      />
                       <NumField
                         value={item.weight}
                         onCommit={(n) => updateWeight(item.id, n)}
                         ariaLabel={pctMode ? L.pctAria(label) : L.weightAria(label)}
                         locale={locale}
+                        max={pctMode ? 100 : MAX_WEIGHT}
                         disabled={isSpinning}
+                        // a percentage has its sign; a weight is followed by the chance it gives
                         suffix={pctMode ? '%' : undefined}
+                        result={pctMode ? undefined : fmtPct(share)}
+                        resultTitle={L.realTitle}
                         row={item.id}
                         // Enter goes down the column; on the last row it adds a slice
                         onEnter={() => {
@@ -1306,75 +1273,55 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                           listRef.current?.querySelector<HTMLInputElement>(`input[data-name="${items[idx + 1].id}"]`)?.focus();
                         }}
                       />
-                    </Stepper>
-                    <button
-                      type="button"
-                      className="wp-del"
-                      onClick={() => removeItem(item.id)}
-                      disabled={isSpinning || items.length <= 2}
-                      aria-label={L.removeAria(label)}
-                      title={L.removeAria(label)}
-                    >
-                      <X aria-hidden="true" />
-                    </button>
-                    {/* The chance this slice really has, as a bar and a number: always there,
-                        whatever the wheel shows. */}
-                    <span className="wp-meter">
+                      <button
+                        type="button"
+                        className="wp-del"
+                        onClick={() => removeItem(item.id)}
+                        disabled={isSpinning || items.length <= 2}
+                        aria-label={L.removeAria(label)}
+                        title={L.removeAria(label)}
+                      >
+                        <X aria-hidden="true" />
+                      </button>
                       <span className="wp-bar" aria-hidden="true"><span /></span>
-                      {limited && (
-                        <label className="wp-qty">
-                          <span>{L.qtyHead}</span>
-                          <NumField value={item.qty ?? 0} onCommit={(n) => updateQty(item.id, n)} ariaLabel={L.qtyAria(label)} locale={locale} disabled={isSpinning} whole allowZero />
-                        </label>
-                      )}
-                      <span className="wp-real" title={L.realTitle}>{gone ? L.soldOut : fmtPct(share)}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <button type="button" className="wp-add" onClick={addItem} disabled={isSpinning || items.length >= MAX_ENTRIES} title={items.length >= MAX_ENTRIES ? L.addMax(MAX_ENTRIES) : undefined}>
-              <Plus aria-hidden="true" />
-              <span>{L.add}</span>
-            </button>
-
-            {/* The total under the column, in view while the list scrolls; above it, what was just done and the way back */}
-            <div className="wp-sum">
-              {undo && (
-                <p className="wp-undo" role="status">
-                  <span>{undo.label}</span>
-                  {undo.before && (
-                    <button type="button" onClick={doUndo} disabled={isSpinning}>
-                      <RotateCcw aria-hidden="true" />
-                      {L.undo}
-                    </button>
-                  )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {/* The last line of the list: "Add a slice", and the total under the column it
+                  adds up. The draw never waits for a total of 100: the wheel keeps the
+                  proportions; the note under the list says so and offers to rewrite the numbers. */}
+              <div className="wp-last">
+                {/* (its full words where the panel is wide enough for them and the total) */}
+                <button type="button" className="wp-add" onClick={addItem} disabled={isSpinning || items.length >= MAX_ENTRIES} aria-label={L.add} title={items.length >= MAX_ENTRIES ? L.addMax(MAX_ENTRIES) : undefined}>
+                  <Plus aria-hidden="true" />
+                  <span className="is-long">{L.add}</span>
+                  <span className="is-short">{L.addShort}</span>
+                </button>
+                <p className={`wp-sum${!pctMode ? '' : totalIs100 ? ' is-ok' : ' is-off'}`}>
+                  <span>{L.totalLabel}</span>
+                  <b>{fmt(total, 2)}{pctMode ? L.pct : ''}</b>
+                  <i aria-hidden="true">{pctMode && totalIs100 && <Check />}</i>
                 </p>
-              )}
-              {!pctMode ? (
-                <p className="wp-total">{L.totalWeights(fmt(total, 2))}</p>
-              ) : totalIs100 ? (
-                <p className="wp-total is-ok"><Check aria-hidden="true" />{L.totalOk}</p>
-              ) : (
-                <div className="wp-total is-off">
-                  <p>
-                    <b>{total < 100 ? L.totalUnder(fmt(total, 2), fmt(100 - total, 2)) : L.totalOver(fmt(total, 2), fmt(total - 100, 2))}</b>{' '}
-                    {L.totalNote}
-                  </p>
-                  <button type="button" className="wp-btn" onClick={adjust} disabled={isSpinning}>{L.adjust}</button>
-                </div>
-              )}
+              </div>
             </div>
+            {pctMode && !totalIs100 && (
+              <div className="wp-off" role="status">
+                <p><b>{total < 100 ? L.missing(`${fmt(100 - total, 2)}${L.pct}`) : L.extra(`${fmt(total - 100, 2)}${L.pct}`)}</b> {L.totalNote}</p>
+                <button type="button" className="wp-btn" onClick={adjust} disabled={isSpinning}>{L.adjust}</button>
+              </div>
+            )}
+            {!pctMode && <p className="wp-help">{L.weightHelp}</p>}
 
             {/* The list's tools: small buttons, each with its word */}
-            <div className="wp-tools" role="group" aria-label={L.listTitle}>
-              <button type="button" onClick={shuffleList} disabled={isSpinning}><Shuffle aria-hidden="true" />{L.shuffle}</button>
-              <button type="button" onClick={sortList} disabled={isSpinning} title={L.sortAria}><SortIcon />{L.sort}</button>
-              <button type="button" onClick={clearList} disabled={isSpinning} className="is-danger"><Trash2 aria-hidden="true" />{L.clear}</button>
+            <div className="wp-tools" role="group" aria-label={L.toolsAria}>
+              <button type="button" onClick={shuffleList} disabled={isSpinning}><Shuffle aria-hidden="true" /><span>{L.shuffle}</span></button>
+              <button type="button" onClick={sortList} disabled={isSpinning} title={L.sortAria}><SortIcon /><span>{L.sort}</span></button>
+              <button type="button" onClick={clearList} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.clear}</span></button>
             </div>
 
-            {/* One tap fills the wheel: offered while the list is still an example or empty */}
+            {/* One tap fills the wheel: offered while the list is still an example or empty
+                (under the list, so that it can leave without moving the line being typed) */}
             {starter && (
               <div className="wp-examples">
                 <span id={`${tabsId}-ex`}>{L.examples}</span>
@@ -1394,7 +1341,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                     <Minus className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <output className="stepper-value" aria-live="polite">{winnersNow}</output>
-                  <button type="button" onClick={() => setWinnersCount(Math.min(onWheel.length, winnersNow + 1))} disabled={isSpinning || winnersNow >= onWheel.length} aria-label={L.more}>
+                  <button type="button" onClick={() => setWinnersCount(Math.min(items.length, winnersNow + 1))} disabled={isSpinning || winnersNow >= items.length} aria-label={L.more}>
                     <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -1402,13 +1349,13 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               {winnersNow > 1 && <p className="wp-opt-note">{L.winnersNote}</p>}
 
               <button type="button" className="wp-more" aria-expanded={moreOpen} aria-controls={`${tabsId}-more`} onClick={() => setMoreOpen((o) => !o)}>
-                <span>{L.moreOptions}{moreActive && !moreOpen && <i className="wp-more-mark" aria-hidden="true" />}</span>
+                <span>{L.moreOptions}</span>
                 <ChevronDown aria-hidden="true" />
               </button>
               {moreOpen && (
                 <div id={`${tabsId}-more`} className="wp-more-body">
-                  <p className="wp-group">{L.presetsTitle}</p>
-                  <div className="wp-presets">
+                  <p className="wp-group" id={`${tabsId}-presets`}>{L.presetsTitle}</p>
+                  <div className="wp-presets" role="group" aria-labelledby={`${tabsId}-presets`}>
                     {([
                       ['equal', L.pEqual, '1 · 1 · 1 · 1'],
                       ['double', L.pDouble, '1 · 2 · 4 · 8'],
@@ -1421,19 +1368,34 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                       </button>
                     ))}
                   </div>
-                  <label className={`elim-switch${limited ? ' is-on' : ''}`}>
-                    <span className="elim-switch-text">
-                      <span className="elim-switch-label">{L.limitedLabel}</span>
-                      <span className="elim-switch-hint">{L.limitedHint}</span>
-                    </span>
-                    <input type="checkbox" role="switch" className="switch" checked={limited} disabled={isSpinning} onChange={(e) => toggleLimited(e.target.checked)} />
-                  </label>
                 </div>
               )}
             </div>
 
+            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the method */}
+            <p className="wp-trust">
+              <Lock aria-hidden="true" />
+              <span>{L.trust} <a href="#method">{L.trustLink}</a></span>
+            </p>
+
             {/* Phones and tablets: the wheel is above the list, this goes back to it and spins */}
             <button type="button" className="wp-spin" onClick={handleDraw} disabled={isSpinning || !canDraw}>{L.spinFromList}</button>
+
+            {/* What was just done, and the way back (NN/g: undo beats a confirm window). It
+                lies over the bottom of the list, so nothing moves when it comes and goes. */}
+            <div className="wp-toast-slot">
+              {undo && (
+                <p className="wp-toast" role="status">
+                  <span>{undo.label}</span>
+                  {undo.before && (
+                    <button type="button" onClick={doUndo} disabled={isSpinning}>
+                      <RotateCcw aria-hidden="true" />
+                      {L.undo}
+                    </button>
+                  )}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="ws-panel-foot is-desk-only">

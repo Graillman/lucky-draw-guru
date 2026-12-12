@@ -10,6 +10,9 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+// The tool's own stylesheet (the island imports it too): named here so that it
+// comes after the layout's stylesheets.
+import '@/styles/weighted.css';
 
 const title = "Roue de la chance avec pourcentage : tirage pondéré gratuit";
 const description = "Créez une roue de la chance avec un pourcentage par part, lancez le tirage pondéré et vérifiez l'équité sur 10 000 tirages. Gratuit, sans inscription.";

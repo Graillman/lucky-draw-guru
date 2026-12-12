@@ -19,9 +19,10 @@ export interface WeightedWords {
   // ── Under the wheel ──
   /** The switch: what is ON (NN/g: the label of a switch says the state it turns on). */
   oddsLabel: string;
-  /** Beside the switch while it is off: calm, not a warning. */
-  oddsHelpPct: string;
-  oddsHelpWeight: string;
+  /** Beside the switch while it is off and the chances differ: a weighted wheel is never passed off as an even one. */
+  capWeighted: string;
+  /** Beside the switch while it is off and every slice has the same chance. */
+  capEqual: string;
   /** Said once at the switch, after the first chance typed while the odds are hidden. */
   hintPct: string;
   hintWeight: string;
@@ -58,6 +59,7 @@ export interface WeightedWords {
   ioFileHint: string;
   ioCsv: string;
   ioCsvHint: string;
+  /** Before the Percent | Weight choice, above the column of numbers. */
   unitLabel: string;
   unitPercent: string;
   unitWeight: string;
@@ -67,19 +69,21 @@ export interface WeightedWords {
   weightAria: (name: string) => string;
   realTitle: string;
   removeAria: (name: string) => string;
-  /** The − and + beside a chance, for screen readers. */
-  lessAria: (name: string) => string;
-  moreAria: (name: string) => string;
   /** Name given to a new slice. */
   entry: (i: number) => string;
   add: string;
+  /** The same button in a narrow panel (the list is right above it). */
+  addShort: string;
   addMax: (n: number) => string;
-  totalOk: string;
-  totalUnder: (t: string, d: string) => string;
-  totalOver: (t: string, d: string) => string;
+  /** Under the column of numbers: the word before their sum. */
+  totalLabel: string;
+  /** The percentages do not add up to 100 (`d` is the gap, written with its percent sign). */
+  missing: (d: string) => string;
+  extra: (d: string) => string;
   totalNote: string;
   adjust: string;
-  totalWeights: (t: string) => string;
+  /** Under the total of the weights: what a weight is, in one line. */
+  weightHelp: string;
   examples: string;
   exPrizes: string;
   exNames: string;
@@ -95,6 +99,7 @@ export interface WeightedWords {
   pPodium: string;
   pStairs: string;
   /** The list's tools: small buttons under the list, each with its word. */
+  toolsAria: string;
   shuffle: string;
   sort: string;
   sortAria: string;
@@ -108,15 +113,9 @@ export interface WeightedWords {
   importedNone: string;
   undo: string;
 
-  // ── Limited prizes ──
-  limitedLabel: string;
-  limitedHint: string;
-  qtyHead: string;
-  qtyAria: (name: string) => string;
-  soldOut: string;
-  restock: string;
-  /** Under the winner's name: how many of that prize are left. */
-  leftAfter: (n: number) => string;
+  /** At the end of the panel: where the draw is made (the trust line), and the link to the method further down the page. */
+  trust: string;
+  trustLink: string;
   /** Under the winner's name while the odds are shown: the chance that slice had (`p` ends with the percent sign). */
   chanceNote: (p: string) => string;
   /** Title of a video filmed while the chances differ and are not drawn on the wheel: the film says so too. */
@@ -150,10 +149,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   en: {
     locale: "en-US", pct: "%",
     oddsLabel: "Show the odds",
-    oddsHelpPct: "Your percentages count in the draw; they are just not drawn on the wheel.",
-    oddsHelpWeight: "Your weights count in the draw; they are just not drawn on the wheel.",
-    hintPct: "Your percentages are taken into account. Switch this on to see them on the wheel.",
-    hintWeight: "Your weights are taken into account. Switch this on to see them on the wheel.",
+    capWeighted: "Weighted wheel: odds hidden", capEqual: "Equal odds",
+    hintPct: "Your percentages already count. Turn on “Show the odds” to see them on the wheel.",
+    hintWeight: "Your weights already count. Turn on “Show the odds” to see them on the wheel.",
     hintClose: "Close",
     viewsAria: "View", tabWheel: "Wheel", tabPie: "Pie chart", tabSim: "Simulator",
     pieAria: "Pie chart of the odds", pieNote: "The size of each slice is its chance of coming up.",
@@ -172,32 +170,30 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Paste a list", ioPasteHint: "From Excel, Google Sheets or any text",
     ioFile: "Choose a file", ioFileHint: "CSV, TXT or Excel",
     ioCsv: "Download as CSV", ioCsvHint: "The slices, their odds and the last draw",
-    unitLabel: "Chances in", unitPercent: "Percent", unitWeight: "Weight",
+    unitLabel: "Chances as", unitPercent: "Percent", unitWeight: "Weight",
     namePh: "Slice name", nameAria: (i) => `Name of slice ${i}`,
     pctAria: (name) => `Percentage for ${name}`, weightAria: (name) => `Weight for ${name}`,
     realTitle: "Real chance",
-    removeAria: (name) => `Remove ${name}`, lessAria: (name) => `Less for ${name}`, moreAria: (name) => `More for ${name}`, entry: (i) => `Slice ${i}`,
-    add: "Add a slice", addMax: (n) => `${n} slices at most`,
-    totalOk: "Total: 100%",
-    totalUnder: (t, d) => `Total: ${t}%. ${d}% is missing.`,
-    totalOver: (t, d) => `Total: ${t}%. That is ${d}% too much.`,
-    totalNote: "The wheel keeps the proportions: the real chance shows on each line.",
+    removeAria: (name) => `Remove ${name}`, entry: (i) => `Slice ${i}`,
+    add: "Add a slice", addShort: "Add", addMax: (n) => `${n} slices at most`,
+    totalLabel: "Total", missing: (d) => `${d} missing.`, extra: (d) => `${d} too much.`,
+    totalNote: "The wheel keeps the proportions.",
     adjust: "Adjust to 100%",
-    totalWeights: (t) => `Total weight: ${t}`,
+    weightHelp: "A weight of 2 gives twice the chance of a weight of 1.",
     examples: "Examples", exPrizes: "Prizes", exNames: "First names", exYesNo: "Yes / No",
     winnersLabel: "Winners to draw", fewer: "One winner fewer", more: "One more winner",
     winnersNote: "Nobody wins twice in the same draw.",
     moreOptions: "More options",
     presetsTitle: "Spread the chances",
     pEqual: "Same for all", pDouble: "Double each line", pPodium: "Gold, silver, bronze", pStairs: "Stairs",
+    toolsAria: "List tools",
     shuffle: "Shuffle", sort: "Sort", sortAria: "Sort from the biggest chance to the smallest", clear: "Clear",
     cleared: "List cleared.", replaced: "List replaced.", changed: "Chances changed.", reordered: "Order changed.", removed: "Slice removed.",
     imported: (n) => (n === 1 ? "1 slice imported." : `${n} slices imported.`), importedNone: "No slice found in this file.",
     undo: "Undo",
 
-    limitedLabel: "Limited prizes", limitedHint: "Each slice has a stock: at zero, it leaves the wheel.",
-    qtyHead: "Stock", qtyAria: (name) => `Quantity left for ${name}`, soldOut: "Gone", restock: "Refill the stock",
-    leftAfter: (n) => (n === 0 ? "That was the last one." : `${n} left.`),
+    trust: "Cryptographic draw, made in your browser.",
+    trustLink: "How it works",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Unequal odds, not shown on the wheel",
 
     pasteTitle: "Paste a list",
@@ -218,10 +214,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   fr: {
     locale: "fr-FR", pct: `${NN}%`,
     oddsLabel: "Afficher les chances",
-    oddsHelpPct: `Les pourcentages comptent pour le tirage${NN}; ils ne sont pas dessinés sur la roue.`,
-    oddsHelpWeight: `Les poids comptent pour le tirage${NN}; ils ne sont pas dessinés sur la roue.`,
-    hintPct: "Vos pourcentages sont bien pris en compte. Activez ce bouton pour les voir sur la roue.",
-    hintWeight: "Vos poids sont bien pris en compte. Activez ce bouton pour les voir sur la roue.",
+    capWeighted: `Roue pondérée${NN}: chances masquées`, capEqual: "Chances égales",
+    hintPct: "Vos pourcentages comptent déjà. Activez « Afficher les chances » pour les voir sur la roue.",
+    hintWeight: "Vos poids comptent déjà. Activez « Afficher les chances » pour les voir sur la roue.",
     hintClose: "Fermer",
     viewsAria: "Vue", tabWheel: "Roue", tabPie: "Camembert", tabSim: "Simulateur",
     pieAria: "Camembert des chances", pieNote: "La taille de chaque part est sa chance de sortir.",
@@ -244,28 +239,26 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     namePh: "Nom de la part", nameAria: (i) => `Nom de la part ${i}`,
     pctAria: (name) => `Pourcentage de ${name}`, weightAria: (name) => `Poids de ${name}`,
     realTitle: "Chance réelle",
-    removeAria: (name) => `Supprimer ${name}`, lessAria: (name) => `Moins pour ${name}`, moreAria: (name) => `Plus pour ${name}`, entry: (i) => `Part ${i}`,
-    add: "Ajouter une part", addMax: (n) => `${n} parts au maximum`,
-    totalOk: `Total${NN}: 100${NN}%`,
-    totalUnder: (t, d) => `Total${NN}: ${t}${NN}%. Il manque ${d}${NN}%.`,
-    totalOver: (t, d) => `Total${NN}: ${t}${NN}%. Il y a ${d}${NN}% de trop.`,
-    totalNote: `La roue garde les proportions${NN}: la chance réelle s’affiche sur chaque ligne.`,
+    removeAria: (name) => `Supprimer ${name}`, entry: (i) => `Part ${i}`,
+    add: "Ajouter une part", addShort: "Ajouter", addMax: (n) => `${n} parts au maximum`,
+    totalLabel: "Total", missing: (d) => `Il manque ${d}.`, extra: (d) => `Il y a ${d} de trop.`,
+    totalNote: "La roue garde les proportions.",
     adjust: `Ajuster à 100${NN}%`,
-    totalWeights: (t) => `Total des poids${NN}: ${t}`,
+    weightHelp: "Un poids de 2 donne deux fois plus de chances qu’un poids de 1.",
     examples: "Exemples", exPrizes: "Lots", exNames: "Prénoms", exYesNo: "Oui / Non",
     winnersLabel: "Gagnants à tirer", fewer: "Un gagnant de moins", more: "Un gagnant de plus",
     winnersNote: "Personne ne gagne deux fois dans le même tirage.",
     moreOptions: "Plus d’options",
     presetsTitle: "Répartir les chances",
     pEqual: "Mêmes chances", pDouble: "Le double à chaque ligne", pPodium: "Or, argent, bronze", pStairs: "En escalier",
+    toolsAria: "Outils de la liste",
     shuffle: "Mélanger", sort: "Trier", sortAria: "Trier de la plus grande chance à la plus petite", clear: "Vider",
     cleared: "Liste vidée.", replaced: "Liste remplacée.", changed: "Chances modifiées.", reordered: "Ordre modifié.", removed: "Part supprimée.",
     imported: (n) => (n > 1 ? `${n} parts importées.` : "1 part importée."), importedNone: "Aucune part trouvée dans ce fichier.",
     undo: "Annuler",
 
-    limitedLabel: "Lots en quantité limitée", limitedHint: `Chaque part a un stock${NN}: à zéro, elle quitte la roue.`,
-    qtyHead: "Stock", qtyAria: (name) => `Quantité restante de ${name}`, soldOut: "Épuisé", restock: "Remettre les stocks",
-    leftAfter: (n) => (n === 0 ? "C’était le dernier." : n === 1 ? "Il en reste 1." : `Il en reste ${n}.`),
+    trust: "Tirage cryptographique, fait dans votre navigateur.",
+    trustLink: "Comment ça marche",
     chanceNote: (p) => `Chance${NN}: ${p}`, videoCaption: "Chances inégales, non affichées sur la roue",
 
     pasteTitle: "Coller une liste",
@@ -286,10 +279,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   es: {
     locale: "es-ES", pct: `${NN}%`,
     oddsLabel: "Mostrar las probabilidades",
-    oddsHelpPct: "Los porcentajes cuentan en el sorteo; solo que no se dibujan en la ruleta.",
-    oddsHelpWeight: "Los pesos cuentan en el sorteo; solo que no se dibujan en la ruleta.",
-    hintPct: "Tus porcentajes ya se tienen en cuenta. Activa este botón para verlos en la ruleta.",
-    hintWeight: "Tus pesos ya se tienen en cuenta. Activa este botón para verlos en la ruleta.",
+    capWeighted: "Ruleta ponderada: probabilidades ocultas", capEqual: "Probabilidades iguales",
+    hintPct: "Tus porcentajes ya cuentan. Activa «Mostrar las probabilidades» para verlos en la ruleta.",
+    hintWeight: "Tus pesos ya cuentan. Activa «Mostrar las probabilidades» para verlos en la ruleta.",
     hintClose: "Cerrar",
     viewsAria: "Vista", tabWheel: "Ruleta", tabPie: "Gráfico circular", tabSim: "Simulador",
     pieAria: "Gráfico circular de las probabilidades", pieNote: "El tamaño de cada porción es su probabilidad de salir.",
@@ -308,32 +300,30 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Pegar una lista", ioPasteHint: "Desde Excel, Google Sheets o un texto",
     ioFile: "Elegir un archivo", ioFileHint: "CSV, TXT o Excel",
     ioCsv: "Descargar en CSV", ioCsvHint: "Las porciones, sus probabilidades y el último sorteo",
-    unitLabel: "Probabilidad en", unitPercent: "Porcentaje", unitWeight: "Peso",
+    unitLabel: "Valores en", unitPercent: "Porcentaje", unitWeight: "Peso",
     namePh: "Nombre de la porción", nameAria: (i) => `Nombre de la porción ${i}`,
     pctAria: (name) => `Porcentaje de ${name}`, weightAria: (name) => `Peso de ${name}`,
     realTitle: "Probabilidad real",
-    removeAria: (name) => `Eliminar ${name}`, lessAria: (name) => `Menos para ${name}`, moreAria: (name) => `Más para ${name}`, entry: (i) => `Porción ${i}`,
-    add: "Añadir una porción", addMax: (n) => `${n} porciones como máximo`,
-    totalOk: `Total: 100${NN}%`,
-    totalUnder: (t, d) => `Total: ${t}${NN}%. Falta un ${d}${NN}%.`,
-    totalOver: (t, d) => `Total: ${t}${NN}%. Sobra un ${d}${NN}%.`,
-    totalNote: "La ruleta mantiene las proporciones: la probabilidad real aparece en cada línea.",
+    removeAria: (name) => `Eliminar ${name}`, entry: (i) => `Porción ${i}`,
+    add: "Añadir una porción", addShort: "Añadir", addMax: (n) => `${n} porciones como máximo`,
+    totalLabel: "Total", missing: (d) => `Falta un ${d}.`, extra: (d) => `Sobra un ${d}.`,
+    totalNote: "La ruleta mantiene las proporciones.",
     adjust: `Ajustar a 100${NN}%`,
-    totalWeights: (t) => `Total de pesos: ${t}`,
+    weightHelp: "Un peso de 2 da el doble de probabilidades que un peso de 1.",
     examples: "Ejemplos", exPrizes: "Premios", exNames: "Nombres", exYesNo: "Sí / No",
     winnersLabel: "Ganadores a sortear", fewer: "Un ganador menos", more: "Un ganador más",
     winnersNote: "Nadie gana dos veces en el mismo sorteo.",
     moreOptions: "Más opciones",
     presetsTitle: "Repartir las probabilidades",
     pEqual: "Iguales para todos", pDouble: "El doble en cada línea", pPodium: "Oro, plata, bronce", pStairs: "En escalera",
+    toolsAria: "Herramientas de la lista",
     shuffle: "Mezclar", sort: "Ordenar", sortAria: "Ordenar de la mayor probabilidad a la menor", clear: "Vaciar",
     cleared: "Lista vaciada.", replaced: "Lista reemplazada.", changed: "Probabilidades cambiadas.", reordered: "Orden cambiado.", removed: "Porción eliminada.",
     imported: (n) => (n === 1 ? "1 porción importada." : `${n} porciones importadas.`), importedNone: "No se ha encontrado ninguna porción en este archivo.",
     undo: "Deshacer",
 
-    limitedLabel: "Premios limitados", limitedHint: "Cada porción tiene existencias: al llegar a cero, sale de la ruleta.",
-    qtyHead: "Existencias", qtyAria: (name) => `Cantidad restante de ${name}`, soldOut: "Agotado", restock: "Reponer existencias",
-    leftAfter: (n) => (n === 0 ? "Era el último." : n === 1 ? "Queda 1." : `Quedan ${n}.`),
+    trust: "Sorteo criptográfico, hecho en tu navegador.",
+    trustLink: "Cómo funciona",
     chanceNote: (p) => `Probabilidad: ${p}`, videoCaption: "Probabilidades desiguales, no mostradas",
 
     pasteTitle: "Pegar una lista",
@@ -354,10 +344,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   pt: {
     locale: "pt-BR", pct: "%",
     oddsLabel: "Mostrar as chances",
-    oddsHelpPct: "As porcentagens valem no sorteio; só não são desenhadas na roleta.",
-    oddsHelpWeight: "Os pesos valem no sorteio; só não são desenhados na roleta.",
-    hintPct: "Suas porcentagens já estão valendo. Ative este botão para vê-las na roleta.",
-    hintWeight: "Seus pesos já estão valendo. Ative este botão para vê-los na roleta.",
+    capWeighted: "Roleta ponderada: chances ocultas", capEqual: "Chances iguais",
+    hintPct: "Suas porcentagens já estão valendo. Ative “Mostrar as chances” para vê-las na roleta.",
+    hintWeight: "Seus pesos já estão valendo. Ative “Mostrar as chances” para vê-los na roleta.",
     hintClose: "Fechar",
     viewsAria: "Visualização", tabWheel: "Roleta", tabPie: "Gráfico de pizza", tabSim: "Simulador",
     pieAria: "Gráfico de pizza das chances", pieNote: "O tamanho de cada fatia é a chance de ela sair.",
@@ -380,28 +369,26 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     namePh: "Nome da fatia", nameAria: (i) => `Nome da fatia ${i}`,
     pctAria: (name) => `Porcentagem de ${name}`, weightAria: (name) => `Peso de ${name}`,
     realTitle: "Chance real",
-    removeAria: (name) => `Remover ${name}`, lessAria: (name) => `Menos para ${name}`, moreAria: (name) => `Mais para ${name}`, entry: (i) => `Fatia ${i}`,
-    add: "Adicionar uma fatia", addMax: (n) => `No máximo ${n} fatias`,
-    totalOk: "Total: 100%",
-    totalUnder: (t, d) => `Total: ${t}%. Faltam ${d}%.`,
-    totalOver: (t, d) => `Total: ${t}%. Sobram ${d}%.`,
-    totalNote: "A roleta mantém as proporções: a chance real aparece em cada linha.",
+    removeAria: (name) => `Remover ${name}`, entry: (i) => `Fatia ${i}`,
+    add: "Adicionar uma fatia", addShort: "Adicionar", addMax: (n) => `No máximo ${n} fatias`,
+    totalLabel: "Total", missing: (d) => `Faltam ${d}.`, extra: (d) => `Sobram ${d}.`,
+    totalNote: "A roleta mantém as proporções.",
     adjust: "Ajustar para 100%",
-    totalWeights: (t) => `Total dos pesos: ${t}`,
+    weightHelp: "Um peso 2 dá o dobro de chances de um peso 1.",
     examples: "Exemplos", exPrizes: "Prêmios", exNames: "Nomes", exYesNo: "Sim / Não",
     winnersLabel: "Ganhadores a sortear", fewer: "Um ganhador a menos", more: "Um ganhador a mais",
     winnersNote: "Ninguém ganha duas vezes no mesmo sorteio.",
     moreOptions: "Mais opções",
     presetsTitle: "Distribuir as chances",
     pEqual: "Iguais para todos", pDouble: "O dobro a cada linha", pPodium: "Ouro, prata, bronze", pStairs: "Em escada",
+    toolsAria: "Ferramentas da lista",
     shuffle: "Embaralhar", sort: "Ordenar", sortAria: "Ordenar da maior chance para a menor", clear: "Limpar",
     cleared: "Lista limpa.", replaced: "Lista substituída.", changed: "Chances alteradas.", reordered: "Ordem alterada.", removed: "Fatia removida.",
     imported: (n) => (n === 1 ? "1 fatia importada." : `${n} fatias importadas.`), importedNone: "Nenhuma fatia encontrada neste arquivo.",
     undo: "Desfazer",
 
-    limitedLabel: "Prêmios limitados", limitedHint: "Cada fatia tem um estoque: no zero, ela sai da roleta.",
-    qtyHead: "Estoque", qtyAria: (name) => `Quantidade restante de ${name}`, soldOut: "Esgotado", restock: "Repor o estoque",
-    leftAfter: (n) => (n === 0 ? "Era o último." : n === 1 ? "Resta 1." : `Restam ${n}.`),
+    trust: "Sorteio criptográfico, feito no seu navegador.",
+    trustLink: "Como funciona",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Chances diferentes, não mostradas na roleta",
 
     pasteTitle: "Colar uma lista",
@@ -422,10 +409,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   de: {
     locale: "de-DE", pct: `${NN}%`,
     oddsLabel: "Chancen anzeigen",
-    oddsHelpPct: "Die Prozente zählen bei der Ziehung; sie werden nur nicht aufs Rad gezeichnet.",
-    oddsHelpWeight: "Die Gewichte zählen bei der Ziehung; sie werden nur nicht aufs Rad gezeichnet.",
-    hintPct: "Deine Prozente werden berücksichtigt. Schalte das hier ein, um sie auf dem Rad zu sehen.",
-    hintWeight: "Deine Gewichte werden berücksichtigt. Schalte das hier ein, um sie auf dem Rad zu sehen.",
+    capWeighted: "Gewichtetes Rad: Chancen ausgeblendet", capEqual: "Gleiche Chancen",
+    hintPct: "Deine Prozente zählen bereits. Schalte „Chancen anzeigen“ ein, um sie auf dem Rad zu sehen.",
+    hintWeight: "Deine Gewichte zählen bereits. Schalte „Chancen anzeigen“ ein, um sie auf dem Rad zu sehen.",
     hintClose: "Schließen",
     viewsAria: "Ansicht", tabWheel: "Rad", tabPie: "Kreisdiagramm", tabSim: "Simulator",
     pieAria: "Kreisdiagramm der Chancen", pieNote: "Die Größe jedes Feldes ist seine Chance, gezogen zu werden.",
@@ -448,28 +434,26 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     namePh: "Name des Feldes", nameAria: (i) => `Name von Feld ${i}`,
     pctAria: (name) => `Prozentsatz von ${name}`, weightAria: (name) => `Gewicht von ${name}`,
     realTitle: "Tatsächliche Chance",
-    removeAria: (name) => `${name} entfernen`, lessAria: (name) => `Weniger für ${name}`, moreAria: (name) => `Mehr für ${name}`, entry: (i) => `Feld ${i}`,
-    add: "Feld hinzufügen", addMax: (n) => `Höchstens ${n} Felder`,
-    totalOk: `Summe: 100${NN}%`,
-    totalUnder: (t, d) => `Summe: ${t}${NN}%. Es fehlen ${d}${NN}%.`,
-    totalOver: (t, d) => `Summe: ${t}${NN}%. Das sind ${d}${NN}% zu viel.`,
-    totalNote: "Das Rad behält die Verhältnisse bei: Die tatsächliche Chance steht in jeder Zeile.",
+    removeAria: (name) => `${name} entfernen`, entry: (i) => `Feld ${i}`,
+    add: "Feld hinzufügen", addShort: "Hinzufügen", addMax: (n) => `Höchstens ${n} Felder`,
+    totalLabel: "Summe", missing: (d) => `Es fehlen ${d}.`, extra: (d) => `Das sind ${d} zu viel.`,
+    totalNote: "Das Rad behält die Verhältnisse bei.",
     adjust: `Auf 100${NN}% anpassen`,
-    totalWeights: (t) => `Summe der Gewichte: ${t}`,
+    weightHelp: "Gewicht 2 heißt: doppelt so große Chance wie Gewicht 1.",
     examples: "Beispiele", exPrizes: "Preise", exNames: "Vornamen", exYesNo: "Ja / Nein",
     winnersLabel: "Anzahl Gewinner", fewer: "Ein Gewinner weniger", more: "Ein Gewinner mehr",
     winnersNote: "Niemand gewinnt zweimal in derselben Ziehung.",
     moreOptions: "Weitere Optionen",
     presetsTitle: "Chancen verteilen",
     pEqual: "Alle gleich", pDouble: "Jede Zeile doppelt", pPodium: "Gold, Silber, Bronze", pStairs: "Treppe",
+    toolsAria: "Listenwerkzeuge",
     shuffle: "Mischen", sort: "Sortieren", sortAria: "Von der größten zur kleinsten Chance sortieren", clear: "Leeren",
     cleared: "Liste geleert.", replaced: "Liste ersetzt.", changed: "Chancen geändert.", reordered: "Reihenfolge geändert.", removed: "Feld entfernt.",
     imported: (n) => (n === 1 ? "1 Feld importiert." : `${n} Felder importiert.`), importedNone: "In dieser Datei wurde kein Feld gefunden.",
     undo: "Rückgängig",
 
-    limitedLabel: "Begrenzte Preise", limitedHint: "Jedes Feld hat einen Vorrat: Bei null verschwindet es vom Rad.",
-    qtyHead: "Vorrat", qtyAria: (name) => `Restmenge von ${name}`, soldOut: "Vergriffen", restock: "Vorrat auffüllen",
-    leftAfter: (n) => (n === 0 ? "Das war der letzte." : `Noch ${n} übrig.`),
+    trust: "Kryptografische Ziehung, direkt in deinem Browser.",
+    trustLink: "So funktioniert’s",
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Ungleiche Chancen, auf dem Rad nicht angezeigt",
 
     pasteTitle: "Liste einfügen",
@@ -490,10 +474,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   it: {
     locale: "it-IT", pct: "%",
     oddsLabel: "Mostra le probabilità",
-    oddsHelpPct: "Le percentuali valgono per l’estrazione: solo, non sono disegnate sulla ruota.",
-    oddsHelpWeight: "I pesi valgono per l’estrazione: solo, non sono disegnati sulla ruota.",
-    hintPct: "Le tue percentuali sono già applicate. Attiva questo pulsante per vederle sulla ruota.",
-    hintWeight: "I tuoi pesi sono già applicati. Attiva questo pulsante per vederli sulla ruota.",
+    capWeighted: "Ruota ponderata: probabilità nascoste", capEqual: "Probabilità uguali",
+    hintPct: "Le tue percentuali valgono già. Attiva «Mostra le probabilità» per vederle sulla ruota.",
+    hintWeight: "I tuoi pesi valgono già. Attiva «Mostra le probabilità» per vederli sulla ruota.",
     hintClose: "Chiudi",
     viewsAria: "Vista", tabWheel: "Ruota", tabPie: "Grafico a torta", tabSim: "Simulatore",
     pieAria: "Grafico a torta delle probabilità", pieNote: "La grandezza di ogni spicchio è la sua probabilità di uscire.",
@@ -512,32 +495,30 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Incolla un elenco", ioPasteHint: "Da Excel, Google Sheets o da un testo",
     ioFile: "Scegli un file", ioFileHint: "CSV, TXT o Excel",
     ioCsv: "Scarica in CSV", ioCsvHint: "Gli spicchi, le probabilità e l’ultima estrazione",
-    unitLabel: "Probabilità in", unitPercent: "Percentuale", unitWeight: "Peso",
+    unitLabel: "Valori in", unitPercent: "Percentuale", unitWeight: "Peso",
     namePh: "Nome dello spicchio", nameAria: (i) => `Nome dello spicchio ${i}`,
     pctAria: (name) => `Percentuale di ${name}`, weightAria: (name) => `Peso di ${name}`,
     realTitle: "Probabilità reale",
-    removeAria: (name) => `Rimuovi ${name}`, lessAria: (name) => `Meno per ${name}`, moreAria: (name) => `Più per ${name}`, entry: (i) => `Spicchio ${i}`,
-    add: "Aggiungi uno spicchio", addMax: (n) => `Al massimo ${n} spicchi`,
-    totalOk: "Totale: 100%",
-    totalUnder: (t, d) => `Totale: ${t}%. Manca il ${d}%.`,
-    totalOver: (t, d) => `Totale: ${t}%. C’è un ${d}% di troppo.`,
-    totalNote: "La ruota mantiene le proporzioni: la probabilità reale compare su ogni riga.",
+    removeAria: (name) => `Rimuovi ${name}`, entry: (i) => `Spicchio ${i}`,
+    add: "Aggiungi uno spicchio", addShort: "Aggiungi", addMax: (n) => `Al massimo ${n} spicchi`,
+    totalLabel: "Totale", missing: (d) => `Manca il ${d}.`, extra: (d) => `C’è un ${d} di troppo.`,
+    totalNote: "La ruota mantiene le proporzioni.",
     adjust: "Porta a 100%",
-    totalWeights: (t) => `Totale dei pesi: ${t}`,
+    weightHelp: "Un peso di 2 dà il doppio delle probabilità di un peso di 1.",
     examples: "Esempi", exPrizes: "Premi", exNames: "Nomi", exYesNo: "Sì / No",
     winnersLabel: "Vincitori da estrarre", fewer: "Un vincitore in meno", more: "Un vincitore in più",
     winnersNote: "Nessuno vince due volte nella stessa estrazione.",
     moreOptions: "Altre impostazioni",
     presetsTitle: "Distribuisci le probabilità",
     pEqual: "Uguali per tutti", pDouble: "Il doppio a ogni riga", pPodium: "Oro, argento, bronzo", pStairs: "A scala",
+    toolsAria: "Strumenti dell’elenco",
     shuffle: "Mescola", sort: "Ordina", sortAria: "Ordina dalla probabilità più alta alla più bassa", clear: "Svuota",
     cleared: "Elenco svuotato.", replaced: "Elenco sostituito.", changed: "Probabilità modificate.", reordered: "Ordine modificato.", removed: "Spicchio rimosso.",
     imported: (n) => (n === 1 ? "1 spicchio importato." : `${n} spicchi importati.`), importedNone: "Nessuno spicchio trovato in questo file.",
     undo: "Annulla",
 
-    limitedLabel: "Premi limitati", limitedHint: "Ogni spicchio ha una scorta: a zero, esce dalla ruota.",
-    qtyHead: "Scorta", qtyAria: (name) => `Quantità rimasta di ${name}`, soldOut: "Esaurito", restock: "Ripristina le scorte",
-    leftAfter: (n) => (n === 0 ? "Era l’ultimo." : n === 1 ? "Ne resta 1." : `Ne restano ${n}.`),
+    trust: "Estrazione crittografica, fatta nel tuo browser.",
+    trustLink: "Come funziona",
     chanceNote: (p) => `Probabilità: ${p}`, videoCaption: "Probabilità diverse, non mostrate sulla ruota",
 
     pasteTitle: "Incolla un elenco",

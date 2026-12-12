@@ -8,6 +8,22 @@
 // changes what is painted; the draw is the same call with the same numbers.
 // The simulator replays that same function 10 000 times.
 
+// ───── The one line to flip ─────────────────────────────────────────────────
+/**
+ * What a NEW visitor sees on the wheel of the percentage pages.
+ *   false — the odds are hidden: slices of equal size and no "%" on them (the
+ *           owner's choice: the wheel keeps its suspense). A caption under the
+ *           wheel then says "weighted wheel: odds hidden" whenever the chances
+ *           differ, so a weighted wheel is never passed off as an even one.
+ *   true  — the odds are shown: slices sized by chance, "%" on each slice, and
+ *           the Wheel / Pie / Simulator views open.
+ * Flipping this single constant to `true` restores "odds shown" for new
+ * visitors; nothing else has to change. It never overrides a visitor's own
+ * remembered choice (the switch under the wheel) nor the state carried by a
+ * share link. The draw itself does not read it: see drawWinners().
+ */
+export const ODDS_SHOWN_BY_DEFAULT = false;
+
 /** A number in [0, 1). */
 export type Rand = () => number;
 
@@ -192,7 +208,7 @@ export function parseList(text: string, maxEntries = 100, maxName = 60): ParsedE
 
 // ── A wheel carried by a link ───────────────────────────────────────────────
 
-export interface SharedEntry { name: string; weight: number; qty?: number }
+export interface SharedEntry { name: string; weight: number }
 export interface SharedList {
   entries: SharedEntry[];
   winners: number;
@@ -205,7 +221,7 @@ export interface SharedList {
 /** The list as text for a link: URL-safe base64 of a small JSON object. */
 export function encodeShared(list: SharedList): string {
   const payload: Record<string, unknown> = {
-    i: list.entries.map((e) => (e.qty === undefined ? [e.name, e.weight] : [e.name, e.weight, e.qty])),
+    i: list.entries.map((e) => [e.name, e.weight]),
     w: list.winners,
   };
   if (list.percent !== undefined) payload.p = list.percent ? 1 : 0;
@@ -226,8 +242,7 @@ export function decodeShared(text: string, maxEntries = 100, maxName = 60): Shar
       const name = String(row[0] ?? "").slice(0, maxName);
       const weight = Number(row[1]);
       if (!name || !Number.isFinite(weight) || weight <= 0) continue;
-      const qty = Number(row[2]);
-      entries.push(row[2] !== undefined && Number.isInteger(qty) && qty >= 0 ? { name, weight, qty } : { name, weight });
+      entries.push({ name, weight });
     }
     if (entries.length === 0) return null;
     return {
