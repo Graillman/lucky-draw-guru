@@ -7,6 +7,8 @@ import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { santaStrings, type SantaStrings } from "@/i18n/secretSanta";
+import { homePath } from "@/i18n/nav";
+import { ToolChip } from "@/components/ToolIcon";
 import ImportListButton, { importWords } from "@/components/ImportListButton";
 import type { ImportedEntry } from "@/lib/importList";
 import {
@@ -1064,6 +1066,20 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     () => (draw && typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}#${COPY_PARAM}=${encodeCopy(copyOfGroup())}` : ""),
     [draw, copyOfGroup],
   );
+  // For the day of the exchange: the wheel of the language's home page with the
+  // group's first names on it and a title, in the fragment that wheel reads
+  // (hooks/useShareableURL.ts: "#entries=a,b,c&title=…"; what follows "#" is
+  // never sent to a server). The names alone, in the order the organiser wrote
+  // them: nothing of the draw, so nothing of who gives to whom.
+  const dayWheel = useMemo(() => {
+    if (!draw) return "";
+    const entries = draw.names.map((n) => n.replace(/,/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (entries.length < 2) return "";
+    const params = new URLSearchParams();
+    params.set("entries", entries.join(","));
+    params.set("title", t.dayTitle);
+    return `${homePath(lang)}#${params.toString()}`;
+  }, [draw, lang, t]);
   const keepTimer = useRef<number>();
   const keepCopy = useCallback(async (which: "this" | "local") => {
     if (!keepLink || !(await copyText(keepLink))) return;
@@ -1617,6 +1633,16 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                       {!canShare && keepMail && keepMail.length < 1900 && <a className="santa-btn" href={keepMail}>{t.keepMail}</a>}
                     </div>
                   </div>
+
+                  {/* For the day itself, once the links are sent: who opens their present
+                      first? One quiet line opens the wheel of the home page in another tab
+                      (this page keeps its links), the first names already on it. */}
+                  {dayWheel && (
+                    <a className="santa-day" href={dayWheel} target="_blank" rel="noopener">
+                      <ToolChip name="wheel" size="sm" />
+                      <span>{t.dayLine}</span>
+                    </a>
+                  )}
 
                   <details className="santa-more" onToggle={(e) => { if (!(e.currentTarget as HTMLDetailsElement).open) setSpoiler(false); }}>
                     <summary>{t.spoilerTitle}</summary>
