@@ -305,8 +305,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 3.25rem;
-  padding-block: 0.5rem;
+  min-height: 3rem;
+  padding-block: 0.375rem;
   padding-inline: 1rem 0.625rem;
   /* (the menu opens under the head) */
   overflow: visible;
@@ -350,6 +350,7 @@
 .wp-io-btn[aria-expanded="true"] { background: hsl(var(--foreground) / 0.07); }
 .wp-io-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .wp-io-btn svg { flex: none; width: 1rem; height: 1rem; transition: transform 0.15s ease; }
+.wp-io-btn .is-short { display: none; }
 .wp-io-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .wp-menu {
   position: absolute;
@@ -395,7 +396,7 @@
 .wp-menu b { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
 .wp-menu small { font-size: 0.75rem; line-height: 1.35; color: hsl(var(--muted-foreground)); }
 
-.wp .wp-body { position: relative; gap: 0.625rem; padding-block-start: 0.75rem; }
+.wp .wp-body { position: relative; gap: 0.625rem; padding-block: 0.75rem; scrollbar-width: thin; }
 .wp-note {
   margin: 0;
   padding: 0.625rem 0.75rem;
@@ -442,7 +443,7 @@
   align-self: center;
   width: 0.75rem;
   height: 0.75rem;
-  margin-inline: 0.75rem 0.125rem;
+  margin-inline: 0.625rem 0;
   border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
@@ -454,7 +455,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 550;
   color: hsl(var(--foreground));
   text-overflow: ellipsis;
@@ -473,32 +474,32 @@
   background: hsl(var(--foreground) / 0.04);
 }
 .wp-num input {
-  width: 3.75rem;
+  width: 3.5rem;
   align-self: stretch;
   padding-inline: 0.375rem 0.5rem;
   border: 0;
   border-radius: 9px;
   background: transparent;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: end;
   color: hsl(var(--foreground));
 }
-.wp-num.has-suffix input { width: 3.125rem; padding-inline-end: 0.125rem; }
+.wp-num.has-suffix input { width: 2.75rem; padding-inline: 0.25rem 0.125rem; }
 .wp-num-suffix {
-  padding-inline-end: 0.625rem;
-  font-size: 0.875rem;
+  padding-inline-end: 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: hsl(var(--muted-foreground));
   pointer-events: none;
 }
 /* with weights: the number typed, then the chance it gives */
-.wp-num.has-result input { width: 2.75rem; padding-inline: 0.25rem; }
+.wp-num.has-result input { width: 2.5rem; padding-inline: 0.25rem; }
 .wp-num-result {
-  min-width: 3.125rem;
+  min-width: 3rem;
   padding-inline-end: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -509,7 +510,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--wp-hit);
+  width: calc(var(--wp-hit) - 0.375rem);
   border-inline-start: 1px solid hsl(var(--border));
   color: hsl(var(--muted-foreground));
   cursor: pointer;
@@ -545,7 +546,7 @@
   align-items: center;
   gap: 0.375rem;
   min-height: var(--wp-hit);
-  padding-inline: 0.5rem 0.75rem;
+  padding-inline: 0.375rem 0.625rem;
   border: 1.5px dashed var(--wp-line);
   border-radius: 12px;
   font-size: 0.875rem;
@@ -555,7 +556,7 @@
   cursor: pointer;
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
-.wp-add svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.wp-add svg { flex: none; width: 1rem; height: 1rem; }
 .wp-add .is-long { display: none; }
 @container ws-panel (min-width: 346px) {
   .wp-add .is-long { display: inline; }
@@ -578,17 +579,18 @@
 .wp-sum {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
   min-height: var(--wp-hit);
   margin: 0;
   margin-inline-start: auto;
+  padding-inline-end: 0.125rem;
   font-size: 0.875rem;
   line-height: 1.3;
   color: hsl(var(--muted-foreground));
 }
 .wp-sum > span { font-weight: 600; }
 .wp-sum b {
-  padding: 0.125rem 0.4375rem;
+  padding: 0.125rem 0.3125rem;
   border: 1px solid transparent;
   border-radius: 8px;
   font-size: 0.9375rem;
@@ -597,13 +599,9 @@
   white-space: nowrap;
   color: hsl(var(--foreground));
 }
-.wp-sum > i {
-  display: grid;
-  place-items: center;
-  width: calc(var(--wp-hit) + 2px);
-  margin-inline-start: -0.25rem;
-}
-.wp-sum svg { width: 1.125rem; height: 1.125rem; color: var(--wp-ok); }
+.wp-sum > i { display: grid; place-items: center; margin-inline-start: -0.25rem; }
+.wp-sum > i:empty { display: none; }
+.wp-sum svg { width: 1.0625rem; height: 1.0625rem; color: var(--wp-ok); }
 .wp-sum.is-off b { border-color: var(--wp-warn-line); background: var(--wp-warn-bg); }
 /* the total is not 100: what the wheel does with it, and the way to 100 */
 .wp-off {
@@ -624,14 +622,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  margin-inline: -0.5rem;
+  margin-inline: -0.375rem;
 }
 .wp-tools button {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.3125rem;
   min-height: var(--wp-hit);
-  padding-inline: 0.5rem 0.625rem;
+  padding-inline: 0.375rem;
   border-radius: 10px;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -639,7 +637,7 @@
   cursor: pointer;
   transition: background-color 0.12s ease, color 0.12s ease;
 }
-.wp-tools button svg { flex: none; width: 1rem; height: 1rem; }
+.wp-tools button svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
 .wp-tools button:hover:not(:disabled) { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
 .wp-tools button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .wp-tools button:disabled { opacity: 0.45; cursor: default; }
@@ -679,7 +677,8 @@
   min-height: calc(var(--wp-hit) + 0.5rem);
 }
 .wp-opt-label { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
-.wp .stepper button { width: var(--wp-hit); height: var(--wp-hit); border-color: var(--wp-line); border-radius: 10px; cursor: pointer; }
+.wp .stepper button { width: calc(var(--wp-hit) - 0.25rem); height: calc(var(--wp-hit) - 0.25rem); border-color: var(--wp-line); border-radius: 10px; cursor: pointer; }
+.wp .stepper-value { min-width: 1.75rem; }
 .wp .stepper button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .wp-opt-note { margin: -0.25rem 0 0.5rem; font-size: 0.8125rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
 .wp-more {
@@ -821,25 +820,42 @@
   .wp-name,
   .wp-num input { font-size: 1rem; }
   .wp-num input { width: 4rem; }
-  .wp-num.has-suffix input { width: 3.375rem; }
-  .wp-num.has-result input { width: 3.25rem; }
+  .wp-num.has-suffix input { width: 3.25rem; }
+  .wp-num.has-result input { width: 3rem; }
+  .wp-num-suffix { padding-inline-end: 0.625rem; font-size: 0.875rem; }
+  .wp-num-result { min-width: 3.5rem; font-size: 0.8125rem; }
+  .wp-del { width: var(--wp-hit); }
+  .wp .stepper button { width: var(--wp-hit); height: var(--wp-hit); }
+  .wp-dot { margin-inline-start: 0.75rem; }
   .wp .wp-body { padding-block-end: 1rem; }
 }
-/* A narrow panel (a 1024–1250 px window): the chance cell and the buttons give the name its room. */
-@container ws-panel (max-width: 290px) {
+/* A narrow panel (a window of 1024 to about 1300 px): the name keeps its room.
+   The unit's label goes (its two words say enough above the numbers), the
+   total is written "= 100 %", the tools keep their words and drop their icons. */
+@container ws-panel (max-width: 296px) {
   .wp .wp-head { padding-inline: 0.75rem 0.375rem; }
   .wp-io-btn { padding-inline: 0.5rem 0.25rem; }
-  .wp-dot { margin-inline-start: 0.5rem; }
-  .wp-name { padding-inline: 0.375rem 0.25rem; font-size: 0.875rem; }
-  .wp-num input { width: 3.25rem; }
-  .wp-num.has-suffix input { width: 2.625rem; }
-  .wp-num.has-result input { width: 2.5rem; }
-  .wp-num-result { min-width: 3rem; padding-inline-end: 0.375rem; font-size: 0.75rem; }
+  .wp-io-btn .is-long { display: none; }
+  .wp-io-btn .is-short { display: inline; }
+  .wp-unit > span { display: none; }
+  .wp .wp-unit .seg { flex: 1 1 auto; grid-auto-columns: 1fr; }
+  .wp-dot { width: 0.625rem; height: 0.625rem; margin-inline-start: 0.5rem; }
+  .wp-name { padding-inline: 0.375rem 0.125rem; font-size: 0.8125rem; }
+  .wp-num input { width: 3rem; }
+  .wp-num.has-suffix input { width: 2.375rem; padding-inline-start: 0.125rem; }
+  .wp-num.has-result input { width: 2.125rem; }
   .wp-num-suffix { padding-inline-end: 0.375rem; }
-  .wp-del { width: 1.875rem; }
+  .wp-num-result { min-width: 2.75rem; padding-inline-end: 0.375rem; }
+  .wp-del { width: 1.625rem; }
+  .wp-add { padding-inline: 0.25rem 0.5rem; }
+  .wp-sum > span { display: none; }
+  .wp-sum::before { content: "="; font-weight: 600; }
+  .wp-tools { gap: 0.125rem; }
+  .wp-tools button svg { display: none; }
+  .wp-examples button { padding-inline: 0.5rem; font-size: 0.75rem; }
   .wp-opt-label { font-size: 0.8125rem; }
-  .wp-unit > span { font-size: 0.8125rem; }
-  .wp .wp-unit .seg .seg-item { padding-inline: 0.5rem; }
+  .wp .stepper button { width: 1.875rem; height: 1.875rem; }
+  .wp .stepper-value { min-width: 1.5rem; }
 }
 
 /* ── The window where a list is pasted (on the share window's frame) ──────── */

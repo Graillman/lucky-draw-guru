@@ -285,10 +285,13 @@ function IoMenu({ L, disabled, onPaste, onFile, onCsv }: {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
+        aria-label={L.ioAria}
         title={L.ioAria}
         onClick={() => setOpen((o) => !o)}
       >
-        <span>{L.ioLabel}</span>
+        {/* (its short name in a narrow panel) */}
+        <span className="is-long">{L.ioLabel}</span>
+        <span className="is-short">{L.ioImport}</span>
         <ChevronDown aria-hidden="true" />
       </button>
       <input
