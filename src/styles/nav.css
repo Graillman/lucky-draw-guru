@@ -318,23 +318,50 @@
   .bar-more-label.is-long { display: none; }
   .bar-more-label.is-short { display: inline; }
   .lang-trigger > svg { display: none; }
-  /* the Secret Santa keeps its (short) name while there is room for it; on a
-     narrow phone in a long language the hat alone stays, on its green */
+  /* The Secret Santa keeps its (short) name while there is room for it; on a
+     narrow phone in a long language the name goes to a hidden second line and
+     the hat alone stays, on a round of the same green. The green is painted
+     by the hat's box and by the name's box (which starts under the hat's
+     round end), not by the link: without the name, no empty green is left. */
   .tool-pill.nav-santa {
     flex: 0 1 auto;
     flex-wrap: wrap;
-    justify-content: center;
     align-content: flex-start;
-    row-gap: 24px;
-    min-width: 40px;
+    gap: 24px 0;
+    min-width: 36px;
     height: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
     overflow: hidden;
     overflow: clip;
   }
-  .tool-pill.nav-santa > * { flex: none; height: 44px; display: inline-flex; align-items: center; }
-  .tool-pill.nav-santa > .tool-glyph { height: 44px; }
+  .tool-pill.nav-santa:hover,
+  .tool-pill.nav-santa[aria-current="page"],
+  .dark .tool-pill.nav-santa,
+  .dark .tool-pill.nav-santa:hover { background: none; box-shadow: none; }
+  .tool-pill.nav-santa > * { flex: none; background: #17704a; }
+  .dark .tool-pill.nav-santa > * { background: #1b7f55; }
+  .tool-pill.nav-santa > .tool-glyph {
+    position: relative;
+    z-index: 1;
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 13px 9px;
+    border-radius: 999px;
+    filter: none;
+  }
+  .tool-pill.nav-santa > .pill-label {
+    align-items: center;
+    height: 44px;
+    margin-inline-start: -18px;
+    padding-inline: 16px 12px;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+  }
   .pill-label.is-long { display: none; }
-  .pill-label.is-short { display: inline-flex; }
+  .tool-pill.nav-santa > .pill-label.is-short { display: inline-flex; }
 
   .tools-backdrop {
     display: block;
@@ -370,6 +397,8 @@
     background: hsl(var(--card));
   }
   .tool-tile-sub { display: none; }
+  /* a long word (Entscheidungsrad) breaks at a syllable, in the page's language */
+  .tool-tile-label { -webkit-hyphens: auto; hyphens: auto; }
   .tool-tile.is-santa { height: auto; border: 0; }
   .tool-tile.is-santa .tool-tile-sub { display: block; }
   .tools-theme {

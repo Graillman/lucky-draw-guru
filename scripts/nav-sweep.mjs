@@ -92,9 +92,13 @@ async function desk(lang) {
   for (const w of DESK) {
     await page.setViewportSize({ width: w, height: 800 });
     await still.setViewportSize({ width: w, height: 800 });
-    await page.waitForTimeout(300);
-    const a = await page.evaluate(readBar);
+    // (a page behind another one is not laid out again at once: each is brought to the front before it is read)
+    await still.bringToFront();
+    await still.waitForTimeout(80);
     const b = await still.evaluate(readBar);
+    await page.bringToFront();
+    await page.waitForTimeout(250);
+    const a = await page.evaluate(readBar);
     const tag = `${lang} ${w}`;
     if (a.error) { fails.push(`${tag}: ${a.error}`); continue; }
     if (a.barH !== 49) fails.push(`${tag}: bar is ${a.barH} px high`);

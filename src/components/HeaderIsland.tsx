@@ -115,6 +115,8 @@ const HeaderIsland = () => {
     };
     const ro = new ResizeObserver(read);
     ro.observe(line);
+    const pills = line.querySelector(".bar-pills");
+    if (pills) ro.observe(pills);
     read();
     return () => ro.disconnect();
   }, [language]);
