@@ -15,9 +15,9 @@
 //   - a white glyph on every paint ≥ 3.75:1, and the paint as a glyph on its
 //     own 12 % tint ≥ 3:1 (WCAG 1.4.11 asks 3:1 for a glyph);
 //   - on the dark page a soft pill takes a lighter twin of the paint (below);
-//   - the closest paints stay apart (CIEDE2000): 13 for everyone, 7 and 6
-//     under a simulation of protanopia and deuteranopia, where two hues that
-//     merge differ in lightness (hence a deep gold and a deep orange).
+//   - the closest paints stay apart (CIEDE2000): 13 for everyone, about 6
+//     under a simulation of protanopia and of deuteranopia, where two hues
+//     that merge differ in lightness (hence a deep gold and a deep orange).
 // And a tool is never named by its colour alone: the glyph and the name
 // always come with it.
 import type { CSSProperties } from "react";

@@ -32,6 +32,11 @@
 /* the question mark of "truth or dare" reads the other way in Arabic */
 [dir="rtl"] .glyph-flip { transform: scaleX(-1); transform-origin: 12px 12px; }
 
+/* the footer's Tools column: the same chip, small, before each name */
+.footer-tool { display: inline-flex; align-items: center; gap: 8px; text-align: start; }
+.footer-tool > .tool-chip { --chip: 20px; border-radius: 6px; }
+.footer-tool.is-plain { padding-inline-start: 28px; } /* a link without a chip, on the same line of text */
+
 /* ----------------------------------------------------------------------------
  * The bar: logo | home, pills, "More tools" | language, theme.
  * The two sides are as wide as each other, so the middle group stands on the

@@ -97,7 +97,9 @@ async function desk(lang) {
     await still.waitForTimeout(80);
     const b = await still.evaluate(readBar);
     await page.bringToFront();
-    await page.waitForTimeout(250);
+    // two frames (the island reads the line again after a resize), then its new render
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
+    await page.waitForTimeout(150);
     const a = await page.evaluate(readBar);
     const tag = `${lang} ${w}`;
     if (a.error) { fails.push(`${tag}: ${a.error}`); continue; }

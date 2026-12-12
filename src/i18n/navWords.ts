@@ -32,7 +32,7 @@ export const NAV_WORDS: Record<string, NavWords> = {
     sub: {
       wheel: 'Any list, one random pick', weighted: 'Set the odds of each slice', names: 'Pick a name at random',
       number: 'Numbers in any range', yesno: 'One spin, one answer', coin: 'Heads or tails, instantly',
-      decision: 'Can’t choose? Let it pick', classroom: 'Pick a student at random', truth: 'Questions and dares to spin',
+      decision: 'Can’t choose? Let it pick', classroom: 'Pick a student at random', truth: 'Questions and dares',
       bottle: 'The party classic, online', party: 'Party games on a wheel', giveaway: 'Draw a winner from a list',
     },
     label: {
