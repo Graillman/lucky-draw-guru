@@ -145,9 +145,9 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Spectral:wght@400;600&display=swap" />
-<section class="fw" id="fw-app" data-world="arcane" data-lang={lang} data-strings={JSON.stringify(T)}>
+<section class="fw fs-box" id="fw-app" data-world="arcane" data-lang={lang} data-strings={JSON.stringify(T)}>
   <div class="fw-sky" id="fw-sky" aria-hidden="true"></div>
-  <div class="fw-inner">
+  <div class="fw-inner fs-stage">
     <div class="fw-top">
       <div class="fw-worlds" role="radiogroup" aria-label={T.world}>
         {WORLDS.map((w) => (

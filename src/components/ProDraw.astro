@@ -252,7 +252,7 @@ const STR = {
 };
 const T = STR[lang] ?? STR.en;
 ---
-<section class="pd" id="pd-app" data-lang={lang} data-strings={JSON.stringify(T)}>
+<section class="pd fs-box" id="pd-app" data-lang={lang} data-strings={JSON.stringify(T)}>
   <div class="pd-verify" id="pd-verify" hidden>
     <p class="pd-verify-stamp" id="pd-vStamp"></p>
     <h2 class="pd-verify-title" id="pd-vTitle"></h2>
@@ -268,7 +268,7 @@ const T = STR[lang] ?? STR.en;
     <details class="pd-verify-more"><summary id="pd-vListSum"></summary><ol class="pd-names-list" id="pd-vNames"></ol></details>
   </div>
 
-  <div class="pd-console" id="pd-console">
+  <div class="pd-console fs-stage" id="pd-console">
     <div class="pd-stagecol">
       <div class="pd-stagehead">
         <div class="pd-stagehead-text">

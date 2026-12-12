@@ -1,5 +1,5 @@
 /* ============================================================================
- * The first screen of a tool page on a computer (11 Dec 2026).
+ * The first screen of a tool page on a computer (v21, Dec 2026).
  *
  * One rule for every page that has a wheel, a coin or a bottle: the centre of
  * the wheel is the centre of the page, across AND down the area under the top
@@ -9,9 +9,9 @@
  *  - The tool (.ws-bleed, or .fs-box for the tools that are not islands) is a
  *    box that starts under the top bar and ends at the bottom of the window:
  *    height = 100svh - --fs-top. What the page writes between the bar and the
- *    tool (breadcrumb, title, subtitle) keeps its place in the page; the box
- *    is drawn over it (top: -(--fs-above)), so the title sits in the band
- *    above the wheel instead of pushing the wheel down.
+ *    tool (breadcrumb, title) keeps its place in the page; the box is drawn
+ *    over it (top: -(--fs-above)), so the title sits in the band above the
+ *    wheel instead of pushing the wheel down.
  *  - Three columns: a side column, the stage, the panel. Both sides have the
  *    same width (--fs-side), so the stage is centred on the window.
  *  - The stage is a grid of three rows, minmax(0, 1fr) auto minmax(0, 1fr):
@@ -21,19 +21,28 @@
  *    (--fs-band, as tall as the taller of what stands above the wheel and what
  *    stands under it), or the width of the stage when the window is narrow.
  *
- * Three lengths are measured by the page (Layout.astro, "first screen"
- * script) and written on <html>: --fs-top (bottom of the top bar), --fs-above
- * (what the page writes between the bar and the tool), --fs-over / --fs-under
- * (rows of the stage above and under the wheel). They only set the SIZE of
- * the wheel and the place of the box; the centring itself is the grid's.
- * Without the measure the values below apply: a 49 px bar, nothing above.
+ * Who says which page is a first screen: the layout's script (Layout.astro,
+ * "first screen"). It finds the first tool of the page, checks that only a
+ * breadcrumb and the title block stand between the bar and the tool, and
+ * marks the page with plain classes (no :has() here: a rule that depends on
+ * what an island draws later is not re-evaluated reliably by every browser):
+ *   html.fs       the page has a first-screen tool;
+ *   .fs-island    the island (or the parent) that holds the tool;
+ *   .fs-title     the title block; .fs-keep its child that holds the h1;
+ *   .fs-crumbs    a breadcrumb before the tool;
+ *   .fs-anc       the boxes around the tool, up to <body>.
+ * The script also measures three lengths and writes them on <html>:
+ * --fs-top (bottom of the top bar), --fs-above (what the page writes between
+ * the bar and the tool), --fs-over / --fs-under (rows of the stage above and
+ * under the wheel). They set the SIZE of the wheel and the place of the box;
+ * the centring itself is the grid's.
+ * Without the script (or on a page it does not mark: a tool under a long
+ * text, the draws without a wheel, the Secret Santa) the plain flow of
+ * system.css applies.
  *
  * Classes an island may use inside .ws-stage:
  *   .ws-under  the band under the wheel (view controls of the wheel);
  *   .ws-over   the band above it, for the rare tool that needs one.
- * A tool that is not a first screen (.ws-bleed.is-flow: the draws without a
- * wheel, a tool placed under a long text) keeps the plain flow of system.css.
- * The Secret Santa page has its own first screen (.santa-first).
  * ========================================================================= */
 
 /* The band under the wheel and the band over it, on every screen: a centred
@@ -98,10 +107,11 @@
   }
 
   /* ── The box ─────────────────────────────────────────────────────────── */
-  :is(.ws-bleed:not(.santa):not(.is-flow), .fs-box) {
+  .fs :is(.fs-island .ws-bleed, .fs-box) {
     position: relative;
     top: calc(-1 * var(--fs-above));
     /* (what follows the tool starts right under the fold) */
+    margin-top: 0;
     margin-bottom: calc(-1 * var(--fs-above));
     height: var(--fs-h);
     min-height: calc(260px + 2 * var(--fs-pad) + 2 * var(--fs-band));
@@ -110,7 +120,7 @@
     /* the box lies over the title: clicks go through it, except on its parts */
     pointer-events: none;
   }
-  .ws-bleed:not(.santa):not(.is-flow) > .ws {
+  .fs .fs-island .ws-bleed > .ws {
     --ws-panel: var(--fs-side);
     --ws-left-w: var(--fs-side);
     height: 100%;
@@ -119,12 +129,12 @@
     column-gap: var(--fs-gap);
     max-width: var(--fs-max);
   }
-  :where(.ws-bleed:not(.santa):not(.is-flow)) > :where(:not(.ws)),
-  :where(.ws-bleed:not(.santa):not(.is-flow) > .ws) > :where(:not(.ws-stage)),
-  :where(.ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage) > :where(*) { pointer-events: auto; }
+  .fs .fs-island .ws-bleed > :not(.ws),
+  .fs .fs-island .ws-bleed > .ws > :not(.ws-stage),
+  .fs .fs-island .ws-bleed > .ws > .ws-stage > * { pointer-events: auto; }
 
   /* ── The stage: band, wheel, band ────────────────────────────────────── */
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage {
+  .fs .fs-island .ws-bleed > .ws > .ws-stage {
     position: relative;
     top: auto;
     align-self: stretch;
@@ -138,43 +148,37 @@
     padding: 0;
   }
   /* the wheel, the coin, the table… */
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > * { grid-area: 2 / 1; }
-  /* …and what lies over the whole stage (the winner's ticket, a countdown) */
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > :is(.ws-result, .tool-countdown, .tod-veil) { grid-area: 1 / 1 / -1 / -1; }
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > .ws-over { grid-area: 1 / 1; align-self: end; padding-bottom: 8px; }
-  /* (tabs written above a wheel are view controls: they go under it too;
-     the last 18 px of the band are the cue's: see .fs-more) */
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-stage > :is(.ws-under, [role="tablist"]) { grid-area: 3 / 1; margin-bottom: 18px; }
+  .fs .fs-island .ws-bleed > .ws > .ws-stage > * { grid-area: 2 / 1; }
+  /* …what lies over the whole stage (the winner's ticket, a countdown)… */
+  .fs .fs-island .ws-bleed > .ws > .ws-stage > :is(.ws-result, .tool-countdown, .tod-veil) { grid-area: 1 / 1 / -1 / -1; }
+  /* …what an island writes above its wheel (a prompt, the title of the draw, a notice)… */
+  .fs .fs-island .ws-bleed > .ws > .ws-stage > :is(.ws-over, .cf-prompt, .tool-title, .ws-note) { grid-area: 1 / 1; align-self: end; margin-block: 0 8px; }
+  /* …and what it writes under it. (Tabs written above a wheel are view
+     controls: they go under it too. The last 18 px of the band are the
+     cue's: see .fs-more.) */
+  .fs .fs-island .ws-bleed > .ws > .ws-stage > :is(.ws-under, [role="tablist"]) { grid-area: 3 / 1; align-self: center; margin-block: 0 18px; }
 
   /* ── The wheel, the coin, the bottle's table ─────────────────────────── */
-  .ws-bleed:not(.santa):not(.is-flow) .ws-stage:not(.is-multi) .wheel-box.is-fluid {
+  .fs .fs-island .ws-bleed .ws-stage:not(.is-multi) .wheel-box.is-fluid {
     width: min(var(--fs-d), calc((100cqw + 12px) / 1.12));
   }
-  .ws-bleed:not(.santa):not(.is-flow) .ws-stage .cf-mat { width: min(var(--fs-d), 94cqw, 760px); }
-  .ws-bleed:not(.santa):not(.is-flow) .ws-stage .stb-table { width: min(var(--fs-d), 94cqw, 860px); }
+  .fs .fs-island .ws-bleed .ws-stage .cf-mat { width: min(var(--fs-d), 94cqw, 760px); }
+  .fs .fs-island .ws-bleed .ws-stage .stb-table { width: min(var(--fs-d), 94cqw, 860px); }
 
   /* ── The cards beside the stage: as tall as the box, their body scrolls ─ */
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel { min-height: 0; }
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel > .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
-  .ws-bleed:not(.santa):not(.is-flow) > .ws > .ws-panel > .ws-panel-body > * { flex-shrink: 0; }
+  .fs .fs-island .ws-bleed > .ws > .ws-panel { min-height: 0; }
+  .fs .fs-island .ws-bleed > .ws > .ws-panel > .ws-panel-body { overflow-y: auto; overscroll-behavior: contain; }
+  .fs .fs-island .ws-bleed > .ws > .ws-panel > .ws-panel-body > * { flex-shrink: 0; }
 
   /* ── What the page writes above the tool ─────────────────────────────── */
-  /* The box that holds the tool gives up its top padding: the bar, then the
+  /* The boxes around the tool give up their top padding: the bar, then the
      title's band. */
-  main:has(.ws-bleed:not(.santa):not(.is-flow)),
-  :is(div, section):has(> astro-island > .ws-bleed:not(.santa):not(.is-flow)) { padding-top: 0 !important; }
-  /* The title block (the element just before the tool, or just before the
-     plain box that holds it) and the breadcrumb before it: as wide as the
-     stage, centred in the room above the wheel. */
-  :is(div, section, header):is(
-      :has(+ astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(+ .ws-bleed:not(.santa):not(.is-flow)),
-      :has(+ .fs-box)),
-  nav:is(
-      :has(~ astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(~ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(~ .fs-box)) {
+  .fs .fs-anc.fs-anc { padding-top: 0 !important; }
+  .fs .fs-island.fs-island { margin-top: 0 !important; }
+  /* The title block and the breadcrumb before it: as wide as the stage,
+     centred in the room above the wheel. */
+  .fs .fs-title.fs-title,
+  .fs .fs-crumbs.fs-crumbs {
     translate: 0 var(--fs-shift);
     box-sizing: border-box;
     width: 100%;
@@ -183,10 +187,7 @@
     padding: 0 !important;
     text-align: center;
   }
-  nav:is(
-      :has(~ astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(~ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)),
-      :has(~ .fs-box)) {
+  .fs .fs-crumbs.fs-crumbs {
     display: flex !important;
     justify-content: center;
     font-size: 0.75rem;
@@ -194,36 +195,32 @@
     white-space: nowrap;
     overflow: hidden;
   }
-  /* (the island, or the plain box that holds it, follows without a gap) */
-  :is(div, section, header):has(+ astro-island .ws-bleed:not(.santa):not(.is-flow)) + astro-island { display: block; margin-top: 0 !important; }
-  :is(div, section, header):has(+ :is(section, div) > astro-island .ws-bleed:not(.santa):not(.is-flow)) + :is(section, div) { margin-top: 0 !important; }
-  .page-hero.is-compact:has(+ .ws-bleed:not(.santa):not(.is-flow)) { margin-bottom: 0 !important; }
-}
+  /* the tabs between the draw tools are not a breadcrumb: they keep their look */
+  .fs .fs-crumbs.draw-nav { overflow: visible; white-space: normal; flex-wrap: wrap; }
 
-/* ── The title above a tool: one line, and one short line under it ────────
-   On a computer the title is as large as the stage lets it be on one line of
-   about 40 letters (20 to 32 px); a longer title takes two lines and both
-   bands grow with it. The long description waits under the tool. */
-@media (min-width: 1024px) {
-  :is(div, section, header):is(
-      :has(+ astro-island .ws-bleed:not(.santa)),
-      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa)),
-      :has(+ .ws-bleed:not(.santa)),
-      :has(+ .fs-box)) > h1 {
+  /* ── The title above a tool: one line, and one short line under it ──────
+     The title is as large as the stage lets it be on one line of about 40
+     letters (20 to 32 px); a longer title takes two lines and both bands grow
+     with it. Of the title block only the h1 is shown (with the short subtitle
+     some pages write inside it): the description, the emoji and the tags of
+     the template pages wait on phones, where the page reads top to bottom. */
+  .fs .fs-title.fs-title > :not(h1, .fs-keep, .fs-sub) { display: none !important; }
+  .fs .fs-title.fs-title > .fs-keep > :not(h1, .fs-keep, .fs-sub) { display: none !important; }
+  .fs .fs-title.fs-title > .fs-keep,
+  .fs .fs-title.fs-title > .fs-keep > .fs-keep { margin: 0 !important; padding: 0 !important; }
+  .fs .fs-title.fs-title h1,
+  .fs h1.fs-title.fs-title {
     font-size: clamp(1.25rem, calc(var(--fs-stage) / 24), 2rem) !important;
     line-height: 1.1 !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 0 !important;
     overflow-wrap: break-word;
+    text-wrap: balance;
   }
-  :is(div, section, header):is(
-      :has(+ astro-island .ws-bleed:not(.santa)),
-      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa)),
-      :has(+ .ws-bleed:not(.santa))) > :is(p, .text-5xl, div:not(:has(h1))) { display: none !important; }
+  /* (a line break written in a title is for phones: here the title runs on one line when it fits) */
+  .fs .fs-title.fs-title h1 > br { display: none; }
   /* the short subtitle written inside the title (yes/no, coin, draws…): its own line */
-  :is(div, section, header):is(
-      :has(+ astro-island .ws-bleed:not(.santa)),
-      :has(+ :is(section, div) > astro-island .ws-bleed:not(.santa))) > h1 > span.block {
+  .fs .fs-title.fs-title h1 > span.block {
     display: block !important;
     margin: 2px 0 0 !important;
     font-family: var(--sans);
@@ -234,20 +231,131 @@
     text-shadow: none;
   }
 
+  /* a short line a page asks to keep under its title (class fs-sub): one line */
+  .fs .fs-title.fs-title .fs-sub {
+    display: flex !important;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0 1.125rem;
+    max-width: 100%;
+    margin: 4px 0 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    font-size: 0.8125rem !important;
+    line-height: 1.3 !important;
+    white-space: nowrap;
+  }
+
   /* The home's sign, at the same size. */
-  .stage-band .stage-title { --gutter: 0px; }
-  .stage-band .home-h1 { column-gap: 0.65rem; row-gap: 2px; }
-  .stage-band .home-h1-main,
-  .stage-band.has-long-title .home-h1 {
+  .fs .stage-band .stage-title { --gutter: 0px; }
+  .fs .stage-band .home-h1 { display: flex !important; column-gap: 0.65rem; row-gap: 2px; }
+  .fs .stage-band .home-h1-main,
+  .fs .stage-band.has-long-title .home-h1 {
     font-size: clamp(1.25rem, calc(var(--fs-stage) / 24), 2rem);
     line-height: 1.1;
   }
-  .stage-band .home-h1-main { text-shadow: 2px 2px 0 #f4b72f; }
-  .dark .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
-  .stage-band .home-free { font-size: clamp(0.6875rem, calc(var(--fs-stage) / 52), 0.875rem); box-shadow: 0 2px 0 #9e2c1b, 0 6px 10px -6px rgb(0 0 0 / 0.45); }
-  .stage-band .home-h1-sub,
-  .stage-band.has-long-title .home-h1-sub { margin-top: 0; font-size: 0.9375rem; line-height: 1.3; }
-  .stage-band.has-long-title .home-h1-sub { margin-top: 2px; }
+  .fs .stage-band.has-long-title .home-h1 { display: block !important; }
+  .fs .stage-band .home-h1-main { text-shadow: 2px 2px 0 #f4b72f; }
+  .dark.fs .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
+  .fs .stage-band .home-free { font-size: clamp(0.6875rem, calc(var(--fs-stage) / 52), 0.875rem); box-shadow: 0 2px 0 #9e2c1b, 0 6px 10px -6px rgb(0 0 0 / 0.45); }
+  .fs .stage-band .home-h1-sub,
+  .fs .stage-band.has-long-title .home-h1-sub { margin-top: 0; font-size: 0.9375rem; line-height: 1.3; }
+  .fs .stage-band.has-long-title .home-h1-sub { margin-top: 2px; }
+}
+
+/* ── The tools that are not islands (.fs-box): the pro draw, the fantasy wheel ─
+   Same frame: a box from the bar to the bottom of the window, three columns
+   with equal sides, the wheel in the middle row of three (.fs-stage is the
+   grid; the script reads its rows 1 and 3 like those of .ws-stage). Their own
+   modes (the wheel alone on the screen, a draw being verified) keep their own
+   layout. */
+@media (min-width: 1024px) {
+  .fs .fs-box:not(.is-stage) {
+    box-sizing: border-box;
+    width: calc(100vw - var(--sbw, 0px));
+    max-width: none;
+    margin-inline: calc(50% - 50vw + var(--sbw, 0px) / 2);
+    justify-self: start;
+  }
+  .fs .fs-box.is-stage { top: auto; margin: 0; height: auto; min-height: 0; pointer-events: auto; }
+  .fs .fs-box:not(.is-stage) > * { pointer-events: auto; }
+  .fs .fs-box:not(.is-stage, .is-verify) .fs-stage {
+    grid-template-columns: var(--fs-side) minmax(0, 1fr) var(--fs-side);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: var(--fs-gap);
+    row-gap: 0;
+    align-items: center;
+    justify-items: center;
+  }
+
+  /* The pro draw: the name of the draw and the full-screen button on the left,
+     the wheel, the cards on the right (they scroll inside the box). */
+  .fs .pd.fs-box:not(.is-stage, .is-verify) > .pd-console {
+    display: grid;
+    height: 100%;
+    max-width: var(--fs-max);
+    margin-inline: auto;
+  }
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stagecol { display: contents; }
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stagehead { grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: stretch; }
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stage { grid-area: 2 / 2; width: min(var(--fs-d), 100%); max-width: none; margin: 0; }
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-commit { grid-area: 3 / 2; align-self: start; margin: 8px 0 18px; }
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-rail {
+    grid-area: 1 / 3 / -1 / 4;
+    align-self: stretch;
+    justify-self: stretch;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The fantasy wheel: its book fills the box (12 px from the bar and from the
+     bottom of the window); the worlds on the left, the wheel, the tables on
+     the right. */
+  .fs .fw.fs-box:not(.is-stage) {
+    --fw-w: min(calc(100vw - var(--sbw, 0px) - 2 * var(--fs-gutter)), var(--fs-max));
+    top: calc(var(--fs-pad) - var(--fs-above));
+    width: var(--fw-w);
+    height: calc(var(--fs-h) - 2 * var(--fs-pad));
+    min-height: calc(260px + 2 * var(--fs-band));
+    margin-inline: calc(50% - var(--fw-w) / 2);
+    margin-bottom: calc(2 * var(--fs-pad) - var(--fs-above));
+    padding: 0;
+  }
+  .fs .fw.fs-box:not(.is-stage) > .fw-inner {
+    --fs-side: clamp(14rem, 21vw, 24.5rem);
+    display: grid;
+    height: 100%;
+    padding: 14px;
+  }
+  .fs .fw.fs-box:not(.is-stage) :is(.fw-main, .fw-stagecol) { display: contents; }
+  .fs .fw.fs-box:not(.is-stage) .fw-top {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: stretch;
+    justify-self: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .fs .fw.fs-box:not(.is-stage) .fw-worlds { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .fs .fw.fs-box:not(.is-stage) .fw-world { border-radius: 12px; }
+  .fs .fw.fs-box:not(.is-stage) .fw-tools { margin-top: auto; flex-wrap: wrap; }
+  .fs .fw.fs-box:not(.is-stage) .fw-stage { grid-area: 2 / 2; width: min(var(--fs-d), 100%); max-width: none; margin: 0; }
+  .fs .fw.fs-box:not(.is-stage) .fw-hint { grid-area: 3 / 2; align-self: start; margin: 8px 0 14px; }
+  .fs .fw.fs-box:not(.is-stage) .fw-rail {
+    grid-area: 1 / 3 / -1 / 4;
+    align-self: stretch;
+    justify-self: stretch;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 /* ── The cue at the bottom of the first screen ────────────────────────────

@@ -264,6 +264,212 @@ const isProd = import.meta.env.PROD;
         m.scrollIntoView();
       });
     </script>
+    {!bare && (
+      <!-- The first screen of a tool page on a computer (styles/first-screen.css).
+           This script says which page has one, and measures what the stylesheet
+           cannot know.
+           1. It finds the first tool of the page (.ws-bleed, or .fs-box for a
+              tool that is not an island) and looks at what stands between the
+              top bar and the tool, box by box up to <body>: a breadcrumb and
+              the block that holds the h1 are a title band; anything else (a
+              text, a list of steps) means the tool is not a first screen, and
+              the page keeps its plain flow. The draws without a wheel and the
+              Secret Santa keep theirs too.
+           2. It marks what it found with classes (fs on <html>, fs-island,
+              fs-title, fs-keep, fs-crumbs, fs-anc): the stylesheet needs no
+              :has(), and a title is never styled by a rule that depends on
+              what an island draws later.
+           3. It measures the bottom of the bar (--fs-top), the height of the
+              title band (--fs-above) and the rows of the stage above and
+              under the wheel (--fs-over, --fs-under), and writes them on
+              <html>.
+           It stands BEFORE the page's content and watches the document being
+           read: the tool is marked and measured as soon as it is in the page,
+           in the same task, so no frame is ever painted with the old place
+           of the wheel. Later changes (a window resized, a font loaded, an
+           island waking, a row appearing under the wheel) are measured before
+           the next paint (ResizeObserver, MutationObserver).
+           The same script draws the cue at the bottom of the first screen: the
+           heading of the first section under the tool, with a chevron, so the
+           screen does not look like the whole page. A click scrolls to that
+           section. Its words are the page's own heading, in the page's
+           language; keyboards and screen readers reach the section as usual
+           (the cue is left out of their path: it only repeats the heading). -->
+      <script is:inline>
+        (function () {
+          if (!window.ResizeObserver || !window.MutationObserver || !window.matchMedia) return;
+          var doc = document, root = doc.documentElement;
+          var wide = window.matchMedia('(min-width: 1024px)');
+          var BOX = '.ws-bleed:not(.santa), .fs-box';
+          var marks = [], watched = [], queued = false, barTop = 0, barHeight = 0;
+          var more = null, moreTo = null;
+          var ro = new ResizeObserver(fit);
+          function watch(el) {
+            if (el && watched.indexOf(el) < 0) { watched.push(el); ro.observe(el); }
+          }
+          function put(name, value) {
+            value = Math.max(0, Math.round(value * 100) / 100) + 'px';
+            if (root.style.getPropertyValue(name) === value) return 0;
+            root.style.setProperty(name, value);
+            return 1;
+          }
+          function tall(el) {
+            var cs = getComputedStyle(el);
+            return el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+          }
+          // The classes of this pass replace those of the last one.
+          function mark(list) {
+            for (var i = 0; i < marks.length; i++) {
+              var kept = false;
+              for (var j = 0; j < list.length && !kept; j++) kept = list[j][0] === marks[i][0] && list[j][1] === marks[i][1];
+              if (!kept) marks[i][0].classList.remove(marks[i][1]);
+            }
+            for (var k = 0; k < list.length; k++) {
+              if (!list[k][0].classList.contains(list[k][1])) list[k][0].classList.add(list[k][1]);
+            }
+            marks = list;
+          }
+          // What stands between the bar and the tool. Returns the classes to
+          // set, or null when the tool is not a first screen.
+          function plan(box) {
+            var list = [[root, 'fs']], title = null;
+            function titleBand(s) {
+              var tag = s.tagName;
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || s.id === 'skip-link') return true;
+              var cs = getComputedStyle(s);
+              // not in the flow of the page: a decoration, the top bar (sticky)
+              if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed' || cs.position === 'sticky') return true;
+              if (cs.display === 'contents') {
+                for (var c = s.firstElementChild; c; c = c.nextElementSibling) if (!titleBand(c)) return false;
+                return true;
+              }
+              if (tag === 'NAV') { list.push([s, 'fs-crumbs']); return true; }
+              if (!title && (tag === 'H1' || s.querySelector('h1'))) { title = s; return true; }
+              return s.getBoundingClientRect().height < 1;
+            }
+            var island = null;
+            for (var e = box; e && e !== doc.body; e = e.parentElement) {
+              if (e !== box) {
+                if (e.tagName === 'ASTRO-ISLAND') island = e;
+                // (the boxes an island draws around its tool are its own: only the page's are marked)
+                else if (island || box.classList.contains('fs-box')) list.push([e, 'fs-anc']);
+              }
+              for (var s = e.previousElementSibling; s; s = s.previousElementSibling) if (!titleBand(s)) return null;
+            }
+            if (island) list.push([island, 'fs-island']);
+            else if (!box.classList.contains('fs-box') && box.parentElement) list.push([box.parentElement, 'fs-island']);
+            if (title) {
+              list.push([title, 'fs-title']);
+              var h = title.tagName === 'H1' ? null : title.querySelector('h1');
+              for (var n = h && h.parentElement; n && n !== title; n = n.parentElement) list.push([n, 'fs-keep']);
+            }
+            return list;
+          }
+          // The rows of a stage above its wheel (row 1) and under it (row 3).
+          function band(el, rows) {
+            for (var k = el.firstElementChild; k; k = k.nextElementSibling) {
+              var cs = getComputedStyle(k);
+              // (a box that only passes its children on to the stage's grid)
+              if (cs.display === 'contents') { band(k, rows); continue; }
+              if (!k.getClientRects().length || cs.position === 'absolute' || cs.position === 'fixed') continue;
+              // (what spans the whole stage, a veil, a ticket or a side card, is not a row)
+              if (cs.gridRowEnd !== 'auto' && cs.gridRowEnd !== 'span 1') continue;
+              if (cs.gridRowStart === '1') { rows[0] += tall(k); watch(k); }
+              else if (cs.gridRowStart === '3') { rows[1] += tall(k); watch(k); }
+            }
+          }
+          function cue(box) {
+            // the first heading under the tool
+            var to = null, all = box ? doc.querySelectorAll('h2') : [];
+            for (var i = 0; i < all.length && !to; i++) {
+              var h = all[i];
+              if ((box.compareDocumentPosition(h) & 4) && !box.contains(h) && h.getClientRects().length && h.textContent.trim()) to = h;
+            }
+            moreTo = to;
+            if (!to || !doc.body) { if (more) more.hidden = true; return; }
+            if (!more) {
+              more = doc.createElement('button');
+              more.type = 'button';
+              more.className = 'fs-more';
+              more.tabIndex = -1;
+              more.setAttribute('aria-hidden', 'true');
+              more.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+              more.addEventListener('click', function () {
+                if (!moreTo) return;
+                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: moreTo.getBoundingClientRect().top + window.scrollY - barHeight - 16, behavior: calm ? 'auto' : 'smooth' });
+              });
+            }
+            // (kept as the last element of the page: an island that redraws the page's end does not lose it)
+            if (more.parentNode !== doc.body && doc.readyState !== 'loading') doc.body.appendChild(more);
+            var label = to.textContent.replace(/\s+/g, ' ').trim();
+            if (more.firstChild.textContent !== label) more.firstChild.textContent = label;
+            more.hidden = false;
+            // (in the last 28 px of the first screen)
+            var at = Math.round(box.getBoundingClientRect().bottom + window.scrollY - 28) + 'px';
+            if (more.style.top !== at) more.style.top = at;
+          }
+          function fit() {
+            var box = wide.matches ? doc.querySelector(BOX) : null;
+            // (the draws without a wheel keep the plain flow: their stage is as tall as its cards)
+            var list = box && box.getClientRects().length && !box.querySelector('.gd-stage') ? plan(box) : null;
+            if (!list) { mark([]); cue(null); return; }
+            mark(list);
+            // The bottom of the top bar (the bar stays at the top of the window
+            // when the page scrolls: its place is read before any scrolling).
+            var bar = doc.querySelector('body header');
+            if (bar && (bar.contains(box) || getComputedStyle(bar).position !== 'sticky')) bar = null;
+            var top = 0;
+            if (bar) {
+              var r = bar.getBoundingClientRect();
+              if (window.scrollY < 1) barTop = r.top;
+              barHeight = r.height;
+              top = barTop + r.height;
+            }
+            // The measures move the title (its size follows the stage's width),
+            // which changes the measures: read again until nothing moves (the
+            // second pass almost always agrees with the first).
+            var stage = box.querySelector('.ws-stage, .fs-stage');
+            for (var pass = 0; pass < 5; pass++) {
+              // Where the tool would stand if it were not drawn over what precedes it.
+              var pulled = parseFloat(getComputedStyle(box).top) || 0;
+              var above = box.getBoundingClientRect().top + window.scrollY - pulled - top;
+              // The rows of the stage above the wheel (row 1) and under it (row 3).
+              var rows = [0, 0];
+              if (stage) band(stage, rows);
+              var over = rows[0], under = rows[1];
+              if (!(put('--fs-top', top) + put('--fs-above', above) + put('--fs-over', over) + put('--fs-under', under))) break;
+            }
+            // (a title that changes height by itself: a font that arrives late)
+            for (var m = 0; m < list.length; m++) if (list[m][1] === 'fs-title' || list[m][1] === 'fs-crumbs') watch(list[m][0]);
+            watch(doc.body);
+            watch(bar);
+            watch(box);
+            cue(box);
+          }
+          function soon() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; fit(); });
+          }
+          // While the page is being read: at once, before any paint. After
+          // that: before the next paint.
+          new MutationObserver(function (list) {
+            if (doc.readyState === 'loading') { fit(); return; }
+            for (var i = 0; i < list.length; i++) {
+              var a = list[i].addedNodes, d = list[i].removedNodes;
+              for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }
+              for (var n = 0; n < d.length; n++) if (d[n].nodeType === 1) { soon(); return; }
+            }
+          }).observe(root, { childList: true, subtree: true });
+          doc.addEventListener('DOMContentLoaded', fit);
+          window.addEventListener('load', fit);
+          window.addEventListener('resize', fit);
+          if (wide.addEventListener) wide.addEventListener('change', fit);
+          if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fit);
+        })();
+      </script>
+    )}
     <slot />
     {!bare && (
       <script is:inline>
@@ -331,137 +537,6 @@ const isProd = import.meta.env.PROD;
                   var a = added[j];
                   if (a.nodeType === 1 && (a.classList.contains('ws') || a.classList.contains('fw') || a.querySelector('.ws, .fw'))) { soon(); return; }
                 }
-              }
-            }).observe(document.body, { childList: true, subtree: true });
-          }
-        })();
-      </script>
-    )}
-    {!bare && (
-      <!-- The first screen of a tool page on a computer (styles/first-screen.css):
-           the tool is a box from the top bar to the bottom of the window, drawn
-           over the title the page writes above it; its wheel sits in the middle
-           of three rows, so the centre of the wheel is the centre of the area
-           under the bar. Three lengths cannot be known by the stylesheet: the
-           bottom of the bar (--fs-top), the height of what the page writes
-           between the bar and the tool (--fs-above), and the rows of the stage
-           above and under the wheel (--fs-over, --fs-under). They are measured
-           here and written on <html>: at once, then whenever a size changes (a
-           ResizeObserver runs after layout and before paint, so no frame is
-           drawn with an old measure).
-           The same script draws the cue at the bottom of the first screen: the
-           heading of the first section under the tool, with a chevron, so the
-           screen does not look like the whole page. A click scrolls to that
-           section. Its words are the page's own heading, in the page's
-           language; keyboards and screen readers reach the section as usual
-           (the cue is left out of their path: it only repeats the heading). -->
-      <script is:inline>
-        (function () {
-          if (!window.ResizeObserver || !window.matchMedia) return;
-          var root = document.documentElement;
-          var wide = window.matchMedia('(min-width: 1024px)');
-          var BOX = '.ws-bleed:not(.santa):not(.is-flow), .fs-box';
-          var watched = [], queued = false, barTop = 0, barHeight = 0;
-          var more = null, moreTo = null;
-          var ro = new ResizeObserver(fit);
-          function watch(el) {
-            if (el && watched.indexOf(el) < 0) { watched.push(el); ro.observe(el); }
-          }
-          function put(name, value) {
-            value = Math.max(0, Math.round(value * 100) / 100) + 'px';
-            if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
-          }
-          function tall(el) {
-            var cs = getComputedStyle(el);
-            return el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
-          }
-          function cue(box) {
-            // the first heading under the tool
-            var to = null, all = box ? document.querySelectorAll('h2') : [];
-            for (var i = 0; i < all.length && !to; i++) {
-              var h = all[i];
-              if ((box.compareDocumentPosition(h) & 4) && !box.contains(h) && h.getClientRects().length && h.textContent.trim()) to = h;
-            }
-            moreTo = to;
-            if (!to) { if (more) more.hidden = true; return; }
-            if (!more) {
-              more = document.createElement('button');
-              more.type = 'button';
-              more.className = 'fs-more';
-              more.tabIndex = -1;
-              more.setAttribute('aria-hidden', 'true');
-              more.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-              more.addEventListener('click', function () {
-                if (!moreTo) return;
-                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                window.scrollTo({ top: moreTo.getBoundingClientRect().top + window.scrollY - barHeight - 16, behavior: calm ? 'auto' : 'smooth' });
-              });
-              document.body.appendChild(more);
-            }
-            var label = to.textContent.replace(/\s+/g, ' ').trim();
-            if (more.firstChild.textContent !== label) more.firstChild.textContent = label;
-            more.hidden = false;
-            // (in the last 28 px of the first screen)
-            var at = Math.round(box.getBoundingClientRect().bottom + window.scrollY - 28) + 'px';
-            if (more.style.top !== at) more.style.top = at;
-          }
-          function fit() {
-            var box = wide.matches ? document.querySelector(BOX) : null;
-            if (!box || !box.getClientRects().length) { cue(null); return; }
-            // The bottom of the top bar (the bar stays at the top of the window
-            // when the page scrolls: its place is read before any scrolling).
-            var bar = document.querySelector('body header');
-            if (bar && bar.contains(box)) bar = null;
-            var top = 0;
-            if (bar) {
-              var r = bar.getBoundingClientRect();
-              if (window.scrollY < 1) barTop = r.top;
-              barHeight = r.height;
-              top = barTop + r.height;
-            }
-            // Where the tool would stand if it were not drawn over what precedes it.
-            var pulled = parseFloat(getComputedStyle(box).top) || 0;
-            var above = box.getBoundingClientRect().top + window.scrollY - pulled - top;
-            // A tool placed after a long text is not a first screen: it keeps
-            // the plain flow of the page (see .is-flow).
-            if (above > Math.max(240, 0.34 * (window.innerHeight - top))) { box.classList.add('is-flow'); cue(null); return; }
-            // The rows of the stage above the wheel (row 1) and under it (row 3).
-            var over = 0, under = 0;
-            var stage = box.querySelector('.ws-stage, .fs-stage');
-            for (var k = stage && stage.firstElementChild; k; k = k.nextElementSibling) {
-              if (!k.getClientRects().length) continue;
-              var cs = getComputedStyle(k);
-              if (cs.position === 'absolute' || cs.position === 'fixed') continue;
-              if (cs.gridRowStart === '1') { over += tall(k); watch(k); }
-              else if (cs.gridRowStart === '3') { under += tall(k); watch(k); }
-            }
-            put('--fs-top', top);
-            put('--fs-above', above);
-            put('--fs-over', over);
-            put('--fs-under', under);
-            watch(document.body);
-            watch(bar);
-            watch(box);
-            cue(box);
-          }
-          function soon() {
-            if (queued) return;
-            queued = true;
-            requestAnimationFrame(function () { queued = false; fit(); });
-          }
-          fit();
-          window.addEventListener('load', fit);
-          window.addEventListener('resize', fit);
-          if (wide.addEventListener) wide.addEventListener('change', fit);
-          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-          // A tool drawn or redrawn after this script (an island waking up), a
-          // row that appears under the wheel: measured before the next paint.
-          if (window.MutationObserver) {
-            new MutationObserver(function (list) {
-              for (var i = 0; i < list.length; i++) {
-                var a = list[i].addedNodes, d = list[i].removedNodes;
-                for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) { soon(); return; }
-                for (var n = 0; n < d.length; n++) if (d[n].nodeType === 1) { soon(); return; }
               }
             }).observe(document.body, { childList: true, subtree: true });
           }
