@@ -152,15 +152,6 @@
 .santa-restore-acts .btn-launch { width: 100%; min-width: 0; }
 .santa-restore-acts .santa-btn { min-height: 2.75rem; font-size: 0.9375rem; }
 .santa-restore .santa-link { color: rgb(232 237 245 / 0.78); }
-/* the date under the title, centred, as on a phone (the hero has no tool
-   column beside it to line up with) */
-.santa-first:has(.santa-restore) > .santa-hero > .santa-countdown:not([hidden]) {
-  position: static !important;
-  display: inline-flex !important;
-  width: auto !important;
-  margin-top: 12px !important;
-  transform: none !important;
-}
 .santa-restore .santa-link:hover { color: #fff; }
 
 /* ===========================================================================

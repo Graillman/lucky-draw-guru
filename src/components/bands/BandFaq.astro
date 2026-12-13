@@ -14,5 +14,7 @@ const { title, items, tint, id = "faq" } = Astro.props;
         <p set:html={a} />
       </details>
     ))}
+    {/* (a page may fold more questions under these) */}
+    <slot />
   </div>
 </section>

@@ -6,42 +6,45 @@ import YesNoWheelIsland from '@/components/YesNoWheelIsland';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
-import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { YESNO_HREFLANG } from '@/data/yesNoPages';
+// (the island imports it too; written here so that the page's stylesheet has it from the first paint)
+import '@/styles/yesno.css';
 
 // Search Console: "yes or no", "yes or no wheel", "spin the wheel yes or no",
 // "yes or no generator", "yes no coin flip", "yes or no dice" bring this page
 // its impressions (positions 20 to 45 in late 2026).
-const title = "Yes or No Wheel: Spin the Wheel for a Yes or No Answer";
-const description = "Ask your question and spin: the yes or no wheel answers at random, with an even chance for each answer. Add Maybe, keep a tally. Free, no signup.";
+const title = "Yes or No Wheel: Spin for an Instant 50/50 Answer";
+const description = "Can't decide? Ask your question and spin: yes or no at even odds. Then notice how the answer feels: relief or disappointment can be a clue. Free.";
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, in the
+// order people ask them (how it works, is it random, what to ask, an answer
+// you do not like, wheel or coin, important decisions).
 const FAQ = [
   {
-    q: "Is the yes or no wheel really 50/50?",
-    a: "Yes. In Yes or no mode the wheel has as many YES slices as NO slices, and the winning slice is drawn with crypto.getRandomValues(). Over many spins the tally comes close to half and half; over a few spins, streaks are normal.",
+    q: "How does the yes or no wheel work?",
+    a: "Type your question if you like, then tap the wheel or press Space. One slice is drawn at random and the wheel stops on it: half of the slices say YES, half say NO. The answer appears in very large type, and you can spin again at once.",
   },
   {
-    q: "Can I add Maybe?",
-    a: "Yes: choose “Yes, no or maybe” next to the wheel. Each answer then has a one in three chance.",
+    q: "Is the yes or no wheel really random and 50/50?",
+    a: "Yes. The wheel has as many YES slices as NO slices, and the slice is drawn with crypto.getRandomValues(), the browser's cryptographic generator. Over many spins the tally comes close to half and half; over a few spins, streaks are normal. With “Add Maybe”, each of the three answers has one chance in three.",
   },
   {
-    q: "Can I change the odds, like 70% yes?",
-    a: "Not on this wheel, which is meant to be even. For your own odds, use the <a class=\"link-ink\" href=\"/weighted-random-picker\">weighted wheel</a>: enter Yes and No and give each one a percentage.",
+    q: "What yes or no questions can I ask the wheel?",
+    a: "Any question that can be answered by yes or no.<br><strong>Everyday:</strong> Do I order in tonight? Do I go for a run now? Do I buy it?<br><strong>With friends:</strong> Do we go out tonight? One more round? Does the loser make the coffee?<br><strong>In class or in a game:</strong> Does the team get a bonus point? Do we start with the quiz?<br>For a choice between more than two options, use the <a class=\"link-ink\" href=\"/decision-wheel\">decision wheel</a>.",
   },
   {
-    q: "Is it the same as flipping a coin?",
-    a: "The odds are the same: one chance in two. The wheel adds Maybe, a tally and your question on screen. For heads or tails with a coin, use the <a class=\"link-ink\" href=\"/coin-flip\">coin flip</a>.",
+    q: "What if I don't like the answer?",
+    a: "Then the wheel has already done its job. It is an old trick, with a coin or a wheel: spin, then notice how you feel. Relief or disappointment can be a clue to the answer you were hoping for; the buttons under the answer are there for that. You stay free to decide otherwise, or to spin again.",
   },
   {
-    q: "Is my question saved?",
-    a: "No. It stays on the page until you close it, and it is never sent to a server.",
+    q: "Yes or no wheel or coin flip: is there a difference?",
+    a: "Not in the odds: one chance in two either way. The wheel shows your question with the answer, keeps a tally, can add Maybe and asks for your first reaction. For a coin, use the <a class=\"link-ink\" href=\"/coin-flip\">coin flip</a>; for your own odds, like 70% yes, the <a class=\"link-ink\" href=\"/weighted-random-picker\">wheel with percentages</a>.",
   },
   {
-    q: "Should a wheel make an important decision?",
-    a: "Use it to break a tie between options you could both live with. Research suggests that a nudge toward change often turns out well, but you know your situation and the wheel does not.",
+    q: "Should a wheel decide something important?",
+    a: "Use it to break a tie between two options you could both live with, not for your health, your money or your safety. Economist Steven Levitt asked thousands of people stuck on a decision to let a coin toss settle it: those told by the coin to make a change were more likely to make it and reported being happier six months later (<a href=\"https://www.nber.org/papers/w22487\" rel=\"noopener\">The Review of Economic Studies</a>, 2021). You know your situation; the wheel does not.",
   },
 ];
 
@@ -80,23 +83,16 @@ const jsonLd = {
 };
 
 const STEPS = [
-  { title: "Ask your question", text: "Type it in the box next to the wheel, or just keep it in mind. It is shown with the answer." },
-  { title: "Spin", text: "Press the button, click the wheel, press Space, or press Enter in the question box." },
-  { title: "Read the answer", text: "YES, NO or MAYBE in large type, added to the tally next to the wheel with your question." },
+  { title: "Ask your question", text: "Type it in the box, or just keep it in mind: the box is optional." },
+  { title: "Spin the wheel", text: "Tap the wheel or the button, or press Space. The answer is drawn at even odds." },
+  { title: "Read the answer, then your reaction", text: "YES or NO in very large type. Then notice your first reaction: relief or disappointment can be a clue." },
 ];
 
 const FACTS = [
-  { title: "Exactly even", text: "In Yes or no mode, half of the slices say YES and half say NO. With Maybe, each answer has a third of the wheel." },
-  { title: "Cryptographic randomness", text: "Each spin is drawn with crypto.getRandomValues(), the browser's cryptographic generator. Nobody, us included, can predict or steer the answer." },
-  { title: "Each spin starts from zero", text: "Three NOs in a row do not make YES more likely on the next spin. Over many spins, the tally evens out." },
+  { title: "Exactly even", text: "Four slices say YES and four say NO. With Maybe, each answer has three slices of nine: one chance in three." },
+  { title: "A cryptographic draw", text: "One slice is drawn with crypto.getRandomValues(), the browser's cryptographic generator, before the wheel turns. Nobody, us included, can predict or steer it." },
+  { title: "Each spin starts from zero", text: "Three NOs in a row do not make YES more likely. Over many spins the tally evens out; over a few, streaks are normal." },
   { title: "Your question stays with you", text: "It is not saved and never sent anywhere: close the page and it is gone." },
-];
-
-const USES = [
-  { title: "Small daily choices", text: "Dessert or not, a run now or tonight, reply today or tomorrow: the kind of choice where either answer is fine." },
-  { title: "Settle a stalemate", text: "Two people, two opinions, no tie-breaker. The wheel gives one, and nobody can say it took sides." },
-  { title: "Games and parties", text: "Does the player get a bonus turn? Truth or dare? Let the wheel rule on the spot." },
-  { title: "Check what you really want", text: "Spin before a choice you keep putting off. If the answer disappoints you, you know which one you were hoping for." },
 ];
 ---
 
@@ -117,28 +113,21 @@ const USES = [
       <Bands>
         <BandSteps title="How to use the yes or no wheel" steps={STEPS} />
         <BandFacts
+          id="fair"
           title="Why the answer is fair"
-          lede="What happens between your click and the answer."
+          lede="What happens between your tap and the answer."
           layout="list"
           tint="blue"
           items={FACTS}
         />
-        <BandText
-          title="What research says about letting chance decide"
-          paragraphs={[
-            "Economist Steven Levitt asked thousands of people stuck on a decision to let a coin toss settle it. For big choices, such as quitting a job or ending a relationship, those told by the coin to make a change were more likely to make it, more satisfied with their decision, and happier six months later than those told to keep things as they were. His conclusion: people tend to be too cautious with life-changing choices. The study appeared in <a href=\"https://www.nber.org/papers/w22487\" rel=\"noopener\">The Review of Economic Studies</a> in 2021.",
-            "An older trick works with any wheel: spin, then notice how you feel about the answer. Relief or disappointment tells you which answer you wanted before the wheel stopped.",
-          ]}
-        />
-        <BandFacts title="When a yes or no wheel helps" tint="jade" items={USES} />
         <BandFaq title="Questions about the yes or no wheel" items={FAQ} />
         <BandLinks
           title="Other ways to decide"
           tint="gold"
           links={[
+            { href: "/decision-wheel", title: "Decision wheel", desc: "More than two options? Write them and spin." },
             { href: "/coin-flip", title: "Coin flip", desc: "Heads or tails with a real-looking coin." },
-            { href: "/decision-wheel", title: "Decision wheel", desc: "More than two options: write them and spin." },
-            { href: "/weighted-random-picker", title: "Weighted wheel", desc: "Your own odds, like 70% yes and 30% no." },
+            { href: "/weighted-random-picker", title: "Wheel with percentages", desc: "Your own odds, like 70% yes and 30% no." },
             { href: "/truth-or-dare-wheel", title: "Truth or dare wheel", desc: "Questions and dares for a party." },
             { href: "/random-number-picker", title: "Random number picker", desc: "A number between two limits." },
             { href: "/", title: "Spin the wheel", desc: "Any list, several wheels, colors and settings." },

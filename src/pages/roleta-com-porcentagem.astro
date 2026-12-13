@@ -9,6 +9,9 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+// The tool's own stylesheet (the island imports it too): named here so that it
+// comes after the layout's stylesheets.
+import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
@@ -16,13 +19,13 @@ const title = "Roleta com porcentagem: sorteio com chances diferentes";
 const description = "Crie uma roleta com uma porcentagem para cada opção, gire e confira a justiça do sorteio com 10.000 giros simulados. Grátis, sem cadastro.";
 
 const STEPS = [
-  { title: "Escreva as opções", text: "Uma por linha da lista: “Adicionar” cria uma nova. Você também pode colar uma lista do Excel ou do Google Sheets com “Colar uma lista”." },
+  { title: "Escreva as opções", text: "Uma por linha da lista: “Adicionar” cria uma nova. Com “Importar / exportar”, você cola uma lista do Excel ou do Google Sheets." },
   { title: "Dê uma porcentagem a cada uma", text: "Se o total não der 100%, a roleta divide em proporção. Você também pode tocar em “Ajustar para 100%”." },
-  { title: "Gire a roleta", text: "Escolha quantos ganhadores você quer e clique no centro da roleta ou em “Girar a roleta”. Com vários, ninguém sai duas vezes." },
+  { title: "Gire a roleta", text: "Escolha quantos ganhadores você quer e clique no centro da roleta ou em “Girar a roleta”. Com vários, ninguém sai duas vezes. A roleta começa com as chances ocultas: “Mostrar as chances”, embaixo da roleta, desenha cada fatia no seu tamanho." },
 ];
 const FACTS = [
   { title: "30% é 30%", text: "Uma opção com 30% ganha, em média, 30 giros a cada 100. Cada giro é independente: a mesma opção pode sair duas vezes seguidas." },
-  { title: "Porcentagem ou peso", text: "No modo “Pesos” (1, 2, 5…) você conta números da rifa: quem tem 2 tem o dobro da chance de quem tem 1. A roleta converte os pesos em porcentagens e mostra o resultado." },
+  { title: "Porcentagem ou peso", text: "Com “Peso” (1, 2, 5…) você conta números da rifa: quem tem 2 tem o dobro da chance de quem tem 1. A lista mostra a porcentagem que cada peso dá." },
   { title: "O acaso vem do navegador", text: "O ganhador é escolhido com crypto.getRandomValues(), o gerador criptográfico do navegador, e não com uma fórmula previsível." },
   { title: "A sua lista fica com você", text: "Ela é salva no seu navegador e só é compartilhada se você enviar o link." },
 ];
@@ -33,13 +36,16 @@ const EXAMPLES = [
   { title: "Jogos e desafios", text: "Desafios fáceis com frequência, desafios difíceis de vez em quando." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, the ones
+// people ask most first: can the percentages be hidden, is it fair, a total that
+// is not 100, sharing, several winners, then how to make the wheel.
 const FAQ = [
-  { q: "Como faço uma roleta com porcentagem?", a: "Escreva as opções, coloque uma porcentagem ao lado de cada uma e gire. O tamanho de cada fatia segue a porcentagem, então dá para ver na hora qual opção tem mais chance." },
-  { q: "E se as porcentagens não somarem 100%?", a: "A roleta divide em proporção: com 50 e 25, a primeira opção tem o dobro da chance da segunda. O botão “Ajustar para 100%” corrige os números para você." },
-  { q: "Posso sortear vários ganhadores?", a: "Sim. Escolha o número de ganhadores: eles saem sem repetir, e cada giro respeita as chances das opções que sobraram." },
+  { q: "Dá para esconder as porcentagens na roleta?", a: "Dá, e é assim que a roleta abre: todas as fatias são desenhadas do mesmo tamanho e sem porcentagem, para manter o suspense. O sorteio continua seguindo as chances escritas na lista, e embaixo da roleta aparece “Roleta ponderada: chances ocultas”, para ninguém achar que as chances são iguais. Ative “Mostrar as chances” para desenhar cada fatia no seu tamanho e abrir o gráfico e o simulador." },
   { q: "O resultado pode ser manipulado?", a: "Não. O ganhador sai do gerador criptográfico do seu navegador, e o simulador permite conferir a distribuição em 10.000 giros." },
+  { q: "E se as porcentagens não somarem 100%?", a: "A roleta divide em proporção: com 50 e 25, a primeira opção tem o dobro da chance da segunda. O botão “Ajustar para 100%” corrige os números para você." },
   { q: "Posso compartilhar a minha roleta?", a: "Sim: o botão “Compartilhar” copia um link com as opções e as porcentagens. Quem abrir verá a mesma roleta." },
+  { q: "Posso sortear vários ganhadores?", a: "Sim. Escolha o número de ganhadores: eles saem sem repetir, e cada giro respeita as chances das opções que sobraram." },
+  { q: "Como faço uma roleta com porcentagem?", a: "Escreva as opções, coloque uma porcentagem ao lado de cada uma e gire: cada opção sai com a chance que você definiu. Para ver as porcentagens na roleta, com cada fatia no seu tamanho, ative “Mostrar as chances” embaixo da roleta." },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
@@ -112,7 +118,7 @@ const jsonLd = {
 
         <WeightedPickerProIsland client:load lang="pt" percent />
 
-        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">O tamanho de cada fatia segue a sua porcentagem. A aba Simulador repete 10.000 sorteios para conferir se o acaso respeita as suas chances.</p>
+        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">O sorteio segue as chances escritas na lista, apareçam elas ou não na roleta. Ele é feito no seu navegador, com o gerador criptográfico dele; ative “Mostrar as chances” para vê-las na roleta e repetir 10.000 sorteios.</p>
       </div>
 
       <Bands>
@@ -126,10 +132,11 @@ const jsonLd = {
         />
         <BandFacts title="Exemplos de roleta com porcentagem" items={EXAMPLES} />
         <BandText
+          id="method"
           title="Confira você mesmo que o sorteio é justo"
           tint="jade"
           paragraphs={[
-            "Abra a aba Simulador e rode 10.000 sorteios: o simulador compara, opção por opção, quantas vezes cada uma saiu com o esperado e calcula um teste qui-quadrado. Se as porcentagens estivessem manipuladas, daria para ver.",
+            "Ative “Mostrar as chances” embaixo da roleta, abra o Simulador e rode 10.000 sorteios: o simulador compara, opção por opção, quantas vezes cada uma saiu com o esperado e calcula um teste qui-quadrado. Se as porcentagens estivessem manipuladas, daria para ver.",
           ]}
         />
         <BandFaq title="Perguntas frequentes" items={FAQ} />

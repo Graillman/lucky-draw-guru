@@ -409,7 +409,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
         {/* The wheel */}
         <section ref={wheelRef} className="ws-stage">
           {hashLoaded && winners.length === 0 && !isSpinning && (
-            <div className="max-w-md text-xs text-center px-3 py-2 rounded-lg bg-primary/10 text-foreground border border-primary/20">
+            <div className="ws-note max-w-md text-xs text-center px-3 py-2 rounded-lg bg-primary/10 text-foreground border border-primary/20">
               {t.loadedFromLink}
             </div>
           )}

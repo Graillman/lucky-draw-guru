@@ -1,15 +1,35 @@
-import { useState, useRef, useEffect } from "react";
-import { hasListTool, LIST_TOOL_EVENT } from "@/hooks/useHeaderImport";
-import { ChevronDown, Sun, Moon, Maximize2, Minimize2, Share2, Upload, FileText, Table } from "lucide-react";
-import { readListFile } from "@/lib/importList";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Sun, Moon, Maximize2, Minimize2, Share2 } from "lucide-react";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
+import { EXTRA_UI } from "@/i18n/extra";
+import { barLabel, featuredTools, homePath, isSantaSeason, moreLabel, santaLink, toolGroups, toolLinks, type ToolGroup, type ToolLink } from "@/i18n/nav";
+import { NAV_WORDS } from "@/i18n/navWords";
+import { ToolChip, ToolGlyph, toolVars } from "@/components/ToolIcon";
+import "@/styles/nav.css";
+
+// The top bar (styles/nav.css):
+//   computer  logo · home link · Secret Santa (in season) · three tools as soft pills · "More tools" ·
+//             [end] language · theme
+//   phone     logo · Secret Santa (in season) · "Tools" · language
+// "More tools" opens every tool as a tile, by family: a panel under the bar on
+// a computer, a sheet as wide as the screen on a phone.
+//
+// Nothing here depends on the day the site was built or on the window's width:
+// the server and the browser draw the same bar, and the stylesheet does the
+// rest (which pills fit on the line, whether it is the Secret Santa season),
+// so nothing moves when the island wakes.
 
 // Logo: a small six-segment wheel drawn in CSS (`.logo-mark-ed`, system.css),
 // next to the wordmark set in the system font (`.logo-ed`).
 const WheelLogo = () => <span className="logo-mark-ed" aria-hidden="true" />;
 
-// Tool menu — ordered by GSC traffic priority (highest-volume keywords first).
+const Chevron = () => (
+  <svg className="bar-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    <path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 // Names of the icon-only buttons, for screen readers and tooltips.
 const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: string; share: string }> = {
   en: { fsOn: 'Enter fullscreen mode', fsOff: 'Exit fullscreen mode', dark: 'Switch to dark mode', light: 'Switch to light mode', share: 'Share this page' },
@@ -20,70 +40,111 @@ const A11Y: Record<string, { fsOn: string; fsOff: string; dark: string; light: s
   it: { fsOn: 'Schermo intero', fsOff: 'Esci da schermo intero', dark: 'Passa al tema scuro', light: 'Passa al tema chiaro', share: 'Condividi questa pagina' },
 };
 
-// Labels resolved at render-time from the active language so French visitors on
-// /tirage-au-sort don't see English entries in the dropdown. The list and the
-// address of each tool in each language live in i18n/nav.ts (shared with the
-// footer): every language falls back to its own home page (/ja, /pl…), never
-// to the English one.
-import { EXTRA_UI } from "@/i18n/extra";
-import { homePath, santaLink, toolLinks as buildMenu } from "@/i18n/nav";
-import { Glyph, ToolIcon } from "@/components/ToolIcon";
+// The Secret Santa pill is in the page of every language that has the tool,
+// whatever the day; this line, run while the page is read (before the bar is
+// painted), says whether it is the season in the visitor's own calendar
+// (1 November – 25 December) and the stylesheet shows the pill. A build made
+// in December is therefore right in January, and the server and the browser
+// never disagree about the bar. Same rule as isSantaSeason (i18n/nav.ts).
+const SEASON_SCRIPT =
+  "(function(d){var m=d.getMonth();if(m===10||(m===11&&d.getDate()<=25))document.documentElement.setAttribute('data-season','santa')})(new Date())";
+
+/** The families set in up to three columns of about the same height, in their order. */
+function inColumns(groups: ToolGroup[], max = 3): ToolGroup[][] {
+  const height = (g: ToolGroup) => g.tools.length + 0.7; // a heading is worth 0.7 tile
+  let best: ToolGroup[][] = [groups];
+  let bestHeight = Infinity;
+  const cut = (start: number, left: number, cols: ToolGroup[][]) => {
+    if (start === groups.length) {
+      const tallest = Math.max(...cols.map((c) => c.reduce((sum, g) => sum + height(g), 0)));
+      if (tallest < bestHeight) { bestHeight = tallest; best = cols; }
+      return;
+    }
+    if (left === 0) return;
+    for (let end = start + 1; end <= groups.length; end++) cut(end, left - 1, [...cols, groups.slice(start, end)]);
+  };
+  cut(0, max, []);
+  return best;
+}
 
 const HeaderIsland = () => {
   const { t, language } = useLanguage();
   const a11y = A11Y[language] ?? EXTRA_UI[language]?.a11y ?? A11Y.en;
+  const words = NAV_WORDS[language] ?? NAV_WORDS.en;
   const homeHref = homePath(language);
-  const toolLinks = buildMenu(t, language);
-  // From November to Christmas, the Secret Santa of the page's language sits
-  // in the bar, on every page: the season's most searched tool, one click away.
-  const now = new Date();
-  const santa = now.getMonth() === 10 || (now.getMonth() === 11 && now.getDate() <= 25) ? santaLink(language) : undefined;
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  // Import only makes sense where a list tool can receive it: the menu stays
-  // invisible (its place kept, so nothing moves) until a tool says it is here.
-  const [listTool, setListTool] = useState(false);
-  useEffect(() => {
-    if (hasListTool()) setListTool(true);
-    const on = () => setListTool(true);
-    window.addEventListener(LIST_TOOL_EVENT, on);
-    return () => window.removeEventListener(LIST_TOOL_EVENT, on);
-  }, []);
+  const links = toolLinks(t, language);
+  const santa = santaLink(language);
+  const featured = featuredTools(links);
+  const more = moreLabel(t, language);
+
+  const [open, setOpen] = useState(false);
   const [pathname, setPathname] = useState("");
   const [isDark, setIsDark] = useState(false);
   const [isFs, setIsFs] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const importRef = useRef<HTMLDivElement>(null);
-  const csvInputRef = useRef<HTMLInputElement>(null);
-  const txtInputRef = useRef<HTMLInputElement>(null);
-  const xlsxInputRef = useRef<HTMLInputElement>(null);
-  const [importNote, setImportNote] = useState<number | null>(null);
-  const noteTimer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
+  // Pills that do not fit on the bar's line are folded away by the stylesheet
+  // (they stay in the panel); once awake, the island also takes them out of
+  // the keyboard's path. "0010": the third child of the line is folded.
+  const [folded, setFolded] = useState("");
+  const navRef = useRef<HTMLElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const focusFirst = useRef(false);
 
   useEffect(() => {
-    setPathname(window.location.pathname);
+    setPathname(window.location.pathname.replace(/(.)\/$/, "$1"));
     const saved = localStorage.getItem("theme");
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const dark = saved ? saved === "dark" : prefersDark;
     setIsDark(dark);
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.classList.toggle("light", !dark);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setToolsOpen(false);
-      if (importRef.current && !importRef.current.contains(e.target as Node)) setImportOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-
     const handleFsChange = () => setIsFs(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", handleFsChange);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("fullscreenchange", handleFsChange);
-    };
+    return () => document.removeEventListener("fullscreenchange", handleFsChange);
   }, []);
+
+  // Which pills stand on the line (the others are on a second line that the bar does not show).
+  useEffect(() => {
+    const line = fitRef.current;
+    if (!line || typeof ResizeObserver === "undefined") return;
+    const read = () => {
+      // a link that is shown but stands lower than the bar's line is on a hidden second line
+      const items = Array.from(line.querySelectorAll<HTMLElement>("a"));
+      setFolded(items.map((el) => (el.offsetParent !== null && el.offsetTop > 30 ? "1" : "0")).join(""));
+    };
+    const ro = new ResizeObserver(read);
+    ro.observe(line);
+    const pills = line.querySelector(".bar-pills");
+    if (pills) ro.observe(pills);
+    read();
+    return () => ro.disconnect();
+  }, [language]);
+
+  // The open panel closes on Escape (the focus goes back to its button), on a
+  // click outside, and when the keyboard leaves it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      moreRef.current?.focus();
+    };
+    const onDown = (e: Event) => {
+      const nav = navRef.current;
+      if (nav && !nav.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    if (focusFirst.current) {
+      focusFirst.current = false;
+      panelRef.current?.querySelector<HTMLElement>("a")?.focus();
+    }
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -98,8 +159,6 @@ const HeaderIsland = () => {
     document.documentElement.classList.toggle("light", !next);
   };
 
-  const isActive = (path: string) => pathname === path;
-
   const handleShare = async () => {
     try {
       if (navigator.share) await navigator.share({ title: "Real Wheel Picker", url: window.location.href });
@@ -107,164 +166,199 @@ const HeaderIsland = () => {
     } catch { /* cancelled */ }
   };
 
-  // A list from a file: plain text, CSV or TSV (a table gives one entry per
-  // row: its name column, and its weights when a column holds them) or an
-  // Excel workbook. Read in the browser (lib/importList.ts): nothing is sent.
-  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target;
-    const file = input.files?.[0];
-    setImportOpen(false);
-    if (!file) return;
-    let count = 0;
-    try {
-      // The list fields separate names with commas too: "Smith, John" stays one name.
-      const participants = (await readListFile(file)).map((p) => ({ ...p, pseudo: p.pseudo.replace(/\s*,\s*/g, " ") }));
-      count = participants.length;
-      if (count > 0) window.dispatchEvent(new CustomEvent("rwp:importParticipants", { detail: participants }));
-    } catch { /* not a file this page can read: the note says 0 */ }
-    input.value = "";
-    // How many entries came in, shown beside the button for a few seconds.
-    setImportNote(count);
-    window.clearTimeout(noteTimer.current);
-    noteTimer.current = window.setTimeout(() => setImportNote(null), 4000);
+  const current = (path: string) => (pathname === path ? "page" as const : undefined);
+  // out of the keyboard's and the screen reader's path while folded away
+  const fold = (i: number) => (folded[i] === "1" ? { tabIndex: -1, "aria-hidden": true as const } : {});
+
+  // Arrow keys move among the tiles the way they are laid out (columns on a
+  // computer, two per row on a phone, mirrored in Arabic); Home and End jump.
+  const onPanelKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(e.key) || !panelRef.current) return;
+    const tiles = Array.from(panelRef.current.querySelectorAll<HTMLElement>("a, button")).filter((el) => el.offsetParent !== null);
+    const from = document.activeElement as HTMLElement | null;
+    if (!tiles.length) return;
+    e.preventDefault();
+    if (e.key === "Home") { tiles[0].focus(); return; }
+    if (e.key === "End") { tiles[tiles.length - 1].focus(); return; }
+    if (!from || !tiles.includes(from)) { tiles[0].focus(); return; }
+    const a = from.getBoundingClientRect();
+    const vertical = e.key === "ArrowDown" || e.key === "ArrowUp";
+    const sign = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+    let best: HTMLElement | null = null;
+    let bestScore = Infinity;
+    for (const el of tiles) {
+      if (el === from) continue;
+      const b = el.getBoundingClientRect();
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const along = (vertical ? dy : dx) * sign;
+      const across = Math.abs(vertical ? dx : dy);
+      if (along < 4) continue;
+      const score = along + 3 * across;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    best?.focus();
+  };
+
+  const onMoreKey = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowDown") return;
+    e.preventDefault();
+    if (open) panelRef.current?.querySelector<HTMLElement>("a")?.focus();
+    else { focusFirst.current = true; setOpen(true); }
+  };
+
+  // A tool whose page is not written in the visitor's language says so before
+  // the click (its label is translated, its page is in English). The mark sits
+  // at the end of the tile on a computer and after the name in the narrow
+  // tiles of a phone: the style sheet shows one of the two.
+  const langTag = (where: string) => (
+    <span className={`tool-tile-lang ${where}`} lang="en" title="English">
+      <span aria-hidden="true">EN</span>
+      <span className="sr-only"> (English)</span>
+    </span>
+  );
+  const tile = (tool: ToolLink) => (
+    <a
+      href={tool.path}
+      hrefLang={tool.local ? undefined : "en"}
+      className="tool-tile"
+      style={toolVars(tool.icon)}
+      aria-current={current(tool.path)}
+      onClick={() => setOpen(false)}
+    >
+      <ToolChip name={tool.icon} />
+      <span className="tool-tile-text">
+        <span className="tool-tile-label">
+          {tool.label}
+          {!tool.local && langTag("is-inline")}
+        </span>
+        {tool.subtitle && <span className="tool-tile-sub">{tool.subtitle}</span>}
+      </span>
+      {!tool.local && langTag("is-end")}
+    </a>
+  );
+
+  // The panel is drawn in the browser only (on a click), so it may read the day.
+  const panel = () => {
+    const season = isSantaSeason() && !!santa;
+    const groups = toolGroups(links, language, season);
+    const flat = links.length <= 8;
+    const columns = flat ? [] : inColumns(groups);
+    return (
+      <>
+        <div className="tools-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div
+          id="site-tools"
+          ref={panelRef}
+          className="tools-panel"
+          role="group"
+          aria-label={more}
+          onKeyDown={onPanelKey}
+          onBlur={(e) => {
+            const next = e.relatedTarget as Node | null;
+            if (next && !navRef.current?.contains(next)) setOpen(false);
+          }}
+        >
+          {season && santa && (
+            <a href={santa.path} className="tool-tile is-santa" style={toolVars("santa")} aria-current={current(santa.path)} onClick={() => setOpen(false)}>
+              <ToolChip name="santa" />
+              <span className="tool-tile-text">
+                <span className="tool-tile-label">{santa.label}</span>
+                {santa.subtitle && <span className="tool-tile-sub">{santa.subtitle}</span>}
+              </span>
+            </a>
+          )}
+          {flat ? (
+            <ul className="tools-list is-flat" aria-label={more}>
+              {links.map((tool) => <li key={tool.path}>{tile(tool)}</li>)}
+            </ul>
+          ) : (
+            <div className="tools-cols" style={{ "--cols": columns.length } as CSSProperties}>
+              {columns.map((col) => (
+                <div className="tools-col" key={col[0].family}>
+                  {col.map((group) => (
+                    <div className="tools-group" key={group.family}>
+                      <p className="tools-group-title" id={`tools-${group.family}`}>{group.title}</p>
+                      <ul className="tools-list" aria-labelledby={`tools-${group.family}`}>
+                        {group.tools.map((tool) => <li key={tool.path}>{tile(tool)}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {/* On a phone the theme lives here, with its words (the bar has no room for it). */}
+          <button type="button" className="tools-theme" onClick={toggleTheme} aria-pressed={isDark}>
+            {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            <span>{isDark ? a11y.light : a11y.dark}</span>
+          </button>
+        </div>
+      </>
+    );
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/70">
-      <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-        <a href={homeHref} className="logo-ed shrink-0" aria-label={`Real Wheel Picker — ${t.navHome}`}>
+    <header className="site-bar sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/70">
+      <script dangerouslySetInnerHTML={{ __html: SEASON_SCRIPT }} />
+      <div className="bar">
+        <a href={homeHref} className="logo-ed bar-logo" aria-label={`Real Wheel Picker — ${t.navHome}`}>
           <WheelLogo />
-          <span className="hidden sm:inline">Real Wheel Picker</span>
+          <span className="bar-wordmark">Real Wheel Picker</span>
         </a>
 
-        <nav className="flex items-center gap-0.5 md:gap-2 text-sm font-medium min-w-0">
-          <a
-            href={homeHref}
-            className={`hidden sm:block px-2.5 py-1.5 rounded-md transition-colors ${
-              isActive(homeHref) ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t.navHome}
-          </a>
-
-          {santa && (
-            <a href={santa.path} className="nav-santa" aria-current={isActive(santa.path) ? "page" : undefined} title={santa.label}>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><Glyph name="santa" /></svg>
-              <span className="nav-santa-label">{santa.label}</span>
+        <nav className="bar-nav" aria-label={words.tools} ref={navRef}>
+          {/* The home link shows only when every pill fits beside it; then the last pills give way (nav.css). */}
+          <div className="bar-fit" ref={fitRef}>
+            <a href={homeHref} className="bar-link bar-home" aria-current={current(homeHref)} {...fold(0)}>
+              {t.navHome}
             </a>
-          )}
-
-          {/* Explorer dropdown */}
-          <div ref={dropdownRef} className="tools-wrap relative min-w-0">
-            <button
-              onClick={() => setToolsOpen(!toolsOpen)}
-              aria-expanded={toolsOpen}
-              aria-haspopup="true"
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors max-w-full ${
-                toolsOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <span className="min-w-0 truncate">{t.navExploreTools}</span>
-              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
-            </button>
-            {toolsOpen && (
-              <div className="tools-menu absolute top-full start-0 mt-2 max-h-[min(76vh,620px)] overflow-y-auto bg-popover border border-border rounded-xl shadow-lg p-1.5 z-50">
-                {toolLinks.map((tool) => (
-                  <a
-                    key={tool.path}
-                    href={tool.path}
-                    onClick={() => setToolsOpen(false)}
-                    aria-current={isActive(tool.path) ? "page" : undefined}
-                    className={`tools-menu-item ${isActive(tool.path) ? "is-current" : ""}`}
-                  >
-                    <ToolIcon name={tool.icon} />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium text-foreground leading-tight">{tool.label}</span>
-                      {tool.subtitle && (
-                        <span className="block text-xs text-muted-foreground mt-0.5 leading-snug">{tool.subtitle}</span>
-                      )}
-                    </span>
+            <div className="bar-group">
+              <div className="bar-pills">
+                {santa && (
+                  <a href={santa.path} className="tool-pill is-solid nav-santa" style={toolVars("santa")} aria-current={current(santa.path)} {...fold(1)}>
+                    <ToolGlyph name="santa" />
+                    <span className="pill-label is-long">{barLabel(santa)}</span>
+                    <span className="pill-label is-short">{santa.tiny ?? barLabel(santa)}</span>
+                  </a>
+                )}
+                {featured.map((tool, i) => (
+                  <a key={tool.path} href={tool.path} className="tool-pill" style={toolVars(tool.icon)} aria-current={current(tool.path)} {...fold(i + (santa ? 2 : 1))}>
+                    <ToolGlyph name={tool.icon} />
+                    <span className="pill-label">{barLabel(tool)}</span>
                   </a>
                 ))}
               </div>
-            )}
+              <button
+                ref={moreRef}
+                type="button"
+                className="bar-more"
+                aria-expanded={open}
+                aria-controls="site-tools"
+                onClick={() => setOpen(!open)}
+                onKeyDown={onMoreKey}
+              >
+                <span className="bar-more-label is-long">{more}</span>
+                <span className="bar-more-label is-short">{words.tools}</span>
+                <Chevron />
+              </button>
+            </div>
           </div>
-
-          {/* Import dropdown */}
-          <div ref={importRef} className={`relative hidden md:block ${listTool ? "" : "invisible"}`} aria-hidden={!listTool}>
-            <button
-              onClick={() => setImportOpen(!importOpen)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors ${
-                importOpen ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{t.navImport}</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${importOpen ? "rotate-180" : ""}`} />
-            </button>
-            <span className={`import-note ${importNote === 0 ? "is-empty" : ""}`} role="status" aria-live="polite">
-              {importNote === null ? "" : importNote > 0 ? `+${importNote}` : "0"}
-            </span>
-            {importOpen && (
-              <div className="absolute top-full end-0 mt-2 w-44 bg-popover border border-border rounded-xl shadow-lg py-1.5 z-50">
-                <button
-                  onClick={() => { setImportOpen(false); csvInputRef.current?.click(); }}
-                  className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
-                >
-                  <Table className="w-4 h-4 text-muted-foreground" />
-                  {t.navImportCsv}
-                </button>
-                <button
-                  onClick={() => { setImportOpen(false); txtInputRef.current?.click(); }}
-                  className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-muted-foreground" />
-                  {t.navImportTxt}
-                </button>
-                <button
-                  onClick={() => { setImportOpen(false); xlsxInputRef.current?.click(); }}
-                  className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
-                >
-                  <Table className="w-4 h-4 text-muted-foreground" />
-                  {/* "Import CSV" in each language, with the other format's name */}
-                  {t.navImportCsv.replace(/CSV/i, "Excel")}
-                </button>
-              </div>
-            )}
-            <input ref={csvInputRef} type="file" accept=".csv,.tsv,text/csv" className="hidden" onChange={handleFileImport} />
-            <input ref={txtInputRef} type="file" accept=".txt,text/plain" className="hidden" onChange={handleFileImport} />
-            <input ref={xlsxInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={handleFileImport} />
-          </div>
-
-          <button
-            onClick={toggleFullscreen}
-            className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-md transition-colors text-muted-foreground hover:text-foreground"
-            title={t.navFullscreen}
-            aria-label={isFs ? a11y.fsOff : a11y.fsOn}
-            aria-pressed={isFs}
-          >
-            {isFs ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
-          </button>
+          {open && panel()}
         </nav>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <LanguageSelector mode="simple" />
-          <button
-            onClick={toggleTheme}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title={isDark ? a11y.light : a11y.dark}
-            aria-label={isDark ? a11y.light : a11y.dark}
-            aria-pressed={isDark}
-          >
-            {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+        <div className="bar-end">
+          {/* Kept only where the page's own tool does not offer the same action (nav.css). */}
+          <button type="button" onClick={handleShare} className="bar-icon bar-share" title={a11y.share} aria-label={a11y.share}>
+            <Share2 aria-hidden="true" />
           </button>
-          <button
-            onClick={handleShare}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title={a11y.share}
-            aria-label={a11y.share}
-          >
-            <Share2 className="w-4 h-4" aria-hidden="true" />
+          <button type="button" onClick={toggleFullscreen} className="bar-icon bar-fs" title={isFs ? a11y.fsOff : a11y.fsOn} aria-label={isFs ? a11y.fsOff : a11y.fsOn} aria-pressed={isFs}>
+            {isFs ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          </button>
+          <LanguageSelector mode="simple" />
+          <button type="button" onClick={toggleTheme} className="bar-icon bar-theme" title={isDark ? a11y.light : a11y.dark} aria-label={isDark ? a11y.light : a11y.dark} aria-pressed={isDark}>
+            {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </button>
         </div>
       </div>

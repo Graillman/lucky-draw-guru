@@ -190,7 +190,7 @@ function winColours(accent?: string): { paint: string; ink: string } {
 
 /** Puts the text on the clipboard: the Clipboard API, else the old way
  *  (some in-app browsers refuse the first and accept the second). */
-async function writeClipboard(text: string): Promise<boolean> {
+export async function writeClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);

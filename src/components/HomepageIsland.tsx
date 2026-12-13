@@ -1133,30 +1133,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
-            {/* Title of the draw, above the wheel */}
-            {editingTitle ? (
-              <input
-                ref={titleInputRef}
-                autoFocus
-                value={drawTitle}
-                onChange={e => setDrawTitle(e.target.value)}
-                onBlur={() => setEditingTitle(false)}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
-                placeholder={ui.titlePh}
-                aria-label={ui.addTitle}
-                className="home-title-input"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditingTitle(true)}
-                className={`home-title group ${drawTitle ? "has-title" : ""}`}
-              >
-                <span>{drawTitle || ui.addTitle}</span>
-                <Pencil className="home-title-pen" aria-hidden="true" />
-              </button>
-            )}
-
             <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "gap-7 overflow-x-auto" : "gap-2"}`}>
               {roulette ? (
                 <Roulette
@@ -1267,6 +1243,34 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               />
               )
             )}
+
+            {/* The band under the wheel (see styles/first-screen.css): the title
+                of the draw, a quiet button until there is one. On a computer the
+                page's own title is above the wheel; this one balances it. */}
+            <div className="ws-under">
+              {editingTitle ? (
+                <input
+                  ref={titleInputRef}
+                  autoFocus
+                  value={drawTitle}
+                  onChange={e => setDrawTitle(e.target.value)}
+                  onBlur={() => setEditingTitle(false)}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
+                  placeholder={ui.titlePh}
+                  aria-label={ui.addTitle}
+                  className="home-title-input"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingTitle(true)}
+                  className={`home-title group ${drawTitle ? "has-title" : ""}`}
+                >
+                  <span>{drawTitle || ui.addTitle}</span>
+                  <Pencil className="home-title-pen" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </section>
 
           {/* The list: as tall as the wheel, always in view */}

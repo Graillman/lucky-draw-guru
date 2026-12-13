@@ -4,6 +4,8 @@ import FeedbackBox from "@/components/FeedbackBox";
 import { EXTRA_UI } from "@/i18n/extra";
 import { LANG_META, type LangMeta } from "@/i18n/langs";
 import { localPath, toolLinks } from "@/i18n/nav";
+import { ToolChip } from "@/components/ToolIcon";
+import "@/styles/nav.css";
 
 // Logo aligned with Design System v2 — same harmonized palette as the wheel
 // (saffron / sky / pistachio / coral / violet / amber / teal / crimson) instead
@@ -140,10 +142,13 @@ const GlobalFooterInner = () => {
           <div className="space-y-3">
             <h2 className="font-semibold text-sm text-foreground">{t.footerTools}</h2>
             <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              {tools.map(({ path, label }) => (
-                <a key={path} href={path} className="footer-link">{label}</a>
+              {tools.map(({ path, label, icon }) => (
+                <a key={path} href={path} className="footer-link footer-tool">
+                  <ToolChip name={icon} size="sm" />
+                  <span>{label}</span>
+                </a>
               ))}
-              <a href="/spin-wheel-widget" className="footer-link">{WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en}</a>
+              <a href="/spin-wheel-widget" className="footer-link footer-tool is-plain">{WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en}</a>
             </nav>
           </div>
 
