@@ -5,6 +5,8 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the classes remembered on this device: components/ClassLists.tsx)
+import '@/styles/classes.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -116,7 +118,7 @@ const jsonLd = {
           <p>Escribe los nombres, gira la rueda de la suerte y deja que el azar elija. Para la clase, las reuniones, los juegos y cualquier turno que haya que repartir.</p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" client:load lang="es" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" classes client:load lang="es" />
       </div>
 
       <Bands>

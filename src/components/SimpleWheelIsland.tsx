@@ -34,6 +34,8 @@ import { boardWords, boardKindWords } from "@/i18n/boardWords";
 import { resultWords } from "@/i18n/resultWords";
 import { shareWords } from "@/i18n/share";
 import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, useDroppedCount, type BoardLine } from "@/lib/boardResults";
+import { useClassLists } from "@/components/ClassLists";
+import "@/styles/classes.css";
 
 // Tooltip of the embed tile.
 const EMBED_TITLE: Record<string, string> = {
@@ -60,6 +62,8 @@ interface SimpleWheelIslandProps {
   /** The board left of the wheel on a computer, and what its steps are about: names,
    *  options, or a ready-made themed list (the page imports styles/workspace.css). */
   board?: "names" | "options" | "themed";
+  /** Classes remembered on this device (components/ClassLists.tsx): the name wheels that opt in. */
+  classes?: boolean;
 }
 
 // Short labels for the two tabs of the panel.
@@ -83,6 +87,11 @@ const LEGACY_THEME_KEY = "rwp:wheel-theme";
 
 const sameNames = (a: { pseudo: string }[], b: { pseudo: string }[]) =>
   a.length === b.length && a.every((p, i) => p.pseudo === b[i].pseudo);
+
+// A class with nobody left to draw today (everyone away): one plain slice,
+// not the page's example, which would look like names waiting.
+const BLANK_WHEEL: Participant[] = [{ pseudo: "", weight: 1 }];
+const BLANK_COLORS = ["#e7e3da"];
 
 /** The list saved for this page, or null. */
 function readSavedList(key: string): Participant[] | null {
@@ -112,7 +121,7 @@ function stripShareHash(): void {
   } catch { /* */ }
 }
 
-const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board }: SimpleWheelIslandProps) => {
+const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board, classes }: SimpleWheelIslandProps) => {
   const { t, language } = useLanguage();
   const { playTick, playFanfare } = useWheelSound();
 
@@ -158,8 +167,6 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   spinningRef.current = isSpinning;
   const countRef = useRef(participants.length);
   countRef.current = participants.length;
-
-  const canDraw = participants.length >= 2;
 
   // Hydrate from the URL hash (#w=...) or this page's saved list, and the preferences.
   useEffect(() => {
@@ -220,6 +227,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     const onHash = () => {
       const fromHash = readWheelFromHash();
       if (fromHash.length < 2 || spinningRef.current) return;
+      clsRef.current.detach();
       setParticipants(fromHash.map(p => ({ pseudo: p.pseudo, weight: p.weight ?? 1 })));
       setHashLoaded(true);
       setShowResult(false);
@@ -228,6 +236,37 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Classes remembered on this device (only where the page opts in): the open
+  // class is the list; the wheel leaves out who is away today and, with the
+  // rule of turns, who was already drawn in this round.
+  const isDefaultList = sameNames(participants, defaultParticipants);
+  const cls = useClassLists({
+    enabled: !!classes && !locked,
+    lang: language,
+    names: participants.map((p) => p.pseudo),
+    setNames: (list) => {
+      setParticipants(list.map((pseudo) => ({ pseudo, weight: 1 })));
+      setHashLoaded(false);
+      setShowResult(false);
+    },
+    isExample: isDefaultList,
+    busy: isSpinning,
+  });
+  const clsRef = useRef(cls);
+  clsRef.current = cls;
+  const drawable = cls.pool(participants);
+  // In a round under way, the last names may be drawn one by one.
+  const canDraw = cls.underWay ? drawable.length >= 1 : drawable.length >= 2;
+  countRef.current = drawable.length;
+  // The wheel shows the list as typed. An empty list shows the page's example
+  // (the wheel keeps its place) but nothing can be drawn from fewer than 2 entries.
+  const liveWheel = cls.active ? (drawable.length > 0 ? drawable : BLANK_WHEEL) : participants.length > 0 ? participants : defaultParticipants;
+  // With a class, the wheel of a draw stays as it was until its ticket is
+  // closed (the name drawn leaves the round at once).
+  const [drawList, setDrawList] = useState<Participant[] | null>(null);
+  const liveWheelRef = useRef(liveWheel);
+  liveWheelRef.current = liveWheel;
 
   // The header's Import (CSV/TXT) fills this list (not during a spin: the
   // list is locked until the wheel stops).
@@ -241,13 +280,14 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
 
   // A wheel partly off screen is brought into view before it spins.
   const handleDraw = useCallback(() => {
-    if (isSpinning || participants.length < 2) return;
+    if (isSpinning || !canDraw) return;
+    setDrawList(clsRef.current.active ? liveWheelRef.current : null);
     setShowResult(false);
     const box = wheelRef.current?.getBoundingClientRect();
     const offScreen = !!box && (box.top < 0 || box.bottom > window.innerHeight + 40);
     if (offScreen) wheelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => { setIsSpinning(true); setWinners([]); }, offScreen ? 300 : 0);
-  }, [isSpinning, participants.length]);
+  }, [isSpinning, canDraw]);
 
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // or focus on a part of it that does not use these keys).
@@ -264,6 +304,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     setIsSpinning(false);
     setShowConfetti(true);
     if (soundOn) playFanfare();
+    clsRef.current.onDrawn(w, color);
     pushWinnerEntry(w);
     const kept = getWinnerHistory();
     if (kept[0] && color) winColors.current.set(kept[0].at, color);
@@ -303,6 +344,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     if (winners.length === 0) return;
     const updated = participants.filter(p => !winners.includes(p.pseudo));
     if (updated.length < 2) return;
+    setDrawList(null);
     setParticipants(updated);
     setWinners([]);
     setShowResult(false);
@@ -359,9 +401,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     } catch { /* */ }
   }, [isSpinning, path]);
 
-  // The wheel shows the list as typed. An empty list shows the page's example
-  // (the wheel keeps its place) but nothing can be drawn from fewer than 2 entries.
-  const wheelParticipants = participants.length > 0 ? participants : defaultParticipants;
+  const wheelParticipants = drawList && (isSpinning || showResult) ? drawList : liveWheel;
   // User pick > page-level prop > built-in default in SpinningWheel
   const activeColors = themeOverride ? WHEEL_THEMES[themeOverride].colors : colors;
   const pagePalette = colors && colors.length > 0 ? colors : DEFAULT_COLORS;
@@ -371,7 +411,6 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const swatchClass = (active: boolean) =>
     `shrink-0 w-6 h-6 rounded-full border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-foreground scale-110" : "border-border enabled:hover:border-foreground/40"}`;
 
-  const isDefaultList = sameNames(participants, defaultParticipants);
   // The button stays in place during the spin (disabled, "Spinning…"). Under
   // 2 entries it is disabled and says to add at least 2.
   const launch = (
@@ -379,7 +418,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
       onDraw={handleDraw}
       isSpinning={isSpinning}
       disabled={!canDraw}
-      participantCount={canDraw ? participants.length : 0}
+      participantCount={canDraw ? drawable.length : 0}
       mode="simple"
     />
   );
@@ -472,7 +511,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             winnersCount={1}
             clickToSpinLabel={t.clickToSpin}
             clickToSpinSub={t.clickToSpinSub}
-            colors={activeColors}
+            colors={wheelParticipants === BLANK_WHEEL ? BLANK_COLORS : activeColors}
             wheelShape={wheelShape}
             hubTheme={hubTheme}
           />
@@ -485,7 +524,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
               winners={winners}
               onRelaunch={handleRelaunch}
               onRemoveWinnersAndRespin={handleRemoveAndRespin}
-              canRemoveWinners={participants.length > 2}
+              canRemoveWinners={participants.length > 2 && !cls.active}
               mode="simple"
               badge={badge}
               accent={winColor}
@@ -507,24 +546,25 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             {/* (with the board, a computer shows the results there: workspace.css) */}
             <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}${board && !locked ? " is-board-twin" : ""}`}>
               {t.indexResultsTab}
-              {history.length > 0 && <span className="panel-tab-count">{history.length}</span>}
+              {(cls.active ? cls.recent.length : history.length) > 0 && <span className="panel-tab-count">{cls.active ? cls.recent.length : history.length}</span>}
             </button>
           </div>
 
           <div className="ws-panel-body">
             {!locked && tab === "list" ? (
               <>
+                {cls.bar}
                 {/* Locked while the wheel turns: a list changed under a spinning wheel would stop it. */}
-                <ParticipantInput fill mode="simple" participants={participants} onParticipantsChange={setParticipants} disabled={isSpinning} />
-                <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                {cls.rosterOpen ? cls.roster : <ParticipantInput fill mode="simple" participants={participants} onParticipantsChange={setParticipants} disabled={isSpinning} />}
+                {!cls.rosterOpen && <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                   <span>{t.onePerLineHint}</span>
-                  {!isDefaultList && (
+                  {!isDefaultList && !cls.active && (
                     <button type="button" onClick={handleReset} disabled={isSpinning} className="shrink-0 inline-flex items-center gap-1 underline underline-offset-2 enabled:hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed">
                       <RotateCcw className="w-3 h-3" aria-hidden />
                       {t.resetToDefaults}
                     </button>
                   )}
-                </div>
+                </div>}
                 {/* Colours of the wheel: first the page's own, then the themes */}
                 <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={t.customizeColorTheme}>
                   <button
@@ -557,7 +597,26 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
               </>
             ) : (
               <div className="flex-1 min-h-[12rem] overflow-y-auto">
-                {history.length === 0 ? (
+                {cls.active ? (
+                  cls.recent.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-10 text-center">{t.noRecentWinners}</p>
+                  ) : (
+                    <>
+                      <ol className="space-y-1.5">
+                        {cls.recent.map((entry) => (
+                          <li key={entry.key} className="flex items-center justify-between gap-2 text-sm border-l-2 border-foreground/20 pl-2 py-0.5">
+                            <span className="text-foreground truncate">{entry.name}</span>
+                            <span className="text-xs text-muted-foreground shrink-0">{formatRelativeTime(entry.at, language)}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      <button type="button" onClick={cls.clearLog} className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors">
+                        <Trash2 className="w-3 h-3" aria-hidden />
+                        {t.clearHistory}
+                      </button>
+                    </>
+                  )
+                ) : history.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-10 text-center">{t.noRecentWinners}</p>
                 ) : (
                   <>
@@ -593,16 +652,17 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             steps={kw.steps}
             waitTitle={t.indexResultsTab}
             waitText={kw.wait ?? t.indexNoResults}
-            rows={boardRows}
+            rows={cls.board?.rows ?? boardRows}
             copyLabel={sw.copy}
             copiedLabel={sw.copied}
             copied={resultsCopied}
-            onCopy={() => copyResults(boardText(boardLines))}
+            onCopy={() => copyResults(cls.board ? cls.board.copyText() : boardText(boardLines))}
             csvLabel={resultWords(language).csv}
-            onCsv={() => downloadCsv(boardCsv([kw.col], boardLines, boardLoc))}
+            onCsv={cls.board ? cls.board.onCsv : () => downloadCsv(boardCsv([kw.col], boardLines, boardLoc))}
             clearLabel={bw.clear}
             clearTitle={t.indexClearResults}
-            onClear={handleClearHistory}
+            onClear={cls.board ? cls.board.onClear : handleClearHistory}
+            aside={cls.board?.aside}
             busy={isSpinning}
             foot={<BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>}
           />
@@ -612,9 +672,9 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   );
 };
 
-const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board, lang }: SimpleWheelIslandProps & { lang?: string }) => (
+const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board, classes, lang }: SimpleWheelIslandProps & { lang?: string }) => (
   <LanguageProvider initial={lang}>
-    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} badge={badge} board={board} />
+    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} badge={badge} board={board} classes={classes} />
   </LanguageProvider>
 );
 

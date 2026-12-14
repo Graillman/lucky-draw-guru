@@ -5,6 +5,8 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the classes remembered on this device: components/ClassLists.tsx)
+import '@/styles/classes.css';
 import AdPlaceholder from '@/components/AdPlaceholder';
 import Bands from '@/components/bands/Bands.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -120,7 +122,7 @@ const USES = [
           </p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" client:load lang="fr" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" classes client:load lang="fr" />
 
         <Bands>
           <BandFacts
