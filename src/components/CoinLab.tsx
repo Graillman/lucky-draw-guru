@@ -29,8 +29,9 @@ interface Props {
   /** Numbers and decimals written the language's way. */
   fmt: (n: number) => string;
   dec: (x: number, digits: number) => string;
-  /** A side's name (Face, Pile…) for a flip. */
+  /** A side's name (Face, Pile…) for a flip, as a label, and as a sentence writes it (face, pile; Kopf). */
   sideName: (f: Flip) => string;
+  sideWord: (f: Flip) => string;
   busy: boolean;
   full: boolean;
   onAdd: (count: number) => void;
@@ -165,7 +166,7 @@ export default function CoinLab(p: Props) {
     band ? (inBand(band, heads)
       ? lw.inside(dec(band.lo / total, digits(total)), dec(band.hi / total, digits(total)))
       : lw.outside(dec(band.lo / total, digits(total)), dec(band.hi / total, digits(total)))) : "",
-    run.length > 1 ? lw.longest(run.length, p.sideName(run.flip)) : "",
+    run.length > 1 ? lw.longest(run.length, p.sideWord(run.flip)) : "",
   ].filter(Boolean).join(" ");
 
   const download = () => {
@@ -193,9 +194,9 @@ export default function CoinLab(p: Props) {
         <div className="cf-lab-add" role="group" aria-labelledby={`${p.id}-add`}>
           <span id={`${p.id}-add`}>{lw.add}</span>
           {[10, 100, 1000].map((n) => (
-            // (set in Bitter, which has no narrow no-break space: a thin one instead)
+            // (set in Bitter, which has no narrow no-break space: a no-break space instead)
             <button key={n} type="button" className="cf-lab-btn" data-count={n} onClick={() => p.onAdd(n)} disabled={p.busy || p.full} aria-label={ui.manyName(fmt(n))}>
-              +{fmt(n).replace(/\u202F/g, "\u2009")}
+              +{fmt(n).replace(/\u202F/g, "\u00A0")}
             </button>
           ))}
         </div>

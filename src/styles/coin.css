@@ -44,6 +44,8 @@
 
 /* ── The panel: targets of 44 px (UI charter, rule 9) ───────────────────── */
 .cf-panel .cf-seg .seg-item { min-height: 44px; }
+/* the dot of each side keeps its round shape when the counts grow */
+.cf-panel .cf-count > .cf-dot { flex: none; }
 
 /* the verdict of a call: a light tag on the felt in both modes (a "lost" one
    was a faint grey veil on the dark felt) */
@@ -72,7 +74,8 @@
 }
 .cf-many-btn > b { font-family: var(--wheel-font); font-size: 1.0625rem; font-weight: 800; white-space: nowrap; }
 .cf-many-btn > small { font-size: 0.6875rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
-.cf-many-btn:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.5); }
+/* (hover: a pointer that hovers; a tap would leave it on a phone) */
+@media (hover: hover) { .cf-many-btn:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.5); } }
 .cf-many-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 hsl(var(--foreground) / 0.16); }
 .cf-many-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .cf-many-btn:disabled { opacity: 0.5; cursor: default; }
@@ -141,7 +144,8 @@
 .cf-lab-open > svg:first-child { color: #a7771f; }
 .dark .cf-lab-open > svg:first-child { color: #f0cd6a; }
 .cf-lab-open > svg.is-open { transform: rotate(180deg); }
-.cf-lab-open:hover { border-color: hsl(var(--foreground) / 0.5); }
+/* (hover: a pointer that hovers; a tap would leave it on a phone) */
+@media (hover: hover) { .cf-lab-open:hover { border-color: hsl(var(--foreground) / 0.5); } }
 .cf-lab-open:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 
 /* ── The lab, under the tool: a card like the panel's ─────────────────────── */
@@ -187,7 +191,8 @@
   cursor: pointer;
 }
 .cf-lab-close > svg { width: 1.125rem; height: 1.125rem; }
-.cf-lab-close:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.06); }
+/* (hover: a pointer that hovers; a tap would leave it on a phone) */
+@media (hover: hover) { .cf-lab-close:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.06); } }
 .cf-lab-close:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 
 .cf-lab-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
@@ -214,7 +219,8 @@
 }
 .cf-lab-btn[data-count] { font-family: var(--wheel-font); font-weight: 800; }
 .cf-lab-btn > svg { flex: none; width: 1rem; height: 1rem; }
-.cf-lab-btn:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.5); }
+/* (hover: a pointer that hovers; a tap would leave it on a phone) */
+@media (hover: hover) { .cf-lab-btn:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.5); } }
 .cf-lab-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
 .cf-lab-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .cf-lab-btn:disabled { opacity: 0.5; cursor: default; }

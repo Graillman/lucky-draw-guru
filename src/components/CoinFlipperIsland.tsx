@@ -83,8 +83,9 @@ const CoinFlipperIsland = ({
   const nf = useMemo(() => { try { return new Intl.NumberFormat(boardLoc); } catch { return new Intl.NumberFormat("en-US"); } }, [boardLoc]);
   const fmt = (n: number) => nf.format(n);
   // (the Bitter of the coin's numbers has no narrow no-break space, the French
-  // thousands separator: a thin space, which it has, takes its place there)
-  const fmtB = (n: number) => fmt(n).replace(/\u202F/g, "\u2009");
+  // thousands separator, and its thin space is too thin to see: a no-break
+  // space takes its place there)
+  const fmtB = (n: number) => fmt(n).replace(/\u202F/g, "\u00A0");
   const decs = useMemo(() => new Map<number, Intl.NumberFormat>(), [boardLoc]);
   const dec = (x: number, d: number) => {
     let f = decs.get(d);
@@ -337,6 +338,7 @@ const CoinFlipperIsland = ({
     `${nice("heads")} ${fmtB(sh.heads)} · ${nice("tails")} ${fmtB(sh.count - sh.heads)}`;
 
   const sideName = (f: Flip) => title(f === 1 ? "heads" : "tails");
+  const sideWord = (f: Flip) => inSentence(f === 1 ? "heads" : "tails");
 
   return (
     <>
@@ -501,6 +503,7 @@ const CoinFlipperIsland = ({
         fmt={fmt}
         dec={dec}
         sideName={sideName}
+        sideWord={sideWord}
         busy={flipping}
         full={full}
         onAdd={(n) => flipMany(n, true)}
