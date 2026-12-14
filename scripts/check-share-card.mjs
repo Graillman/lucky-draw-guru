@@ -6,6 +6,9 @@
 //
 // Needs Playwright and Chrome (PLAYWRIGHT=/path/to/playwright/index.mjs if it is
 // not installed in the project). Two pages at a time.
+// Pages: the homes in fr, en, ar, ja, hi, zh, ko and th, the percentage wheel
+// (with quantities), the name wheel, a tool page (SEOPageIsland), the roulette
+// with three winners, long names, the elimination run, a giveaway page.
 // Each case spins the wheel (reduced motion: a short spin), presses "Image" on
 // the winner's ticket and takes the picture where it goes: the download on a
 // computer, the share sheet on a touch phone (navigator.share is replaced by
@@ -60,6 +63,10 @@ const CASES = [
   { name: 'ar', route: '/ar', lang: 'ar', phone: true, rtl: true },
   { name: 'ja', route: '/ja', lang: 'ja' },
   { name: 'hi', route: '/hi', lang: 'hi', phone: true },
+  { name: 'zh', route: '/zh', lang: 'zh' },
+  { name: 'ko', route: '/ko', lang: 'ko', phone: true },
+  { name: 'th', route: '/th', lang: 'th' },
+  { name: 'seo', route: '/wheel-of-names', lang: 'en' },
   { name: 'pondere', route: '/tirage-au-sort-pondere', lang: 'fr', stock: 3 },
   { name: 'noms', route: '/roue-des-noms', lang: 'fr' },
   { name: 'trois', route: '/tirage-au-sort', lang: 'fr', roulette: 3 },

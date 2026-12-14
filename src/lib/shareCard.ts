@@ -106,7 +106,7 @@ type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 
 // ── Text: characters, line breaks, fitting ──────────────────────────────────
-type Segmenter = { segment(input: string): Iterable<{ segment: string; isWordLike?: boolean }> };
+type Segmenter = { segment(input: string): Iterable<{ segment: string }> };
 const segmenters = new Map<string, Segmenter | null>();
 function segmenter(lang: string, granularity: "grapheme" | "word"): Segmenter | null {
   const key = `${lang}|${granularity}`;
@@ -558,7 +558,7 @@ function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, 
 }
 
 // ── The ticket's blocks ─────────────────────────────────────────────────────
-interface Line { text: string; size: number; weight: number; family: string; color: string; lead: number; role: string; num?: string; numColor?: string; spacing?: number }
+interface Line { text: string; size: number; weight: number; family: string; color: string; lead: number; role: string }
 
 /** The winner's name: as large as it fits on one line, else on two or three. */
 function nameLines(ctx: Ctx, name: string, max: number, budget: number, lang: string): Line[] {
@@ -678,7 +678,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   }
   let rankLayout: ListLayout | null = null;
   if (card.ranking?.names.length) {
-    // a ranking takes at most a third of the room, under the winner
+    // a ranking takes two fifths of the room at most, under the winner
     rankLayout = listLayout(ctx, [{ label: card.ranking.title, start: 2, names: card.ranking.names }], inner, Math.min(room * 0.42, 330), lang);
     room -= rankLayout.height + 18;
   }
