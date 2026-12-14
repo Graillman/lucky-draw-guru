@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+import { worldNameEntries } from '@/i18n/worldNames';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
 import AdPlaceholder from '@/components/AdPlaceholder';
@@ -69,14 +70,8 @@ const jsonLd = {
   ],
 };
 
-const defaultParticipants = [
-  { pseudo: "Option A", weight: 1 },
-  { pseudo: "Option B", weight: 1 },
-  { pseudo: "Option C", weight: 1 },
-  { pseudo: "Option D", weight: 1 },
-  { pseudo: "Option E", weight: 1 },
-  { pseudo: "Option F", weight: 1 },
-];
+// The site's example names (i18n/worldNames.ts): the most common first names in the world.
+const defaultParticipants = worldNameEntries('fr');
 
 const STEPS = [
   {
