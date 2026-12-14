@@ -1036,7 +1036,9 @@
    none left keeps its place, greyed, its dot hollow, marked sold out; its
    chance bar is gone (it is out of the draw). When nothing is left, the wheel
    is dimmed under a calm message and its way back. */
-.wp-list { --wp-c-qty: 2.5rem; }
+.wp-list { --wp-c-qty: 2.25rem; }
+/* (one column more: the others give some of their room, so that the names keep theirs) */
+.wp-list.has-stock { --wp-c-dot: 1.75rem; --wp-c-num: 2.5rem; --wp-c-unit: 1rem; --wp-c-del: 1.875rem; }
 .wp-list.has-stock .wp-row,
 .wp-cols {
   grid-template-columns: var(--wp-c-dot) minmax(0, 1fr) var(--wp-c-qty) var(--wp-c-num) var(--wp-c-unit) var(--wp-c-del);
@@ -1077,7 +1079,7 @@
   border-inline-start: 1px solid hsl(var(--foreground) / 0.12);
   border-radius: 0;
   background: transparent;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -1200,7 +1202,8 @@
 
 /* Phones: fields at 16 px, a column for fingers (44 px and more). */
 @media (max-width: 1023.98px) {
-  .wp-list { --wp-c-qty: 3.25rem; }
+  .wp-list { --wp-c-qty: 3rem; }
+  .wp-list.has-stock { --wp-c-dot: 2rem; --wp-c-num: 3.25rem; --wp-c-unit: 1.25rem; --wp-c-del: var(--wp-hit); }
   .wp-qty { font-size: 1rem; }
 }
 /* A narrow panel (a window of 1024 to about 1300 px). */

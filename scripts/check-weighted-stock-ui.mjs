@@ -151,6 +151,8 @@ const wheelColours = (p, pointer = false) => p.evaluate((pointer) => {
   return share;
 }, pointer);
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
+/** Where the wheel stands, to the hundredth of a pixel. */
+const wheelBox = (p) => p.evaluate(() => { const r = document.querySelector('.wheel-root').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100).join(' '); });
 
 // ── 1. Off by default ───────────────────────────────────────────────────────
 console.log(`\n${url}\n\n1. Off by default`);
@@ -226,9 +228,11 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
 {
   const ctx = await desk();
   const p = await open(ctx);
+  const box0 = await wheelBox(p);
   await pasteList(p, 'Gros lot 50 %\nBon d’achat 25 %\nBonbons 25 %');
   await stockOn(p);
   await setQty(p, [2, 1, 1]);
+  const box1 = await wheelBox(p);
   const total = 4;
   const typed = [2, 1, 1];
   let wins = 0, landed = 0, notesOk = 0, firstOut = null;
@@ -299,6 +303,8 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
   ok(r.every((x) => x.out && x.qty === '0') && s.gone && s.stockTotal === '0', 'everything sold out: the wheel shows the calm message, the total line 0');
   const card = await p.evaluate(() => ({ title: document.querySelector('.wp-gone-title')?.textContent, button: document.querySelector('.wp-gone-btn')?.textContent.trim(), note: document.querySelector('.wp-stock-note')?.textContent }));
   ok(card.title === 'Tous les lots sont partis' && card.button === 'Remettre les quantités', 'its words: "Tous les lots sont partis", "Remettre les quantités"', JSON.stringify(card));
+  const box2 = await wheelBox(p);
+  ok(box0 === box1 && box1 === box2, 'the wheel has not moved by a hundredth of a pixel: quantities off, on, nothing left', box2);
   // the launch button: no spin, no confirm window; it explains and gives the focus to the reset
   let dialogs = 0;
   p.on('dialog', (d) => { dialogs++; d.dismiss(); });
