@@ -1,0 +1,423 @@
+/* ============================================================================
+ * The home tool's panel (components/HomepageIsland.tsx: the home in 22
+ * languages and the elimination pages), right of the wheel on a computer,
+ * under it on a phone.
+ *
+ * Top to bottom (UI charter, panel anatomy):
+ *  - head: the list's title and its count, Import (a word with its icon);
+ *  - body: the list, its label above it, the tallest part (it takes the room
+ *    the panel has); the list's tools, small buttons with their words
+ *    (Shuffle · Sort · Clear, and Undo in their place after Clear); the one
+ *    option people use often (a switch); "More options", closed by default,
+ *    which names what is on inside while it is closed; one line of trust;
+ *    on a phone, and while several wheels take the board's column, the
+ *    results;
+ *  - foot (a computer): the launch button, full width, the only filled
+ *    button; the six tiles (system.css, .ws-act).
+ * The head, the body and the foot stay the three children of the panel: on a
+ * computer's first screen they lie on the rows the board shares
+ * (workspace.css), so both cards keep one top, one bottom, one head line and
+ * one foot line. Nothing here changes the frame, the stage or the board.
+ *
+ * Rules kept here (UI charter): one filled button (the launch button); a
+ * field, a switch and a select keep a boundary of 3:1 (--pn-line); 44 px
+ * targets where fingers are used (--pn-hit); sizes from the 12 / 14 / 16
+ * scale, spaces from the 4 / 8 / 12 / 16 scale; logical properties only (the
+ * panel mirrors itself in Arabic). The look of "More options", of the tools
+ * and of the toast is the percentage wheel's (weighted.css, .wp-more…), so the
+ * two panels read as one product.
+ * ========================================================================= */
+.pn {
+  /* the boundary of a field, the track of a switch that is off: 3.6:1 on the card (WCAG 1.4.11) */
+  --pn-line: hsl(240 4% 54%);
+  /* a small button */
+  --pn-hit: 2.25rem;
+}
+.dark .pn { --pn-line: hsl(240 4% 50%); }
+/* fingers: 44 px and more */
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .pn { --pn-hit: 2.75rem; }
+}
+
+/* ── The head: the list's title, its count, Import ───────────────────────── */
+.pn > .pn-head {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-block: 0.375rem;
+  padding-inline: 1rem 0.5rem;
+  overflow: visible;
+}
+.pn-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+}
+.pn-count {
+  min-width: 1.5rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.pn-head .import-list { position: relative; flex: none; }
+.pn-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--pn-hit);
+  padding-inline: 0.5rem 0.625rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.pn-import svg { flex: none; width: 1rem; height: 1rem; }
+.pn-import:hover:not(:disabled) { background: hsl(var(--foreground) / 0.07); }
+.pn-import:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn-import:disabled { opacity: 0.45; cursor: default; }
+/* "+12" after a file: on the button's corner, so nothing moves */
+.pn-head .import-list-note { position: absolute; top: -0.25rem; inset-inline-end: -0.25rem; z-index: 1; }
+
+/* ── The body ────────────────────────────────────────────────────────────── */
+.pn > .pn-body { gap: 0.5rem; padding-block: 0.625rem; scrollbar-width: thin; }
+
+/* The list: its label above it, then the field, which grows into the room
+   the panel has (.ws-fill, system.css: four lines at least on a computer). */
+.pn-list { display: flex; flex-direction: column; gap: 0.3125rem; }
+.pn-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  color: hsl(var(--foreground));
+}
+.pn .pn-field {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pn-line);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+.pn .pn-field::placeholder { color: hsl(var(--muted-foreground) / 0.75); }
+.pn .pn-field:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; box-shadow: none; }
+.pn .pn-field[aria-disabled="true"] { background: hsl(var(--foreground) / 0.03); }
+/* the weighted list: the field, then a line per name with its chance */
+.pn-list.is-weighted { gap: 0.5rem; }
+.pn-list.is-weighted .pn-field { height: 7rem; min-height: 7rem; }
+
+/* The list's tools: small buttons, each with its word. Clear stands apart, at
+   the end of the row (low-emphasis, away from the others and from the launch
+   button). After Clear, the row says so and offers Undo for a few seconds. */
+.pn-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--pn-hit);
+  margin-inline: -0.375rem;
+}
+.pn-tools > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: var(--pn-hit);
+  padding-inline: 0.375rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground) / 0.78);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.pn-tools > button svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
+.pn-tools > button:hover:not(:disabled) { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.pn-tools > button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn-tools > button:disabled { opacity: 0.45; cursor: default; }
+.pn-tools > button.is-clear { margin-inline-start: auto; }
+.pn-tools > button.is-clear:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.08); }
+.pn-toast {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: var(--pn-hit);
+  margin: 0 0.375rem;
+  padding-block: 0.125rem;
+  padding-inline: 0.75rem 0.25rem;
+  border-radius: 10px;
+  background: #24212b;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.dark .pn-toast { background: #f4f4f5; color: #17171f; }
+.pn-toast > span { min-width: 0; }
+.pn-toast button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: calc(var(--pn-hit) - 0.25rem);
+  padding-inline: 0.625rem;
+  border-radius: 8px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pn-toast button svg { width: 0.9375rem; height: 0.9375rem; }
+.pn-toast button:hover:not(:disabled) { background: rgb(127 127 127 / 0.28); }
+.pn-toast button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pn-toast { animation: pn-in 0.16s ease-out both; }
+}
+@keyframes pn-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* ── The options: a label on the start side, its control on the end side ── */
+.pn-opts { display: grid; gap: 0.125rem; border-top: 1px solid hsl(var(--border)); }
+/* the option and "More options" read as one group of rows */
+.pn-opts + .pn-more { margin-top: -0.5rem; }
+.pn-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: calc(var(--pn-hit) + 0.5rem);
+}
+/* a control that does not fit beside its label goes under it, at the end */
+.pn-opt.is-static { flex-wrap: wrap; row-gap: 0.25rem; }
+.pn-opt.is-static > :last-child { margin-inline-start: auto; }
+.pn-switch { cursor: pointer; }
+.pn-opt-text { display: grid; gap: 0.125rem; min-width: 0; padding-block: 0.125rem; }
+.pn-opt-label { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; color: hsl(var(--foreground)); }
+.pn-opt-hint { font-size: 0.75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+/* an option of an option hangs from it (a rule on the start side, a lighter label) */
+.pn-opt.is-sub {
+  min-height: var(--pn-hit);
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid hsl(var(--foreground) / 0.14);
+}
+.pn-opt.is-sub .pn-opt-label { font-size: 0.8125rem; font-weight: 500; }
+.pn-opt.is-sub .pn-opt-text { padding-block: 0.25rem; }
+.pn .switch { background: var(--pn-line); }
+.pn .switch:checked { background: hsl(var(--foreground)); }
+.pn .seg-item:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn .stepper button { width: calc(var(--pn-hit) - 0.25rem); height: calc(var(--pn-hit) - 0.25rem); border-color: var(--pn-line); border-radius: 10px; cursor: pointer; }
+.pn .stepper button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn .stepper-value { min-width: 1.75rem; }
+/* the number of draws: a native list, with the panel's boundary and arrow */
+.pn-select {
+  min-height: calc(var(--pn-hit) - 0.25rem);
+  padding-block: 0;
+  padding-inline: 0.625rem 1.75rem;
+  border: 1px solid var(--pn-line);
+  border-radius: 10px;
+  background: hsl(var(--card)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23707078' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat;
+  background-size: 1rem;
+  background-position: right 0.5rem center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+[dir="rtl"] .pn-select { padding-inline: 0.625rem 1.75rem; background-position: left 0.5rem center; }
+.pn-select:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn-select:disabled { opacity: 0.5; cursor: default; }
+
+/* Links of the panel: the way back for the names out, taking a wheel off. */
+.pn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pn-link svg { flex: none; width: 0.875rem; height: 0.875rem; }
+.pn-link:hover:not(:disabled) { text-decoration-thickness: 2.5px; }
+.pn-link.is-danger:hover:not(:disabled) { color: hsl(var(--destructive)); }
+.pn-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+.pn-link:disabled { opacity: 0.5; cursor: default; }
+/* a quiet button with its word (another wheel) */
+.pn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: calc(var(--pn-hit) - 0.25rem);
+  padding-inline: 0.625rem 0.75rem;
+  border: 1px solid var(--pn-line);
+  border-radius: 10px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.pn-btn svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
+.pn-btn:hover:not(:disabled) { border-color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.04); }
+.pn-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.pn-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Several wheels: whose list the panel shows (the numbers of the wheels) */
+.pn-wheels { display: grid; gap: 0.125rem; }
+.pn-seg .seg-item { min-width: 2.25rem; font-variant-numeric: tabular-nums; }
+.pn-note { margin: 0; font-size: 0.75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
+
+/* ── More options (the percentage wheel's group: weighted.css, .wp-more) ─── */
+.pn-more { display: grid; }
+.pn-more-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--pn-hit);
+  border-top: 1px solid hsl(var(--border));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+}
+.pn-more-label { flex: none; }
+/* while closed: what is on inside ("Roulette · ×10") */
+.pn-more-sum {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  text-align: end;
+  color: hsl(var(--muted-foreground));
+}
+.pn-more-btn svg { flex: none; width: 1.125rem; height: 1.125rem; margin-inline-start: auto; color: hsl(var(--muted-foreground)); }
+.pn-more-btn:hover svg { color: hsl(var(--foreground)); }
+.pn-more-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 8px; }
+.pn-more.is-open .pn-more-btn svg { transform: rotate(180deg); }
+/* The group unfolds under its button: its rows are always written, folded to
+   no height and hidden (no focus, nothing read) while it is closed. */
+.pn-more-body { display: grid; grid-template-rows: 0fr; }
+.pn-more.is-open > .pn-more-body { grid-template-rows: 1fr; }
+.pn-more-inner {
+  display: grid;
+  align-content: start;
+  min-height: 0;
+  /* (room for the focus rings at the edges of the rows) */
+  margin-inline: -0.25rem;
+  padding-inline: 0.25rem;
+  overflow: hidden;
+  visibility: hidden;
+}
+.pn-more.is-open .pn-more-inner { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .pn-more-btn svg { transition: transform 0.15s ease; }
+  .pn-more-body { transition: grid-template-rows 0.2s ease; }
+  .pn-more-inner { transition: visibility 0s linear 0.2s; }
+  .pn-more.is-open .pn-more-inner { transition: visibility 0s linear 0s; }
+}
+
+/* ── Trust: where the draw is made, where the list stays ─────────────────── */
+.pn-trust {
+  /* (a little more air above it than between the rows of options) */
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+/* the lock in the line, so that the lines after the first take the whole width */
+.pn-trust svg { display: inline-block; width: 0.875rem; height: 0.875rem; margin-inline-end: 0.375rem; vertical-align: -0.125rem; }
+.pn-trust a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; }
+.pn-trust a:hover { text-decoration-thickness: 2px; }
+.pn-trust a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+/* the section the line leads to, under the top bar when it is reached */
+#how-the-draw-works { scroll-margin-top: 4.5rem; }
+
+/* ── The results, where no board stands beside the wheel ─────────────────── */
+.pn-results {
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.pn-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+}
+.pn-draws { max-height: 22.5rem; }
+.pn-results-tools { margin-top: 0; }
+@media (min-width: 1024px) {
+  /* one wheel on a computer: the results are the board's (left of the wheel) */
+  .pn-results:not(.is-multi) { display: none; }
+}
+
+/* ── Skip: the launch button while the wheel turns ───────────────────────────
+   Outlined, not filled: the spin is the moment; Skip is there for whoever
+   wants the result now (charter, rule 15). */
+.btn-launch.is-skip,
+.dark .btn-launch.is-skip {
+  background: transparent;
+  color: hsl(var(--foreground));
+  box-shadow: inset 0 0 0 2px hsl(var(--foreground) / 0.7);
+}
+.btn-launch.is-skip:hover:not(:disabled),
+.dark .btn-launch.is-skip:hover:not(:disabled) { background: hsl(var(--foreground) / 0.06); }
+.btn-launch.is-skip:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 2px hsl(var(--foreground)); }
+
+/* ── Phones and tablets ──────────────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  /* fields at 16 px (iOS zooms into smaller ones); the list shows nine lines */
+  .pn .pn-field { font-size: 1rem; }
+  .pn .pn-list:not(.is-weighted) .pn-field { min-height: 15rem; }
+  .pn-select { font-size: 1rem; }
+}
+
+/* ── A narrow panel (a window of 1024 to about 1250 px) ──────────────────────
+   (The width of the head or the body, their padding off: a panel of about
+   330 px and less; workspace.css names the panel's parts ws-panel.) The tools
+   keep their words and drop their icons, so that the three stay on one row
+   in every language; the segmented choices take less room. */
+@container ws-panel (max-width: 300px) {
+  .pn-tools { gap: 0.125rem; }
+  .pn-tools > button svg { display: none; }
+}
+@container ws-panel (max-width: 266px) {
+  .pn .seg.is-inline .seg-item { padding-inline: 0.5rem; }
+  .pn-opt { gap: 0.5rem; }
+  .pn-import { padding-inline: 0.375rem 0.5rem; }
+}

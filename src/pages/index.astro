@@ -10,6 +10,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 const title = "Spin the Wheel: Random Wheel Picker | Real Wheel Picker";
 const description = "Spin the wheel to pick a random winner in seconds. Free, no sign-up, cryptographic randomness. For giveaways, classrooms, meetings and decisions.";
