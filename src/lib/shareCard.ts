@@ -9,6 +9,11 @@
 // cannot use the page's web fonts; the canvas draws with them). Pure: it draws
 // on the canvas it is given, from the data it is given, and returns where it
 // put things (the pointer's tip, every text), which the tests read.
+//
+// The parts of the card (the wall, the wheel, the ticket's paper, banner, tear
+// line, facts and site) are exported: the other cards of the site are drawn
+// with them, in the same house style (lib/yesNoCard.ts, the yes or no
+// verdict; lib/coinCard.ts, the coin).
 
 export const CARD_W = 1080;
 export const CARD_H = 1350;
@@ -76,34 +81,36 @@ export interface CardLayout {
 
 // ── The house style (styles/system.css) ─────────────────────────────────────
 /** The pale blue wall the homes' wheel stands against (.stage-band). */
-const WALL = "#e8eef9";
-const PAPER = "#ffffff";
-const INK = "#1d1b22";
-const CREAM = "#fffdf8";
-const RIM = "#24212b";
-const BRASS = "#e3bb5c";
-const BRASS_EDGE = "#8f6a1f";
+export const WALL = "#e8eef9";
+export const PAPER = "#ffffff";
+export const INK = "#1d1b22";
+export const CREAM = "#fffdf8";
+export const RIM = "#24212b";
+export const BRASS = "#e3bb5c";
+export const BRASS_EDGE = "#8f6a1f";
 /** Bitter, the painted serif of the wheel and the ticket; the system sans for what it lacks. */
-const SERIF = '"RWP Bitter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
-const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+export const SERIF = '"RWP Bitter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+export const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
 /** The fonts to load before drawing (document.fonts.load), with the text that needs them. */
 export const CARD_FONTS = ['800 100px "RWP Bitter"', '700 40px "RWP Bitter"'];
 
 // ── The card's measures ─────────────────────────────────────────────────────
-const TOP = 58; // above the wheel
-const BOTTOM = 46; // under the ticket
-const TICKET_W = 912;
-const PAD = 46; // inside the ticket
+export const TOP = 58; // above the wheel
+export const BOTTOM = 46; // under the ticket
+export const TICKET_W = 912;
+export const PAD = 46; // inside the ticket
 const RADIUS = 34; // the ticket's corners
 const NOTCH = 20;
-const BANNER_H = 112;
-const R_MAX = 452;
-const R_MIN = 214;
+export const BANNER_H = 112;
+/** The stub under the tear line: the facts of the draw, the site's name. */
+export const STUB_H = 150;
+export const R_MAX = 452;
+export const R_MIN = 214;
 /** The ticket never rises above this much of the wheel's radius under its centre: the pointer and the winner's name stay in view. */
 const CLEAR = 0.34;
 
-type Ctx = CanvasRenderingContext2D;
-const TAU = Math.PI * 2;
+export type Ctx = CanvasRenderingContext2D;
+export const TAU = Math.PI * 2;
 
 // ── Text: characters, line breaks, fitting ──────────────────────────────────
 type Segmenter = { segment(input: string): Iterable<{ segment: string }> };
@@ -119,7 +126,7 @@ function segmenter(lang: string, granularity: "grapheme" | "word"): Segmenter | 
   return segmenters.get(key) ?? null;
 }
 /** The characters a reader sees (a Hindi syllable, an emoji with its skin tone), never cut inside. */
-function graphemes(text: string, lang: string): string[] {
+export function graphemes(text: string, lang: string): string[] {
   const s = segmenter(lang, "grapheme");
   return s ? Array.from(s.segment(text), (p) => p.segment) : Array.from(text);
 }
@@ -136,13 +143,13 @@ function breakUnits(text: string, lang: string): string[] {
   return out;
 }
 
-function font(ctx: Ctx, weight: number, size: number, family: string) {
+export function font(ctx: Ctx, weight: number, size: number, family: string) {
   ctx.font = `${weight} ${Math.round(size * 10) / 10}px ${family}`;
 }
-const width = (ctx: Ctx, text: string) => ctx.measureText(text).width;
+export const width = (ctx: Ctx, text: string) => ctx.measureText(text).width;
 
 /** The longest start of `text` that fits in `max` with an ellipsis after it. */
-function ellipsize(ctx: Ctx, text: string, max: number, lang: string): string {
+export function ellipsize(ctx: Ctx, text: string, max: number, lang: string): string {
   if (width(ctx, text) <= max) return text;
   const chars = graphemes(text, lang);
   let lo = 0;
@@ -155,7 +162,7 @@ function ellipsize(ctx: Ctx, text: string, max: number, lang: string): string {
 }
 
 /** Breaks `text` into lines no wider than `max` (a word too long on its own is cut between characters). */
-function wrap(ctx: Ctx, text: string, max: number, lang: string): string[] {
+export function wrap(ctx: Ctx, text: string, max: number, lang: string): string[] {
   const lines: string[] = [];
   let line = "";
   const push = () => { if (line.trim()) lines.push(line.trim()); line = ""; };
@@ -174,7 +181,7 @@ function wrap(ctx: Ctx, text: string, max: number, lang: string): string[] {
 }
 
 /** At most `maxLines` lines; the last one kept ends with an ellipsis when text is left over. */
-function clampLines(ctx: Ctx, lines: string[], maxLines: number, max: number, lang: string): string[] {
+export function clampLines(ctx: Ctx, lines: string[], maxLines: number, max: number, lang: string): string[] {
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, maxLines);
   kept[maxLines - 1] = ellipsize(ctx, `${kept[maxLines - 1]} ${lines.slice(maxLines).join(" ")}`, max, lang);
@@ -182,18 +189,18 @@ function clampLines(ctx: Ctx, lines: string[], maxLines: number, max: number, la
 }
 
 /** Letter spacing where the script has letters to space (not Arabic, Devanagari or Thai, whose letters join or stack). */
-function spaced(lang: string): boolean {
+export function spaced(lang: string): boolean {
   return !/^(ar|fa|he|hi|th|ja|zh|ko)\b/.test(lang);
 }
-function setSpacing(ctx: Ctx, em: number, size: number) {
+export function setSpacing(ctx: Ctx, em: number, size: number) {
   const c = ctx as unknown as { letterSpacing?: string };
   if ("letterSpacing" in c) c.letterSpacing = `${Math.round(em * size * 10) / 10}px`;
 }
 
 // ── Colours ─────────────────────────────────────────────────────────────────
-type RGB = [number, number, number];
+export type RGB = [number, number, number];
 /** A colour as the canvas reads it (any CSS syntax), in sRGB 0-255. */
-function rgbOf(ctx: Ctx, color: string): RGB {
+export function rgbOf(ctx: Ctx, color: string): RGB {
   ctx.save();
   ctx.fillStyle = "#000000";
   ctx.fillStyle = color;
@@ -217,18 +224,18 @@ function rgbOf(ctx: Ctx, color: string): RGB {
   ctx.restore();
   return [r, g, b];
 }
-function luminance([r, g, b]: RGB): number {
+export function luminance([r, g, b]: RGB): number {
   const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 /** The wheel's rule: cream lettering while it keeps 3:1 on the slice (large bold text), ink otherwise. */
-function darkText(rgb: RGB): boolean {
+export function darkText(rgb: RGB): boolean {
   return 1.05 / (luminance(rgb) + 0.05) < 3;
 }
-const rgba = ([r, g, b]: RGB, a: number) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
+export const rgba = ([r, g, b]: RGB, a: number) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
-function star(ctx: Ctx, x: number, y: number, r: number) {
+export function star(ctx: Ctx, x: number, y: number, r: number) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -241,7 +248,7 @@ function star(ctx: Ctx, x: number, y: number, r: number) {
 }
 
 /** The ticket's outline: rounded corners, and a notch on each side where the stub is torn off. */
-function ticketPath(ctx: Ctx, x: number, y: number, w: number, h: number, cutY: number) {
+export function ticketPath(ctx: Ctx, x: number, y: number, w: number, h: number, cutY: number) {
   const r = RADIUS;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -262,7 +269,7 @@ function ticketPath(ctx: Ctx, x: number, y: number, w: number, h: number, cutY: 
 
 // ── The wheel ───────────────────────────────────────────────────────────────
 /** The angle the wheel is drawn at: the one it stopped at, the pointer kept well inside the winner's slice. */
-function restingAngle(w: CardWheel): number {
+export function restingAngle(w: CardWheel): number {
   const s = w.slices[w.index];
   if (!s) return w.rotation ?? 0;
   const span = s.endAngle - s.startAngle;
@@ -358,7 +365,7 @@ function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: numb
 }
 
 /** The wheel at (cx, cy), outer radius R (its rim included), turned by `rotation`, the flapper at 3 o'clock. */
-function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, R: number, rotation: number, lang: string, rtl: boolean, texts: CardText[]) {
+export function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, R: number, rotation: number, lang: string, rtl: boolean, texts: CardText[]) {
   const D = R * 2;
   const scale = D / 480;
   const rimW = Math.max(5, Math.round(12 * scale));
@@ -624,6 +631,207 @@ function listLayout(ctx: Ctx, blocks: ListBlock[], max: number, budget: number, 
   return { size: 34, cols: 1, rows: [], height: 0 };
 }
 
+// ── The parts every card shares ─────────────────────────────────────────────
+/** Writes a text and keeps where it went, its size, its role and its ink (read by the tests). */
+export type Put = (text: string, x: number, y: number, size: number, role: string) => void;
+export function textRecorder(ctx: Ctx, texts: CardText[]): Put {
+  return (text, x, y, size, role) => {
+    ctx.fillText(text, x, y);
+    const m = ctx.measureText(text);
+    const box: CardText["box"] = [x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent];
+    texts.push({ text, x, y, size, role, box, color: String(ctx.fillStyle) });
+  };
+}
+
+/** The wall: pale blue, the glow of `glow` behind the object at (cx, cy) of radius R, and light rays. */
+export function paintWall(ctx: Ctx, cx: number, cy: number, R: number, glow: RGB) {
+  ctx.fillStyle = WALL;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  const reach = Math.hypot(CARD_W, CARD_H);
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.75);
+  halo.addColorStop(0, rgba(glow, 0.34));
+  halo.addColorStop(1, rgba(glow, 0));
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  const rays = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, reach * 0.62);
+  rays.addColorStop(0, "rgba(255,255,255,0.62)");
+  rays.addColorStop(0.45, "rgba(255,255,255,0.3)");
+  rays.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = rays;
+  ctx.beginPath();
+  for (let i = 0; i < 20; i++) {
+    const a = (i * TAU) / 20 - Math.PI / 2;
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, reach, a, a + (7 * Math.PI) / 180);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
+/** Where the ticket lies: its corner, its size and its tear line. */
+export interface TicketBox { x: number; y: number; w: number; h: number; cutY: number }
+
+/** The ticket's paper, white, with its shadow on the wall. */
+export function drawPaper(ctx: Ctx, t: TicketBox) {
+  ctx.save();
+  ctx.shadowColor = "rgba(20,16,30,0.42)";
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 26;
+  ticketPath(ctx, t.x, t.y, t.w, t.h, t.cutY);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * The banner along the top of the ticket, `height` tall, in `bar`, striped
+ * (12 px on and off at 135°, at the card's size), with a shade at its foot.
+ * `paint`: the rest of the ticket's upper part is painted too, in that paint
+ * (a card whose answer is a colour: the yes or no verdict).
+ */
+export function drawBanner(ctx: Ctx, t: TicketBox, bar: string, stripe: string, height = BANNER_H, paint?: CanvasGradient | string) {
+  ctx.save();
+  ticketPath(ctx, t.x, t.y, t.w, t.h, t.cutY);
+  ctx.clip();
+  if (paint) {
+    ctx.fillStyle = paint;
+    ctx.fillRect(t.x, t.y, t.w, t.cutY - t.y);
+  }
+  ctx.fillStyle = bar;
+  ctx.fillRect(t.x, t.y, t.w, height);
+  ctx.beginPath();
+  ctx.rect(t.x, t.y, t.w, height);
+  ctx.clip();
+  ctx.strokeStyle = stripe;
+  ctx.lineWidth = 27;
+  for (let k = -height - 40; k < t.w + height; k += 54 * Math.SQRT2) {
+    ctx.beginPath();
+    ctx.moveTo(t.x + k, t.y + height + 20);
+    ctx.lineTo(t.x + k + height + 40, t.y - 20);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.12)";
+  ctx.fillRect(t.x, t.y + height - 6, t.w, 6);
+  ctx.restore();
+}
+
+/**
+ * The banner's words, in capitals, letter-spaced where the script allows,
+ * between two stars, as large as the banner holds (54 px, 30 at least).
+ * Leaves the text baseline in the middle and the alignment centred.
+ */
+export function drawBannerText(ctx: Ctx, text: string, lang: string, ink: string, cx: number, t: TicketBox, put: Put, height = BANNER_H) {
+  const bannerText = text.toLocaleUpperCase(lang);
+  let bs = 54;
+  const track = spaced(lang) ? 0.12 : 0;
+  const bMax = t.w - 120 - 2 * (bs * 0.72 + bs * 0.6);
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  // the ink of the words, measured (letter spacing and side bearings left out), set in the middle
+  const measure = () => {
+    font(ctx, 800, bs, SERIF);
+    setSpacing(ctx, track, bs);
+    const m = ctx.measureText(bannerText);
+    return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight };
+  };
+  let box = measure();
+  if (box.left + box.right > bMax) {
+    bs = Math.max(30, (bs * bMax) / (box.left + box.right));
+    box = measure();
+  }
+  const by = t.y + height / 2 - 3;
+  const inkW = box.left + box.right;
+  ctx.fillStyle = ink;
+  put(bannerText, cx + (box.left - box.right) / 2, by + bs * 0.04, bs, "banner");
+  setSpacing(ctx, 0, bs);
+  const sr = bs * 0.36;
+  const starGap = bs * 0.6;
+  star(ctx, cx - inkW / 2 - starGap - sr, by, sr);
+  star(ctx, cx + inkW / 2 + starGap + sr, by, sr);
+}
+
+/** The tear line between the ticket and its stub. */
+export function drawTear(ctx: Ctx, t: TicketBox) {
+  ctx.save();
+  ctx.strokeStyle = "#cfcfd8";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([13, 10]);
+  ctx.beginPath();
+  ctx.moveTo(t.x + NOTCH + 22, t.cutY);
+  ctx.lineTo(t.x + t.w - NOTCH - 22, t.cutY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** The facts on the stub, on one line ("Date 14 Dec 2026"), each label in grey before its value; two lines when they do not hold on one. */
+export function drawFacts(ctx: Ctx, facts: CardFact[], t: TicketBox, cx: number, rtl: boolean, put: Put) {
+  const inner = t.w - 2 * PAD;
+  let fs = 30;
+  const factGap = () => fs * 1.25;
+  const pairW = (f: CardFact) => {
+    font(ctx, 400, fs * 0.84, SANS);
+    const lw = width(ctx, f.label);
+    font(ctx, 700, fs, SANS);
+    return { lw, vw: width(ctx, f.value), sp: fs * 0.36 };
+  };
+  const rowW = () => facts.reduce((s, f, i) => { const p = pairW(f); return s + p.lw + p.sp + p.vw + (i ? factGap() : 0); }, 0);
+  while (rowW() > inner && fs > 20) fs -= 1;
+  // still too long (long words, many facts): two lines
+  const factRows: CardFact[][] = rowW() <= inner ? [facts] : [facts.slice(0, Math.ceil(facts.length / 2)), facts.slice(Math.ceil(facts.length / 2))];
+  let fy = t.cutY + (factRows.length > 1 ? 50 : 62);
+  for (const row of factRows) {
+    const total = row.reduce((s, f, i) => { const p = pairW(f); return s + p.lw + p.sp + p.vw + (i ? factGap() : 0); }, 0);
+    // left to right, or right to left: the first fact where reading starts
+    let x = rtl ? cx + total / 2 : cx - total / 2;
+    ctx.textBaseline = "alphabetic";
+    for (const f of row) {
+      const p = pairW(f);
+      ctx.textAlign = rtl ? "right" : "left";
+      font(ctx, 400, fs * 0.84, SANS);
+      ctx.fillStyle = "#64646f";
+      put(f.label, x, fy, fs * 0.84, "fact-label");
+      x += (rtl ? -1 : 1) * (p.lw + p.sp);
+      font(ctx, 700, fs, SANS);
+      ctx.fillStyle = INK;
+      put(f.value, x, fy, fs, "fact");
+      x += (rtl ? -1 : 1) * (p.vw + factGap());
+    }
+    fy += fs * 1.45;
+  }
+}
+
+/** The site at the foot of the stub: a small painted wheel and its name. */
+export function drawSite(ctx: Ctx, site: string, t: TicketBox, cx: number, put: Put) {
+  const siteY = t.y + t.h - 42;
+  font(ctx, 600, 28, SANS);
+  const sw = width(ctx, site);
+  const mr = 15;
+  const markX = cx - (sw + mr * 2 + 14) / 2 + mr;
+  const paints = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"];
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(markX, siteY);
+    ctx.arc(markX, siteY, mr, (i * TAU) / 8 - Math.PI / 2, ((i + 1) * TAU) / 8 - Math.PI / 2);
+    ctx.closePath();
+    ctx.fillStyle = paints[i];
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(markX, siteY, mr, 0, TAU);
+  ctx.strokeStyle = RIM;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(markX, siteY, 4.5, 0, TAU);
+  ctx.fillStyle = CREAM;
+  ctx.fill();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.direction = "ltr";
+  ctx.fillStyle = "#4c4c57";
+  put(site, markX + mr + 14, siteY + 1, 28, "site");
+}
+
 // ── The card ────────────────────────────────────────────────────────────────
 /** Draws the card on `canvas` (resized to 1080 x 1350). The fonts must be loaded first (CARD_FONTS). */
 export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardLayout | null {
@@ -634,18 +842,13 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   const { lang } = card;
   const rtl = !!card.rtl;
   const texts: CardText[] = [];
-  const put = (text: string, x: number, y: number, size: number, role: string) => {
-    ctx.fillText(text, x, y);
-    const m = ctx.measureText(text);
-    const box: CardText["box"] = [x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent];
-    texts.push({ text, x, y, size, role, box, color: String(ctx.fillStyle) });
-  };
+  const put = textRecorder(ctx, texts);
 
   // ── Measure the ticket first: the wheel takes the room left above it ──
   const tx = (CARD_W - TICKET_W) / 2;
   const inner = TICKET_W - 2 * PAD;
   const maxTicket = CARD_H - BOTTOM - (TOP + R_MIN * (1 + CLEAR) + 30);
-  const stubH = 150;
+  const stubH = STUB_H;
   const fixed = BANNER_H + 34 + 38 + stubH;
   let room = maxTicket - fixed;
 
@@ -705,89 +908,16 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   // (the colours are read before anything is painted: an unusual syntax is read from a pixel)
   const sliceRgbs = card.wheel.slices.map((sl) => rgbOf(ctx, sl.color));
   const glowRgb = rgbOf(ctx, card.glow || card.bar);
-  ctx.fillStyle = WALL;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const reach = Math.hypot(CARD_W, CARD_H);
-  const glow = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.75);
-  glow.addColorStop(0, rgba(glowRgb, 0.34));
-  glow.addColorStop(1, rgba(glowRgb, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const rays = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, reach * 0.62);
-  rays.addColorStop(0, "rgba(255,255,255,0.62)");
-  rays.addColorStop(0.45, "rgba(255,255,255,0.3)");
-  rays.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = rays;
-  ctx.beginPath();
-  for (let i = 0; i < 20; i++) {
-    const a = (i * TAU) / 20 - Math.PI / 2;
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, reach, a, a + (7 * Math.PI) / 180);
-    ctx.closePath();
-  }
-  ctx.fill();
+  paintWall(ctx, cx, cy, R, glowRgb);
 
   const wheel = drawWheel(ctx, card.wheel, sliceRgbs, cx, cy, R, rotation, lang, rtl, texts);
 
   // ── The ticket ──
-  ctx.save();
-  ctx.shadowColor = "rgba(20,16,30,0.42)";
-  ctx.shadowBlur = 50;
-  ctx.shadowOffsetY = 26;
-  ticketPath(ctx, tx, ty, TICKET_W, ticketH, cutY);
-  ctx.fillStyle = PAPER;
-  ctx.fill();
-  ctx.restore();
-
+  const ticket: TicketBox = { x: tx, y: ty, w: TICKET_W, h: ticketH, cutY };
+  drawPaper(ctx, ticket);
   // the banner, in the winning slice's colour, striped, along the top of the ticket
-  ctx.save();
-  ticketPath(ctx, tx, ty, TICKET_W, ticketH, cutY);
-  ctx.clip();
-  ctx.fillStyle = card.bar;
-  ctx.fillRect(tx, ty, TICKET_W, BANNER_H);
-  ctx.beginPath();
-  ctx.rect(tx, ty, TICKET_W, BANNER_H);
-  ctx.clip();
-  // (the ticket's stripes, 12 px on and off at 135°, at the card's size)
-  ctx.strokeStyle = card.stripe;
-  ctx.lineWidth = 27;
-  for (let k = -BANNER_H - 40; k < TICKET_W + BANNER_H; k += 54 * Math.SQRT2) {
-    ctx.beginPath();
-    ctx.moveTo(tx + k, ty + BANNER_H + 20);
-    ctx.lineTo(tx + k + BANNER_H + 40, ty - 20);
-    ctx.stroke();
-  }
-  ctx.fillStyle = "rgba(0,0,0,0.12)";
-  ctx.fillRect(tx, ty + BANNER_H - 6, TICKET_W, 6);
-  ctx.restore();
-
-  const bannerText = card.banner.toLocaleUpperCase(lang);
-  let bs = 54;
-  const track = spaced(lang) ? 0.12 : 0;
-  const bMax = TICKET_W - 120 - 2 * (bs * 0.72 + bs * 0.6);
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
-  // the ink of the words, measured (letter spacing and side bearings left out), set in the middle
-  const ink = () => {
-    font(ctx, 800, bs, SERIF);
-    setSpacing(ctx, track, bs);
-    const m = ctx.measureText(bannerText);
-    return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight };
-  };
-  let box = ink();
-  if (box.left + box.right > bMax) {
-    bs = Math.max(30, (bs * bMax) / (box.left + box.right));
-    box = ink();
-  }
-  const by = ty + BANNER_H / 2 - 3;
-  const inkW = box.left + box.right;
-  ctx.fillStyle = card.ink;
-  put(bannerText, cx + (box.left - box.right) / 2, by + bs * 0.04, bs, "banner");
-  setSpacing(ctx, 0, bs);
-  const sr = bs * 0.36;
-  const starGap = bs * 0.6;
-  star(ctx, cx - inkW / 2 - starGap - sr, by, sr);
-  star(ctx, cx + inkW / 2 + starGap + sr, by, sr);
+  drawBanner(ctx, ticket, card.bar, card.stripe);
+  drawBannerText(ctx, card.banner, lang, card.ink, cx, ticket, put);
 
   // the title, the name(s), the note, the ranking: centred, one under the other
   let y = ty + BANNER_H + 34;
@@ -879,79 +1009,9 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   }
 
   // the tear line, then the stub: the facts of the draw, the site's name
-  ctx.save();
-  ctx.strokeStyle = "#cfcfd8";
-  ctx.lineWidth = 4;
-  ctx.setLineDash([13, 10]);
-  ctx.beginPath();
-  ctx.moveTo(tx + NOTCH + 22, cutY);
-  ctx.lineTo(tx + TICKET_W - NOTCH - 22, cutY);
-  ctx.stroke();
-  ctx.restore();
-
-  // the facts on one line, "Date 14 Dec 2026", each label in grey before its value
-  let fs = 30;
-  const factGap = () => fs * 1.25;
-  const pairW = (f: CardFact) => {
-    font(ctx, 400, fs * 0.84, SANS);
-    const lw = width(ctx, f.label);
-    font(ctx, 700, fs, SANS);
-    return { lw, vw: width(ctx, f.value), sp: fs * 0.36 };
-  };
-  const rowW = () => card.facts.reduce((s, f, i) => { const p = pairW(f); return s + p.lw + p.sp + p.vw + (i ? factGap() : 0); }, 0);
-  while (rowW() > inner && fs > 20) fs -= 1;
-  // still too long (long words, many facts): two lines
-  const factRows: CardFact[][] = rowW() <= inner ? [card.facts] : [card.facts.slice(0, Math.ceil(card.facts.length / 2)), card.facts.slice(Math.ceil(card.facts.length / 2))];
-  let fy = cutY + (factRows.length > 1 ? 50 : 62);
-  for (const row of factRows) {
-    const total = row.reduce((s, f, i) => { const p = pairW(f); return s + p.lw + p.sp + p.vw + (i ? factGap() : 0); }, 0);
-    // left to right, or right to left: the first fact where reading starts
-    let x = rtl ? cx + total / 2 : cx - total / 2;
-    ctx.textBaseline = "alphabetic";
-    for (const f of row) {
-      const p = pairW(f);
-      ctx.textAlign = rtl ? "right" : "left";
-      font(ctx, 400, fs * 0.84, SANS);
-      ctx.fillStyle = "#64646f";
-      put(f.label, x, fy, fs * 0.84, "fact-label");
-      x += (rtl ? -1 : 1) * (p.lw + p.sp);
-      font(ctx, 700, fs, SANS);
-      ctx.fillStyle = INK;
-      put(f.value, x, fy, fs, "fact");
-      x += (rtl ? -1 : 1) * (p.vw + factGap());
-    }
-    fy += fs * 1.45;
-  }
-
-  // the site: a small painted wheel and its name
-  const siteY = ty + ticketH - 42;
-  font(ctx, 600, 28, SANS);
-  const sw = width(ctx, card.site);
-  const mr = 15;
-  const markX = cx - (sw + mr * 2 + 14) / 2 + mr;
-  const paints = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"];
-  for (let i = 0; i < 8; i++) {
-    ctx.beginPath();
-    ctx.moveTo(markX, siteY);
-    ctx.arc(markX, siteY, mr, (i * TAU) / 8 - Math.PI / 2, ((i + 1) * TAU) / 8 - Math.PI / 2);
-    ctx.closePath();
-    ctx.fillStyle = paints[i];
-    ctx.fill();
-  }
-  ctx.beginPath();
-  ctx.arc(markX, siteY, mr, 0, TAU);
-  ctx.strokeStyle = RIM;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(markX, siteY, 4.5, 0, TAU);
-  ctx.fillStyle = CREAM;
-  ctx.fill();
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.direction = "ltr";
-  ctx.fillStyle = "#4c4c57";
-  put(card.site, markX + mr + 14, siteY + 1, 28, "site");
+  drawTear(ctx, ticket);
+  drawFacts(ctx, card.facts, ticket, cx, rtl, put);
+  drawSite(ctx, card.site, ticket, cx, put);
 
   const s = card.wheel.slices[card.wheel.index];
   return {
