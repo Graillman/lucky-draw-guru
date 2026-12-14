@@ -5,7 +5,7 @@ import DrawButton from '@/components/DrawButton';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { readEntryLines, applyEntryRules, drawMore, NO_REMOVAL, type GwEntry, type GwRemoved } from '@/lib/giveawayEntries';
 import { useSpinShortcut } from '@/hooks/useSpinShortcut';
-import { ChevronDown, Copy, Check, X, RotateCcw, ShieldCheck, Download, Trash2, Lock } from 'lucide-react';
+import { ChevronDown, Copy, Check, X, RotateCcw, Dices, Download, Trash2, Lock } from 'lucide-react';
 import ImportListButton from '@/components/ImportListButton';
 
 // The giveaway picker (/giveaway-picker), on the frame of the site's tool pages
@@ -621,7 +621,7 @@ const SocialGiveawayInner = () => {
             <p className="gw-kicker" id={id(`now-${where}`)}>
               <span className="gw-kicker-what">
                 <span>{many ? `${d.winners.length} winners` : d.winners.length === 1 ? 'Winner' : 'No winner left'}</span>
-                <span className="gw-verified"><ShieldCheck aria-hidden="true" /> verified random</span>
+                <span className="gw-verified"><Dices aria-hidden="true" /> drawn at random</span>
               </span>
               <span className="gw-kicker-when">Draw {d.n} · <time dateTime={audit.at.toISOString()}>{timeOf(audit.at)}</time></span>
             </p>
