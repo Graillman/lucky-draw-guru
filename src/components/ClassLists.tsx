@@ -343,7 +343,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
     else if (f === "attend") attendRef.current?.focus();
     else if (f === "undo") undoRef.current?.focus();
     else if (f === "field") { fieldRef.current?.focus(); fieldRef.current?.select(); }
-    else if (f === "roster") rosterRef.current?.querySelector<HTMLElement>("input, button")?.focus();
+    else if (f === "roster") (rosterRef.current?.querySelector<HTMLElement>("input") ?? rosterRef.current?.querySelector<HTMLElement>("button"))?.focus();
     else barRef.current?.closest(".ws-panel")?.querySelector<HTMLTextAreaElement>("textarea")?.focus();
   });
 
@@ -516,6 +516,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
                 role="menuitemradio"
                 aria-checked={c.id === activeId}
                 className="cl-mi"
+                data-cl="class"
                 onClick={() => { closeMenu(true); if (c.id !== activeId) openClass(c.id); }}
               >
                 <span className="cl-mi-mark" aria-hidden="true">{c.id === activeId && <Check />}</span>
@@ -528,6 +529,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
               role="menuitemradio"
               aria-checked={!activeId}
               className="cl-mi"
+              data-cl="quick"
               onClick={() => { closeMenu(true); if (activeId) openClass(null); }}
             >
               <span className="cl-mi-mark" aria-hidden="true">{!activeId && <Check />}</span>
@@ -539,27 +541,27 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       )}
       {active ? (
         <>
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => startForm("new")}>
+          <button type="button" role="menuitem" className="cl-mi" data-cl="new" onClick={() => startForm("new")}>
             <Plus aria-hidden="true" /><span className="cl-mi-text">{w.newClass}</span>
           </button>
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => startForm("rename")}>
+          <button type="button" role="menuitem" className="cl-mi" data-cl="rename" onClick={() => startForm("rename")}>
             <Pencil aria-hidden="true" /><span className="cl-mi-text">{w.rename}</span>
           </button>
-          <button type="button" role="menuitemcheckbox" aria-checked={active.rotation} className="cl-mi" onClick={() => change(active.id, (x) => ({ ...x, rotation: !x.rotation, round: [] }))}>
+          <button type="button" role="menuitemcheckbox" aria-checked={active.rotation} className="cl-mi" data-cl="turns" onClick={() => change(active.id, (x) => ({ ...x, rotation: !x.rotation, round: [] }))}>
             <span className="cl-mi-mark is-box" aria-hidden="true">{active.rotation && <Check />}</span>
             <span className="cl-mi-text"><b>{w.rotation}</b><small>{w.rotationHint}</small></span>
           </button>
           {state?.underWay && (
-            <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); change(active.id, (x) => ({ ...x, round: [] })); }}>
+            <button type="button" role="menuitem" className="cl-mi" data-cl="round" onClick={() => { closeMenu(true); change(active.id, (x) => ({ ...x, round: [] })); }}>
               <RotateCcw aria-hidden="true" /><span className="cl-mi-text">{w.newRound}</span>
             </button>
           )}
-          <button type="button" role="menuitem" className="cl-mi is-danger" onClick={removeActive}>
+          <button type="button" role="menuitem" className="cl-mi is-danger" data-cl="delete" onClick={removeActive}>
             <Trash2 aria-hidden="true" /><span className="cl-mi-text">{w.remove}</span>
           </button>
         </>
       ) : (
-        <button type="button" role="menuitem" className="cl-mi" onClick={() => startForm("save")}>
+        <button type="button" role="menuitem" className="cl-mi" data-cl="save" onClick={() => startForm("save")}>
           <Plus aria-hidden="true" /><span className="cl-mi-text"><b>{w.saveAs}</b><small>{w.saveAsHint}</small></span>
         </button>
       )}
@@ -567,27 +569,27 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       <div role="group" aria-labelledby={ids.move}>
         <p className="cl-menu-head" id={ids.move} role="presentation">{w.move}</p>
         {classes.length > 0 && (
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); exportJson(); }}>
+          <button type="button" role="menuitem" className="cl-mi" data-cl="json" onClick={() => { closeMenu(true); exportJson(); }}>
             <Download aria-hidden="true" /><span className="cl-mi-text">{w.exportJson}</span>
           </button>
         )}
         {active && (
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); exportNames(); }}>
+          <button type="button" role="menuitem" className="cl-mi" data-cl="names" onClick={() => { closeMenu(true); exportNames(); }}>
             <FileText aria-hidden="true" /><span className="cl-mi-text">{w.exportCsv}</span>
           </button>
         )}
         {/* (a computer has this file on the board: CSV) */}
         {active && active.log.length > 0 && (
-          <button type="button" role="menuitem" className="cl-mi is-phone" onClick={() => { closeMenu(true); exportLog(); }}>
+          <button type="button" role="menuitem" className="cl-mi is-phone" data-cl="log" onClick={() => { closeMenu(true); exportLog(); }}>
             <FileText aria-hidden="true" /><span className="cl-mi-text">{w.exportLog}</span>
           </button>
         )}
         {active && (
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); void copyLink(); }}>
+          <button type="button" role="menuitem" className="cl-mi" data-cl="link" onClick={() => { closeMenu(true); void copyLink(); }}>
             <Link2 aria-hidden="true" /><span className="cl-mi-text"><b>{w.copyLink}</b><small>{w.copyLinkHint}</small></span>
           </button>
         )}
-        <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); fileRef.current?.click(); }}>
+        <button type="button" role="menuitem" className="cl-mi" data-cl="import" onClick={() => { closeMenu(true); fileRef.current?.click(); }}>
           <Upload aria-hidden="true" /><span className="cl-mi-text"><b>{w.importFile}</b><small>{w.importHint}</small></span>
         </button>
       </div>
@@ -691,7 +693,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       ) : active && (status || (state && state.away > 0)) ? (
         <p className="cl-status" aria-live="polite">
           <span>{status}</span>
-          {active.rotation && state && state.away > 0 && <span>{w.away(state.away)}</span>}
+          {active.rotation && state && state.away > 0 && <> · <span>{w.away(state.away)}</span></>}
         </p>
       ) : null}
       {/* what the messages say, for screen readers (a region that stays in the page) */}
@@ -703,10 +705,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
   // ── Who is here today, in place of the box ────────────────────────────────
   const roster = active && rosterOpen ? (
     <section ref={rosterRef} className="cl-roster" id={ids.roster} aria-labelledby={ids.rosterTitle}>
-      <div className="cl-roster-head">
-        <h3 className="cl-roster-title" id={ids.rosterTitle}>{w.whoIsHere}</h3>
-        <button type="button" className="cl-btn is-strong" onClick={toggleRoster}>{w.done}</button>
-      </div>
+      <h3 className="cl-roster-title" id={ids.rosterTitle}>{w.whoIsHere}</h3>
       <p className="cl-roster-hint">{w.rosterHint}</p>
       {active.names.length === 0 ? (
         <p className="cl-roster-hint">{w.noNames}</p>
@@ -725,12 +724,16 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
           ))}
         </div>
       )}
-      {state && state.away > 0 && (
-        <button type="button" className="cl-link" disabled={busy} onClick={() => change(active.id, (x) => ({ ...x, absent: [], absentDay: dayKey() }))}>
-          <RotateCcw aria-hidden="true" />
-          {w.everyoneHere}
-        </button>
-      )}
+      {/* after the names (the keyboard reaches them first): everyone back, and Done */}
+      <div className="cl-roster-foot">
+        {state && state.away > 0 && (
+          <button type="button" className="cl-link" disabled={busy} onClick={() => change(active.id, (x) => ({ ...x, absent: [], absentDay: dayKey() }))}>
+            <RotateCcw aria-hidden="true" />
+            {w.everyoneHere}
+          </button>
+        )}
+        <button type="button" className="cl-btn is-strong" onClick={toggleRoster}>{w.done}</button>
+      </div>
     </section>
   ) : null;
 
