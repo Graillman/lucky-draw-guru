@@ -8,8 +8,9 @@
 
 export type WLang = "en" | "fr" | "es" | "pt" | "de" | "it";
 
-/** An example list: [name, chance in percent] per slice; the chances add up to 100. */
-export type ExampleList = readonly (readonly [string, number])[];
+/** An example list: [name, chance in percent] per slice, and a quantity when the example has limited quantities
+ *  (none on a line: that slice never runs out); the chances add up to 100. */
+export type ExampleList = readonly (readonly [string, number, number?])[];
 
 export interface WeightedWords {
   locale: string;
@@ -86,6 +87,37 @@ export interface WeightedWords {
   more: string;
   winnersNote: string;
   moreOptions: string;
+
+  // ── Limited quantities (the switch is in "More options") ──
+  /** The switch: what is ON. */
+  stockLabel: string;
+  /** One line under it: what it does. */
+  stockHelp: string;
+  /** Over the column of quantities, in the list (the word of the switch, short). */
+  qtyHead: string;
+  /** The quantity field of a slice, read aloud. */
+  qtyAria: (name: string) => string;
+  /** Read with every quantity field: what an empty one means. */
+  qtyBlank: string;
+  /** On a slice with none left (it has left the wheel, it stays in the list). */
+  soldOut: string;
+  /** The stock left in all, in the total line, read aloud (`n`: null when nothing is limited). */
+  stockLeftSr: (n: number | null) => string;
+  /** Under the total once a slice has none left. */
+  recomputed: string;
+  /** When nothing is left to draw: on the wheel, and under the total. */
+  allGone: string;
+  /** Fills every stock again with the numbers last typed. */
+  refill: string;
+  refilled: string;
+  /** On the winner's ticket: what is left of that prize (`n` ≥ 1), and when it was the last one. */
+  leftN: (n: number) => string;
+  lastOne: string;
+  /** Under "Winners to draw" while quantities are limited: a draw is like that many spins. */
+  winnersNoteStock: string;
+  /** The two columns the CSV of the list gets while quantities are limited: the quantity typed, what is left. */
+  csvQty: readonly [string, string];
+
   presetsTitle: string;
   pEqual: string;
   pDouble: string;
@@ -147,7 +179,8 @@ export interface WeightedWords {
   no: string;
   csvFile: string;
 
-  /** The one-tap examples; `names` is also what the page opens with (TOP_NAMES, the same in every language). */
+  /** The one-tap examples; `names` is also what the page opens with (TOP_NAMES, the same in every language).
+   *  `prizes` carries limited quantities (1, 5, 20, and no limit on "spin again"): one tap shows the feature. */
   prizes: ExampleList;
   names: ExampleList;
   yesNo: ExampleList;
@@ -206,6 +239,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Winners to draw", fewer: "One winner fewer", more: "One more winner",
     winnersNote: "Nobody wins twice in the same draw.",
     moreOptions: "More options",
+    stockLabel: "Limited quantities",
+    stockHelp: "Each win takes one. At zero, the slice leaves the wheel.",
+    qtyHead: "Quantity", qtyAria: (name) => `Quantity for ${name}`, qtyBlank: "Leave it empty for no limit.",
+    soldOut: "None left",
+    stockLeftSr: (n) => (n === null ? "no limit" : `${n} left`),
+    recomputed: "The odds of the remaining slices are recalculated.",
+    allGone: "All the prizes are gone",
+    refill: "Reset quantities", refilled: "Quantities reset.",
+    leftN: (n) => `${n} left`, lastOne: "The last one!",
+    winnersNoteStock: "A slice can come up more than once, as long as some are left.",
+    csvQty: ["Quantity", "Left"],
     presetsTitle: "Spread the chances",
     pEqual: "Same for all", pDouble: "Double each line", pPodium: "Gold, silver, bronze", pStairs: "Stairs",
     toolsAria: "List tools",
@@ -234,7 +278,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Spin the wheel",
     csvHead: ["Timestamp", "Slice", "Value typed", "Chance (%)", "Winner"], yes: "Yes", no: "No", csvFile: "percentage-wheel",
 
-    prizes: [["Jackpot", 5], ["Big prize", 15], ["Small prize", 30], ["Spin again", 50]],
+    prizes: [["Jackpot", 5, 1], ["Big prize", 15, 5], ["Small prize", 30, 20], ["Spin again", 50]],
 
     xmas: [["Big present", 5], ["Chocolates", 25], ["Candy cane", 30], ["A dare", 15], ["Spin again", 25]],
     names: TOP_NAMES,
@@ -275,6 +319,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Gagnants à tirer", fewer: "Un gagnant de moins", more: "Un gagnant de plus",
     winnersNote: "Personne ne gagne deux fois dans le même tirage.",
     moreOptions: "Plus d’options",
+    stockLabel: "Quantités limitées",
+    stockHelp: "Chaque gain en retire un. À zéro, la part quitte la roue.",
+    qtyHead: "Quantité", qtyAria: (name) => `Quantité de ${name}`, qtyBlank: "Laissez vide pour ne pas limiter.",
+    soldOut: "Épuisé",
+    stockLeftSr: (n) => (n === null ? "sans limite" : `${n} en stock`),
+    recomputed: "Les chances des parts restantes sont recalculées.",
+    allGone: "Tous les lots sont partis",
+    refill: "Remettre les quantités", refilled: "Quantités remises.",
+    leftN: (n) => `Il en reste ${n}`, lastOne: `Dernier exemplaire${NN}!`,
+    winnersNoteStock: "Une même part peut sortir plusieurs fois, tant qu’il en reste.",
+    csvQty: ["Quantité", "Restant"],
     presetsTitle: "Répartir les chances",
     pEqual: "Mêmes chances", pDouble: "Le double à chaque ligne", pPodium: "Or, argent, bronze", pStairs: "En escalier",
     toolsAria: "Outils de la liste",
@@ -303,7 +358,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Lancer la roue",
     csvHead: ["Horodatage", "Part", "Valeur saisie", "Chance (%)", "Gagnant"], yes: "Oui", no: "Non", csvFile: "roue-pourcentage",
 
-    prizes: [["Gros lot", 5], ["Lot moyen", 15], ["Petit lot", 30], ["Rejouez", 50]],
+    prizes: [["Gros lot", 5, 1], ["Lot moyen", 15, 5], ["Petit lot", 30, 20], ["Rejouez", 50]],
 
     xmas: [["Gros cadeau", 5], ["Chocolats", 25], ["Clémentine", 30], ["Un gage", 15], ["Rejouez", 25]],
     names: TOP_NAMES,
@@ -344,6 +399,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Ganadores a sortear", fewer: "Un ganador menos", more: "Un ganador más",
     winnersNote: "Nadie gana dos veces en el mismo sorteo.",
     moreOptions: "Más opciones",
+    stockLabel: "Cantidades limitadas",
+    stockHelp: "Cada vez que sale, se descuenta uno. Al llegar a cero, la porción desaparece de la ruleta.",
+    qtyHead: "Cantidad", qtyAria: (name) => `Cantidad de ${name}`, qtyBlank: "Déjala vacía para que no tenga límite.",
+    soldOut: "Agotado",
+    stockLeftSr: (n) => (n === null ? "sin límite" : n === 1 ? "queda 1" : `quedan ${n}`),
+    recomputed: "Las probabilidades de las porciones restantes se recalculan.",
+    allGone: "Ya no quedan premios",
+    refill: "Reponer las cantidades", refilled: "Cantidades repuestas.",
+    leftN: (n) => (n === 1 ? "Queda 1" : `Quedan ${n}`), lastOne: "¡Última unidad!",
+    winnersNoteStock: "Una misma porción puede salir varias veces mientras queden unidades.",
+    csvQty: ["Cantidad", "Restantes"],
     presetsTitle: "Repartir las probabilidades",
     pEqual: "Iguales para todos", pDouble: "El doble en cada línea", pPodium: "Oro, plata, bronce", pStairs: "En escalera",
     toolsAria: "Herramientas de la lista",
@@ -372,7 +438,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Girar la ruleta",
     csvHead: ["Fecha y hora", "Porción", "Valor escrito", "Probabilidad (%)", "Ganador"], yes: "Sí", no: "No", csvFile: "ruleta-porcentajes",
 
-    prizes: [["Gran premio", 5], ["Premio medio", 15], ["Premio menor", 30], ["Otra tirada", 50]],
+    prizes: [["Gran premio", 5, 1], ["Premio medio", 15, 5], ["Premio menor", 30, 20], ["Otra tirada", 50]],
 
     xmas: [["Gran regalo", 5], ["Bombones", 25], ["Turrón", 30], ["Un reto", 15], ["Otra tirada", 25]],
     names: TOP_NAMES,
@@ -413,6 +479,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Ganhadores a sortear", fewer: "Um ganhador a menos", more: "Um ganhador a mais",
     winnersNote: "Ninguém ganha duas vezes no mesmo sorteio.",
     moreOptions: "Mais opções",
+    stockLabel: "Quantidades limitadas",
+    stockHelp: "Cada vez que a fatia sai, uma unidade é descontada. Ao chegar a zero, ela deixa a roleta.",
+    qtyHead: "Quantidade", qtyAria: (name) => `Quantidade de ${name}`, qtyBlank: "Deixe em branco para não ter limite.",
+    soldOut: "Esgotado",
+    stockLeftSr: (n) => (n === null ? "sem limite" : n === 1 ? "resta 1" : `restam ${n}`),
+    recomputed: "As chances das fatias restantes são recalculadas.",
+    allGone: "Todos os prêmios já saíram",
+    refill: "Repor as quantidades", refilled: "Quantidades repostas.",
+    leftN: (n) => (n === 1 ? "Resta 1" : `Restam ${n}`), lastOne: "Última unidade!",
+    winnersNoteStock: "A mesma fatia pode sair mais de uma vez enquanto houver unidades.",
+    csvQty: ["Quantidade", "Restante"],
     presetsTitle: "Distribuir as chances",
     pEqual: "Iguais para todos", pDouble: "O dobro a cada linha", pPodium: "Ouro, prata, bronze", pStairs: "Em escada",
     toolsAria: "Ferramentas da lista",
@@ -441,7 +518,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Girar a roleta",
     csvHead: ["Data e hora", "Fatia", "Valor digitado", "Chance (%)", "Ganhador"], yes: "Sim", no: "Não", csvFile: "roleta-porcentagem",
 
-    prizes: [["1º prêmio", 5], ["2º prêmio", 15], ["Brinde", 30], ["Gire de novo", 50]],
+    prizes: [["1º prêmio", 5, 1], ["2º prêmio", 15, 5], ["Brinde", 30, 20], ["Gire de novo", 50]],
 
     xmas: [["Presentão", 5], ["Bombons", 25], ["Panetone", 30], ["Um desafio", 15], ["Gire de novo", 25]],
     names: TOP_NAMES,
@@ -482,6 +559,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Anzahl Gewinner", fewer: "Ein Gewinner weniger", more: "Ein Gewinner mehr",
     winnersNote: "Niemand gewinnt zweimal in derselben Ziehung.",
     moreOptions: "Weitere Optionen",
+    stockLabel: "Begrenzte Stückzahl",
+    stockHelp: "Jeder Gewinn zieht ein Stück ab. Bei null verschwindet das Feld vom Rad.",
+    qtyHead: "Stück", qtyAria: (name) => `Stückzahl von ${name}`, qtyBlank: "Leer lassen für unbegrenzt.",
+    soldOut: "Vergriffen",
+    stockLeftSr: (n) => (n === null ? "unbegrenzt" : `noch ${n} übrig`),
+    recomputed: "Die Chancen der übrigen Felder werden neu berechnet.",
+    allGone: "Alle Preise sind vergeben",
+    refill: "Stückzahlen zurücksetzen", refilled: "Stückzahlen zurückgesetzt.",
+    leftN: (n) => `Noch ${n} übrig`, lastOne: "Das letzte Stück!",
+    winnersNoteStock: "Dasselbe Feld kann mehrmals kommen, solange noch welche übrig sind.",
+    csvQty: ["Stückzahl", "Übrig"],
     presetsTitle: "Chancen verteilen",
     pEqual: "Alle gleich", pDouble: "Jede Zeile doppelt", pPodium: "Gold, Silber, Bronze", pStairs: "Treppe",
     toolsAria: "Listenwerkzeuge",
@@ -510,7 +598,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Rad drehen",
     csvHead: ["Zeitpunkt", "Feld", "Eingegebener Wert", "Chance (%)", "Gewonnen"], yes: "Ja", no: "Nein", csvFile: "gluecksrad-prozent",
 
-    prizes: [["Hauptgewinn", 5], ["Großer Preis", 15], ["Kleiner Preis", 30], ["Noch einmal", 50]],
+    prizes: [["Hauptgewinn", 5, 1], ["Großer Preis", 15, 5], ["Kleiner Preis", 30, 20], ["Noch einmal", 50]],
 
     xmas: [["Großes Geschenk", 5], ["Schokolade", 25], ["Plätzchen", 30], ["Eine Aufgabe", 15], ["Noch einmal", 25]],
     names: TOP_NAMES,
@@ -551,6 +639,17 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     winnersLabel: "Vincitori da estrarre", fewer: "Un vincitore in meno", more: "Un vincitore in più",
     winnersNote: "Nessuno vince due volte nella stessa estrazione.",
     moreOptions: "Altre impostazioni",
+    stockLabel: "Quantità limitate",
+    stockHelp: "Ogni vincita ne toglie uno. A zero, lo spicchio esce dalla ruota.",
+    qtyHead: "Quantità", qtyAria: (name) => `Quantità di ${name}`, qtyBlank: "Lascia vuoto per non porre limiti.",
+    soldOut: "Esaurito",
+    stockLeftSr: (n) => (n === null ? "senza limite" : n === 1 ? "ne resta 1" : `ne restano ${n}`),
+    recomputed: "Le probabilità degli spicchi rimasti vengono ricalcolate.",
+    allGone: "Tutti i premi sono stati vinti",
+    refill: "Ripristina le quantità", refilled: "Quantità ripristinate.",
+    leftN: (n) => (n === 1 ? "Ne resta 1" : `Ne restano ${n}`), lastOne: "Ultimo pezzo!",
+    winnersNoteStock: "Lo stesso spicchio può uscire più volte, finché ce ne sono.",
+    csvQty: ["Quantità", "Rimasti"],
     presetsTitle: "Distribuisci le probabilità",
     pEqual: "Uguali per tutti", pDouble: "Il doppio a ogni riga", pPodium: "Oro, argento, bronzo", pStairs: "A scala",
     toolsAria: "Strumenti dell’elenco",
@@ -579,7 +678,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     spinFromList: "Gira la ruota",
     csvHead: ["Data e ora", "Spicchio", "Valore inserito", "Probabilità (%)", "Vincitore"], yes: "Sì", no: "No", csvFile: "ruota-percentuali",
 
-    prizes: [["Primo premio", 5], ["Premio medio", 15], ["Piccolo premio", 30], ["Gira ancora", 50]],
+    prizes: [["Primo premio", 5, 1], ["Premio medio", 15, 5], ["Piccolo premio", 30, 20], ["Gira ancora", 50]],
 
     xmas: [["Regalone", 5], ["Cioccolatini", 25], ["Torrone", 30], ["Una penitenza", 15], ["Gira ancora", 25]],
     names: TOP_NAMES,

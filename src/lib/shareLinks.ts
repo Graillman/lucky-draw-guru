@@ -122,3 +122,16 @@ export function settingOf<T extends string | number | boolean>(s: Record<string,
   const v = s[key];
   return typeof v === type ? (v as T) : undefined;
 }
+
+/**
+ * A setting that holds one whole number per entry, in the entries' order (the
+ * quantities of the percentage wheel: 0 for none). Undefined when the wheel was
+ * shared without it; anything that is not a whole number of 1 to `max` reads as 0.
+ * (The entries of a shared wheel keep only a name and a weight: what belongs to
+ * each of them besides goes here, in a list as long as theirs.)
+ */
+export function settingInts(s: Record<string, unknown>, key: string, max: number): number[] | undefined {
+  const v = s[key];
+  if (!Array.isArray(v)) return undefined;
+  return v.slice(0, 1000).map((n) => (typeof n === "number" && Number.isInteger(n) && n >= 1 ? Math.min(n, max) : 0));
+}

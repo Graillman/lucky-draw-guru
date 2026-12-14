@@ -83,6 +83,77 @@ export function drawWinners(weights: readonly number[], count: number, rand: Ran
   return out;
 }
 
+// ── Limited quantities ──────────────────────────────────────────────────────
+// An optional stock per slice (the switch "Limited quantities"): each win takes
+// one; a slice with none left is out of the draw (it leaves the wheel), and the
+// others keep their numbers, so their chances are their percentages over the
+// total of the slices still in: the proportions between them never change.
+
+/** A slice's stock: how many are left (0: none), or null when it never runs out. */
+export type Stock = number | null;
+
+/** The largest quantity a slice can be given (four digits). */
+export const MAX_QTY = 9999;
+
+/** A stock as the draw reads it: a whole number from 0 up, or null (no limit) for anything that is not a number. */
+export function asStock(s: unknown): Stock {
+  return typeof s === "number" && Number.isFinite(s) ? Math.max(0, Math.floor(s)) : null;
+}
+
+/** True while the slice can still be drawn: some are left, or it has no limit. */
+export const inStock = (s: Stock | undefined): boolean => s === null || s === undefined || s > 0;
+
+/** The weights the next draw uses: a slice with none left weighs 0; the others keep theirs. */
+export function stockWeights(weights: readonly number[], stock: readonly (Stock | undefined)[]): number[] {
+  return weights.map((w, i) => (inStock(asStock(stock[i])) ? w : 0));
+}
+
+/**
+ * How many winners the stock can still give: the sum of what is left of the
+ * slices that can be drawn (a weight above 0), Infinity when one of them has
+ * no limit.
+ */
+export function stockLeft(weights: readonly number[], stock: readonly (Stock | undefined)[]): number {
+  let n = 0;
+  for (let i = 0; i < weights.length; i++) {
+    if (usable(weights[i]) === 0) continue;
+    const s = asStock(stock[i]);
+    if (s === null) return Infinity;
+    n += s;
+  }
+  return n;
+}
+
+/**
+ * `count` winners drawn from slices with limited quantities, one after the
+ * other, like as many spins of the wheel: each one with the chances of the
+ * slices that still have some left (stockWeights: the percentages of those
+ * slices over their total), and each win takes one from its slice's stock. A
+ * slice can therefore come up again in the same draw while some are left, and
+ * never once none is; the draw ends early when the stock is gone, so it never
+ * gives more winners than the stock holds. The same picking function and the
+ * same generator as drawWinners().
+ * Returns the indexes in the order drawn, and the stock once they are taken.
+ */
+export function drawFromStock(
+  weights: readonly number[],
+  stock: readonly (Stock | undefined)[],
+  count: number,
+  rand: Rand = cryptoRand53,
+): { order: number[]; left: Stock[] } {
+  const left: Stock[] = weights.map((_, i) => asStock(stock[i]));
+  const order: number[] = [];
+  const wanted = Math.max(0, Math.floor(count));
+  while (order.length < wanted) {
+    const i = pickWeighted(stockWeights(weights, left), rand);
+    if (i < 0) break;
+    order.push(i);
+    const s = left[i];
+    if (s !== null) left[i] = s - 1;
+  }
+  return { order, left };
+}
+
 /** Each entry's chance, from 0 to 1 (its weight over the total). */
 export function chances(weights: readonly number[]): number[] {
   const total = weights.reduce((s, w) => s + usable(w), 0);
@@ -208,7 +279,12 @@ export function parseList(text: string, maxEntries = 100, maxName = 60): ParsedE
 
 // ── A wheel carried by a link ───────────────────────────────────────────────
 
-export interface SharedEntry { name: string; weight: number }
+export interface SharedEntry {
+  name: string;
+  weight: number;
+  /** The quantity typed for the slice (limited quantities): what it starts with, never what is left. Left out: no limit. */
+  qty?: number;
+}
 export interface SharedList {
   entries: SharedEntry[];
   winners: number;
@@ -216,25 +292,37 @@ export interface SharedList {
   percent?: boolean;
   /** "Show the odds" on or off. Left out by links made before the switch existed. */
   odds?: boolean;
+  /** "Limited quantities" on. Left out when off, and by links made before the switch existed. */
+  stock?: boolean;
 }
 
-/** The list as text for a link: URL-safe base64 of a small JSON object. */
+/** A quantity as a link or a saved list may carry it: a whole number from 1 to MAX_QTY, or undefined. */
+export function asQty(v: unknown): number | undefined {
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 ? Math.min(MAX_QTY, v) : undefined;
+}
+
+/**
+ * The list as text for a link: URL-safe base64 of a small JSON object. A row
+ * is [name, weight], or [name, weight, quantity] when the slice has one (older
+ * pages read the first two and leave the third).
+ */
 export function encodeShared(list: SharedList): string {
   const payload: Record<string, unknown> = {
-    i: list.entries.map((e) => [e.name, e.weight]),
+    i: list.entries.map((e) => (asQty(e.qty) === undefined ? [e.name, e.weight] : [e.name, e.weight, asQty(e.qty)])),
     w: list.winners,
   };
   if (list.percent !== undefined) payload.p = list.percent ? 1 : 0;
   if (list.odds !== undefined) payload.o = list.odds ? 1 : 0;
+  if (list.stock) payload.q = 1;
   return btoa(encodeURIComponent(JSON.stringify(payload))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** Reads a link's list (also the links made before the percent choice and the switch were stored). */
+/** Reads a link's list (also the links made before the percent choice, the switch and the quantities were stored). */
 export function decodeShared(text: string, maxEntries = 100, maxName = 60): SharedList | null {
   try {
     // "+" may have been read as a space on the way
     const b64 = text.trim().replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/");
-    const data = JSON.parse(decodeURIComponent(atob(b64))) as { i?: unknown; w?: unknown; p?: unknown; o?: unknown };
+    const data = JSON.parse(decodeURIComponent(atob(b64))) as { i?: unknown; w?: unknown; p?: unknown; o?: unknown; q?: unknown };
     if (!Array.isArray(data.i)) return null;
     const entries: SharedEntry[] = [];
     for (const row of data.i.slice(0, maxEntries)) {
@@ -242,15 +330,19 @@ export function decodeShared(text: string, maxEntries = 100, maxName = 60): Shar
       const name = String(row[0] ?? "").slice(0, maxName);
       const weight = Number(row[1]);
       if (!name || !Number.isFinite(weight) || weight <= 0) continue;
-      entries.push({ name, weight });
+      const qty = asQty(row[2]);
+      entries.push(qty === undefined ? { name, weight } : { name, weight, qty });
     }
     if (entries.length === 0) return null;
-    return {
+    const list: SharedList = {
       entries,
-      winners: Math.max(1, Math.min(entries.length, Math.floor(Number(data.w)) || 1)),
+      // (with limited quantities a slice can come up more than once in a draw: more winners than slices)
+      winners: Math.max(1, Math.min(data.q === 1 ? maxEntries : entries.length, Math.floor(Number(data.w)) || 1)),
       percent: data.p === 1 ? true : data.p === 0 ? false : undefined,
       odds: data.o === 1 ? true : data.o === 0 ? false : undefined,
     };
+    if (data.q === 1) list.stock = true;
+    return list;
   } catch {
     return null;
   }
