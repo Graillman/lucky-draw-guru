@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: "Comment partager exactement la même roue ?",
-    a: "Cliquez sur « Partager ». Le lien contient vos parts, leurs valeurs, le nombre de gagnants et le choix d'afficher ou de masquer les chances. La personne qui l'ouvre retrouve la même roue, prête à être lancée.",
+    a: "Cliquez sur « Partager ». La fenêtre crée un lien court qui garde une copie de votre roue : les parts, leurs pourcentages, le nombre de gagnants, les quantités et le choix d'afficher ou de masquer les chances. La personne qui l'ouvre retrouve la même roue, prête à être lancée. Le lien n'est publié nulle part, et dans Discord ou WhatsApp il affiche le titre et les parts de la roue. Vous préférez que rien ne soit enregistré ? Choisissez « Copier un lien qui n'enregistre rien » : un lien plus long, qui contient la roue elle-même.",
   },
   {
     q: "Puis-je tirer plusieurs gagnants ?",
@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: "Qu'est-ce qu'un tirage au sort pondéré ?",
-    a: "C'est un tirage où les participants n'ont pas tous la même chance. Chacun reçoit un poids ou un pourcentage, et sa probabilité de gagner lui est proportionnelle. Si Alice a un poids de 3 et Bob un poids de 1, Alice gagne 75 % du temps et Bob 25 %. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
+    a: "C'est un tirage où les participants n'ont pas tous la même chance. Ici, chacun reçoit un pourcentage : avec Alice à 75 % et Bob à 25 %, Alice gagne en moyenne trois tirages sur quatre, là où un tirage ordinaire leur donnerait 50 % chacun. On s'en sert pour les concours avec participations bonus, les tombolas où l'on peut acheter plusieurs billets et les tables de butin des jeux.",
   },
 ];
 const FAQ_MORE = [
@@ -72,7 +72,7 @@ const FAQ_MORE = [
   },
   {
     q: "Puis-je importer ma liste depuis un tableur ?",
-    a: "Oui. Ouvrez « Import / export », choisissez « Coller une liste » et collez vos lignes depuis Excel ou Google Sheets. Les formats « Gros lot 5 % », « Alice, 3 », « Alice : 3 », « Alice (3) » et la tabulation sont reconnus. Une ligne sans nombre reçoit la valeur 1.",
+    a: "Oui. Ouvrez « Import / export », choisissez « Coller une liste » et collez une part par ligne, avec son pourcentage après le nom (« Gros lot 5 % », « Marie, 40 », « Marie (40) »), ou des colonnes copiées depuis Excel ou Google Sheets ; « Choisir un fichier » lit les fichiers CSV, TXT et Excel. Des nombres dont le total ne fait pas 100, comme des billets, sont convertis en pourcentages aux mêmes proportions.",
   },
   {
     q: "Le hasard est-il vraiment cryptographique ?",
@@ -80,11 +80,11 @@ const FAQ_MORE = [
   },
   {
     q: "Quelle différence avec le mode pondéré de Wheel of Names ?",
-    a: "Wheel of Names gère aussi les poids et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chances affichées ou masquées sur la roue, répartitions en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire.",
+    a: "Wheel of Names gère aussi les poids, dans son mode avancé, et utilise comme nous crypto.getRandomValues(). Ici, tout est pensé pour le tirage pondéré : saisie directe en pourcentages, décimales, chances affichées ou masquées sur la roue, lots en quantité limitée, répartitions en un clic, plusieurs gagnants sans remise et simulation de 10 000 tirages conclue par un test du khi-deux. Aucun compte n'est nécessaire. Voir le <a class="link-ink" href="/alternative-wheel-of-names">comparatif complet</a>.",
   },
   {
     q: "Mes données sont-elles envoyées à un serveur ?",
-    a: "Non. La liste, les pourcentages et le nombre de gagnants restent dans votre navigateur, dans son stockage local, pour que vous les retrouviez en rechargeant la page ; les tirages se font sur votre appareil. Le lien de partage contient la configuration elle-même : rien n'est enregistré en ligne.",
+    a: "Pas sans votre accord. La liste, les pourcentages et le nombre de gagnants restent dans votre navigateur, dans son stockage local, pour que vous les retrouviez en rechargeant la page ; les tirages se font sur votre appareil. Seul le partage envoie une copie : le lien court de la fenêtre « Partager » garde votre roue pour que d'autres l'ouvrent (il n'est publié nulle part), et « Copier un lien qui n'enregistre rien » évite même cela.",
   },
   {
     q: "Cet outil suffit-il pour un jeu-concours en France ?",
@@ -179,26 +179,26 @@ const EXAMPLES = [
 ];
 
 const HOW = [
-  "Un tirage pondéré attribue à chaque participant une probabilité proportionnelle à son poids, au lieu d'une probabilité égale pour tous. Si Alice a un poids de 3, Bob 1 et Carol 1, la roue est divisée en segments de tailles 3/5, 1/5 et 1/5 : les chances d'Alice sont de 60 %, celles de Bob et de Carol de 20 % chacune.",
-  "Real Wheel Picker calcule cela par échantillonnage selon la fonction de répartition inverse : somme des poids, génération d'un nombre aléatoire de 53 bits avec <code>window.crypto.getRandomValues()</code>, mise à l'échelle dans l'intervalle [0, somme), puis parcours des entrées en cumulant leurs poids jusqu'à dépasser la valeur tirée. Le gagnant est tiré d'abord, par cette seule fonction ; la roue reçoit ensuite la part sur laquelle s'arrêter. Les chances sont donc les mêmes, que la roue les affiche ou les masque.",
+  "Un tirage pondéré donne à chaque participant sa propre probabilité, au lieu de la même pour tous. Avec Alice à 60 %, Bob à 20 % et Carol à 20 %, la roue est divisée en segments de 3/5, 1/5 et 1/5 du cercle, et Alice gagne en moyenne trois tirages sur cinq.",
+  "Real Wheel Picker calcule cela par échantillonnage selon la fonction de répartition inverse : somme des chances, génération d'un nombre aléatoire de 53 bits avec <code>window.crypto.getRandomValues()</code>, mise à l'échelle dans l'intervalle [0, somme), puis parcours des entrées en cumulant leurs chances jusqu'à dépasser la valeur tirée. Le gagnant est tiré d'abord, par cette seule fonction ; la roue reçoit ensuite la part sur laquelle s'arrêter. Les chances sont donc les mêmes, que la roue les affiche ou les masque.",
 ];
 
 const USES = [
   {
     title: "Concours avec participations bonus",
-    text: "« J'aime = 1 participation, partage = +1, identifier un ami = +1 ». Le poids de chaque participant correspond aux participations gagnées. Avec « Afficher les chances », la roue dessine les segments proportionnels, et vous pouvez vérifier le calcul avec le simulateur avant le direct.",
+    text: "« J'aime = 1 participation, partage = +1, identifier un ami = +1 ». Tapez le nombre de participations de chacun dans la colonne des %, puis « Ajuster à 100 % » : la roue les convertit en pourcentages aux mêmes proportions, et le simulateur vérifie le calcul avant le direct.",
   },
   {
     title: "Tombolas avec billets multiples",
-    text: "Quelqu'un a acheté 5 billets ? Poids 5. Un seul billet ? Poids 1. Une ligne par personne, sans noms en double qui encombrent la roue : le segment est proportionnel au nombre de billets.",
+    text: "Cinq billets ? Tapez 5. Un seul ? Tapez 1. Puis « Ajuster à 100 % » convertit les billets en pourcentages. Une ligne par personne, sans noms en double qui encombrent la roue : chaque part est proportionnelle aux billets achetés.",
   },
   {
     title: "Récompenses fidélité et paliers",
-    text: "Bronze ×1, argent ×3, or ×9 : donnez à chaque membre le poids de son palier. La répartition « Or, argent, bronze » (dans « Plus d'options ») applique ces valeurs à tour de rôle, ligne après ligne. Pour Patreon, les abonnés ou tout programme de fidélité qui promet plus de chances aux membres anciens.",
+    text: "Dans « Plus d'options », « Répartir les chances » propose « Or, argent, bronze » : les lignes reçoivent tour à tour 9, 3 et 1 parts, si bien qu'un membre Or a neuf fois la chance d'un membre Bronze. Pour Patreon, les abonnés ou tout programme de fidélité qui promet plus de chances aux membres anciens.",
   },
   {
     title: "Ordre de draft sportif",
-    text: "Répartition « En escalier » : listez les équipes de la dernière à la première du classement. La dernière reçoit le poids le plus fort (5 sur 5 équipes), et ainsi de suite jusqu'à 1 pour le champion. Tirage en visio, capture d'écran, publication.",
+    text: "Répartition « En escalier » : listez les équipes de la dernière à la première du classement. Avec 5 équipes, la dernière reçoit 5 parts, la suivante 4, et ainsi de suite jusqu'à 1 pour le champion, soit environ 33 %, 27 %, 20 %, 13 % et 7 %. Tirage en visio, capture d'écran, publication.",
   },
   {
     title: "Simulations probabilistes",
@@ -206,14 +206,14 @@ const USES = [
   },
   {
     title: "Répartition de tâches inégale",
-    text: "Quelqu'un a moitié moins de charge cette semaine ? Poids 2. Vient de finir un gros projet ? Poids 0,5. Un tirage pour répartir les tâches sans formules complexes.",
+    text: "Quelqu'un a moitié moins de charge cette semaine ? Donnez-lui 20 % là où les autres ont 10 %. Vient de finir un gros projet ? 5 %. Un tirage pour répartir les tâches sans tableur.",
   },
 ];
 
 const VERIFY = [
   "La plupart des tirages en ligne vous demandent de les croire sur parole. Ici, vous pouvez vérifier. Dans l'outil ci-dessus, activez <strong>Afficher les chances</strong> sous la roue, ouvrez la vue <strong>Simulateur</strong> et cliquez sur <strong>Lancer 10 000 tirages</strong>.",
   "L'outil effectue 10 000 tirages avec vos réglages, compte combien de fois chaque part est sortie, compare ce nombre à celui qu'on attend et calcule un test du khi-deux. Si la valeur p dépasse 0,05, la répartition obtenue est conforme aux chances déclarées au seuil statistique habituel. Votre public peut refaire le test lui-même.",
-  "Exemple pour les poids [Alice : 3, Bob : 1, Carol : 1] :",
+  "Exemple avec Alice à 60 %, Bob à 20 % et Carol à 20 % :",
 ];
 const VERIFY_ROWS = [
   "Alice — observé 6 042, attendu 6 000 (écart +0,7 %)",
