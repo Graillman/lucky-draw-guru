@@ -6,6 +6,16 @@
 // lib/wheel/core.ts; proofs: lib/wheel/fair.ts (protocol v2: one seed per
 // draw, a salt from the server with the public record); records:
 // lib/drawRecords.ts.
+//
+// On a computer's first screen it has the frame of the other tool pages
+// (styles/fantasy-pro.css): the board on the left (the draw's name and the
+// full-screen button in its head; how a draw goes, then the names drawn,
+// newest first, with Copy and CSV), the wheel, and the panel on the right
+// (the list and the settings, the launch button in its foot), two cards with
+// the same top, bottom, head and foot. A phone keeps its order: the name of
+// the draw, the wheel, the cards (the results in theirs).
+import { resultWords } from '@/i18n/resultWords';
+import { shareWords } from '@/i18n/share';
 interface Props { lang?: 'en' | 'fr' }
 const { lang = 'fr' } = Astro.props;
 const STR = {
@@ -42,6 +52,14 @@ const STR = {
     lessAlts: 'Moins de suppléants',
     moreAlts: 'Plus de suppléants',
     spinAria: 'Lancer le tirage',
+    doneShort: 'Tirage terminé',
+    boardSteps: ['Collez la liste des participants, un par ligne.', 'Tirez les gagnants, puis les suppléants, un par un.', 'Chaque nom tiré s’affiche ici.'],
+    boardWait: 'Les noms tirés s’afficheront ici.',
+    keySpace: 'Espace',
+    keyDraw: 'pour tirer',
+    keyFull: 'pour le plein écran',
+    colName: 'Participant',
+    colResult: 'Résultat',
     hub: 'TIRER',
     fullscreen: 'Plein écran',
     exitFullscreen: 'Quitter le plein écran',
@@ -162,6 +180,14 @@ const STR = {
     lessAlts: 'Fewer alternates',
     moreAlts: 'More alternates',
     spinAria: 'Start the draw',
+    doneShort: 'Draw complete',
+    boardSteps: ['Paste the list of entrants, one per line.', 'Draw the winners, then the alternates, one at a time.', 'Each name drawn shows up here.'],
+    boardWait: 'The names drawn will show here.',
+    keySpace: 'Space',
+    keyDraw: 'to draw',
+    keyFull: 'for full screen',
+    colName: 'Entrant',
+    colResult: 'Result',
     hub: 'DRAW',
     fullscreen: 'Full screen',
     exitFullscreen: 'Exit full screen',
@@ -250,7 +276,8 @@ const STR = {
     pct: '{x}%',
   },
 };
-const T = STR[lang] ?? STR.en;
+// (the words of the results' buttons are the site's: the share window's Copy, the results' CSV)
+const T = { ...(STR[lang] ?? STR.en), copy: shareWords(lang).copy, copied: shareWords(lang).copied, csv: resultWords(lang).csv };
 ---
 <section class="pd fs-box" id="pd-app" data-lang={lang} data-strings={JSON.stringify(T)}>
   <div class="pd-verify" id="pd-verify" hidden>
@@ -268,18 +295,50 @@ const T = STR[lang] ?? STR.en;
     <details class="pd-verify-more"><summary id="pd-vListSum"></summary><ol class="pd-names-list" id="pd-vNames"></ol></details>
   </div>
 
-  <div class="pd-console fs-stage" id="pd-console">
-    <div class="pd-stagecol">
-      <div class="pd-stagehead">
-        <div class="pd-stagehead-text">
-          <p class="pd-live-title" id="pd-liveTitle">{T.defaultTitle}</p>
-          <p class="pd-live-meta" id="pd-liveMeta"></p>
+  <div class="pd-console" id="pd-console">
+    {/* The board (on a computer, left of the wheel: styles/fantasy-pro.css).
+        Its head is the draw's name and the full-screen button, over the wheel
+        on a phone and on the stage; its body and foot are the computer's. */}
+    <aside class="pd-board ws-board" aria-labelledby="pd-liveTitle">
+      <div class="ws-board-card">
+        <div class="ws-board-head pd-stagehead">
+          <div class="pd-stagehead-text">
+            <h2 class="pd-live-title" id="pd-liveTitle">{T.defaultTitle}</h2>
+            <p class="pd-live-meta" id="pd-liveMeta"></p>
+          </div>
+          <button type="button" class="pd-icon" id="pd-full" aria-label={T.fullscreen} title={T.fullscreen}>
+            <svg class="pd-ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+            <svg class="pd-ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+          </button>
         </div>
-        <button type="button" class="pd-icon" id="pd-full" aria-label={T.fullscreen} title={T.fullscreen}>
-          <svg class="pd-ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-          <svg class="pd-ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
-        </button>
+        <div class="ws-board-body">
+          <ol class="ws-steps" id="pd-bSteps" role="list">
+            {T.boardSteps.map((step) => <li><p>{step}</p></li>)}
+          </ol>
+          <div class="board-res">
+            <p class="board-res-title"><span id="pd-bTitle">{T.results}</span><span class="ws-count" id="pd-bCount" hidden></span></p>
+            <div class="board-res-wait" id="pd-bWait"><i aria-hidden="true"></i><small>{T.boardWait}</small></div>
+            <ol class="ws-draws" id="pd-bList" role="list" aria-labelledby="pd-bTitle" hidden></ol>
+            <div class="ws-board-tools" id="pd-bTools" role="group" aria-labelledby="pd-bTitle" hidden>
+              <button type="button" id="pd-bCopy">
+                <svg class="board-ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                <svg class="board-ico-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <span aria-live="polite">{T.copy}</span>
+              </button>
+              <button type="button" id="pd-bCsv" aria-label={T.csv} title={T.csv}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ws-board-foot">
+          <p class="pd-keys"><kbd>{T.keySpace}</kbd> {T.keyDraw} <span aria-hidden="true">·</span> <kbd>F</kbd> {T.keyFull}</p>
+        </div>
       </div>
+    </aside>
+
+    <div class="pd-stagecol fs-stage">
       <div class="pd-stage" id="pd-stage">
         <canvas id="pd-wheel" aria-hidden="true"></canvas>
         <canvas id="pd-fx" aria-hidden="true"></canvas>
@@ -299,83 +358,94 @@ const T = STR[lang] ?? STR.en;
       <p class="pd-commit"><span>{T.commitLabel}</span> <code id="pd-commit">…</code><span class="pd-commit-proof" id="pd-commitProof" hidden><span aria-hidden="true">·</span> {T.proofShort} <a id="pd-commitLink" href="" target="_blank" rel="noopener"></a></span></p>
     </div>
 
-    <div class="pd-rail">
-      <section class="pd-card">
-        <h3 class="pd-h">{T.participants} <span id="pd-count"></span></h3>
-        <textarea id="pd-names" aria-label={T.namesAria} placeholder={T.namesPh} spellcheck="false"></textarea>
-        <p class="pd-note" id="pd-chance"></p>
-        <p class="pd-note pd-warn" id="pd-dupes" hidden><span id="pd-dupesText"></span> <button type="button" class="pd-link" id="pd-dedupe">{T.dedupe}</button></p>
-        <p class="pd-note" id="pd-frozen" hidden>{T.frozen}</p>
-        <p class="pd-note pd-warn" id="pd-fileNote" role="status" hidden></p>
-        <div class="pd-imports">
-          <button type="button" class="pd-link" id="pd-file">{T.fileImport}</button>
-          <input type="file" id="pd-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-          <a class="pd-link" href={T.igHref}>{T.igImport}</a>
-        </div>
-      </section>
-
-      <section class="pd-card">
-        <h3 class="pd-h">{T.setup}</h3>
-        <label class="pd-field"><span>{T.drawTitle}</span><input id="pd-title" type="text" maxlength="80" placeholder={T.drawTitlePh} autocomplete="off" /></label>
-        <label class="pd-field"><span>{T.organizer} <small>({T.optional})</small></span><input id="pd-org" type="text" maxlength="80" placeholder={T.organizerPh} autocomplete="organization" /></label>
-        <div class="pd-line">
-          <span>{T.winners}</span>
-          <span class="pd-step"><button type="button" data-k="n" data-d="-1" aria-label={T.lessWinners}>−</button><b id="pd-n">1</b><button type="button" data-k="n" data-d="1" aria-label={T.moreWinners}>+</button></span>
-        </div>
-        <div class="pd-line">
-          <span>{T.alternates}<small>{T.altHelp}</small></span>
-          <span class="pd-step"><button type="button" data-k="a" data-d="-1" aria-label={T.lessAlts}>−</button><b id="pd-a">0</b><button type="button" data-k="a" data-d="1" aria-label={T.moreAlts}>+</button></span>
-        </div>
-        <p class="pd-note pd-warn" id="pd-setupWarn" hidden></p>
-      </section>
-
-      <section class="pd-card pd-proof" id="pd-proof">
-        <label class="pd-proof-head" for="pd-optRecord"><span class="pd-h">{T.record}</span><input type="checkbox" class="pd-toggle" id="pd-optRecord" /></label>
-        <p class="pd-note">{T.recordHelp}</p>
-        <label class="pd-check" for="pd-optPublish"><input type="checkbox" id="pd-optPublish" disabled /><span>{T.publishList}<small>{T.publishHelp}</small></span></label>
-        <div class="pd-proof-status">
-          <p class="pd-note" id="pd-proofState" role="status">{T.recOff}</p>
-          <a class="pd-proof-url" id="pd-proofUrl" href="" target="_blank" rel="noopener" hidden></a>
-          <div class="pd-row pd-row-tight">
-            <button type="button" class="pd-btn pd-btn-ink" id="pd-register" hidden>{T.getLink}</button>
-            <button type="button" class="pd-btn" id="pd-proofCopy" hidden>{T.copyLink}</button>
+    {/* The panel (on a computer, right of the wheel): one card, its head names
+        the list, its foot holds the launch button. A phone keeps the cards. */}
+    <div class="pd-rail ws-panel">
+      <div class="ws-panel-head" aria-hidden="true">
+        <span class="pd-panel-title">{T.participants}</span>
+        <span class="pd-panel-count" id="pd-countTwin"></span>
+      </div>
+      <div class="ws-panel-body">
+        <section class="pd-card">
+          <h3 class="pd-h pd-head-twin">{T.participants} <span id="pd-count"></span></h3>
+          <textarea id="pd-names" aria-label={T.namesAria} placeholder={T.namesPh} spellcheck="false"></textarea>
+          <p class="pd-note" id="pd-chance"></p>
+          <p class="pd-note pd-warn" id="pd-dupes" hidden><span id="pd-dupesText"></span> <button type="button" class="pd-link" id="pd-dedupe">{T.dedupe}</button></p>
+          <p class="pd-note" id="pd-frozen" hidden>{T.frozen}</p>
+          <p class="pd-note pd-warn" id="pd-fileNote" role="status" hidden></p>
+          <div class="pd-imports">
+            <button type="button" class="pd-link" id="pd-file">{T.fileImport}</button>
+            <input type="file" id="pd-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            <a class="pd-link" href={T.igHref}>{T.igImport}</a>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="pd-card pd-results" id="pd-results" hidden>
-        <h3 class="pd-h">{T.results}</h3>
-        <ol class="pd-reslist" id="pd-resList"></ol>
-        <div class="pd-resproof" id="pd-resProof" hidden>
-          <p class="pd-note" id="pd-resProofText" role="status"></p>
-          <a class="pd-proof-url" id="pd-resProofUrl" href="" target="_blank" rel="noopener" hidden></a>
-          <div class="pd-row pd-row-tight">
-            <button type="button" class="pd-btn pd-btn-ink" id="pd-resProofCopy" hidden>{T.copyLink}</button>
-            <button type="button" class="pd-btn" id="pd-resProofRetry" hidden>{T.retry}</button>
+        <section class="pd-card">
+          <h3 class="pd-h">{T.setup}</h3>
+          <label class="pd-field"><span>{T.drawTitle}</span><input id="pd-title" type="text" maxlength="80" placeholder={T.drawTitlePh} autocomplete="off" /></label>
+          <label class="pd-field"><span>{T.organizer} <small>({T.optional})</small></span><input id="pd-org" type="text" maxlength="80" placeholder={T.organizerPh} autocomplete="organization" /></label>
+          <div class="pd-line">
+            <span>{T.winners}</span>
+            <span class="pd-step"><button type="button" data-k="n" data-d="-1" aria-label={T.lessWinners}>−</button><b id="pd-n">1</b><button type="button" data-k="n" data-d="1" aria-label={T.moreWinners}>+</button></span>
           </div>
-        </div>
-        <div class="pd-row">
-          <button type="button" class="pd-btn pd-btn-ink" id="pd-story">{T.story}</button>
-          <button type="button" class="pd-btn" id="pd-link">{T.link}</button>
-          <button type="button" class="pd-btn" id="pd-new">{T.newDraw}</button>
-        </div>
-        <p class="pd-note" id="pd-linkOut" hidden></p>
-      </section>
+          <div class="pd-line">
+            <span>{T.alternates}<small>{T.altHelp}</small></span>
+            <span class="pd-step"><button type="button" data-k="a" data-d="-1" aria-label={T.lessAlts}>−</button><b id="pd-a">0</b><button type="button" data-k="a" data-d="1" aria-label={T.moreAlts}>+</button></span>
+          </div>
+          <p class="pd-note pd-warn" id="pd-setupWarn" hidden></p>
+        </section>
 
-      <section class="pd-card">
-        <h3 class="pd-h">{T.fairTitle}</h3>
-        <p class="pd-note">{T.fairText}</p>
-        <dl class="pd-kv">
-          <dt>{T.commitLabel}</dt><dd id="pd-fCommit">…</dd>
-          <dt>{T.saltLabel}</dt><dd id="pd-fSalt">{T.saltNone}</dd>
-          <dt>{T.seedLabel}</dt><dd id="pd-fSeed">{T.seedPending}</dd>
-        </dl>
-        <p class="pd-note">{T.commitHint}</p>
-        <button type="button" class="pd-btn" id="pd-test">{T.test}</button>
-        <p class="pd-note pd-ok" id="pd-testOut" hidden></p>
-      </section>
+        <section class="pd-card pd-proof" id="pd-proof">
+          <label class="pd-proof-head" for="pd-optRecord"><span class="pd-h">{T.record}</span><input type="checkbox" class="pd-toggle" id="pd-optRecord" /></label>
+          <p class="pd-note">{T.recordHelp}</p>
+          <label class="pd-check" for="pd-optPublish"><input type="checkbox" id="pd-optPublish" disabled /><span>{T.publishList}<small>{T.publishHelp}</small></span></label>
+          <div class="pd-proof-status">
+            <p class="pd-note" id="pd-proofState" role="status">{T.recOff}</p>
+            <a class="pd-proof-url" id="pd-proofUrl" href="" target="_blank" rel="noopener" hidden></a>
+            <div class="pd-row pd-row-tight">
+              <button type="button" class="pd-btn pd-btn-ink" id="pd-register" hidden>{T.getLink}</button>
+              <button type="button" class="pd-btn" id="pd-proofCopy" hidden>{T.copyLink}</button>
+            </div>
+          </div>
+        </section>
 
-      <label class="pd-card pd-sw" for="pd-optSound"><span>{T.sound}</span><input type="checkbox" id="pd-optSound" checked /></label>
+        <section class="pd-card pd-results" id="pd-results" hidden>
+          <h3 class="pd-h">{T.results}</h3>
+          <ol class="pd-reslist" id="pd-resList"></ol>
+          <div class="pd-resproof" id="pd-resProof" hidden>
+            <p class="pd-note" id="pd-resProofText" role="status"></p>
+            <a class="pd-proof-url" id="pd-resProofUrl" href="" target="_blank" rel="noopener" hidden></a>
+            <div class="pd-row pd-row-tight">
+              <button type="button" class="pd-btn pd-btn-ink" id="pd-resProofCopy" hidden>{T.copyLink}</button>
+              <button type="button" class="pd-btn" id="pd-resProofRetry" hidden>{T.retry}</button>
+            </div>
+          </div>
+          <div class="pd-row">
+            <button type="button" class="pd-btn pd-btn-ink" id="pd-story">{T.story}</button>
+            <button type="button" class="pd-btn" id="pd-link">{T.link}</button>
+            <button type="button" class="pd-btn" id="pd-new">{T.newDraw}</button>
+          </div>
+          <p class="pd-note" id="pd-linkOut" hidden></p>
+        </section>
+
+        <section class="pd-card">
+          <h3 class="pd-h">{T.fairTitle}</h3>
+          <p class="pd-note">{T.fairText}</p>
+          <dl class="pd-kv">
+            <dt>{T.commitLabel}</dt><dd id="pd-fCommit">…</dd>
+            <dt>{T.saltLabel}</dt><dd id="pd-fSalt">{T.saltNone}</dd>
+            <dt>{T.seedLabel}</dt><dd id="pd-fSeed">{T.seedPending}</dd>
+          </dl>
+          <p class="pd-note">{T.commitHint}</p>
+          <button type="button" class="pd-btn" id="pd-test">{T.test}</button>
+          <p class="pd-note pd-ok" id="pd-testOut" hidden></p>
+        </section>
+
+        <label class="pd-card pd-sw" for="pd-optSound"><span>{T.sound}</span><input type="checkbox" id="pd-optSound" checked /></label>
+      </div>
+      <div class="ws-panel-foot">
+        <button type="button" class="pd-launch" id="pd-launch">{T.spinAria}</button>
+      </div>
     </div>
   </div>
 </section>
@@ -550,6 +620,7 @@ import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSep
 import { readListFile } from '../lib/importList';
 import { createCommitter, cryptoUnit, pick, encodeCert, decodeCert, verifyCert, verifyCertV2, decide, fromHex, toHex, shortCode, canonicalNames, listFingerprint, drawPicks, NO_SALT, type AnyCert, type Cert, type CertV2, type ListItem } from '../lib/wheel/fair';
 import { registerDraw, revealDraw, proofPath } from '../lib/drawRecords';
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, type BoardLine } from '../lib/boardResults';
 
 const root = document.getElementById('pd-app') as HTMLElement | null;
 if (root) init(root);
@@ -576,8 +647,8 @@ function init(root: HTMLElement): void {
     /** start of the session: the server's time once registered */
     t: number; title: string; org: string; n: number; a: number;
     list: ListItem[]; names: string[]; remaining: ListItem[];
-    /** names drawn: winners, then alternates */
-    draws: string[];
+    /** names drawn: winners, then alternates; when each came, and the colour of its slice (the board) */
+    draws: string[]; at: number[]; colors: string[];
     seed: string; commit: string; listHash: string; salt: string;
     id: string; created: string; record: RecordState; publish: boolean;
     /** every draw of the session, fixed at the first spin (after the salt, if any) */
@@ -786,6 +857,7 @@ function init(root: HTMLElement): void {
   let listTimer = 0;
   function refreshCount(n: number): void {
     $('count').textContent = countText(n);
+    $('countTwin').textContent = countText(n);
     $('chance').textContent = n >= 2 ? fill(T.chance, { n: n.toLocaleString(lang), p: pct(100 / n) }) : T.needTwo;
     refreshSetup(n); refreshMeta(n);
   }
@@ -883,7 +955,7 @@ function init(root: HTMLElement): void {
     const list = readNames().map((x): ListItem => [x, 1]);
     const s: Session = {
       t: Date.now(), title: title.value.trim(), org: org.value.trim(), n: nWinners, a: nAlts,
-      list, names: list.map(([x]) => x), remaining: list.slice(), draws: [],
+      list, names: list.map(([x]) => x), remaining: list.slice(), draws: [], at: [], colors: [],
       seed: '', commit: '', listHash: '', salt: NO_SALT, id: '', created: '', record: 'idle', publish: publishBox.checked,
       picks: null, ready: Promise.resolve(), reveal: 'no',
     };
@@ -927,7 +999,7 @@ function init(root: HTMLElement): void {
     const s = session; if (!s) return;
     const [label] = s.remaining[index];
     const k = s.draws.length, drawnFrom = s.remaining.length;
-    s.draws.push(label);
+    s.draws.push(label); s.at.push(Date.now()); s.colors.push(wheel.entries()[index]?.color ?? '');
     s.remaining = s.remaining.slice(0, index).concat(s.remaining.slice(index + 1));
     showResult(capFor(k, s.n, s.a), label, fill(T.resNote, { n: drawnFrom.toLocaleString(lang) }));
     if (isComplete()) {
@@ -967,6 +1039,7 @@ function init(root: HTMLElement): void {
     if (session) committer.renew();
     session = null; replay = null; hideResult(); wheel.resetResult();
     $('results').hidden = true; $('linkOut').hidden = true; $('fSeed').textContent = T.seedPending;
+    renderBoard();
     lockList(false); refreshList();
   }
 
@@ -993,6 +1066,7 @@ function init(root: HTMLElement): void {
     card.classList.remove('show');
   }
   function refreshMeta(count?: number): void {
+    renderLaunch();
     const meta = $('liveMeta');
     if (replay) { meta.textContent = fill(T.vMeta, { date: fmtDate(replay.cert.t), n: replay.cert.l.length.toLocaleString(lang) }); return; }
     if (session && session.record === 'busy') { meta.textContent = T.metaRegistering; return; }
@@ -1015,6 +1089,56 @@ function init(root: HTMLElement): void {
     $('results').hidden = false;
     const done = isComplete();
     ($('story') as HTMLButtonElement).disabled = !done; ($('link') as HTMLButtonElement).disabled = !done || !s.seed;
+    renderBoard();
+  }
+
+  /* ---------- the board (a computer, left of the wheel) ---------- */
+  // How a draw goes, until the first name; then the names drawn, newest first:
+  // the draw's number, the colour of the slice, the name, winner or alternate,
+  // the hour. Copy writes them as text, CSV as a file, oldest first (lib/boardResults).
+  const loc = boardLocale(lang);
+  const boardLines = (s: Session): BoardLine[] => s.draws.map((w, k) => ({ n: k + 1, cells: [w, capFor(k, s.n, s.a)] }));
+  function renderBoard(): void {
+    const s = session, n = s ? s.draws.length : 0;
+    $('bSteps').hidden = n > 0; $('bWait').hidden = n > 0;
+    $('bList').hidden = n === 0; $('bTools').hidden = n === 0;
+    const count = $('bCount'); count.hidden = n === 0; count.textContent = String(n);
+    const ol = $('bList'); ol.textContent = '';
+    if (!s) return;
+    for (let k = n - 1; k >= 0; k--) {
+      const li = document.createElement('li'); li.className = 'ws-draw';
+      const num = document.createElement('span'); num.className = 'ws-draw-n'; num.textContent = String(k + 1);
+      const name = document.createElement('span'); name.className = 'ws-draw-name';
+      const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true'); if (s.colors[k]) dot.style.background = s.colors[k];
+      const cap = document.createElement('span'); cap.className = 'ws-draw-note'; cap.textContent = capFor(k, s.n, s.a);
+      name.append(dot, s.draws[k], cap);
+      const at = document.createElement('time'); at.className = 'ws-draw-meta'; at.dateTime = new Date(s.at[k]).toISOString(); at.textContent = boardTime(s.at[k], loc);
+      li.append(num, name, at); ol.appendChild(li);
+    }
+  }
+  let copiedTimer = 0;
+  $('bCopy').addEventListener('click', () => {
+    const s = session; if (!s || !s.draws.length) return;
+    const btn = $('bCopy'), label = btn.querySelector('span') as HTMLElement;
+    void navigator.clipboard?.writeText(boardText(boardLines(s))).then(() => {
+      btn.classList.add('is-copied'); label.textContent = T.copied;
+      clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => { btn.classList.remove('is-copied'); label.textContent = T.copy; }, 1800);
+    }).catch(() => {});
+  });
+  $('bCsv').addEventListener('click', () => { const s = session; if (s && s.draws.length) downloadCsv(boardCsv([T.colName, T.colResult], boardLines(s), loc)); });
+
+  /* ---------- the launch button (the panel's foot, on a computer) ---------- */
+  // What the hub and the result card do next: start the draw, draw the next
+  // winner or alternate; nothing once the last name is out.
+  function renderLaunch(): void {
+    const b = $<HTMLButtonElement>('launch');
+    let text = T.spinAria, off = ($('spin') as HTMLButtonElement).disabled;
+    if (replay) { text = T.vNext; off = isComplete(); }
+    else if (session && isComplete()) { text = T.doneShort; off = true; }
+    else if (session && session.draws.length) { const k = session.draws.length; text = k < session.n ? fill(T.nextWinner, { k: k + 1 }) : fill(T.nextAlt, { k: k - session.n + 1 }); }
+    setText(b, text);
+    b.disabled = off;
   }
   const fmtDate = (t: number) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(t)); } catch (e) { return new Date(t).toLocaleString(); } };
   const fmtDay = (iso: string) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(iso)); } catch (e) { return iso.slice(0, 10); } };
@@ -1116,7 +1240,9 @@ function init(root: HTMLElement): void {
   $('link').addEventListener('click', copyLink);
   $('toCert').addEventListener('click', () => {
     const go = () => {
-      $('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // (on a computer's first screen the card is in the panel, which scrolls: the page stays where it is)
+      const twin = document.documentElement.classList.contains('fs') && matchMedia('(min-width: 1024px)').matches;
+      $('results').scrollIntoView({ behavior: 'smooth', block: twin ? 'nearest' : 'center' });
       const link = $<HTMLButtonElement>('link'); (link.disabled ? $('story') : link).focus({ preventScroll: true });
     };
     // leave the stage first; out of real full screen, the page settles before it scrolls
@@ -1224,6 +1350,7 @@ function init(root: HTMLElement): void {
   $('spin').addEventListener('pointerdown', () => wheel.setHubDown(true));
   addEventListener('pointerup', () => wheel.setHubDown(false));
   $('next').addEventListener('click', next);
+  $('launch').addEventListener('click', spinNow);
   $('new').addEventListener('click', newDraw);
   ($('optSound') as HTMLInputElement).addEventListener('change', (e) => { soundOn = (e.target as HTMLInputElement).checked; if (soundOn) audio.ensure(); });
   if (isIOS) {   // iOS: only a real finger on a native switch makes the phone tick, so one covers the hub
