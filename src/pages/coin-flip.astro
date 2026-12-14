@@ -21,10 +21,10 @@ const description = "Flip a coin online in one tap: heads or tails at exactly 50
 const canonical = "/coin-flip";
 
 const STEPS = [
-  { title: "Call it, if you like", text: "Before the flip, pick Heads or Tails under <em>Your call</em>, or leave it on No call. The panel counts the calls you win." },
-  { title: "Tap the coin", text: "Or the Flip the coin button, or press Space. The coin rises off the felt, spins in the air and lands on heads or tails." },
-  { title: "Read the result", text: "The side facing up is the result. The panel shows heads, tails and the current streak over your last 24 flips." },
-  { title: "Flip again", text: "Each flip starts from zero: the coin does not remember the last one. <em>Start over</em> resets the tally whenever you like." },
+  { title: "Call it, if you like", text: "Pick Heads or Tails under <em>Your call</em>, or leave it on No call. The panel counts the calls you win." },
+  { title: "Tap the coin", text: "Or the Flip the coin button, or press Space. For 10, 100 or 1,000 flips in one go, use <em>Many flips at once</em>." },
+  { title: "Read the result", text: "The side that landed shows in large type under the coin, and the key says which is heads (the profile) and which is tails (the 1). The panel counts all your flips." },
+  { title: "Flip again, or open the lab", text: "Each flip starts from zero: the coin does not remember the last one. The lab, under the coin, charts the frequency of heads and exports the series." },
 ];
 
 const FACTS = [
@@ -37,30 +37,35 @@ const USES = [
   { title: "Kick-off and serve", text: "Who starts, who serves, which side to defend: the classic tie-breaker of sports." },
   { title: "Two good options", text: "Pizza or burger, this film or that one: when both are fine, the coin saves the debate." },
   { title: "Games", text: "Who plays first, whose rule applies, who picks the next game." },
-  { title: "Probability lessons", text: "Project the coin and flip it with the class. The panel shows the share of heads and tails over the last 24 flips; keep a running total on the board for 100 flips and watch it approach 50/50: the law of large numbers, live." },
+  { title: "Probability lessons", text: "Open the lab under the coin: flip 100 or 1,000 times, watch the frequency of heads settle near 0.5 inside the 95% range, then download the series as a .csv. The law of large numbers, live." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, those people
+// ask (market study, C5), in their order.
 const FAQ = [
   {
-    q: "Is this online coin flip random?",
-    a: "Yes. Each flip is drawn with crypto.getRandomValues(), the cryptographic random generator of your browser, so heads and tails each have exactly a 50% chance and nobody can predict the next result.",
+    q: "Is this online coin flip really 50/50? Could it be rigged?",
+    a: "Yes, exactly 50/50. Each flip is drawn on your device by crypto.getRandomValues(), your browser's cryptographic generator: no setting favours a side, and the coin does not remember the last flip. To see it for yourself, flip 100 or 1,000 times: the panel shows the range of a fair coin (binomial distribution), which holds at least 95% of series.",
   },
   {
-    q: "Is a real coin 50/50?",
-    a: "Almost. A flipped coin wobbles, and the wobble makes it land on the side it started on slightly more often: 50.8% of the time in a study of 350,757 flips published in 2025. Heads and tails themselves came up equally often. A real coin is fair as long as nobody knows which side was up before the flip.",
+    q: "Is a real coin toss 50/50?",
+    a: "Almost. A tossed coin lands slightly more often on the side that was up at the start: about 50.8% of the time over the 350,757 flips recorded by František Bartoš and colleagues, close to the 51% predicted by Diaconis, Holmes and Montgomery. That is not a lean toward heads or tails: if nobody knows which side was up before the flip, the two stay even. The coin on this page has no starting side: it is exactly 50/50.",
   },
   {
-    q: "What are the odds of getting heads three times in a row?",
-    a: "One in eight, or 12.5%: each flip is one chance in two, and 1/2 × 1/2 × 1/2 = 1/8. Five heads in a row is one chance in 32, ten in a row one in 1,024.",
+    q: "What are the odds of 5 or 10 heads in a row?",
+    a: "Five heads in a row from now: one chance in 32 (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Ten in a row: one in 1,024. Over a long series, though, streaks are normal: in 100 flips, a run of at least 6 identical results happens about 4 times in 5, and a run of at least 7 about half the time. After 5 heads, heads still has one chance in 2: the coin has no memory.",
   },
   {
-    q: "Should I flip a coin for a big decision?",
-    a: "It can help. In a study by economist Steven Levitt, people unsure about a big change who were told by a coin to make it were more likely to do so and happier six months later. Use the coin to break a tie between options you could both live with.",
+    q: "Which side is heads and which is tails?",
+    a: "Heads is the side with the head, the portrait; tails is the other side, the one with the value. Euro coins, the ECB explains, have a common side, which shows the value, and a national side that differs by country: the national side is usually taken as heads and the common side as tails. On this page's coin, heads shows a laurel-crowned profile and tails shows the number 1, as the key under the coin says.",
   },
   {
-    q: "Is anything stored?",
-    a: "Only your sound setting, in your browser. The flips are not saved or sent anywhere: reload the page and the tally starts again from zero.",
+    q: "How can two people flip a coin fairly at a distance?",
+    a: "On a video call, share your screen: the other person calls heads or tails before you touch the coin, then watches it land. A screenshot sent afterwards proves nothing, since anyone can flip again until they like the result; without a shared screen, ask someone you both trust to flip for you.",
+  },
+  {
+    q: "Can I flip 100 times at once, or several coins?",
+    a: "Yes. Under Many flips at once, choose 10, 100 or 1,000: each flip is drawn like a single one, and the panel counts heads and tails. Flipping 100 coins at once or one coin 100 times is the same for the count: the number of heads follows the same distribution. The lab, under the coin, charts the frequency of heads and exports the series as a .csv.",
   },
 ];
 
@@ -128,11 +133,11 @@ const jsonLd = {
         />
         <BandFacts title="When to flip a coin" items={USES} />
         <BandText
-          title="Is a real coin 50/50?"
+          title="A real coin is almost 50/50"
           tint="jade"
           paragraphs={[
-            "Almost. In 2007, mathematicians Persi Diaconis, Susan Holmes and Richard Montgomery showed that a flipped coin wobbles in the air, and that the wobble should make it land on the side it started on about 51% of the time. A team led by František Bartoš put it to the test with 350,757 flips, using coins from 46 currencies: the coins landed on their starting side 50.8% of the time. Heads and tails themselves came up equally often. The study was published in the <a href=\"https://doi.org/10.1080/01621459.2025.2516210\" rel=\"noopener\">Journal of the American Statistical Association</a> in 2025.",
-            "So a real coin is fair as long as nobody knows which side was up before the flip. The coin on this page has no starting side and no wobble: each result is drawn by your browser's cryptographic generator, exactly 50/50.",
+            "Almost. A tossed coin lands slightly more often on the side that was facing up at the start. František Bartoš and colleagues measured it over 350,757 flips: about 50.8% of the time the coin landed on its starting side, as Persi Diaconis, Susan Holmes and Richard Montgomery had <a href=\"https://www.stat.berkeley.edu/~aldous/157/Papers/diaconis_coinbias.pdf\" rel=\"noopener\">predicted</a> (about 51%). The figures come from their <a href=\"https://arxiv.org/abs/2310.04153\" rel=\"noopener\">paper</a>.",
+            "That is not a lean toward heads or toward tails: if nobody knows which side was up before the flip, the two stay even. The coin on this page has no starting side: each result is drawn by your browser's cryptographic generator, exactly 50/50.",
           ]}
         />
         <BandFaq title="Questions about flipping a coin" items={FAQ} />

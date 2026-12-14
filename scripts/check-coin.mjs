@@ -19,7 +19,9 @@
 //     are in order and end on the total.
 //  4. 1 000 000 flips with the cryptographic generator: heads and tails each
 //     about 50 % (within 0.25 point: five standard deviations).
-//  5. The page uses this draw and this band (checked in the island's source).
+//  5. The streak figures the pages quote, exactly and in 10 000 simulated
+//     series (FlipLog.longestRun).
+//  6. The page uses this draw and this band (checked in the island's source).
 // Exit code 0 when everything holds, 1 otherwise.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -198,7 +200,48 @@ for (const [name, ints] of [['crypto', cryptoRandomInts], ['seeded', seeded(2026
   ok(Math.abs(one / 100_000 - 0.5) <= 0.008, `100 000 single flips: heads ${pct(one / 100_000)}`, 'within 0.8 point (5 sd)');
 }
 
-// ── 5. The page draws with this ──────────────────────────────────────────
+// ── 5. The streaks the pages quote ───────────────────────────────────────
+// The FAQ says: 5 heads in a row = 1 in 32, 10 = 1 in 1 024; in 100 flips a
+// run of at least 6 identical results comes about 4 times in 5, at least 7
+// about half the time; the facts: in 50 flips a run of 5 or 6 is normal.
+// Exact (whole-number counting of the sequences with no such run), then
+// checked against 10 000 simulated series and FlipLog.longestRun().
+function pRun(n, k) {
+  // ways[r]: sequences so far whose last run has length r (< k), both sides
+  let ways = new Array(k).fill(0n);
+  ways[1] = 2n;
+  for (let i = 2; i <= n; i++) {
+    const next = new Array(k).fill(0n);
+    let all = 0n;
+    for (let r = 1; r < k; r++) all += ways[r];
+    next[1] = all;
+    for (let r = 1; r < k - 1; r++) next[r + 1] = ways[r];
+    ways = next;
+  }
+  const none = ways.reduce((a, b) => a + b, 0n);
+  return 1 - Number((none * 10n ** 12n) / (1n << BigInt(n))) / 1e12;
+}
+{
+  ok(2 ** -5 === 1 / 32 && 2 ** -10 === 1 / 1024, '5 heads in a row: 1 in 32; 10 in a row: 1 in 1 024');
+  const p6 = pRun(100, 6), p7 = pRun(100, 7), p5of50 = pRun(50, 5), p6of50 = pRun(50, 6);
+  ok(Math.abs(p6 - 0.8) < 0.02, `100 flips, a run of 6 or more: ${pct(p6)} ("about 4 times in 5")`);
+  ok(Math.abs(p7 - 0.5) < 0.05, `100 flips, a run of 7 or more: ${pct(p7)} ("about half the time")`);
+  ok(p5of50 > 0.8 && p6of50 > 0.5, `50 flips, a run of 5 or more: ${pct(p5of50)}, of 6 or more: ${pct(p6of50)} ("normal")`);
+  const ints = seeded(99);
+  let six = 0, seven = 0;
+  for (let i = 0; i < 10_000; i++) {
+    const log = new FlipLog();
+    log.add(drawFlips(100, ints));
+    const r = log.longestRun().length;
+    if (r >= 6) six++;
+    if (r >= 7) seven++;
+  }
+  const sd6 = Math.sqrt((p6 * (1 - p6)) / 10_000), sd7 = Math.sqrt((p7 * (1 - p7)) / 10_000);
+  ok(Math.abs(six / 10_000 - p6) <= 4 * sd6 && Math.abs(seven / 10_000 - p7) <= 4 * sd7,
+    `10 000 simulated series of 100: run ≥ 6 in ${pct(six / 10_000)}, ≥ 7 in ${pct(seven / 10_000)} (longestRun agrees with the exact count)`);
+}
+
+// ── 6. The page draws with this ──────────────────────────────────────────
 {
   const src = fs.readFileSync(path.join(root, 'src/components/CoinFlipperIsland.tsx'), 'utf8');
   const draws = src.split('\n').filter((l) => l.includes('drawFlips('));
