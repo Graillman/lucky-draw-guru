@@ -4,9 +4,8 @@
 //   e.g. node scripts/check-weighted-stock-ui.mjs http://127.0.0.1:8834 /tirage-au-sort-pondere
 //
 // Needs Playwright and Chrome (set PLAYWRIGHT to the module's path if it is not
-// installed in the project). The words checked are the French page's (the
-// route's language must be French for the few checks that read words; the
-// rest reads classes and numbers). What it checks:
+// installed in the project) and Node 22.18+ (it reads the words of the route's
+// language in src/i18n/weightedWords.ts). Any of the six pages. What it checks:
 //  1. Off by default: a new visitor sees the tool as it was (the four names,
 //     no quantity column); the switch waits in "More options".
 //  2. The keyboard: Tab reaches the switch, Space turns it on; Tab goes from a
@@ -36,6 +35,8 @@
 //  9. A phone (390 × 844, touch): the quantity fields are 44 px and more, the
 //     message shows where the wheel is, the reset works by touch.
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const [base = 'http://127.0.0.1:8834', route = '/tirage-au-sort-pondere'] = process.argv.slice(2);
 let chromium;
@@ -44,6 +45,11 @@ for (const mod of [process.env.PLAYWRIGHT, 'playwright', '/opt/npm-tools/node_mo
 }
 if (!chromium) { console.error('Playwright not found: set PLAYWRIGHT=/path/to/playwright/index.mjs'); process.exit(2); }
 const exe = process.env.CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+// The words of the page's language, as the page writes them.
+const LANG_OF = { '/tirage-au-sort-pondere': 'fr', '/weighted-random-picker': 'en', '/ruleta-con-porcentajes': 'es', '/roleta-com-porcentagem': 'pt', '/gluecksrad-mit-prozent': 'de', '/ruota-con-percentuali': 'it' };
+const { WEIGHTED_WORDS } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/i18n/weightedWords.ts')).href);
+const L = WEIGHTED_WORDS[LANG_OF[route.split('?')[0]] ?? 'fr'];
+const leftWords = (n) => (n === 0 ? L.lastOne : L.leftN(n));
 
 let failed = 0;
 const ok = (cond, label, detail = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); if (!cond) failed++; };
@@ -194,7 +200,7 @@ console.log('\n2. The keyboard path');
     help: [...document.querySelectorAll('.wp-row .wp-qty')].every((i) => (i.getAttribute('aria-describedby') ?? '').split(' ').some((id) => document.getElementById(id)?.textContent.length > 5)),
     empty: [...document.querySelectorAll('.wp-row .wp-qty')].every((i) => i.value === '' && i.placeholder === '∞'),
   }));
-  ok(fields.n === 3 && fields.head === 'Quantité' && fields.names[0] === 'Quantité de Gros lot' && fields.help && fields.empty,
+  ok(fields.n === 3 && fields.head === L.qtyHead && fields.names[0] === L.qtyAria('Gros lot') && fields.help && fields.empty,
     'each line gets its quantity field, empty (no limit), named aloud, with its word over the column', `${fields.names.join(' · ')}; over the column: ${fields.head}`);
   // Tab from a name goes to its quantity, then to its percentage
   await p.focus('.wp-row:nth-child(1) .wp-name');
@@ -245,7 +251,7 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
     const name = t.names[0];
     if (t.under === name) landed++; else console.log(`      spin ${wins}: ticket "${name}", under the pointer "${t.under}"`);
     left[name]--;
-    const want = left[name] === 0 ? 'Dernier exemplaire !' : `Il en reste ${left[name]}`;
+    const want = leftWords(left[name]);
     if (t.note.split('\n')[0] === want) notesOk++; else console.log(`      spin ${wins}: note "${t.note}", expected "${want}"`);
     const during = await rows(p);
     if (!firstOut && during.some((x) => x.out)) {
@@ -259,9 +265,9 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
       const sum = ins.reduce((a, x) => a + x.pct, 0);
       ok(!(firstOut in onWheel) && ins.every((x) => x.name in onWheel), `"${firstOut}" ran out: once the ticket is closed it has left the wheel; the others are on it`, JSON.stringify(onWheel));
       const outRow = after.find((x) => x.name === firstOut);
-      ok(outRow.out && outRow.qty === '0' && outRow.tag === 'Épuisé', 'it stays in the list, greyed, sold out, with 0', `${outRow.name}: ${outRow.qty}, "${outRow.tag}"`);
+      ok(outRow.out && outRow.qty === '0' && outRow.tag === L.soldOut, 'it stays in the list, greyed, sold out, with 0', `${outRow.name}: ${outRow.qty}, "${outRow.tag}"`);
       ok(after.every((x) => (x.out ? x.p === 0 : near(x.p, (x.pct / sum) * 100, 0.01))), 'the chance bars of the others are their percentages over their total', after.map((x) => `${x.name} ${x.p.toFixed(2)} %`).join(' · '));
-      ok(s.note === 'Les chances des parts restantes sont recalculées.' && s.refill, 'one line under the total says so; "Reset quantities" is offered', s.note ?? '');
+      ok(s.note === L.recomputed && s.refill, 'one line under the total says so; "Reset quantities" is offered', s.note ?? '');
       // 4. odds hidden: equal-looking slices, a true caption; odds shown: slices sized by the recomputed chances
       const equalLeft = ins.every((x) => x.pct === ins[0].pct);
       const shares = Object.values(onWheel);
@@ -286,9 +292,9 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
       const won = ins.find((x) => x.name === t2.names[0]);
       left[won.name]--;
       if (t2.under === won.name) landed++;
-      if (t2.note.split('\n')[0] === (left[won.name] === 0 ? 'Dernier exemplaire !' : `Il en reste ${left[won.name]}`)) notesOk++;
-      const chance = ((won.pct / sum) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
-      ok(t2.under === won.name && t2.note.split('\n')[1] === `Chance : ${chance} %`, 'odds shown: the ticket prints the recomputed chance, under what is left', t2.note.replace('\n', ' / '));
+      if (t2.note.split('\n')[0] === leftWords(left[won.name])) notesOk++;
+      const chance = ((won.pct / sum) * 100).toLocaleString(L.locale, { maximumFractionDigits: 1 });
+      ok(t2.under === won.name && t2.note.split('\n')[1] === L.chanceNote(`${chance}${L.pct}`), 'odds shown: the ticket prints the recomputed chance, under what is left', t2.note.replace('\n', ' / '));
       await click(p, '.wp-switch input');
       await p.waitForTimeout(300);
     }
@@ -299,10 +305,10 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
   const r = await rows(p);
   const s = await panel(p);
   ok(wins === total, `as many wins as the stock held (${total})`, `${wins} spins`);
-  ok(notesOk === wins, 'each ticket said what was left of that prize ("Il en reste n", "Dernier exemplaire !")', `${notesOk}/${wins}`);
+  ok(notesOk === wins, `each ticket said what was left of that prize ("${L.leftN(2)}", "${L.lastOne}")`, `${notesOk}/${wins}`);
   ok(r.every((x) => x.out && x.qty === '0') && s.gone && s.stockTotal === '0', 'everything sold out: the wheel shows the calm message, the total line 0');
   const card = await p.evaluate(() => ({ title: document.querySelector('.wp-gone-title')?.textContent, button: document.querySelector('.wp-gone-btn')?.textContent.trim(), note: document.querySelector('.wp-stock-note')?.textContent }));
-  ok(card.title === 'Tous les lots sont partis' && card.button === 'Remettre les quantités', 'its words: "Tous les lots sont partis", "Remettre les quantités"', JSON.stringify(card));
+  ok(card.title === L.allGone && card.button === L.refill, `its words: "${L.allGone}", "${L.refill}"`, JSON.stringify(card));
   const box2 = await wheelBox(p);
   ok(box0 === box1 && box1 === box2, 'the wheel has not moved by a hundredth of a pixel: quantities off, on, nothing left', box2);
   // the launch button: no spin, no confirm window; it explains and gives the focus to the reset
@@ -331,7 +337,7 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
   ok(await p.evaluate(() => document.activeElement?.classList.contains('btn-launch')), 'the focus goes back to the launch button');
   const onWheel = await wheelColours(p);
   ok(after.every((x) => x.name in onWheel), 'every slice is on the wheel again', JSON.stringify(onWheel));
-  ok(/Quantités remises/.test(toast) && /Annuler/.test(toast), 'the reset says so and offers Undo (no confirm window)', toast);
+  ok(toast.includes(L.refilled) && toast.includes(L.undo), 'the reset says so and offers Undo (no confirm window)', toast);
   await click(p, '.wp-toast button');
   await p.waitForTimeout(300);
   s2 = await panel(p);
@@ -406,14 +412,14 @@ console.log('\n7. Reload');
   // the "Prizes" example carries its quantities; the default list is untouched
   const ctx2 = await desk();
   const q = await open(ctx2);
-  await clickText(q, '.wp-board .wp-examples button', 'Lots');
+  await clickText(q, '.wp-board .wp-examples button', L.exPrizes);
   await q.waitForTimeout(300);
   const ex = await rows(q);
   ok(ex.length === 4 && JSON.stringify(ex.map((x) => x.qty)) === JSON.stringify(['1', '5', '20', '']) && (await panel(q)).on !== false,
-    'one tap on "Lots": the prizes with their quantities (1, 5, 20, no limit on "Rejouez"), the switch on', ex.map((x) => `${x.name} ×${x.qty || '∞'}`).join(' · '));
-  await clickText(q, '.wp-board .wp-examples button', 'Prénoms');
+    `one tap on "${L.exPrizes}": the prizes with their quantities (1, 5, 20, no limit on the last), the switch on`, ex.map((x) => `${x.name} ×${x.qty || '∞'}`).join(' · '));
+  await clickText(q, '.wp-board .wp-examples button', L.exNames);
   await q.waitForTimeout(300);
-  ok((await rows(q)).every((x) => x.qty === null), '"Prénoms": the names, without quantities');
+  ok((await rows(q)).every((x) => x.qty === null), `"${L.exNames}": the names, without quantities`);
   await ctx2.close();
 }
 
