@@ -3,7 +3,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SpinningWheel } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
-import { cryptoRandomInts } from '@/lib/cryptoRandom';
+import { readEntryLines, applyEntryRules, drawMore, NO_REMOVAL, type GwEntry, type GwRemoved } from '@/lib/giveawayEntries';
 import { useSpinShortcut } from '@/hooks/useSpinShortcut';
 import { ChevronDown, Copy, Check, X, RotateCcw, ShieldCheck, Download, Trash2, Lock } from 'lucide-react';
 import ImportListButton from '@/components/ImportListButton';
@@ -27,10 +27,8 @@ interface FilterConfig {
   storyShareList: string;
 }
 
-interface ParsedEntry {
-  username: string;
-  comment: string;
-}
+// One line of the paste (lib/giveawayEntries: the same reading as the platform pages').
+type ParsedEntry = GwEntry;
 
 type Entry = { pseudo: string; weight: number };
 
@@ -105,37 +103,6 @@ const EMPTY_COLORS = ['#9a9aa6'];
 
 const timeOf = (d: Date) => d.toLocaleTimeString(undefined, { timeStyle: 'short' });
 const nEntries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
-
-/**
- * Looks like an account made by a bot: Latin letters followed by a long run of
- * digits ("user84736251", "emma.smith_9384721"), or a long number alone. A
- * name with letters of another alphabet, a name without vowels or a year at
- * the end ("anna2001") is a person's.
- */
-function looksLikeBot(username: string): boolean {
-  const name = username.replace(/^@/, '').trim();
-  if (/[^\p{Script=Latin}\P{L}]/u.test(name)) return false;
-  return /^\d{6,}$/.test(name) || /^[a-z]+(?:[._-]?[a-z]+)*[._-]?\d{6,}$/i.test(name);
-}
-
-/**
- * The winners after the first one (the one the wheel landed on): drawn from
- * the entries still in the pool, with crypto.getRandomValues. Every entry of
- * a name already drawn leaves the pool first, so with several entries per
- * person nobody wins twice.
- */
-function drawMore(pool: Entry[], drawn: string[], count: number): string[] {
-  const taken = new Set(drawn.map(keyOf));
-  const out: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const left = pool.filter(p => !taken.has(keyOf(p.pseudo)));
-    if (left.length === 0) break;
-    const name = left[cryptoRandomInts(1, left.length)[0]].pseudo;
-    out.push(name);
-    taken.add(keyOf(name));
-  }
-  return out;
-}
 
 /**
  * The results as a spreadsheet file, oldest draw first: one line per account
@@ -240,8 +207,8 @@ function detectPlatform(url: string): string | null {
   return null;
 }
 
-/** What each rule took out, in the order the rules run. */
-interface Removed { keyword: number; tags: number; bots: number; story: number; dupes: number }
+/** What each rule took out, in the order the rules run (the host's own comments: never here). */
+type Removed = GwRemoved;
 
 const STEPS = [
   'Paste your participants: comments, usernames or a spreadsheet column.',
@@ -294,91 +261,25 @@ const SocialGiveawayInner = () => {
 
   const detectedPlatform = useMemo(() => detectPlatform(linkInput.trim()), [linkInput]);
 
-  const parsedEntries = useMemo((): ParsedEntry[] => {
-    if (!rawInput.trim()) return [];
-    return rawInput.split('\n')
-      .map(l => l.trim())
-      .filter(Boolean)
-      .map(line => {
-        // Tab-separated (Google Sheets / Excel paste) — first column is username
-        if (line.includes('\t')) {
-          const parts = line.split('\t');
-          return { username: parts[0].trim().replace(/^@/, ''), comment: parts.slice(1).join(' ').trim() };
-        }
-        // "username: comment" format
-        const colonIndex = line.indexOf(':');
-        if (colonIndex > 0 && colonIndex < 40) {
-          return {
-            username: line.substring(0, colonIndex).trim().replace(/^@/, ''),
-            comment: line.substring(colonIndex + 1).trim(),
-          };
-        }
-        return { username: line.replace(/^@/, '').trim(), comment: '' };
-      })
-      .filter(e => e.username.length > 0 && e.username.length <= 50);
-  }, [rawInput]);
+  // One entry per line: a spreadsheet row, "username: comment" or a name.
+  const parsedEntries = useMemo((): ParsedEntry[] => (rawInput.trim() ? readEntryLines(rawInput) : []), [rawInput]);
 
   // The entries kept by the rules, the accounts the bot filter set aside, and
   // how many entries each rule took out.
   const { filteredEntries, botRemoved, removed } = useMemo(() => {
-    let entries = [...parsedEntries];
-    const removedByBots: string[] = [];
-    const removed: Removed = { keyword: 0, tags: 0, bots: 0, story: 0, dupes: 0 };
-    const count = (key: keyof Removed, next: ParsedEntry[]) => { removed[key] = entries.length - next.length; entries = next; };
-
-    if (filters.requiredKeyword.trim()) {
-      const kw = filters.requiredKeyword.toLowerCase();
-      count('keyword', entries.filter(e =>
-        e.comment.toLowerCase().includes(kw) || e.username.toLowerCase().includes(kw)
-      ));
-    }
-
-    if (filters.minTags > 0) {
-      count('tags', entries.filter(e => (e.comment.match(/@\w/g) || []).length >= filters.minTags));
-    }
-
-    if (filters.excludeBots) {
-      const kept = new Set(botKept);
-      const seen = new Set<string>();
-      count('bots', entries.filter(e => {
-        const key = keyOf(e.username);
-        if (kept.has(key) || !looksLikeBot(e.username)) return true;
-        if (!seen.has(key)) { seen.add(key); removedByBots.push(e.username); }
-        return false;
-      }));
-    }
-
-    if (filters.storyShareList.trim()) {
-      const storyUsers = new Set(
-        filters.storyShareList.split('\n')
-          .map(l => l.trim().replace(/^@/, '').toLowerCase())
-          .filter(Boolean)
-      );
-      count('story', entries.filter(e => storyUsers.has(e.username.toLowerCase())));
-    }
-
-    if (filters.removeDuplicates) {
-      if (filters.allowMultipleEntries) {
-        const countMap = new Map<string, number>();
-        count('dupes', entries.filter(e => {
-          const key = e.username.toLowerCase();
-          const count = countMap.get(key) || 0;
-          if (count < filters.maxEntriesPerUser) { countMap.set(key, count + 1); return true; }
-          return false;
-        }));
-      } else {
-        const seen = new Set<string>();
-        count('dupes', entries.filter(e => {
-          const key = e.username.toLowerCase();
-          if (seen.has(key)) return false;
-          seen.add(key); return true;
-        }));
-      }
-    }
-
+    if (parsedEntries.length === 0) return { filteredEntries: [] as ParsedEntry[], botRemoved: [] as string[], removed: NO_REMOVAL as Removed };
+    const ruled = applyEntryRules(parsedEntries, {
+      keyword: filters.requiredKeyword,
+      minTags: filters.minTags,
+      excludeBots: filters.excludeBots,
+      botKept,
+      onlyList: filters.storyShareList,
+      removeDuplicates: filters.removeDuplicates,
+      maxPerPerson: filters.allowMultipleEntries ? filters.maxEntriesPerUser : 1,
+    });
     // Sort alphabetically for easy review
-    entries.sort((a, b) => a.username.localeCompare(b.username));
-    return { filteredEntries: entries, botRemoved: removedByBots, removed };
+    const entries = [...ruled.kept].sort((a, b) => a.username.localeCompare(b.username));
+    return { filteredEntries: entries, botRemoved: ruled.botNames, removed: ruled.removed };
   }, [parsedEntries, filters, botKept]);
 
   const activeFiltersCount = useMemo(() => {
