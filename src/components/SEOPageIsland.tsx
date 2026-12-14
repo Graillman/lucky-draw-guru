@@ -899,6 +899,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const kw = boardKindWords(boardKind, language);
   const boardLoc = boardLocale(language);
   const [resultsCopied, copyResults] = useBoardCopy();
+  // "Backups: Anna" ("Suppléants : Anna")
+  const backupsPrefix = kw.sub ? `${kw.sub}${language === "fr" ? "\u202F:" : ":"}` : "";
   const boardRows: BoardRow[] = drawHistory.map((entry, i) => {
     const extra = drawExtras.current.get(entry.time);
     const backupsDrawn = extra?.backups ?? [];
@@ -906,7 +908,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       key: entry.time,
       n: droppedDraws + drawHistory.length - i,
       label: entry.winners.join(", "),
-      sub: backupsDrawn.length > 0 && kw.sub ? `${kw.sub}${language === "fr" ? " :" : ":"} ${backupsDrawn.join(", ")}` : undefined,
+      sub: backupsDrawn.length > 0 && backupsPrefix ? `${backupsPrefix} ${backupsDrawn.join(", ")}` : undefined,
       color: extra?.color,
       at: entry.time,
       time: boardTime(entry.time, boardLoc),
@@ -927,14 +929,15 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       id={`board-${slug}`}
       howTitle={bw.howTitle}
       resultsTitle={t.indexResultsTab}
-      steps={kw.steps}
+      // (a draw without backups, the sweepstakes: the winner shows up here, as on the home)
+      steps={boardKind === "giveaway" && !isSocial ? [kw.steps[0], kw.steps[1], bw.steps[2]] : kw.steps}
       waitTitle={t.indexResultsTab}
       waitText={kw.wait ?? t.indexNoResults}
       rows={boardRows}
       copyLabel={sw.copy}
       copiedLabel={sw.copied}
       copied={resultsCopied}
-      onCopy={() => copyResults(boardText(boardLines))}
+      onCopy={() => copyResults(boardText(boardLines, [backupsPrefix]))}
       csvLabel={resultWords(language).csv}
       onCsv={() => downloadCsv(boardCsv(isSocial && kw.sub ? [kw.col, kw.sub] : [kw.col], boardLines, boardLoc))}
       clearLabel={bw.clear}

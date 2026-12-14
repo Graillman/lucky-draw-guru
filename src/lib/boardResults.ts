@@ -26,13 +26,13 @@ export function boardTime(at: number, locale: string): string {
 /** One result as the file and the copied text write it: its number and its columns. */
 export interface BoardLine { n: number; cells: string[] }
 
-/** As text, oldest first: "1. Maria", "2. Wei (Anna, John)". */
-export function boardText(lines: BoardLine[]): string {
+/** As text, oldest first: "1. Maria", "2. Wei (Backups: Anna, John)". `labels`: what comes before the columns after the first ("Backups:"). */
+export function boardText(lines: BoardLine[], labels: (string | undefined)[] = []): string {
   return [...lines]
     .sort((a, b) => a.n - b.n)
     .map((l) => {
       const [main, ...rest] = l.cells;
-      const more = rest.filter(Boolean);
+      const more = rest.map((c, i) => (c && labels[i] ? `${labels[i]} ${c}` : c)).filter(Boolean);
       return `${l.n}. ${main}${more.length ? ` (${more.join(" · ")})` : ""}`;
     })
     .join("\n");
