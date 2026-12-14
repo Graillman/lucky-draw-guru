@@ -110,6 +110,367 @@ if (only.includes('twin')) {
   ok(bad.length === 0, `twin holds in ${rows.length} cases (±0.5 px: top, bottom, head height, foot line, width, mirror)`, bad.length ? `${bad.length} off` : '');
 }
 
+// ── flow ────────────────────────────────────────────────────────────────────
+const FR = `${base}/tirage-au-sort?idle=1`;
+const EIGHT = ['Maria', 'Muhammad', 'Ying', 'José', 'Anna', 'Wei', 'Fatima', 'John'];
+async function page(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1470, height: 830 }, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => ok(false, 'no script error', String(e).slice(0, 200)));
+  // a confirm window would be a failure: Clear acts at once and offers Undo
+  p.on('dialog', async (d) => { ok(false, 'no confirm window', `${d.type()}: ${d.message()}`); await d.dismiss(); });
+  await p.goto(opts.url || FR, { waitUntil: 'load' });
+  await p.waitForSelector('.pn-field', { timeout: 15000 });
+  await p.waitForTimeout(900);
+  return { ctx, p };
+}
+const names = (p) => p.evaluate(() => document.querySelector('.pn-field').value.split('\n').map((s) => s.trim()).filter(Boolean));
+const count = (p) => p.evaluate(() => Number(document.querySelector('.pn-count').textContent.replace(/\D/g, '')));
+const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'), sel);
+const text = (p, sel) => p.evaluate((s) => document.querySelector(s)?.textContent.trim() ?? null, sel);
+const launch = '.ws-launch-desk .btn-launch';
+async function setList(p, list) {
+  await p.click('.pn-field');
+  await p.keyboard.press('Control+A');
+  await p.keyboard.press('Delete');
+  await p.keyboard.type(list.join('\n'));
+  await p.waitForTimeout(150);
+}
+async function paste(p, clip) {
+  await p.click('.pn-field');
+  await p.keyboard.press('Control+A');
+  await p.keyboard.press('Delete');
+  await p.evaluate((t) => navigator.clipboard.writeText(t), clip);
+  await p.keyboard.press('Control+V');
+  await p.waitForTimeout(200);
+}
+/** Spins with the launch button and returns the name on the ticket (the ticket is then closed with Escape). */
+async function spin(p) {
+  await p.click(launch);
+  await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
+  await p.waitForTimeout(250);
+  const n = await text(p, '.ws-result .ticket-name');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.ws-result', { state: 'detached', timeout: 5000 }).catch(() => {});
+  await p.waitForTimeout(200);
+  return n;
+}
+const moreOpen = (p) => p.evaluate(() => document.querySelector('.pn-more-btn').getAttribute('aria-expanded') === 'true');
+async function setMore(p, open) {
+  if ((await moreOpen(p)) !== open) { await p.click('.pn-more-btn'); await p.waitForTimeout(350); }
+}
+const summary = (p) => p.evaluate(() => document.querySelector('.pn-more-sum')?.textContent.trim() ?? '');
+
+if (only.includes('flow')) {
+  console.log(`\n── flow: the panel in French, 1470x830, ${base}`);
+  const { ctx, p } = await page({ reducedMotion: 'reduce' });
+
+  // anatomy
+  const shape = await p.evaluate(() => {
+    const panel = document.querySelector('.home-ws > .ws-panel');
+    const label = panel.querySelector('label.pn-label');
+    return {
+      parts: [...panel.children].map((c) => c.className.split(' ')[0]),
+      tabs: panel.querySelectorAll('[role="tab"], [role="tablist"]').length,
+      title: panel.querySelector('.pn-title')?.textContent.trim(),
+      importText: panel.querySelector('.pn-head .pn-import')?.textContent.trim(),
+      labelText: label?.textContent.trim(),
+      labelFor: !!label && document.getElementById(label.htmlFor) === panel.querySelector('.pn-field'),
+      filled: [...panel.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && /btn-launch/.test(b.className)).length,
+      multiplierMenu: !!panel.querySelector('.ws-panel-foot [title="Nombre de tirages"]'),
+      trustHref: panel.querySelector('.pn-trust a')?.getAttribute('href'),
+      anchor: !!document.getElementById('how-the-draw-works'),
+    };
+  });
+  ok(shape.parts.join() === 'ws-panel-head,ws-panel-body,ws-panel-foot', 'the panel keeps three parts: head, body, foot', shape.parts.join());
+  ok(shape.tabs === 0, 'no tab left in the panel');
+  ok(/^Entrées\s*8$/.test(shape.title), 'head: "Entrées" and the live count', shape.title);
+  ok(shape.importText === 'Importer', 'head: Import is a word with its icon', shape.importText);
+  ok(shape.labelText === 'Noms — un par ligne' && shape.labelFor, 'the list has a real label above it, tied to the field', shape.labelText);
+  ok(shape.filled === 1, 'one filled button in the panel (the launch button)', String(shape.filled));
+  ok(!shape.multiplierMenu, 'the x1 menu is no longer beside the launch button');
+  ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust leads to the section on the draw, in French', shape.trustHref);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pn-results') ?? document.body).display === 'none' || !document.querySelector('.pn-results')), 'a computer with one wheel: no results in the panel (they are the board\'s)');
+
+  // typing and pasting
+  await setList(p, ['Alice', 'Bob', 'Chloé']);
+  ok((await count(p)) === 3, 'typed names: the count follows', String(await count(p)));
+  await paste(p, 'Ana, Ben, Cléo');
+  ok((await count(p)) === 3, 'pasted with commas: three names', String(await count(p)));
+  await paste(p, 'Dan; Eve; Fay; Gil');
+  ok((await count(p)) === 4, 'pasted with semicolons: four names', String(await count(p)));
+  await paste(p, 'Gus\t12\nHal\t7\nIda\t3');
+  ok(JSON.stringify(await names(p)) === JSON.stringify(['Gus', 'Hal', 'Ida']), 'pasted spreadsheet cells (tabs): one name per row', JSON.stringify(await names(p)));
+  await paste(p, 'Jo\nKim\nLou\nMax\n\n');
+  ok((await count(p)) === 4, 'pasted with new lines: four names, blank lines ignored', String(await count(p)));
+
+  // Shuffle, Sort
+  await setList(p, EIGHT);
+  const before = await names(p);
+  let changed = false;
+  for (let i = 0; i < 4 && !changed; i++) {
+    await p.click('.pn-tools > button:nth-child(1)');
+    await p.waitForTimeout(80);
+    changed = JSON.stringify(await names(p)) !== JSON.stringify(before);
+  }
+  const after = await names(p);
+  ok(changed && [...after].sort().join() === [...before].sort().join(), 'Shuffle: the same names in another order');
+  const coll = new Intl.Collator('fr');
+  await p.click('.pn-tools > button:nth-child(2)');
+  await p.waitForTimeout(80);
+  const az = await names(p);
+  ok(JSON.stringify(az) === JSON.stringify([...EIGHT].sort(coll.compare)), 'Sort: A to Z', az.join(' '));
+  await p.click('.pn-tools > button:nth-child(2)');
+  await p.waitForTimeout(80);
+  const za = await names(p);
+  ok(JSON.stringify(za) === JSON.stringify([...EIGHT].sort(coll.compare).reverse()), 'Sort again: Z to A', za.join(' '));
+  ok((await p.evaluate(() => document.querySelector('.pn-tools > button:nth-child(2)').getAttribute('title'))) === 'Trier A → Z', 'Sort says the order it will apply next');
+
+  // Clear, then Undo
+  await setList(p, EIGHT);
+  await p.click('.pn-tools > button.is-clear');
+  await p.waitForTimeout(150);
+  ok((await count(p)) === 0 && (await names(p)).length === 0, 'Clear empties the list at once');
+  ok(await visible(p, '.pn-toast'), 'then Undo is offered where the tools were', await text(p, '.pn-toast'));
+  await p.click('.pn-toast button');
+  await p.waitForTimeout(150);
+  ok(JSON.stringify(await names(p)) === JSON.stringify(EIGHT), 'Undo brings the list back, in its order');
+  ok(!(await visible(p, '.pn-toast')) && (await visible(p, '.pn-tools > button.is-clear')), 'and the tools come back');
+  await p.click('.pn-tools > button.is-clear');
+  await p.waitForTimeout(8600);
+  ok(!(await visible(p, '.pn-toast')), 'Undo goes away by itself after a few seconds');
+  await setList(p, EIGHT);
+
+  // "Remove the winner after each draw": three spins
+  const sw = '.pn-switch input[role="switch"]';
+  ok((await text(p, '.pn-switch .pn-opt-label')) === 'Retirer le gagnant après chaque tirage', 'the one visible option says what it does, in the visitor\'s words');
+  await p.click('.pn-switch');
+  await p.waitForTimeout(150);
+  ok(await p.isChecked(sw), 'the switch turns on');
+  const gone = [];
+  for (let i = 0; i < 3; i++) {
+    const n = await spin(p);
+    gone.push(n);
+    const left = await names(p);
+    ok(left.length === 7 - i && !left.includes(n), `spin ${i + 1}: ${n} leaves the list`, `${left.length} left`);
+  }
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('rwp:elim:home') || '{}').on === true), 'the mode is kept on this device, as before');
+  ok(await visible(p, '.pn-opts .pn-link'), 'the way back for the names out is offered', await text(p, '.pn-opts .pn-link'));
+  await p.click('.pn-opts .pn-link');
+  await p.waitForTimeout(200);
+  ok((await names(p)).length === 8, 'the names out come back');
+  await p.click('.pn-switch');
+  await p.waitForTimeout(150);
+  ok(!(await p.isChecked(sw)), 'the switch turns off');
+
+  // More options
+  ok(!(await moreOpen(p)) && !(await visible(p, '#home-more .seg')), 'More options is closed by default, its rows hidden');
+  ok((await summary(p)) === '', 'closed, with everything at its default: no summary');
+  await setMore(p, true);
+  ok(await visible(p, '#home-more .seg'), 'More options opens');
+  await p.reload({ waitUntil: 'load' }); await p.waitForSelector('.pn-field'); await p.waitForTimeout(900);
+  ok(await moreOpen(p), 'its open state is remembered');
+  // Animation
+  await p.click('#home-more [role="radiogroup"][aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
+  await p.waitForTimeout(250);
+  ok(/roulette/i.test(await text(p, launch)), 'Animation: Roulette, and the launch button says so', await text(p, launch));
+  await p.click('#home-more .stepper button:last-child');
+  await p.waitForTimeout(120);
+  await setMore(p, false);
+  ok((await summary(p)) === 'Roulette · 2 gagnants', 'closed: the summary says Roulette and two winners', await summary(p));
+  await setMore(p, true);
+  await p.click('#home-more [aria-labelledby="home-anim-label"] [role="radio"]:nth-child(1)');
+  await p.waitForTimeout(250);
+  // Chances
+  await p.click('#home-more [aria-labelledby="home-chance-label"] [role="radio"]:nth-child(2)');
+  await p.waitForTimeout(250);
+  ok(await visible(p, '.pn-list.is-weighted'), 'Chances: weighted, the list shows a chance per name');
+  await setMore(p, false);
+  ok((await summary(p)) === 'Pondérées', 'closed: the summary says weighted', await summary(p));
+  await setMore(p, true);
+  await p.click('#home-more [aria-labelledby="home-chance-label"] [role="radio"]:nth-child(1)');
+  await p.waitForTimeout(250);
+  // Number of draws: ten at once
+  ok(await p.evaluate(() => document.querySelector('label[for="home-draws"]')?.textContent.trim() === 'Nombre de tirages'), 'Number of draws has a real label');
+  await p.selectOption('#home-draws', '1');
+  await p.waitForTimeout(150);
+  ok(/×10\b/.test(await text(p, launch)), 'x10: the launch button says how many', await text(p, launch));
+  await setMore(p, false);
+  ok((await summary(p)) === '×10', 'closed: the summary says x10', await summary(p));
+  await p.click(launch);
+  await p.waitForSelector('.fair-bar', { timeout: 15000 });
+  const rows = await p.evaluate(() => document.querySelectorAll('.fair-bar').length);
+  ok(rows === 8, 'ten draws at once: the results of the eight names, with their expected share', String(rows));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+  ok(!(await visible(p, '.fair-bar')), 'the results of the ten draws close with Escape');
+  await setMore(p, true);
+  await p.selectOption('#home-draws', '0');
+  await p.waitForTimeout(150);
+  // Add a wheel
+  await p.click('#home-more .pn-btn');
+  await p.waitForTimeout(500);
+  const multi = await p.evaluate(() => ({
+    wheels: document.querySelectorAll('.ws-stage .wheel-box').length,
+    choice: [...document.querySelectorAll('.pn-wheels [role="radio"]')].map((b) => `${b.textContent.trim()}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}`).join(' '),
+    launch: document.querySelector('.ws-launch-desk .btn-launch')?.textContent.trim(),
+  }));
+  ok(multi.wheels === 2 && multi.choice === '1 2*', 'Add a wheel: two wheels on the stage, the panel shows the new one\'s list', JSON.stringify(multi));
+  await setMore(p, false);
+  ok((await summary(p)) === '2 roues', 'closed: the summary says two wheels', await summary(p));
+  await p.click('.pn-wheels .pn-link');
+  await p.waitForTimeout(400);
+  ok((await p.evaluate(() => document.querySelectorAll('.ws-stage .wheel-box').length)) === 1 && (await summary(p)) === '', 'the second wheel can be taken off again');
+
+  // Import opens the file chooser and fills the list
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.click('.pn-import')]);
+  ok(!!chooser, 'Import opens the file chooser');
+  await chooser.setFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('nom\nZoé\nYann\nXavier\n') });
+  await p.waitForTimeout(400);
+  ok(JSON.stringify(await names(p)) === JSON.stringify(['Zoé', 'Yann', 'Xavier']), 'the file\'s names fill the list', JSON.stringify(await names(p)));
+  ok((await text(p, '.pn-head .import-list-note')) === '+3', 'and the head says how many were read', await text(p, '.pn-head .import-list-note'));
+  await setList(p, EIGHT);
+
+  // The six tiles
+  const tiles = await p.evaluate(() => [...document.querySelectorAll('.ws-acts-desk .ws-act')].map((t) => ({ act: t.dataset.act, word: t.textContent.trim(), h: Math.round(t.getBoundingClientRect().height) })));
+  ok(tiles.map((t) => t.act).join() === 'share,video,embed,customize,sound,fullscreen', 'the six tiles, in the same order', tiles.map((t) => `${t.act}:${t.word}`).join(' '));
+  ok(tiles.every((t) => t.h >= 44), 'each tile 44 px high or more', tiles.map((t) => t.h).join());
+  await p.click('.ws-acts-desk [data-act="share"]');
+  await p.waitForTimeout(400);
+  ok(await visible(p, 'dialog.share-dlg[open]'), 'Share opens its window');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const v = document.querySelector('.ws-acts-desk [data-act="video"]'); return !!v && !v.disabled; }), 'Video is there, ready');
+  ok(await p.evaluate(() => /^\/spin-wheel-widget\?/.test(document.querySelector('.ws-acts-desk [data-act="embed"]').getAttribute('href'))), 'Embed leads to the widget page with this list');
+  await p.click('.ws-acts-desk [data-act="customize"]');
+  await p.waitForTimeout(400);
+  ok(await visible(p, '[role="dialog"][aria-labelledby="customize-title"]'), 'Settings opens its window');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  const s0 = await p.getAttribute('.ws-acts-desk [data-act="sound"]', 'aria-pressed');
+  await p.click('.ws-acts-desk [data-act="sound"]');
+  const s1 = await p.getAttribute('.ws-acts-desk [data-act="sound"]', 'aria-pressed');
+  await p.click('.ws-acts-desk [data-act="sound"]');
+  ok(s0 !== s1, 'Sound switches the sound off and on', `${s0} → ${s1}`);
+  await p.click('.ws-acts-desk [data-act="fullscreen"]');
+  await p.waitForTimeout(400);
+  const fs = await p.evaluate(() => !!document.fullscreenElement);
+  if (fs) { await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(300); }
+  ok(fs, 'Full screen goes full screen');
+
+  // The keyboard path through the panel
+  await setMore(p, false);
+  await p.focus('.pn-import');
+  const path = [];
+  for (let i = 0; i < 16; i++) {
+    path.push(await p.evaluate(() => {
+      const e = document.activeElement;
+      return e.matches('.pn-field') ? 'list' : e.matches('.pn-import') ? 'import' : e.closest('.pn-tools') ? `tool:${e.querySelector('span:not([hidden])')?.textContent.trim()}` : e.matches('.pn-switch input') ? 'switch'
+        : e.matches('.pn-more-btn') ? 'more' : e.closest('.pn-trust') ? 'trust' : e.matches('.btn-launch') ? 'launch' : e.matches('.ws-act') ? `tile:${e.dataset.act}` : (e.className || e.tagName);
+    }));
+    await p.keyboard.press('Tab');
+  }
+  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'trust', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
+  ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order', path.join(' → '));
+  // Clear and Undo with the keyboard: the focus lands on Undo, then back on Clear
+  await p.focus('.pn-tools > button.is-clear');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok(await p.evaluate(() => document.activeElement?.closest('.pn-toast') !== null), 'Clear with the keyboard: the focus goes to Undo');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok((await names(p)).length === 8 && (await p.evaluate(() => document.activeElement?.matches('.pn-tools > button.is-clear'))), 'Undo with the keyboard: the list is back, the focus on Clear');
+  // More options with the keyboard: Space opens it, its rows follow in the tab order
+  await p.focus('.pn-more-btn');
+  await p.keyboard.press('Space');
+  await p.waitForTimeout(350);
+  await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => !!document.activeElement?.closest('#home-more')), 'More options with the keyboard: its first control is next');
+  await ctx.close();
+
+  // Skip, at the spin's real speed
+  {
+    const { ctx, p } = await page();
+    await p.click(launch);
+    await p.waitForTimeout(150);
+    await p.click(launch); // the second click of a double click: not a skip
+    await p.waitForTimeout(400);
+    ok(!(await visible(p, '.ws-result')), 'a double click on the launch button does not skip the spin');
+    await p.waitForTimeout(600);
+    const label = await text(p, launch);
+    ok(/passer/i.test(label) && !(await p.isDisabled(launch)), 'while the wheel turns, the launch button is "Passer"', label);
+    const t0 = Date.now();
+    await p.click(launch);
+    await p.waitForSelector('.ws-result .ticket-name', { timeout: 3000 }).catch(() => {});
+    const dt = Date.now() - t0;
+    const winner = await text(p, '.ws-result .ticket-name');
+    ok(!!winner && EIGHT.includes(winner) && dt < 1500, 'Skip: the winner at once, one of the names', `${winner} after ${dt} ms`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    ok(/lancer/i.test(await text(p, launch)), 'then the launch button is itself again', await text(p, launch));
+    // the roulette skips too
+    await setMore(p, true);
+    await p.click('#home-more [aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
+    await p.waitForTimeout(300);
+    await p.click(launch);
+    await p.waitForTimeout(1100);
+    const t1 = Date.now();
+    await p.click(launch);
+    await p.waitForSelector('.ws-result .ticket-name', { timeout: 3000 }).catch(() => {});
+    ok(await visible(p, '.ws-result'), 'the roulette skips too', `${Date.now() - t1} ms`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    await p.click('#home-more [aria-labelledby="home-anim-label"] [role="radio"]:nth-child(1)');
+    await ctx.close();
+  }
+}
+
+// ── phone ───────────────────────────────────────────────────────────────────
+if (only.includes('phone')) {
+  console.log(`\n── phone: 390x844 with touch, ${base}`);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => ok(false, 'no script error (phone)', String(e).slice(0, 200)));
+  await p.goto(FR, { waitUntil: 'load' });
+  await p.waitForSelector('.pn-field', { timeout: 15000 });
+  await p.waitForTimeout(900);
+  const m = await p.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const h = (s) => [...document.querySelectorAll(s)].filter(vis).map((e) => Math.round(e.getBoundingClientRect().height));
+    return {
+      tabs: document.querySelectorAll('.ws-panel [role="tab"]').length,
+      launchUnderWheel: vis(document.querySelector('.ws-launch-mobile .btn-launch')),
+      launchH: h('.ws-launch-mobile .btn-launch')[0],
+      tiles: h('.ws-acts-mobile .ws-act'),
+      foot: vis(document.querySelector('.ws-panel-foot')),
+      field: parseFloat(getComputedStyle(document.querySelector('.pn-field')).fontSize),
+      targets: [...h('.pn-tools > button'), ...h('.pn-import'), ...h('.pn-more-btn'), ...h('.pn-switch')],
+      results: vis(document.querySelector('.pn-results')),
+      board: vis(document.querySelector('.home-board')),
+    };
+  });
+  ok(m.tabs === 0, 'no tab in the panel (phone)');
+  ok(m.launchUnderWheel && m.launchH >= 48, 'the launch button under the wheel, 48 px or more', String(m.launchH));
+  ok(m.tiles.length === 6 && m.tiles.every((x) => x >= 44), 'the six tiles under the wheel, 44 px or more', m.tiles.join());
+  ok(!m.foot, 'the panel\'s foot is not drawn twice on a phone');
+  ok(m.field >= 16, 'the list field at 16 px (no zoom on iOS)', String(m.field));
+  ok(m.targets.every((x) => x >= 44), 'the panel\'s buttons 44 px high or more', m.targets.join());
+  ok(!m.results && !m.board, 'before the first draw: no results yet');
+  await p.click('.ws-launch-mobile .btn-launch');
+  await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
+  const winner = await text(p, '.ws-result .ticket-name');
+  await p.click('.ws-result-close');
+  await p.waitForTimeout(400);
+  const r = await p.evaluate(() => {
+    const sec = document.querySelector('.pn-results');
+    const vis = (e) => !!e && e.getClientRects().length > 0;
+    return {
+      shown: vis(sec), inPanel: !!sec?.closest('.ws-panel'),
+      first: sec?.querySelector('.ws-draw-name')?.textContent.trim(),
+      tools: [...(sec?.querySelectorAll('.pn-results-tools button') ?? [])].map((b) => `${b.textContent.trim()}:${Math.round(b.getBoundingClientRect().height)}`),
+    };
+  });
+  ok(r.shown && r.inPanel && r.first === winner, 'after a draw: the results under the list, newest first', JSON.stringify(r));
+  ok(r.tools.length === 3 && r.tools.every((x) => Number(x.split(':')[1]) >= 44), 'Copy, CSV, Clear for the results, 44 px or more', r.tools.join(' '));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

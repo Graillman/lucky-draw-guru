@@ -516,7 +516,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
 
   // The panel: "Undo" takes the place of the tools while it is offered. A
   // keyboard on Clear lands on Undo, and back on Clear after Undo (the button
-  // it was on is gone); the offer waits while the focus or the pointer is on it.
+  // it was on is gone); the offer waits while the focus is on it.
   const undoBtnRef = useRef<HTMLButtonElement>(null);
   const clearBtnRef = useRef<HTMLButtonElement>(null);
   const focusNext = useRef<"undo" | "clear" | null>(null);
@@ -530,20 +530,21 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   }, []);
   const releaseUndo = useCallback(() => {
-    // (after the focus has moved: the offer stays while it is still pointed at or focused)
+    // (after the focus has moved: the offer stays while it is still focused)
     window.setTimeout(() => {
       const pill = pillRef.current;
-      if (!pill || pill.matches(":hover") || pill.contains(document.activeElement)) return;
+      if (!pill || pill.contains(document.activeElement)) return;
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
       undoTimerRef.current = window.setTimeout(() => setUndoList(null), 4000);
     }, 0);
   }, []);
+  // (a click made with a key has no pointer: detail 0)
   const clearFromPanel = (e: MouseEvent<HTMLButtonElement>) => {
-    if (document.activeElement === e.currentTarget) focusNext.current = "undo";
+    if (e.detail === 0) focusNext.current = "undo";
     handleClearAll();
   };
   const undoFromPanel = (e: MouseEvent<HTMLButtonElement>) => {
-    if (document.activeElement === e.currentTarget) focusNext.current = "clear";
+    if (e.detail === 0) focusNext.current = "clear";
     handleUndoClear();
   };
 
@@ -634,7 +635,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     <>
       <div className="pn-tools" role="group" aria-label={pw.toolsAria}>
         {undoList ? (
-          <p ref={pillRef} className="pn-toast" onFocus={holdUndo} onBlur={releaseUndo} onPointerEnter={holdUndo} onPointerLeave={releaseUndo}>
+          <p ref={pillRef} className="pn-toast" onFocus={holdUndo} onBlur={releaseUndo}>
             <span>{ux.cleared}</span>
             <button ref={undoBtnRef} type="button" onClick={undoFromPanel} disabled={disabled}>
               <RotateCcw aria-hidden="true" />

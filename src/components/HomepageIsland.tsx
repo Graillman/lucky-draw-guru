@@ -777,6 +777,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const shortcutRef = useRef<() => void>(() => {});
   useSpinShortcut(() => shortcutRef.current(), !showWinnerModal && !multiResults && !shareOpen && !confirmPublish && !customizeOpen);
 
+  // The results of the x10… draws close with Escape too, as the ticket does.
+  useEffect(() => {
+    if (!multiResults) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMultiResults(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [multiResults]);
+
   const closeTicket = useCallback(() => {
     setShowWinnerModal(false);
     setWinners([]);
