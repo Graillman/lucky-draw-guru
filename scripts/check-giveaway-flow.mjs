@@ -17,6 +17,8 @@
 //     with the time, the winners' comments, the stamp; the wheel does not move;
 //  5. a winner disqualified: one replacement drawn from the others, written
 //     in its place, on the stamp, and "Spin again from full list" offered;
+//     the next draw leaves the account out (and says so), "Spin again from
+//     full list" brings it back; with nobody left, the board says so;
 //  6. Copy (the announcement post, read back from the clipboard), CSV (one
 //     line per account drawn, no cell that a spreadsheet would run as a
 //     formula), Clear and Undo; the live announcements;
@@ -214,6 +216,39 @@ console.log('\n2. A paste of 30 comments');
   await click(p, '.gw-board .gw-cleared button');
   await p.waitForTimeout(150);
   ok((await boardCount(p)) === 2 && (await names(p))[0] === w3[0], 'Undo: both draws are back');
+  await ctx.close();
+}
+
+// ── 5b. The other ends of a disqualification ────────────────────────────────
+console.log('\n5b. "Spin again from full list", and nobody left to replace');
+{
+  const ctx = await desk();
+  const p = await open(ctx);
+  await p.fill('.gw-paste textarea', '@ann\n@bob\n@cid');
+  await click(p, '.ws-launch-desk .btn-launch');
+  ok(await waitDraws(p, 1), 'a draw among 3');
+  const first = (await names(p))[0];
+  await click(p, '.gw-board .gw-dq');
+  await p.waitForFunction(() => /Replaced at/.test(document.querySelector('.gw-board .gw-stamp')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  ok((await text(p, '.gw-caption')) === '2 entries on the wheel', 'the replacement was drawn from the 2 others');
+  await click(p, '.ws-launch-desk .btn-launch');
+  ok(await waitDraws(p, 2), 'the launch button: a new draw…');
+  ok(new RegExp(`1 disqualified before this draw, left out: ${first}`).test(await text(p, '.gw-board .gw-stamp')), '…without the disqualified account, and its stamp says so', (await text(p, '.gw-board .gw-stamp')).match(/\d disqualified before[^·]*?@\w+/)?.[0]);
+  await click(p, '.gw-board .gw-again');
+  ok(await waitDraws(p, 3), '"Spin again from full list": another draw…');
+  ok((await text(p, '.gw-caption')) === '3 entries on the wheel' && !/disqualified before/.test(await text(p, '.gw-board .gw-stamp')) && !(await shown(p, '.gw-board .gw-again')), '…with everyone back on the wheel');
+  // two entries, two winners: a disqualified winner has nobody to replace them
+  await p.fill('.gw-paste textarea', '@dan\n@eve');
+  await p.selectOption('.gw-opt.is-desk select', '2');
+  await click(p, '.ws-launch-desk .btn-launch');
+  ok(await waitDraws(p, 4), 'two winners among 2');
+  await click(p, '.gw-board .gw-dq');
+  await p.waitForTimeout(400);
+  const notice = await text(p, '.gw-board .gw-notice');
+  ok(/^@(dan|eve) is disqualified\. No eligible entry is left to replace them\.$/.test(notice ?? ''), 'nobody left: the board says so, the other winner keeps the prize', notice);
+  ok((await names(p)).length === 1, 'one winner left on the board');
+  ok(/disqualified\. No eligible entry left\./.test(await text(p, '.gw > p.sr-only[aria-live]')), 'and the live region too');
   await ctx.close();
 }
 
