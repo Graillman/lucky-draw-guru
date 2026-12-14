@@ -90,88 +90,111 @@ export function hubCharsStyle(word: string): CSSProperties {
 
 // ─── The invitation around the hub ("Click to spin", and the keys below) ───
 // White lettering on two arcs of the wheel, in an SVG laid over it (it does
-// not turn with the wheel). Its units: the wheel box is 1000 wide.
-const INVITE_TOP_WEIGHT = 700;
-const INVITE_SUB_WEIGHT = 600;
+// not turn with the wheel), set in the site's UI sans. Its units: the wheel
+// box is 1000 wide, so its radius is 500.
+const INVITE_WEIGHT = 700;
 /** Letter spacing of the two lines, in em (also in the CSS of .wheel-invite). */
-const INVITE_TOP_TRACK = 0.02;
-const INVITE_SUB_TRACK = 0.03;
+const INVITE_TOP_TRACK = 0;
+const INVITE_SUB_TRACK = 0.02;
+/** Cap height of the line above the hub: 6.5 % of the wheel's diameter. */
+const INVITE_CAP = 65;
+/** The line below the hub: 58 % of the size of the line above. */
+const INVITE_SUB_RATIO = 0.58;
+/** Radius of the arc the words stand on: 52 % of the wheel's radius (55 % for a long line). */
+const INVITE_R = 260;
+const INVITE_R_LONG = 275;
 /** The arc each line may take: above the hub (a long line up to the wider one), and below it. */
-const INVITE_TOP_SPAN = (132 * Math.PI) / 180;
+const INVITE_TOP_SPAN = (138 * Math.PI) / 180;
 const INVITE_TOP_SPAN_LONG = (150 * Math.PI) / 180;
 const INVITE_SUB_SPAN = (110 * Math.PI) / 180;
 /** A wheel narrower than this keeps its word on the hub and shows no invitation. */
 export const INVITE_MIN_PX = 260;
+/** The site's UI sans (--sans), for measuring before the SVG is drawn. */
+const UI_SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif';
 
 let measureCtx: CanvasRenderingContext2D | null | undefined;
-const emWidths = new Map<string, number>();
-/** A line's advance in em, in the wheel's lettering (letter spacing included). */
-function emWidth(text: string, weight: number, track: number, fontKey: string): number {
-  const key = `${fontKey}|${weight}|${track}|${text}`;
-  const known = emWidths.get(key);
-  if (known !== undefined) return known;
+const measured = new Map<string, number>();
+function measureFont(): CanvasRenderingContext2D | null {
   if (measureCtx === undefined) {
     try { measureCtx = document.createElement('canvas').getContext('2d'); } catch { measureCtx = null; }
   }
-  let em = graphemes(text).length * 0.6;
-  if (measureCtx) {
-    measureCtx.font = `${weight} 100px ${LABEL_FONT}`;
-    em = measureCtx.measureText(text).width / 100;
+  return measureCtx;
+}
+function uiSans(): string {
+  try {
+    return getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || UI_SANS;
+  } catch {
+    return UI_SANS;
   }
-  em += track * graphemes(text).length;
-  if (emWidths.size > 200) emWidths.clear();
-  emWidths.set(key, em);
+}
+/** A line's advance in em, in the UI sans, bold (letter spacing included). */
+function emWidth(text: string, track: number, font: string): number {
+  const key = `${font}|${track}|${text}`;
+  const known = measured.get(key);
+  if (known !== undefined) return known;
+  const ctx = measureFont();
+  const count = graphemes(text).length;
+  let em = count * 0.6;
+  if (ctx) {
+    ctx.font = `${INVITE_WEIGHT} 100px ${font}`;
+    em = ctx.measureText(text).width / 100;
+  }
+  em += track * count;
+  if (measured.size > 200) measured.clear();
+  measured.set(key, em);
   return em;
+}
+/** Cap height of the UI sans, per em (0.70 to 0.73 for the usual system faces). */
+function capRatio(font: string): number {
+  const key = `${font}|cap`;
+  const known = measured.get(key);
+  if (known !== undefined) return known;
+  const ctx = measureFont();
+  let cap = 0.71;
+  if (ctx) {
+    ctx.font = `${INVITE_WEIGHT} 100px ${font}`;
+    const m = ctx.measureText('H');
+    if (m.actualBoundingBoxAscent > 40 && m.actualBoundingBoxAscent < 95) cap = m.actualBoundingBoxAscent / 100;
+  }
+  measured.set(key, cap);
+  return cap;
 }
 
 export interface InviteLine { text: string; fs: number; r: number; span: number }
-export interface InviteLayout {
-  top: InviteLine;
-  sub: InviteLine | null;
-  /** A soft shade under the words, from the hub out (radii in the SVG's units). */
-  shade: [number, number, number];
-}
+export interface InviteLayout { top: InviteLine; sub: InviteLine | null }
 /**
  * Where the two lines go, in the SVG's units: font size, radius of the
- * baseline, angle taken. The line above sits outside the hub, on an arc wide
- * enough for its words (never wider than INVITE_TOP_SPAN: a long line moves
- * out, then shrinks); the line below mirrors its distance from the hub.
- * Sizes follow the wheel, between a readable floor and a ceiling in pixels.
+ * baseline, angle taken. Big and bold, halfway between the hub and the rim:
+ * the line above stands on an arc of 52 % of the radius, its capitals 6.5 %
+ * of the diameter high; a line too long for its arc first takes a wider and
+ * slightly larger arc, then gets smaller (never past its arc). The line below
+ * hangs from the same circle on the other side, letters facing the hub, at
+ * 58 % of the size of the line above. Both are centred on 12 and 6 o'clock.
  */
-export function inviteLayout(top: string, sub: string, boxPx: number, hubRatio: number, fontKey: string): InviteLayout {
+export function inviteLayout(top: string, sub: string, boxPx: number, hubRatio: number, font: string): InviteLayout {
   const u = 1000 / Math.max(1, boxPx); // units per CSS pixel
-  // the hub's bezel and its shadow reach a little beyond its box
-  const hubOuter = hubRatio * 500 + Math.max(2 * u, 7);
-  const gap = Math.max(5 * u, 14);
-  // 4 % of the wheel: 25 px on a 630 px wheel, 15 px on a phone, 27 px at most.
-  let fs = Math.max(15 * u, Math.min(40, 27 * u));
-  const floor = Math.min(fs, Math.max(13.5 * u, 0.85 * fs));
-  const em = emWidth(top, INVITE_TOP_WEIGHT, INVITE_TOP_TRACK, fontKey);
-  const desc = () => 0.24 * fs;
-  const rFor = (span: number) => Math.max(hubOuter + gap + desc(), (em * fs) / span);
-  // Near the hub: a long line first takes a wider arc, then gets a little
-  // smaller, and only then moves out (never past about half the radius).
-  const near = Math.max(175, hubOuter + gap + 0.24 * fs + 20);
-  let r = rFor(INVITE_TOP_SPAN);
-  if (r > near) {
-    r = rFor(INVITE_TOP_SPAN_LONG);
-    if (r > near) {
-      fs = Math.max(floor, (INVITE_TOP_SPAN_LONG * near) / em);
-      r = rFor(INVITE_TOP_SPAN_LONG);
-      const far = 235;
-      if (r > far) { fs = (INVITE_TOP_SPAN_LONG * far) / em; r = far; }
-    }
+  const cap = capRatio(font);
+  const em = emWidth(top, INVITE_TOP_TRACK, font);
+  // never smaller than 14 px, whatever the wheel
+  const floor = 14 * u;
+  let fs = INVITE_CAP / cap;
+  // a large hub (a themed one) pushes the arc out with it
+  const base = Math.max(INVITE_R, hubRatio * 500 + 0.3 * fs + 24);
+  let r = base;
+  let span = (em * fs) / r;
+  if (span > INVITE_TOP_SPAN) {
+    r = Math.max(base, INVITE_R_LONG);
+    fs = Math.max(floor, Math.min(fs, (INVITE_TOP_SPAN_LONG * r) / em));
+    span = (em * fs) / r;
   }
-  const topLine: InviteLine = { text: top, fs, r, span: (em * fs) / r };
-  const shade: [number, number, number] = [hubOuter - 4, r + 0.3 * fs, r + 1.35 * fs];
-  if (!sub) return { top: topLine, sub: null, shade };
-  const fsSub = Math.min(fs * 0.8, Math.max(11.5 * u, fs * 0.68));
-  const emSub = emWidth(sub, INVITE_SUB_WEIGHT, INVITE_SUB_TRACK, fontKey);
-  // The tops of its letters face the hub, as far from it as the line above.
-  let rSub = r - desc() + 0.72 * fsSub;
-  rSub = Math.max(rSub, (emSub * fsSub) / INVITE_SUB_SPAN);
-  shade[2] = Math.max(shade[2], rSub + 0.75 * fsSub);
-  return { top: topLine, sub: { text: sub, fs: fsSub, r: rSub, span: (emSub * fsSub) / rSub }, shade };
+  const topLine: InviteLine = { text: top, fs, r, span };
+  if (!sub) return { top: topLine, sub: null };
+  let fsSub = Math.max(Math.min(floor, fs), fs * INVITE_SUB_RATIO);
+  const emSub = emWidth(sub, INVITE_SUB_TRACK, font);
+  // its capitals hang from the circle the line above stands on
+  const rSub = r + cap * fsSub;
+  if ((emSub * fsSub) / rSub > INVITE_SUB_SPAN) fsSub = (INVITE_SUB_SPAN * rSub) / emSub;
+  return { top: topLine, sub: { text: sub, fs: fsSub, r: r + cap * fsSub, span: (emSub * fsSub) / (r + cap * fsSub) } };
 }
 
 /** A whole circle round the centre, from 6 o'clock (`over`: clockwise, its middle at 12) or from 12 (its middle at 6). */
@@ -995,10 +1018,13 @@ interface Layers {
   pins: number[];
   /** The paint of the slices and their motifs. */
   under: Surface;
-  /** Shade, dividers, names, rim, pins, canvas hub. */
+  /** Shade, dividers, rim, pins, canvas hub. */
   over: Surface;
-  /** Both, for every frame without a flash. */
+  /** The names of the slices, apart: they are dimmed while the invitation shows. */
+  lettering: Surface | null;
+  /** The three, for every frame without a flash (the names at `faceAlpha`). */
   face: Surface;
+  faceAlpha: number;
   /** Over a picture: the picture at the wheel's size, and the names read from either side. */
   picture: Surface | null;
   upright: Surface | null;
@@ -1019,6 +1045,8 @@ interface LayerJob {
   angle: number;
   /** Same list and look as `prev`: its names and pins are kept (only the angle changed). */
   keepLabels: boolean;
+  /** Opacity of the names on the face (0.5 under the invitation). */
+  namesAlpha: number;
   offscreen: boolean;
   motifs: (ctx: Ctx2D) => Map<string, CanvasPattern | null>;
 }
@@ -1040,11 +1068,16 @@ function buildLayers(prev: Layers | null, job: LayerJob): Layers | null {
   };
   const u = turn(blank(under, look.dpr));
   drawUnder(u, segs, look, job.motifs(u));
-  drawOver(turn(blank(over, look.dpr)), segs, labels, look, pins);
-  const f = blank(face, 1);
-  f.setTransform(1, 0, 0, 1, 0, 0);
-  f.drawImage(under.canvas, 0, 0);
-  f.drawImage(over.canvas, 0, 0);
+  drawOver(turn(blank(over, look.dpr)), segs, null, look, pins);
+  // The names on a bitmap of their own, over the dividers.
+  let lettering: Surface | null = null;
+  if (labels) {
+    lettering = makeSurface(prev?.lettering, w, h, offscreen);
+    if (!lettering) return null;
+    drawLabels(turn(blank(lettering, look.dpr)), segs, labels, look);
+  } else if (prev) {
+    freeSurface(prev.lettering);
+  }
 
   let picture: Surface | null = null;
   let upright: Surface | null = null;
@@ -1083,7 +1116,23 @@ function buildLayers(prev: Layers | null, job: LayerJob): Layers | null {
     freeSurface(prev.front);
   }
 
-  return { key: job.key, w, h, segs, img, patterns: look.patterns, angle, labels, pins, under, over, face, picture, upright, flipped, names, front };
+  const layers: Layers = { key: job.key, w, h, segs, img, patterns: look.patterns, angle, labels, pins, under, over, lettering, face, faceAlpha: -1, picture, upright, flipped, names, front };
+  composeFace(layers, job.namesAlpha);
+  return layers;
+}
+
+/** The face most frames show: the paint, what turns over it, and the names at `alpha` (three copies, no drawing). */
+function composeFace(layers: Layers, alpha: number) {
+  const f = blank(layers.face, 1);
+  f.setTransform(1, 0, 0, 1, 0, 0);
+  f.drawImage(layers.under.canvas, 0, 0);
+  f.drawImage(layers.over.canvas, 0, 0);
+  if (layers.lettering) {
+    f.globalAlpha = alpha;
+    f.drawImage(layers.lettering.canvas, 0, 0);
+    f.globalAlpha = 1;
+  }
+  layers.faceAlpha = alpha;
 }
 
 // Draw a rounded rectangle using arcTo (compatible with all browsers)
@@ -1338,11 +1387,29 @@ export function SpinningWheel({
       const mod = spinShortcutLabel().startsWith('⌘') ? '⌘' : inviteWords.ctrl ?? 'Ctrl';
       keys = inviteWords.keys.replace('{keys}', `\u2066${mod}+${inviteWords.enter ?? 'Enter'}\u2069`);
     }
-    return inviteLayout(pointerFine ? inviteWords.click : inviteWords.tap, keys, boxPx, hubRatio, fontReady ? 'font' : 'fallback');
-  }, [inviteOn, inviteWords, pointerFine, keysHint, boxPx, hubRatio, fontReady]);
+    return inviteLayout(pointerFine ? inviteWords.click : inviteWords.tap, keys, boxPx, hubRatio, uiSans());
+  }, [inviteOn, inviteWords, pointerFine, keysHint, boxPx, hubRatio]);
   // From the start of a spin until its win has been shown, the invitation
-  // steps aside (and while a result covers the wheel: see .wheel-invite).
+  // steps aside, and while a result covers the wheel (the island's veil in
+  // the same stage: .ws-result, or the truth-or-dare veil).
   const [resting, setResting] = useState(false);
+  const [covered, setCovered] = useState(false);
+  const hasWheel = participants.length > 0;
+  useEffect(() => {
+    const stage = wrapRef.current?.closest('.ws-stage, .tod-stage');
+    if (!stage || typeof MutationObserver === 'undefined') return;
+    const read = () => setCovered(!!stage.querySelector('.ws-result, .tod-veil') || stage.classList.contains('has-veil'));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(stage, { childList: true, attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, [hasWheel]);
+  const inviteShown = !!invitation && !isSpinning && !isAnimating && !resting && !covered;
+  // While the invitation shows, the names on the slices are drawn at half
+  // their strength, so the invitation reads as the one message; they are
+  // whole again the moment the wheel starts (and under a result).
+  const namesAlphaRef = useRef(1);
+  const dimRafRef = useRef<number>();
 
   // ─── Draw function — extracted from the useEffect so we can call it directly
   // during the spin animation (bypassing React state and avoiding 60fps re-renders).
@@ -1420,6 +1487,7 @@ export function SpinningWheel({
         layers = refusedRef.current === attempt ? null : buildLayers(layers, {
           w: canvas.width, h: canvas.height, key: layerKey, segs, look, img, angle: rotation,
           keepLabels: sameList, offscreen: offscreenUsable(fontReady), motifs: motifsFor,
+          namesAlpha: namesAlphaRef.current,
         });
         if (!layers) refusedRef.current = attempt;
         layersRef.current = layers;
@@ -1462,6 +1530,8 @@ export function SpinningWheel({
         ctx.restore();
       };
 
+      // The names, dimmed while the invitation is written over the wheel.
+      const namesAlpha = namesAlphaRef.current;
       if (layers) {
         const turnBy = rotation - layers.angle;
         if (hl && flash) {
@@ -1472,7 +1542,9 @@ export function SpinningWheel({
           drawFlash(ctx, flash, look, hl.alpha);
           ctx.restore();
           blit(layers.over, turnBy);
+          if (layers.lettering) blit(layers.lettering, turnBy);
         } else {
+          if (layers.faceAlpha !== namesAlpha) composeFace(layers, namesAlpha);
           blit(layers.face, turnBy);
         }
         if (rimW > 0 && borderStyle !== 'white') {
@@ -1499,6 +1571,7 @@ export function SpinningWheel({
           const turned = segs.map((seg) => upsideDown((seg.startAngle + seg.endAngle) / 2 - Math.PI / 2, rotation));
           let from = -1;
           for (let i = 0; i < n; i++) if (turned[i] !== turned[(i + n - 1) % n]) { from = i; break; }
+          ctx.globalAlpha = namesAlpha;
           if (from < 0 || !layers.names) {
             blit(turned[0] ? layers.flipped : layers.upright, turnBy);
           } else {
@@ -1531,6 +1604,7 @@ export function SpinningWheel({
             join.restore();
             blit(layers.names, turnBy);
           }
+          ctx.globalAlpha = 1;
         }
       } else {
         // No bitmap (the browser refused one): the wheel is drawn straight,
@@ -1545,7 +1619,12 @@ export function SpinningWheel({
         toWheel();
         drawUnder(ctx, segs, look, motifsFor(ctx));
         if (hl && flash) drawFlash(ctx, flash, look, hl.alpha);
-        drawOver(ctx, segs, img ? null : named?.labels ?? null, look, pins);
+        drawOver(ctx, segs, null, look, pins);
+        if (!img && named) {
+          ctx.globalAlpha = hl && flash ? 1 : namesAlpha;
+          drawLabels(ctx, segs, named.labels, look);
+          ctx.globalAlpha = 1;
+        }
         if (rimW > 0 && borderStyle !== 'white') drawGlints(ctx, pins, look, rotation);
         ctx.restore();
         if (img) {
@@ -1554,7 +1633,9 @@ export function SpinningWheel({
           ctx.globalCompositeOperation = 'source-atop';
           ctx.drawImage(img, center - radius, center - radius, radius * 2, radius * 2);
           ctx.restore();
+          ctx.globalAlpha = namesAlpha;
           drawPictureWords(ctx, segs, look, rotation, null);
+          ctx.globalAlpha = 1;
         }
       }
 
@@ -1668,6 +1749,28 @@ export function SpinningWheel({
   idleOkRef.current = idleOk;
   const idleRef = useRef(false);
   const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The names fade to half in 0.3 s as the invitation comes (at once with
+  // reduced motion), and are whole again at once when it goes.
+  useEffect(() => {
+    const target = inviteShown ? 0.5 : 1;
+    if (dimRafRef.current) cancelAnimationFrame(dimRafRef.current);
+    const from = namesAlphaRef.current;
+    if (from === target) return;
+    if (target === 1 || reducedMotion()) {
+      namesAlphaRef.current = target;
+      if (!animatingRef.current) drawRef.current?.(rotationRef.current);
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / 300);
+      namesAlphaRef.current = from + (target - from) * k;
+      if (!animatingRef.current) drawRef.current?.(rotationRef.current);
+      if (k < 1) dimRafRef.current = requestAnimationFrame(step);
+    };
+    dimRafRef.current = requestAnimationFrame(step);
+    return () => { if (dimRafRef.current) cancelAnimationFrame(dimRafRef.current); };
+  }, [inviteShown]); // eslint-disable-line react-hooks/exhaustive-deps
   function startIdle() {
     const canvas = canvasRef.current;
     if (!canvas || !idleOkRef.current || reducedMotion()) return;
@@ -1732,7 +1835,7 @@ export function SpinningWheel({
     // The bitmaps' memory goes back at once.
     const layers = layersRef.current;
     layersRef.current = null;
-    if (layers) [layers.under, layers.over, layers.face, layers.picture, layers.upright, layers.flipped, layers.names, layers.front].forEach(freeSurface);
+    if (layers) [layers.under, layers.over, layers.lettering, layers.face, layers.picture, layers.upright, layers.flipped, layers.names, layers.front].forEach(freeSurface);
   }, []);
 
   // Fold the CSS idle angle into the drawn rotation and stop the CSS rotation.
@@ -1979,15 +2082,7 @@ export function SpinningWheel({
         {/* The invitation: words on two arcs round the hub, still while the
             wheel turns under them. Read out by the hub's own name instead. */}
         {invitation && (
-          <div
-            className={!isSpinning && !isAnimating && !resting ? 'wheel-invite' : 'wheel-invite is-hidden'}
-            aria-hidden="true"
-            style={{
-              '--shade-in': `${(invitation.shade[0] / 5).toFixed(2)}%`,
-              '--shade-mid': `${(invitation.shade[1] / 5).toFixed(2)}%`,
-              '--shade-out': `${(invitation.shade[2] / 5).toFixed(2)}%`,
-            } as CSSProperties}
-          >
+          <div className={inviteShown ? 'wheel-invite' : 'wheel-invite is-hidden'} aria-hidden="true">
             <svg className="wheel-invite-words" viewBox="0 0 1000 1000" focusable="false">
               <defs>
                 <path id={`${inviteId}-a`} d={inviteCircle(invitation.top.r, true)} />
