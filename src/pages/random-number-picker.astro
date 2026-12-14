@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -163,7 +165,7 @@ const USES = [
           { pseudo: "9", weight: 1 },
           { pseudo: "10", weight: 1 },
         ]}
-        client:load
+        board client:load
       />
 
       <Bands>

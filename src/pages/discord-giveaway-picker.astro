@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -152,7 +154,7 @@ const jsonLd = {
       </section>
 
       <!-- Tool above the fold -->
-      <SEOPageIsland slug="discord-giveaway-picker" hideHero hideSections client:load />
+      <SEOPageIsland slug="discord-giveaway-picker" hideHero hideSections board client:load />
 
       <Bands>
         <BandText title="A giveaway without adding a bot" paragraphs={HOW} />
