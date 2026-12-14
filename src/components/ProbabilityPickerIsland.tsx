@@ -3,6 +3,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SpinningWheel } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult from '@/components/WinnerResult';
+import type { CardWheel } from '@/lib/shareCard';
 
 interface Item {
   id: string;
@@ -29,6 +30,8 @@ const ProbabilityPickerInner = () => {
   const [items, setItems] = useState<Item[]>(DEFAULTS);
   const [newName, setNewName] = useState('');
   const [winners, setWinners] = useState<string[]>([]);
+  // The wheel as it stopped: the ticket's image card draws it.
+  const [winStop, setWinStop] = useState<CardWheel | undefined>();
   const [isSpinning, setIsSpinning] = useState(false);
   const wheelRef = useRef<HTMLDivElement>(null);
 
@@ -68,8 +71,9 @@ const ProbabilityPickerInner = () => {
     wheelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [isSpinning, items.length]);
 
-  const handleComplete = useCallback((w: string[]) => {
+  const handleComplete = useCallback((w: string[], _color?: string, stop?: CardWheel) => {
     setWinners(w);
+    setWinStop(stop);
     setIsSpinning(false);
   }, []);
 
@@ -212,7 +216,7 @@ const ProbabilityPickerInner = () => {
             <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={items.length < 2} participantCount={items.length} mode="advanced" />
           )}
           {winners.length > 0 && !isSpinning && (
-            <WinnerResult winners={winners} onRelaunch={handleRelaunch} mode="advanced" />
+            <WinnerResult winners={winners} onRelaunch={handleRelaunch} mode="advanced" wheel={winStop} />
           )}
         </div>
       </div>

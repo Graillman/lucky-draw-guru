@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Copy, Share2, Check, Twitter, X, RotateCw, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
+import { LANG_META } from "@/i18n/langs";
+import type { CardWheel } from "@/lib/shareCard";
+import { useShareImage } from "@/components/ShareImageButton";
 
 // Words and date format printed on the result ticket.
 const TICKET_TEXT: Record<string, { date: string; time: string; entries: string; backups: string; locale: string }> = {
@@ -312,6 +315,11 @@ interface WinnerResultProps {
   onHold?: () => void;
   /** The wait has been stopped on this ticket: the small button keeps its place, out of sight and out of reach. */
   held?: boolean;
+  /**
+   * The wheel as it stopped (its slices, the winner's, its angle): the ticket
+   * then offers the result as an image (ShareImageButton). Left out: no image.
+   */
+  wheel?: CardWheel;
 }
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
@@ -348,6 +356,7 @@ const WinnerResult = ({
   holdLabel,
   onHold,
   held = false,
+  wheel,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   // What the last Copy or Share did, written on that button for a moment.
@@ -384,6 +393,40 @@ const WinnerResult = ({
   };
 
   useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
+
+  // The facts of the stub, as the ticket prints them (and the image card).
+  const dateText = stamp.toLocaleDateString(facts.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const timeText = stamp.toLocaleTimeString(facts.locale, { hour: '2-digit', minute: '2-digit' });
+  // The result as an image: the ticket's words, the wheel as it stopped, the share text.
+  const image = useShareImage({
+    lang: language,
+    build: wheel ? () => ({
+      card: {
+        lang: language,
+        rtl: (LANG_META as Record<string, { dir?: string }>)[language]?.dir === "rtl",
+        banner: banner ?? (isMultipleWinners ? win.many : win.one),
+        bar, ink, stripe, glow: paint,
+        title: drawTitle,
+        winners: main,
+        backups: alts.length ? { label: facts.backups, names: alts } : undefined,
+        note,
+        ranking: ranking && ranking.names.length > 0 ? ranking : undefined,
+        facts: [
+          { label: facts.date, value: dateText },
+          { label: facts.time, value: timeText },
+          ...(entries !== undefined ? [{ label: facts.entries, value: String(entries) }] : []),
+          ...(drawNumber !== undefined && drawNumber > 0 ? [{ label: win.draw, value: drawNo(drawNumber) }] : []),
+        ],
+        site: "realwheelpicker.com",
+        wheel,
+      },
+      text: resultText(),
+      at: stamp,
+    }) : null,
+    copied: t.copied,
+    copyFailed: copyFail.label,
+    share: t.share,
+  });
 
   // The big button takes the focus (Space or Enter presses it). On the wheel
   // the page does not scroll for it: the ticket opens where the wheel is, and
@@ -510,8 +553,8 @@ const WinnerResult = ({
         </div>
         <div className="ticket-stub">
           <dl className="ticket-facts">
-            <div><dt>{facts.date}</dt><dd>{stamp.toLocaleDateString(facts.locale, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
-            <div><dt>{facts.time}</dt><dd>{stamp.toLocaleTimeString(facts.locale, { hour: '2-digit', minute: '2-digit' })}</dd></div>
+            <div><dt>{facts.date}</dt><dd>{dateText}</dd></div>
+            <div><dt>{facts.time}</dt><dd>{timeText}</dd></div>
             {entries !== undefined && <div><dt>{facts.entries}</dt><dd>{entries}</dd></div>}
             {drawNumber !== undefined && drawNumber > 0 && <div><dt>{win.draw}</dt><dd>{drawNo(drawNumber)}</dd></div>}
           </dl>
@@ -556,11 +599,13 @@ const WinnerResult = ({
               {linkIcon("share", Share2)}
               {linkLabel("share", t.share)}
             </button>
+            {image.button}
             <button type="button" onClick={handleTweet}>
               <Twitter className="w-3.5 h-3.5" aria-hidden="true" />
               X
             </button>
           </div>
+          {image.offer}
           {/* Read out once per click; the buttons' own labels change without being read twice. */}
           <p className="sr-only" aria-live="polite" aria-atomic="true">
             {feedback ? (feedback.ok ? t.copySuccessDesc : copyFail.hint) : ""}

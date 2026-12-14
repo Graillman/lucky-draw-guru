@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticWin } from "@/lib/haptics";
 import { DEFAULT_COLORS, hubCharsStyle, sliceColor } from "@/components/SpinningWheel";
+import type { CardWheel } from "@/lib/shareCard";
 
 // The roulette, for draws with several winners: one ivory ball per winner,
 // thrown on the track; each ball drops into the pocket of a winner. The
@@ -23,8 +24,8 @@ interface Participant {
 export interface RouletteProps {
   participants: Participant[];
   isSpinning: boolean;
-  /** The winners in the order the balls were thrown, and the first one's colour. */
-  onComplete: (winners: string[], color?: string) => void;
+  /** The winners in the order the balls were thrown, the first one's colour, and the pockets (the image card draws them as a wheel). */
+  onComplete: (winners: string[], color?: string, stop?: CardWheel) => void;
   /** The hub launches the draw, as on the wheel. */
   onSpin?: () => void;
   mode: "simple" | "advanced";
@@ -45,6 +46,11 @@ interface Pocket {
   start: number;
   end: number;
   mid: number;
+}
+
+/** The pockets as the image card's wheel: the first winner's under its pointer. */
+function pocketsStop(ps: Pocket[], first: number): CardWheel {
+  return { slices: ps.map((p) => ({ pseudo: p.pseudo, color: p.color, startAngle: p.start, endAngle: p.end })), index: first };
 }
 
 interface Ball {
@@ -700,7 +706,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
       finished = true;
       running.current = false;
       skipRef.current = false;
-      onCompleteRef.current(names, ps[winners[0]]?.color);
+      onCompleteRef.current(names, ps[winners[0]]?.color, pocketsStop(ps, winners[0]));
     };
 
     // Reduced motion: no throw and no lap of honour. The balls glide into
@@ -752,7 +758,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
         finished = true;
         running.current = false;
         // The board stays still with the balls in their pockets: the result stays readable.
-        onCompleteRef.current(names, ps[winners[0]]?.color);
+        onCompleteRef.current(names, ps[winners[0]]?.color, pocketsStop(ps, winners[0]));
       };
       raf = requestAnimationFrame(glide);
       return () => {
@@ -880,7 +886,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
           finished = true;
           running.current = false;
           // the board stays still: the balls show the result
-          onCompleteRef.current(names, ps[winners[0]]?.color);
+          onCompleteRef.current(names, ps[winners[0]]?.color, pocketsStop(ps, winners[0]));
           return;
         }
       }
