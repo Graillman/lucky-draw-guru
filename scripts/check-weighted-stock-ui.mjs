@@ -406,6 +406,15 @@ console.log('\n7. Reload');
   const s = await panel(p);
   ok(JSON.stringify(after.map((x) => [x.name, x.qty, x.out])) === JSON.stringify(before.map((x) => [x.name, x.qty, x.out])) && s.on !== false,
     'reloaded: the same stock (what is left), the switch still on', after.map((x) => `${x.name} ${x.qty}`).join(' · '));
+  // the list as a file: two more columns, the quantity typed and what is left
+  await click(p, '.wp-io-btn');
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }), click(p, '.wp-menu [role="menuitem"]:last-child')]);
+  const csv = fs.readFileSync(await dl.path(), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const sep = csv[0].includes(';') ? ';' : ',';
+  const head = csv[0].split(sep).map((h) => h.replace(/^"|"$/g, ''));
+  const tail = csv.slice(1).map((r) => r.split(sep).slice(-2).join(' / '));
+  ok(head.slice(-2).join() === L.csvQty.join() && tail.join(' · ') === after.map((x) => `${({ 'Gros lot': 1, 'Bon d’achat': 5, Bonbons: 50 })[x.name]} / ${x.qty}`).join(' · '),
+    'the list as a CSV file gets the two columns: the quantity typed, what is left', `${head.slice(-2).join(', ')}: ${tail.join(' · ')}`);
   const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('rwp:weighted-pro:v1')));
   ok(saved.stock === true && saved.items.every((i, k) => i.qty === [1, 5, 50][k]), 'kept on the device with the list: the quantities typed and what is left', JSON.stringify(saved.items.map((i) => [i.qty, i.left])));
   await ctx.close();
