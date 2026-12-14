@@ -159,6 +159,10 @@ export interface SantaStrings {
   keepMail: string;
   keepSubject: (title: string) => string;
   keepMessage: (title: string, url: string) => string;
+  /** Under the links, for the day of the exchange: one line that opens the wheel of the language's home page with the
+   *  group's first names on it (the names alone: never who gives to whom), and the title that wheel then carries. */
+  dayLine: string;
+  dayTitle: string;
   /** Opening a copy (`what`: the group it replaces, "Office party (8 names)"). */
   restoreTitle: string;
   restoreBadTitle: string;
@@ -322,6 +326,8 @@ const en: SantaStrings = {
   keepSubject: (title) => `My copy of the Secret Santa draw${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `My copy of the Secret Santa draw${title ? ` “${title}”` : ""}. It brings back the group and every link. Keep it to yourself: it shows who gives to whom. ${url}`,
+  dayLine: "On the day: who opens their present first?",
+  dayTitle: "Who opens first?",
   restoreTitle: "Open this copy of a draw?",
   restoreBadTitle: "This copy is incomplete",
   restoreReplace: (what) => `It will replace the group kept in this browser: ${what}.`,
@@ -482,6 +488,8 @@ const fr: SantaStrings = {
   keepSubject: (title) => `Ma copie du tirage Secret Santa${title ? ` : ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Ma copie du tirage Secret Santa${title ? ` « ${title} »` : ""}. Elle ramène le groupe et tous les liens. À garder pour moi : elle montre qui offre à qui. ${url}`,
+  dayLine: "Le jour J : qui ouvre son cadeau en premier ?",
+  dayTitle: "Qui ouvre en premier ?",
   restoreTitle: "Ouvrir cette copie d’un tirage ?",
   restoreBadTitle: "Cette copie est incomplète",
   restoreReplace: (what) => `Elle remplacera le groupe gardé dans ce navigateur : ${what}.`,
@@ -641,6 +649,8 @@ const es: SantaStrings = {
   keepSubject: (title) => `Mi copia del sorteo del amigo invisible${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Mi copia del sorteo del amigo invisible${title ? ` «${title}»` : ""}. Recupera el grupo y todos los enlaces. Solo para mí: muestra quién regala a quién. ${url}`,
+  dayLine: "El día del intercambio: ¿quién abre su regalo primero?",
+  dayTitle: "¿Quién abre primero?",
   restoreTitle: "¿Abrir esta copia de un sorteo?",
   restoreBadTitle: "Esta copia está incompleta",
   restoreReplace: (what) => `Sustituirá al grupo guardado en este navegador: ${what}.`,
@@ -801,6 +811,8 @@ const pt: SantaStrings = {
   keepSubject: (title) => `Minha cópia do sorteio do amigo secreto${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Minha cópia do sorteio do amigo secreto${title ? ` “${title}”` : ""}. Ela traz de volta o grupo e todos os links. Só para mim: mostra quem tirou quem. ${url}`,
+  dayLine: "No dia da troca: quem abre o presente primeiro?",
+  dayTitle: "Quem abre primeiro?",
   restoreTitle: "Abrir esta cópia de um sorteio?",
   restoreBadTitle: "Esta cópia está incompleta",
   restoreReplace: (what) => `Ela vai substituir o grupo guardado neste navegador: ${what}.`,
@@ -960,6 +972,8 @@ const de: SantaStrings = {
   keepSubject: (title) => `Meine Kopie der Wichtel-Auslosung${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Meine Kopie der Wichtel-Auslosung${title ? ` „${title}“` : ""}. Sie holt die Gruppe und alle Links zurück. Nur für mich: Sie zeigt, wer wen beschenkt. ${url}`,
+  dayLine: "Bei der Bescherung: Wer packt zuerst aus?",
+  dayTitle: "Wer packt zuerst aus?",
   restoreTitle: "Diese Kopie einer Auslosung öffnen?",
   restoreBadTitle: "Diese Kopie ist unvollständig",
   restoreReplace: (what) => `Sie ersetzt die Gruppe, die in diesem Browser gespeichert ist: ${what}.`,
@@ -1119,6 +1133,8 @@ const it: SantaStrings = {
   keepSubject: (title) => `La mia copia dell’estrazione del Babbo Natale segreto${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `La mia copia dell’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""}. Riporta il gruppo e tutti i link. Solo per me: mostra chi fa il regalo a chi. ${url}`,
+  dayLine: "Il giorno dello scambio: chi apre per primo il suo regalo?",
+  dayTitle: "Chi apre per primo?",
   restoreTitle: "Aprire questa copia di un’estrazione?",
   restoreBadTitle: "Questa copia è incompleta",
   restoreReplace: (what) => `Sostituirà il gruppo conservato in questo browser: ${what}.`,
@@ -1278,6 +1294,8 @@ const nl: SantaStrings = {
   keepSubject: (title) => `Mijn kopie van de lootjestrekking${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Mijn kopie van de lootjestrekking${title ? ` ‘${title}’` : ""}. Hiermee komen de groep en alle links terug. Alleen voor mij: hij laat zien wie wie heeft. ${url}`,
+  dayLine: "Op de dag zelf: wie pakt als eerste uit?",
+  dayTitle: "Wie pakt als eerste uit?",
   restoreTitle: "Deze kopie van een trekking openen?",
   restoreBadTitle: "Deze kopie is niet compleet",
   restoreReplace: (what) => `Hij vervangt de groep die in deze browser staat: ${what}.`,
@@ -1472,6 +1490,8 @@ const pl: SantaStrings = {
   keepSubject: (title) => `Moja kopia losowania mikołajkowego${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Moja kopia losowania mikołajkowego${title ? ` „${title}”` : ""}. Przywraca grupę i wszystkie linki. Tylko dla mnie: pokazuje, kto kogo wylosował. ${url}`,
+  dayLine: "W dniu wręczenia prezentów: kto pierwszy otwiera prezent?",
+  dayTitle: "Kto otwiera pierwszy?",
   restoreTitle: "Otworzyć tę kopię losowania?",
   restoreBadTitle: "Ta kopia jest niepełna",
   restoreReplace: (what) => `Zastąpi grupę zapisaną w tej przeglądarce: ${what}.`,
@@ -1638,6 +1658,8 @@ const tr: SantaStrings = {
   keepSubject: (title) => `Yılbaşı çekilişi kopyam${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Yılbaşı çekilişi kopyam${title ? ` (“${title}”)` : ""}. Grubu ve bütün bağlantıları geri getirir. Yalnızca bende kalsın: kimin kime hediye alacağını gösterir. ${url}`,
+  dayLine: "Hediyeleşme günü: hediyesini ilk kim açacak?",
+  dayTitle: "İlk kim açacak?",
   restoreTitle: "Bu çekiliş kopyası açılsın mı?",
   restoreBadTitle: "Bu kopya eksik",
   restoreReplace: (what) => `Bu tarayıcıda kayıtlı grubun yerini alacak: ${what}.`,
@@ -1824,6 +1846,8 @@ const ru: SantaStrings = {
   keepSubject: (title) => `Моя копия жеребьёвки Тайного Санты${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Моя копия жеребьёвки Тайного Санты${title ? ` «${title}»` : ""}. По ней возвращаются группа и все ссылки. Только для меня: по ней видно, кто кому дарит. ${url}`,
+  dayLine: "В день обмена подарками: кто открывает первым?",
+  dayTitle: "Кто открывает первым?",
   restoreTitle: "Открыть эту копию жеребьёвки?",
   restoreBadTitle: "Копия неполная",
   restoreReplace: (what) => `Она заменит группу, сохранённую в этом браузере: ${what}.`,
@@ -2009,6 +2033,8 @@ const uk: SantaStrings = {
   keepSubject: (title) => `Моя копія жеребкування Таємного Санти${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Моя копія жеребкування Таємного Санти${title ? ` «${title}»` : ""}. Вона повертає групу й усі посилання. Лише для мене: з неї видно, хто кому дарує. ${url}`,
+  dayLine: "У день обміну подарунками: хто відкриває першим?",
+  dayTitle: "Хто відкриває першим?",
   restoreTitle: "Відкрити цю копію жеребкування?",
   restoreBadTitle: "Копія неповна",
   restoreReplace: (what) => `Вона замінить групу, збережену в цьому браузері: ${what}.`,
@@ -2180,6 +2206,8 @@ const cs: SantaStrings = {
   keepSubject: (title) => `Moje kopie losování tajného Santy${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Moje kopie losování tajného Santy${title ? ` „${title}“` : ""}. Vrátí skupinu i všechny odkazy. Jen pro mě: je z ní vidět, kdo komu dává dárek. ${url}`,
+  dayLine: "V den předávání dárků: kdo rozbalí dárek jako první?",
+  dayTitle: "Kdo rozbaluje první?",
   restoreTitle: "Otevřít tuto kopii losování?",
   restoreBadTitle: "Tato kopie je neúplná",
   restoreReplace: (what) => `Nahradí skupinu uloženou v tomto prohlížeči: ${what}.`,
@@ -2346,6 +2374,8 @@ const sv: SantaStrings = {
   keepSubject: (title) => `Min kopia av lottningen till hemlig tomte${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Min kopia av lottningen till hemlig tomte${title ? ` ”${title}”` : ""}. Den hämtar tillbaka gruppen och alla länkar. Bara för mig: den visar vem som ger till vem. ${url}`,
+  dayLine: "När julklapparna delas ut: vem öppnar först?",
+  dayTitle: "Vem öppnar först?",
   restoreTitle: "Öppna den här kopian av en lottning?",
   restoreBadTitle: "Kopian är inte komplett",
   restoreReplace: (what) => `Den ersätter gruppen som är sparad i den här webbläsaren: ${what}.`,
@@ -2519,6 +2549,8 @@ const ro: SantaStrings = {
   keepSubject: (title) => `Copia mea a tragerii la sorți pentru Secret Santa${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Copia mea a tragerii la sorți pentru Secret Santa${title ? ` „${title}”` : ""}. Aduce înapoi grupul și toate linkurile. Doar pentru mine: arată cine cui face cadou. ${url}`,
+  dayLine: "În ziua schimbului de cadouri: cine își deschide cadoul primul?",
+  dayTitle: "Cine deschide primul?",
   restoreTitle: "Deschizi această copie a unei trageri?",
   restoreBadTitle: "Copia aceasta e incompletă",
   restoreReplace: (what) => `Va înlocui grupul păstrat în acest browser: ${what}.`,

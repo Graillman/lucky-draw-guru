@@ -22,19 +22,24 @@
  *    one-tap examples; from the first spin on, the results, newest first, with
  *    Copy, CSV and Clear. Under 1024 px there is no left column: the examples
  *    stay in the panel and the results come after it.
+ *  - From November to Christmas (isSantaSeason, read after the first paint):
+ *    a Christmas raffle leads the examples, and one line at the foot of the
+ *    board (under the examples on a phone) opens the Secret Santa of the
+ *    language.
  *  - Kept on the device: the list (rwp:weighted-pro:v1) and the visitor's
  *    choices (rwp:weighted:ui). A link carries the list, the unit, the number
  *    of winners and the state of the switch.
  */
 import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { isSantaSeason } from '@/i18n/nav';
-import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock, Copy } from 'lucide-react';
+import { isSantaSeason, santaLink } from '@/i18n/nav';
+import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, ChevronRight, Palette, Volume2, VolumeX, RotateCcw, Check, Shuffle, Trash2, Lock, Copy } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult, { parseCssColor, writeClipboard } from '@/components/WinnerResult';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { ActBar, FullscreenAct, actWords } from '@/components/WheelActions';
+import { ToolChip } from '@/components/ToolIcon';
 import { IMPORT_ACCEPT } from '@/components/ImportListButton';
 import { useCustomizeConfig, CustomizePanel, DEFAULT_CONFIG } from '@/components/CustomizePanel';
 import { WHEEL_THEMES } from '@/components/WheelThemePicker';
@@ -524,7 +529,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const winnersNow = Math.max(1, Math.min(winnersCount, items.length));
   const participants = useMemo(() => items.map((i) => ({ pseudo: i.name, weight: i.weight })), [items]);
   const starter = isStarter(items);
-  // From November to Christmas a fourth example leads the row: a Christmas raffle.
+  // From November to Christmas a fourth example leads the row, a Christmas raffle,
+  // and a line opens the Secret Santa of the language (below).
   // Read after the first paint, so that the page built in another month still matches.
   const [xmasSeason, setXmasSeason] = useState(false);
   useEffect(() => { setXmasSeason(isSantaSeason()); }, []);
@@ -1144,6 +1150,22 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     </div>
   );
 
+  // In season, the way to the Secret Santa of the language: its glyph, its name
+  // and its benefit, the words of the site's menu (i18n/nav.ts), on one quiet
+  // line. Where the examples are: at the foot of the board on a computer, under
+  // the list on a phone.
+  const santa = santaLink(wlang);
+  const santaLine = (where: 'panel' | 'board') => xmasSeason && santa && (
+    <a className={`wp-santa is-${where}`} href={santa.path}>
+      <ToolChip name="santa" size="sm" />
+      <span>
+        <b>{santa.label}</b>{' '}
+        {santa.subtitle && <small>{santa.subtitle}</small>}
+      </span>
+      <ChevronRight aria-hidden="true" />
+    </a>
+  );
+
   // Hidden odds: what the wheel does not say, said beside the switch.
   const caption = unequal ? L.capWeighted : L.capEqual;
   // Under the winner's name. Odds shown: the chance that slice had (never
@@ -1460,6 +1482,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
             {/* The one-tap examples, where there is no board (under the list, so that they can
                 leave without moving the line being typed) */}
             {examples('panel')}
+            {santaLine('panel')}
 
             <div className="wp-opts">
               <div className="wp-opt">
@@ -1586,14 +1609,24 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <div className="wp-tools wp-board-tools" role="group" aria-labelledby={`${tabsId}-board`}>
                 <button type="button" onClick={copyResults}>
                   {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                  {/* (as wide as the longer of its two words: its neighbours do not move when it says "Copied") */}
+                  <span className="wp-swap">
+                    <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                    <i aria-hidden="true">{shareWords(wlang).copy}</i>
+                    <i aria-hidden="true">{shareWords(wlang).copied}</i>
+                  </span>
                 </button>
                 <button type="button" onClick={exportResults} aria-label={L.ioCsv} title={L.ioCsv}><Download aria-hidden="true" /><span>CSV</span></button>
                 <button type="button" onClick={clearResults} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.resultsClear}</span></button>
               </div>
             )}
-            {/* At the foot of the board, in both states: where to start from */}
-            {starter && <div className="wp-board-foot">{examples('board')}</div>}
+            {/* At the foot of the board, in both states: where to start from, and in season the way to the Secret Santa */}
+            {(starter || (xmasSeason && santa)) && (
+              <div className="wp-board-foot">
+                {examples('board')}
+                {santaLine('board')}
+              </div>
+            )}
           </div>
         </aside>
       </div>
