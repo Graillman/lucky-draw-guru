@@ -25,6 +25,12 @@ export interface YesNoWords {
   /** Switch: its label names the ON state. */
   maybe: string;
   maybeNote: string;
+  more: string;
+  /** Switch under "More options", never on by default. */
+  bestOf3: string;
+  bestOf3Note: string;
+  /** The launch button during a best of three: "{n}" is the spin being played. */
+  spinOf: string;
   tally: string;
   reset: string;
   resetDone: string;
@@ -61,6 +67,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "Your question", optional: "optional", placeholder: "Should I go for it?",
     options: "Options",
     maybe: "Add “Maybe”", maybeNote: "Each answer then has one chance in three.",
+    more: "More options", bestOf3: "Best of 3", spinOf: "Spin {n} of 3…",
+    bestOf3Note: "Up to three spins: the first answer to come up twice wins. Yes or no only.",
     tally: "Tally", reset: "Reset", resetDone: "Tally reset", undo: "Undo", past: "Your last questions",
     trust: "Even odds, drawn in your browser. Your question never leaves this page.", trustLink: "How it works",
     answer: "The answer", close: "Close",
@@ -84,6 +92,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "Votre question", optional: "facultatif", placeholder: "Je me lance ?",
     options: "Options",
     maybe: "Ajouter « peut-être »", maybeNote: "Chaque réponse a alors une chance sur trois.",
+    more: "Plus d’options", bestOf3: "Au meilleur des 3", spinOf: "Lancer {n} sur 3…",
+    bestOf3Note: "Trois lancers au plus : la première réponse qui sort deux fois l’emporte. Oui ou non seulement.",
     tally: "Compteur", reset: "Remettre à zéro", resetDone: "Compteur remis à zéro", undo: "Annuler", past: "Vos dernières questions",
     trust: "Chances égales, tirage fait dans votre navigateur. Votre question ne quitte pas cette page.", trustLink: "Comment ça marche",
     answer: "La réponse", close: "Fermer",
@@ -107,6 +117,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "Tu pregunta", optional: "opcional", placeholder: "¿Me lanzo?",
     options: "Opciones",
     maybe: "Añadir «quizás»", maybeNote: "Cada respuesta tiene entonces una posibilidad entre tres.",
+    more: "Más opciones", bestOf3: "Al mejor de 3", spinOf: "Giro {n} de 3…",
+    bestOf3Note: "Hasta tres giros: gana la primera respuesta que salga dos veces. Solo sí o no.",
     tally: "Marcador", reset: "Reiniciar", resetDone: "Marcador reiniciado", undo: "Deshacer", past: "Tus últimas preguntas",
     trust: "Misma probabilidad, sorteo hecho en tu navegador. Tu pregunta no sale de esta página.", trustLink: "Cómo funciona",
     answer: "La respuesta", close: "Cerrar",
@@ -130,6 +142,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "Sua pergunta", optional: "opcional", placeholder: "Devo arriscar?",
     options: "Opções",
     maybe: "Adicionar “talvez”", maybeNote: "Cada resposta passa a ter uma chance em três.",
+    more: "Mais opções", bestOf3: "Melhor de 3", spinOf: "Giro {n} de 3…",
+    bestOf3Note: "Até três giros: vence a primeira resposta que sair duas vezes. Só sim ou não.",
     tally: "Placar", reset: "Zerar", resetDone: "Placar zerado", undo: "Desfazer", past: "Suas últimas perguntas",
     trust: "Chances iguais, sorteio feito no seu navegador. Sua pergunta não sai desta página.", trustLink: "Como funciona",
     answer: "A resposta", close: "Fechar",
@@ -153,6 +167,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "Deine Frage", optional: "optional", placeholder: "Soll ich es wagen?",
     options: "Optionen",
     maybe: "Mit „Vielleicht“", maybeNote: "Jede Antwort hat dann eine Chance von einem Drittel.",
+    more: "Weitere Optionen", bestOf3: "Best of 3", spinOf: "Drehung {n} von 3 …",
+    bestOf3Note: "Bis zu drei Drehungen: Es gewinnt die Antwort, die zuerst zweimal kommt. Nur Ja oder Nein.",
     tally: "Zähler", reset: "Zurücksetzen", resetDone: "Zähler zurückgesetzt", undo: "Rückgängig", past: "Deine letzten Fragen",
     trust: "Gleiche Chancen, ausgelost in deinem Browser. Deine Frage verlässt diese Seite nicht.", trustLink: "So funktioniert’s",
     answer: "Die Antwort", close: "Schließen",
@@ -176,6 +192,8 @@ const WORDS: Record<YnLang, YesNoWords> = {
     question: "La tua domanda", optional: "facoltativo", placeholder: "Mi butto?",
     options: "Opzioni",
     maybe: "Aggiungi «forse»", maybeNote: "Ogni risposta ha allora una probabilità su tre.",
+    more: "Altre opzioni", bestOf3: "Al meglio di 3", spinOf: "Giro {n} di 3…",
+    bestOf3Note: "Fino a tre giri: vince la prima risposta che esce due volte. Solo sì o no.",
     tally: "Conteggio", reset: "Azzera", resetDone: "Conteggio azzerato", undo: "Annulla", past: "Le tue ultime domande",
     trust: "Stesse probabilità, estrazione fatta nel tuo browser. La tua domanda non lascia questa pagina.", trustLink: "Come funziona",
     answer: "La risposta", close: "Chiudi",

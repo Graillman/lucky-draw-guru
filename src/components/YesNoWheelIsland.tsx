@@ -19,20 +19,25 @@
  *  - The verdict card ("Share", on the answer card and among the tiles): the
  *    answer as an image made in the browser (lib/yesNoCard.ts), to save or to
  *    share; the question is printed on it only if the visitor ticks the box.
+ *  - Best of 3, a switch under "More options", never on by default and not
+ *    kept from one visit to the next: up to three spins of the yes/no wheel
+ *    in a row, the first answer to come up twice wins. The score stands under
+ *    the wheel (.ws-under) and on the answer card; the tally counts the
+ *    verdict once.
  *  - The panel: the question, the options, the tally with "Reset" (undone
  *    from a toast for a few seconds), then the launch button and the tiles.
  *  - Nothing is sent anywhere: the question stays in the page's memory. Kept
  *    on the device: the "maybe" switch (rwp:yesno:ui) and the sound choice.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Lock, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, Lock, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import YesNoVerdictDialog from "@/components/YesNoVerdictDialog";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useToolKeys } from "@/hooks/useToolKeys";
 import { useWheelSound } from "@/hooks/useWheelSound";
-import { SLICES, drawSpin, type Answer, type Mode } from "@/lib/yesNoDraw";
+import { SLICES, drawSpin, seriesWinner, type Answer, type Mode } from "@/lib/yesNoDraw";
 import { sentenceCase, wordEm, yesNoWords, type Feel, type YesNoWords } from "@/i18n/yesNoWords";
 import "@/styles/yesno.css";
 
@@ -42,13 +47,25 @@ const ANSWERS: readonly Answer[] = ["yes", "no", "maybe"];
 type Tally = Record<Answer, number>;
 const ZERO: Tally = { yes: 0, no: 0, maybe: 0 };
 /** One answer given by the wheel, and what the visitor said they felt. */
-interface Round { id: number; question: string; answer: Answer; feel?: Feel; at: number }
+interface Round {
+  id: number;
+  question: string;
+  answer: Answer;
+  feel?: Feel;
+  at: number;
+  /** The spins of a best of three. */
+  series?: Answer[];
+}
 const FEELS: readonly Feel[] = ["relieved", "disappointed", "unsure"];
 
 const UI_KEY = "rwp:yesno:ui";
 const SOUND_KEY = "rwp:sound-on";
 /** Seconds of a spin: long enough for the suspense, short enough for a yes or no. */
 const SPIN_SECONDS = 4.5;
+/** A best of three: shorter spins, and a breath between two of them to read the score. */
+const SERIES_SPIN_SECONDS = 3;
+const SERIES_PAUSE_MS = 900;
+const count = (spins: readonly Answer[], a: Answer) => spins.filter((s) => s === a).length;
 /** How long "Undo" stays after a reset (NN/g: undo beats a confirm window). */
 const UNDO_MS = 7000;
 /** Questions listed under the tally. */
@@ -126,6 +143,11 @@ function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }:
         <div className="ynw-card-top">
           {round.question && <p className="ynw-card-q">{round.question}</p>}
           <p className="ynw-word" style={{ "--ynw-em": wordEm(word) } as CSSProperties}>{word}</p>
+          {round.series && (
+            <p className="ynw-card-score">
+              {count(round.series, round.answer)}&nbsp;–&nbsp;{round.series.length - count(round.series, round.answer)} · {w.bestOf3}
+            </p>
+          )}
         </div>
         <div className="ynw-card-foot">
           <div className="ynw-feel" ref={feelRef}>
@@ -165,7 +187,13 @@ const YesNoWheelInner = () => {
   const { playTick, playWin } = useWheelSound();
 
   const [maybe, setMaybe] = useState(false);
-  const mode: Mode = maybe ? "ynm" : "yn";
+  const [moreOpen, setMoreOpen] = useState(false);
+  /** Best of three: chosen for this visit only, played with yes and no. */
+  const [bestOf3, setBestOf3] = useState(false);
+  /** The spins of the best of three under the wheel, and whether it is still being played. */
+  const [series, setSeries] = useState<Answer[]>([]);
+  const [inSeries, setInSeries] = useState(false);
+  const mode: Mode = maybe && !bestOf3 ? "ynm" : "yn";
   const [question, setQuestion] = useState("");
   const [spinning, setSpinning] = useState(false);
   /** The slice drawn for the spin in progress: the wheel stops on it. */
@@ -185,6 +213,10 @@ const YesNoWheelInner = () => {
   const refocusLaunch = useRef(false);
   const spinningRef = useRef(false);
   const pending = useRef<{ answer: Answer; question: string } | null>(null);
+  /** The best of three being played (null: a single spin). */
+  const seriesRef = useRef<Answer[] | null>(null);
+  const nextSpin = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(nextSpin.current), []);
   const lastId = useRef(0);
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -195,6 +227,7 @@ const YesNoWheelInner = () => {
     try {
       const ui = JSON.parse(localStorage.getItem(UI_KEY) ?? "{}") ?? {};
       if (ui.maybe === true) setMaybe(true);
+      if (ui.more === true) setMoreOpen(true);
       const s = localStorage.getItem(SOUND_KEY);
       if (s !== null) setSoundOn(s === "1");
     } catch { /* private mode, or not ours */ }
@@ -202,39 +235,70 @@ const YesNoWheelInner = () => {
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
-    try { localStorage.setItem(UI_KEY, JSON.stringify({ maybe })); } catch { /* private mode */ }
-  }, [maybe]);
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ maybe, more: moreOpen })); } catch { /* private mode */ }
+  }, [maybe, moreOpen]);
 
   const slices = SLICES[mode];
   const participants = useMemo(() => slices.map((a) => ({ pseudo: w.words[a], weight: 1 })), [slices, w]);
   const colors = useMemo(() => slices.map((a) => PAINT[a]), [slices]);
 
-  const spin = useCallback(() => {
-    if (spinningRef.current) return;
-    spinningRef.current = true;
-    // The answer is drawn here, before the wheel turns: the wheel only shows it.
+  // One turn of the wheel. The answer is drawn here, before the wheel turns:
+  // the wheel only shows it.
+  const turn = useCallback((asked: string) => {
     const drawn = drawSpin(mode);
-    pending.current = { answer: drawn.answer, question: question.trim() };
-    setUndo(null);
-    setRound(null);
+    pending.current = { answer: drawn.answer, question: asked };
     setLandOn(drawn.slice);
     setSpinning(true);
-  }, [mode, question]);
+  }, [mode]);
+
+  const spin = useCallback(() => {
+    // (true from the first spin of a best of three to its verdict)
+    if (spinningRef.current) return;
+    spinningRef.current = true;
+    seriesRef.current = bestOf3 ? [] : null;
+    if (bestOf3) { setSeries([]); setInSeries(true); }
+    setUndo(null);
+    setRound(null);
+    turn(question.trim());
+  }, [bestOf3, question, turn]);
 
   const handleComplete = useCallback((shown: string[]) => {
-    spinningRef.current = false;
     setSpinning(false);
     const drawn = pending.current;
     pending.current = null;
     // The card says the word under the pointer, which is the slice drawn.
-    const answer = ANSWERS.find((a) => w.words[a] === shown[0]) ?? drawn?.answer;
+    let answer = ANSWERS.find((a) => w.words[a] === shown[0]) ?? drawn?.answer;
+    let spins: Answer[] | undefined;
+    if (answer && seriesRef.current) {
+      // Best of three: the score moves, then either the next spin or the verdict.
+      spins = [...seriesRef.current, answer];
+      seriesRef.current = spins;
+      setSeries(spins);
+      const winner = seriesWinner(spins);
+      if (!winner) {
+        const asked = drawn?.question ?? "";
+        nextSpin.current = window.setTimeout(() => turn(asked), SERIES_PAUSE_MS);
+        return;
+      }
+      answer = winner;
+    }
+    spinningRef.current = false;
+    seriesRef.current = null;
+    setInSeries(false);
     if (!answer) return;
-    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer, at: Date.now() };
+    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer, at: Date.now(), series: spins };
     setRound(next);
     setTally((t) => ({ ...t, [answer]: t[answer] + 1 }));
     setPast((list) => [next, ...list].slice(0, 30));
     if (soundRef.current) playWin("chime");
-  }, [w, playWin]);
+  }, [w, playWin, turn]);
+
+  const toggleBestOf3 = (on: boolean) => {
+    if (spinningRef.current) return;
+    setBestOf3(on);
+    setSeries([]);
+    setRound(null);
+  };
 
   const toggleMaybe = (on: boolean) => {
     if (spinningRef.current) return;
@@ -293,12 +357,15 @@ const YesNoWheelInner = () => {
   const total = tally.yes + tally.no + tally.maybe;
   const counted: Answer[] = maybe || tally.maybe > 0 ? ["yes", "no", "maybe"] : ["yes", "no"];
   const asked = past.filter((r) => r.question).slice(0, PAST_SHOWN);
-  const showAnswer = round !== null && !spinning;
+  const busy = spinning || inSeries;
+  const showAnswer = round !== null && !busy;
+  const scoreYes = count(series, "yes");
+  const scoreNo = count(series, "no");
   const [keyBefore, keyAfter] = w.keyHint.split("{k}");
 
   const launch = (ref: RefObject<HTMLButtonElement>) => (
-    <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={spinning}>
-      {spinning ? w.spinning : round ? w.again : w.spin}
+    <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={busy}>
+      {inSeries ? w.spinOf.replace("{n}", String(Math.min(3, series.length + 1))) : spinning ? w.spinning : round ? w.again : w.spin}
     </button>
   );
 
@@ -314,7 +381,7 @@ const YesNoWheelInner = () => {
             onSpin={spin}
             onTick={soundOn ? () => playTick() : undefined}
             landOnIndex={landOn}
-            spinDuration={SPIN_SECONDS}
+            spinDuration={inSeries ? SERIES_SPIN_SECONDS : SPIN_SECONDS}
             mode="simple"
             winnersCount={1}
           />
@@ -334,6 +401,22 @@ const YesNoWheelInner = () => {
               onShare={() => setSharing(round)}
               onClose={closeAnswer}
             />
+          )}
+          {/* Best of three: its score, in the band under the wheel (the last child of the stage) */}
+          {bestOf3 && (
+            <div className="ws-under">
+              <p className="ynw-series">
+                <b>{w.bestOf3}</b>
+                <span className="ynw-series-dots" aria-hidden="true">
+                  {[0, 1, 2].map((i) => <i key={i} data-a={series[i]} />)}
+                </span>
+                {series.length > 0 && (
+                  <span className="ynw-series-score">
+                    {sentenceCase(w.words.yes)}&nbsp;{scoreYes}&nbsp;–&nbsp;{scoreNo}&nbsp;{sentenceCase(w.words.no)}
+                  </span>
+                )}
+              </p>
+            </div>
           )}
         </section>
 
@@ -370,13 +453,39 @@ const YesNoWheelInner = () => {
                   type="checkbox"
                   role="switch"
                   className="switch"
-                  checked={maybe}
-                  disabled={spinning}
-                  aria-describedby={maybe ? "yn-maybe-note" : undefined}
+                  checked={maybe && !bestOf3}
+                  disabled={busy || bestOf3}
+                  aria-describedby={maybe && !bestOf3 ? "yn-maybe-note" : undefined}
                   onChange={(e) => toggleMaybe(e.target.checked)}
                 />
               </label>
-              {maybe && <p className="ynw-opt-note" id="yn-maybe-note">{w.maybeNote}</p>}
+              {maybe && !bestOf3 && <p className="ynw-opt-note" id="yn-maybe-note">{w.maybeNote}</p>}
+
+              {/* Rare options, one click away; the group remembers whether it is open */}
+              <button type="button" className="ynw-more" aria-expanded={moreOpen} aria-controls="yn-more" onClick={() => setMoreOpen((o) => !o)}>
+                <span>
+                  {w.more}
+                  {bestOf3 && !moreOpen && <span className="ynw-more-mark" title={w.bestOf3}><span className="sr-only">{w.bestOf3}</span></span>}
+                </span>
+                <ChevronDown aria-hidden="true" />
+              </button>
+              {moreOpen && (
+                <div id="yn-more" className="ynw-more-body">
+                  <label className="ynw-opt">
+                    <span>{w.bestOf3}</span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="switch"
+                      checked={bestOf3}
+                      disabled={busy}
+                      aria-describedby="yn-bo3-note"
+                      onChange={(e) => toggleBestOf3(e.target.checked)}
+                    />
+                  </label>
+                  <p className="ynw-opt-note" id="yn-bo3-note">{w.bestOf3Note}</p>
+                </div>
+              )}
             </div>
 
             {total > 0 && (
@@ -407,6 +516,7 @@ const YesNoWheelInner = () => {
                         <span className="ynw-past-a" data-a={r.answer}>
                           <span className="ynw-dot" aria-hidden="true" />
                           {w.words[r.answer]}
+                          {r.series && <small>{count(r.series, r.answer)}–{r.series.length - count(r.series, r.answer)}</small>}
                         </span>
                       </li>
                     ))}
@@ -439,7 +549,7 @@ const YesNoWheelInner = () => {
             <ActBar label={act.group}>
               {/* The last answer as an image: there once the wheel has answered */}
               {past.length > 0 && (
-                <button type="button" className="ws-act" data-act="share" onClick={() => setSharing(past[0])} disabled={spinning}>
+                <button type="button" className="ws-act" data-act="share" onClick={() => setSharing(past[0])} disabled={busy}>
                   <Share2 aria-hidden="true" />
                   <span>{act.share}</span>
                 </button>
@@ -456,7 +566,11 @@ const YesNoWheelInner = () => {
       </div>
       {sharing && <YesNoVerdictDialog verdict={sharing} w={w} lang={language} onClose={() => setSharing(null)} />}
       <p className="sr-only" aria-live="polite">
-        {showAnswer ? `${round.question ? `${round.question} ` : ""}${w.words[round.answer]}` : ""}
+        {showAnswer
+          ? `${round.question ? `${round.question} ` : ""}${w.words[round.answer]}${round.series ? `, ${count(round.series, round.answer)}–${round.series.length - count(round.series, round.answer)}, ${w.bestOf3}` : ""}`
+          : inSeries && series.length > 0 && !spinning
+            ? `${w.words[series[series.length - 1]]}. ${sentenceCase(w.words.yes)} ${scoreYes} – ${scoreNo} ${sentenceCase(w.words.no)}`
+            : ""}
       </p>
     </div>
   );
