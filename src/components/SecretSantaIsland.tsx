@@ -7,6 +7,8 @@ import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { santaStrings, type SantaStrings } from "@/i18n/secretSanta";
+import { homePath } from "@/i18n/nav";
+import { ToolChip } from "@/components/ToolIcon";
 import ImportListButton, { importWords } from "@/components/ImportListButton";
 import type { ImportedEntry } from "@/lib/importList";
 import {
@@ -554,7 +556,7 @@ function BadLink({ t, onOrganize }: { t: SantaStrings; onOrganize: () => void })
 
 type Mode = { kind: "organize" } | { kind: "reveal"; ticket: SantaTicket; code: string } | { kind: "bad" };
 
-const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines?: string[]; namesCta?: string }) => {
+const SecretSantaInner = ({ lang, tagLines }: { lang: string; tagLines?: string[] }) => {
   const t = santaStrings(lang);
 
   const [mode, setMode] = useState<Mode>({ kind: "organize" });
@@ -570,7 +572,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
   const [error, setError] = useState("");
   const [doneOpen, setDoneOpen] = useState(false);
   const [confetti, setConfetti] = useState(false);
-  const [ask, setAsk] = useState<"" | "redraw" | "erase">("");
+  const [ask, setAsk] = useState<"" | "erase">("");
   const [spoiler, setSpoiler] = useState(false);
   const [copied, setCopied] = useState(-1);
   const [groupCopied, setGroupCopied] = useState(false);
@@ -595,8 +597,8 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
   const [previous, setPrevious] = useState<Previous | null>(null);
   const [avoidPrev, setAvoidPrev] = useState(false);
   // "Draw again" for a draw whose links went out: avoid its pairs this time?
-  const [askAvoid, setAskAvoid] = useState(false);
-  const [askError, setAskError] = useState("");
+  // The draw a new draw replaced, for "Undo" (the wheel never asks before it turns).
+  const [undoSlot, setUndoSlot] = useState<{ draw: StoredDraw; previous: Previous | null; avoidPrev: boolean } | null>(null);
   // What just happened (links updated, a copy opened), until the group is edited.
   const [notice, setNotice] = useState("");
   // A copy of a draw opened from its link, waiting for the organiser's yes.
@@ -672,8 +674,8 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     return () => window.removeEventListener("keydown", onKey);
   }, [doneOpen]);
 
-  // A question asked by the big button (draw again?) must be seen: on a phone
-  // the list is long and the question sits at its end.
+  // A question asked at the end of the list (erase everything?) must be seen:
+  // on a phone the list is long and the question sits at its end.
   useEffect(() => {
     if (!ask) return;
     const box = askRef.current;
@@ -880,10 +882,10 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     if (r.top < 48 || r.bottom > window.innerHeight) stage.scrollIntoView({ block: "center", behavior: "auto" });
   }, [doneOpen]);
 
-  /** A new draw. `avoidChoice`: the answer to "nobody draws the same person as in this draw?" when it was asked. */
-  const run = useCallback((avoidChoice?: boolean) => {
+  /** A new draw. `avoidChoice`: nobody draws the same person as in the draw it replaces.
+   *  `undo`: the draw it replaces, offered back with "Undo" once the wheel has stopped. */
+  const run = useCallback((avoidChoice?: boolean, undo?: { draw: StoredDraw; previous: Previous | null; avoidPrev: boolean }) => {
     if (pending.current) return;
-    setAskError("");
     const issue = problem();
     if (issue) {
       setAsk("");
@@ -894,16 +896,17 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     }
     // The draw being replaced becomes "the previous draw" once its links went out.
     const prev: Previous | null = draw && wasUsed(draw) ? { at: draw.at, pairs: pairsOf(draw) } : previous;
-    const avoid = (avoidChoice ?? avoidPrev) && !!prev;
-    const prevPairs = avoid ? pairsAmong(prev, names) : [];
-    const result = drawSanta(names.length, { exclusions: exclusionsFor(names, prevPairs), noSwaps });
+    let avoid = (avoidChoice ?? avoidPrev) && !!prev;
+    let prevPairs = avoid ? pairsAmong(prev, names) : [];
+    let result = drawSanta(names.length, { exclusions: exclusionsFor(names, prevPairs), noSwaps });
+    // Only the pairs of the draw being replaced stand in the way (a small group
+    // with rules): the draw goes on without that wish rather than stopping.
+    if (result.ok === false && prevPairs.length) {
+      const plain = drawSanta(names.length, { exclusions: exclusionsFor(names, []), noSwaps });
+      if (plain.ok) { result = plain; prevPairs = []; avoid = false; }
+    }
     // (compared with false: the type narrows without strict null checks too)
     if (result.ok === false) {
-      // Only last time's pairs stand in the way: said where the choice was made.
-      if (prevPairs.length && avoidChoice !== undefined && drawSanta(names.length, { exclusions: exclusionsFor(names, []), noSwaps }).ok) {
-        setAskError(t.impossiblePrev);
-        return;
-      }
       setAsk("");
       setError(result.reason === "few" ? t.needThree : result.reason === "impossible" ? (prevPairs.length ? t.impossiblePrev : t.impossible) : t.hard);
       setTab("group");
@@ -922,6 +925,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
       setPrevious(prev);
       setAvoidPrev(avoid);
       setDraw(next);
+      setUndoSlot(undo ?? null);
       setSpoiler(false);
       setTab("links");
       setDoneOpen(true);
@@ -977,6 +981,8 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     });
     const fresh = new Set(renew);
     const keep = (g: number) => !fresh.has(g) && before[g] >= 0;
+    const commit = () => {
+    setUndoSlot(null);
     setDraw({
       names,
       to: res.to,
@@ -993,41 +999,83 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     setTab("links");
     setNotice(quiet ? t.updatedQuiet(renew.length) : t.updatedAll(names.length - res.moved.length, names.length));
     showPanel();
-  }, [draw, problem, names, exclusionsFor, avoiding, prevLive, noSwaps, details, wishes, stamp, t, showPanel]);
+    };
+    // The wheel turns for an update as for a draw (no spin when motion is reduced).
+    if (reducedMotion()) { commit(); return; }
+    setError("");
+    setNotice("");
+    pending.current = commit;
+    setSpinning(true);
+    showStage();
+    window.clearTimeout(spinTimer.current);
+    spinTimer.current = window.setTimeout(finish, DRAW_SPIN_S * 1000 + 1500);
+  }, [draw, problem, names, exclusionsFor, avoiding, prevLive, noSwaps, details, wishes, stamp, t, showPanel, showStage, finish]);
 
-  const askRedraw = useCallback(() => {
-    // a new season: by default, nobody draws the person they had last time
-    setAskAvoid(lastSeason || avoidPrev);
-    setAskError("");
-    setAsk("redraw");
-  }, [lastSeason, avoidPrev]);
+  // A new draw at once: the wheel turns, every link changes, and "Undo" brings
+  // the draw it replaced back. Once links of that draw went out, nobody draws
+  // the person they had in it (when the group's rules allow it).
+  const redraw = useCallback(() => {
+    if (!draw || pending.current) return;
+    setDoneOpen(false);
+    setTab("links");
+    run(wasUsed(draw) ? true : undefined, { draw, previous, avoidPrev });
+  }, [draw, previous, avoidPrev, run]);
 
-  // The big button: the first draw at once; then the update of a changed
-  // group; otherwise a new draw, after a confirmation since links exist.
+  const takeBack = useCallback(() => {
+    if (!undoSlot || pending.current) return;
+    setDraw(undoSlot.draw);
+    setPrevious(undoSlot.previous);
+    setAvoidPrev(undoSlot.avoidPrev);
+    setUndoSlot(null);
+    setNotice("");
+    setDoneOpen(false);
+    setTab("links");
+  }, [undoSlot]);
+
+  // The wheel pressed before the group is ready: it turns all the same (a
+  // trial spin, nothing is drawn), then the names field says what it needs.
+  const trySpin = useCallback(() => {
+    if (pending.current) return;
+    const after = () => {
+      const issue = problem();
+      setTab("group");
+      if (names.length < SANTA_MIN) { setError(""); setNotice(t.trySpin); }
+      else { setNotice(""); setError(issue); }
+      requestAnimationFrame(() => {
+        const field = namesRef.current;
+        if (!field) return;
+        field.focus({ preventScroll: true });
+        const r = field.getBoundingClientRect();
+        if (r.top < 56 || r.bottom > window.innerHeight) field.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      });
+    };
+    setError("");
+    setNotice("");
+    setDoneOpen(false);
+    if (reducedMotion()) { after(); return; }
+    pending.current = after;
+    setSpinning(true);
+    // on a phone the wheel is under the form: it comes into view for its spin
+    showStage();
+    window.clearTimeout(spinTimer.current);
+    spinTimer.current = window.setTimeout(finish, DRAW_SPIN_S * 1000 + 1500);
+  }, [problem, names.length, t, finish, showStage]);
+
+  // The wheel and the big button do the same thing, and never ask first: the
+  // first draw (or a trial spin while the group is not ready), then the update
+  // of a changed group, otherwise a new draw that "Undo" can take back.
   const launch = useCallback(() => {
     if (pending.current) return;
     if (!draw) {
-      // No name yet: the button leads to the field, without a reproach.
-      if (!names.length) {
-        setTab("group");
-        setError("");
-        requestAnimationFrame(() => {
-          const field = namesRef.current;
-          if (!field) return;
-          field.focus({ preventScroll: true });
-          const r = field.getBoundingClientRect();
-          if (r.top < 56 || r.bottom > window.innerHeight) field.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
-        });
-        return;
-      }
+      if (problem()) { trySpin(); return; }
       run();
       return;
     }
     setDoneOpen(false);
     setTab("links");
     if (stale && !lastSeason) update();
-    else askRedraw();
-  }, [draw, names.length, run, stale, lastSeason, update, askRedraw]);
+    else redraw();
+  }, [draw, problem, trySpin, run, stale, lastSeason, update, redraw]);
 
   const eraseAll = useCallback(() => {
     setNamesText("");
@@ -1064,6 +1112,20 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
     () => (draw && typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}#${COPY_PARAM}=${encodeCopy(copyOfGroup())}` : ""),
     [draw, copyOfGroup],
   );
+  // For the day of the exchange: the wheel of the language's home page with the
+  // group's first names on it and a title, in the fragment that wheel reads
+  // (hooks/useShareableURL.ts: "#entries=a,b,c&title=…"; what follows "#" is
+  // never sent to a server). The names alone, in the order the organiser wrote
+  // them: nothing of the draw, so nothing of who gives to whom.
+  const dayWheel = useMemo(() => {
+    if (!draw) return "";
+    const entries = draw.names.map((n) => n.replace(/,/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (entries.length < 2) return "";
+    const params = new URLSearchParams();
+    params.set("entries", entries.join(","));
+    params.set("title", t.dayTitle);
+    return `${homePath(lang)}#${params.toString()}`;
+  }, [draw, lang, t]);
   const keepTimer = useRef<number>();
   const keepCopy = useCallback(async (which: "this" | "local") => {
     if (!keepLink || !(await copyText(keepLink))) return;
@@ -1210,8 +1272,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
   // A changed group: the big button updates the links; a new draw is asked for in the list.
   const updating = !!draw && stale && !lastSeason;
   // The big button is always the next thing to do: the names first, then the draw.
-  const missing = !draw && names.length < SANTA_MIN;
-  const launchLabel = !draw ? (missing && namesCta ? namesCta : t.draw) : updating ? t.update : t.redraw;
+  const launchLabel = !draw ? t.draw : updating ? t.update : t.redraw;
   const ruleChoices = names.filter((n, i) => names.findIndex((m) => sameName(m, n)) === i);
   const edited = () => { setError(""); setNotice(""); };
   // Where the organiser is: 1 the names, 2 the draw, 3 the links.
@@ -1532,6 +1593,12 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                     <span className="santa-progress" aria-hidden="true"><i style={{ width: `${(sentCount / Math.max(1, draw.names.length)) * 100}%` }} /></span>
                   </div>
                   {notice && <p className="santa-notice" role="status">{notice}</p>}
+                  {undoSlot && !spinning && (
+                    <p className="santa-notice santa-undo" role="status">
+                      <span>{t.redrawWarn}</span>
+                      <button type="button" className="santa-link" onClick={takeBack}>{t.undo}</button>
+                    </p>
+                  )}
                   {lastSeason && <p className="santa-stale">{t.oldDraw(dayOf(draw.at, t.locale))}</p>}
                   {stale && change && !lastSeason ? (
                     <div className="santa-change">
@@ -1545,7 +1612,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                       </ul>
                       <div className="santa-change-acts">
                         <button type="button" className="santa-btn is-main" onClick={update}>{t.update}</button>
-                        <button type="button" className="santa-btn" onClick={askRedraw}>{t.redrawAll}</button>
+                        <button type="button" className="santa-btn" onClick={redraw}>{t.redrawAll}</button>
                       </div>
                       <p className="santa-fine">{t.updateHint}</p>
                     </div>
@@ -1618,6 +1685,16 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                     </div>
                   </div>
 
+                  {/* For the day itself, once the links are sent: who opens their present
+                      first? One quiet line opens the wheel of the home page in another tab
+                      (this page keeps its links), the first names already on it. */}
+                  {dayWheel && (
+                    <a className="santa-day" href={dayWheel} target="_blank" rel="noopener">
+                      <ToolChip name="wheel" size="sm" />
+                      <span>{t.dayLine}</span>
+                    </a>
+                  )}
+
                   <details className="santa-more" onToggle={(e) => { if (!(e.currentTarget as HTMLDetailsElement).open) setSpoiler(false); }}>
                     <summary>{t.spoilerTitle}</summary>
                     <div className="santa-more-body">
@@ -1634,22 +1711,6 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                     </div>
                   </details>
 
-                  {ask === "redraw" && (
-                    <div ref={askRef} className="santa-ask" role="alertdialog" aria-label={t.redraw}>
-                      <p>{t.redrawWarn}</p>
-                      {usedDraw && (
-                        <label className="santa-check">
-                          <input type="checkbox" checked={askAvoid} onChange={(e) => { setAskAvoid(e.target.checked); setAskError(""); }} />
-                          <span>{t.avoidThis}</span>
-                        </label>
-                      )}
-                      {askError && <p className="santa-error" role="alert">{askError}</p>}
-                      <div>
-                        <button type="button" className="santa-btn is-main" onClick={() => run(usedDraw ? askAvoid : undefined)} autoFocus>{t.redrawYes}</button>
-                        <button type="button" className="santa-btn" onClick={() => setAsk("")}>{t.cancel}</button>
-                      </div>
-                    </div>
-                  )}
                   {ask === "erase" && (
                     <div ref={askRef} className="santa-ask" role="alertdialog" aria-label={t.startOver}>
                       <p>{t.startOverWarn}</p>
@@ -1661,7 +1722,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
                   )}
                   {ask === "" && (
                     <div className="santa-after">
-                      <button type="button" className="santa-btn" onClick={askRedraw}>{t.redraw}</button>
+                      <button type="button" className="santa-btn" onClick={redraw}>{t.redraw}</button>
                       <button type="button" className="santa-link" onClick={() => setAsk("erase")}>{t.startOver}</button>
                     </div>
                   )}
@@ -1675,7 +1736,7 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
           {(tab === "group" || !draw) && (
             <div className="ws-panel-foot">
               <div className="ws-launch-desk">
-                <button type="button" className={`btn-launch${missing ? " is-todo" : ""}`} onClick={launch} disabled={spinning}>{launchLabel}</button>
+                <button type="button" className="btn-launch" onClick={launch} disabled={spinning}>{launchLabel}</button>
               </div>
               {/* beside the tool: where the draw happens, who sees what, and the way to how it works */}
               <p className="santa-fine">{updating ? t.updateHint : t.drawFoot} <a className="santa-how" href="#how">{t.how}</a></p>
@@ -1688,11 +1749,10 @@ const SecretSantaInner = ({ lang, tagLines, namesCta }: { lang: string; tagLines
   );
 };
 
-/** `tagLines`: the page's card lines, offered on a participant's printed gift tag.
- *  `namesCta`: what the main button says while the names are missing ("Write the names"). */
-const SecretSantaIsland = ({ lang = "en", tagLines, namesCta }: { lang?: string; tagLines?: string[]; namesCta?: string }) => (
+/** `tagLines`: the page's card lines, offered on a participant's printed gift tag. */
+const SecretSantaIsland = ({ lang = "en", tagLines }: { lang?: string; tagLines?: string[] }) => (
   <LanguageProvider initial={lang}>
-    <SecretSantaInner lang={lang} tagLines={tagLines} namesCta={namesCta} />
+    <SecretSantaInner lang={lang} tagLines={tagLines} />
   </LanguageProvider>
 );
 

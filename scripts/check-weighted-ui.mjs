@@ -20,7 +20,10 @@
 //     examples (which are no longer in the panel there), then the results,
 //     newest first, with the chance only while the switch is on; Clear and
 //     Undo; the wheel does not move by a pixel whatever the board holds; on a
-//     phone the examples stay in the panel and the results follow the list.
+//     phone the examples stay in the panel and the results follow the list;
+//  8. from November to Christmas: a Christmas raffle leads the examples and a
+//     line opens the Secret Santa page of the language (on the board on a
+//     computer, under the examples on a phone); the rest of the year, neither.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -336,6 +339,44 @@ console.log('\n7. The board, left of the wheel');
     return { under: c.top >= a.bottom, name: document.querySelector('.wp-board .wp-result-name')?.textContent.trim(), wide: c.right <= window.innerWidth && c.left >= 0, ex: [...document.querySelectorAll('.wp-board .wp-examples button')].some((e) => e.getClientRects().length > 0) };
   });
   ok(after.under && after.name === pw && after.wide && !after.ex, 'after a spin: the results follow the list, inside the screen', JSON.stringify(after));
+  await pctx.close();
+}
+
+// ── 8. Christmas ────────────────────────────────────────────────────────────
+console.log('\n8. From November to Christmas');
+{
+  // the page's clock, set to a day of the visitor's calendar
+  const onDay = (iso) => `(() => { const T = new Date('${iso}').getTime(), D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }; })()`;
+  const SANTA_PAGES = ['/secret-santa-generator', '/secret-santa-tirage-au-sort', '/amigo-invisible', '/amigo-secreto', '/wichteln-auslosen', '/babbo-natale-segreto'];
+  const look = (p) => p.evaluate(async () => {
+    const seen = (e) => !!e && e.getClientRects().length > 0;
+    const on = (sel) => [...document.querySelectorAll(sel)].find(seen) ?? null;
+    const line = on('.wp-santa');
+    const href = line ? new URL(line.href).pathname : null;
+    return {
+      href,
+      where: line ? (line.closest('.wp-board') ? 'board' : 'panel') : null,
+      text: line ? line.textContent.trim() : null,
+      status: href ? (await fetch(href).then((r) => r.status).catch(() => 0)) : null,
+      examples: [...document.querySelectorAll('.wp-examples button')].filter(seen).length,
+      lines: [...document.querySelectorAll('.wp-santa')].filter(seen).length,
+    };
+  });
+  for (const [day, season] of [['2026-12-13T10:00:00', true], ['2026-11-01T09:00:00', true], ['2026-12-26T10:00:00', false], ['2026-07-14T10:00:00', false]]) {
+    const ctx = await fresh();
+    await ctx.addInitScript(onDay(day));
+    const p = await open(ctx);
+    const s = await look(p);
+    if (season) ok(s.lines === 1 && s.where === 'board' && SANTA_PAGES.includes(s.href) && s.status === 200 && s.examples === 4, `${day.slice(0, 10)}: four examples, and one line on the board opens the Secret Santa page`, `${s.text} → ${s.href} (${s.status})`);
+    else ok(s.lines === 0 && s.examples === 3, `${day.slice(0, 10)}: three examples, no line`);
+    await ctx.close();
+  }
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await pctx.addInitScript(onDay('2026-12-13T10:00:00'));
+  const q = await open(pctx);
+  const s = await look(q);
+  const under = await q.evaluate(() => { const l = document.querySelector('.wp-santa.is-panel').getBoundingClientRect(), e = document.querySelector('.wp-panel .wp-examples').getBoundingClientRect(); return l.top >= e.bottom && l.height >= 44; });
+  ok(s.lines === 1 && s.where === 'panel' && under && SANTA_PAGES.includes(s.href), 'on a phone in December: the line is under the examples, in the panel, 44 px tall or more', `${s.href}`);
   await pctx.close();
 }
 

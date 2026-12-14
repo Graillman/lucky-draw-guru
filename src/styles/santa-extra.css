@@ -86,6 +86,30 @@
 .santa-keep .santa-acts { padding-top: 0.1rem; }
 .dark .santa-keep { background: hsl(var(--foreground) / 0.04); border-color: hsl(var(--border)); }
 
+/* For the day of the exchange, under the organiser's copy: one quiet line, the
+   wheel's chip then the question, that opens the home wheel with the group's
+   first names on it. A link, as tall as a finger needs. */
+.santa-day {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  text-wrap: pretty;
+  transition: background-color 0.12s ease;
+}
+.santa-day > .tool-chip { flex: none; }
+.santa-day > span:not(.tool-chip) { min-width: 0; text-decoration: underline; text-decoration-color: hsl(var(--foreground) / 0.35); text-underline-offset: 3px; }
+.santa-day:hover { background: hsl(var(--foreground) / 0.05); }
+.santa-day:hover > span:not(.tool-chip) { text-decoration-color: currentColor; }
+.santa-day:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+
 /* "Draw again": avoid last time's pairs (a box under the warning). */
 .santa-ask .santa-check { align-items: flex-start; line-height: 1.4; }
 .santa-ask .santa-check input { flex: none; margin-top: 0.12rem; }
@@ -294,3 +318,7 @@
   html.print-tag .santa-tagsheet .xm-tag-to span,
   html.print-tag .santa-tagsheet .xm-tag-from span { font-size: 7pt; }
 }
+
+/* After a new draw: what changed, and "Undo" on the same line (it wraps under on a narrow panel). */
+.santa-undo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.santa-undo > .santa-link { flex: none; font-weight: 700; }

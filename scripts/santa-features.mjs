@@ -53,16 +53,12 @@ const shot = async (page, name) => { if (shots) { await page.waitForTimeout(350)
 const LAUNCH = '.santa-organizer .ws-panel-foot .btn-launch';
 const tab = (page, which) => press(page, `#santa-tab-${which}`);
 const closeTicket = async (page) => { if (await page.$('.santa-organizer .santa-veil .win-again')) { await press(page, '.santa-organizer .santa-veil .win-again'); await page.waitForTimeout(250); } };
-const redraw = async (page, avoid) => {
+// "Draw again" asks nothing: the draw happens at once ("Undo" takes it back).
+// Once links of the draw went out, the new one avoids its pairs by itself.
+const redraw = async (page) => {
   await tab(page, 'links');
   await page.waitForTimeout(150);
   await press(page, '.santa-after .santa-btn');
-  await page.waitForTimeout(200);
-  if (avoid !== undefined) {
-    const box = await page.$('.santa-ask .santa-check input');
-    if (box && (await box.isChecked()) !== avoid) await press(page, '.santa-ask .santa-check input');
-  }
-  await press(page, '.santa-ask .santa-btn.is-main');
   await page.waitForTimeout(350);
   await closeTicket(page);
 };
@@ -114,6 +110,16 @@ for (let k = 0; k < 8; k++) {
   if (k < 7) await redraw(page);
 }
 say(bad === 0, 'the rule holds over eight draws, nobody draws themselves');
+
+// ── 3b. "Draw again" asks nothing; "Undo" brings the draw it replaced back ──
+const beforeRedraw = (await store(page)).draw;
+await redraw(page);
+const redrawn = (await store(page)).draw;
+say(!(await page.$('.santa-ask')) && redrawn.at !== beforeRedraw.at && !!(await page.$('.santa-undo .santa-link')), 'a new draw happens at once, no question asked, Undo offered');
+await shot(page, 'f3-undo');
+if (await page.$('.santa-undo .santa-link')) { await press(page, '.santa-undo .santa-link'); await page.waitForTimeout(300); }
+const back = (await store(page)).draw;
+say(back.at === beforeRedraw.at && JSON.stringify(back.codes) === JSON.stringify(beforeRedraw.codes) && !(await page.$('.santa-undo')), 'Undo brings the previous draw back, links included');
 
 // ── 4. One private link shows the event and the wish of the person drawn ──
 d = (await store(page)).draw;
@@ -180,7 +186,7 @@ say(backHome && d.sent[0] === true, 'back to the list, that link is marked as se
 
 // ── 7. The pairs of the draw that went out are avoided in the next one ──
 const used = pairs(d);
-await redraw(page, true);
+await redraw(page);
 d = (await store(page)).draw;
 const fresh = pairs(d);
 say(!fresh.some((p) => used.includes(p)), 'a new draw avoids every pair of the previous one', fresh.join(' '));

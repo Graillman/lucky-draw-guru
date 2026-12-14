@@ -576,13 +576,6 @@ html:not(.dark) .santa-night .santa-btn.is-main:hover:not(:disabled) { backgroun
 .santa-how3-privacy > svg { justify-self: center; margin-top: 1px; color: #f1cf7c; }
 html:is(.santa-reveal, .santa-solo) .santa-how3 { display: none; }
 
-/* The main button while the names are missing ("Write the names"): the same
-   gold button, its mark a pencil stroke instead of the play mark. */
-.santa-night .btn-launch.is-todo::before {
-  width: 0.95em;
-  height: 0.95em;
-  clip-path: polygon(0 100%, 6% 72%, 70% 8%, 92% 30%, 28% 94%);
-}
 
 /* ── The first screen on a computer ─────────────────────────────────────
    A box as tall as the window under the top bar. Three columns, the two

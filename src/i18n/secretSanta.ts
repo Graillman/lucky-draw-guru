@@ -13,6 +13,10 @@ export interface SantaStrings {
   namesHint: string;
   count: (n: number) => string;
   needThree: string;
+  /** After a trial spin (the wheel was pressed before the group was ready). */
+  trySpin: string;
+  /** Takes back the draw just made, for the one before it. */
+  undo: string;
   duplicate: (name: string) => string;
   tooMany: (max: number) => string;
   rulesTitle: string;
@@ -159,6 +163,10 @@ export interface SantaStrings {
   keepMail: string;
   keepSubject: (title: string) => string;
   keepMessage: (title: string, url: string) => string;
+  /** Under the links, for the day of the exchange: one line that opens the wheel of the language's home page with the
+   *  group's first names on it (the names alone: never who gives to whom), and the title that wheel then carries. */
+  dayLine: string;
+  dayTitle: string;
   /** Opening a copy (`what`: the group it replaces, "Office party (8 names)"). */
   restoreTitle: string;
   restoreBadTitle: string;
@@ -192,6 +200,8 @@ const en: SantaStrings = {
   namesHint: "One per line.",
   count: (n) => `${n} name${n === 1 ? "" : "s"}`,
   needThree: "Add at least 3 names. With 2, each person would know who drew them.",
+  trySpin: "That was a trial spin. Write at least 3 names, then draw.",
+  undo: "Undo",
   duplicate: (name) => `“${name}” is written twice. Add a surname or an initial to tell them apart.`,
   tooMany: (max) => `This draw takes up to ${max} names.`,
   rulesTitle: "Rules (optional)",
@@ -322,6 +332,8 @@ const en: SantaStrings = {
   keepSubject: (title) => `My copy of the Secret Santa draw${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `My copy of the Secret Santa draw${title ? ` “${title}”` : ""}. It brings back the group and every link. Keep it to yourself: it shows who gives to whom. ${url}`,
+  dayLine: "On the day: who opens their present first?",
+  dayTitle: "Who opens first?",
   restoreTitle: "Open this copy of a draw?",
   restoreBadTitle: "This copy is incomplete",
   restoreReplace: (what) => `It will replace the group kept in this browser: ${what}.`,
@@ -352,6 +364,8 @@ const fr: SantaStrings = {
   namesHint: "Un par ligne.",
   count: (n) => `${n} prénom${n > 1 ? "s" : ""}`,
   needThree: "Ajoutez au moins 3 prénoms. À 2, chacun saurait qui l’a tiré.",
+  trySpin: "C’était un tour d’essai. Écrivez au moins 3 prénoms, puis lancez le tirage.",
+  undo: "Annuler",
   duplicate: (name) => `« ${name} » est écrit deux fois. Ajoutez un nom ou une initiale pour les distinguer.`,
   tooMany: (max) => `Ce tirage accepte jusqu’à ${max} prénoms.`,
   rulesTitle: "Règles (facultatif)",
@@ -482,6 +496,8 @@ const fr: SantaStrings = {
   keepSubject: (title) => `Ma copie du tirage Secret Santa${title ? ` : ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Ma copie du tirage Secret Santa${title ? ` « ${title} »` : ""}. Elle ramène le groupe et tous les liens. À garder pour moi : elle montre qui offre à qui. ${url}`,
+  dayLine: "Le jour J : qui ouvre son cadeau en premier ?",
+  dayTitle: "Qui ouvre en premier ?",
   restoreTitle: "Ouvrir cette copie d’un tirage ?",
   restoreBadTitle: "Cette copie est incomplète",
   restoreReplace: (what) => `Elle remplacera le groupe gardé dans ce navigateur : ${what}.`,
@@ -511,6 +527,8 @@ const es: SantaStrings = {
   namesHint: "Uno por línea.",
   count: (n) => `${n} nombre${n === 1 ? "" : "s"}`,
   needThree: "Añade al menos 3 nombres. Con 2, cada persona sabría quién le regala.",
+  trySpin: "Era un giro de prueba. Escribe al menos 3 nombres y luego haz el sorteo.",
+  undo: "Deshacer",
   duplicate: (name) => `«${name}» está escrito dos veces. Añade un apellido o una inicial para distinguirlos.`,
   tooMany: (max) => `Este sorteo admite hasta ${max} nombres.`,
   rulesTitle: "Reglas (opcional)",
@@ -641,6 +659,8 @@ const es: SantaStrings = {
   keepSubject: (title) => `Mi copia del sorteo del amigo invisible${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Mi copia del sorteo del amigo invisible${title ? ` «${title}»` : ""}. Recupera el grupo y todos los enlaces. Solo para mí: muestra quién regala a quién. ${url}`,
+  dayLine: "El día del intercambio: ¿quién abre su regalo primero?",
+  dayTitle: "¿Quién abre primero?",
   restoreTitle: "¿Abrir esta copia de un sorteo?",
   restoreBadTitle: "Esta copia está incompleta",
   restoreReplace: (what) => `Sustituirá al grupo guardado en este navegador: ${what}.`,
@@ -671,6 +691,8 @@ const pt: SantaStrings = {
   namesHint: "Um por linha.",
   count: (n) => `${n} nome${n === 1 ? "" : "s"}`,
   needThree: "Adicione pelo menos 3 nomes. Com 2, cada pessoa saberia quem a tirou.",
+  trySpin: "Esse foi um giro de teste. Escreva pelo menos 3 nomes e depois faça o sorteio.",
+  undo: "Desfazer",
   duplicate: (name) => `“${name}” está escrito duas vezes. Adicione um sobrenome ou uma inicial para diferenciar.`,
   tooMany: (max) => `Este sorteio aceita até ${max} nomes.`,
   rulesTitle: "Regras (opcional)",
@@ -801,6 +823,8 @@ const pt: SantaStrings = {
   keepSubject: (title) => `Minha cópia do sorteio do amigo secreto${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Minha cópia do sorteio do amigo secreto${title ? ` “${title}”` : ""}. Ela traz de volta o grupo e todos os links. Só para mim: mostra quem tirou quem. ${url}`,
+  dayLine: "No dia da troca: quem abre o presente primeiro?",
+  dayTitle: "Quem abre primeiro?",
   restoreTitle: "Abrir esta cópia de um sorteio?",
   restoreBadTitle: "Esta cópia está incompleta",
   restoreReplace: (what) => `Ela vai substituir o grupo guardado neste navegador: ${what}.`,
@@ -830,6 +854,8 @@ const de: SantaStrings = {
   namesHint: "Einer pro Zeile.",
   count: (n) => `${n} Name${n === 1 ? "" : "n"}`,
   needThree: "Trage mindestens 3 Namen ein. Bei 2 wüssten beide, wer sie gezogen hat.",
+  trySpin: "Das war eine Proberunde. Trag mindestens 3 Namen ein und lose dann aus.",
+  undo: "Rückgängig",
   duplicate: (name) => `„${name}“ steht zweimal in der Liste. Ergänze einen Nachnamen oder einen Buchstaben.`,
   tooMany: (max) => `Diese Auslosung fasst bis zu ${max} Namen.`,
   rulesTitle: "Regeln (optional)",
@@ -960,6 +986,8 @@ const de: SantaStrings = {
   keepSubject: (title) => `Meine Kopie der Wichtel-Auslosung${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Meine Kopie der Wichtel-Auslosung${title ? ` „${title}“` : ""}. Sie holt die Gruppe und alle Links zurück. Nur für mich: Sie zeigt, wer wen beschenkt. ${url}`,
+  dayLine: "Bei der Bescherung: Wer packt zuerst aus?",
+  dayTitle: "Wer packt zuerst aus?",
   restoreTitle: "Diese Kopie einer Auslosung öffnen?",
   restoreBadTitle: "Diese Kopie ist unvollständig",
   restoreReplace: (what) => `Sie ersetzt die Gruppe, die in diesem Browser gespeichert ist: ${what}.`,
@@ -989,6 +1017,8 @@ const it: SantaStrings = {
   namesHint: "Uno per riga.",
   count: (n) => `${n} nom${n === 1 ? "e" : "i"}`,
   needThree: "Aggiungi almeno 3 nomi. In 2, ognuno saprebbe chi l’ha pescato.",
+  trySpin: "Era un giro di prova. Scrivi almeno 3 nomi, poi fai l’estrazione.",
+  undo: "Annulla",
   duplicate: (name) => `«${name}» è scritto due volte. Aggiungi un cognome o un’iniziale per distinguerli.`,
   tooMany: (max) => `Questa estrazione accetta fino a ${max} nomi.`,
   rulesTitle: "Regole (facoltative)",
@@ -1119,6 +1149,8 @@ const it: SantaStrings = {
   keepSubject: (title) => `La mia copia dell’estrazione del Babbo Natale segreto${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `La mia copia dell’estrazione del Babbo Natale segreto${title ? ` «${title}»` : ""}. Riporta il gruppo e tutti i link. Solo per me: mostra chi fa il regalo a chi. ${url}`,
+  dayLine: "Il giorno dello scambio: chi apre per primo il suo regalo?",
+  dayTitle: "Chi apre per primo?",
   restoreTitle: "Aprire questa copia di un’estrazione?",
   restoreBadTitle: "Questa copia è incompleta",
   restoreReplace: (what) => `Sostituirà il gruppo conservato in questo browser: ${what}.`,
@@ -1148,6 +1180,8 @@ const nl: SantaStrings = {
   namesHint: "Eén per regel.",
   count: (n) => `${n} ${n === 1 ? "naam" : "namen"}`,
   needThree: "Voeg minstens 3 namen toe. Met 2 weet iedereen door wie hij of zij is getrokken.",
+  trySpin: "Dat was een proefrondje. Vul minstens 3 namen in en trek dan de lootjes.",
+  undo: "Ongedaan maken",
   duplicate: (name) => `‘${name}’ staat er twee keer in. Voeg een achternaam of een letter toe.`,
   tooMany: (max) => `Deze trekking kan tot ${max} namen aan.`,
   rulesTitle: "Regels (optioneel)",
@@ -1278,6 +1312,8 @@ const nl: SantaStrings = {
   keepSubject: (title) => `Mijn kopie van de lootjestrekking${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Mijn kopie van de lootjestrekking${title ? ` ‘${title}’` : ""}. Hiermee komen de groep en alle links terug. Alleen voor mij: hij laat zien wie wie heeft. ${url}`,
+  dayLine: "Op de dag zelf: wie pakt als eerste uit?",
+  dayTitle: "Wie pakt als eerste uit?",
   restoreTitle: "Deze kopie van een trekking openen?",
   restoreBadTitle: "Deze kopie is niet compleet",
   restoreReplace: (what) => `Hij vervangt de groep die in deze browser staat: ${what}.`,
@@ -1342,6 +1378,8 @@ const pl: SantaStrings = {
   namesHint: "Jedno w wierszu.",
   count: (n) => polishCount(n, "imię", "imiona", "imion"),
   needThree: "Dodaj co najmniej 3 imiona. Przy 2 osobach każdy wiedziałby, kto go wylosował.",
+  trySpin: "To było próbne zakręcenie. Wpisz co najmniej 3 imiona, a potem losuj.",
+  undo: "Cofnij",
   duplicate: (name) => `„${name}” jest na liście dwa razy. Dopisz nazwisko albo inicjał, żeby odróżnić te osoby.`,
   tooMany: (max) => `Lista może mieć najwyżej ${polishCount(max, "imię", "imiona", "imion")}.`,
   rulesTitle: "Zasady (opcjonalnie)",
@@ -1472,6 +1510,8 @@ const pl: SantaStrings = {
   keepSubject: (title) => `Moja kopia losowania mikołajkowego${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Moja kopia losowania mikołajkowego${title ? ` „${title}”` : ""}. Przywraca grupę i wszystkie linki. Tylko dla mnie: pokazuje, kto kogo wylosował. ${url}`,
+  dayLine: "W dniu wręczenia prezentów: kto pierwszy otwiera prezent?",
+  dayTitle: "Kto otwiera pierwszy?",
   restoreTitle: "Otworzyć tę kopię losowania?",
   restoreBadTitle: "Ta kopia jest niepełna",
   restoreReplace: (what) => `Zastąpi grupę zapisaną w tej przeglądarce: ${what}.`,
@@ -1508,6 +1548,8 @@ const tr: SantaStrings = {
   namesHint: "Her satıra bir isim.",
   count: (n) => turkishCount(n, "isim"),
   needThree: "En az 3 isim ekle. 2 kişi olursa herkes kendisini kimin çektiğini bilir.",
+  trySpin: "Bu bir deneme turuydu. En az 3 isim yaz, sonra çekilişi yap.",
+  undo: "Geri al",
   duplicate: (name) => `“${name}” iki kez yazılmış. Ayırt etmek için soyadı ya da baş harf ekle.`,
   tooMany: (max) => `Bu çekilişe en fazla ${turkishCount(max, "kişi")} katılabilir.`,
   rulesTitle: "Kurallar (isteğe bağlı)",
@@ -1638,6 +1680,8 @@ const tr: SantaStrings = {
   keepSubject: (title) => `Yılbaşı çekilişi kopyam${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Yılbaşı çekilişi kopyam${title ? ` (“${title}”)` : ""}. Grubu ve bütün bağlantıları geri getirir. Yalnızca bende kalsın: kimin kime hediye alacağını gösterir. ${url}`,
+  dayLine: "Hediyeleşme günü: hediyesini ilk kim açacak?",
+  dayTitle: "İlk kim açacak?",
   restoreTitle: "Bu çekiliş kopyası açılsın mı?",
   restoreBadTitle: "Bu kopya eksik",
   restoreReplace: (what) => `Bu tarayıcıda kayıtlı grubun yerini alacak: ${what}.`,
@@ -1691,6 +1735,8 @@ const ru: SantaStrings = {
   namesHint: "По одному имени в строке.",
   count: (n) => `${n} ${ruN(n, "имя", "имени", "имён")}`,
   needThree: "Добавь хотя бы 3 имени. Если вас двое, каждый будет знать, кто ему дарит.",
+  trySpin: "Это был пробный запуск. Впиши хотя бы 3 имени и проведи жеребьёвку.",
+  undo: "Отменить",
   duplicate: (name) => `Имя «${name}» записано дважды. Добавь фамилию или инициал, чтобы их различать.`,
   tooMany: (max) => `Максимум участников: ${max}.`,
   rulesTitle: "Правила (необязательно)",
@@ -1824,6 +1870,8 @@ const ru: SantaStrings = {
   keepSubject: (title) => `Моя копия жеребьёвки Тайного Санты${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Моя копия жеребьёвки Тайного Санты${title ? ` «${title}»` : ""}. По ней возвращаются группа и все ссылки. Только для меня: по ней видно, кто кому дарит. ${url}`,
+  dayLine: "В день обмена подарками: кто открывает первым?",
+  dayTitle: "Кто открывает первым?",
   restoreTitle: "Открыть эту копию жеребьёвки?",
   restoreBadTitle: "Копия неполная",
   restoreReplace: (what) => `Она заменит группу, сохранённую в этом браузере: ${what}.`,
@@ -1876,6 +1924,8 @@ const uk: SantaStrings = {
   namesHint: "По одному імені в рядку.",
   count: (n) => `${n} ${ukN(n, "ім’я", "імені", "імен")}`,
   needThree: "Додай щонайменше 3 імені. Якщо вас двоє, кожен знатиме, хто йому дарує.",
+  trySpin: "Це був пробний запуск. Впиши щонайменше 3 імені й проведи жеребкування.",
+  undo: "Скасувати",
   duplicate: (name) => `Ім’я «${name}» записано двічі. Додай прізвище або ініціал, щоб їх розрізняти.`,
   tooMany: (max) => `Максимум учасників: ${max}.`,
   rulesTitle: "Правила (необов’язково)",
@@ -2009,6 +2059,8 @@ const uk: SantaStrings = {
   keepSubject: (title) => `Моя копія жеребкування Таємного Санти${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Моя копія жеребкування Таємного Санти${title ? ` «${title}»` : ""}. Вона повертає групу й усі посилання. Лише для мене: з неї видно, хто кому дарує. ${url}`,
+  dayLine: "У день обміну подарунками: хто відкриває першим?",
+  dayTitle: "Хто відкриває першим?",
   restoreTitle: "Відкрити цю копію жеребкування?",
   restoreBadTitle: "Копія неповна",
   restoreReplace: (what) => `Вона замінить групу, збережену в цьому браузері: ${what}.`,
@@ -2050,6 +2102,8 @@ const cs: SantaStrings = {
   namesHint: "Jedno na řádek.",
   count: (n) => `${n} ${csN(n, "jméno", "jména", "jmen")}`,
   needThree: "Přidejte aspoň 3 jména. Ve dvou by každý věděl, kdo si ho vylosoval.",
+  trySpin: "To bylo zkušební zatočení. Napište aspoň 3 jména a pak losujte.",
+  undo: "Vrátit zpět",
   duplicate: (name) => `„${name}“ je v seznamu dvakrát. Přidejte příjmení nebo iniciálu, ať se dají rozlišit.`,
   tooMany: (max) => `Losovat lze nejvýše ${max} ${csN(max, "jméno", "jména", "jmen")}.`,
   rulesTitle: "Pravidla (nepovinné)",
@@ -2180,6 +2234,8 @@ const cs: SantaStrings = {
   keepSubject: (title) => `Moje kopie losování tajného Santy${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Moje kopie losování tajného Santy${title ? ` „${title}“` : ""}. Vrátí skupinu i všechny odkazy. Jen pro mě: je z ní vidět, kdo komu dává dárek. ${url}`,
+  dayLine: "V den předávání dárků: kdo rozbalí dárek jako první?",
+  dayTitle: "Kdo rozbaluje první?",
   restoreTitle: "Otevřít tuto kopii losování?",
   restoreBadTitle: "Tato kopie je neúplná",
   restoreReplace: (what) => `Nahradí skupinu uloženou v tomto prohlížeči: ${what}.`,
@@ -2216,6 +2272,8 @@ const sv: SantaStrings = {
   namesHint: "Ett per rad.",
   count: (n) => `${n} namn`,
   needThree: "Lägg till minst 3 namn. Med bara 2 skulle båda veta vem som har dragit dem.",
+  trySpin: "Det var en provsnurr. Skriv minst 3 namn och lotta sedan.",
+  undo: "Ångra",
   duplicate: (name) => `”${name}” står två gånger. Lägg till ett efternamn eller en initial så att de går att skilja åt.`,
   tooMany: (max) => `Den här lottningen tar högst ${max} namn.`,
   rulesTitle: "Regler (valfritt)",
@@ -2346,6 +2404,8 @@ const sv: SantaStrings = {
   keepSubject: (title) => `Min kopia av lottningen till hemlig tomte${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Min kopia av lottningen till hemlig tomte${title ? ` ”${title}”` : ""}. Den hämtar tillbaka gruppen och alla länkar. Bara för mig: den visar vem som ger till vem. ${url}`,
+  dayLine: "När julklapparna delas ut: vem öppnar först?",
+  dayTitle: "Vem öppnar först?",
   restoreTitle: "Öppna den här kopian av en lottning?",
   restoreBadTitle: "Kopian är inte komplett",
   restoreReplace: (what) => `Den ersätter gruppen som är sparad i den här webbläsaren: ${what}.`,
@@ -2389,6 +2449,8 @@ const ro: SantaStrings = {
   namesHint: "Câte unul pe rând.",
   count: (n) => roCount(n, "nume", "nume"),
   needThree: "Adaugă cel puțin 3 nume. Cu doar 2, fiecare ar ști cine i-a tras numele.",
+  trySpin: "A fost o rotire de probă. Scrie cel puțin 3 nume, apoi trage la sorți.",
+  undo: "Anulează",
   duplicate: (name) => `„${name}” apare de două ori. Adaugă un nume de familie sau o inițială, ca să-i poți deosebi.`,
   tooMany: (max) => `Tragerea acceptă cel mult ${roCount(max, "nume", "nume")}.`,
   rulesTitle: "Reguli (opțional)",
@@ -2519,6 +2581,8 @@ const ro: SantaStrings = {
   keepSubject: (title) => `Copia mea a tragerii la sorți pentru Secret Santa${title ? `: ${title}` : ""}`,
   keepMessage: (title, url) =>
     `Copia mea a tragerii la sorți pentru Secret Santa${title ? ` „${title}”` : ""}. Aduce înapoi grupul și toate linkurile. Doar pentru mine: arată cine cui face cadou. ${url}`,
+  dayLine: "În ziua schimbului de cadouri: cine își deschide cadoul primul?",
+  dayTitle: "Cine deschide primul?",
   restoreTitle: "Deschizi această copie a unei trageri?",
   restoreBadTitle: "Copia aceasta e incompletă",
   restoreReplace: (what) => `Va înlocui grupul păstrat în acest browser: ${what}.`,
