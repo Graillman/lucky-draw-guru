@@ -259,12 +259,12 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy,
   }, []);
 
   /** Opens a class (its names go in the box), or goes back to the page's own list (null). */
-  const openClass = useCallback((id: string | null, { list = true }: { list?: boolean } = {}) => {
+  const openClass = useCallback((id: string | null, { list = true, aside }: { list?: boolean; aside?: string[] } = {}) => {
     const here = pageRef.current;
     if (!here) return;
     if (id) {
       // The page's own list waits aside while classes are open.
-      if (!activeRef.current) writeQuick(here, namesRef.current);
+      if (!activeRef.current) writeQuick(here, aside ?? namesRef.current);
       const c = classesRef.current.find((x) => x.id === id);
       if (!c) return;
       writeActive(here, id);
@@ -459,7 +459,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy,
     );
     commit([c, ...classesRef.current]);
     if (carried) qr?.clear();
-    openClass(c.id, { list: !fromBox || carried });
+    openClass(c.id, { list: !fromBox || carried, aside: carried && qr ? qr.full : undefined });
     setForm(null);
     focusNext.current = fromBox ? "switch" : "list";
   };
