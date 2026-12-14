@@ -84,7 +84,12 @@
   border-radius: 999px;
 }
 .board-res-wait > small { font-size: 0.875rem; line-height: 1.25rem; text-wrap: pretty; }
+/* (once the steps make way for the results, the results open the board's body) */
+.ws-steps[hidden] + .board-res { margin-block-start: 0; padding-block-start: 0; border-top: 0; }
 .board-res > .ws-draws { margin-block-start: -0.25rem; }
+/* what follows a name (the table, winner or alternate) goes under it whole
+   when the column is narrow, never cut in two */
+.board-res .ws-draw-note { display: inline-block; }
 .board-res .ws-board-tools button { border: 0; background: none; font-family: inherit; }
 .board-res .ws-board-tools svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Copy: a tick for a moment once copied */
@@ -268,6 +273,9 @@
   .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stage { grid-area: 2 / 1; width: min(var(--fs-d), 100%); max-width: none; margin: 0; }
   .fs .fw.fs-box:not(.is-stage) .fw-hint { grid-area: 3 / 1; align-self: start; margin: 8px 0 14px; }
   .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-commit { grid-area: 3 / 1; align-self: start; margin: 8px 0 18px; }
+  /* (a fingerprint wider than the stage: two even halves, not a last digit
+     alone; balancing needs ordinary break points, not emergency ones) */
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-commit code { text-align: center; word-break: break-all; text-wrap: balance; }
 
   /* the board and the panel: one card each, on the frame's rows */
   .fs .fw.fs-box:not(.is-stage) .fw-board,
@@ -417,6 +425,38 @@
   .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-rail .pd-reslist { display: none; }
   .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-rail .pd-results > .pd-h { margin-bottom: 0; }
   .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-rail .pd-sw { padding-block: 14px 16px; }
+
+  /* ── Narrow cards (a window of about 1024 to 1250 px) ─────────────────── */
+  /* the boards' bodies, the panels' bodies and the feet are the containers
+     their narrow rules read (a subgrid cannot be one: workspace.css) */
+  .fs .fw.fs-box:not(.is-stage) :is(.fw-board .ws-board-body, .fw-board .ws-board-foot, .fw-rail > .ws-panel-body, .fw-rail > .ws-panel-foot),
+  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-board .ws-board-body { container-type: inline-size; }
+  /* Copy, CSV and Clear stay on one line */
+  @container (max-width: 13.5rem) {
+    .board-res .ws-board-tools { gap: 0; }
+    .board-res .ws-board-tools button { gap: 0.25rem; padding-inline: 0.3125rem; font-size: 0.75rem; }
+  }
+  /* the launch button's words on one line; the link's, balanced over two */
+  @container (max-width: 14rem) {
+    .fw-launch { padding-inline: 8px; font-size: 14px; letter-spacing: 0.05em; }
+  }
+  .fs .fw.fs-box:not(.is-stage) .fw-board .ws-board-foot > .fw-btn { line-height: 1.15; text-wrap: balance; }
+  /* the odds of a weighted table: the steps under the entry's name, beside
+     its share (the name had no room left on its row) */
+  @container (max-width: 19rem) {
+    .fw .fw-wrow { grid-template-columns: 12px minmax(0, 1fr) auto; row-gap: 4px; }
+    .fw .fw-wrow .dot { grid-area: 1 / 1; }
+    .fw .fw-wrow .nm { grid-area: 1 / 2; }
+    .fw .fw-wrow .fw-step { grid-area: 2 / 2; justify-self: start; }
+    .fw .fw-wrow .pct { grid-area: 1 / 3 / 3 / 4; }
+  }
+  /* a short window: the worlds without their line of description, so that
+     the rolls keep room */
+  @media (max-height: 720px) {
+    .fs .fw.fs-box:not(.is-stage) .fw-world { padding: 5px 12px 5px 6px; }
+    .fs .fw.fs-box:not(.is-stage) .fw-world-name small { display: none; }
+    .fs .fw.fs-box:not(.is-stage) .fw-board .fw-swatch { width: 24px; height: 24px; }
+  }
 
   /* The cookie chip (folded consent) stands in the bottom-left corner: where
      a board fills that column it would lie over the board's foot (the
