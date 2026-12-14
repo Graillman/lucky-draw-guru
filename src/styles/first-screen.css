@@ -263,11 +263,12 @@
 }
 
 /* ── The tools that are not islands (.fs-box): the pro draw, the fantasy wheel ─
-   Same frame: a box from the bar to the bottom of the window, three columns
-   with equal sides, the wheel in the middle row of three (.fs-stage is the
-   grid; the script reads its rows 1 and 3 like those of .ws-stage). Their own
-   modes (the wheel alone on the screen, a draw being verified) keep their own
-   layout. */
+   Same box: from the bar to the bottom of the window. Its stage (.fs-stage)
+   is the grid of an island's .ws-stage: one column, band | wheel | band (the
+   script reads its rows 1 and 3 like those of .ws-stage). The frame around
+   it, a board and a panel as twins on either side, is styles/fantasy-pro.css.
+   Their own modes (the wheel alone on the screen, a draw being verified) keep
+   their own layout. */
 @media screen and (min-width: 1024px) {
   .fs .fs-box:not(.is-stage, .is-verify) {
     box-sizing: border-box;
@@ -278,81 +279,12 @@
   }
   .fs .fs-box:not(.is-stage, .is-verify) > * { pointer-events: auto; }
   .fs .fs-box:not(.is-stage, .is-verify) .fs-stage {
-    grid-template-columns: var(--fs-side) minmax(0, 1fr) var(--fs-side);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-    column-gap: var(--fs-gap);
-    row-gap: 0;
+    gap: 0;
     align-items: center;
     justify-items: center;
-  }
-
-  /* The pro draw: the name of the draw and the full-screen button on the left,
-     the wheel, the cards on the right (they scroll inside the box). */
-  .fs .pd.fs-box:not(.is-stage, .is-verify) > .pd-console {
-    display: grid;
-    height: 100%;
-    max-width: var(--fs-max);
-    margin-inline: auto;
-  }
-  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stagecol { display: contents; }
-  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stagehead { grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: stretch; }
-  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-stage { grid-area: 2 / 2; width: min(var(--fs-d), 100%); max-width: none; margin: 0; }
-  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-commit { grid-area: 3 / 2; align-self: start; margin: 8px 0 18px; }
-  .fs .pd.fs-box:not(.is-stage, .is-verify) .pd-rail {
-    grid-area: 1 / 3 / -1 / 4;
-    align-self: stretch;
-    justify-self: stretch;
-    align-content: start;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* The fantasy wheel: its book fills the box (12 px from the bar and from the
-     bottom of the window); the worlds on the left, the wheel, the tables on
-     the right. */
-  .fs .fw.fs-box:not(.is-stage) {
-    --fw-w: min(calc(100vw - var(--sbw, 0px) - 2 * var(--fs-gutter)), var(--fs-max));
-    top: calc(var(--fs-pad) - var(--fs-above));
-    width: var(--fw-w);
-    height: calc(var(--fs-h) - 2 * var(--fs-pad));
-    min-height: calc(260px + 2 * var(--fs-band));
-    margin-inline: calc(50% - var(--fw-w) / 2);
-    margin-bottom: calc(2 * var(--fs-pad) - var(--fs-above));
-    padding: 0;
-  }
-  .fs .fw.fs-box:not(.is-stage) > .fw-inner {
-    --fs-side: clamp(14rem, 21vw, 24.5rem);
-    display: grid;
-    height: 100%;
-    padding: 14px;
-  }
-  .fs .fw.fs-box:not(.is-stage) :is(.fw-main, .fw-stagecol) { display: contents; }
-  .fs .fw.fs-box:not(.is-stage) .fw-top {
-    grid-area: 1 / 1 / -1 / 2;
-    align-self: stretch;
-    justify-self: stretch;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 14px;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .fs .fw.fs-box:not(.is-stage) .fw-worlds { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
-  .fs .fw.fs-box:not(.is-stage) .fw-world { border-radius: 12px; }
-  .fs .fw.fs-box:not(.is-stage) .fw-tools { margin-top: auto; flex-wrap: wrap; }
-  .fs .fw.fs-box:not(.is-stage) .fw-stage { grid-area: 2 / 2; width: min(var(--fs-d), 100%); max-width: none; margin: 0; }
-  .fs .fw.fs-box:not(.is-stage) .fw-hint { grid-area: 3 / 2; align-self: start; margin: 8px 0 14px; }
-  .fs .fw.fs-box:not(.is-stage) .fw-rail {
-    grid-area: 1 / 3 / -1 / 4;
-    align-self: stretch;
-    justify-self: stretch;
-    align-content: start;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
 

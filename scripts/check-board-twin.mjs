@@ -6,6 +6,9 @@
 //
 // Needs Playwright and Chrome (PLAYWRIGHT=/path/to/playwright/index.mjs).
 // --all: every page of the site that draws a board (.ws-board) at the first size.
+// The board is found in an island's frame (.ws > .ws-board, its panel beside it)
+// or in a tool that is not an island (.fs-box: the fantasy wheel, the official
+// draw), whose board and panel stand in the tool's own frame.
 // For each page and window size it measures the board's card and the panel:
 //   top    board top    − panel top             (±0.5 px)
 //   bottom board bottom  − panel bottom          (±0.5 px)
@@ -50,7 +53,7 @@ if (args.includes('--all')) {
       const r = all[i++];
       const p = await open(r, sizes[0]).catch(() => null);
       if (!p) continue;
-      if (await p.evaluate(() => !!document.querySelector('.ws > .ws-board'))) routes.push(r);
+      if (await p.evaluate(() => !!document.querySelector('.ws > .ws-board, .fs-box .ws-board'))) routes.push(r);
       await p.close();
     }
   }));
@@ -60,9 +63,9 @@ if (args.includes('--all')) {
 }
 
 const measure = () => {
-  const board = document.querySelector('.ws > .ws-board');
+  const board = document.querySelector('.ws > .ws-board') || document.querySelector('.fs-box .ws-board');
   const card = board?.querySelector('.ws-board-card');
-  const panel = board?.parentElement.querySelector(':scope > .ws-panel');
+  const panel = board?.parentElement.querySelector(':scope > .ws-panel') || board?.closest('.fs-box')?.querySelector('.ws-panel');
   if (!card || !panel) return { missing: !card ? 'board' : 'panel' };
   const cs = getComputedStyle(board);
   if (cs.display === 'none' || card.getBoundingClientRect().width === 0) return { hidden: true };

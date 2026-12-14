@@ -2,11 +2,27 @@
 // The fantasy wheel: five worlds, each with its own wheel, frame, hub,
 // pointer, ambient life, win effect and sounds; ready-made tables for the game
 // table (creatures by default). Engine: lib/wheel/core.ts; proofs: fair.ts.
+//
+// On a computer's first screen it has the frame of the other tool pages
+// (styles/fantasy-pro.css): the board on the left (the five worlds, then the
+// rolls, newest first, with Copy, CSV and Clear), the wheel, and the panel on
+// the right (the tables and the entries, the launch button in its foot), two
+// cards with the same top, bottom, head and foot. A phone keeps its order:
+// the worlds, the wheel, the cards.
+import { boardWords } from '@/i18n/boardWords';
+import { resultWords } from '@/i18n/resultWords';
+import { shareWords } from '@/i18n/share';
 interface Props { lang?: 'en' | 'fr' }
 const { lang = 'fr' } = Astro.props;
 const STR = {
   fr: {
     world: 'Monde',
+    boardTitle: 'Mondes',
+    rolls: 'Tirages',
+    rollsWait: 'Vos tirages s’afficheront ici.',
+    clearRolls: 'Effacer les tirages',
+    colResult: 'Résultat',
+    colTable: 'Table',
     worlds: { arcane: 'Arcane', dragon: 'Dragon', sylve: 'Sylve', abysses: 'Abysses', celeste: 'Céleste' },
     worldDesc: { arcane: 'Étoiles et runes', dragon: 'Feu et écailles', sylve: 'Bois et lucioles', abysses: 'Nacre et bulles', celeste: 'Or et lumière' },
     tables: 'Tables',
@@ -73,6 +89,12 @@ const STR = {
   },
   en: {
     world: 'World',
+    boardTitle: 'Worlds',
+    rolls: 'Rolls',
+    rollsWait: 'Your rolls will show here.',
+    clearRolls: 'Clear the rolls',
+    colResult: 'Result',
+    colTable: 'Table',
     worlds: { arcane: 'Arcane', dragon: 'Dragon', sylve: 'Sylvan', abysses: 'Abyss', celeste: 'Celestial' },
     worldDesc: { arcane: 'Stars and runes', dragon: 'Fire and scales', sylve: 'Wood and fireflies', abysses: 'Pearl and bubbles', celeste: 'Gold and light' },
     tables: 'Tables',
@@ -138,7 +160,8 @@ const STR = {
     },
   },
 };
-const T = STR[lang] ?? STR.en;
+// (the words of the results are the site's: the share window's Copy, the results' CSV, the boards' Clear)
+const T = { ...(STR[lang] ?? STR.en), copy: shareWords(lang).copy, copied: shareWords(lang).copied, csv: resultWords(lang).csv, clear: boardWords(lang).clear };
 const WORLDS = ['arcane', 'dragon', 'sylve', 'abysses', 'celeste'] as const;
 const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 ---
@@ -147,26 +170,56 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Spectral:wght@400;600&display=swap" />
 <section class="fw fs-box" id="fw-app" data-world="arcane" data-lang={lang} data-strings={JSON.stringify(T)}>
   <div class="fw-sky" id="fw-sky" aria-hidden="true"></div>
-  <div class="fw-inner fs-stage">
-    <div class="fw-top">
-      <div class="fw-worlds" role="radiogroup" aria-label={T.world}>
-        {WORLDS.map((w) => (
-          <button type="button" role="radio" aria-checked="false" data-w={w} class="fw-world">
-            <span class={`fw-swatch fw-swatch-${w}`} aria-hidden="true"></span>
-            <span class="fw-world-name">{T.worlds[w]}<small>{T.worldDesc[w]}</small></span>
+  <div class="fw-inner">
+    {/* The board (on a computer, left of the wheel: styles/fantasy-pro.css): the
+        worlds, then the rolls. A phone keeps the row of worlds and its two
+        buttons above the wheel, without the rolls. */}
+    <aside class="fw-board ws-board" aria-labelledby="fw-boardTitle">
+      <div class="ws-board-card fw-top">
+        <div class="ws-board-head">
+          <h2 class="ws-board-title" id="fw-boardTitle">{T.boardTitle}</h2>
+        </div>
+        <div class="ws-board-body">
+          <div class="fw-worlds" role="radiogroup" aria-label={T.world}>
+            {WORLDS.map((w) => (
+              <button type="button" role="radio" aria-checked="false" data-w={w} class="fw-world">
+                <span class={`fw-swatch fw-swatch-${w}`} aria-hidden="true"></span>
+                <span class="fw-world-name">{T.worlds[w]}<small>{T.worldDesc[w]}</small></span>
+              </button>
+            ))}
+          </div>
+          <div class="board-res">
+            <p class="board-res-title"><span id="fw-rollsTitle">{T.rolls}</span><span class="ws-count" id="fw-rollsCount" hidden></span></p>
+            <div class="board-res-wait" id="fw-rollsWait"><i aria-hidden="true"></i><small>{T.rollsWait}</small></div>
+            <ol class="ws-draws" id="fw-rollsList" role="list" aria-labelledby="fw-rollsTitle" hidden></ol>
+            <div class="ws-board-tools" id="fw-rollsTools" role="group" aria-labelledby="fw-rollsTitle" hidden>
+              <button type="button" id="fw-rollsCopy">
+                <svg class="board-ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                <svg class="board-ico-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                <span aria-live="polite">{T.copy}</span>
+              </button>
+              <button type="button" id="fw-rollsCsv" aria-label={T.csv} title={T.csv}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
+                <span>CSV</span>
+              </button>
+              <button type="button" id="fw-rollsClear" aria-label={T.clearRolls} title={T.clearRolls}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><path d="M10 11v6" /><path d="M14 11v6" /></svg>
+                <span>{T.clear}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ws-board-foot fw-tools">
+          <button type="button" class="fw-btn" id="fw-share">{T.share}</button>
+          <button type="button" class="fw-icon" id="fw-full" aria-label={T.fullscreen} title={T.fullscreen}>
+            <svg class="fw-ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+            <svg class="fw-ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
           </button>
-        ))}
+        </div>
       </div>
-      <div class="fw-tools">
-        <button type="button" class="fw-btn" id="fw-share">{T.share}</button>
-        <button type="button" class="fw-icon" id="fw-full" aria-label={T.fullscreen} title={T.fullscreen}>
-          <svg class="fw-ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-          <svg class="fw-ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
-        </button>
-      </div>
-    </div>
+    </aside>
     <div class="fw-main">
-      <div class="fw-stagecol">
+      <div class="fw-stagecol fs-stage">
         <div class="fw-stage" id="fw-stage">
           <canvas id="fw-wheel" aria-hidden="true"></canvas>
           <canvas id="fw-fx" aria-hidden="true"></canvas>
@@ -183,52 +236,64 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
         </div>
         <p class="fw-hint">{T.hint}</p>
       </div>
-      <div class="fw-rail">
-        <div class="fw-card">
-          <h3>{T.tables}</h3>
-          <div class="fw-chips" role="group" aria-label={T.tables}>
-            {TABLES.map((t) => (<button type="button" data-t={t} aria-pressed="false">{T.tableNames[t]}</button>))}
+      {/* The panel (on a computer, right of the wheel): one card, its head
+          names the list, its foot holds the launch button. A phone keeps the
+          cards one under the other. */}
+      <div class="fw-rail ws-panel">
+        <div class="ws-panel-head" aria-hidden="true">
+          <span class="fw-panel-title">{T.entries}</span>
+          <span class="fw-panel-count" id="fw-countTwin"></span>
+        </div>
+        <div class="ws-panel-body">
+          <div class="fw-card">
+            <h3>{T.tables}</h3>
+            <div class="fw-chips" role="group" aria-label={T.tables}>
+              {TABLES.map((t) => (<button type="button" data-t={t} aria-pressed="false">{T.tableNames[t]}</button>))}
+            </div>
+            <div class="fw-mine">
+              <h4 class="fw-mine-title">{T.myTables}</h4>
+              <div class="fw-chips" id="fw-mine" role="group" aria-label={T.myTables}></div>
+              <p class="fw-mine-empty" id="fw-mineEmpty">{T.myTablesEmpty}</p>
+              <form class="fw-mine-form" id="fw-mineForm" hidden>
+                <input id="fw-mineName" maxlength="32" autocomplete="off" placeholder={T.tableName} aria-label={T.tableName} required />
+                <button type="submit" class="fw-btn fw-btn-accent">{T.saveBtn}</button>
+                <button type="button" class="fw-btn" id="fw-mineCancel">{T.cancelBtn}</button>
+              </form>
+              <button type="button" class="fw-mine-add" id="fw-mineAdd">+ {T.saveTable}</button>
+              <p class="fw-mine-note" id="fw-mineNote" role="status" aria-live="polite"></p>
+            </div>
           </div>
-          <div class="fw-mine">
-            <h4 class="fw-mine-title">{T.myTables}</h4>
-            <div class="fw-chips" id="fw-mine" role="group" aria-label={T.myTables}></div>
-            <p class="fw-mine-empty" id="fw-mineEmpty">{T.myTablesEmpty}</p>
-            <form class="fw-mine-form" id="fw-mineForm" hidden>
-              <input id="fw-mineName" maxlength="32" autocomplete="off" placeholder={T.tableName} aria-label={T.tableName} required />
-              <button type="submit" class="fw-btn fw-btn-accent">{T.saveBtn}</button>
-              <button type="button" class="fw-btn" id="fw-mineCancel">{T.cancelBtn}</button>
-            </form>
-            <button type="button" class="fw-mine-add" id="fw-mineAdd">+ {T.saveTable}</button>
-            <p class="fw-mine-note" id="fw-mineNote" role="status" aria-live="polite"></p>
+          <div class="fw-card">
+            <h3 class="fw-head-twin">{T.entries} <span id="fw-count"></span></h3>
+            <textarea id="fw-names" aria-label={T.namesAria} spellcheck="false"></textarea>
+            <button type="button" class="fw-mine-add" id="fw-file">{T.fileImport}</button>
+            <input type="file" id="fw-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            <p class="fw-mine-note" id="fw-fileNote" role="status" aria-live="polite"></p>
+          </div>
+          <div class="fw-card">
+            <label class="fw-sw" for="fw-optWeighted"><span>{T.weighted}<small>{T.weightedSub}</small></span><input type="checkbox" id="fw-optWeighted" /></label>
+            <label class="fw-sw" for="fw-optSound"><span>{T.sound}</span><input type="checkbox" id="fw-optSound" checked /></label>
+          </div>
+          <div class="fw-card fw-only-weighted">
+            <h3>{T.odds} <span id="fw-wTotal"></span></h3>
+            <div class="fw-odds" id="fw-oddsBar" aria-hidden="true"></div>
+            <div id="fw-wRows"></div>
+            <button type="button" class="fw-btn" id="fw-simBtn">{T.simulate}</button>
+            <p class="fw-verdict" id="fw-simOut" hidden></p>
+          </div>
+          <div class="fw-card">
+            <h3>{T.fairTitle}</h3>
+            <p>{T.fairText}</p>
+            <dl class="fw-kv">
+              <dt>{T.commitLabel}</dt><dd id="fw-fCommit">…</dd>
+              <dt>{T.seedLabel}</dt><dd id="fw-fSeed">{T.seedPending}</dd>
+            </dl>
+            <button type="button" class="fw-btn" id="fw-verifyBtn" disabled>{T.verify}</button>
+            <p class="fw-verdict" id="fw-verifyOut" hidden></p>
           </div>
         </div>
-        <div class="fw-card">
-          <h3>{T.entries} <span id="fw-count"></span></h3>
-          <textarea id="fw-names" aria-label={T.namesAria} spellcheck="false"></textarea>
-          <button type="button" class="fw-mine-add" id="fw-file">{T.fileImport}</button>
-          <input type="file" id="fw-fileInput" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-          <p class="fw-mine-note" id="fw-fileNote" role="status" aria-live="polite"></p>
-        </div>
-        <div class="fw-card">
-          <label class="fw-sw" for="fw-optWeighted"><span>{T.weighted}<small>{T.weightedSub}</small></span><input type="checkbox" id="fw-optWeighted" /></label>
-          <label class="fw-sw" for="fw-optSound"><span>{T.sound}</span><input type="checkbox" id="fw-optSound" checked /></label>
-        </div>
-        <div class="fw-card fw-only-weighted">
-          <h3>{T.odds} <span id="fw-wTotal"></span></h3>
-          <div class="fw-odds" id="fw-oddsBar" aria-hidden="true"></div>
-          <div id="fw-wRows"></div>
-          <button type="button" class="fw-btn" id="fw-simBtn">{T.simulate}</button>
-          <p class="fw-verdict" id="fw-simOut" hidden></p>
-        </div>
-        <div class="fw-card">
-          <h3>{T.fairTitle}</h3>
-          <p>{T.fairText}</p>
-          <dl class="fw-kv">
-            <dt>{T.commitLabel}</dt><dd id="fw-fCommit">…</dd>
-            <dt>{T.seedLabel}</dt><dd id="fw-fSeed">{T.seedPending}</dd>
-          </dl>
-          <button type="button" class="fw-btn" id="fw-verifyBtn" disabled>{T.verify}</button>
-          <p class="fw-verdict" id="fw-verifyOut" hidden></p>
+        <div class="ws-panel-foot">
+          <button type="button" class="fw-launch" id="fw-launch">{T.spinAria}</button>
         </div>
       </div>
     </div>
@@ -389,6 +454,7 @@ const TABLES = ['creatures', 'classes', 'loot', 'encounters', 'fate'] as const;
 import { createWheel, createAudio, createHaptics, holdFocus, drawLabels, drawSeparators, mix, rgba, seeded, TAU, RH, RPEG, isIOS, type Entry, type Painter, type Sounds, type View } from '../lib/wheel/core';
 import { createCommitter, cryptoUnit, pick, decide, fromHex, sha256, toHex, type ListItem } from '../lib/wheel/fair';
 import { readListFile } from '../lib/importList';
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, type BoardLine } from '../lib/boardResults';
 
 type Ctx = CanvasRenderingContext2D;
 type WorldId = 'arcane' | 'dragon' | 'sylve' | 'abysses' | 'celeste';
@@ -956,6 +1022,7 @@ function init(root: HTMLElement): void {
       committer.renew(); lock(false);
       $('resWho').textContent = e.label; $('result').classList.add('show');
       $('removeAgain').hidden = wheel.entries().length < 3;
+      addRoll(e);
       // the card itself is not a live region (it is hidden between results): this line speaks
       const said = $('said'); said.textContent = '';
       setTimeout(() => { said.textContent = String(T.said).replace('{who}', e.label); }, 40);
@@ -978,7 +1045,7 @@ function init(root: HTMLElement): void {
   function rebuild(): void {
     const entries = buildEntries(), total = entries.reduce((s, e) => s + e.weight, 0);
     wheel.setEntries(entries); hideResult();
-    $('count').textContent = entries.length + ' ' + (entries.length > 1 ? T.entriesN : T.entry);
+    $('count').textContent = $('countTwin').textContent = entries.length + ' ' + (entries.length > 1 ? T.entriesN : T.entry);
     root.classList.toggle('is-weighted', weighted);
     $('simOut').hidden = true;
     if (weighted) {
@@ -1140,6 +1207,60 @@ function init(root: HTMLElement): void {
     closeForm();
   });
 
+  /* ---------- the rolls (the board, on a computer) ---------- */
+  // What fate chose, newest first: its number, the colour of its slice, the
+  // entry, the table it came from, the hour. Kept while the page is open (the
+  // last 100; their numbers go on). Copy writes them as text, CSV as a file,
+  // oldest first (lib/boardResults).
+  type Roll = { n: number; label: string; color: string; table: string; at: number };
+  const MAX_ROLLS = 100, loc = boardLocale(lang);
+  let rolls: Roll[] = [], rollNo = 0;
+  const tableName = (): string => {
+    if (!table) return '';
+    if (table.startsWith('u:')) return mine.find((m) => 'u:' + m.id === table)?.name ?? '';
+    return (T.tableNames as Record<string, string>)[table] ?? '';
+  };
+  function addRoll(e: Entry): void {
+    rolls.unshift({ n: ++rollNo, label: e.label, color: e.color, table: tableName(), at: Date.now() });
+    if (rolls.length > MAX_ROLLS) rolls.length = MAX_ROLLS;
+    renderRolls();
+  }
+  function renderRolls(): void {
+    const any = rolls.length > 0;
+    $('rollsWait').hidden = any; $('rollsList').hidden = !any; $('rollsTools').hidden = !any;
+    const count = $('rollsCount'); count.hidden = !any; count.textContent = String(rolls.length);
+    const ol = $('rollsList'); ol.textContent = '';
+    for (const r of rolls) {
+      const li = document.createElement('li'); li.className = 'ws-draw';
+      const num = document.createElement('span'); num.className = 'ws-draw-n'; num.textContent = String(r.n);
+      const name = document.createElement('span'); name.className = 'ws-draw-name';
+      const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true'); dot.style.background = r.color;
+      name.append(dot, r.label);
+      if (r.table) { const note = document.createElement('span'); note.className = 'ws-draw-note'; note.textContent = r.table; name.append(note); }
+      const at = document.createElement('time'); at.className = 'ws-draw-meta'; at.dateTime = new Date(r.at).toISOString(); at.textContent = boardTime(r.at, loc);
+      li.append(num, name, at); ol.appendChild(li);
+    }
+  }
+  const rollLines = (): BoardLine[] => rolls.map((r) => ({ n: r.n, cells: [r.label, r.table] }));
+  let copiedTimer = 0;
+  $('rollsCopy').addEventListener('click', () => {
+    if (!rolls.length) return;
+    const btn = $('rollsCopy'), label = btn.querySelector('span') as HTMLElement;
+    void navigator.clipboard?.writeText(boardText(rollLines())).then(() => {
+      btn.classList.add('is-copied'); label.textContent = T.copied;
+      clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => { btn.classList.remove('is-copied'); label.textContent = T.copy; }, 1800);
+    }).catch(() => {});
+  });
+  $('rollsCsv').addEventListener('click', () => { if (rolls.length) downloadCsv(boardCsv([T.colResult, T.colTable], rollLines(), loc)); });
+  // (not while the wheel turns: the roll under way would land in an emptied list)
+  $('rollsClear').addEventListener('click', () => {
+    if (busy()) return;
+    rolls = []; rollNo = 0; renderRolls();
+    // the focus, on a button that leaves, goes to the board's title
+    const title = $('boardTitle'); title.tabIndex = -1; title.focus({ preventScroll: true });
+  });
+
   /* ---------- worlds ---------- */
   function setWorld(id: WorldId, announce = false): void {
     // Never while the wheel turns, whatever asks (click, arrow key): new entries
@@ -1169,6 +1290,7 @@ function init(root: HTMLElement): void {
   $('spin').addEventListener('click', spinNow);
   $('spin').addEventListener('pointerdown', () => wheel.setHubDown(true)); addEventListener('pointerup', () => wheel.setHubDown(false));
   $('again').addEventListener('click', spinNow);
+  $('launch').addEventListener('click', spinNow);
   $('removeAgain').addEventListener('click', () => {
     const e = wheel.entries()[wheel.winner()]; if (!e) return;
     const lines = names.value.split('\n'), at = lines.findIndex((l) => l.trim() === e.label);
