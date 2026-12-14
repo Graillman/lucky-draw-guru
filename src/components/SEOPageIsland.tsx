@@ -929,7 +929,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       resultsTitle={t.indexResultsTab}
       steps={kw.steps}
       waitTitle={t.indexResultsTab}
-      waitText={t.indexNoResults}
+      waitText={kw.wait ?? t.indexNoResults}
       rows={boardRows}
       copyLabel={sw.copy}
       copiedLabel={sw.copied}
@@ -941,7 +941,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       clearTitle={t.indexClearResults}
       onClear={clearDrawHistory}
       busy={busy}
-      foot={<BoardNote>{t.localStorageSaved}</BoardNote>}
+      foot={<BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>}
     />
   ) : null;
 

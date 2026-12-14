@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -388,7 +390,7 @@ const jsonLd = {
         </div>
 
         <!-- THE WHEEL -->
-        <SimpleWheelIsland defaultParticipants={defaultParticipants} client:load />
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} board="themed" client:load />
       </div>
 
       <!-- ═══════════════ CONTENT (same dark party bg) ═══════════════ -->

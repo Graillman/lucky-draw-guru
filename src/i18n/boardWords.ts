@@ -72,6 +72,8 @@ export interface BoardKindWords {
   wait?: string;
   /** A line of trust in the board's foot (coin, bottle; the yes or no wheel has its own). */
   trust?: string;
+  /** Where the list is kept, in the page's register where the site's words use another (t.localStorageSaved). */
+  note?: string;
 }
 
 type KindTable = Record<BoardLang, BoardKindWords>;
@@ -85,7 +87,8 @@ const OPTIONS: KindTable = {
   pt: { steps: ["Escreva as opções, uma por linha.", "Gire a roleta.", "A opção sorteada aparece aqui."], list: "Opções", col: "Opção" },
   nl: { steps: ["Typ of plak je opties, één per regel.", "Draai aan het rad.", "De gekozen optie verschijnt hier."], list: "Opties", col: "Optie" },
   pl: { steps: ["Wpisz lub wklej opcje, po jednej w wierszu.", "Zakręć kołem.", "Wylosowana opcja pojawi się tutaj."], list: "Opcje", col: "Opcja" },
-  tr: { steps: ["Seçeneklerini her satıra bir tane gelecek şekilde yaz ya da yapıştır.", "Çarkı çevir.", "Çıkan seçenek burada görünür."], list: "Seçenekler", col: "Seçenek" },
+  // (/sans-carki says "sen": the site's own words for the results and the list say "siz")
+  tr: { steps: ["Seçeneklerini her satıra bir tane gelecek şekilde yaz ya da yapıştır.", "Çarkı çevir.", "Çıkan seçenek burada görünür."], list: "Seçenekler", col: "Seçenek", wait: "Sonuçları görmek için çarkı çevir.", note: "Listen yalnızca tarayıcında saklanır." },
   zh: { steps: ["输入或粘贴选项，每行一个。", "转动转盘。", "抽中的选项会显示在这里。"], list: "选项", col: "选项" },
 };
 
