@@ -2,7 +2,7 @@ import type { LocalePage } from '../types';
 
 const page: LocalePage = {
   title: 'Vòng quay may mắn – Quay tên ngẫu nhiên miễn phí',
-  description: 'Nhập tên rồi quay: người thắng được chọn ngẫu nhiên trong vài giây. Vòng quay may mắn miễn phí, không cần đăng ký, dùng bộ sinh số ngẫu nhiên mật mã của trình duyệt.',
+  description: 'Nhập tên rồi quay: người thắng được chọn ngẫu nhiên trong vài giây. Vòng quay may mắn miễn phí, không cần đăng ký, dùng bộ sinh số ngẫu nhiên mật mã.',
   h1: 'Vòng quay may mắn',
   sub: 'Nhập tên rồi quay. Miễn phí, không cần đăng ký',
   stepsTitle: 'Cách quay số bằng vòng quay',
