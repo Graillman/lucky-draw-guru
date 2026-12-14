@@ -42,7 +42,8 @@ export interface ExtraUI {
   footer: { cookies: string; terms: string; widget: string };
   /** The hub of the wheel: short verb, hint, label for screen readers. */
   hub: [string, string, string];
-  /** Example names shown on a new wheel. */
+  /** The example names a new wheel showed before Dec 2026 (now i18n/worldNames.ts, the same list everywhere):
+   *  kept so that a saved list still equal to them is known as never edited. */
   names: string[];
   /** The elimination mode of the main wheel. */
   elim?: ElimUi;

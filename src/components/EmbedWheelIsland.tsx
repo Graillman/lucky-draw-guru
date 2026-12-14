@@ -4,6 +4,7 @@ import { SpinningWheel } from "@/components/SpinningWheel";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { EMBED_CREDIT, EMBED_HOME, EMBED_LAUNCH, EMBED_MAX_ENTRIES, EMBED_MAX_LENGTH, EMBED_ORIGIN, type EmbedLang, isEmbedLang, parseNames } from "@/lib/embedWheel";
+import { worldNames } from "@/i18n/worldNames";
 
 // The wheel other sites show in an iframe (/embed). Everything comes from the
 // address, written by the builder on /spin-wheel-widget:
@@ -26,7 +27,6 @@ import { EMBED_CREDIT, EMBED_HOME, EMBED_LAUNCH, EMBED_MAX_ENTRIES, EMBED_MAX_LE
 // each and 200 names). Nothing else in a message is read.
 // Rendered in the browser only (client:only), since the server cannot know the address.
 
-const EXAMPLE = ["Alice", "Bruno", "Clara", "David", "Emma", "Fatima"];
 
 const TEXT: Record<EmbedLang, { winner: string; again: string; remove: string; close: string; reset: string }> = {
   en: { winner: "Winner", again: "Spin again", remove: "Remove from the wheel", close: "Close", reset: "Put all names back" },
@@ -45,7 +45,8 @@ function readAddress() {
   // The wheel's hub label follows <html lang>: set it before the first render.
   document.documentElement.lang = lang;
   return {
-    names: names.length >= 2 ? names : EXAMPLE,
+    // (none given: the site's example names, as the wheel's language writes them)
+    names: names.length >= 2 ? names : worldNames(lang),
     title: (params.get("title") ?? "").trim().slice(0, EMBED_MAX_LENGTH),
     lang,
   };

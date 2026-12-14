@@ -13,6 +13,7 @@ import type { IgPaste } from "@/lib/instagramComments";
 import { EXTRA_UI } from "@/i18n/extra";
 import ImportListButton from "@/components/ImportListButton";
 import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@/lib/sheetLink";
+import { worldNames } from "@/i18n/worldNames";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -79,7 +80,6 @@ const SHEET_TEXT: Record<string, SheetUi> = {
 const sheetKey = () => `rwp:sheet:${typeof location === "undefined" ? "" : location.pathname}`;
 
 // The example names shown in an empty box: those of the language's new wheel.
-const EXAMPLE_NAMES = ["Alice", "Bruno", "Clara"];
 
 // The names in the box, in order, each once.
 const namesIn = (text: string): string[] => [...new Set(text.split(/[\n,]+/).map(l => l.trim()).filter(l => l.length > 0))];
@@ -107,7 +107,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   const ux = UNDO_TEXT[language] ?? EXTRA_UI[language]?.undo ?? UNDO_TEXT.en;
   const capText = CAP_TEXT[language] ?? CAP_TEXT.en;
   const sx = SHEET_TEXT[language] ?? SHEET_TEXT.en;
-  const placeholder = [...(examples?.slice(0, 3) ?? EXTRA_UI[language]?.names?.slice(0, 3) ?? EXAMPLE_NAMES), "..."].join("\n");
+  const placeholder = [...(examples?.slice(0, 3) ?? worldNames(language).slice(0, 3)), "..."].join("\n");
   // Shares as the language writes them ("12,5 %", "12.5%"…).
   const percent = useMemo(() => {
     const format = (digits: number) => {

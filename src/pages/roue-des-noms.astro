@@ -9,6 +9,7 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { worldNameEntries } from '@/i18n/worldNames';
 
 const title = "Roue des noms : tirage au sort d'un nom, gratuit en ligne";
 const description = "Tournez la roue pour choisir un nom au hasard. Outil gratuit, sans inscription, résultat instantané. Idéal pour les classes, concours et tirages.";
@@ -65,18 +66,8 @@ const jsonLd = {
   ],
 };
 
-const defaultParticipants = [
-  { pseudo: "Léa", weight: 1 },
-  { pseudo: "Lucas", weight: 1 },
-  { pseudo: "Manon", weight: 1 },
-  { pseudo: "Noah", weight: 1 },
-  { pseudo: "Inès", weight: 1 },
-  { pseudo: "Théo", weight: 1 },
-  { pseudo: "Chloé", weight: 1 },
-  { pseudo: "Ethan", weight: 1 },
-  { pseudo: "Camille", weight: 1 },
-  { pseudo: "Jules", weight: 1 },
-];
+// The site's example names (i18n/worldNames.ts): the most common first names in the world.
+const defaultParticipants = worldNameEntries('fr');
 
 const USES = [
   "Appeler un élève au hasard en classe",

@@ -26,6 +26,7 @@ import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
+import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
 import { fairWords } from "@/i18n/fairWords";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
@@ -152,22 +153,11 @@ const ENTRIES_TAB_EXTRA: Record<string, string> = {
 // Sound on/off: one preference for every wheel of the site.
 const SOUND_PREF_KEY = "rwp:sound-on";
 
-// A saved list that is still one language's example names was never edited:
-// it is replaced by the examples of the page's language.
-const EXAMPLE_KEYS = new Set<string>();
+// A saved list that is still an example (this list in any script, or the
+// example names the home showed before it) was never edited: it is replaced
+// by the names of the page's language.
+const EXAMPLE_KEYS = new Set<string>([...WORLD_NAME_LISTS, ...OLD_EXAMPLE_NAMES].map((l) => l.join('|')));
 const isUntouchedExample = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((p) => p.pseudo).join('|'));
-
-const DEFAULT_NAMES: ParticipantEntry[] = [
-  { pseudo: "Alice", weight: 1 },
-  { pseudo: "Bruno", weight: 1 },
-  { pseudo: "Clara", weight: 1 },
-  { pseudo: "David", weight: 1 },
-  { pseudo: "Emma", weight: 1 },
-  { pseudo: "Fatima", weight: 1 },
-  { pseudo: "Gabriel", weight: 1 },
-  { pseudo: "Hannah", weight: 1 },
-];
-EXAMPLE_KEYS.add(DEFAULT_NAMES.map((p) => p.pseudo).join('|'));
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
 // Odometer digit roller — digital clock style
@@ -233,7 +223,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
   const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
-  const defaultNames = useMemo<ParticipantEntry[]>(() => EXTRA_UI[language]?.names?.map((pseudo) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES, [language]);
+  // A new visitor: the most common first names in the world (i18n/worldNames.ts), as the page's language writes them.
+  const defaultNames = useMemo<ParticipantEntry[]>(() => worldNameEntries(language), [language]);
   // Publishing a wheel makes its entries public: always ask first.
   const [confirmPublish, setConfirmPublish] = useState(false);
   // The gallery is a public list: a wheel goes there with a title of its own.
