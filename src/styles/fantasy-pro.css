@@ -386,6 +386,8 @@
     transition: background-color 0.6s, border-color 0.6s;
   }
   .fs .fw.fs-box:not(.is-stage) .fw-board .ws-board-title { font: 700 14px/1.2 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+  /* "Rolls": the capitals of the page's small titles ("My tables") */
+  .fs .fw.fs-box:not(.is-stage) .fw-board .board-res-title > span:first-child { font: 700 12px/1.2 var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
   /* the worlds, one under the other */
   .fs .fw.fs-box:not(.is-stage) .fw-worlds { flex: none; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
   .fs .fw.fs-box:not(.is-stage) .fw-world { border-radius: 10px; background: var(--surface-2); }
