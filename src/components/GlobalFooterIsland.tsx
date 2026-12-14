@@ -112,6 +112,17 @@ const WIDGET_LINK: Record<string, string> = {
   it: 'Ruota per il tuo sito',
 };
 
+// The comparison with Wheel of Names and Picker Wheel, in the six languages
+// that have it (data/comparePages.ts), among the pages to read.
+const COMPARE_LINK: Record<string, string> = {
+  en: 'Wheel of Names alternative',
+  fr: 'Alternative à Wheel of Names',
+  es: 'Alternativa a Wheel of Names',
+  de: 'Alternative zu Wheel of Names',
+  pt: 'Alternativa ao Wheel of Names',
+  it: 'Alternativa a Wheel of Names',
+};
+
 // The legal notice (publisher, host): one page, /mentions-legales, written in
 // French as the publisher is in France. The six first languages have the
 // word in lib/i18n.ts (legalNotice); the others here.
@@ -183,6 +194,7 @@ const GlobalFooterInner = () => {
     { path: '/faq', label: t.navFaq },
     { path: '/spin-wheel-widget', label: WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en },
     ...(language === 'en' ? [] : localPages),
+    ...(COMPARE_LINK[language] ? [{ path: localPath(language, '/wheel-of-names-alternative'), label: COMPARE_LINK[language] }] : []),
   ].filter(once);
   const local = language === 'en' ? localPages.filter(once) : [];
 

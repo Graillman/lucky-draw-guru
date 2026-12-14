@@ -88,8 +88,9 @@ const jsonLd = {
       "description": description,
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Lottery & Probability Tool",
-      "operatingSystem": "All",
+      "operatingSystem": "Any (web browser)",
       "isAccessibleForFree": true,
+      "inLanguage": "en",
       "browserRequirements": "Requires JavaScript and HTML5 Canvas. Tested on Chrome 100+, Firefox 100+, Safari 15+, Edge 100+.",
       "publisher": { "@id": "https://realwheelpicker.com/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -102,6 +103,7 @@ const jsonLd = {
         "Live pie chart and probability bars",
         "10,000-spin simulation with chi-squared goodness-of-fit test",
         "Multi-winner mode without replacement",
+        "Limited quantities: a prize that runs out leaves the wheel",
         "Share configuration via URL",
         "Export results to CSV with timestamp",
         "Runs in the browser — no signup, the list is never sent to a server"
@@ -347,7 +349,7 @@ const ALGORITHM = [
             { href: "/giveaway-picker", title: "Giveaway Picker", desc: "Universal giveaway winner picker for any platform." },
             { href: "/random-picker-no-repeat", title: "No-Repeat Picker", desc: "Pick every name exactly once — equal odds, no repeats until all are drawn." },
             { href: "/wheel-of-names", title: "Wheel of Names", desc: "Add names and spin to pick one at random." },
-            { href: "/wheel-of-names-alternative", title: "Wheel of Names Alternative", desc: "Why cryptographic randomness matters for fair draws." },
+            { href: "/wheel-of-names-alternative", title: "Wheel of Names Alternative", desc: "Three wheels compared, with sources." },
             { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "Steps, methods and the records to keep." },
             { href: "/blog/weighted-random-picker", title: "Weighted random selection, explained", desc: "What a weighted picker is, and when to use one." },
           ]}
