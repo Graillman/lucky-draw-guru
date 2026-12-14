@@ -21,6 +21,47 @@
   font-size: min(15px, max(12px, 2.6cqi));
 }
 
+/* ── The result as an image: a small labelled button under the result ──── */
+/* (components/ShareImageButton.tsx makes the picture; lib/coinCard.ts draws
+   it). A light pill like the side's name, smaller; its target is 44 px tall
+   without moving anything (an invisible margin around it). Saved on a
+   computer, its icon turns to a check and "Copy image" comes beside it. */
+.cf-stage .cf-mat > .cf-result .cf-img {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+  pointer-events: auto;
+}
+.cf-img-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: min(15px, max(13px, 2.6cqi));
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #1d1b22;
+  background: rgb(255 253 248 / 0.92);
+  box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cf-img-btn::before { content: ""; position: absolute; inset: -7px -3px; }
+.cf-img-btn > svg { flex: none; width: 14px; height: 14px; }
+.cf-img-btn[data-status="saved"] > svg { color: #178f66; }
+.cf-img-btn[data-status="failed"] > svg { color: #c2351f; }
+.cf-img-btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+@media (hover: hover) { .cf-img-btn:hover { background: #fffdf8; } }
+.cf-img-btn:focus-visible { outline: 2px solid #f4b72f; outline-offset: 2px; }
+
 /* ── The key under the coin: each picture with its name ─────────────────── */
 .cf-stage .cf-key { gap: 0.5rem 1.5rem; }
 .cf-key-item {

@@ -1,4 +1,4 @@
-import { ChevronDown, LineChart, Volume2, VolumeX, RotateCcw } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Copy, Image as ImageIcon, LineChart, Share2, Volume2, VolumeX, RotateCcw } from "lucide-react";
 import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
 import { boardWords, boardKindWords } from "@/i18n/boardWords";
 import { resultWords } from "@/i18n/resultWords";
@@ -15,6 +15,9 @@ import { hapticWin } from "@/lib/haptics";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useToolKeys } from "@/hooks/useToolKeys";
 import { Face, MiniFace, type Side } from "@/components/CoinFaces";
+import { clipboardTakesImages, useCardImage, type ShareImageInput } from "@/components/ShareImageButton";
+import { coinGlyphs, drawCoinCard, type CoinCard } from "@/lib/coinCard";
+import { COPY_FAIL, stampFacts } from "@/i18n/ticketWords";
 import "@/styles/coin.css";
 
 // Heads or tails, with a real coin: a brass coin tossed over a felt mat, that
@@ -36,6 +39,11 @@ import "@/styles/coin.css";
 // On a computer the last flips are the board's, left of the coin (WorkBoard:
 // how it works, then each flip or series with its time); the panel keeps the
 // call and the score. A phone keeps them all in the panel.
+// The result as an image: a small "Image" button under the result on the
+// felt makes it a picture on the device, only when it is pressed
+// (lib/coinCard.ts: the coin as it landed on its felt, the side's name, the
+// call and whether it was right; for a series, both counts and the fair
+// range), shared from a phone's share sheet or saved on a computer.
 
 interface Props {
   labelHeads?: string;
@@ -60,6 +68,44 @@ const MANY = [10, 100, 1000] as const;
 const SOUND_PREF_KEY = "rwp:sound-on";
 /** The lab under the tool stays open for a visitor who opened it (a teacher comes back to it). */
 const LAB_PREF_KEY = "rwp:coin-lab";
+
+/**
+ * "Image", under the result on the felt: the result as a picture
+ * (components/ShareImageButton.tsx). Once it is saved (a computer), its check
+ * says so and "Copy image" comes beside it where the clipboard takes
+ * pictures; when the share sheet's permission ran out, it shares again.
+ */
+function FeltImage({ lang, build, share }: { lang: string; build: () => ShareImageInput<CoinCard>; share: string }) {
+  const copyFailed = (COPY_FAIL[lang] ?? COPY_FAIL.en).label;
+  const sw = shareWords(lang);
+  const image = useCardImage({ lang, build, draw: drawCoinCard, copied: sw.copied, copyFailed });
+  const w = image.words;
+  const { status, copy } = image;
+  const Icon = status === "saved" ? Check : status === "failed" ? AlertCircle : status === "retry" ? Share2 : ImageIcon;
+  const CopyIcon = copy === "ok" ? Check : copy === "error" ? AlertCircle : Copy;
+  return (
+    <div className="cf-img">
+      <button
+        type="button"
+        className="cf-img-btn"
+        data-status={status}
+        onClick={status === "retry" ? image.onRetry : image.run}
+        aria-busy={status === "busy" || undefined}
+        title={status === "saved" ? w.saved : status === "failed" ? w.failed : undefined}
+      >
+        <Icon aria-hidden="true" />
+        {status === "retry" ? share : w.image}
+      </button>
+      {status === "saved" && clipboardTakesImages() && (
+        <button type="button" className="cf-img-btn" onClick={image.onCopy} data-feedback={copy ?? undefined}>
+          <CopyIcon aria-hidden="true" />
+          {copy === "ok" ? sw.copied : copy === "error" ? copyFailed : w.copy}
+        </button>
+      )}
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{image.said}</span>
+    </div>
+  );
+}
 
 const CoinFlipperIsland = ({
   labelHeads = "HEADS",
@@ -337,6 +383,39 @@ const CoinFlipperIsland = ({
   const manyWords = (sh: Extract<Shown, { kind: "many" }>) =>
     `${nice("heads")} ${fmtB(sh.heads)} · ${nice("tails")} ${fmtB(sh.count - sh.heads)}`;
 
+  // The result as an image (lib/coinCard.ts): what the felt says, the coin as it landed, when.
+  const coinCard = (): ShareImageInput<CoinCard> | null => {
+    const last = throws[0];
+    if (!shown || !last) return null;
+    const at = new Date(last.at);
+    const base = {
+      kind: "coin" as const, lang, banner: ui.game, side, coinLabel: nice(side),
+      facts: stampFacts(lang, at), site: "realwheelpicker.com",
+    };
+    let card: CoinCard;
+    let text: string;
+    if (shown.kind === "one") {
+      const won = lastCall === shown.side;
+      const call = lastCall ? { label: `${ui.call}${colon.trimEnd()}`, side: title(lastCall), verdict: won ? ui.won : ui.lost, won } : undefined;
+      card = { ...base, word: nice(shown.side), call };
+      text = [resultTemplate.replace("{result}", inSentence(shown.side)), call ? `${call.label} ${call.side} · ${call.verdict}` : ""].filter(Boolean).join("\n");
+    } else {
+      const band = fairBand(shown.count);
+      const fair = inBand(band, shown.heads);
+      const tag = `${ui.flips(shown.count, fmt(shown.count))} · ${fair ? ui.tagIn : ui.tagOut}`;
+      card = { ...base, series: { counts: manyWords(shown), tag, fair, band: ui.band(fmt(shown.count), fmt(band.lo), fmt(band.hi)) } };
+      text = `${manyWords(shown)}\n${tag}`;
+    }
+    return { card, text, at, glyphs: coinGlyphs(card) };
+  };
+  const imageInput = coinCard();
+  // What the felt says, read out once (the button under it is not part of the news)
+  const news = shown?.kind === "one" && !flipping
+    ? `${resultTemplate.replace("{result}", inSentence(shown.side))}${lastCall ? ` ${lastCall === shown.side ? ui.won : ui.lost}` : ""}`
+    : shown?.kind === "many" && shownBand && !flipping
+      ? `${manyWords(shown)} ${ui.flips(shown.count, fmt(shown.count))} · ${inBand(shownBand, shown.heads) ? ui.tagIn : ui.tagOut}`
+      : "";
+
   const sideName = (f: Flip) => title(f === 1 ? "heads" : "tails");
   const sideWord = (f: Flip) => inSentence(f === 1 ? "heads" : "tails");
 
@@ -355,7 +434,7 @@ const CoinFlipperIsland = ({
               </div>
             </button>
             {/* The result lies on the felt, under the coin: the coin stays in view. */}
-            <div className="cf-result" aria-live="polite">
+            <div className="cf-result">
               {shown?.kind === "one" && !flipping && (
                 <>
                   {/* the side's name, as large as the felt allows; a sentence for screen readers */}
@@ -377,7 +456,12 @@ const CoinFlipperIsland = ({
                   </p>
                 </>
               )}
+              {/* the result as an image, made only when it is pressed (one per result) */}
+              {imageInput && !flipping && (
+                <FeltImage key={throws[0]?.n} lang={lang} build={() => coinCard() ?? imageInput} share={act.share} />
+              )}
             </div>
+            <p className="sr-only" aria-live="polite">{news}</p>
           </div>
           {/* The key: which picture is which side (under the coin: the band under the wheel) */}
           <div className="ws-under cf-key" role="group" aria-label={ui.sides}>
