@@ -6006,6 +6006,9 @@ html.santa-reveal .hearth-cta { display: none; }
   box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.55);
 }
 .cf-mat > .cf-result .cf-verdict { padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+/* the pill stays light on the felt in dark mode too: its word keeps the dark ink
+   (it was white on white) */
+.dark .cf-mat > .cf-result .cf-result-word { color: #1d1b22; }
 
 /* The bottle's result lies in the middle of the table: the players around it stay in view. */
 .stb-table > .stb-result {
