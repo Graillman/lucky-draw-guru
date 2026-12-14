@@ -5,6 +5,8 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the classes remembered on this device: components/ClassLists.tsx)
+import '@/styles/classes.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -15,8 +17,10 @@ import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/sorteo-online).
-const title = "Ruleta de nombres: elige un nombre al azar, gratis";
-const description = "Escribe los nombres, gira la ruleta y elige uno al azar. Para clase, reuniones y juegos. Gratis, sin registro, con historial de ganadores.";
+// MARKET.md B3: the variant without the no-repeat claim (the page's own list
+// does not take turns by default; a saved class does), now that classes are live.
+const title = "Ruleta de nombres para clase: recuerda tus listas";
+const description = "La ruleta de nombres que recuerda tus clases y quién ha salido ya. Pantalla completa para la pizarra, azar justo, gratis y sin apuestas.";
 // The site's example names (i18n/worldNames.ts): the most common first names in the world.
 const defaultParticipants = worldNameEntries('es');
 
@@ -38,11 +42,19 @@ const TIPS = [
   { title: "Silencio en clase", text: "El sonido de la ruleta se desactiva con un clic." },
 ];
 
+// The classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Todos una vez antes de repetir", text: "Quien sale espera a que hayan salido todos; después empieza sola una nueva ronda." },
+  { title: "Quién falta hoy", text: "«Pasar lista» deja a un alumno en la lista, pero fuera de la ruleta hasta mañana." },
+  { title: "Quién salió y cuándo", text: "Cada clase guarda sus sorteos: descárgalos en CSV para tu registro." },
+];
+
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
   { q: "¿Cómo elijo un nombre al azar?", a: "Escribe los nombres, uno por línea, y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar." },
   { q: "¿Es realmente aleatorio?", a: "Sí. Cada giro usa crypto.getRandomValues(), el generador criptográfico de tu navegador. Todos los nombres tienen la misma probabilidad." },
-  { q: "¿Cómo evito que salga dos veces el mismo nombre?", a: "Después de cada giro, usa «Eliminar ganador y volver a girar»: el nombre sale de la ruleta y ya no puede volver a salir." },
+  { q: "¿Cómo evito que salga dos veces el mismo nombre?", a: "Después de cada giro, usa «Eliminar ganador y volver a girar»: el nombre sale de la ruleta y ya no puede volver a salir. Con una clase guardada es automático: nadie sale dos veces antes de que hayan salido todos." },
+  { q: "¿La ruleta recuerda mis clases?", a: "Sí, en este dispositivo. Abre «Mis clases», encima de los nombres, y guarda tu lista como clase («2.º B», «reunión del lunes»); después cambias de una clase a otra con un clic. Cada clase recuerda quién ha salido ya (todos salen una vez antes de que alguien repita) y quién falta hoy, hasta mañana. Tus clases se quedan en tu navegador: sin cuenta, y nada llega a nuestro servidor salvo que compartas la ruleta. Para usarlas en otro dispositivo, descárgalas en un archivo o copia un enlace que lleva los nombres después del #, e impórtalo allí." },
   { q: "¿Cuántos nombres puedo poner?", a: "No hay un límite fijo. Por encima de unos cincuenta nombres las letras se hacen pequeñas, pero cada nombre conserva la misma probabilidad." },
   { q: "¿Se guardan mis nombres?", a: "Solo en tu navegador, mientras no compartas la ruleta: ahí sigue la lista la próxima vez que abras esta página. Para abrirla en otro dispositivo o enviarla a alguien, usa «Compartir ruleta»: guardamos una copia tras un enlace corto para que quien lo reciba abra la misma ruleta. La misma ventana ofrece también un enlace que no guarda nada: lleva los nombres después del signo #, una parte de la dirección que el navegador no envía al servidor. Los últimos ganadores sí se guardan en tu navegador, en la pestaña «Resultados»." },
   { q: "¿Puedo dar más probabilidades a un nombre?", a: "No en esta ruleta, donde todos tienen la misma probabilidad. Para eso está la <a href=\"/ruleta-con-porcentajes\">ruleta con porcentajes</a>: das a cada nombre un porcentaje o un peso, y la ruleta lo respeta." },
@@ -116,11 +128,12 @@ const jsonLd = {
           <p>Escribe los nombres, gira la rueda de la suerte y deja que el azar elija. Para la clase, las reuniones, los juegos y cualquier turno que haya que repartir.</p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" client:load lang="es" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" classes client:load lang="es" />
       </div>
 
       <Bands>
         <BandSteps title="Cómo usar la ruleta de nombres" art steps={STEPS} />
+        <BandFacts title="Tus clases, guardadas en este dispositivo" lede="Abre «Mis clases», encima de los nombres, y guarda la lista como clase: la próxima vez estará aquí, a un clic." items={CLASSES} />
         <BandFacts
           title="Para qué sirve una ruleta de nombres"
           lede="Cada vez que hay que elegir a alguien sin que parezca una preferencia."
