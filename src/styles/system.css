@@ -381,6 +381,45 @@ main:focus {
   cursor: not-allowed;
 }
 
+/* The invitation on the wheel ("Cliquez pour lancer" above the hub, "ou
+   Ctrl+Entrée" below it): big white lettering in the UI sans on two arcs
+   halfway between the hub and the rim, a thin dark stroke under each letter
+   and a soft shadow, so it reads on every paint and every skin (the names on
+   the slices are dimmed meanwhile: SpinningWheel). It does not turn with the
+   wheel; it steps aside while the wheel turns and while a result covers it,
+   and comes back after. Sizes and arcs: SpinningWheel (inviteLayout). */
+.wheel-invite {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+.wheel-invite.is-hidden {
+  opacity: 0;
+  transition-duration: 0.12s;
+}
+.wheel-invite-words {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--sans);
+  font-weight: 700;
+  fill: #fff;
+  stroke: rgb(16 12 24 / 0.62);
+  stroke-width: 0.1em;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.15cqi 0.2cqi rgb(0 0 0 / 0.45)) drop-shadow(0 0.25cqi 1cqi rgb(0 0 0 / 0.35));
+}
+.wheel-invite-top { letter-spacing: 0; }
+.wheel-invite-sub { letter-spacing: 0.02em; }
+@media (prefers-reduced-motion: reduce) {
+  .wheel-invite { transition: none; }
+}
+
 .spin-loading {
   display: flex;
   gap: 4px;
@@ -763,96 +802,177 @@ main:focus {
 }
 
 /* ============================================================================
- * Contenu sous l'outil : explications, autres roues, questions
- * Parti pris : la roue est le seul objet spectaculaire de la page. Ici tout est
- * typographie et alignement, sans boîte autour de chaque paragraphe. Seules
- * couleurs vives : les petites roues qui montrent chaque outil.
+ * Contenu sous l'outil : explications, autres roues, questions ("bands")
+ * The page has one vertical axis, the wheel's. Every section under the tool
+ * stands on it: one column of one width (--band-w), the heading centred above
+ * its content, the same space above and below each section, and one section
+ * in two painted across the whole width of the window. Inside a section a
+ * paragraph keeps one start-aligned axis, 60-75 characters wide, in a block
+ * centred on the page; a grid fills its rows and centres the last one, so it
+ * never leaves a hole (the number of columns follows the number of items).
  * ========================================================================= */
+:root {
+  --band-w: 64rem;
+  --band-measure: 33rem; /* 60-75 characters of a 16 px paragraph */
+  --band-tint: #e8eef9;
+}
+.dark { --band-tint: hsl(230 16% 12%); }
+/* On a themed scene that is dark on its own (the wrapper carries .dark, not
+   the page), a painted band lets the scene show through instead of a slab. */
+:not(html).dark,
+.page-body.on-dark { --band-tint: rgb(255 255 255 / 0.06); }
 .page-body {
   max-width: 72rem;
   margin: 0 auto;
   padding: 4rem 1rem 6rem;
 }
-.band + .band,
-.band.band-ruled {
-  margin-top: 4rem;
-  padding-top: 4rem;
-  border-top: 1px solid hsl(var(--border));
-}
-/* One band in two is painted (full width, behind the text). */
-.band.is-tinted {
+/* A page made of sections: they carry their own space. */
+.page-body:has(> .band:first-child) { padding-top: 0; }
+.page-body:has(> .band:last-child) { padding-bottom: 0; }
+.band {
   position: relative;
   isolation: isolate;
-  border-top: 0 !important;
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-block: clamp(3rem, 1.75rem + 3.25vw, 4.5rem);
 }
-.band.is-tinted::before {
+.band > * { max-width: var(--band-w); }
+/* Every block of a section is centred on the axis, whatever side margins its
+   own rules give it (an id-strength selector: a page's rule such as
+   "margin: 2rem 0 0" cannot push a block to one side). */
+:where(.band) > :not(#band-axis) { margin-inline: auto; }
+/* a row of chips in a section (the truth-or-dare lists) is centred too */
+.band > .tod-jump { justify-content: center; }
+.band > * + * { margin-top: 2rem; }
+/* One band in two is painted, from one edge of the window to the other. */
+.band.is-tinted::before,
+.page-body > .band:nth-child(even of .band)::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 calc(50% - 50vw);
-  background: var(--band-tint, #e8eef9);
+  background: var(--band-tint);
 }
-.dark .band.is-tinted::before { background: hsl(230 16% 12%); }
-/* On a themed scene that is dark on its own (the wrapper carries .dark, not
-   the page), a painted band lets the scene show through instead of a slab. */
-:not(html).dark .band.is-tinted::before { background: rgb(255 255 255 / 0.06); }
-.band.is-tinted + .band { border-top: 0; }
+/* In a page of sections the alternation decides, not the page's own choice. */
+.page-body > .band:nth-child(odd of .band)::before { content: none; }
 .band.is-tinted.tint-gold { --band-tint: #fdf3dc; }
 .band.is-tinted.tint-jade { --band-tint: #e3f3ec; }
+.dark .band.is-tinted:is(.tint-gold, .tint-jade) { --band-tint: hsl(230 16% 12%); }
+.page-body > .band:is(.tint-gold, .tint-jade) { --band-tint: inherit; }
 .band-title {
-  max-width: 24ch;
+  max-width: var(--band-w);
+  margin-inline: auto;
   font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.125rem);
-  line-height: 1.12;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.022em;
   color: hsl(var(--foreground));
+  text-align: center;
   text-wrap: balance;
 }
 .band-lede {
-  margin-top: 0.875rem;
-  max-width: 40ch;
+  max-width: 40rem;
+  margin-inline: auto;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: hsl(var(--muted-foreground));
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
 }
-/* Titre à gauche, contenu à droite : un axe fort au lieu d'une grille de cartes. */
-.band-split {
-  display: grid;
-  gap: 2rem;
+.band > .band-lede,
+.band-title + .band-lede { margin-top: 0.75rem; }
+/* The old "title left, text right" sections: now one column like the others. */
+.band-split { display: block; }
+.band-split > div:first-child { max-width: var(--band-w); }
+
+/* A block of text: centred on the page, its lines on one start-aligned axis,
+   60-75 characters. A block shorter than a line keeps its own width, so that
+   it is centred as well. */
+.band :is(.band-prose, .band-note),
+.band > p:not([class]) {
+  width: fit-content;
+  max-width: min(100%, var(--band-measure));
+  margin-inline: auto;
 }
-@media (min-width: 900px) {
-  .band-split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 4rem;
-    align-items: start;
-  }
+.band > p:not([class]) { text-align: center; }
+.band > .faq,
+.band-split > .faq {
+  width: 100%;
+  max-width: min(100%, var(--band-measure));
+  margin-inline: auto;
 }
+
+/* Rows of items (steps, facts, tools, links): flex rows whose last row is
+   centred, the number of columns chosen from the number of items so that no
+   row is left with a hole: 3 → 3, 4 → 4 (2 × 2 on a tablet), 5 → 3 + 2,
+   6 → 3 × 2, 7 → 4 + 3, 8 → 4 × 2, 9 → 3 × 3… */
+:is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) {
+  --cols: 1;
+  --gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--row-gap, 1.5rem) var(--gap);
+}
+:is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) > * {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) { --cols: 2; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):has(> :only-child) { --cols: 1; }
+}
+@media (min-width: 768px) {
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(5)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) { --cols: 3; }
+}
+@media (min-width: 1024px) {
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(7)), :has(> :last-child:nth-child(8)), :has(> :last-child:nth-child(10)), :has(> :last-child:nth-child(11)), :has(> :last-child:nth-child(12)), :has(> :last-child:nth-child(14)), :has(> :last-child:nth-child(15)), :has(> :last-child:nth-child(16)), :has(> :last-child:nth-child(19)), :has(> :last-child:nth-child(20))) { --cols: 4; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(17)), :has(> :last-child:nth-child(18))) { --cols: 3; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):has(> :last-child:nth-child(13)) { --cols: 5; }
+}
+/* Long texts read better in two columns: four of them make 2 x 2. */
+@media (min-width: 1024px) {
+  :is(.steps, .facts).is-wordy:has(> :last-child:nth-child(4)) { --cols: 2; }
+}
+
+/* Steps, facts and tools are cards: white on the page, the radius of the
+   cards (18 px), a hairline and a soft shadow instead of a border. Their
+   content is centred in the card, so every card is symmetric. */
+.steps > li,
+.facts > *,
+.tool-list > .tool {
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 1px hsl(var(--border) / 0.7), 0 14px 30px -24px rgb(23 23 31 / 0.55);
+}
+.dark .steps > li,
+.dark .facts > *,
+.dark .tool-list > .tool { box-shadow: 0 0 0 1px hsl(var(--border)); }
 
 /* Étapes : une vraie suite, donc de vrais numéros, dans le caractère de la roue. */
 .steps {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 2.25rem;
+  --gap: 1.25rem;
+  --row-gap: 1.25rem;
+  margin-top: 2rem;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
 .steps > li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  column-gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.75rem 1.5rem 1.625rem;
+  text-align: center;
 }
 .steps > li::before {
   content: counter(step);
-  grid-row: span 2;
+  order: 1;
+  flex: none;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  margin-bottom: 0.875rem;
   border-radius: 50%;
   font-family: var(--wheel-font);
   font-weight: 800;
@@ -864,12 +984,43 @@ main:focus {
 }
 .steps > li:nth-child(3n + 2)::before { background: var(--amber); color: #1d1b22; }
 .steps > li:nth-child(3n)::before { background: var(--sky); }
+.steps > li > * { order: 2; }
+/* A drawn scene (StepArt): a soft panel on top of the card, the number on its edge. */
+.steps > li > .step-art-box {
+  order: 0;
+  align-self: stretch;
+  display: block;
+  margin: -0.5rem -0.5rem 0;
+  padding: 1rem 0.5rem 1.75rem;
+  border-radius: 12px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.step-art {
+  display: block;
+  width: 100%;
+  max-width: 10.5rem;
+  height: auto;
+  margin-inline: auto;
+}
+.steps > li.has-art::before {
+  margin-top: -1.375rem;
+  box-shadow: 0 0 0 4px hsl(var(--card)), inset 0 0 0 3px rgb(255 255 255 / 0.28);
+}
+/* the wheel of the second card turns a little under the pointer */
+.step-art-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.steps > li:hover .step-art-turn { transform: rotate(150deg); }
 .steps h3,
 .steps .step-title {
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.35;
   color: hsl(var(--foreground));
+  text-wrap: balance;
 }
 .steps p:not(.step-title) {
   margin-top: 0.375rem;
@@ -878,45 +1029,43 @@ main:focus {
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
-@media (min-width: 768px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem;
-  }
-  .steps > li {
-    display: block;
-  }
-  .steps > li::before {
-    margin-bottom: 1rem;
-    width: 3.5rem;
-    height: 3.5rem;
-    font-size: 1.625rem;
-  }
-}
 
-/* Faits : une ligne par affirmation, séparées par un filet. */
+/* Faits : des cartes, chacune sous un petit onglet aux couleurs de la roue. */
+.facts {
+  --gap: 1.25rem;
+  --row-gap: 1.25rem;
+  margin-top: 2rem;
+}
 .facts > * {
-  padding: 1.375rem 0;
-  border-top: 1px solid hsl(var(--border));
+  position: relative;
+  padding: 1.75rem 1.5rem 1.625rem;
+  text-align: center;
 }
-.facts > *:first-child {
-  padding-top: 0;
-  border-top: 0;
+.facts > *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2.75rem;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--rose);
+  translate: -50% 0;
 }
-.facts > *:last-child {
-  padding-bottom: 0;
-}
+.facts > *:nth-child(4n + 2)::before { background: var(--amber); }
+.facts > *:nth-child(4n + 3)::before { background: var(--sky); }
+.facts > *:nth-child(4n)::before { background: var(--emerald); }
 .facts h3 {
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.35;
   color: hsl(var(--foreground));
+  text-wrap: balance;
 }
 .facts p {
   margin-top: 0.375rem;
-  max-width: 62ch;
   font-size: 0.9375rem;
-  line-height: 1.65;
+  line-height: 1.6;
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
@@ -935,30 +1084,61 @@ main:focus {
   background: hsl(var(--foreground) / 0.06);
   color: hsl(var(--foreground));
 }
-/* Variante en colonnes, pour quatre affirmations courtes. */
-.facts-cols {
-  display: grid;
-  gap: 1.75rem 2.5rem;
-  margin-top: 2.25rem;
+
+/* The rest of a text, folded (native details): "Read more" under the point,
+   centred; it opens in place. The text stays in the page. */
+.band-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: fit-content;
+  min-height: 44px;
+  margin: 0.25rem auto -0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
-.facts-cols > * {
-  padding: 1rem 0 0;
-  border-top: 4px solid var(--rose);
+.band-more > summary::-webkit-details-marker { display: none; }
+.band-more > summary::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  transition: rotate 0.2s ease, margin 0.2s ease;
 }
-.facts-cols > *:first-child {
-  padding-top: 1rem;
-  border-top: 4px solid var(--rose);
+.band-more[open] > summary::after { rotate: 225deg; margin-top: 0.2rem; }
+.band-more > summary:hover { text-decoration-thickness: 2.5px; }
+.band-more > summary:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.band-more[open] > summary { margin-bottom: 0.5rem; }
+.band-more > :not(summary) + * { margin-top: 0.75rem; }
+.band-prose .band-more > summary { margin-top: 0.75rem; }
+/* a text with a fold keeps its width when it opens (no jump) */
+.band .band-prose.has-more { width: 100%; }
+/* A picture or a diagram above a text, on the same axis. */
+.band > .band-art { display: flex; justify-content: center; }
+/* with or without replacement: two panels side by side, one above the other on a phone */
+.replacement-art {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  color: hsl(var(--foreground));
 }
-.facts-cols > *:nth-child(4n + 2) { border-top-color: var(--amber); }
-.facts-cols > *:nth-child(4n + 3) { border-top-color: var(--sky); }
-.facts-cols > *:nth-child(4n) { border-top-color: var(--emerald); }
-@media (min-width: 640px) {
-  .facts-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .facts-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .facts-cols.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.replacement-art > svg { flex: 0 1 19.5rem; min-width: 0; height: auto; }
+.band > .band-art + .band-prose { margin-top: 1.5rem; }
 
 /* Lien dans le texte : encre soulignée, pas de bleu ni de flèche. */
 .link-ink {
@@ -972,17 +1152,12 @@ main:focus {
   text-decoration-thickness: 2.5px;
 }
 
-/* Les outils : chaque lien montre sa roue en petit. */
+/* Les outils : une tuile par outil, à sa couleur et à son signe (ToolChip,
+   les mêmes que dans la barre et son menu), ou sa roue en petit. */
 .tool-list {
-  display: grid;
-  gap: 1.75rem 2.5rem;
-  margin-top: 2.25rem;
-}
-@media (min-width: 640px) {
-  .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .tool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  --gap: 1rem;
+  --row-gap: 1rem;
+  margin-top: 2rem;
 }
 .tool {
   display: flex;
@@ -991,6 +1166,36 @@ main:focus {
   text-decoration: none;
   border-radius: 12px;
   outline-offset: 6px;
+}
+/* in a narrow column a long word (German, Russian…) breaks instead of
+   pushing the row out of the page */
+.tool > :not(.mini-wheel) { min-width: 0; }
+.tool-name,
+.tool-desc { overflow-wrap: anywhere; }
+.tool-name { hyphens: auto; }
+.tool-list > .tool {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.375rem 1rem 1.25rem;
+  text-align: center;
+  outline-offset: 3px;
+  transition: box-shadow 0.2s ease, translate 0.2s ease;
+}
+.tool-list > .tool:hover,
+.tool-list > .tool:focus-visible {
+  translate: 0 -2px;
+  box-shadow: 0 0 0 2px var(--tool, hsl(var(--foreground) / 0.45)), 0 18px 30px -22px rgb(23 23 31 / 0.6);
+}
+.dark .tool-list > .tool:hover,
+.dark .tool-list > .tool:focus-visible { box-shadow: 0 0 0 2px var(--tool-hi, hsl(var(--foreground) / 0.5)); }
+.tool-list .tool-chip { --chip: 2.75rem; transition: rotate 0.3s ease, scale 0.3s ease; }
+.tool-list > .tool:hover .tool-chip { rotate: -6deg; scale: 1.06; }
+.tool-list > .tool > .mini-wheel { width: 2.75rem; height: 2.75rem; margin-top: 0; border-width: 2.5px; }
+.tool-list > .tool .tool-desc { margin-top: 0.3rem; }
+/* on a phone the tiles are rows: the chip, then the name and its line */
+@media (max-width: 639px) {
+  .tool-list > .tool { flex-direction: row; align-items: flex-start; padding: 1rem 1.125rem; text-align: start; }
 }
 .tool-name {
   display: block;
@@ -1052,18 +1257,13 @@ main:focus {
 
 /* Liste de liens simple (cas d'usage, tous les outils). */
 .link-list {
-  display: grid;
-  gap: 1.25rem 2.5rem;
-  margin-top: 2.25rem;
-}
-@media (min-width: 640px) {
-  .link-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .link-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  --gap: 2.5rem;
+  --row-gap: 1.25rem;
+  margin-top: 2rem;
 }
 .link-list a {
   display: block;
+  text-align: center;
   text-decoration: none;
   outline-offset: 6px;
   border-radius: 8px;
@@ -1110,12 +1310,39 @@ main:focus {
 }
 .faq details > p {
   margin: -0.25rem 0 1.25rem;
-  max-width: 62ch;
+  max-width: min(62ch, 31rem); /* 60-75 characters */
   font-size: 0.9688rem;
   line-height: 1.65;
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
+/* The questions folded under the first six: one centred line, "All questions
+   (13)", that opens them in the same list. The Secret Santa and percentage
+   pages style their own (santa-noel.css, weighted.css), loaded after this. */
+.faq > .faq-more > summary {
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.faq > .faq-more > summary::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  font-size: 0;
+}
+.faq > .faq-more[open] > summary::after { transform: none; rotate: 225deg; margin-top: 0.55rem; }
+.faq > .faq-more > summary:hover { text-decoration-thickness: 2.5px; }
+.faq-more > .faq > details:first-child { border-top: 1px solid hsl(var(--border)); }
+.faq-more > .faq > details:last-child { border-bottom: 0; }
+
 
 /* Liens du pied de page : l'encre au survol, pas le bleu. */
 .footer-link {
@@ -1126,6 +1353,82 @@ main:focus {
 .footer-link:hover {
   color: hsl(var(--foreground));
   text-decoration-color: currentColor;
+}
+
+/* The footer, on the page's axis like the sections above it
+   (components/GlobalFooterIsland.tsx): the name, the feedback box, the tools
+   by family (the families of the top bar's menu), a row of pages to read and
+   one legal row. */
+.site-footer .footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.site-footer .footer-feedback { max-width: 42rem; margin-inline: auto; }
+.site-footer .footer-feedback > section { margin-bottom: 2.75rem; }
+.footer-families {
+  --cols: 2;
+  --gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem var(--gap);
+  max-width: 64rem;
+  margin: 0 auto 2.5rem;
+}
+.footer-families > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
+@media (min-width: 768px) { .footer-families { --cols: 3; } }
+@media (min-width: 1024px) { .footer-families { --cols: 5; } }
+.footer-family > h2 {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.footer-family > ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+}
+.footer-family > ul.footer-platforms {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+.footer-row + .footer-row { margin-top: 0.875rem; padding-top: 0; border-top: 0; }
+.footer-row-title { font-weight: 600; color: hsl(var(--foreground)); }
+/* on a touch screen the small links of the footer get a taller target */
+@media (pointer: coarse) {
+  .site-footer :is(.footer-family, .footer-row) .footer-link { display: inline-flex; align-items: center; min-height: 32px; }
+  .footer-family > ul { gap: 0.125rem; }
+}
+.footer-copy {
+  margin-top: 1.5rem;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
 }
 
 /* Onglets du panneau : encre soulignée pour l'onglet ouvert. */
@@ -2083,6 +2386,15 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   .tool:focus-visible .mini-wheel {
     transform: none;
   }
+  /* the sections under the tool: cards and tiles stay still */
+  .tool-list > .tool,
+  .tool-list .tool-chip,
+  .step-art-turn,
+  .band-more > summary::after { transition: none !important; }
+  .tool-list > .tool:hover,
+  .tool-list > .tool:focus-visible { translate: none; }
+  .tool-list > .tool:hover .tool-chip { rotate: none; scale: none; }
+  .steps > li:hover .step-art-turn { transform: none; }
   .winner-pop-ed,
   .ticket,
   .embed-ticket,
@@ -2512,6 +2824,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.4);
 }
 @keyframes free-swing { 0%, 100% { transform: rotate(-5deg); } 30% { transform: rotate(-11deg); } 60% { transform: rotate(-2deg); } }
+/* Below the computer layout the tag takes a line of its own under the title:
+   tilted, its raised end needs more room than the usual gap, or it bites the
+   bottom of the title's letters. */
+@media (max-width: 1023.98px) {
+  .home-h1 { row-gap: 0.75rem; }
+}
 .home-h1-sub {
   /* always its own line under the title and its tag: the title, not the
      group, sits on the wheel's centre line, and the height above the wheel
@@ -3249,6 +3567,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   max-width: none;
   padding: 1rem 0 2.5rem;
 }
+.page-body.is-inset:has(> .band:first-child) { padding-top: 0; }
+.page-body.is-inset:has(> .band:last-child) { padding-bottom: 0; }
 /* On a themed page with a dark background (party, fantasy, Harry Potter…):
    the same sections in light ink. */
 .page-body.on-dark {
@@ -3262,7 +3582,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 /* Paragraphs beside a band title. */
 /* A note under a band: sources, limits of what the page says. */
 .band-note {
-  max-width: 68ch;
+  --band-measure: 29rem; /* 60-75 characters of its smaller type */
   margin-top: 2rem;
   font-size: 0.875rem;
   line-height: 1.65;
@@ -3270,7 +3590,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 .band-prose > * + * { margin-top: 1rem; }
 .band-prose p {
-  max-width: 64ch;
   font-size: 1rem;
   line-height: 1.7;
   color: hsl(var(--muted-foreground));
@@ -3294,14 +3613,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   border-radius: 5px;
   background: hsl(var(--foreground) / 0.06);
   color: hsl(var(--foreground));
-}
-/* Column counts chosen so that no line ends with one orphan. */
-@media (min-width: 1024px) {
-  .facts-cols.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-}
-@media (min-width: 768px) {
-  .steps.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .facts p a { color: hsl(var(--foreground)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -3391,8 +3702,9 @@ body { overflow-x: clip; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--win-ink, #fffdf8);
-  background-color: var(--win, #e0452f);
-  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 12px, transparent 12px 24px);
+  /* the winning slice's colour (deepened or lightened a step where the text needs 4.5:1: WinnerResult) */
+  background-color: var(--win-bar, var(--win, #e0452f));
+  background-image: repeating-linear-gradient(135deg, var(--win-stripe, rgb(0 0 0 / 0.1)) 0 12px, transparent 12px 24px);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
 }
 /* On a phone the ticket keeps less margin, so that date, time, entries and
@@ -3433,7 +3745,7 @@ body { overflow-x: clip; }
 @keyframes win-glint { to { transform: translateX(120%); } }
 .win-ticket .ticket-names { animation: win-pop 0.6s cubic-bezier(0.2, 1.6, 0.35, 1) calc(var(--win-delay, 0s) + 0.12s) both; }
 .win-ticket .name-badge-hello,
-.win-ticket .name-badge-sub { background: var(--win, #d7263d); color: var(--win-ink, #ffffff); }
+.win-ticket .name-badge-sub { background: var(--win-bar, var(--win, #d7263d)); color: var(--win-ink, #ffffff); }
 
 .win-actions { display: grid; gap: 0.5rem; margin-top: 16px; }
 .win-again {
@@ -4402,18 +4714,15 @@ body { overflow-x: clip; }
 }
 .blog-head + .blog-shelf { margin-top: 4rem; }
 .blog-shelf { scroll-margin-top: 5rem; }
-.blog-shelf-head { display: grid; }
-@media (min-width: 1024px) {
-  .blog-shelf-head {
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    align-items: end;
-    gap: 3rem;
-  }
-  .blog-shelf-head .band-lede { margin-top: 0; max-width: 54ch; }
-}
+/* a shelf's title and its line, centred on the page's axis like every band */
+.blog-shelf-head { display: block; }
+.blog-shelf-head .band-lede { margin-top: 0.75rem; }
 @media (min-width: 1024px) {
   .post-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 }
+/* inside a band (the blog's shelves) the guides use the hole-free rows of the
+   sections: columns from their number, the last row centred */
+.band .post-list { display: flex; --gap: 2.5rem; --row-gap: 2rem; gap: var(--row-gap) var(--gap); }
 .post-list.is-compact .post-title { font-size: 1.0625rem; }
 
 /* ── Petite roue « au hasard » (SpinPick) ─────────────────────────────── */
@@ -4531,7 +4840,7 @@ body { overflow-x: clip; }
   display: block;
   width: 2.75rem;
   height: 5px;
-  margin-bottom: 0.875rem;
+  margin: 0 auto 0.875rem;
   border-radius: 3px;
   background: var(--shelf, var(--rose));
 }
@@ -4715,7 +5024,7 @@ body { overflow-x: clip; }
   display: block;
   width: 2.75rem;
   height: 5px;
-  margin-bottom: 0.875rem;
+  margin: 0 auto 0.875rem;
   border-radius: 3px;
   background: var(--shelf, var(--rose));
 }
@@ -5181,8 +5490,19 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
   .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .xm-ideas.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* five budgets: five columns where they fit, otherwise two or three */
-@media (min-width: 900px) and (max-width: 1199.98px) { .xm-ideas.is-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* five budgets: five columns where they fit, otherwise three then two, or two,
+   two then one; the short last row is centred on the page's axis (each budget
+   spans two tracks of a grid twice as fine, the last row starts one track in) */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .xm-ideas.is-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xm-ideas.is-5 > .xm-tier { grid-column: span 2; }
+  .xm-ideas.is-5 > .xm-tier:nth-child(5) { grid-column: 2 / span 2; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .xm-ideas.is-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xm-ideas.is-5 > .xm-tier { grid-column: span 2; }
+  .xm-ideas.is-5 > .xm-tier:nth-child(4) { grid-column: 2 / span 2; }
+}
 @media (min-width: 1200px) { .xm-ideas.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.75rem; } }
 .xm-price { margin-bottom: 0.875rem; font-size: inherit; font-weight: inherit; line-height: inherit; }
 .xm-price span {
@@ -5230,6 +5550,11 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
 }
 .xm-ideas-note {
   margin-top: 2rem;
+  /* the page is centred on the wheel's axis: the closing line too */
+  margin-inline: auto;
+  max-width: 40rem;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
   font-style: italic;
   font-size: 1.1875rem;
@@ -5611,7 +5936,12 @@ html.santa-reveal .hearth-cta { display: none; }
 .ws-result-ticket .ticket-main { border-radius: 16px 16px 0 0; }
 .ws-result-ticket .ticket-stub { padding: 8px 16px 10px; border-radius: 0 0 16px 16px; }
 .ws-result-ticket .ticket-kicker { font-size: 12.5px; }
-.ws-result-ticket .win-ticket .ticket-name { margin-top: 0; font-size: clamp(26px, 0.9rem + 4cqi, 52px); }
+/* the name, very large, as long as its longest word holds on one line of the ticket (--name-chars: WinnerResult) */
+.ws-result-ticket .win-ticket .ticket-name {
+  margin-top: 0;
+  font-size: clamp(26px, min(1rem + 5.4cqi, calc(min(100cqi - 3.5rem, 23rem) * 1.55 / var(--name-chars, 6))), 64px);
+  line-height: 1.08;
+}
 .ws-result-ticket .win-ticket .ticket-names { margin-top: 2px; font-size: clamp(19px, 0.75rem + 2.2cqi, 30px); }
 .ws-result-ticket .ticket-alts { margin-top: 0.5rem; }
 .ws-result-ticket .ticket-facts { gap: 2px 12px; }

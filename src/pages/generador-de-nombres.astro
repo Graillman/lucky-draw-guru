@@ -9,6 +9,7 @@ import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { worldNameEntries } from '@/i18n/worldNames';
 
 const title = "Generador de nombres aleatorio: rueda de nombres gratis";
 const description = "Genera un nombre aleatorio girando la rueda. Añade todos los nombres, gira y obtén uno al azar. Gratis, sin registro, aleatorio criptográfico.";
@@ -74,14 +75,8 @@ const jsonLd = {
   ],
 };
 
-const defaultParticipants = [
-  { pseudo: "Carlos", weight: 1 },
-  { pseudo: "María", weight: 1 },
-  { pseudo: "Alejandro", weight: 1 },
-  { pseudo: "Sofía", weight: 1 },
-  { pseudo: "Diego", weight: 1 },
-  { pseudo: "Valentina", weight: 1 },
-];
+// The site's example names (i18n/worldNames.ts): the most common first names in the world.
+const defaultParticipants = worldNameEntries('es');
 
 const STEPS = [
   {

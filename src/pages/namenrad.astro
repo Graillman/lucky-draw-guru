@@ -9,12 +9,14 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/zufallsgenerator).
 const title = "Glücksrad mit Namen: einen Namen zufällig auslosen";
 const description = "Namen eingeben, Rad drehen, einen Namen zufällig auslosen. Für Unterricht, Meetings und Spiele. Kostenlos, ohne Anmeldung, mit Liste der letzten Gewinner.";
-const defaultParticipants = [{"pseudo": "Emma", "weight": 1}, {"pseudo": "Paul", "weight": 1}, {"pseudo": "Mia", "weight": 1}, {"pseudo": "Leon", "weight": 1}, {"pseudo": "Hannah", "weight": 1}, {"pseudo": "Felix", "weight": 1}, {"pseudo": "Lina", "weight": 1}, {"pseudo": "Noah", "weight": 1}];
+// The site's example names (i18n/worldNames.ts): the most common first names in the world.
+const defaultParticipants = worldNameEntries('de');
 
 const STEPS = [
   { title: "Namen eingeben", text: "Einen pro Zeile im Tab „Einträge“. Du kannst eine ganze Liste einfügen: Doppelte Namen zählen nur einmal." },
@@ -116,7 +118,7 @@ const jsonLd = {
       </div>
 
       <Bands>
-        <BandSteps title="So funktioniert das Glücksrad mit Namen" steps={STEPS} />
+        <BandSteps title="So funktioniert das Glücksrad mit Namen" art steps={STEPS} />
         <BandFacts
           title="Wofür ein Glücksrad mit Namen gut ist"
           lede="Immer dann, wenn jemand ausgewählt werden muss, ohne dass es nach Bevorzugung aussieht."

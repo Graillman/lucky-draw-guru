@@ -20,6 +20,7 @@ import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStoragePar
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
+import { BAND_WORDS, FAQ_VISIBLE } from "@/components/bands/bandWords";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
@@ -29,23 +30,16 @@ import { shareWords } from "@/i18n/share";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { buildShareURL } from "@/hooks/useShareableURL";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
-
-const DEFAULT_NAMES: ParticipantEntry[] = [
-  { pseudo: "Alice", weight: 1 },
-  { pseudo: "Bruno", weight: 1 },
-  { pseudo: "Clara", weight: 1 },
-  { pseudo: "David", weight: 1 },
-  { pseudo: "Emma", weight: 1 },
-  { pseudo: "Fatima", weight: 1 },
-];
+import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
 
 // Same entries, in the same order, with the same weights.
 const sameList = (a: ParticipantEntry[], b: ParticipantEntry[]) =>
   a.length === b.length && a.every((p, i) => p.pseudo === b[i].pseudo && (p.weight ?? 1) === (b[i].weight ?? 1));
 
-// The example names of every language: a list that is still one of them was never edited.
+// The example names (i18n/worldNames.ts, in any script), and those the pages showed before
+// them: a list that is still one of them was never edited.
 const EXAMPLE_LISTS: ParticipantEntry[][] = [
-  DEFAULT_NAMES,
+  ...[...WORLD_NAME_LISTS, ...OLD_EXAMPLE_NAMES].map((l) => l.map((pseudo) => ({ pseudo, weight: 1 }))),
   ...Object.values(EXTRA_UI).map((u) => (u?.names ?? []).map((pseudo: string) => ({ pseudo, weight: 1 }))),
 ];
 
@@ -293,7 +287,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // The page's example: its own entries (1 to 10 on the number picker), or
   // example names in the language of the page.
   const pageDefaults = useMemo<ParticipantEntry[]>(
-    () => propDefaults ?? EXTRA_UI[language]?.names?.map((pseudo: string) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES,
+    () => propDefaults ?? worldNameEntries(language),
     [propDefaults, language],
   );
   const isExampleList = useCallback(
@@ -1261,13 +1255,28 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       {!hideSections && displayFaqs && displayFaqs.length > 0 && (
         <section className="band band-ruled band-split">
           <h2 className="band-title">{t.faqsTitle}</h2>
+          {/* the six questions asked most in view, the others under one line
+              (the same as components/bands/BandFaq.astro) */}
           <div className="faq">
-            {displayFaqs.map(({ question, answer }, i) => (
+            {(displayFaqs.length > FAQ_VISIBLE + 1 ? displayFaqs.slice(0, FAQ_VISIBLE) : displayFaqs).map(({ question, answer }, i) => (
               <details key={i}>
                 <summary>{question}</summary>
                 <p>{answer}</p>
               </details>
             ))}
+            {displayFaqs.length > FAQ_VISIBLE + 1 && (
+              <details className="faq-more">
+                <summary>{(BAND_WORDS[language] ?? BAND_WORDS.en).all} ({displayFaqs.length})</summary>
+                <div className="faq">
+                  {displayFaqs.slice(FAQ_VISIBLE).map(({ question, answer }, i) => (
+                    <details key={i}>
+                      <summary>{question}</summary>
+                      <p>{answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
         </section>
       )}

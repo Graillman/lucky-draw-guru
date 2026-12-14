@@ -25,7 +25,6 @@ export interface WeightedWords {
   capEqual: string;
   /** Said once at the switch, after the first chance typed while the odds are hidden. */
   hintPct: string;
-  hintWeight: string;
   hintClose: string;
   viewsAria: string;
   tabWheel: string;
@@ -59,15 +58,9 @@ export interface WeightedWords {
   ioFileHint: string;
   ioCsv: string;
   ioCsvHint: string;
-  /** Before the Percent | Weight choice, above the column of numbers. */
-  unitLabel: string;
-  unitPercent: string;
-  unitWeight: string;
   namePh: string;
   nameAria: (i: number) => string;
   pctAria: (name: string) => string;
-  weightAria: (name: string) => string;
-  realTitle: string;
   removeAria: (name: string) => string;
   /** Name given to a new slice. */
   entry: (i: number) => string;
@@ -82,8 +75,6 @@ export interface WeightedWords {
   extra: (d: string) => string;
   totalNote: string;
   adjust: string;
-  /** Under the total of the weights: what a weight is, in one line. */
-  weightHelp: string;
   examples: string;
   exPrizes: string;
   exNames: string;
@@ -122,6 +113,8 @@ export interface WeightedWords {
   /** From the first spin on: its title, and the number of draws read aloud beside it. */
   resultsTitle: string;
   resultsCount: (n: number) => string;
+  /** The results' place before the first spin: where the winner will show up. */
+  resultsEmpty: string;
   /** The word that empties the results (the word the home wheel uses for its own), and what the note says once done. */
   resultsClear: string;
   resultsCleared: string;
@@ -154,7 +147,7 @@ export interface WeightedWords {
   no: string;
   csvFile: string;
 
-  /** What the page opens with, and the two other one-tap examples. */
+  /** The one-tap examples; `names` is also what the page opens with (TOP_NAMES, the same in every language). */
   prizes: ExampleList;
   names: ExampleList;
   yesNo: ExampleList;
@@ -164,13 +157,26 @@ export interface WeightedWords {
 
 const NN = " "; // narrow no-break space: before "%" and ":" where the language asks for one
 
+/**
+ * What the percentage wheel opens with, in every language: the most common
+ * male and female first name in France and in the United States, with four
+ * different chances so that the idea of the tool shows at once.
+ *  - France, Insee: "En 80 ans, le prénom Marie a été donné à 701 260 filles
+ *    et Jean à 690 090 garçons" (Insee Première n° 2127, « 80 ans de prénoms :
+ *    de plus en plus de diversité », 16/09/2026, births 1946–2025, Fichier des
+ *    prénoms): Marie and Jean, the names most given to the generations alive.
+ *  - United States, Social Security Administration, "Top Names Over the Last
+ *    100 Years" (births 1926–2025, ssa.gov/oact/babynames/decades/century.html):
+ *    James 4,505,076 and Mary 2,845,637, first of the boys and of the girls.
+ */
+export const TOP_NAMES: ExampleList = [["Marie", 40], ["Jean", 30], ["Mary", 20], ["James", 10]];
+
 export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   en: {
     locale: "en-US", pct: "%",
     oddsLabel: "Show the odds",
     capWeighted: "Weighted wheel: odds hidden", capEqual: "Equal odds",
     hintPct: "Your percentages already count. Turn on “Show the odds” to see them on the wheel.",
-    hintWeight: "Your weights already count. Turn on “Show the odds” to see them on the wheel.",
     hintClose: "Close",
     viewsAria: "View", tabWheel: "Wheel", tabPie: "Pie chart", tabSim: "Simulator",
     pieAria: "Pie chart of the odds", pieNote: "The size of each slice is its chance of coming up.",
@@ -189,16 +195,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Paste a list", ioPasteHint: "From Excel, Google Sheets or any text",
     ioFile: "Choose a file", ioFileHint: "CSV, TXT or Excel",
     ioCsv: "Download as CSV", ioCsvHint: "The slices, their odds and the last draw",
-    unitLabel: "Chances as", unitPercent: "Percent", unitWeight: "Weight",
     namePh: "Slice name", nameAria: (i) => `Name of slice ${i}`,
-    pctAria: (name) => `Percentage for ${name}`, weightAria: (name) => `Weight for ${name}`,
-    realTitle: "Real chance",
+    pctAria: (name) => `Percentage for ${name}`,
     removeAria: (name) => `Remove ${name}`, entry: (i) => `Slice ${i}`,
     add: "Add a slice", addShort: "Add", addMax: (n) => `${n} slices at most`,
     totalLabel: "Total", missing: (d) => `${d} missing.`, extra: (d) => `${d} too much.`,
     totalNote: "The wheel keeps the proportions.",
     adjust: "Adjust to 100%",
-    weightHelp: "A weight of 2 gives twice the chance of a weight of 1.",
     examples: "Examples", exPrizes: "Prizes", exNames: "First names", exYesNo: "Yes / No", exXmas: "Christmas",
     winnersLabel: "Winners to draw", fewer: "One winner fewer", more: "One more winner",
     winnersNote: "Nobody wins twice in the same draw.",
@@ -213,7 +216,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "How it works",
     steps: ["Name the slices and give each one its chance.", "Spin the wheel.", "The winner shows up here."],
-    resultsTitle: "Results", resultsCount: (n) => (n === 1 ? "1 draw" : `${n} draws`),
+    resultsTitle: "Results", resultsCount: (n) => (n === 1 ? "1 draw" : `${n} draws`), resultsEmpty: "No draws yet",
     resultsClear: "Clear", resultsCleared: "Results cleared.",
     resultsHead: ["No.", "Timestamp", "Winner", "Chance (%)"], resultsFile: "percentage-wheel-results",
 
@@ -222,9 +225,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Unequal odds, not shown on the wheel",
 
     pasteTitle: "Paste a list",
-    pasteHelp: "One slice per line. Add its percentage or its weight after the name, if you have one.",
-    pasteFormats: ["Jackpot 5%", "Alice, 3", "Alice (3)"],
-    pasteSample: "Jackpot 5%\nBig prize 15%\nSmall prize 30%\nSpin again 50%",
+    pasteHelp: "One slice per line, its percentage after the name.",
+    pasteFormats: ["Jackpot 5%", "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
     pasteArea: "List to paste", cancel: "Cancel",
     pasteReplace: (n) => (n > 1 ? `Replace with these ${n} slices` : "Replace the list"),
 
@@ -234,7 +237,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["Jackpot", 5], ["Big prize", 15], ["Small prize", 30], ["Spin again", 50]],
 
     xmas: [["Big present", 5], ["Chocolates", 25], ["Candy cane", 30], ["A dare", 15], ["Spin again", 25]],
-    names: [["Alice", 40], ["Bob", 30], ["Carol", 20], ["David", 10]],
+    names: TOP_NAMES,
     yesNo: [["Yes", 45], ["No", 45], ["Maybe", 10]],
   },
 
@@ -243,7 +246,6 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     oddsLabel: "Afficher les chances",
     capWeighted: `Roue pondérée${NN}: chances masquées`, capEqual: "Chances égales",
     hintPct: "Vos pourcentages comptent déjà. Activez « Afficher les chances » pour les voir sur la roue.",
-    hintWeight: "Vos poids comptent déjà. Activez « Afficher les chances » pour les voir sur la roue.",
     hintClose: "Fermer",
     viewsAria: "Vue", tabWheel: "Roue", tabPie: "Camembert", tabSim: "Simulateur",
     pieAria: "Camembert des chances", pieNote: "La taille de chaque part est sa chance de sortir.",
@@ -262,16 +264,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Coller une liste", ioPasteHint: "Depuis Excel, Google Sheets ou un texte",
     ioFile: "Choisir un fichier", ioFileHint: "CSV, TXT ou Excel",
     ioCsv: "Télécharger en CSV", ioCsvHint: "Les parts, leurs chances et le dernier tirage",
-    unitLabel: "Chances en", unitPercent: "Pourcentage", unitWeight: "Poids",
     namePh: "Nom de la part", nameAria: (i) => `Nom de la part ${i}`,
-    pctAria: (name) => `Pourcentage de ${name}`, weightAria: (name) => `Poids de ${name}`,
-    realTitle: "Chance réelle",
+    pctAria: (name) => `Pourcentage de ${name}`,
     removeAria: (name) => `Supprimer ${name}`, entry: (i) => `Part ${i}`,
     add: "Ajouter une part", addShort: "Ajouter", addMax: (n) => `${n} parts au maximum`,
     totalLabel: "Total", missing: (d) => `Il manque ${d}.`, extra: (d) => `Il y a ${d} de trop.`,
     totalNote: "La roue garde les proportions.",
     adjust: `Ajuster à 100${NN}%`,
-    weightHelp: "Un poids de 2 donne deux fois plus de chances qu’un poids de 1.",
     examples: "Exemples", exPrizes: "Lots", exNames: "Prénoms", exYesNo: "Oui / Non", exXmas: "Noël",
     winnersLabel: "Gagnants à tirer", fewer: "Un gagnant de moins", more: "Un gagnant de plus",
     winnersNote: "Personne ne gagne deux fois dans le même tirage.",
@@ -286,7 +285,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "Comment ça marche",
     steps: ["Nommez les parts et donnez à chacune sa chance.", "Lancez la roue.", "Le gagnant s’affiche ici."],
-    resultsTitle: "Résultats", resultsCount: (n) => (n > 1 ? `${n} tirages` : `${n} tirage`),
+    resultsTitle: "Résultats", resultsCount: (n) => (n > 1 ? `${n} tirages` : `${n} tirage`), resultsEmpty: "Aucun tirage pour l’instant",
     resultsClear: "Effacer", resultsCleared: "Résultats effacés.",
     resultsHead: ["N°", "Horodatage", "Gagnant", "Chance (%)"], resultsFile: "roue-pourcentage-resultats",
 
@@ -295,9 +294,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Chance${NN}: ${p}`, videoCaption: "Chances inégales, non affichées sur la roue",
 
     pasteTitle: "Coller une liste",
-    pasteHelp: "Une part par ligne. Ajoutez son pourcentage ou son poids après le nom, si vous en avez un.",
-    pasteFormats: [`Gros lot 5${NN}%`, "Alice, 3", "Alice (3)"],
-    pasteSample: "Gros lot 5 %\nLot moyen 15 %\nPetit lot 30 %\nRejouez 50 %",
+    pasteHelp: "Une part par ligne, avec son pourcentage après le nom.",
+    pasteFormats: [`Gros lot 5${NN}%`, "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
     pasteArea: "Liste à coller", cancel: "Annuler",
     pasteReplace: (n) => (n > 1 ? `Remplacer par ces ${n} parts` : "Remplacer la liste"),
 
@@ -307,7 +306,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["Gros lot", 5], ["Lot moyen", 15], ["Petit lot", 30], ["Rejouez", 50]],
 
     xmas: [["Gros cadeau", 5], ["Chocolats", 25], ["Clémentine", 30], ["Un gage", 15], ["Rejouez", 25]],
-    names: [["Alice", 40], ["Bastien", 30], ["Chloé", 20], ["David", 10]],
+    names: TOP_NAMES,
     yesNo: [["Oui", 45], ["Non", 45], ["Peut-être", 10]],
   },
 
@@ -316,7 +315,6 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     oddsLabel: "Mostrar probabilidades",
     capWeighted: "Ruleta ponderada: probabilidades ocultas", capEqual: "Probabilidades iguales",
     hintPct: "Tus porcentajes ya cuentan. Activa «Mostrar probabilidades» para verlos en la ruleta.",
-    hintWeight: "Tus pesos ya cuentan. Activa «Mostrar probabilidades» para verlos en la ruleta.",
     hintClose: "Cerrar",
     viewsAria: "Vista", tabWheel: "Ruleta", tabPie: "Gráfico circular", tabSim: "Simulador",
     pieAria: "Gráfico circular de las probabilidades", pieNote: "El tamaño de cada porción es su probabilidad de salir.",
@@ -335,16 +333,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Pegar una lista", ioPasteHint: "Desde Excel, Google Sheets o un texto",
     ioFile: "Elegir un archivo", ioFileHint: "CSV, TXT o Excel",
     ioCsv: "Descargar en CSV", ioCsvHint: "Las porciones, sus probabilidades y el último sorteo",
-    unitLabel: "Valores en", unitPercent: "Porcentaje", unitWeight: "Peso",
     namePh: "Nombre de la porción", nameAria: (i) => `Nombre de la porción ${i}`,
-    pctAria: (name) => `Porcentaje de ${name}`, weightAria: (name) => `Peso de ${name}`,
-    realTitle: "Probabilidad real",
+    pctAria: (name) => `Porcentaje de ${name}`,
     removeAria: (name) => `Eliminar ${name}`, entry: (i) => `Porción ${i}`,
     add: "Añadir una porción", addShort: "Añadir", addMax: (n) => `${n} porciones como máximo`,
     totalLabel: "Total", missing: (d) => `Falta un ${d}.`, extra: (d) => `Sobra un ${d}.`,
     totalNote: "La ruleta mantiene las proporciones.",
     adjust: `Ajustar a 100${NN}%`,
-    weightHelp: "Un peso de 2 da el doble de probabilidades que un peso de 1.",
     examples: "Ejemplos", exPrizes: "Premios", exNames: "Nombres", exYesNo: "Sí / No", exXmas: "Navidad",
     winnersLabel: "Ganadores a sortear", fewer: "Un ganador menos", more: "Un ganador más",
     winnersNote: "Nadie gana dos veces en el mismo sorteo.",
@@ -359,7 +354,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "Cómo funciona",
     steps: ["Pon nombre a las porciones y dale a cada una su probabilidad.", "Gira la ruleta.", "El ganador aparece aquí."],
-    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteo" : `${n} sorteos`),
+    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteo" : `${n} sorteos`), resultsEmpty: "Todavía no hay tiradas",
     resultsClear: "Borrar", resultsCleared: "Resultados borrados.",
     resultsHead: ["N.º", "Fecha y hora", "Ganador", "Probabilidad (%)"], resultsFile: "ruleta-porcentajes-resultados",
 
@@ -368,9 +363,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Probabilidad: ${p}`, videoCaption: "Probabilidades desiguales, no mostradas",
 
     pasteTitle: "Pegar una lista",
-    pasteHelp: "Una porción por línea. Añade su porcentaje o su peso después del nombre, si lo tienes.",
-    pasteFormats: [`Gran premio 5${NN}%`, "Ana, 3", "Ana (3)"],
-    pasteSample: "Gran premio 5 %\nPremio medio 15 %\nPremio menor 30 %\nOtra tirada 50 %",
+    pasteHelp: "Una porción por línea, con su porcentaje después del nombre.",
+    pasteFormats: [`Gran premio 5${NN}%`, "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
     pasteArea: "Lista para pegar", cancel: "Cancelar",
     pasteReplace: (n) => (n > 1 ? `Reemplazar por estas ${n} porciones` : "Reemplazar la lista"),
 
@@ -380,7 +375,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["Gran premio", 5], ["Premio medio", 15], ["Premio menor", 30], ["Otra tirada", 50]],
 
     xmas: [["Gran regalo", 5], ["Bombones", 25], ["Turrón", 30], ["Un reto", 15], ["Otra tirada", 25]],
-    names: [["Ana", 40], ["Bruno", 30], ["Carmen", 20], ["Diego", 10]],
+    names: TOP_NAMES,
     yesNo: [["Sí", 45], ["No", 45], ["Quizás", 10]],
   },
 
@@ -389,7 +384,6 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     oddsLabel: "Mostrar as chances",
     capWeighted: "Roleta ponderada: chances ocultas", capEqual: "Chances iguais",
     hintPct: "Suas porcentagens já estão valendo. Ative “Mostrar as chances” para vê-las na roleta.",
-    hintWeight: "Seus pesos já estão valendo. Ative “Mostrar as chances” para vê-los na roleta.",
     hintClose: "Fechar",
     viewsAria: "Visualização", tabWheel: "Roleta", tabPie: "Gráfico de pizza", tabSim: "Simulador",
     pieAria: "Gráfico de pizza das chances", pieNote: "O tamanho de cada fatia é a chance de ela sair.",
@@ -408,16 +402,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Colar uma lista", ioPasteHint: "Do Excel, do Google Sheets ou de um texto",
     ioFile: "Escolher um arquivo", ioFileHint: "CSV, TXT ou Excel",
     ioCsv: "Baixar em CSV", ioCsvHint: "As fatias, as chances e o último sorteio",
-    unitLabel: "Chances em", unitPercent: "Porcentagem", unitWeight: "Peso",
     namePh: "Nome da fatia", nameAria: (i) => `Nome da fatia ${i}`,
-    pctAria: (name) => `Porcentagem de ${name}`, weightAria: (name) => `Peso de ${name}`,
-    realTitle: "Chance real",
+    pctAria: (name) => `Porcentagem de ${name}`,
     removeAria: (name) => `Remover ${name}`, entry: (i) => `Fatia ${i}`,
     add: "Adicionar uma fatia", addShort: "Adicionar", addMax: (n) => `No máximo ${n} fatias`,
     totalLabel: "Total", missing: (d) => `Faltam ${d}.`, extra: (d) => `Sobram ${d}.`,
     totalNote: "A roleta mantém as proporções.",
     adjust: "Ajustar para 100%",
-    weightHelp: "Um peso 2 dá o dobro de chances de um peso 1.",
     examples: "Exemplos", exPrizes: "Prêmios", exNames: "Nomes", exYesNo: "Sim / Não", exXmas: "Natal",
     winnersLabel: "Ganhadores a sortear", fewer: "Um ganhador a menos", more: "Um ganhador a mais",
     winnersNote: "Ninguém ganha duas vezes no mesmo sorteio.",
@@ -432,7 +423,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "Como funciona",
     steps: ["Dê um nome às fatias e defina a chance de cada uma.", "Gire a roleta.", "O ganhador aparece aqui."],
-    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteio" : `${n} sorteios`),
+    resultsTitle: "Resultados", resultsCount: (n) => (n === 1 ? "1 sorteio" : `${n} sorteios`), resultsEmpty: "Nenhum sorteio ainda",
     resultsClear: "Limpar", resultsCleared: "Resultados apagados.",
     resultsHead: ["Nº", "Data e hora", "Ganhador", "Chance (%)"], resultsFile: "roleta-porcentagem-resultados",
 
@@ -441,9 +432,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Chances diferentes, não mostradas na roleta",
 
     pasteTitle: "Colar uma lista",
-    pasteHelp: "Uma fatia por linha. Coloque a porcentagem ou o peso depois do nome, se tiver.",
-    pasteFormats: ["1º prêmio 5%", "Ana, 3", "Ana (3)"],
-    pasteSample: "1º prêmio 5%\n2º prêmio 15%\nBrinde 30%\nGire de novo 50%",
+    pasteHelp: "Uma fatia por linha, com a porcentagem depois do nome.",
+    pasteFormats: ["1º prêmio 5%", "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
     pasteArea: "Lista para colar", cancel: "Cancelar",
     pasteReplace: (n) => (n > 1 ? `Substituir por estas ${n} fatias` : "Substituir a lista"),
 
@@ -453,7 +444,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["1º prêmio", 5], ["2º prêmio", 15], ["Brinde", 30], ["Gire de novo", 50]],
 
     xmas: [["Presentão", 5], ["Bombons", 25], ["Panetone", 30], ["Um desafio", 15], ["Gire de novo", 25]],
-    names: [["Ana", 40], ["Bruno", 30], ["Camila", 20], ["Daniel", 10]],
+    names: TOP_NAMES,
     yesNo: [["Sim", 45], ["Não", 45], ["Talvez", 10]],
   },
 
@@ -462,7 +453,6 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     oddsLabel: "Chancen anzeigen",
     capWeighted: "Gewichtetes Rad: Chancen ausgeblendet", capEqual: "Gleiche Chancen",
     hintPct: "Deine Prozente zählen bereits. Schalte „Chancen anzeigen“ ein, um sie auf dem Rad zu sehen.",
-    hintWeight: "Deine Gewichte zählen bereits. Schalte „Chancen anzeigen“ ein, um sie auf dem Rad zu sehen.",
     hintClose: "Schließen",
     viewsAria: "Ansicht", tabWheel: "Rad", tabPie: "Kreisdiagramm", tabSim: "Simulator",
     pieAria: "Kreisdiagramm der Chancen", pieNote: "Die Größe jedes Feldes ist seine Chance, gezogen zu werden.",
@@ -481,16 +471,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Liste einfügen", ioPasteHint: "Aus Excel, Google Sheets oder als Text",
     ioFile: "Datei auswählen", ioFileHint: "CSV, TXT oder Excel",
     ioCsv: "Als CSV herunterladen", ioCsvHint: "Die Felder, ihre Chancen und die letzte Ziehung",
-    unitLabel: "Chancen in", unitPercent: "Prozent", unitWeight: "Gewicht",
     namePh: "Name des Feldes", nameAria: (i) => `Name von Feld ${i}`,
-    pctAria: (name) => `Prozentsatz von ${name}`, weightAria: (name) => `Gewicht von ${name}`,
-    realTitle: "Tatsächliche Chance",
+    pctAria: (name) => `Prozentsatz von ${name}`,
     removeAria: (name) => `${name} entfernen`, entry: (i) => `Feld ${i}`,
     add: "Feld hinzufügen", addShort: "Feld", addMax: (n) => `Höchstens ${n} Felder`,
     totalLabel: "Summe", missing: (d) => `Es fehlen ${d}.`, extra: (d) => `Das sind ${d} zu viel.`,
     totalNote: "Das Rad behält die Verhältnisse bei.",
     adjust: `Auf 100${NN}% anpassen`,
-    weightHelp: "Gewicht 2 heißt: doppelt so große Chance wie Gewicht 1.",
     examples: "Beispiele", exPrizes: "Preise", exNames: "Vornamen", exYesNo: "Ja / Nein", exXmas: "Weihnachten",
     winnersLabel: "Anzahl Gewinner", fewer: "Ein Gewinner weniger", more: "Ein Gewinner mehr",
     winnersNote: "Niemand gewinnt zweimal in derselben Ziehung.",
@@ -505,7 +492,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "So funktioniert’s",
     steps: ["Benenne die Felder und gib jedem seine Chance.", "Dreh das Rad.", "Der Gewinner erscheint hier."],
-    resultsTitle: "Ergebnisse", resultsCount: (n) => (n === 1 ? "1 Ziehung" : `${n} Ziehungen`),
+    resultsTitle: "Ergebnisse", resultsCount: (n) => (n === 1 ? "1 Ziehung" : `${n} Ziehungen`), resultsEmpty: "Noch keine Ziehung",
     resultsClear: "Löschen", resultsCleared: "Ergebnisse gelöscht.",
     resultsHead: ["Nr.", "Zeitpunkt", "Gewinner", "Chance (%)"], resultsFile: "gluecksrad-prozent-ergebnisse",
 
@@ -514,9 +501,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Chance: ${p}`, videoCaption: "Ungleiche Chancen, auf dem Rad nicht angezeigt",
 
     pasteTitle: "Liste einfügen",
-    pasteHelp: "Ein Feld pro Zeile. Schreib den Prozentsatz oder das Gewicht hinter den Namen, wenn du einen hast.",
-    pasteFormats: [`Hauptgewinn 5${NN}%`, "Anna, 3", "Anna (3)"],
-    pasteSample: "Hauptgewinn 5 %\nGroßer Preis 15 %\nKleiner Preis 30 %\nNoch einmal 50 %",
+    pasteHelp: "Ein Feld pro Zeile, der Prozentsatz hinter dem Namen.",
+    pasteFormats: [`Hauptgewinn 5${NN}%`, "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
     pasteArea: "Liste zum Einfügen", cancel: "Abbrechen",
     pasteReplace: (n) => (n > 1 ? `Durch diese ${n} Felder ersetzen` : "Liste ersetzen"),
 
@@ -526,7 +513,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["Hauptgewinn", 5], ["Großer Preis", 15], ["Kleiner Preis", 30], ["Noch einmal", 50]],
 
     xmas: [["Großes Geschenk", 5], ["Schokolade", 25], ["Plätzchen", 30], ["Eine Aufgabe", 15], ["Noch einmal", 25]],
-    names: [["Anna", 40], ["Ben", 30], ["Clara", 20], ["David", 10]],
+    names: TOP_NAMES,
     yesNo: [["Ja", 45], ["Nein", 45], ["Vielleicht", 10]],
   },
 
@@ -535,7 +522,6 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     oddsLabel: "Mostra le probabilità",
     capWeighted: "Ruota ponderata: probabilità nascoste", capEqual: "Probabilità uguali",
     hintPct: "Le tue percentuali valgono già. Attiva «Mostra le probabilità» per vederle sulla ruota.",
-    hintWeight: "I tuoi pesi valgono già. Attiva «Mostra le probabilità» per vederli sulla ruota.",
     hintClose: "Chiudi",
     viewsAria: "Vista", tabWheel: "Ruota", tabPie: "Grafico a torta", tabSim: "Simulatore",
     pieAria: "Grafico a torta delle probabilità", pieNote: "La grandezza di ogni spicchio è la sua probabilità di uscire.",
@@ -554,16 +540,13 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     ioPaste: "Incolla un elenco", ioPasteHint: "Da Excel, Google Sheets o da un testo",
     ioFile: "Scegli un file", ioFileHint: "CSV, TXT o Excel",
     ioCsv: "Scarica in CSV", ioCsvHint: "Gli spicchi, le probabilità e l’ultima estrazione",
-    unitLabel: "Valori in", unitPercent: "Percentuale", unitWeight: "Peso",
     namePh: "Nome dello spicchio", nameAria: (i) => `Nome dello spicchio ${i}`,
-    pctAria: (name) => `Percentuale di ${name}`, weightAria: (name) => `Peso di ${name}`,
-    realTitle: "Probabilità reale",
+    pctAria: (name) => `Percentuale di ${name}`,
     removeAria: (name) => `Rimuovi ${name}`, entry: (i) => `Spicchio ${i}`,
     add: "Aggiungi uno spicchio", addShort: "Aggiungi", addMax: (n) => `Al massimo ${n} spicchi`,
     totalLabel: "Totale", missing: (d) => `Manca il ${d}.`, extra: (d) => `C’è un ${d} di troppo.`,
     totalNote: "La ruota mantiene le proporzioni.",
     adjust: "Porta a 100%",
-    weightHelp: "Un peso di 2 dà il doppio delle probabilità di un peso di 1.",
     examples: "Esempi", exPrizes: "Premi", exNames: "Nomi", exYesNo: "Sì / No", exXmas: "Natale",
     winnersLabel: "Vincitori da estrarre", fewer: "Un vincitore in meno", more: "Un vincitore in più",
     winnersNote: "Nessuno vince due volte nella stessa estrazione.",
@@ -578,7 +561,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     howTitle: "Come funziona",
     steps: ["Dai un nome agli spicchi e a ciascuno la sua probabilità.", "Gira la ruota.", "Il vincitore compare qui."],
-    resultsTitle: "Risultati", resultsCount: (n) => (n === 1 ? "1 estrazione" : `${n} estrazioni`),
+    resultsTitle: "Risultati", resultsCount: (n) => (n === 1 ? "1 estrazione" : `${n} estrazioni`), resultsEmpty: "Ancora nessuna estrazione",
     resultsClear: "Cancella", resultsCleared: "Risultati cancellati.",
     resultsHead: ["N.", "Data e ora", "Vincitore", "Probabilità (%)"], resultsFile: "ruota-percentuali-risultati",
 
@@ -587,9 +570,9 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     chanceNote: (p) => `Probabilità: ${p}`, videoCaption: "Probabilità diverse, non mostrate sulla ruota",
 
     pasteTitle: "Incolla un elenco",
-    pasteHelp: "Uno spicchio per riga. Aggiungi la percentuale o il peso dopo il nome, se ne hai uno.",
-    pasteFormats: ["Primo premio 5%", "Alessia, 3", "Alessia (3)"],
-    pasteSample: "Primo premio 5%\nPremio medio 15%\nPiccolo premio 30%\nGira ancora 50%",
+    pasteHelp: "Uno spicchio per riga, con la percentuale dopo il nome.",
+    pasteFormats: ["Primo premio 5%", "Marie, 40", "Marie (40)"],
+    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
     pasteArea: "Elenco da incollare", cancel: "Annulla",
     pasteReplace: (n) => (n > 1 ? `Sostituisci con questi ${n} spicchi` : "Sostituisci l’elenco"),
 
@@ -599,7 +582,7 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
     prizes: [["Primo premio", 5], ["Premio medio", 15], ["Piccolo premio", 30], ["Gira ancora", 50]],
 
     xmas: [["Regalone", 5], ["Cioccolatini", 25], ["Torrone", 30], ["Una penitenza", 15], ["Gira ancora", 25]],
-    names: [["Alessia", 40], ["Bruno", 30], ["Chiara", 20], ["Davide", 10]],
+    names: TOP_NAMES,
     yesNo: [["Sì", 45], ["No", 45], ["Forse", 10]],
   },
 };

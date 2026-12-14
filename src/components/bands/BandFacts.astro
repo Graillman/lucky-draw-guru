@@ -1,7 +1,11 @@
 ---
-// Short facts: in columns under coloured rules (like "Why use our random
-// wheel?" on the home), or as a list beside the title.
-import { bandClasses, factColumns, type Tint } from "./bandClasses";
+// Short facts as cards in one centred row, each under a small tab of the
+// wheel's paints (the number of columns follows the number of facts, so no row
+// has a hole; long texts get two columns). A long text keeps its point in view
+// and folds the rest behind "Read more". `layout` is still accepted from the
+// pages: both layouts are now this row.
+import { bandClasses, type Tint } from "./bandClasses";
+import { bandWords, splitLead } from "./bandWords";
 interface Item { title: string; text?: string; href?: string; cta?: string }
 interface Props {
   title: string;
@@ -10,22 +14,33 @@ interface Props {
   layout?: "cols" | "list";
   tint?: Tint;
   id?: string;
+  lang?: string;
 }
-const { title, lede, items, layout = "cols", tint, id } = Astro.props;
-const cols = layout === "cols";
+const { title, lede, items, tint, id, lang } = Astro.props;
+const words = bandWords(lang, Astro.url);
+const plain = (h: string) => h.replace(/<[^>]*>/g, "");
+const wordy = items.some((it) => plain(it.text ?? "").length > 170);
 ---
-<section class:list={bandClasses({ split: !cols, tint })} id={id}>
-  <div>
-    <h2 class="band-title">{title}</h2>
-    {lede && <p class="band-lede">{lede}</p>}
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class:list={["facts", "facts-cols", wordy && "is-wordy"]}>
+    {items.map((it) => {
+      const [lead, rest] = it.text ? splitLead(it.text, 160) : ["", ""];
+      return (
+        <div>
+          <h3>{it.title}</h3>
+          {lead && <p set:html={lead} />}
+          {rest && (
+            <details class="band-more">
+              <summary>{words.more}</summary>
+              <p set:html={rest} />
+            </details>
+          )}
+          {it.href && <p><a href={it.href} class="link-ink">{it.cta ?? it.title}</a></p>}
+        </div>
+      );
+    })}
   </div>
-  <div class:list={["facts", cols && "facts-cols", cols && factColumns(items.length)]}>
-    {items.map((it) => (
-      <div>
-        <h3>{it.title}</h3>
-        {it.text && <p set:html={it.text} />}
-        {it.href && <p><a href={it.href} class="link-ink">{it.cta ?? it.title}</a></p>}
-      </div>
-    ))}
-  </div>
+  <slot />
 </section>

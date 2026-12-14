@@ -5,10 +5,11 @@
  *  - under the wheel, the band of the view controls: the switch "Show the
  *    odds", then a caption (odds hidden) or the Wheel / Pie / Simulator views
  *    (odds shown), on one white pill;
- *  - beside the wheel, the panel: title + count + import, the unit, one line
- *    per slice, the total, the list's tools, the options, a line of trust;
- *  - on the other side of the wheel (computers), the board: how the tool
- *    works and the examples, then the results.
+ *  - beside the wheel, the panel: title + count + import, one line per slice
+ *    on one grid with the total, the list's tools, the options;
+ *  - on the other side of the wheel (computers), the board, the panel's twin
+ *    (styles/workspace.css): how the tool works, then the results; in its
+ *    foot the examples, the line of trust and, in season, the Secret Santa.
  *
  * Rules kept here (UI charter): one filled button per screen (the launch
  * button: nothing here is filled, except the button that confirms inside the
@@ -23,6 +24,7 @@
   --wp-ok: #0f7a52;
   --wp-warn-bg: #fff3cf;
   --wp-warn-line: #e2bd58;
+  --wp-warn-ink: #985a00;
   /* a line of the list, a small button */
   --wp-row: 2.5rem;
   --wp-hit: 2.25rem;
@@ -32,6 +34,7 @@
   --wp-ok: #5fd0a2;
   --wp-warn-bg: hsl(42 55% 13%);
   --wp-warn-line: hsl(42 45% 32%);
+  --wp-warn-ink: #f2bd5e;
 }
 /* fingers: 44 px and more */
 @media (pointer: coarse), (max-width: 1023.98px) {
@@ -412,120 +415,100 @@
 
 .wp .seg-item:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 
-/* The unit: a label on the left, the choice on the right, like every option of the panel. */
-.wp-unit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: var(--wp-hit);
+/* The list: one grid for the lines and the total under them.
+     [ colour | name | number | % | cross ]
+   One box per slice, its boundary at 3:1 (the field's); no line inside it:
+   the number and its sign stand on a faint tint, the column the total adds
+   up. Along the bottom of the box, a thin bar as long as the slice's real
+   chance, in the slice's colour. */
+.wp-list {
+  --wp-c-dot: 2rem;
+  --wp-c-num: 2.875rem;
+  --wp-c-unit: 1.25rem;
+  --wp-c-del: 2.125rem;
+  display: grid;
+  gap: 0.5rem;
 }
-.wp-unit { flex-wrap: wrap; }
-.wp-unit > span { font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: hsl(var(--foreground)); }
-.wp .wp-unit .seg { grid-auto-columns: auto; }
-.wp .wp-unit .seg .seg-item { min-height: calc(var(--wp-hit) - 6px); padding: 0.25rem 0.5rem; white-space: nowrap; }
-
-/* The list. One line = one slice: [ • name | 5 % ] ×  — one box per slice, its
-   boundary at 3:1; along the bottom of the box, a bar as long as the slice's
-   real chance, in the slice's colour. */
-.wp-list { display: grid; gap: 0.375rem; }
-.wp-rows { display: grid; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.wp-rows { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .wp-row {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--wp-c-dot) minmax(0, 1fr) var(--wp-c-num) var(--wp-c-unit) var(--wp-c-del);
   align-items: stretch;
   min-height: var(--wp-row);
   border: 1px solid var(--wp-line);
   border-radius: 12px;
   background: hsl(var(--card));
   overflow: hidden;
+  transition: border-color 0.12s ease;
 }
+.wp-row:hover { border-color: hsl(var(--foreground) / 0.62); }
+.wp-row:focus-within { border-color: hsl(var(--foreground)); }
 .wp-dot {
-  flex: none;
   align-self: center;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-inline: 0.625rem 0;
+  justify-self: center;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-start: 0.25rem;
   border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
 .wp-name {
-  flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 0.5rem;
+  padding-inline: 0.25rem 0.5rem;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 600;
   color: hsl(var(--foreground));
   text-overflow: ellipsis;
 }
 .wp-name::placeholder { font-weight: 400; color: hsl(var(--muted-foreground)); }
 .wp-name:focus-visible,
-.wp-num input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -3px; }
+.wp-num input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -4px; }
 .wp-name:disabled,
 .wp-num input:disabled { opacity: 0.6; cursor: default; }
-/* the chance: the cell at the end of the box, a shade darker, its unit after the number */
-.wp-num {
-  flex: none;
-  display: flex;
-  align-items: center;
-  border-inline-start: 1px solid hsl(var(--border));
-  background: hsl(var(--foreground) / 0.04);
-}
+/* the percentage: its number and its sign, two cells of the grid on one tint */
+.wp-num { display: contents; }
 .wp-num input {
-  width: 3.5rem;
-  align-self: stretch;
-  padding-inline: 0.375rem 0.5rem;
+  min-width: 0;
+  padding-inline: 0.25rem 0.125rem;
   border: 0;
-  border-radius: 9px;
-  background: transparent;
+  border-radius: 0;
+  background: hsl(var(--foreground) / 0.04);
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: end;
   color: hsl(var(--foreground));
 }
-.wp-num.has-suffix input { width: 2.75rem; padding-inline: 0.25rem 0.125rem; }
 .wp-num-suffix {
-  padding-inline-end: 0.5rem;
+  display: flex;
+  align-items: center;
+  padding-inline-start: 0.125rem;
+  background: hsl(var(--foreground) / 0.04);
   /* (the size of the number beside it: both sit on one line) */
   font-size: 0.875rem;
   font-weight: 600;
   color: hsl(var(--muted-foreground));
   pointer-events: none;
 }
-/* with weights: the number typed, then the chance it gives */
-.wp-num.has-result input { width: 2.5rem; padding-inline: 0.25rem; }
-.wp-num-result {
-  min-width: 3rem;
-  padding-inline-end: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  white-space: nowrap;
-  color: hsl(var(--muted-foreground));
-}
 .wp-del {
-  flex: none;
   display: grid;
   place-items: center;
-  width: calc(var(--wp-hit) - 0.375rem);
-  border-inline-start: 1px solid hsl(var(--border));
   color: hsl(var(--muted-foreground));
   cursor: pointer;
   transition: color 0.12s ease, background-color 0.12s ease;
 }
-.wp-del svg { width: 1rem; height: 1rem; }
+.wp-del svg { width: 0.9375rem; height: 0.9375rem; }
 .wp-del:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.08); }
-.wp-del:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -3px; border-radius: 9px; }
+.wp-del:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -4px; border-radius: 9px; }
 .wp-del:disabled { opacity: 0.35; cursor: default; }
 .wp-bar {
   position: absolute;
-  inset-inline: 0.75rem;
+  inset-inline: 0.625rem;
   inset-block-end: 0;
   height: 3px;
   pointer-events: none;
@@ -561,7 +544,8 @@
 }
 .wp-add svg { flex: none; width: 1rem; height: 1rem; }
 .wp-add .is-long { display: none; }
-@container ws-panel (min-width: 346px) {
+/* (the body's width, its padding off: a panel of 348 px and more; workspace.css) */
+@container ws-panel (min-width: 314px) {
   .wp-add .is-long { display: inline; }
   .wp-add .is-short { display: none; }
 }
@@ -569,56 +553,72 @@
 .wp-add:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .wp-add:disabled { opacity: 0.45; cursor: default; }
 
-/* The last line of the list: "Add a slice" on the left; on the right, the total
-   under the column it adds up (its number ends where the numbers above end, its
-   mark stands under the crosses). */
+/* The last line of the list, on the lines' grid: "Add a slice" on the left;
+   the word "Total", then the total in the number's column, its sign in the
+   sign's, its mark under the crosses. (1 px in from each side: the lines'
+   boxes have a border.) */
 .wp-last {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--wp-c-num) var(--wp-c-unit) var(--wp-c-del);
+  align-items: center;
+  min-height: var(--wp-hit);
+  padding-inline: 1px;
+}
+.wp-last > .wp-add { justify-self: start; }
+.wp-sum { display: contents; }
+.wp-sum-label {
+  padding-inline-end: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+.wp-sum-label .is-short { display: none; }
+.wp-sum b,
+.wp-sum-unit {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+.wp-sum b { justify-content: flex-end; padding-inline-end: 0.125rem; font-weight: 750; white-space: nowrap; }
+.wp-sum-unit { padding-inline-start: 0.125rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.wp-sum > i { display: grid; place-items: center; }
+.wp-sum svg { width: 1.0625rem; height: 1.0625rem; color: var(--wp-ok); }
+/* not 100: the number and its sign in the warning's ink (the line under the list says what to do) */
+.wp-sum.is-off b,
+.wp-sum.is-off .wp-sum-unit { color: var(--wp-warn-ink); }
+/* The total is not 100: one quiet line, what the wheel does with it and the way to 100. */
+.wp-off {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.375rem 0.5rem;
-}
-.wp-sum {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: var(--wp-hit);
-  margin: 0;
-  margin-inline-start: auto;
-  padding-inline-end: 0.125rem;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  color: hsl(var(--muted-foreground));
-}
-.wp-sum > span { font-weight: 600; }
-.wp-sum b {
-  padding: 0.125rem 0.3125rem;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: hsl(var(--foreground));
-}
-.wp-sum > i { display: grid; place-items: center; margin-inline-start: -0.25rem; }
-.wp-sum > i:empty { display: none; }
-.wp-sum svg { width: 1.0625rem; height: 1.0625rem; color: var(--wp-ok); }
-.wp-sum.is-off b { border-color: var(--wp-warn-line); background: var(--wp-warn-bg); }
-/* the total is not 100: what the wheel does with it, and the way to 100 */
-.wp-off {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.625rem 0.75rem 0.75rem;
-  border: 1px solid var(--wp-warn-line);
+  gap: 0.375rem 0.75rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
   border-radius: 12px;
   background: var(--wp-warn-bg);
 }
-.wp-off p { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: hsl(var(--foreground)); text-wrap: pretty; }
+.wp-off p { flex: 1 1 9rem; margin: 0; font-size: 0.8125rem; line-height: 1.4; color: hsl(var(--foreground)); text-wrap: pretty; }
 .wp-off b { font-weight: 700; }
-.wp-off .wp-btn { justify-self: start; }
-.wp-help { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+.wp-fix {
+  flex: none;
+  min-height: 2rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--wp-warn-line);
+  border-radius: 9px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+.wp-fix:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.wp-fix:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.wp-fix:disabled { opacity: 0.5; cursor: default; }
 
 /* The list's tools: small buttons, each with its word. */
 .wp-tools {
@@ -818,41 +818,28 @@
   .wp-toast button { min-height: 2.75rem; }
 }
 
-/* Phones: fields at 16 px (iOS zooms into smaller ones). */
+/* Phones: fields at 16 px (iOS zooms into smaller ones), columns for fingers. */
 @media (max-width: 1023.98px) {
+  .wp-list { --wp-c-dot: 2.25rem; --wp-c-num: 3.5rem; --wp-c-unit: 1.5rem; --wp-c-del: var(--wp-hit); }
   .wp-name,
-  .wp-num input { font-size: 1rem; }
-  .wp-num input { width: 4rem; }
-  .wp-num.has-suffix input { width: 3.25rem; }
-  .wp-num.has-result input { width: 3rem; }
-  .wp-num-suffix { padding-inline-end: 0.625rem; font-size: 1rem; }
-  .wp-num-result { min-width: 3.5rem; font-size: 0.8125rem; }
-  .wp-del { width: var(--wp-hit); }
+  .wp-num input,
+  .wp-num-suffix { font-size: 1rem; }
   .wp .stepper button { width: var(--wp-hit); height: var(--wp-hit); }
-  .wp-dot { margin-inline-start: 0.75rem; }
   .wp .wp-body { padding-block-end: 1rem; }
 }
 /* A narrow panel (a window of 1024 to about 1300 px): the name keeps its room.
-   The unit's label goes (its two words say enough above the numbers), the
-   total is written "= 100 %", the tools keep their words and drop their icons. */
-@container ws-panel (max-width: 296px) {
-  .wp .wp-head { padding-inline: 0.75rem 0.375rem; }
+   The total is written "= 100 %", the tools keep their words and drop their
+   icons. (The width of the head or the body, their padding off: a panel of
+   about 300 px and less; workspace.css.) */
+@container ws-panel (max-width: 266px) {
   .wp-io-btn { padding-inline: 0.5rem 0.25rem; }
   .wp-io-btn .is-long { display: none; }
   .wp-io-btn .is-short { display: inline; }
-  .wp-unit > span { display: none; }
-  .wp .wp-unit .seg { flex: 1 1 auto; grid-auto-columns: 1fr; }
-  .wp-dot { width: 0.625rem; height: 0.625rem; margin-inline-start: 0.5rem; }
-  .wp-name { padding-inline: 0.375rem 0.125rem; font-size: 0.8125rem; }
-  .wp-num input { width: 3rem; }
-  .wp-num.has-suffix input { width: 2.375rem; padding-inline-start: 0.125rem; }
-  .wp-num.has-result input { width: 2.125rem; }
-  .wp-num-suffix { padding-inline-end: 0.375rem; }
-  .wp-num-result { min-width: 2.75rem; padding-inline-end: 0.375rem; }
-  .wp-del { width: 1.625rem; }
+  .wp-list { --wp-c-dot: 1.625rem; --wp-c-num: 2.5rem; --wp-c-unit: 1.125rem; --wp-c-del: 1.875rem; }
+  .wp-name { font-size: 0.8125rem; }
   .wp-add { padding-inline: 0.25rem 0.5rem; }
-  .wp-sum > span { display: none; }
-  .wp-sum::before { content: "="; font-weight: 600; }
+  .wp-sum-label .is-long { display: none; }
+  .wp-sum-label .is-short { display: inline; }
   .wp-tools { gap: 0.125rem; }
   .wp-tools button svg { display: none; }
   .wp-examples button { padding-inline: 0.5rem; font-size: 0.75rem; }
@@ -862,49 +849,19 @@
 }
 
 /* ── The board: the column left of the wheel on a computer ───────────────────
-   The frame of a tool is three columns, side | stage | side (.ws; on a first
-   screen, first-screen.css: var(--fs-side) minmax(0, 1fr) var(--fs-side)). The
-   stage is placed in the second, the panel in the third; the first stood
-   empty. The board is a third child of .ws, placed in that column: no slot had
-   to be added, and nothing of the frame is changed.
-   It can never move or resize the wheel: its box takes the column's width and
-   the row's height and gives nothing back (size containment: whatever it
-   holds, the row is as tall as the stage makes it). Inside, a card as tall as
-   what it says (three steps, a few results: a card as tall as the column
-   would stand mostly empty), its top on the panel's top, and never taller
-   than the column less 40 px: a long list of results scrolls inside the card,
-   and the bottom corner of the window on this side stays free for the consent
-   message and the "Cookies" button it folds into (CookieConsentBanner: fixed,
-   12 px from the corner), which would otherwise lie over the board's foot.
-   (To try the board as tall as the panel: `height: 100%` on .wp-board-card and
-   `margin-block-start: auto` on .wp-board-foot.)
+   The panel's twin: its card, head, body and foot are styles/workspace.css
+   (.ws-board…); on a computer's first screen both cards lie on the same three
+   rows (head, body, foot), from the top of the box to its bottom. What is
+   here is what the board of this tool holds.
+   It can never move or resize the wheel: outside the first screen its box
+   takes the column's width and the row's height and gives nothing back (size
+   containment), and inside it a long list of results scrolls.
    Under 1024 px the page is one column: no board until there is a result;
-   then it follows the list (the examples stay in the panel). */
-.wp-board { display: none; min-width: 0; }
+   then it follows the list (the examples and the trust line stay in the
+   panel, the board's foot is not drawn). */
+.wp-board { display: none; }
 .wp-board.is-results { display: block; }
-.wp-board-card {
-  container: wp-board / inline-size;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  /* the panel's card */
-  color: hsl(var(--foreground));
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.28);
-  overflow: hidden;
-}
-/* (the head of the panel: same height, same title, same line) */
-.wp-board-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: 0.375rem 1rem;
-  border-bottom: 1px solid hsl(var(--border));
-}
-/* what the card is about: the steps, or the results; the only part that scrolls */
+/* what the body is about: the steps, or the results; the only part that scrolls */
 .wp-board-main {
   flex: 0 1 auto;
   min-height: 0;
@@ -916,9 +873,10 @@
 
 /* Three steps, numbered. */
 .wp-steps {
+  flex: none;
   display: grid;
-  gap: 0.625rem;
-  padding: 0.875rem 1rem;
+  gap: 0.75rem;
+  padding: 0;
   list-style: none;
   counter-reset: wp-step;
 }
@@ -954,7 +912,7 @@
 
 /* The results, newest first: number, colour of the slice and name; then the
    chance (while the odds are shown) and the hour, which go under a long name. */
-.wp-results { display: grid; padding: 0.375rem 0.5rem 0.25rem; list-style: none; }
+.wp-results { display: grid; align-content: start; margin-inline: -0.5rem; padding: 0; list-style: none; }
 .wp-result {
   display: flex;
   flex-wrap: wrap;
@@ -1003,20 +961,19 @@
 }
 
 /* Emptied: one line in the list's place, the note with "Undo" first. */
-.wp-board-empty { display: flex; align-items: center; min-height: 3.5rem; padding: 0.375rem 1rem; overflow: visible; }
+.wp-board-empty { display: flex; align-items: center; min-height: 3.5rem; overflow: visible; }
 .wp-board-empty > p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; color: hsl(var(--muted-foreground)); }
 .wp-board-empty > .wp-toast.is-inline { position: static; flex: 1 1 auto; margin-inline: -0.5rem; color: #fff; }
 .dark .wp-board-empty > .wp-toast.is-inline { color: #17171f; }
 
 /* Its tools: right under the list (the list's own, in the panel, look the same). */
-.wp-board-tools { flex: none; margin-inline: 0; padding: 0 0.625rem 0.5rem; }
+.wp-board-tools { flex: none; margin-block-start: auto; }
 /* a label that changes for a moment ("Copy", "Copied"): the room of the longer one */
 .wp-swap { display: inline-grid; }
 .wp-swap > * { grid-area: 1 / 1; }
 .wp-swap > i { visibility: hidden; font-style: normal; }
-/* The foot: where to start from (the examples) and, in season, the way to the
-   Secret Santa. */
-.wp-board-foot { flex: none; display: grid; gap: 0.625rem; padding: 0.375rem 1rem 1rem; }
+/* The foot (on the panel's foot): where to start from (the examples), in
+   season the way to the Secret Santa, and the line of trust. */
 
 /* The Secret Santa of the language, from November to Christmas: the tool's
    chip, its name, its benefit under it, on one quiet line that is a link. */
@@ -1040,25 +997,20 @@
 .wp-santa small { font-size: 0.75rem; line-height: 1.0625rem; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
 .wp-santa > svg { flex: none; width: 1rem; height: 1rem; margin-inline-start: auto; color: hsl(var(--muted-foreground)); }
 .wp-santa:hover > svg { color: hsl(var(--foreground)); }
-/* on the board, a hairline above it: another kind of thing (a way out of the page) */
-.wp-board-foot > .wp-santa { position: relative; margin-block-start: 0.375rem; }
-.wp-board-foot > .wp-santa::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0.5rem;
-  inset-block-start: -0.4375rem;
-  border-top: 1px solid hsl(var(--border));
-}
-@container wp-board (max-width: 17rem) {
+@container ws-board (max-width: 15rem) {
   .wp-board-tools { gap: 0.125rem; }
   .wp-board-tools button svg { display: none; }
+  /* (a narrow board, a window of about 1024 px: the foot keeps to the panel's height) */
+  .wp-santa small { display: none; }
+  .wp-board-foot .wp-examples button { padding-inline: 0.5625rem; }
 }
 
 @media (max-width: 1023.98px) {
   /* after the list: the page scrolls, a long list of results keeps to itself
      (and hands the scroll back to the page at its ends) */
   .wp-board-main { max-height: 22.5rem; overscroll-behavior: auto; }
-  .wp-board-foot { display: none; }
+  .wp-board-foot,
+  .wp-trust.is-board { display: none; }
 }
 @media (min-width: 1024px) {
   .wp .ws > .wp-board {
@@ -1068,10 +1020,12 @@
     align-self: stretch;
     contain: size;
   }
-  .wp-board-card { max-height: calc(100% - 2.5rem); }
-  /* one action, one place: on a computer the examples, and the line that follows them in season, are the board's */
+  /* (outside the first screen: as tall as the row; on it, workspace.css lays it on the panel's rows) */
+  .wp .ws > .wp-board > .wp-board-card { height: 100%; }
+  /* one action, one place: on a computer the examples, the line that follows them in season and the line of trust are the board's */
   .wp-panel .wp-examples,
-  .wp-santa.is-panel { display: none; }
+  .wp-santa.is-panel,
+  .wp-trust.is-panel { display: none; }
 }
 
 /* ── The window where a list is pasted (on the share window's frame) ──────── */

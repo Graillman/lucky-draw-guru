@@ -12,6 +12,7 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 const title = "Weighted Random Picker: Spin a Wheel with Percentages";
@@ -45,7 +46,7 @@ const FAQ = [
   },
   {
     q: "What is the maximum number of entries and the maximum weight?",
-    a: "Up to 100 entries per draw, with weights from 0.01 to 9,999 each (decimals allowed). That covers raffles of up to about one million weighted tickets in total. For a longer list with equal odds, the <a class=\"link-ink\" href=\"/wheel-of-names\">wheel of names</a> takes any number of entries.",
+    a: "Up to 100 entries per draw, each with a percentage from 0.01% to 100% (decimals allowed). Counting tickets instead? Paste them (Alice, 3): the list turns the counts into percentages with the same odds. For a longer list with equal odds, the <a class=\"link-ink\" href=\"/wheel-of-names\">wheel of names</a> takes any number of entries.",
   },
 ];
 const FAQ_MORE = [
@@ -63,7 +64,7 @@ const FAQ_MORE = [
   },
   {
     q: "Can I use decimal weights, or only whole numbers?",
-    a: "Both. Any positive number from 0.01 to 9,999 works, with up to two decimals — 0.5, 1.5, 2.7. Decimal weights are useful when scaling from percentages (Percent mode does it for you) or when downgrading bonus entries (a partial-eligibility entry might get weight 0.5).",
+    a: "Both. Each percentage takes up to two decimals — 0.5%, 12.5%, 33.33%. Ticket counts pasted with decimals (0.5 for a partial entry) are turned into percentages with the same odds.",
   },
   {
     q: "Will my participant list be saved or sent to a server?",
@@ -90,7 +91,7 @@ const jsonLd = {
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "featureList": [
         "Cryptographically secure random selection (crypto.getRandomValues)",
-        "Weights from 0.01 to 9,999 per entry, or a percentage per entry",
+        "A percentage per entry, from 0.01% to 100% (pasted ticket counts are converted)",
         "Up to 100 entries per draw",
         "Bulk paste from Excel, Google Sheets, CSV, or any text",
         "4 presets to spread the chances: same for all, double each line, gold-silver-bronze, stairs",
@@ -122,7 +123,7 @@ const jsonLd = {
           "@type": "HowToStep",
           "position": 2,
           "name": "Assign weights",
-          "text": "Type a percentage beside each entry, or switch to Weight and give each entry a weight from 0.01 to 9,999 — the higher the number, the higher the odds. Under More options, a preset (Same for all, Double each line, Gold-silver-bronze, Stairs) fills the list for you."
+          "text": "Type a percentage beside each entry — the higher the number, the higher the odds. Under More options, a preset (Same for all, Double each line, Gold-silver-bronze, Stairs) fills the list for you."
         },
         {
           "@type": "HowToStep",
@@ -193,7 +194,7 @@ const USES = [
 const FEATURES = [
   {
     title: "Weights or percentages",
-    text: "Type each entry's chance as a percentage, or switch to Weight and give each entry a weight from 0.01 to 9,999; “Adjust to 100%” rescales the list.",
+    text: "Type each entry's chance as a percentage; “Adjust to 100%” rescales the list.",
   },
   {
     title: "Exact odds on screen",

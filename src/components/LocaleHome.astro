@@ -8,6 +8,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
 import { LANG_META, HOME_ALTERNATES, type ExtraLang } from '@/i18n/langs';
 import { LOCALE_PAGES } from '@/i18n/pages';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import '@/styles/workspace.css';
 
 interface Props { lang: ExtraLang }
 const { lang } = Astro.props;
@@ -63,44 +68,13 @@ const FREE_TAG: Record<string, string> = {
 
   <div style="background: var(--gradient-bg)">
     <div class="page-body">
-      <section class="band">
-        <h2 class="band-title">{p.stepsTitle}</h2>
-        <ol class="steps" role="list">
-          {p.steps.map(({ t, d }) => (<li><h3>{t}</h3><p>{d}</p></li>))}
-        </ol>
-      </section>
+      <BandSteps lang={lang} title={p.stepsTitle} art steps={p.steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
-      <section class="band band-split">
-        <div>
-          <h2 class="band-title">{p.fairTitle}</h2>
-          <p class="band-lede">{p.fairLede}</p>
-        </div>
-        <div class="facts">
-          {p.fair.map(({ t, d }) => (<div><h3>{t}</h3><p>{d}</p></div>))}
-        </div>
-      </section>
+      <BandFacts lang={lang} title={p.fairTitle} lede={p.fairLede} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))} />
 
-      <section class="band is-tinted">
-        <h2 class="band-title">{p.toolsTitle}</h2>
-        <div class="tool-list">
-          {p.tools.map(({ href, t, d }) => (
-            <a href={href} class="tool">
-              <span class="mini-wheel" aria-hidden="true"></span>
-              <div>
-                <h3 class="tool-name">{t}</h3>
-                <p class="tool-desc">{d}</p>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
+      <BandLinks title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">{p.faqTitle}</h2>
-        <div class="faq">
-          {p.faq.map(({ q, a }) => (<details><summary>{q}</summary><p>{a}</p></details>))}
-        </div>
-      </section>
+      <BandFaq lang={lang} title={p.faqTitle} items={p.faq} />
     </div>
   </div>
 
