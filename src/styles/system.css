@@ -2551,6 +2551,12 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.4);
 }
 @keyframes free-swing { 0%, 100% { transform: rotate(-5deg); } 30% { transform: rotate(-11deg); } 60% { transform: rotate(-2deg); } }
+/* Below the computer layout the tag takes a line of its own under the title:
+   tilted, its raised end needs more room than the usual gap, or it bites the
+   bottom of the title's letters. */
+@media (max-width: 1023.98px) {
+  .home-h1 { row-gap: 0.75rem; }
+}
 .home-h1-sub {
   /* always its own line under the title and its tag: the title, not the
      group, sits on the wheel's centre line, and the height above the wheel
