@@ -97,8 +97,19 @@ interface ImageSay { copied: string; copyFailed: string; share: string }
 
 /** The answer, on the wheel: the word in very large type, then "Spin again"
  *  and "Image". Escape, the cross or a click outside the card closes it. */
-function AnswerCard({ round, w, lang, say, image, onAgain, onFeel, onClose }: {
+// "With the question": the question can be personal, so whoever shares the
+// picture decides whether it is printed on it (on by default: it is what makes
+// the picture worth sharing).
+const WITH_QUESTION: Record<string, string> = {
+  fr: "Avec la question", en: "Include the question", es: "Con la pregunta",
+  pt: "Com a pergunta", de: "Mit der Frage", it: "Con la domanda",
+};
+
+function AnswerCard({ round, w, lang, say, image, withQuestion, onWithQuestion, onAgain, onFeel, onClose }: {
   round: Round;
+  /** Whether the picture prints the question (only offered when one was typed). */
+  withQuestion: boolean;
+  onWithQuestion: (on: boolean) => void;
   w: YesNoWords;
   lang: string;
   say: ImageSay;
@@ -203,6 +214,12 @@ function AnswerCard({ round, w, lang, say, image, onAgain, onFeel, onClose }: {
               {picture.words.image}
             </button>
           </div>
+          {round.question && (
+            <label className="ynw-img-q">
+              <input type="checkbox" checked={withQuestion} onChange={(e) => onWithQuestion(e.target.checked)} />
+              <span>{WITH_QUESTION[lang] ?? WITH_QUESTION.en}</span>
+            </label>
+          )}
           <ImageOffer image={picture} copied={say.copied} copyFailed={say.copyFailed} share={say.share} themed />
         </div>
       </div>
@@ -217,6 +234,7 @@ const YesNoWheelInner = () => {
   const { playTick, playWin } = useWheelSound();
 
   const [maybe, setMaybe] = useState(false);
+  const [withQuestion, setWithQuestion] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   /** Best of three: chosen for this visit only, played with yes and no. */
   const [bestOf3, setBestOf3] = useState(false);
@@ -425,10 +443,10 @@ const YesNoWheelInner = () => {
     const [paint, ink] = CARD_PAINT[r.answer];
     const card: VerdictCard = {
       kind: "verdict", lang: language, banner: w.cardBanner, paint, ink, kicker: w.cardKicker,
-      question: r.question || undefined, word, score, facts: stampFacts(language, at), site: "realwheelpicker.com", wheel: r.wheel,
+      question: (withQuestion && r.question) || undefined, word, score, facts: stampFacts(language, at), site: "realwheelpicker.com", wheel: r.wheel,
     };
     // (sent with the picture: the question, what the wheel said, the score)
-    return { card, text: [r.question, `${w.cardKicker} ${word}`, score].filter(Boolean).join("\n"), at, glyphs: verdictGlyphs(card) };
+    return { card, text: [withQuestion ? r.question : "", `${w.cardKicker} ${word}`, score].filter(Boolean).join("\n"), at, glyphs: verdictGlyphs(card) };
   };
   const last = past[0];
   const lastImage = useCardImage({ lang: language, build: last ? () => verdictOf(last) : null, draw: drawVerdictCard, copied: say.copied, copyFailed: say.copyFailed, resetKey: last?.id });
@@ -475,6 +493,8 @@ const YesNoWheelInner = () => {
               lang={language}
               say={say}
               image={() => verdictOf(round)}
+              withQuestion={withQuestion}
+              onWithQuestion={setWithQuestion}
               onAgain={spin}
               onFeel={(f) => setFeel(round.id, f)}
               onClose={closeAnswer}
