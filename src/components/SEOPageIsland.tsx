@@ -924,6 +924,14 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     resetDropped();
     try { localStorage.removeItem(`rw_hist_${slug}`); } catch {}
   };
+  // The same list as an official draw (giveaways): in the panel, or on a computer in the board's foot.
+  const officialDraw = (inBoard = false) => (
+    <>
+      {/* (in the board's narrow column its two lines start at the left, as the note under it) */}
+      <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw} style={inBoard ? { textAlign: "start" } : undefined}>{gw.official}</button>
+      <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
+    </>
+  );
   const boardEl = board ? (
     <WorkBoard
       id={`board-${slug}`}
@@ -944,7 +952,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       clearTitle={t.indexClearResults}
       onClear={clearDrawHistory}
       busy={busy}
-      foot={<BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>}
+      foot={
+        <>
+          {isSocial && <p className="text-sm">{officialDraw(true)}</p>}
+          <BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>
+        </>
+      }
     />
   ) : null;
 
@@ -1254,10 +1267,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             </label>
           </fieldset>
           {isSocial && (
-            <p className="text-sm" style={{ marginTop: "0.875rem" }}>
-              <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw}>{gw.official}</button>
-              <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
-            </p>
+            // (with the board, a computer offers it in the board's foot, under the draws)
+            <div className={board ? "is-board-twin" : undefined}>
+              <p className="text-sm" style={{ marginTop: "0.875rem" }}>{officialDraw()}</p>
+            </div>
           )}
             </div>
             <div className="ws-panel-foot">
