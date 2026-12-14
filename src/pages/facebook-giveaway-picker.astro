@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -12,8 +15,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Facebook Giveaway Picker — Free Random Winner Selector";
-const description = "Pick random winners from the comments of a Facebook Page, Group or Event post. Paste the names, draw winners and backups on a visual wheel. Free, no signup.";
+const title = "Facebook Giveaway Picker: Free Comment Picker, No Login";
+const description = "Copy the names of the people who commented on your Page, Group or Event post and paste them: duplicates removed, winners and backups drawn. Free.";
 
 const HOW = [
   "Collect the names of the people who commented on your post, paste them into the box, one per line, and spin to draw a winner. The draw is cryptographically random, visual and recordable: what you need for a Facebook contest your community trusts.",
@@ -57,27 +60,31 @@ const USES = [
   { title: "Several prizes at once", text: "Three winners and two backups in one draw, listed in order on the result." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "Can I require people to share my post to enter?",
-    a: "No. Facebook's promotion rules do not allow making people share a post on their timeline or a friend's to enter, or tag friends to enter. You can ask them to comment or react.",
+    q: "How do I pick a random winner from my Facebook comments?",
+    a: "Open the post, switch the comments from Most relevant to All comments and scroll until every comment has loaded, then copy the commenters' names into the list, one per line. For a big post, paste the name column of a comment-export tool connected to your Page. Repeats are merged, with the count under the list; two entrants with exactly the same name need a number to stay apart. Put your Page admins under Exclude, set the winners and backups, and spin.",
   },
   {
-    q: "How do I see all comments on a large post?",
-    a: "Switch the comment order from Most relevant to All comments (the menu at the top of the comments), then scroll until every comment has loaded. On very large posts, comments load in batches.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Post a screenshot of it with a recording of the spin. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Should I use real names or ask for a specific comment?",
-    a: "Facebook shows people's full names. Asking for a specific comment, like “Drop a gift emoji to enter”, makes valid entries easy to tell apart from unrelated comments. If two entrants have exactly the same name, number them, or the box will merge them into one entry.",
+    q: "Do I have to log in with Facebook? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Can I run giveaways in Facebook Groups?",
-    a: "Yes. Facebook allows promotions on Pages, in Groups and on Events. If the Group is not yours, ask the admins first: many Groups have their own rules about promotions.",
+    q: "Why can't I just paste the link to my post?",
+    a: "This picker does not open links: it reads what you paste, in your browser, so it never needs access to your Page or your profile. Facebook shows full names, not @usernames: copy them one per line, or ask entrants for a specific comment so that valid entries are easy to tell apart.",
   },
   {
-    q: "Can I pick several winners?",
-    a: "Yes. Set the number of winners, and add backups if you want replacements ready: they are drawn in the same spin and listed in order on the result.",
+    q: "What rules must a Facebook giveaway follow?",
+    a: "Facebook's promotion rules do not allow making people share the post or tag friends to enter: ask them to comment or react instead, and say that Facebook does not sponsor or run the giveaway. Pages, Groups and Events can all run one; in a Group that is not yours, ask the admins first.",
+  },
+  {
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Message the winner with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
@@ -88,6 +95,7 @@ const RELATED = [
   { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
   { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
   { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
+  { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
 ];
 
 const jsonLd = {

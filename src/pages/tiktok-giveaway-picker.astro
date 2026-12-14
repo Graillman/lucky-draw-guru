@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -12,8 +15,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "TikTok Giveaway Picker — Free Random Winner";
-const description = "Pick TikTok giveaway winners randomly and fairly. Paste usernames from comments, spin the wheel, record the draw. 100% free.";
+const title = "TikTok Giveaway Picker: Free Comment Picker, No Login";
+const description = "Copy the usernames of the people who commented on your TikTok video and paste them: duplicates removed, winners and backups drawn. Free, no login.";
 
 const HOW = [
   "Collect the usernames from your video's comments, paste them into the box and spin to draw a random winner. The selection is cryptographically random and runs entirely in your browser: the list leaves your device only if you share the wheel.",
@@ -50,31 +53,31 @@ const USES = [
   { title: "Cross-posted giveaways", text: "Running the same giveaway on Instagram? Paste both lists into one box: a name that appears in both is kept once." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I get the usernames from my TikTok comments?",
-    a: "TikTok has no comment export. On a computer, open the video on tiktok.com and copy the commenters' usernames into the box, one per line or separated by commas. A list kept in a spreadsheet pastes in one go, and when the text you paste has each @username on its own line, the box keeps only the usernames.",
+    q: "How do I pick a random winner from my TikTok comments?",
+    a: "TikTok has no comment export: open the video on tiktok.com on a computer and copy the commenters' usernames into the list, one per line, or paste a list kept in a spreadsheet. Repeats are merged and suspected bots set aside, with the count under the list. Set the winners and backups, put your own account under Exclude, start a screen recording and spin.",
   },
   {
-    q: "Can I check that entrants follow me?",
-    a: "The picker cannot see who follows you. Before you announce, look for the winner in your followers list in the TikTok app; if they do not follow you, go to the first backup.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Post the recording of the spin as a new video and tag the winner. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "What about people who commented several times?",
-    a: "The box merges repeated names, so each account is in the draw once, which is what most giveaway rules say. If your rules give extra chances (one entry per comment, bonus entries for a duet), use the <a href=\"/weighted-random-picker\">weighted random picker</a> and give those accounts more weight.",
+    q: "Do I have to log in with TikTok? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Should I announce the winner on TikTok or message them?",
-    a: "Both. Post the recording of the spin as a new video and tag the winner, then message them with a deadline to claim the prize. TikTok only delivers messages that the winner's settings allow, and not everyone checks their tags, so also ask them in the caption to message you.",
+    q: "Why can't I just paste the link to my video?",
+    a: "This picker does not open links: it reads what you paste, in your browser, so it never needs access to your TikTok account. Copy the commenters' usernames from tiktok.com instead; a text with each @username on its own line is cleaned up for you.",
   },
   {
-    q: "What prizes work best for TikTok giveaways?",
-    a: "Cash sent by PayPal or Venmo, gift cards, and products your audience already wants. A physical prize you can show on camera makes the best video. Avoid mystery prizes: on TikTok they look like a scam.",
+    q: "What rules does a TikTok giveaway have to follow?",
+    a: "State them out loud and in the caption: what to comment, the end date, who can enter. If a brand gave you the prize, turn on the content disclosure setting when you post. TikTok Shop is different: its US policies (2026) require TikTok's own LIVE Giveaway feature for giveaways in Shop LIVEs, listings and Shop videos, and third-party draw tools cannot pick those winners. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a text to adapt.",
   },
   {
-    q: "Can I use the wheel for a TikTok Shop giveaway?",
-    a: "Not inside TikTok Shop. TikTok Shop's US policies (2026) say that free giveaways in Shop LIVEs, listings and Shop videos must use TikTok's own LIVE Giveaway feature, and that third-party draw tools cannot pick the winners there. A giveaway on a regular video, outside TikTok Shop, is not covered by that rule. Check the Shop rules of your country before mixing a giveaway with selling.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Message the winner with a deadline, and ask them in the caption to message you too: TikTok only delivers messages that the winner's settings allow. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
@@ -85,6 +88,7 @@ const RELATED = [
   { href: "/twitch-giveaway-picker", title: "Twitch giveaway picker", desc: "Live draws from your chat, with an overlay for OBS." },
   { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
   { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
+  { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
 ];
 
 const jsonLd = {

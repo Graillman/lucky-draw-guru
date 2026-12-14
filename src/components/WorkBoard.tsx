@@ -72,6 +72,13 @@ export interface WorkBoardProps {
   foot?: ReactNode;
   /** A quiet word at the end of the head, after the title (the class whose picks are listed). */
   aside?: ReactNode;
+  /**
+   * A tool that draws its results itself (the giveaway pages: winners, backups,
+   * the stamp, Disqualify): shown in place of the rows and their tools, with
+   * the results' title and `resultsCount`.
+   */
+  results?: ReactNode;
+  resultsCount?: number;
 }
 
 /** A quiet line for the board's foot, drawn like the home's note on where the list is kept. */
@@ -84,14 +91,15 @@ export const BoardNote = ({ children }: { children: ReactNode }) => (
 
 export default function WorkBoard(p: WorkBoardProps) {
   const titleId = `${p.id}-title`;
-  const hasRows = p.rows.length > 0;
+  const hasRows = p.results != null || p.rows.length > 0;
+  const count = p.results != null ? p.resultsCount ?? 0 : p.rows.length;
   return (
     <aside className="ws-board work-board" aria-labelledby={titleId}>
       <div className="ws-board-card">
         <div className="ws-board-head">
           <h2 className="ws-board-title" id={titleId}>
             {hasRows ? p.resultsTitle : p.howTitle}
-            {hasRows && <span className="ws-count">{p.rows.length}</span>}
+            {hasRows && count > 0 && <span className="ws-count">{count}</span>}
           </h2>
           {p.aside}
         </div>
@@ -107,7 +115,7 @@ export default function WorkBoard(p: WorkBoardProps) {
                 <small>{p.waitText}</small>
               </div>
             </>
-          ) : (
+          ) : p.results != null ? p.results : (
             <>
               <ol className="ws-draws" role="list" aria-labelledby={titleId}>
                 {p.rows.map((r) => (

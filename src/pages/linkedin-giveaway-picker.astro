@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -12,8 +15,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "LinkedIn Giveaway Picker: Professional Contest Draws";
-const description = "Pick winners from LinkedIn post comments fairly. Perfect for B2B giveaways, course draws, and event ticket contests. Cryptographically random, no signup.";
+const title = "LinkedIn Giveaway Picker: Free Comment Picker, No Login";
+const description = "Copy the names of the people who commented on your LinkedIn post and paste them: duplicates removed, winners and backups drawn. Free, no login.";
 
 const HOW = [
   "Collect the names of the people who commented on your LinkedIn post, paste them into the box and spin to select a winner. The cryptographic random selection is fair, visible and professional enough for a B2B audience.",
@@ -51,27 +54,31 @@ const USES = [
   { title: "Comment-to-enter discussions", text: "A question about your field, and a prize for one of the people who answered." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "Are giveaways allowed on LinkedIn?",
-    a: "Yes. LinkedIn doesn't prohibit contests or giveaways in posts, and it has no separate contest rules: its User Agreement and Professional Community Policies apply. Keep the post professional and relevant to your industry, and make clear that LinkedIn does not sponsor the giveaway.",
+    q: "How do I pick a random winner from LinkedIn comments?",
+    a: "When the deadline passes, open the post, sort the comments by Most recent and load them all, then copy the names of valid commenters into the list, one per line. Repeats are merged, with the count under the list. Put your colleagues under Exclude, set the winners and backups, and spin.",
   },
   {
-    q: "What prizes work best on LinkedIn?",
-    a: "Professional development resources: books, online courses, conference tickets, software licenses, coaching sessions or consulting time. They attract your target audience, not random giveaway hunters.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. A screenshot of it, or a short recording of the spin, is enough on LinkedIn. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "How do I export LinkedIn comments?",
-    a: "LinkedIn has no comment export, and its User Agreement forbids scraping tools. Most LinkedIn giveaways get fewer than 200 comments, so copying the names by hand is the practical way: paste them into the box, one per line.",
+    q: "Do I have to log in with LinkedIn? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Will a giveaway boost my post's reach?",
-    a: "Don't count on it. LinkedIn treats posts that only ask for likes, comments or tags as engagement bait and may show them to fewer people. A giveaway that asks a real question gets comments that start conversations, which is the point on LinkedIn.",
+    q: "Why can't I just paste the link to my post?",
+    a: "LinkedIn has no comment export, and its User Agreement forbids scraping tools. This picker reads what you paste, in your browser: most LinkedIn giveaways get fewer than 200 comments, so copying the names takes a few minutes.",
   },
   {
-    q: "Can my colleagues take part?",
-    a: "Put them under Exclude: they stay in the list for everyone to see, but cannot win. Many companies leave employees out of their own giveaways, and saying so in the rules avoids awkward questions.",
+    q: "Are giveaways allowed on LinkedIn, and what rules apply?",
+    a: "Yes. LinkedIn has no separate contest rules: its User Agreement and Professional Community Policies apply. Keep the post relevant to your audience, say that LinkedIn does not sponsor the giveaway, and avoid posts that only ask for likes or tags: LinkedIn treats them as engagement bait and may show them to fewer people.",
+  },
+  {
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Message the winner with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
@@ -82,6 +89,7 @@ const RELATED = [
   { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
   { href: "/sweepstakes-picker", title: "Sweepstakes picker", desc: "A list of sweepstakes entrants, drawn on the wheel." },
   { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "Full screen for a meeting or webinar, with a certificate." },
+  { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
 ];
 
 const jsonLd = {

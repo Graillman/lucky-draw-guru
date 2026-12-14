@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -12,8 +15,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Twitch Giveaway Picker: Live Stream Winner Selector";
-const description = "Pick Twitch giveaway winners live on stream. Load subscriber or chat names into the wheel, spin as an OBS overlay. Cryptographically fair, no bot needed.";
+const title = "Twitch Giveaway Picker: Free Chat Raffle Wheel, No Login";
+const description = "Paste the usernames from your chat, Channel Points queue or subscriber list: duplicates removed, winners and backups drawn live on stream. Free.";
 
 const HOW = [
   "Collect viewer names from your chat, your subscriber list or a Channel Points reward, paste them into the box and spin to draw a winner live while your audience watches. Backups are drawn in the same spin, in case the winner has already left.",
@@ -51,27 +54,27 @@ const USES = [
   { title: "Overlay for OBS", text: "The <a href=\"/spin-wheel-widget\">embeddable wheel</a> sits in your scene, without the page around it." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "Can I use the wheel as an OBS overlay?",
-    a: "Yes, with the embeddable wheel. On the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page, type the names (up to 200), copy the link and add it to OBS or Streamlabs as a Browser Source: just the wheel, without this page's header, ads or cookie banner. To spin, open the source's Interact window and click the wheel or press Space. That wheel draws one winner per spin and can take a winner off before the next one.",
+    q: "How do I pick a random winner from my Twitch chat?",
+    a: "Ask viewers to type a keyword such as !enter, then paste the usernames of the people who did, one per line; a chat log copied with its times (12:03 alice: !enter) works too. Chat bots can collect the entries for you, and with Channel Points the reward requests queue lists every viewer who redeemed. Repeats are merged, with the count under the list; then turn on the 3-2-1 countdown and spin on stream.",
   },
   {
-    q: "Is this better than StreamElements or Nightbot giveaway commands?",
-    a: "They do different jobs. A bot is the quickest way to collect entries with a chat command; the wheel turns the draw itself into a moment chat can watch, with backups ready. Many streamers use both: the bot collects, the wheel draws.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Spin live, with the names on screen; the embeddable wheel on the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page works as an OBS browser source. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Can I limit entries to subscribers?",
-    a: "We don't connect to Twitch, so the wheel cannot check who is subscribed. Start from your subscriber list instead, which you can export from your Twitch dashboard, and paste only those usernames. If the export is a spreadsheet, copy the username column.",
+    q: "Do I have to log in with Twitch? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "How do I get the usernames from chat?",
-    a: "Ask viewers to type a keyword such as !enter, then copy the usernames of the people who did. Chat bots such as StreamElements or Nightbot can run the entry for you and show who joined, and with Channel Points the reward requests queue lists every viewer who redeemed. Paste the usernames one per line.",
+    q: "What rules should a Twitch giveaway follow?",
+    a: "Say them on stream and in your chat rules: who can enter, how, and when you will draw. The wheel cannot check who is subscribed: for a subscribers-only giveaway, paste your subscriber list exported from your Twitch dashboard. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a full text to adapt.",
   },
   {
-    q: "Can I build up suspense before the spin?",
-    a: "Turn on the 3-2-1 countdown: the numbers show over the wheel before every spin. Give the draw a title, the prize for example, and it appears above the wheel on stream.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Tell the winner on stream how to reach you and by when. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
@@ -82,6 +85,7 @@ const RELATED = [
   { href: "/spin-wheel-widget", title: "Spin wheel widget", desc: "The overlay wheel: the names in a link, for OBS or a website." },
   { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
   { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "Full screen, a result sealed before the spin, a certificate." },
+  { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
 ];
 
 const jsonLd = {

@@ -21,7 +21,11 @@ import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
 import { BAND_WORDS, FAQ_VISIBLE } from "@/components/bands/bandWords";
-import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
+import { igFromBookmarklet } from "@/lib/instagramComments";
+import { accountKey, sourceFromInstagram, sourceFromNames } from "@/lib/giveawayEntries";
+import { useGiveawayEntries, type GwFunnel } from "@/components/GiveawayEntries";
+import GiveawayResults, { announcement, backupsLeft, giveawayCsv, type GwDraw } from "@/components/GiveawayResults";
+import { giveawayWords, GW_PRESET } from "@/i18n/giveawayWords";
 import { type DrawnOut, isDrawnOut, takeOut, putBack, namesOut } from "@/lib/drawnOut";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import ShareDialog from "@/components/share/ShareDialog";
@@ -37,6 +41,9 @@ import { resultWords } from "@/i18n/resultWords";
 import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, useDroppedCount, type BoardLine } from "@/lib/boardResults";
 import { useClassLists } from "@/components/ClassLists";
 import "@/styles/classes.css";
+// (the giveaway pages: their results take the hub's look; their list, its own)
+import "@/styles/giveaway.css";
+import "@/styles/giveaway-pages.css";
 
 // Same entries, in the same order, with the same weights.
 const sameList = (a: ParticipantEntry[], b: ParticipantEntry[]) =>
@@ -96,6 +103,8 @@ const SOCIAL_SLUGS = new Set([
   'youtube-giveaway-picker', 'discord-giveaway-picker', 'facebook-giveaway-picker',
   'twitch-giveaway-picker', 'reddit-giveaway-picker', 'linkedin-giveaway-picker',
   'snapchat-giveaway-picker',
+  // (a list of entrants rather than comments, with the same draw: winners, backups, exclusions)
+  'sweepstakes-picker',
 ]);
 
 const normAccount = (name: string) => name.trim().replace(/^@+/, '').toLowerCase();
@@ -131,25 +140,15 @@ const BOARD_KIND: Record<string, BoardKind> = {
 /** The recent draws kept with the page (rw_hist_<slug>). */
 const HISTORY_KEPT = 5;
 
-// The giveaway options and the notes about the comments read from Instagram.
-// English and French: the pages that show them exist in these two languages.
+// The giveaway options of the panel; the rest of the giveaway pages' words are
+// in i18n/giveawayWords.ts. English and French: the pages that show them exist in
+// these two languages.
 interface GiveawayUi {
   waiting: string; waitingHint: string; cancel: string;
-  found: (accounts: number, comments: number) => string;
-  extraChances: (n: number) => string;
-  extraOnce: (n: number) => string;
-  hostOut: (name: string) => string;
-  withoutWord: (n: number, word: string) => string;
-  tooFewTags: (n: number, min: number) => string;
-  putBack: string; keepPasted: string; close: string;
   backups: string; backupsTitle: string;
-  tags: string; tagsTitle: string;
-  word: string; wordTitle: string; wordPlaceholder: string;
-  eachComment: string; eachCommentTitle: string;
   exclude: string; excludePlaceholder: string;
   excluded: (n: number) => string;
   countdown: string; countdownTitle: string;
-  official: string; officialHint: string;
   /** The page that runs the same list as a certified draw. */
   officialPath: string;
 }
@@ -158,48 +157,20 @@ const GIVEAWAY_UI: Record<string, GiveawayUi> = {
     waiting: "Waiting for the comments from Instagram…",
     waitingHint: "They appear here as soon as the Instagram tab has read them. Keep that tab open.",
     cancel: "Cancel",
-    found: (a, c) => `${a} ${a === 1 ? "account" : "accounts"} from ${c} Instagram ${c === 1 ? "comment" : "comments"}`,
-    extraChances: (n) => `, ${n} extra ${n === 1 ? "comment counts" : "comments count"} as extra chances`,
-    extraOnce: (n) => `, ${n} extra ${n === 1 ? "comment" : "comments"} from the same accounts counted once`,
-    hostOut: (name) => ` @${name} left out: it published the post.`,
-    withoutWord: (n, word) => ` ${n} ${n === 1 ? "comment does" : "comments do"} not contain “${word}”.`,
-    tooFewTags: (n, min) => ` ${n} ${n === 1 ? "comment tags" : "comments tag"} fewer than ${min} ${min === 1 ? "account" : "accounts"}.`,
-    putBack: "Put it back", keepPasted: "Keep the text as pasted", close: "Close",
     backups: "Backup winners", backupsTitle: "Drawn after the winners, used in order if a winner does not answer.",
-    tags: "Tagged friends required", tagsTitle: "A comment counts only if it tags at least this many other accounts.",
-    word: "Required word", wordTitle: "Only comments containing this word or hashtag count. Capitals and accents do not matter.", wordPlaceholder: "e.g. #giveaway",
-    eachComment: "Each comment is an entry", eachCommentTitle: "Someone who commented three times gets three times the chances. Off: one entry per account.",
     exclude: "Exclude", excludePlaceholder: "@yourbrand, @teammate",
     excluded: (n) => `${n} ${n === 1 ? "account is" : "accounts are"} in the list but cannot win.`,
     countdown: "3-2-1 countdown", countdownTitle: "Shows 3, 2, 1 before each spin. Handy on a stream or in front of a class.",
-    official: "Run it as an official draw, with a certificate",
-    officialHint: "Same list, equal chances, a result sealed before the spin and a link anyone can check.",
     officialPath: "/wheel-spinner-for-presentations",
   },
   fr: {
     waiting: "En attente des commentaires d'Instagram…",
     waitingHint: "Ils s'affichent ici dès que l'onglet Instagram les a lus. Gardez cet onglet ouvert.",
     cancel: "Annuler",
-    found: (a, c) => `${a} ${a > 1 ? "comptes" : "compte"} dans ${c} ${c > 1 ? "commentaires" : "commentaire"} Instagram`,
-    extraChances: (n) => (n > 1
-      ? `, ${n} commentaires supplémentaires comptent comme autant de chances en plus`
-      : `, 1 commentaire supplémentaire compte comme une chance en plus`),
-    extraOnce: (n) => (n > 1
-      ? `, ${n} commentaires supplémentaires des mêmes comptes comptés une seule fois`
-      : `, 1 commentaire supplémentaire du même compte compté une seule fois`),
-    hostOut: (name) => ` @${name} est laissé de côté\u202F: c'est le compte qui a publié.`,
-    withoutWord: (n, word) => ` ${n} ${n > 1 ? "commentaires ne contiennent" : "commentaire ne contient"} pas «\u202F${word}\u202F».`,
-    tooFewTags: (n, min) => ` ${n} ${n > 1 ? "commentaires identifient" : "commentaire identifie"} moins de ${min} ${min > 1 ? "comptes" : "compte"}.`,
-    putBack: "Le remettre", keepPasted: "Garder le texte tel que collé", close: "Fermer",
     backups: "Suppléants", backupsTitle: "Tirés après les gagnants, utilisés dans l'ordre si un gagnant ne répond pas.",
-    tags: "Amis à identifier", tagsTitle: "Un commentaire compte seulement s'il identifie au moins ce nombre d'autres comptes.",
-    word: "Mot obligatoire", wordTitle: "Seuls les commentaires contenant ce mot ou ce hashtag comptent. Majuscules et accents sont ignorés.", wordPlaceholder: "ex. #concours",
-    eachComment: "Une chance par commentaire", eachCommentTitle: "Trois commentaires donnent trois fois plus de chances. Désactivé\u202F: une chance par compte.",
     exclude: "Exclure", excludePlaceholder: "@votremarque, @collegue",
     excluded: (n) => (n > 1 ? `${n} comptes sont dans la liste mais ne peuvent pas gagner.` : `${n} compte est dans la liste mais ne peut pas gagner.`),
     countdown: "Compte à rebours 3-2-1", countdownTitle: "Affiche 3, 2, 1 avant chaque tirage. Pratique en live ou devant une classe.",
-    official: "En faire un tirage officiel, avec certificat",
-    officialHint: "Même liste, chances égales, un résultat scellé avant le lancer et un lien que chacun peut vérifier.",
     officialPath: "/tirage-au-sort-professionnel",
   },
 };
@@ -297,6 +268,10 @@ interface DrawSnapshot {
   anim: "wheel" | "roulette";
   /** The winners leave the list once the draw is done. */
   noRepeat: boolean;
+  /** Giveaway pages: what the paste was, for the stamp of the draw. */
+  gw?: { funnel: GwFunnel | null; comments: Record<string, string>; sample: boolean };
+  /** Giveaway pages: one replacement for a disqualified winner of the draw made at `time`. */
+  replace?: { time: number; name: string; slot: number };
 }
 
 const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections, board = false, classes = false }: SEOPageIslandProps) => {
@@ -398,12 +373,15 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const lastListRef = useRef<ParticipantEntry[]>([]);
   // Edits in the box. Typing or pasting over the whole list starts a new list:
   // the entries drawn out of the old one are not offered back any more.
+  // (a giveaway page's paste hears about the edits made by hand: see useGiveawayEntries)
+  const gwManualRef = useRef<(next: ParticipantEntry[]) => void>(() => {});
   const handleListChange = useCallback((next: ParticipantEntry[]) => {
     const out = drawnOutRef.current;
     if (next.length > 0 && out.length > 0) {
       const known = new Set([...out.map((e) => e.pseudo), ...lastListRef.current.map((p) => p.pseudo)]);
       if (!next.some((p) => known.has(p.pseudo))) setDrawnOut([]);
     }
+    gwManualRef.current(next);
     commitList(next);
   }, [commitList]);
   if (editableList.length > 0) lastListRef.current = editableList;
@@ -450,52 +428,21 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     window.location.href = gw.officialPath + '#w=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   };
 
-  // Instagram: comments read from a pasted post page, and the giveaway's rules.
-  // Changing a rule rebuilds the list from the pasted comments.
-  const [ig, setIg] = useState<{ paste: IgPaste; base: string[]; asPasted: string } | null>(null);
-  const [minTags, setMinTags] = useState(0);
-  const [eachComment, setEachComment] = useState(false);
-  const [keepPostAuthor, setKeepPostAuthor] = useState(false);
-  const [requiredWord, setRequiredWord] = useState("");
-  const [igNoteOpen, setIgNoteOpen] = useState(true);
-  const igOpts = { minTags, includePostAuthor: keepPostAuthor, requiredWord };
-  const igStats = ig ? instagramEntries(ig.paste, igOpts) : null;
-  const handleInstagramPaste = useCallback((paste: IgPaste, base: string[], asPasted: string) => {
-    setIgNoteOpen(true);
-    setIg((prev) => {
-      if (!prev) return { paste, base, asPasted };
-      // Another copy of the post (more comments loaded): add the comments not seen yet.
-      const key = (c: IgComment) => `${c.author.toLowerCase()}\n${c.text}`;
-      const known = new Set(prev.paste.comments.map(key));
-      return {
-        paste: {
-          postAuthor: prev.paste.postAuthor ?? paste.postAuthor,
-          comments: [...prev.paste.comments, ...paste.comments.filter((c) => !known.has(key(c)))],
-        },
-        base: prev.base,
-        asPasted,
-      };
-    });
-  }, []);
-  useEffect(() => {
-    if (!ig) return;
-    const stats = instagramEntries(ig.paste, { minTags, includePostAuthor: keepPostAuthor, requiredWord });
-    const seen = new Set<string>();
-    const list: ParticipantEntry[] = [];
-    for (const line of ig.base) {
-      const k = normAccount(line);
-      if (!k || seen.has(k)) continue;
-      seen.add(k);
-      list.push({ pseudo: line, weight: 1 });
-    }
-    for (const name of stats.names) {
-      const k = normAccount(name);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      list.push({ pseudo: name, weight: eachComment ? stats.commentsPerAccount.get(k) ?? 1 : 1 });
-    }
-    handleListChange(list);
-  }, [ig, minTags, eachComment, keepPostAuthor, requiredWord, handleListChange]);
+  // Giveaway pages: what a paste brought (comments, a page copy, a file), read by
+  // the giveaway hub's engine, and the host's entry rules (components/GiveawayEntries).
+  const gwEntries = useGiveawayEntries({
+    enabled: isSocial,
+    slug,
+    lang: language,
+    list: editableList,
+    isExample: isExampleList(editableList),
+    write: commitList,
+    excluded,
+    busy,
+  });
+  gwManualRef.current = gwEntries.onManualChange;
+  const gwTakeRef = useRef(gwEntries.take);
+  gwTakeRef.current = gwEntries.take;
 
   // Comments sent by the Instagram bookmark (see igBookmarklet): this tab was
   // opened by it at #from-instagram; it says "ready" to the Instagram tab and
@@ -520,7 +467,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       if (!paste) return;
       window.clearInterval(timer);
       setIgWaiting(false);
-      handleInstagramPaste(paste, [], "");
+      gwTakeRef.current(sourceFromInstagram(paste), [], "");
       try {
         history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch {
@@ -533,14 +480,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       window.clearInterval(timer);
       window.removeEventListener("message", onMessage);
     };
-  }, [isSocial, handleInstagramPaste]);
-  const keepIgTextAsPasted = () => {
-    if (!ig) return;
-    const lines = [...new Set(ig.asPasted.split(/[\n,]+/).map((l) => l.trim()).filter(Boolean))];
-    setIg(null);
-    handleListChange(lines.map((pseudo) => ({ pseudo, weight: 1 })));
-  };
-  const wheelMode = ig && eachComment ? "advanced" : mode;
+  }, [isSocial]);
+  // (every comment may count: the wheel weighs each account by its entries)
+  const wheelMode = gwEntries.weighted ? "advanced" : mode;
   // Backup winners, drawn after the winners, in case a winner does not answer.
   const [backups, setBackups] = useState(0);
   const maxBackups = Math.max(0, Math.min(5, eligible.length - 1 - winnersCount));
@@ -628,7 +570,16 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // Social proof counter
   const { globalCount, increment } = useSpinCounter({ withCount: true });
   // Draw history: last 5 results with timestamps
-  const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number }>>([]);
+  // (on a giveaway page each draw also keeps its backups, so that a reload still lists them)
+  const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number; backups?: string[] }>>([]);
+  // Giveaway pages: the draws of this visit in full (what each winner wrote, the
+  // stamp, the replacements), by the time of the draw; Disqualify works on these.
+  const [gwDraws, setGwDraws] = useState<Record<number, GwDraw>>({});
+  const gwDrawsRef = useRef(gwDraws);
+  gwDrawsRef.current = gwDraws;
+  // What a draw or a replacement just said, read out; and a line on the results (nobody left to replace…).
+  const [gwLive, setGwLive] = useState("");
+  const [gwNotice, setGwNotice] = useState("");
   // For the board, the draws of this visit also keep the colour of the winning
   // slice and the backups drawn after the winners (in memory only), and their
   // numbers go on when the oldest of the 5 kept draws is dropped.
@@ -636,6 +587,19 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const { dropped: droppedDraws, onAdd: onDrawAdded, reset: resetDropped } = useDroppedCount();
   const historyLength = useRef(0);
   historyLength.current = drawHistory.length;
+  const drawHistoryRef = useRef(drawHistory);
+  drawHistoryRef.current = drawHistory;
+  // A kept draw rewritten (a giveaway's winner replaced), on the device too.
+  const patchKeptDraw = useCallback((time: number, winnersNow: string[]) => {
+    setDrawHistory((prev) => {
+      const updated = prev.map((e) => (e.time === time ? { ...e, winners: winnersNow } : e));
+      try { localStorage.setItem(`rw_hist_${slug}`, JSON.stringify(updated)); } catch {}
+      return updated;
+    });
+  }, [slug]);
+  const gwWords = giveawayWords(language);
+  const gwWordsRef = useRef(gwWords);
+  gwWordsRef.current = gwWords;
 
   // Resolve page content from translations or fall back to English config props
   const pageT = t.seoPages?.[slug];
@@ -664,7 +628,13 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // taken out by "Remove each winner" must stay on it behind their ticket.
   const [draw, setDraw] = useState<DrawSnapshot | null>(null);
   const ticketOpen = winners.length > 0 && !isSpinning;
-  const shown = draw && (isSpinning || countdown !== null || ticketOpen) ? draw : null;
+  // After a replacement (giveaway pages; no ticket) the wheel keeps the slices it
+  // drew from, its new winner under the pointer, until the list changes or the next spin.
+  const [holdReplace, setHoldReplace] = useState(false);
+  // (by its content: `eligible` is a new array on each render of a page without classes)
+  const eligibleKey = eligible.map((p) => `${p.pseudo}\u0000${p.weight}`).join("\n");
+  useEffect(() => { setHoldReplace(false); }, [eligibleKey]);
+  const shown = draw && (isSpinning || countdown !== null || ticketOpen || (holdReplace && !!draw.replace)) ? draw : null;
   const liveWheel = eligible.length > 0 ? eligible : outCount > 0 || cls.active ? BLANK_WHEEL : pageDefaults;
   const wheelList = shown ? shown.list : liveWheel;
   const wheelAnim = shown ? shown.anim : anim;
@@ -673,8 +643,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const wheelColors = wheelList === BLANK_WHEEL ? BLANK_COLORS : undefined;
 
   // The latest values, for callbacks that run later (a timer, the end of the spin).
-  const latest = useRef({ busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw });
-  latest.current = { busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw };
+  const gwSample = isExampleList(editableList);
+  const latest = useRef({ busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw, gwFunnel: gwEntries.funnel, gwComments: gwEntries.comments, gwSample });
+  latest.current = { busy, canDraw, eligible, winnersCount, backupsUsed, wheelMode, anim, noRepeatOn, countdownEnabled, editableList, draw, gwFunnel: gwEntries.funnel, gwComments: gwEntries.comments, gwSample };
 
   // Countdown: tick down every second, spin at 0
   useEffect(() => {
@@ -712,11 +683,15 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       const at = latest.current;
       setStarting(false);
       if (!at.canDraw) return;
-      setDraw({ list: at.eligible, winners: at.winnersCount, backups: at.backupsUsed, mode: at.wheelMode, anim: at.anim, noRepeat: at.noRepeatOn });
+      setHoldReplace(false);
+      setDraw({
+        list: at.eligible, winners: at.winnersCount, backups: at.backupsUsed, mode: at.wheelMode, anim: at.anim, noRepeat: at.noRepeatOn,
+        ...(isSocial ? { gw: { funnel: at.gwFunnel, comments: at.gwComments, sample: at.gwSample } } : {}),
+      });
       if (at.countdownEnabled) setCountdown(3);
       else setIsSpinning(true);
     }, wait);
-  }, [scrollToWheel]);
+  }, [scrollToWheel, isSocial]);
 
   const [winColor, setWinColor] = useState<string | undefined>();
   const [drawCount, setDrawCount] = useState(0);
@@ -730,6 +705,28 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       setShowConfetti(true);
       if (soundOnRef.current) playFanfare();
     }
+    // A giveaway's replacement for a disqualified winner: it takes the place in
+    // that draw (no ticket: the results say it, and the wheel keeps its slices).
+    if (d?.replace) {
+      setIsSpinning(false);
+      increment();
+      const r = d.replace;
+      const inName = selectedWinners[0];
+      const top = gwDrawsRef.current[r.time];
+      if (!inName || !top) return;
+      const winnersNow = [...top.winners];
+      winnersNow[r.slot] = inName;
+      setGwDraws((m) => ({ ...m, [r.time]: { ...top, winners: winnersNow, out: [...top.out, r.name], replacements: [...top.replacements, { at: Date.now(), out: r.name, in: inName, backup: null, pool: d.list.length }] } }));
+      patchKeptDraw(r.time, winnersNow);
+      setGwLive(`${gwWordsRef.current.liveReplace(inName, r.name)} ${gwWordsRef.current.live(winnersNow)}`);
+      setHoldReplace(true);
+      // (a phone: the results, under the wheel, show who replaces whom)
+      window.setTimeout(() => {
+        const card = document.querySelector(".gwp-phone");
+        if (card && card.getClientRects().length) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 400);
+      return;
+    }
     setWinColor(color);
     setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
@@ -739,8 +736,21 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     const main = selectedWinners.slice(0, d?.winners ?? now.winnersCount);
     if (main.length === 0) return;
     clsRef.current.onDrawn(main, color);
-    const entry = { winners: main, time: Date.now() };
-    drawExtras.current.set(entry.time, { color, backups: d ? selectedWinners.slice(d.winners, d.winners + d.backups) : [] });
+    const backupsDrawn = d ? selectedWinners.slice(d.winners, d.winners + d.backups) : [];
+    const entry = { winners: main, time: Date.now(), ...(d?.gw && backupsDrawn.length > 0 ? { backups: backupsDrawn } : {}) };
+    drawExtras.current.set(entry.time, { color, backups: backupsDrawn });
+    // A giveaway's draw in full: what each winner wrote, the stamp; Disqualify works on it.
+    if (d?.gw) {
+      const gwd: GwDraw = {
+        n: 0, time: entry.time, first: main, winners: main, backups: backupsDrawn, out: [], replacements: [],
+        onWheel: d.list.length, entries: d.list.reduce((t, x) => t + (x.weight || 1), 0),
+        funnel: d.gw.funnel, sample: d.gw.sample, comments: d.gw.comments, live: true,
+        pool: { list: d.list, mode: d.mode },
+      };
+      setGwDraws((m) => ({ ...m, [entry.time]: gwd }));
+      setGwNotice("");
+      setGwLive(gwWordsRef.current.live(main));
+    }
     onDrawAdded(historyLength.current, HISTORY_KEPT);
     setDrawHistory(prev => {
       const updated = [entry, ...prev].slice(0, HISTORY_KEPT);
@@ -757,7 +767,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         setDrawnOut((out) => [...out, ...taken]);
       }
     }
-  }, [slug, increment, commitList, playFanfare, onDrawAdded]);
+  }, [slug, increment, commitList, playFanfare, onDrawAdded, patchKeptDraw]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
 
@@ -790,6 +800,64 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   }, [winners, commitList, handleDraw]);
   const ticketMain = draw ? winners.slice(0, draw.winners) : winners;
   const canRemoveWinners = !!draw && !draw.noRepeat && !cls.active && eligible.filter((p) => !ticketMain.includes(p.pseudo)).length >= 2;
+
+  // Giveaway pages: a winner disqualified (no answer, a rule broken). The other
+  // winners keep their place; the next backup takes this one; with no backup
+  // left, the wheel draws one replacement from the entries of that draw that are
+  // neither a winner, a backup nor disqualified (the stamp writes it down).
+  const gwDisqualify = useCallback((name: string) => {
+    const now = latest.current;
+    if (now.busy) return;
+    const top = drawHistoryRef.current[0];
+    const d = top ? gwDrawsRef.current[top.time] : undefined;
+    if (!d || !d.live) return;
+    const slot = d.winners.findIndex((x) => accountKey(x) === accountKey(name));
+    if (slot < 0) return;
+    const w = gwWordsRef.current;
+    setGwNotice("");
+    const left = backupsLeft(d);
+    if (left.length > 0) {
+      const next = left[0];
+      const winnersNow = [...d.winners];
+      winnersNow[slot] = next;
+      setGwDraws((m) => ({ ...m, [d.time]: { ...d, winners: winnersNow, out: [...d.out, name], replacements: [...d.replacements, { at: Date.now(), out: name, in: next, backup: d.backups.indexOf(next) + 1, pool: 0 }] } }));
+      patchKeptDraw(d.time, winnersNow);
+      setGwLive(`${w.liveReplace(next, name)} ${w.live(winnersNow)}`);
+      return;
+    }
+    const taken = new Set([...d.winners, ...d.backups, ...d.out].map(accountKey));
+    const pool = (d.pool?.list ?? []).filter((p) => !taken.has(accountKey(p.pseudo)));
+    if (pool.length === 0) {
+      const winnersNow = d.winners.filter((_, i) => i !== slot);
+      setGwDraws((m) => ({ ...m, [d.time]: { ...d, winners: winnersNow, out: [...d.out, name] } }));
+      patchKeptDraw(d.time, winnersNow);
+      setGwNotice(w.noneLeft(name));
+      setGwLive(w.noneLeft(name));
+      return;
+    }
+    setWinners([]);
+    setStarting(true);
+    const wait = scrollToWheel();
+    window.setTimeout(() => {
+      setStarting(false);
+      setDraw({ list: pool, winners: 1, backups: 0, mode: d.pool?.mode ?? "simple", anim: latest.current.anim, noRepeat: false, replace: { time: d.time, name, slot } });
+      setIsSpinning(true);
+    }, wait);
+  }, [patchKeptDraw, scrollToWheel]);
+
+  // Giveaway pages: Clear empties the results at once, with a few seconds to take it back.
+  const [gwCleared, setGwCleared] = useState<{ history: typeof drawHistory; draws: Record<number, GwDraw> } | null>(null);
+  useEffect(() => {
+    if (!gwCleared) return;
+    const timer = window.setTimeout(() => setGwCleared(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [gwCleared]);
+  const [gwCopied, setGwCopied] = useState<"ok" | "error" | null>(null);
+  useEffect(() => {
+    if (!gwCopied) return;
+    const timer = window.setTimeout(() => setGwCopied(null), gwCopied === "ok" ? 2000 : 6000);
+    return () => window.clearTimeout(timer);
+  }, [gwCopied]);
 
   // The launch button stays in the page during the spin; when the ticket
   // closes, the focus goes back to it (or, when nothing is left to draw, to
@@ -838,7 +906,11 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       next.push({ pseudo, weight: Number.isFinite(weight) && weight > 0 ? weight : 1 });
     }
     if (next.length === 0) return;
-    setIg(null);
+    if (isSocial && next.every((p) => p.weight === 1)) {
+      const names = list.map((p) => String(p?.pseudo ?? "").trim()).filter(Boolean);
+      gwTakeRef.current(sourceFromNames(names), [], names.join("\n"));
+      return;
+    }
     replaceList(next);
   });
 
@@ -956,21 +1028,75 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     resetDropped();
     try { localStorage.removeItem(`rw_hist_${slug}`); } catch {}
   };
-  // The same list as an official draw (giveaways): in the panel, or on a computer in the board's foot.
+  // The same list as an official draw (giveaways): in the panel, or on a computer in
+  // the board's foot. Said as it is: a certificate link by default; the public proof
+  // page, which saves the draw on the site, only if the host turns it on there.
   const officialDraw = (inBoard = false) => (
     <>
-      {/* (in the board's narrow column its two lines start at the left, as the note under it) */}
-      <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw} style={inBoard ? { textAlign: "start" } : undefined}>{gw.official}</button>
-      <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
+      <span className="gwp-official-ask">{gwWords.officialAsk}</span>{" "}
+      {/* (in the board's narrow column its lines start at the left, as the note under it) */}
+      <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw} style={inBoard ? { textAlign: "start" } : undefined}>{gwWords.officialGo}</button>
+      <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gwWords.officialHint}</span>
     </>
   );
+  // Giveaway pages: the results in full (the hub's view), on the board and, on a phone, under the wheel.
+  const gwViews: GwDraw[] = isSocial ? drawHistory.map((e, i) => {
+    const n = droppedDraws + drawHistory.length - i;
+    const full = gwDraws[e.time];
+    return full ? { ...full, n } : {
+      n, time: e.time, first: e.winners, winners: e.winners, backups: e.backups ?? [], out: [], replacements: [],
+      onWheel: 0, entries: 0, funnel: null, sample: false, comments: {}, live: false,
+    };
+  }) : [];
+  const gwHasResults = isSocial && (drawHistory.length > 0 || !!gwCleared);
+  const clearGiveaway = () => {
+    if (busy || drawHistory.length === 0) return;
+    setGwCleared({ history: drawHistory, draws: gwDraws });
+    clearDrawHistory();
+    setGwDraws({});
+    setGwNotice("");
+    setGwCopied(null);
+    setHoldReplace(false);
+  };
+  const undoGiveawayClear = () => {
+    if (!gwCleared || busy) return;
+    setDrawHistory(gwCleared.history);
+    try { localStorage.setItem(`rw_hist_${slug}`, JSON.stringify(gwCleared.history)); } catch {}
+    setGwDraws(gwCleared.draws);
+    setGwCleared(null);
+  };
+  const copyGiveaway = () => {
+    const d = gwViews[0];
+    if (!d) return;
+    if (!navigator.clipboard) { setGwCopied("error"); return; }
+    navigator.clipboard.writeText(announcement(d, language)).then(() => setGwCopied("ok"), () => setGwCopied("error"));
+  };
+  const gwResults = (where: "board" | "phone") => (
+    <GiveawayResults
+      where={where}
+      lang={language}
+      locale={boardLoc}
+      latest={gwViews[0] ?? null}
+      earlier={gwViews.slice(1).map((v) => ({ n: v.n, time: v.time, label: v.winners.join(", ") || "—", timeText: boardTime(v.time, boardLoc) }))}
+      busy={busy}
+      notice={gwNotice}
+      onDisqualify={gwDisqualify}
+      copied={gwCopied}
+      onCopy={copyGiveaway}
+      onCsv={() => downloadCsv(giveawayCsv(gwViews, language, boardLoc))}
+      onClear={clearGiveaway}
+      cleared={!!gwCleared}
+      onUndo={undoGiveawayClear}
+    />
+  );
+  const gwPreset = GW_PRESET[slug] ?? { key: "sweepstakes" as const, bots: false };
   const boardEl = board ? (
     <WorkBoard
       id={`board-${slug}`}
       howTitle={bw.howTitle}
       resultsTitle={t.indexResultsTab}
-      // (a draw without backups, the sweepstakes: the winner shows up here, as on the home)
-      steps={boardKind === "giveaway" && !isSocial ? [kw.steps[0], kw.steps[1], bw.steps[2]] : kw.steps}
+      // (the giveaway pages: what to copy on that platform, the count, the winners and backups)
+      steps={isSocial ? [gwWords.step1[gwPreset.key], gwPreset.bots ? gwWords.step2 : gwWords.step2Plain, gwWords.step3] : kw.steps}
       waitTitle={t.indexResultsTab}
       waitText={kw.wait ?? t.indexNoResults}
       rows={cls.board?.rows ?? boardRows}
@@ -985,18 +1111,27 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       onClear={cls.board ? cls.board.onClear : clearDrawHistory}
       aside={cls.board?.aside}
       busy={busy}
-      foot={
+      results={gwHasResults ? gwResults("board") : undefined}
+      resultsCount={drawHistory.length}
+      foot={isSocial ? (
         <>
-          {isSocial && <p className="text-sm">{officialDraw(true)}</p>}
-          <BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>
+          <p className="text-sm">{officialDraw(true)}</p>
+          <BoardNote>
+            {gwWords.trust}
+            {gwWords.trustHref && <>{" "}<a className="link-ink" href={gwWords.trustHref}>{gwWords.trustLink}</a></>}
+          </BoardNote>
         </>
-      }
+      ) : (
+        <BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>
+      )}
     />
   ) : null;
 
   return (
     <div>
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
+      {/* Giveaway pages: what a draw or a replacement gave, read out */}
+      {isSocial && <p className="sr-only" aria-live="polite" aria-atomic="true">{gwLive}</p>}
       {shareOpen && (
         <ShareDialog
           open
@@ -1072,6 +1207,21 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             )}
           </section>
 
+          {/* Giveaway pages on a phone: the results under the wheel and its button (a computer has them on the board) */}
+          {board && gwHasResults && (
+            <section className="gw-phone gwp-phone" aria-labelledby={`gwp-phone-${slug}`}>
+              <div className="ws-board-card gw-phone-card">
+                <div className="ws-board-head">
+                  <h2 className="ws-board-title" id={`gwp-phone-${slug}`}>
+                    {gwWords.results}
+                    {drawHistory.length > 0 && <span className="ws-count">{drawHistory.length}</span>}
+                  </h2>
+                </div>
+                <div className="ws-board-body">{gwResults("phone")}</div>
+              </div>
+            </section>
+          )}
+
           <aside className="ws-panel">
             {/* With the board, a computer names the list in a head, the twin of the board's */}
             {board && (
@@ -1093,39 +1243,21 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             mode={mode}
             participants={editableList}
             onParticipantsChange={handleListChange}
-            smartPaste={isSocial}
             exampleList={isExampleList(editableList)}
-            onInstagramPaste={isSocial ? handleInstagramPaste : undefined}
+            onSmartPaste={isSocial ? gwEntries.onSmartPaste : undefined}
             disabled={busy}
             examples={propDefaults?.map((p) => p.pseudo)}
           />
           )}
-          {igWaiting && !ig && (
+          {igWaiting && !gwEntries.hasSource && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
               <p><span className="font-semibold">{gw.waiting}</span> {gw.waitingHint}</p>
               <button type="button" className="mt-1 underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgWaiting(false)}>{gw.cancel}</button>
             </div>
           )}
-          {ig && igStats && igNoteOpen && (
-            <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
-              <p>
-                <span className="font-semibold">{gw.found(igStats.names.length, ig.paste.comments.length)}</span>
-                {igStats.repeats > 0 && (eachComment ? gw.extraChances(igStats.repeats) : gw.extraOnce(igStats.repeats))}.
-                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && gw.hostOut(ig.paste.postAuthor)}
-                {requiredWord.trim() && igStats.withoutWord > 0 && gw.withoutWord(igStats.withoutWord, requiredWord.trim())}
-                {minTags > 0 && igStats.tooFewTags > 0 && gw.tooFewTags(igStats.tooFewTags, minTags)}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                {ig.paste.postAuthor && !keepPostAuthor && igStats.hostComments > 0 && (
-                  <button type="button" className="font-semibold underline underline-offset-2 disabled:opacity-50" disabled={busy} onClick={() => setKeepPostAuthor(true)}>{gw.putBack}</button>
-                )}
-                {ig.asPasted && (
-                  <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={busy} onClick={keepIgTextAsPasted}>{gw.keepPasted}</button>
-                )}
-                <button type="button" className="underline underline-offset-2 text-muted-foreground hover:text-foreground" onClick={() => setIgNoteOpen(false)}>{gw.close}</button>
-              </div>
-            </div>
-          )}
+          {/* What the paste brought, and why some of it is not on the wheel; or how to copy the comments of a pasted link */}
+          {gwEntries.linkNote}
+          {gwEntries.funnelBox}
           {/* Only when this page really has a list saved (an untouched example is not saved). */}
           {sharedMissing && <p className="text-sm text-destructive" role="status">{sw.missing}</p>}
           {isLoaded && participants.length > 0 && !isExampleList(participants) && (
@@ -1242,38 +1374,6 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                     <button type="button" onClick={() => setBackups(Math.min(maxBackups, backupsUsed + 1))} disabled={backupsUsed >= maxBackups} aria-label="+1">+</button>
                   </div>
                 </div>
-                {ig && (
-                  <>
-                    <div className="opt-row">
-                      <span className="opt-label" id="tags-label" title={gw.tagsTitle}>{gw.tags}</span>
-                      <div className="stepper" role="group" aria-labelledby="tags-label">
-                        <button type="button" onClick={() => setMinTags(Math.max(0, minTags - 1))} disabled={minTags <= 0} aria-label="−1">−</button>
-                        <output className="stepper-value" aria-live="polite">{minTags}</output>
-                        <button type="button" onClick={() => setMinTags(Math.min(5, minTags + 1))} disabled={minTags >= 5} aria-label="+1">+</button>
-                      </div>
-                    </div>
-                    <div className="opt-row">
-                      <label htmlFor="ig-word" className="opt-label" title={gw.wordTitle}>{gw.word}</label>
-                      <input
-                        id="ig-word"
-                        value={requiredWord}
-                        onChange={(e) => setRequiredWord(e.target.value)}
-                        placeholder={gw.wordPlaceholder}
-                        maxLength={40}
-                        className="opt-input"
-                      />
-                    </div>
-                    <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={gw.eachCommentTitle}>
-                      <span className="opt-label">{gw.eachComment}</span>
-                      <input
-                        type="checkbox"
-                        className="switch"
-                        checked={eachComment}
-                        onChange={(e) => setEachComment(e.target.checked)}
-                      />
-                    </label>
-                  </>
-                )}
                 <div className="opt-row">
                   <label htmlFor="exclude-accounts" className="opt-label">{gw.exclude}</label>
                   <input
@@ -1290,6 +1390,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                     {gw.excluded(excludedCount)}
                   </p>
                 )}
+                {gwEntries.rulesRows}
               </>
             )}
             <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={COUNTDOWN_UI[language]?.title ?? gw.countdownTitle}>
@@ -1344,7 +1445,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         </div>
       )}
       {/* Recent draws on this device (with the board, a computer shows them there) */}
-      {!cls.active && drawHistory.length > 0 && (
+      {!cls.active && drawHistory.length > 0 && !(isSocial && board) && (
         <div className={`draw-log${board ? " is-board-twin" : ""}`} style={{ marginTop: "2.5rem" }}>
           <div className="draw-log-head">
             <span>{historyUi.title}</span>

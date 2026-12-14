@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -12,8 +15,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Reddit Giveaway Picker: Transparent Subreddit Draws";
-const description = "Pick random winners from the commenters of a Reddit thread. Paste the usernames, draw winners and backups, post the spin as proof. Free, no signup.";
+const title = "Reddit Giveaway Picker: Free Comment Picker, No Login";
+const description = "Copy the usernames of the people who commented on your Reddit thread and paste them: duplicates removed, winners and backups drawn. Free, no login.";
 
 const HOW = [
   "Collect the usernames from your post's comments, paste them into the box and spin to pick a random winner. The draw uses your browser's cryptographic random generator, so every commenter on the list has exactly the same chance.",
@@ -50,27 +53,31 @@ const USES = [
   { title: "Brand giveaways", text: "A product giveaway, agreed with the moderators before you post it." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I prevent alt account entries?",
-    a: "Set minimum requirements in your rules, such as an account age of 30 to 90 days, 50 to 100 karma and prior activity in the subreddit, and check the winner's profile against them before you announce: the picker does not see accounts. This won't stop determined cheaters, but it filters out casual alts.",
+    q: "How do I pick a random winner from Reddit comments?",
+    a: "When the deadline passes, sort the comments by New and expand every collapsed reply (old.reddit.com makes long threads easier), then paste the commenters' usernames into the list, one per line. Repeats are merged, with the count under the list. Put yourself and the moderators under Exclude, set the winners and backups, and spin.",
   },
   {
-    q: "Can I run giveaways in any subreddit?",
-    a: "No. Each subreddit has its own rules, and many prohibit self-promotion and giveaways. Always check the sidebar and contact the moderators before posting.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Upload the recording of the spin to the thread. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "How do I announce the winner?",
-    a: "Edit your post (if it's a text post) with the winner's username and a link to the recording of the spin, comment in the thread mentioning u/username, and message the winner with a deadline to answer.",
+    q: "Do I have to log in with Reddit? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Can upvotes count as entries?",
-    a: "No. Offering a chance to win in exchange for upvotes is vote manipulation, which Reddit's rules forbid, and votes are anonymous, so you could not check them anyway. Make a comment the entry.",
+    q: "Why can't I just paste the link to my thread?",
+    a: "This picker does not open links: it reads what you paste, in your browser. For a very large thread, Reddit's API, for example with the PRAW Python library, can list every commenter: paste its username column.",
   },
   {
-    q: "Can I draw several winners from one thread?",
-    a: "Yes. Set the number of winners, and add backups for anyone who doesn't answer: they are drawn in the same spin and listed in order. Each username is in the list once, so nobody can win twice.",
+    q: "What rules must a Reddit giveaway follow?",
+    a: "Each subreddit's own: many forbid giveaways or self-promotion, so read the sidebar and ask the moderators first. Upvotes cannot be entries: offering a chance to win for votes is vote manipulation, which Reddit forbids. Against alt accounts, set a minimum account age and karma in your rules and check the winner's profile: the picker does not see accounts.",
+  },
+  {
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Edit your post with the winner's username, mention u/username in the thread and message them with a deadline. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
@@ -81,6 +88,7 @@ const RELATED = [
   { href: "/youtube-giveaway-picker", title: "YouTube giveaway picker", desc: "Paste the comments of a video, @usernames are picked out." },
   { href: "/giveaway-picker", title: "Giveaway picker", desc: "Comments from any platform, with keyword and tag filters." },
   { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A result sealed before the spin, and a certificate anyone can check." },
+  { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
 ];
 
 const jsonLd = {
