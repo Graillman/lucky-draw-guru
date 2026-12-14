@@ -802,79 +802,134 @@ main:focus {
 }
 
 /* ============================================================================
- * Contenu sous l'outil : explications, autres roues, questions
- * Parti pris : la roue est le seul objet spectaculaire de la page. Ici tout est
- * typographie et alignement, sans boîte autour de chaque paragraphe. Seules
- * couleurs vives : les petites roues qui montrent chaque outil.
+ * Contenu sous l'outil : explications, autres roues, questions ("bands")
+ * The page has one vertical axis, the wheel's. Every section under the tool
+ * stands on it: one column of one width (--band-w), the heading centred above
+ * its content, the same space above and below each section, and one section
+ * in two painted across the whole width of the window. Inside a section a
+ * paragraph keeps one start-aligned axis, 60-75 characters wide, in a block
+ * centred on the page; a grid fills its rows and centres the last one, so it
+ * never leaves a hole (the number of columns follows the number of items).
  * ========================================================================= */
+:root {
+  --band-w: 64rem;
+  --band-measure: 33rem; /* 60-75 characters of a 16 px paragraph */
+  --band-tint: #e8eef9;
+}
+.dark { --band-tint: hsl(230 16% 12%); }
+/* On a themed scene that is dark on its own (the wrapper carries .dark, not
+   the page), a painted band lets the scene show through instead of a slab. */
+:not(html).dark,
+.page-body.on-dark { --band-tint: rgb(255 255 255 / 0.06); }
 .page-body {
   max-width: 72rem;
   margin: 0 auto;
   padding: 4rem 1rem 6rem;
 }
-.band + .band,
-.band.band-ruled {
-  margin-top: 4rem;
-  padding-top: 4rem;
-  border-top: 1px solid hsl(var(--border));
-}
-/* One band in two is painted (full width, behind the text). */
-.band.is-tinted {
+/* A page made of sections: they carry their own space. */
+.page-body:has(> .band:first-child) { padding-top: 0; }
+.page-body:has(> .band:last-child) { padding-bottom: 0; }
+.band {
   position: relative;
   isolation: isolate;
-  border-top: 0 !important;
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-block: clamp(3rem, 1.75rem + 3.25vw, 4.5rem);
 }
-.band.is-tinted::before {
+.band > * {
+  max-width: var(--band-w);
+  margin-inline: auto;
+}
+.band > * + * { margin-top: 2rem; }
+/* One band in two is painted, from one edge of the window to the other. */
+.band.is-tinted::before,
+.page-body > .band:nth-child(even of .band)::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 calc(50% - 50vw);
-  background: var(--band-tint, #e8eef9);
+  background: var(--band-tint);
 }
-.dark .band.is-tinted::before { background: hsl(230 16% 12%); }
-/* On a themed scene that is dark on its own (the wrapper carries .dark, not
-   the page), a painted band lets the scene show through instead of a slab. */
-:not(html).dark .band.is-tinted::before { background: rgb(255 255 255 / 0.06); }
-.band.is-tinted + .band { border-top: 0; }
+/* In a page of sections the alternation decides, not the page's own choice. */
+.page-body > .band:nth-child(odd of .band)::before { content: none; }
 .band.is-tinted.tint-gold { --band-tint: #fdf3dc; }
 .band.is-tinted.tint-jade { --band-tint: #e3f3ec; }
+.dark .band.is-tinted:is(.tint-gold, .tint-jade) { --band-tint: hsl(230 16% 12%); }
+.page-body > .band:is(.tint-gold, .tint-jade) { --band-tint: inherit; }
 .band-title {
-  max-width: 24ch;
+  max-width: var(--band-w);
+  margin-inline: auto;
   font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.125rem);
-  line-height: 1.12;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.022em;
   color: hsl(var(--foreground));
+  text-align: center;
   text-wrap: balance;
 }
 .band-lede {
-  margin-top: 0.875rem;
-  max-width: 40ch;
+  max-width: 40rem;
+  margin-inline: auto;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: hsl(var(--muted-foreground));
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
 }
-/* Titre à gauche, contenu à droite : un axe fort au lieu d'une grille de cartes. */
-.band-split {
-  display: grid;
-  gap: 2rem;
+.band > .band-lede,
+.band-title + .band-lede { margin-top: 0.75rem; }
+/* The old "title left, text right" sections: now one column like the others. */
+.band-split { display: block; }
+.band-split > div:first-child { max-width: var(--band-w); }
+
+/* A block of text: centred on the page, its lines on one start-aligned axis,
+   60-75 characters. A block shorter than a line keeps its own width, so that
+   it is centred as well. */
+.band :is(.band-prose, .band-note),
+.band > p:not([class]) {
+  width: fit-content;
+  max-width: min(100%, var(--band-measure));
+  margin-inline: auto;
 }
-@media (min-width: 900px) {
-  .band-split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 4rem;
-    align-items: start;
-  }
+.band > p:not([class]) { text-align: center; }
+.band > .facts:not(.facts-cols),
+.band > .faq,
+.band-split > .faq {
+  width: 100%;
+  max-width: min(100%, var(--band-measure));
+  margin-inline: auto;
+}
+
+/* Rows of items (steps, facts, tools, links): flex rows whose last row is
+   centred, the number of columns chosen from the number of items so that no
+   row is left with a hole: 3 → 3, 4 → 4 (2 × 2 on a tablet), 5 → 3 + 2,
+   6 → 3 × 2, 7 → 4 + 3, 8 → 4 × 2, 9 → 3 × 3… */
+:is(.steps, .facts-cols, .tool-list, .link-list) {
+  --cols: 1;
+  --gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--row-gap, 1.5rem) var(--gap);
+}
+:is(.steps, .facts-cols, .tool-list, .link-list) > * {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  :is(.steps, .facts-cols, .tool-list, .link-list) { --cols: 2; }
+  :is(.steps, .facts-cols, .tool-list, .link-list):has(> :only-child) { --cols: 1; }
+}
+@media (min-width: 768px) {
+  :is(.steps, .facts-cols, .tool-list, .link-list):is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(5)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) { --cols: 3; }
+}
+@media (min-width: 1024px) {
+  :is(.steps, .facts-cols, .tool-list, .link-list):is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(7)), :has(> :last-child:nth-child(8)), :has(> :last-child:nth-child(10)), :has(> :last-child:nth-child(11)), :has(> :last-child:nth-child(12)), :has(> :last-child:nth-child(14)), :has(> :last-child:nth-child(15)), :has(> :last-child:nth-child(16)), :has(> :last-child:nth-child(19)), :has(> :last-child:nth-child(20))) { --cols: 4; }
+  :is(.steps, .facts-cols, .tool-list, .link-list):is(:has(> :last-child:nth-child(17)), :has(> :last-child:nth-child(18))) { --cols: 3; }
+  :is(.steps, .facts-cols, .tool-list, .link-list):has(> :last-child:nth-child(13)) { --cols: 5; }
 }
 
 /* Étapes : une vraie suite, donc de vrais numéros, dans le caractère de la roue. */
 .steps {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 2.25rem;
+  margin-top: 2rem;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -918,10 +973,6 @@ main:focus {
   text-wrap: pretty;
 }
 @media (min-width: 768px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem;
-  }
   .steps > li {
     display: block;
   }
@@ -976,9 +1027,9 @@ main:focus {
 }
 /* Variante en colonnes, pour quatre affirmations courtes. */
 .facts-cols {
-  display: grid;
-  gap: 1.75rem 2.5rem;
-  margin-top: 2.25rem;
+  --gap: 2.5rem;
+  --row-gap: 1.75rem;
+  margin-top: 2rem;
 }
 .facts-cols > * {
   padding: 1rem 0 0;
@@ -991,13 +1042,7 @@ main:focus {
 .facts-cols > *:nth-child(4n + 2) { border-top-color: var(--amber); }
 .facts-cols > *:nth-child(4n + 3) { border-top-color: var(--sky); }
 .facts-cols > *:nth-child(4n) { border-top-color: var(--emerald); }
-@media (min-width: 640px) {
-  .facts-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .facts-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .facts-cols.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+
 
 /* Lien dans le texte : encre soulignée, pas de bleu ni de flèche. */
 .link-ink {
@@ -1013,15 +1058,9 @@ main:focus {
 
 /* Les outils : chaque lien montre sa roue en petit. */
 .tool-list {
-  display: grid;
-  gap: 1.75rem 2.5rem;
-  margin-top: 2.25rem;
-}
-@media (min-width: 640px) {
-  .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .tool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  --gap: 2.5rem;
+  --row-gap: 1.75rem;
+  margin-top: 2rem;
 }
 .tool {
   display: flex;
@@ -1031,6 +1070,11 @@ main:focus {
   border-radius: 12px;
   outline-offset: 6px;
 }
+/* in a narrow column a long word (German, Russian…) breaks instead of
+   pushing the row out of the page */
+.tool > :not(.mini-wheel) { min-width: 0; }
+.tool-name,
+.tool-desc { overflow-wrap: anywhere; hyphens: auto; }
 .tool-name {
   display: block;
   font-size: 1.0625rem;
@@ -1091,15 +1135,9 @@ main:focus {
 
 /* Liste de liens simple (cas d'usage, tous les outils). */
 .link-list {
-  display: grid;
-  gap: 1.25rem 2.5rem;
-  margin-top: 2.25rem;
-}
-@media (min-width: 640px) {
-  .link-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .link-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  --gap: 2.5rem;
+  --row-gap: 1.25rem;
+  margin-top: 2rem;
 }
 .link-list a {
   display: block;
@@ -3288,6 +3326,8 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   max-width: none;
   padding: 1rem 0 2.5rem;
 }
+.page-body.is-inset:has(> .band:first-child) { padding-top: 0; }
+.page-body.is-inset:has(> .band:last-child) { padding-bottom: 0; }
 /* On a themed page with a dark background (party, fantasy, Harry Potter…):
    the same sections in light ink. */
 .page-body.on-dark {
@@ -3301,7 +3341,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 /* Paragraphs beside a band title. */
 /* A note under a band: sources, limits of what the page says. */
 .band-note {
-  max-width: 68ch;
   margin-top: 2rem;
   font-size: 0.875rem;
   line-height: 1.65;
@@ -3309,7 +3348,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 .band-prose > * + * { margin-top: 1rem; }
 .band-prose p {
-  max-width: 64ch;
   font-size: 1rem;
   line-height: 1.7;
   color: hsl(var(--muted-foreground));
@@ -3333,14 +3371,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   border-radius: 5px;
   background: hsl(var(--foreground) / 0.06);
   color: hsl(var(--foreground));
-}
-/* Column counts chosen so that no line ends with one orphan. */
-@media (min-width: 1024px) {
-  .facts-cols.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-}
-@media (min-width: 768px) {
-  .steps.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .facts p a { color: hsl(var(--foreground)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
