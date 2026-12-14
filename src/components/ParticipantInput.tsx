@@ -8,8 +8,6 @@ import {
   ArrowUpAZ, ArrowDownAZ, ArrowDownZA, Shuffle, RotateCcw
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { analyzePaste } from "@/lib/extractHandles";
-import type { IgPaste } from "@/lib/instagramComments";
 import { EXTRA_UI } from "@/i18n/extra";
 import ImportListButton from "@/components/ImportListButton";
 import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@/lib/sheetLink";
@@ -20,16 +18,6 @@ export interface ParticipantEntry {
   pseudo: string;
   weight: number;
 }
-
-// Report shown after a page copy was cleaned up into a list of @usernames.
-const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: number) => string; host: (h: string) => string; postAuthor: (h: string) => string; putBack: string; keepRaw: string; dismiss: string }> = {
-  en: { found: n => `${n} accounts found`, repeats: n => `${n} ${n === 1 ? "repeat" : "repeats"} removed`, host: h => `${h} left out: it appears on every reply, it is probably the host.`, postAuthor: h => `${h} left out: it published the post.`, putBack: "Put it back", keepRaw: "Keep the text as pasted", dismiss: "Close" },
-  fr: { found: n => `${n} comptes trouvés`, repeats: n => `${n} ${n === 1 ? "doublon retiré" : "doublons retirés"}`, host: h => `${h} mis de côté : il apparaît sur chaque réponse, c'est sans doute l'organisateur.`, postAuthor: h => `${h} mis de côté : c'est l'auteur de la publication.`, putBack: "Le remettre", keepRaw: "Garder le texte collé tel quel", dismiss: "Fermer" },
-  es: { found: n => `${n} cuentas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida eliminada" : "repetidas eliminadas"}`, host: h => `${h} se ha dejado fuera: aparece en cada respuesta, seguramente es el organizador.`, postAuthor: h => `${h} se ha dejado fuera: es el autor de la publicación.`, putBack: "Volver a añadirla", keepRaw: "Mantener el texto tal cual", dismiss: "Cerrar" },
-  pt: { found: n => `${n} contas encontradas`, repeats: n => `${n} ${n === 1 ? "repetida removida" : "repetidas removidas"}`, host: h => `${h} ficou de fora: aparece em todas as respostas, provavelmente é o organizador.`, postAuthor: h => `${h} ficou de fora: é o autor da publicação.`, putBack: "Voltar a incluir", keepRaw: "Manter o texto como foi colado", dismiss: "Fechar" },
-  it: { found: n => `${n} account trovati`, repeats: n => `${n} ${n === 1 ? "doppione rimosso" : "doppioni rimossi"}`, host: h => `${h} escluso: compare in ogni risposta, probabilmente è l'organizzatore.`, postAuthor: h => `${h} escluso: è l'autore del post.`, putBack: "Rimettilo", keepRaw: "Tieni il testo così com'è", dismiss: "Chiudi" },
-  de: { found: n => `${n} Konten gefunden`, repeats: n => `${n} ${n === 1 ? "Doppelung entfernt" : "Doppelungen entfernt"}`, host: h => `${h} weggelassen: erscheint bei jeder Antwort, vermutlich der Veranstalter.`, postAuthor: h => `${h} weggelassen: hat den Beitrag veröffentlicht.`, putBack: "Wieder aufnehmen", keepRaw: "Text so lassen wie eingefügt", dismiss: "Schließen" },
-};
 
 // Shown for a few seconds after "clear all", so a slip of the finger does not
 // cost a 200-name list.
@@ -115,12 +103,14 @@ interface ParticipantInputProps {
   mode: "simple" | "advanced";
   participants: ParticipantEntry[];
   onParticipantsChange: (participants: ParticipantEntry[]) => void;
-  /** Giveaway pages: a page copied as is (X reposts, YouTube comments…) becomes a list of @usernames. */
-  smartPaste?: boolean;
+  /**
+   * Giveaway pages: a paste goes to the page first (lib/giveawayEntries reads
+   * comments, page copies, a post's link); it answers true when it took it,
+   * with `base`, the names of the box that the paste does not replace.
+   */
+  onSmartPaste?: (raw: string, base: string[]) => boolean;
   /** The box shows example names: a pasted list replaces them instead of joining them. */
   exampleList?: boolean;
-  /** An Instagram post page was pasted: the page applies its giveaway rules (tags, one entry per comment). */
-  onInstagramPaste?: (paste: IgPaste, base: string[], asPasted: string) => void;
   /** In a workspace panel: the tools sit above the list and the list fills the panel's height. */
   fill?: boolean;
   /** While a draw runs: the list can be read and copied, not changed (every tool is off). */
@@ -136,7 +126,7 @@ interface ParticipantInputProps {
   panel?: boolean;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste = false, exampleList = false, onInstagramPaste, fill = false, disabled = false, examples, panel = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
@@ -165,10 +155,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   };
   const [textareaValue, setTextareaValue] = useState("");
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
-  const px = PASTE_TEXT[language] ?? PASTE_TEXT.en;
-  const [pasteReport, setPasteReport] = useState<{
-    found: number; duplicates: number; host: string | null; restore: string; postAuthor?: boolean;
-  } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");
   const singleInputRef = useRef<HTMLInputElement>(null);
@@ -203,7 +189,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     const text = e.target.value;
     setTextareaValue(text);
     setUndoList(null); // typing again means the cleared list is no longer wanted
-    setPasteReport(null); // and so is the choice offered after a paste
     const parsed = parseParticipants(text);
     emit(parsed);
   }, [parseParticipants, emit, disabled]);
@@ -233,7 +218,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
   const loadSheet = useCallback(async (link: string) => {
     if (disabledRef.current) return;
     const run = ++sheetRun.current;
-    setPasteReport(null);
     setUndoList(null);
     setSheet({ link, state: "loading", count: 0 });
     const result = await readSheet(link);
@@ -250,9 +234,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     try { localStorage.removeItem(sheetKey()); } catch { /* private mode */ }
   }, []);
 
-  // A pasted page copy becomes a clean list of @usernames (see extractHandles),
-  // with a way back to the text as pasted. A list pasted over the example
-  // names replaces them.
+  // A list pasted over the example names replaces them. On a giveaway page the
+  // page reads the paste first (comments, a page copy, a post's link).
   const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
     if (disabled) return;
     const raw = e.clipboardData.getData("text/plain");
@@ -269,40 +252,28 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
     // What stays in the box: the names outside the selection the paste replaces.
     const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
     const base = exampleList ? [] : kept.split(SEPARATORS).map(l => l.trim()).filter(Boolean);
+    if (onSmartPaste?.(raw, base)) {
+      e.preventDefault();
+      setUndoList(null);
+      return;
+    }
     // Cells copied from Excel or Google Sheets arrive separated by tabs: one
     // entry per row (the name column), not one per cell.
     if (raw.includes("\t")) {
       const rows = parseListText(raw).map(r => r.pseudo.replace(/\s*[,;]\s*/g, ' ')).filter(Boolean);
       if (rows.length > 0) {
         e.preventDefault();
-        setPasteReport(null);
         const seen = new Set(base.map(l => l.toLowerCase()));
         const added = rows.filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
         applyText([...base, ...added].join("\n"));
         return;
       }
     }
-    const analysis = smartPaste ? analyzePaste(raw) : null;
-    if (analysis?.instagram && onInstagramPaste) {
-      e.preventDefault();
-      setPasteReport(null);
-      // The bookmark's data is not text anyone would keep: no way back to it.
-      onInstagramPaste(analysis.instagram, base, /^\s*\{/.test(raw) ? "" : asPasted);
-      return;
-    }
-    if (analysis) {
-      e.preventDefault();
-      const seen = new Set(base.map(l => l.toLowerCase()));
-      const added = analysis.handles.filter(h => !seen.has(h.toLowerCase()));
-      applyText([...base, ...added].join("\n"));
-      setPasteReport({ found: analysis.handles.length, duplicates: analysis.duplicates, host: analysis.likelyHost, restore: asPasted, postAuthor: !!analysis.instagram });
-      return;
-    }
     if (exampleList && /\S\s*[\n,;]\s*\S/.test(raw)) {
       e.preventDefault();
       applyText(asPasted);
     }
-  }, [smartPaste, exampleList, applyText, onInstagramPaste, disabled, loadSheet]);
+  }, [exampleList, applyText, onSmartPaste, disabled, loadSheet]);
 
   const sheetLine = sheet && (
     <div className="sheet-line" role="status">
@@ -320,26 +291,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
           <button type="button" disabled={disabled} className="sheet-line-main" onClick={() => void loadSheet(sheet.link)}>{sx.refresh}</button>
         )}
         <button type="button" onClick={unlinkSheet}>{sheet.state === "published" ? sx.dismiss : sx.unlink}</button>
-      </div>
-    </div>
-  );
-
-  const pasteReportLine = pasteReport && (
-    <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
-      <p>
-        <span className="font-semibold">{px.found(pasteReport.found)}</span>
-        {pasteReport.duplicates > 0 && <>, {px.repeats(pasteReport.duplicates)}</>}.
-        {pasteReport.host && <> {pasteReport.postAuthor ? px.postAuthor(pasteReport.host) : px.host(pasteReport.host)}</>}
-      </p>
-      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-        {pasteReport.host && (
-          <button type="button" disabled={disabled} className="font-semibold underline underline-offset-2 disabled:opacity-40" onClick={() => {
-            applyText(textareaValue ? `${textareaValue}\n${pasteReport.host}` : pasteReport.host!);
-            setPasteReport({ ...pasteReport, host: null });
-          }}>{px.putBack}</button>
-        )}
-        <button type="button" disabled={disabled} className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => { applyText(pasteReport.restore); setPasteReport(null); }}>{px.keepRaw}</button>
-        <button type="button" disabled={disabled} className="underline underline-offset-2 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => setPasteReport(null)}>{px.dismiss}</button>
       </div>
     </div>
   );
@@ -690,7 +641,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
         {capLine}
         {panelTools}
         {sheetLine}
-        {pasteReportLine}
       </section>
     );
   }
@@ -716,7 +666,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
 
         {!fill && toolsRow}
         {sheetLine}
-        {pasteReportLine}
       </section>
     );
   }
@@ -740,7 +689,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, smartPaste
       {capLine}
       {panel ? panelTools : toolsRow}
       {sheetLine}
-      {pasteReportLine}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
         <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
