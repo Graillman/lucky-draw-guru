@@ -9,6 +9,7 @@ import ParticipantInput from "@/components/ParticipantInput";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
+import type { CardWheel } from "@/lib/shareCard";
 import { Roulette } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
@@ -694,10 +695,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   }, [scrollToWheel, isSocial]);
 
   const [winColor, setWinColor] = useState<string | undefined>();
+  // The wheel as it stopped: the ticket's image card draws it (not on the giveaway pages).
+  const [winStop, setWinStop] = useState<CardWheel | undefined>();
   const [drawCount, setDrawCount] = useState(0);
   // Told the winner when a vertical video is being filmed (see useWheelVideo below).
   const videoDoneRef = useRef<(winner: string, color?: string) => void>(() => {});
-  const handleWheelComplete = useCallback((selectedWinners: string[], color?: string) => {
+  const handleWheelComplete = useCallback((selectedWinners: string[], color?: string, stop?: CardWheel) => {
     const now = latest.current;
     const d = now.draw;
     videoDoneRef.current(selectedWinners.slice(0, d?.winners ?? now.winnersCount).join(", "), color);
@@ -728,6 +731,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       return;
     }
     setWinColor(color);
+    setWinStop(stop);
     setDrawCount((n) => n + 1);
     setWinners(selectedWinners);
     setIsSpinning(false);
@@ -1203,6 +1207,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 accent={winColor}
                 drawNumber={drawCount}
                 againLabel={wheelAnim === "roulette" ? animUi.again : undefined}
+                wheel={isSocial ? undefined : winStop}
               />
             )}
           </section>

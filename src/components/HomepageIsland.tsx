@@ -7,7 +7,8 @@ import ParticipantInput, { ParticipantEntry, listFromImport, listWords } from "@
 import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
-import { SpinningWheel } from "@/components/SpinningWheel";
+import { SpinningWheel, DEFAULT_COLORS } from "@/components/SpinningWheel";
+import type { CardWheel } from "@/lib/shareCard";
 import { Roulette } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
 import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
@@ -662,9 +663,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // Colour of the winning slice (of the first wheel), for the ticket.
   const winColorRef = useRef<string | undefined>();
   const [winColor, setWinColor] = useState<string | undefined>();
-  const handleWheelComplete = useCallback((idx: number) => (selectedWinners: string[], color?: string) => {
+  // The first wheel as it stopped: the ticket's image card draws it.
+  const winStopRef = useRef<CardWheel | undefined>();
+  const [winStop, setWinStop] = useState<CardWheel | undefined>();
+  const handleWheelComplete = useCallback((idx: number) => (selectedWinners: string[], color?: string, stop?: CardWheel) => {
     pendingWinnersRef.current.set(idx, [selectedWinners[0]]);
     if (idx === 0 || !winColorRef.current) winColorRef.current = color;
+    if (idx === 0) winStopRef.current = stop;
     setWheelIsSpinning(prev => {
       const a = [...prev];
       a[idx] = false;
@@ -672,9 +677,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     });
   }, []);
   // The roulette hands over every winner at once, in the order the balls fell.
-  const handleRouletteComplete = useCallback((selectedWinners: string[], color?: string) => {
+  const handleRouletteComplete = useCallback((selectedWinners: string[], color?: string, stop?: CardWheel) => {
     pendingWinnersRef.current.set(0, selectedWinners);
     winColorRef.current = color;
+    winStopRef.current = stop;
     setWheelIsSpinning(prev => {
       const a = [...prev];
       a[0] = false;
@@ -722,6 +728,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       if (customizeConfig.speakWinner) speakName(last ? next[0].pseudo : name, language);
       setWinColor(winColorRef.current);
       winColorRef.current = undefined;
+      setWinStop(winStopRef.current);
+      winStopRef.current = undefined;
       setShowWinnerModal(true);
       // The celebration is for the winner; a name that leaves gets a quiet ticket.
       if (last) {
@@ -741,6 +749,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (customizeConfig.speakWinner) speakName(allWinners.join(", "), language);
     setWinColor(winColorRef.current);
     winColorRef.current = undefined;
+    setWinStop(winStopRef.current);
+    winStopRef.current = undefined;
     setShowWinnerModal(true);
     if (customizeConfig.launchConfetti) setShowConfetti(true);
     if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
@@ -1282,6 +1292,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     accent={WHEEL_THEMES[customizeConfig.theme]?.colors?.[0]}
                     note={el.lastOut(elimTicket.out)}
                     ranking={{ title: el.ranking, names: elimTicket.ranking.slice(1) }}
+                    // (the wheel now holds the winner alone: the image card draws it so)
+                    wheel={{ slices: [{ pseudo: winners[0], color: WHEEL_THEMES[customizeConfig.theme]?.colors?.[0] ?? DEFAULT_COLORS[0], startAngle: 0, endAngle: Math.PI * 2 }], index: 0 }}
                     shareText={`${el.ranking}\n${elimTicket.ranking.map((name, i) => `${i + 1}. ${name}`).join("\n")}`}
                     againLabel={el.restart}
                     onRelaunch={restoreElim}
@@ -1325,6 +1337,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 entries={drawStamp?.entries}
                 accent={winColor}
                 drawNumber={drawCount}
+                wheel={winStop}
                 canRemoveWinners={customizeConfig.showRemoveButton && winnersForRemoval.some(({ wheelIdx }) => {
                   const wp = wheelIdx === 0 ? participants : extraWheels[wheelIdx - 1]?.participants ?? [];
                   return wp.length > 2;

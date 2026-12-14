@@ -5,6 +5,7 @@ import { useOptionalLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
 import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
 import { SPIN_INVITE, type SpinInvite } from "@/i18n/spinInvite";
+import type { CardWheel } from "@/lib/shareCard";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -237,8 +238,12 @@ interface Segment {
 interface SpinningWheelProps {
   participants: Participant[];
   isSpinning: boolean;
-  /** Called when the wheel stops, with the winners and the colour of the winning slice. */
-  onComplete: (winners: string[], color?: string) => void;
+  /**
+   * Called when the wheel stops, with the winners, the colour of the winning
+   * slice, and the wheel as it stopped (its slices, the winner's, its angle:
+   * the result's image card draws it again).
+   */
+  onComplete: (winners: string[], color?: string, stop?: CardWheel) => void;
   mode: "simple" | "advanced";
   winnersCount: number;
   onSpin?: () => void;
@@ -2084,7 +2089,7 @@ export function SpinningWheel({
       setRotation(newRotation);
       setIsAnimating(false);
       hapticWin();
-      onCompleteRef.current(winners, winColor);
+      onCompleteRef.current(winners, winColor, { slices: segs, index: winnerIndex, rotation: newRotation, percent: showPercent });
       celebrate(winnerIndex);
     };
 
