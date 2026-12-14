@@ -59,16 +59,17 @@ export interface ShareCard {
   wheel: CardWheel;
 }
 
-/** A text the card drew: its words, where (its anchor), its size, and what it is. */
-export interface CardText { text: string; x: number; y: number; size: number; role: string }
+/** A text the card drew: its words, where (its anchor), its size, what it is, its ink's box and colour. */
+export interface CardText { text: string; x: number; y: number; size: number; role: string; box: [number, number, number, number]; color: string }
 
 export interface CardLayout {
   wheel: { cx: number; cy: number; r: number; faceR: number; rotation: number };
   /** The flapper's tip, and a point just inside it, on the face: the winner's paint. */
   tip: { x: number; y: number };
   probe: { x: number; y: number };
-  /** The colour of the slice under the pointer. */
+  /** The colour of the slice under the pointer, and every paint of the wheel. */
   winColor: string;
+  paints: string[];
   ticket: { x: number; y: number; w: number; h: number };
   texts: CardText[];
 }
@@ -430,7 +431,9 @@ function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, 
     ctx.fillText(label.text, rOut - label.reserve, label.fs * 0.06);
     if (i === w.index) {
       const a = mid + rotation;
-      texts.push({ text: label.text, x: cx + Math.cos(a) * (rOut - label.reserve), y: cy + Math.sin(a) * (rOut - label.reserve), size: label.fs, role: "slice" });
+      const x = cx + Math.cos(a) * (rOut - label.reserve);
+      const y = cy + Math.sin(a) * (rOut - label.reserve);
+      texts.push({ text: label.text, x, y, size: label.fs, role: "slice", box: [x, y, x, y], color: String(ctx.fillStyle) });
     }
     if (label.pct && label.pfs) {
       font(ctx, 700, label.pfs, SERIF);
@@ -549,8 +552,8 @@ function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, 
   ctx.restore();
 
   const tipX = fx + 2 * u;
-  // just inside the tip, past the end of the name: the winner's paint
-  const probeR = (rOut + (tipX - cx)) / 2;
+  // just inside the tip, past the end of the name, clear of the flapper's shadow: the winner's paint
+  const probeR = rOut + 0.4 * (tipX - cx - rOut);
   return { faceR, tip: { x: tipX, y: cy }, probe: { x: cx + Math.min(probeR, faceR - 2 * scale), y: cy } };
 }
 
@@ -633,7 +636,9 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   const texts: CardText[] = [];
   const put = (text: string, x: number, y: number, size: number, role: string) => {
     ctx.fillText(text, x, y);
-    texts.push({ text, x, y, size, role });
+    const m = ctx.measureText(text);
+    const box: CardText["box"] = [x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent];
+    texts.push({ text, x, y, size, role, box, color: String(ctx.fillStyle) });
   };
 
   // ── Measure the ticket first: the wheel takes the room left above it ──
@@ -954,6 +959,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
     tip: wheel.tip,
     probe: wheel.probe,
     winColor: s?.color ?? "",
+    paints: [...new Set(card.wheel.slices.map((sl) => sl.color))],
     ticket: { x: tx, y: ty, w: TICKET_W, h: ticketH },
     texts,
   };
