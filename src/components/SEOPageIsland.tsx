@@ -31,6 +31,10 @@ import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } 
 import { buildShareURL } from "@/hooks/useShareableURL";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
+import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
+import { boardWords, boardKindWords, type BoardKind } from "@/i18n/boardWords";
+import { resultWords } from "@/i18n/resultWords";
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, useDroppedCount, type BoardLine } from "@/lib/boardResults";
 
 // Same entries, in the same order, with the same weights.
 const sameList = (a: ParticipantEntry[], b: ParticipantEntry[]) =>
@@ -75,6 +79,9 @@ interface SEOPageIslandProps {
   hideSections?: boolean;
   /** Language of the page, for a page not written in English (the French Instagram draw). */
   lang?: string;
+  /** The board left of the wheel on a computer (how it works, then the draws): the page
+   *  imports styles/workspace.css. */
+  board?: boolean;
 }
 
 // Pages where the "Tirage Personnalisé" (advanced/weighted) mode is relevant
@@ -110,6 +117,15 @@ const NO_REPEAT_SLUGS = new Set(['random-picker-no-repeat', 'classroom-picker'])
 // The page whose wheel can be filled with a range of whole numbers.
 const NUMBER_RANGE_SLUG = 'random-number-picker';
 const MAX_RANGE = 1000;
+// What the board explains, by page (the giveaway wheels: the social pages and the sweepstakes).
+const BOARD_KIND: Record<string, BoardKind> = {
+  'classroom-picker': 'classroom',
+  'random-number-picker': 'numbers',
+  'decision-wheel': 'options',
+  'sweepstakes-picker': 'giveaway',
+};
+/** The recent draws kept with the page (rw_hist_<slug>). */
+const HISTORY_KEPT = 5;
 
 // The giveaway options and the notes about the comments read from Instagram.
 // English and French: the pages that show them exist in these two languages.
@@ -279,7 +295,7 @@ interface DrawSnapshot {
   noRepeat: boolean;
 }
 
-const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections }: SEOPageIslandProps) => {
+const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections, board = false }: SEOPageIslandProps) => {
   const { t, language } = useLanguage();
   const isSocial = SOCIAL_SLUGS.has(slug);
   const gw = GIVEAWAY_UI[language] ?? GIVEAWAY_UI.en;
@@ -582,6 +598,13 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const { globalCount, increment } = useSpinCounter({ withCount: true });
   // Draw history: last 5 results with timestamps
   const [drawHistory, setDrawHistory] = useState<Array<{ winners: string[]; time: number }>>([]);
+  // For the board, the draws of this visit also keep the colour of the winning
+  // slice and the backups drawn after the winners (in memory only), and their
+  // numbers go on when the oldest of the 5 kept draws is dropped.
+  const drawExtras = useRef(new Map<number, { color?: string; backups: string[] }>());
+  const { dropped: droppedDraws, onAdd: onDrawAdded, reset: resetDropped } = useDroppedCount();
+  const historyLength = useRef(0);
+  historyLength.current = drawHistory.length;
 
   // Resolve page content from translations or fall back to English config props
   const pageT = t.seoPages?.[slug];
@@ -685,8 +708,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     const main = selectedWinners.slice(0, d?.winners ?? now.winnersCount);
     if (main.length === 0) return;
     const entry = { winners: main, time: Date.now() };
+    drawExtras.current.set(entry.time, { color, backups: d ? selectedWinners.slice(d.winners, d.winners + d.backups) : [] });
+    onDrawAdded(historyLength.current, HISTORY_KEPT);
     setDrawHistory(prev => {
-      const updated = [entry, ...prev].slice(0, 5);
+      const updated = [entry, ...prev].slice(0, HISTORY_KEPT);
       try { localStorage.setItem(`rw_hist_${slug}`, JSON.stringify(updated)); } catch {}
       return updated;
     });
@@ -700,7 +725,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         setDrawnOut((out) => [...out, ...taken]);
       }
     }
-  }, [slug, increment, commitList, playFanfare]);
+  }, [slug, increment, commitList, playFanfare, onDrawAdded]);
 
   const handleRelaunch = useCallback(() => { setWinners([]); handleDraw(); }, [handleDraw]);
 
@@ -867,6 +892,75 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     </ActBar>
   );
 
+  // ── The board (a computer): how the page's tool works, then its recent draws,
+  // newest first. They are the draws kept under the tool on a phone (the same list).
+  const boardKind: BoardKind = BOARD_KIND[slug] ?? (isSocial ? "giveaway" : "names");
+  const bw = boardWords(language);
+  const kw = boardKindWords(boardKind, language);
+  const boardLoc = boardLocale(language);
+  const [resultsCopied, copyResults] = useBoardCopy();
+  // "Backups: Anna" ("Suppléants : Anna")
+  const backupsPrefix = kw.sub ? `${kw.sub}${language === "fr" ? "\u202F:" : ":"}` : "";
+  const boardRows: BoardRow[] = drawHistory.map((entry, i) => {
+    const extra = drawExtras.current.get(entry.time);
+    const backupsDrawn = extra?.backups ?? [];
+    return {
+      key: entry.time,
+      n: droppedDraws + drawHistory.length - i,
+      label: entry.winners.join(", "),
+      sub: backupsDrawn.length > 0 && backupsPrefix ? `${backupsPrefix} ${backupsDrawn.join(", ")}` : undefined,
+      color: extra?.color,
+      at: entry.time,
+      time: boardTime(entry.time, boardLoc),
+    };
+  });
+  const boardLines: BoardLine[] = drawHistory.map((entry, i) => ({
+    n: droppedDraws + drawHistory.length - i,
+    cells: [entry.winners.join(", "), ...(isSocial ? [(drawExtras.current.get(entry.time)?.backups ?? []).join(", ")] : [])],
+  }));
+  const clearDrawHistory = () => {
+    setDrawHistory([]);
+    drawExtras.current.clear();
+    resetDropped();
+    try { localStorage.removeItem(`rw_hist_${slug}`); } catch {}
+  };
+  // The same list as an official draw (giveaways): in the panel, or on a computer in the board's foot.
+  const officialDraw = (inBoard = false) => (
+    <>
+      {/* (in the board's narrow column its two lines start at the left, as the note under it) */}
+      <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw} style={inBoard ? { textAlign: "start" } : undefined}>{gw.official}</button>
+      <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
+    </>
+  );
+  const boardEl = board ? (
+    <WorkBoard
+      id={`board-${slug}`}
+      howTitle={bw.howTitle}
+      resultsTitle={t.indexResultsTab}
+      // (a draw without backups, the sweepstakes: the winner shows up here, as on the home)
+      steps={boardKind === "giveaway" && !isSocial ? [kw.steps[0], kw.steps[1], bw.steps[2]] : kw.steps}
+      waitTitle={t.indexResultsTab}
+      waitText={kw.wait ?? t.indexNoResults}
+      rows={boardRows}
+      copyLabel={sw.copy}
+      copiedLabel={sw.copied}
+      copied={resultsCopied}
+      onCopy={() => copyResults(boardText(boardLines, [backupsPrefix]))}
+      csvLabel={resultWords(language).csv}
+      onCsv={() => downloadCsv(boardCsv(isSocial && kw.sub ? [kw.col, kw.sub] : [kw.col], boardLines, boardLoc))}
+      clearLabel={bw.clear}
+      clearTitle={t.indexClearResults}
+      onClear={clearDrawHistory}
+      busy={busy}
+      foot={
+        <>
+          {isSocial && <p className="text-sm">{officialDraw(true)}</p>}
+          <BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>
+        </>
+      }
+    />
+  ) : null;
+
   return (
     <div>
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
@@ -892,7 +986,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
 
       {/* The tool: the wheel as large as the screen allows, the list and the options beside it */}
       <div className="ws-bleed">
-        <div className="ws is-fit">
+        <div className={`ws is-fit${board ? " has-board work-ws" : ""}`}>
           <section ref={wheelSectionRef} className="ws-stage">
             {countdown !== null && (
               <div className="tool-countdown" aria-live="assertive">{countdown === 0 ? "" : countdown}</div>
@@ -946,6 +1040,12 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
           </section>
 
           <aside className="ws-panel">
+            {/* With the board, a computer names the list in a head, the twin of the board's */}
+            {board && (
+              <div className="ws-panel-head is-desk-head" role="presentation">
+                <span className="panel-tab is-active">{kw.list}<span className="panel-tab-count">{editableList.length}</span></span>
+              </div>
+            )}
             <div className="ws-panel-body">
           {allowAdvanced && (
             <fieldset disabled={busy} style={LOCK}>
@@ -992,7 +1092,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
           )}
           {/* Only when this page really has a list saved (an untouched example is not saved). */}
           {sharedMissing && <p className="text-sm text-destructive" role="status">{sw.missing}</p>}
-          {isLoaded && participants.length > 0 && !isExampleList(participants) && <LocalStorageNotice mode="simple" />}
+          {isLoaded && participants.length > 0 && !isExampleList(participants) && (
+            // (with the board, a computer says it in the board's foot)
+            board ? <div className="is-board-twin"><LocalStorageNotice mode="simple" /></div> : <LocalStorageNotice mode="simple" />
+          )}
           {/* One fieldset locks every option while a draw runs: changing one could swap
               the wheel for the roulette or change the result. */}
           <fieldset className="opt-list" disabled={busy} style={LOCK}>
@@ -1164,10 +1267,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             </label>
           </fieldset>
           {isSocial && (
-            <p className="text-sm" style={{ marginTop: "0.875rem" }}>
-              <button type="button" className="link-ink font-semibold disabled:opacity-50" disabled={busy} onClick={openOfficialDraw}>{gw.official}</button>
-              <span className="block text-xs text-muted-foreground" style={{ marginTop: "0.125rem" }}>{gw.officialHint}</span>
-            </p>
+            // (with the board, a computer offers it in the board's foot, under the draws)
+            <div className={board ? "is-board-twin" : undefined}>
+              <p className="text-sm" style={{ marginTop: "0.875rem" }}>{officialDraw()}</p>
+            </div>
           )}
             </div>
             <div className="ws-panel-foot">
@@ -1175,20 +1278,18 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
               <div className="ws-acts-desk">{actionBar}</div>
             </div>
           </aside>
+          {boardEl}
         </div>
       </div>
 
-      {/* Recent draws on this device */}
+      {/* Recent draws on this device (with the board, a computer shows them there) */}
       {drawHistory.length > 0 && (
-        <div className="draw-log" style={{ marginTop: "2.5rem" }}>
+        <div className={`draw-log${board ? " is-board-twin" : ""}`} style={{ marginTop: "2.5rem" }}>
           <div className="draw-log-head">
             <span>{historyUi.title}</span>
             <button
               type="button"
-              onClick={() => {
-                setDrawHistory([]);
-                try { localStorage.removeItem(`rw_hist_${slug}`); } catch {}
-              }}
+              onClick={clearDrawHistory}
               className="font-medium text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
               {historyUi.clear}

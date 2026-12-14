@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
@@ -167,7 +169,7 @@ const SWITCH = [
         <p class="text-sm text-muted-foreground">Free • No signup • Cryptographically fair</p>
       </section>
 
-      <SEOPageIsland slug="wheel-of-names-alternative" hideHero hideSections client:load />
+      <SEOPageIsland slug="wheel-of-names-alternative" hideHero hideSections board client:load />
 
       <Bands>
         <BandFacts

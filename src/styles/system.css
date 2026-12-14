@@ -3537,8 +3537,13 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 
 /* Page titles above a tool: the painted sign of the home, one size down.
-   Themed templates (party, fantasy, Harry Potter…) keep their own title. */
-:is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+   Themed templates (party, fantasy, Harry Potter…) keep their own title.
+   A title written bare (<h1> with no class) in a page hero, and a title set
+   right before its tool, take the sign too: the percentage wheels in German,
+   Spanish, Italian and Portuguese, the names wheels, the bottle and the
+   giveaway pages were left plain. */
+:is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1:is(.text-foreground, :not([class])),
+h1.text-foreground:has(+ astro-island .ws) {
   font-family: var(--wheel-font);
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -3546,12 +3551,14 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   text-shadow: 2px 2px 0 #f4b72f;
   text-wrap: balance;
 }
-.dark :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+.dark :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1:is(.text-foreground, :not([class])),
+.dark h1.text-foreground:has(+ astro-island .ws) {
   color: #fffdf8;
   text-shadow: 2px 2px 0 #b8861b;
 }
 @media (max-width: 1023.98px) {
-  :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1.text-foreground {
+  :is(.page-hero, :is(div, section):is(:has(+ astro-island .ws), :has(+ :is(section, div) > astro-island .ws))) > h1:is(.text-foreground, :not([class])),
+h1.text-foreground:has(+ astro-island .ws) {
     font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
     line-height: 1.15;
   }
@@ -5999,6 +6006,9 @@ html.santa-reveal .hearth-cta { display: none; }
   box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.55);
 }
 .cf-mat > .cf-result .cf-verdict { padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+/* the pill stays light on the felt in dark mode too: its word keeps the dark ink
+   (it was white on white) */
+.dark .cf-mat > .cf-result .cf-result-word { color: #1d1b22; }
 
 /* The bottle's result lies in the middle of the table: the players around it stay in view. */
 .stb-table > .stb-result {

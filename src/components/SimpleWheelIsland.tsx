@@ -29,6 +29,11 @@ import { recordSpin } from "@/lib/spinCounter";
 import ShareDialog from "@/components/share/ShareDialog";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress } from "@/lib/shareLinks";
 import { EXTRA_UI } from "@/i18n/extra";
+import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
+import { boardWords, boardKindWords } from "@/i18n/boardWords";
+import { resultWords } from "@/i18n/resultWords";
+import { shareWords } from "@/i18n/share";
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, useDroppedCount, type BoardLine } from "@/lib/boardResults";
 
 // Tooltip of the embed tile.
 const EMBED_TITLE: Record<string, string> = {
@@ -52,6 +57,9 @@ interface SimpleWheelIslandProps {
   hubTheme?: string;
   locked?: boolean; // hide the customize entries panel
   badge?: boolean; // name wheels: the winner appears on a name-tag sticker
+  /** The board left of the wheel on a computer, and what its steps are about: names,
+   *  options, or a ready-made themed list (the page imports styles/workspace.css). */
+  board?: "names" | "options" | "themed";
 }
 
 // Short labels for the two tabs of the panel.
@@ -63,6 +71,8 @@ const PAGE_COLORS: Record<string, string> = {
 };
 
 const SOUND_PREF_KEY = "rwp:sound-on";
+/** The draws lib/winnerHistory.ts keeps for a page. */
+const HISTORY_KEPT = 10;
 // Each page keeps its own list and its own colours: a template's palette is
 // part of its design, and a class list typed on one page has nothing to do on
 // another one.
@@ -102,7 +112,7 @@ function stripShareHash(): void {
   } catch { /* */ }
 }
 
-const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge }: SimpleWheelIslandProps) => {
+const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board }: SimpleWheelIslandProps) => {
   const { t, language } = useLanguage();
   const { playTick, playFanfare } = useWheelSound();
 
@@ -124,6 +134,12 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const [drawCount, setDrawCount] = useState(0);
   const [drawEntries, setDrawEntries] = useState<number | undefined>();
   const [history, setHistory] = useState<WinnerEntry[]>([]);
+  // For the board: the colour of the winning slice of this visit's draws (in
+  // memory only), and numbers that go on when the oldest kept draw is dropped.
+  const winColors = useRef(new Map<number, string>());
+  const { dropped: droppedDraws, onAdd: onDrawAdded, reset: resetDropped } = useDroppedCount();
+  const historyLength = useRef(0);
+  historyLength.current = history.length;
   const [soundOn, setSoundOn] = useState(true);
   const [hashLoaded, setHashLoaded] = useState(false);
   // null = the page's own colours (the `colors` prop); otherwise the theme
@@ -249,12 +265,15 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     setShowConfetti(true);
     if (soundOn) playFanfare();
     pushWinnerEntry(w);
-    setHistory(getWinnerHistory());
+    const kept = getWinnerHistory();
+    if (kept[0] && color) winColors.current.set(kept[0].at, color);
+    if (kept.length > 0) onDrawAdded(historyLength.current, HISTORY_KEPT);
+    setHistory(kept);
     // Bump the global spin counter (Supabase). Buffered+throttled inside, so
     // no per-spin network call. Used to power the "X spins this week" social
     // proof on the homepage.
     recordSpin();
-  }, [soundOn, playFanfare]);
+  }, [soundOn, playFanfare, onDrawAdded]);
 
   // When the ticket is closed, the focus goes back to the launch button
   // (the one on screen: under the wheel on a phone, under the list on a computer).
@@ -315,7 +334,19 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   const handleClearHistory = useCallback(() => {
     clearWinnerHistory();
     setHistory([]);
-  }, []);
+    winColors.current.clear();
+    resetDropped();
+  }, [resetDropped]);
+
+  // A computer with the board shows the results there: the panel's tab is not there to be open.
+  useEffect(() => {
+    if (!board || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const check = () => { if (mq.matches && document.documentElement.classList.contains("fs")) setTab("list"); };
+    if (tab === "history") check();
+    mq.addEventListener?.("change", check);
+    return () => mq.removeEventListener?.("change", check);
+  }, [board, tab]);
 
   // null = back to the page's own colours.
   const handlePickTheme = useCallback((key: string | null) => {
@@ -392,6 +423,23 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     </>
   );
 
+  // ── The board (a computer): how the page's wheel works, then its last draws,
+  // newest first: the same list as the panel's Results tab, which steps aside there.
+  const bw = boardWords(language);
+  const kw = board ? boardKindWords(board, language) : null;
+  const boardLoc = boardLocale(language);
+  const sw = shareWords(language);
+  const [resultsCopied, copyResults] = useBoardCopy();
+  const boardRows: BoardRow[] = history.map((entry, i) => ({
+    key: entry.at,
+    n: droppedDraws + history.length - i,
+    label: entry.pseudos.join(", "),
+    color: winColors.current.get(entry.at),
+    at: entry.at,
+    time: boardTime(entry.at, boardLoc),
+  }));
+  const boardLines: BoardLine[] = boardRows.map((r, i) => ({ n: r.n, cells: [history[i].pseudos.join(", ")] }));
+
   return (
     <div ref={rootRef} className="ws-bleed">
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
@@ -405,7 +453,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
           fallbackUrl={buildShareUrl(participants) || window.location.href}
         />
       )}
-      <div className="ws is-fit">
+      <div className={`ws is-fit${board ? " has-board work-ws" : ""}`}>
         {/* The wheel */}
         <section ref={wheelRef} className="ws-stage">
           {hashLoaded && winners.length === 0 && !isSpinning && (
@@ -456,7 +504,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
                 <span className="panel-tab-count">{participants.length}</span>
               </button>
             )}
-            <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}`}>
+            {/* (with the board, a computer shows the results there: workspace.css) */}
+            <button type="button" role="tab" aria-selected={locked || tab === "history"} onClick={() => setTab("history")} className={`panel-tab ${locked || tab === "history" ? "is-active" : ""}${board && !locked ? " is-board-twin" : ""}`}>
               {t.indexResultsTab}
               {history.length > 0 && <span className="panel-tab-count">{history.length}</span>}
             </button>
@@ -535,14 +584,37 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
             <div className="ws-acts-desk">{actionBar}</div>
           </div>
         </aside>
+
+        {kw && (
+          <WorkBoard
+            id="board-wheel"
+            howTitle={bw.howTitle}
+            resultsTitle={t.indexResultsTab}
+            steps={kw.steps}
+            waitTitle={t.indexResultsTab}
+            waitText={kw.wait ?? t.indexNoResults}
+            rows={boardRows}
+            copyLabel={sw.copy}
+            copiedLabel={sw.copied}
+            copied={resultsCopied}
+            onCopy={() => copyResults(boardText(boardLines))}
+            csvLabel={resultWords(language).csv}
+            onCsv={() => downloadCsv(boardCsv([kw.col], boardLines, boardLoc))}
+            clearLabel={bw.clear}
+            clearTitle={t.indexClearResults}
+            onClear={handleClearHistory}
+            busy={isSpinning}
+            foot={<BoardNote>{kw.note ?? t.localStorageSaved}</BoardNote>}
+          />
+        )}
       </div>
     </div>
   );
 };
 
-const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, lang }: SimpleWheelIslandProps & { lang?: string }) => (
+const SimpleWheelIsland = ({ defaultParticipants, colors, wheelShape, hubTheme, locked, badge, board, lang }: SimpleWheelIslandProps & { lang?: string }) => (
   <LanguageProvider initial={lang}>
-    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} badge={badge} />
+    <SimpleWheelIslandInner defaultParticipants={defaultParticipants} colors={colors} wheelShape={wheelShape} hubTheme={hubTheme} locked={locked} badge={badge} board={board} />
   </LanguageProvider>
 );
 

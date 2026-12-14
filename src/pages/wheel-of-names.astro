@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -168,7 +170,7 @@ const GUIDES = [
       </section>
 
       {/* Interactive tool — first thing the user lands on */}
-      <SEOPageIsland slug="wheel-of-names" hideHero hideSections client:load />
+      <SEOPageIsland slug="wheel-of-names" hideHero hideSections board client:load />
 
       <Bands>
         <BandSteps title="Quick start in 3 steps" art steps={STEPS} />

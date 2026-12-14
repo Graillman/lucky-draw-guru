@@ -26,6 +26,11 @@
  *    verdict once.
  *  - The panel: the question, the options, the tally with "Reset" (undone
  *    from a toast for a few seconds), then the launch button and the tiles.
+ *  - The board, left of the wheel on a computer (components/WorkBoard.tsx):
+ *    how it works, then each answer of the visit, newest first, with its
+ *    question and its time (a best of three is one line, with its score).
+ *    There, the list of past questions and the line of trust are the
+ *    board's; the panel keeps the question, the options and the tally.
  *  - Nothing is sent anywhere: the question stays in the page's memory. Kept
  *    on the device: the "maybe" switch (rwp:yesno:ui) and the sound choice.
  */
@@ -40,6 +45,11 @@ import { useWheelSound } from "@/hooks/useWheelSound";
 import { SLICES, drawSpin, seriesWinner, type Answer, type Mode } from "@/lib/yesNoDraw";
 import { sentenceCase, wordEm, yesNoWords, type Feel, type YesNoWords } from "@/i18n/yesNoWords";
 import "@/styles/yesno.css";
+import WorkBoard, { type BoardRow } from "@/components/WorkBoard";
+import { boardWords, boardKindWords } from "@/i18n/boardWords";
+import { resultWords } from "@/i18n/resultWords";
+import { shareWords } from "@/i18n/share";
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, type BoardLine } from "@/lib/boardResults";
 
 // Slice colours: the paints of the main wheel (jade, vermilion, marigold).
 const PAINT: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
@@ -202,7 +212,9 @@ const YesNoWheelInner = () => {
   const [round, setRound] = useState<Round | null>(null);
   const [tally, setTally] = useState<Tally>(ZERO);
   const [past, setPast] = useState<Round[]>([]);
-  const [undo, setUndo] = useState<{ tally: Tally; past: Round[] } | null>(null);
+  const [undo, setUndo] = useState<{ tally: Tally; past: Round[]; base: number } | null>(null);
+  /** The board numbers the answers from the last reset: the id of the last answer before it. */
+  const [base, setBase] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
   /** The answer whose verdict card is open. */
   const [sharing, setSharing] = useState<Round | null>(null);
@@ -313,15 +325,17 @@ const YesNoWheelInner = () => {
 
   // Reset acts at once; "Undo" stays for a few seconds.
   const reset = () => {
-    setUndo({ tally, past });
+    setUndo({ tally, past, base });
     setTally(ZERO);
     setPast([]);
+    setBase(lastId.current);
     setRound(null);
   };
   const undoReset = () => {
     if (!undo) return;
     setTally(undo.tally);
     setPast(undo.past);
+    setBase(undo.base);
     setUndo(null);
   };
   useEffect(() => {
@@ -363,6 +377,34 @@ const YesNoWheelInner = () => {
   const scoreNo = count(series, "no");
   const [keyBefore, keyAfter] = w.keyHint.split("{k}");
 
+  // ── The board (a computer): the answers of this visit, newest first ──
+  const bw = boardWords(language);
+  const kw = boardKindWords("yesno", language);
+  const boardLoc = boardLocale(language);
+  const sw = shareWords(language);
+  const [resultsCopied, copyResults] = useBoardCopy();
+  const scoreOf = (r: Round) => (r.series ? `${count(r.series, r.answer)}–${r.series.length - count(r.series, r.answer)}` : "");
+  const boardRows: BoardRow[] = past.map((r) => ({
+    key: r.id,
+    n: r.id - base,
+    label: sentenceCase(w.words[r.answer]),
+    note: r.series ? `${scoreOf(r)} · ${w.bestOf3}` : undefined,
+    sub: [r.question, r.feel ? w.feel[r.feel] : ""].filter(Boolean).join(" · ") || undefined,
+    color: PAINT[r.answer],
+    at: r.at,
+    time: boardTime(r.at, boardLoc),
+  }));
+  const boardLines: BoardLine[] = past.map((r) => ({
+    n: r.id - base,
+    cells: [sentenceCase(w.words[r.answer]) + (r.series ? ` (${scoreOf(r)}, ${w.bestOf3})` : ""), r.question],
+  }));
+  const trustLine = (
+    <p className="ynw-trust">
+      <Lock aria-hidden="true" />
+      <span>{w.trust} <a href="#fair">{w.trustLink}</a></span>
+    </p>
+  );
+
   const launch = (ref: RefObject<HTMLButtonElement>) => (
     <button ref={ref} type="button" className="btn-launch" onClick={spin} disabled={busy}>
       {inSeries ? w.spinOf.replace("{n}", String(Math.min(3, series.length + 1))) : spinning ? w.spinning : round ? w.again : w.spin}
@@ -371,7 +413,7 @@ const YesNoWheelInner = () => {
 
   return (
     <div className="ws-bleed ynw">
-      <div className="ws" ref={rootRef}>
+      <div className="ws has-board work-ws" ref={rootRef}>
         <section className="ws-stage">
           <SpinningWheel
             participants={participants}
@@ -421,9 +463,14 @@ const YesNoWheelInner = () => {
         </section>
 
         <aside className="ws-panel">
+          {/* A computer names the question in a head, the twin of the board's (the label stays for screen readers) */}
+          <div className="ws-panel-head is-desk-head" aria-hidden="true">
+            <span className="panel-tab is-active">{w.question}</span>
+            <span className="ws-panel-head-aside">{w.optional}</span>
+          </div>
           <div className="ws-panel-body">
             <div className="ynw-ask">
-              <label htmlFor="yn-question" className="ynw-ask-label">
+              <label htmlFor="yn-question" className="ynw-ask-label is-head-twin">
                 {w.question}
                 <small>{w.optional}</small>
               </label>
@@ -506,7 +553,8 @@ const YesNoWheelInner = () => {
                   ))}
                 </ul>
                 {asked.length > 0 && (
-                  <ol className="ynw-past" aria-label={w.past}>
+                  // (a computer lists them on the board)
+                  <ol className="ynw-past is-board-twin" aria-label={w.past}>
                     {asked.map((r) => (
                       <li key={r.id}>
                         <span className="ynw-past-q">
@@ -536,11 +584,9 @@ const YesNoWheelInner = () => {
               </p>
             )}
 
-            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the method */}
-            <p className="ynw-trust">
-              <Lock aria-hidden="true" />
-              <span>{w.trust} <a href="#fair">{w.trustLink}</a></span>
-            </p>
+            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the method
+                (a computer says it in the board's foot) */}
+            <div className="is-board-twin">{trustLine}</div>
 
           </div>
 
@@ -563,6 +609,26 @@ const YesNoWheelInner = () => {
             <p className="ynw-key" aria-hidden="true">{keyBefore}<kbd className="kbd-ed">{w.key}</kbd>{keyAfter}</p>
           </div>
         </aside>
+
+        <WorkBoard
+          id="board-yesno"
+          howTitle={bw.howTitle}
+          resultsTitle={kw.results ?? w.tally}
+          steps={kw.steps}
+          waitTitle={kw.results ?? w.tally}
+          waitText={kw.wait ?? ""}
+          rows={boardRows}
+          copyLabel={sw.copy}
+          copiedLabel={sw.copied}
+          copied={resultsCopied}
+          onCopy={() => copyResults(boardText(boardLines))}
+          csvLabel={resultWords(language).csv}
+          onCsv={() => downloadCsv(boardCsv([kw.col, kw.sub ?? ""], boardLines, boardLoc))}
+          clearLabel={bw.clear}
+          onClear={reset}
+          busy={busy}
+          foot={trustLine}
+        />
       </div>
       {sharing && <YesNoVerdictDialog verdict={sharing} w={w} lang={language} onClose={() => setSharing(null)} />}
       <p className="sr-only" aria-live="polite">

@@ -9,15 +9,25 @@ import { cryptoRandomInts } from "@/lib/cryptoRandom";
 import { createAudio } from "@/lib/wheel/core";
 import { hapticWin } from "@/lib/haptics";
 import { DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
+import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
+import { boardWords, boardKindWords } from "@/i18n/boardWords";
+import { resultWords } from "@/i18n/resultWords";
+import { shareWords } from "@/i18n/share";
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, type BoardLine } from "@/lib/boardResults";
 
 // Spin the bottle, as at a real table: a round wooden table seen from above,
 // a place card for each player around its edge, a green glass bottle in the
 // middle. It spins, slows down, points at someone; then truth or dare.
 // The player is drawn with crypto.getRandomValues before the bottle moves.
+// On a computer the last spins are the board's, left of the table (WorkBoard:
+// how it works, then each player chosen, with the colour of their seat and
+// the time); the panel keeps the players. A phone keeps both in the panel.
 
 const DEFAULTS = ["Alice", "Emma", "Louis", "Hugo", "Sophie", "Lucas"];
 const MAX_PLAYERS = 20;
 const SOUND_PREF_KEY = "rwp:sound-on";
+/** One spin: its number since the page opened (or the list was cleared), who, the seat's colour, when. */
+interface Turn { n: number; name: string; color: string; at: number }
 
 /** An unbiased random integer in [0, k), from crypto.getRandomValues. */
 const rand = (k: number) => cryptoRandomInts(1, k)[0];
@@ -133,7 +143,8 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
   // bottle starts (the list is locked while it turns).
   const [chosen, setChosen] = useState<{ index: number; name: string } | null>(null);
   const [card, setCard] = useState<{ kind: "truth" | "dare"; text: string } | null>(null);
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<Turn[]>([]);
+  const turnCount = useRef(0);
   const [soundOn, setSoundOn] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const bottleRef = useRef<HTMLDivElement>(null);
@@ -219,7 +230,8 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     window.setTimeout(() => {
       setSpinning(false);
       setChosen({ index: pick, name });
-      setHistory((h) => [name, ...h].slice(0, 12));
+      const turn: Turn = { n: ++turnCount.current, name, color: sliceColor(DEFAULT_COLORS, pick, n), at: Date.now() };
+      setHistory((h) => [turn, ...h].slice(0, 12));
       hapticWin();
       reveal();
       if (audio?.audible()) {
@@ -247,6 +259,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
   });
 
   const fit = seatFit(n);
+  const clearHistory = () => { setHistory([]); turnCount.current = 0; };
 
   const launch = (
     <button type="button" className="btn-launch" onClick={spin} disabled={spinning || n < 2}>
@@ -265,7 +278,7 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
         <span>{act.sound}</span>
       </button>
       {history.length > 0 && (
-        <button type="button" className="ws-act" data-act="reset" onClick={() => setHistory([])}>
+        <button type="button" className="ws-act" data-act="reset" onClick={clearHistory}>
           <RotateCcw aria-hidden="true" />
           <span>{t.bottleClearHistory}</span>
         </button>
@@ -275,9 +288,18 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
     </>
   );
 
+  // ── The board (a computer): how it works, then the players chosen, newest first ──
+  const bw = boardWords(lang);
+  const kw = boardKindWords("bottle", lang);
+  const boardLoc = boardLocale(lang);
+  const sw = shareWords(lang);
+  const [resultsCopied, copyResults] = useBoardCopy();
+  const boardRows: BoardRow[] = history.map((h) => ({ key: h.n, n: h.n, label: h.name, color: h.color, at: h.at, time: boardTime(h.at, boardLoc) }));
+  const boardLines: BoardLine[] = history.map((h) => ({ n: h.n, cells: [h.name] }));
+
   return (
     <div className="ws-bleed">
-      <div className="ws is-fit" ref={rootRef}>
+      <div className="ws is-fit has-board work-ws" ref={rootRef}>
         <section className="ws-stage stb-stage">
           <div className="stb-table">
             {names.map((name, i) => {
@@ -335,13 +357,14 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
           </div>
           <div className="ws-panel-body">
             <ParticipantInput fill mode="simple" participants={players} onParticipantsChange={changePlayers} disabled={spinning} />
-            <div>
+            {/* (a computer lists them on the board) */}
+            <div className="is-board-twin">
               <p className="cf-label">{ui.history}</p>
               {history.length === 0 ? (
                 <p className="text-xs text-muted-foreground">{ui.empty}</p>
               ) : (
                 <ol className="stb-history">
-                  {history.map((h, i) => <li key={`${h}-${history.length - i}`}>{h}</li>)}
+                  {history.map((h) => <li key={h.n}>{h.name}</li>)}
                 </ol>
               )}
             </div>
@@ -352,6 +375,26 @@ function SpinTheBottleInner({ lang }: { lang: string }) {
             <p className="ws-acts-hint" aria-hidden="true"><kbd className="kbd-ed">{ui.key}</kbd></p>
           </div>
         </aside>
+
+        <WorkBoard
+          id="board-bottle"
+          howTitle={bw.howTitle}
+          resultsTitle={kw.results ?? ui.history}
+          steps={kw.steps}
+          waitTitle={kw.results ?? ui.history}
+          waitText={ui.empty}
+          rows={boardRows}
+          copyLabel={sw.copy}
+          copiedLabel={sw.copied}
+          copied={resultsCopied}
+          onCopy={() => copyResults(boardText(boardLines))}
+          csvLabel={resultWords(lang).csv}
+          onCsv={() => downloadCsv(boardCsv([kw.col], boardLines, boardLoc))}
+          clearLabel={bw.clear}
+          onClear={clearHistory}
+          busy={spinning}
+          foot={kw.trust ? <BoardNote>{kw.trust}</BoardNote> : undefined}
+        />
       </div>
     </div>
   );
