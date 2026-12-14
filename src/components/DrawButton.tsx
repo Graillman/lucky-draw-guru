@@ -1,5 +1,5 @@
 import { useId, type Ref } from "react";
-import { Loader2 } from "lucide-react";
+import { FastForward, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DrawButtonProps {
@@ -15,24 +15,34 @@ interface DrawButtonProps {
   hint?: string | null;
   /** The button itself, e.g. to give it the focus back after a result. */
   buttonRef?: Ref<HTMLButtonElement>;
+  /** While the wheel turns: the button becomes "Skip" (outlined, not filled)
+   *  and goes straight to the result. Left out: it waits, disabled. */
+  onSkip?: () => void;
+  skipLabel?: string;
 }
 
-const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple", label, hint, buttonRef }: DrawButtonProps) => {
+const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple", label, hint, buttonRef, onSkip, skipLabel }: DrawButtonProps) => {
   const { t } = useLanguage();
   const hintId = useId();
   const note = hint !== undefined ? hint : participantCount === 0 ? t.addAtLeast2 : null;
+  const skipping = isSpinning && !!onSkip && !!skipLabel;
 
   return (
     <div className="flex flex-col items-center gap-4">
       <button
         ref={buttonRef}
         type="button"
-        onClick={onDraw}
-        disabled={disabled || isSpinning}
-        aria-describedby={note ? hintId : undefined}
-        className="btn-launch w-full sm:w-auto"
+        onClick={skipping ? onSkip : onDraw}
+        disabled={skipping ? false : disabled || isSpinning}
+        aria-describedby={note && !skipping ? hintId : undefined}
+        className={skipping ? "btn-launch is-skip w-full sm:w-auto" : "btn-launch w-full sm:w-auto"}
       >
-        {isSpinning ? (
+        {skipping ? (
+          <>
+            <FastForward className="w-5 h-5" aria-hidden="true" />
+            {skipLabel}
+          </>
+        ) : isSpinning ? (
           <>
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             {t.drawing}
@@ -42,7 +52,7 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
         )}
       </button>
 
-      {note && (
+      {note && !skipping && (
         <p id={hintId} className="text-sm text-muted-foreground text-center px-4">
           {note}
         </p>

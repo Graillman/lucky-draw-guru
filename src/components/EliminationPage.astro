@@ -16,6 +16,8 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { ELIMINATION_PAGES, ELIMINATION_HREFLANG, type ElimLang } from '@/data/eliminationPages';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 interface Props { lang: ElimLang }
 const { lang } = Astro.props;
@@ -116,7 +118,7 @@ const run = PAINTS.map((_, spins) => {
         </figure>
       </BandSteps>
       <BandFacts title={page.factsTitle} lede={page.factsLede} layout="list" tint="blue" items={page.facts} />
-      <BandText title={page.fairTitle} paragraphs={page.fair} />
+      <BandText title={page.fairTitle} paragraphs={page.fair} id="how-the-draw-works" />
       <BandFacts title={page.usesTitle} tint="jade" items={page.uses} />
       <BandFaq title={page.faqTitle} items={page.faq} />
       <BandLinks title={page.linksTitle} tint="gold" links={page.links} />

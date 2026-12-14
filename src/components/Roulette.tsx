@@ -30,6 +30,12 @@ export interface RouletteProps {
   mode: "simple" | "advanced";
   winnersCount: number;
   colors?: string[];
+  /**
+   * Each new value skips the throw under way: every ball drops into the
+   * pocket it was thrown for (the winners were drawn when the throw began)
+   * and onComplete is called at once, without the lap of honour.
+   */
+  skipToken?: number;
 }
 
 interface Pocket {
@@ -511,7 +517,7 @@ function cssAngle(el: Element): number {
   return Number.isFinite(a) && Number.isFinite(b) ? Math.atan2(b, a) : 0;
 }
 
-export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, winnersCount, colors }: RouletteProps) {
+export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, winnersCount, colors, skipToken }: RouletteProps) {
   const { t, language } = useLanguage();
   const words = WORDS[language] ?? WORDS.en;
   const palette = colors && colors.length > 0 ? colors : DEFAULT_COLORS;
@@ -546,6 +552,11 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const running = useRef(false);
+  // Skip asked during the throw under way (read by its frames).
+  const skipRef = useRef(false);
+  useEffect(() => {
+    if (skipToken && running.current) skipRef.current = true;
+  }, [skipToken]);
   const timers = useRef<number[]>([]);
   const [landed, setLanded] = useState(0);
   const [jolt, setJolt] = useState(false);
@@ -621,6 +632,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
       return () => window.clearTimeout(id);
     }
     running.current = true;
+    skipRef.current = false;
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     const s = scene.current;
@@ -669,6 +681,27 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
     let finished = false;
     let raf = 0;
     setLanded(0);
+    // Skip: every ball in its pocket now, the result handed over at once.
+    const landNow = () => {
+      for (const b of s.balls) {
+        const slot = slotPos(ps[b.target], s.rot);
+        b.x = slot.x;
+        b.y = slot.y;
+        b.vx = 0;
+        b.vy = 0;
+        b.landed = true;
+        b.phase = "settling";
+      }
+      s.winners = winners;
+      s.glow = 0;
+      setLanded(k);
+      hapticWin();
+      paintNow();
+      finished = true;
+      running.current = false;
+      skipRef.current = false;
+      onCompleteRef.current(names, ps[winners[0]]?.color);
+    };
 
     // Reduced motion: no throw and no lap of honour. The balls glide into
     // their pockets while the head turns half a turn, slowing down gently:
@@ -684,6 +717,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
         return { a0, r0: Math.hypot(b.x - C, b.y - C), da: ((((way + Math.PI) % TAU) + TAU) % TAU) - Math.PI };
       });
       const glide = (now: number) => {
+        if (skipRef.current) { landNow(); return; }
         const t = Math.min((now - t0) / GLIDE, 1);
         const e = Math.sin((t * Math.PI) / 2);
         s.rot = rot0 + Math.PI * e;
@@ -734,6 +768,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
     }
 
     const frame = (now: number) => {
+      if (skipRef.current) { landNow(); return; }
       const elapsed = now - t0;
       const dt = Math.min(Math.max(0, now - last) / 16.67, 2);
       last = now;

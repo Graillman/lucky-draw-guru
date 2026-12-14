@@ -16,6 +16,8 @@ import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import ReplacementArt from '@/components/bands/ReplacementArt.astro';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 const title = "Tirage au sort en ligne gratuit : roue, équipes, nombres";
 const description = "Tirage au sort en ligne gratuit, sans inscription : un gagnant à la roue, des équipes, un ordre de passage ou des nombres. Hasard cryptographique, vérifiable.";
@@ -158,6 +160,7 @@ const jsonLd = {
 
       <BandFacts
         lang="fr"
+        id="how-the-draw-works"
         title="Un tirage que vous pouvez expliquer"
         lede="Quand un lot, une note ou une décision dépend du résultat, « faites-moi confiance » ne suffit pas. Voici ce qui se passe quand la roue tourne."
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
