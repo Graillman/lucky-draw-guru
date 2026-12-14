@@ -1,9 +1,10 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useMemo } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState, useMemo } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { hapticTick, hapticWin } from "@/lib/haptics";
 import { useOptionalLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
 import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
+import { SPIN_INVITE, type SpinInvite } from "@/i18n/spinInvite";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -87,6 +88,100 @@ export function hubCharsStyle(word: string): CSSProperties {
   return { '--hub-chars': Math.max(1, graphemes(word).length) } as CSSProperties;
 }
 
+// ─── The invitation around the hub ("Click to spin", and the keys below) ───
+// White lettering on two arcs of the wheel, in an SVG laid over it (it does
+// not turn with the wheel). Its units: the wheel box is 1000 wide.
+const INVITE_TOP_WEIGHT = 700;
+const INVITE_SUB_WEIGHT = 600;
+/** Letter spacing of the two lines, in em (also in the CSS of .wheel-invite). */
+const INVITE_TOP_TRACK = 0.02;
+const INVITE_SUB_TRACK = 0.03;
+/** The arc each line may take: above the hub (a long line up to the wider one), and below it. */
+const INVITE_TOP_SPAN = (132 * Math.PI) / 180;
+const INVITE_TOP_SPAN_LONG = (150 * Math.PI) / 180;
+const INVITE_SUB_SPAN = (110 * Math.PI) / 180;
+/** A wheel narrower than this keeps its word on the hub and shows no invitation. */
+export const INVITE_MIN_PX = 260;
+
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+const emWidths = new Map<string, number>();
+/** A line's advance in em, in the wheel's lettering (letter spacing included). */
+function emWidth(text: string, weight: number, track: number, fontKey: string): number {
+  const key = `${fontKey}|${weight}|${track}|${text}`;
+  const known = emWidths.get(key);
+  if (known !== undefined) return known;
+  if (measureCtx === undefined) {
+    try { measureCtx = document.createElement('canvas').getContext('2d'); } catch { measureCtx = null; }
+  }
+  let em = graphemes(text).length * 0.6;
+  if (measureCtx) {
+    measureCtx.font = `${weight} 100px ${LABEL_FONT}`;
+    em = measureCtx.measureText(text).width / 100;
+  }
+  em += track * graphemes(text).length;
+  if (emWidths.size > 200) emWidths.clear();
+  emWidths.set(key, em);
+  return em;
+}
+
+export interface InviteLine { text: string; fs: number; r: number; span: number }
+export interface InviteLayout {
+  top: InviteLine;
+  sub: InviteLine | null;
+  /** A soft shade under the words, from the hub out (radii in the SVG's units). */
+  shade: [number, number, number];
+}
+/**
+ * Where the two lines go, in the SVG's units: font size, radius of the
+ * baseline, angle taken. The line above sits outside the hub, on an arc wide
+ * enough for its words (never wider than INVITE_TOP_SPAN: a long line moves
+ * out, then shrinks); the line below mirrors its distance from the hub.
+ * Sizes follow the wheel, between a readable floor and a ceiling in pixels.
+ */
+export function inviteLayout(top: string, sub: string, boxPx: number, hubRatio: number, fontKey: string): InviteLayout {
+  const u = 1000 / Math.max(1, boxPx); // units per CSS pixel
+  // the hub's bezel and its shadow reach a little beyond its box
+  const hubOuter = hubRatio * 500 + Math.max(2 * u, 7);
+  const gap = Math.max(5 * u, 14);
+  // 4 % of the wheel: 25 px on a 630 px wheel, 15 px on a phone, 27 px at most.
+  let fs = Math.max(15 * u, Math.min(40, 27 * u));
+  const floor = Math.min(fs, Math.max(13.5 * u, 0.85 * fs));
+  const em = emWidth(top, INVITE_TOP_WEIGHT, INVITE_TOP_TRACK, fontKey);
+  const desc = () => 0.24 * fs;
+  const rFor = (span: number) => Math.max(hubOuter + gap + desc(), (em * fs) / span);
+  // Near the hub: a long line first takes a wider arc, then gets a little
+  // smaller, and only then moves out (never past about half the radius).
+  const near = Math.max(175, hubOuter + gap + 0.24 * fs + 20);
+  let r = rFor(INVITE_TOP_SPAN);
+  if (r > near) {
+    r = rFor(INVITE_TOP_SPAN_LONG);
+    if (r > near) {
+      fs = Math.max(floor, (INVITE_TOP_SPAN_LONG * near) / em);
+      r = rFor(INVITE_TOP_SPAN_LONG);
+      const far = 235;
+      if (r > far) { fs = (INVITE_TOP_SPAN_LONG * far) / em; r = far; }
+    }
+  }
+  const topLine: InviteLine = { text: top, fs, r, span: (em * fs) / r };
+  const shade: [number, number, number] = [hubOuter - 4, r + 0.3 * fs, r + 1.35 * fs];
+  if (!sub) return { top: topLine, sub: null, shade };
+  const fsSub = Math.min(fs * 0.8, Math.max(11.5 * u, fs * 0.68));
+  const emSub = emWidth(sub, INVITE_SUB_WEIGHT, INVITE_SUB_TRACK, fontKey);
+  // The tops of its letters face the hub, as far from it as the line above.
+  let rSub = r - desc() + 0.72 * fsSub;
+  rSub = Math.max(rSub, (emSub * fsSub) / INVITE_SUB_SPAN);
+  shade[2] = Math.max(shade[2], rSub + 0.75 * fsSub);
+  return { top: topLine, sub: { text: sub, fs: fsSub, r: rSub, span: (emSub * fsSub) / rSub }, shade };
+}
+
+/** A whole circle round the centre, from 6 o'clock (`over`: clockwise, its middle at 12) or from 12 (its middle at 6). */
+function inviteCircle(r: number, over: boolean): string {
+  const c = 500;
+  return over
+    ? `M ${c} ${c + r} A ${r} ${r} 0 1 1 ${c} ${c - r} A ${r} ${r} 0 1 1 ${c} ${c + r}`
+    : `M ${c} ${c - r} A ${r} ${r} 0 1 0 ${c} ${c + r} A ${r} ${r} 0 1 0 ${c} ${c - r}`;
+}
+
 interface Participant {
   pseudo: string;
   weight: number;
@@ -148,6 +243,12 @@ interface SpinningWheelProps {
   slicePatterns?: Record<string, SliceMotif>;
   /** A richer paint for a themed wheel (the Christmas wheel of the Secret Santa). */
   skin?: WheelSkin;
+  /**
+   * The invitation written round the hub while the wheel waits ("Click to
+   * spin" above it, the keys below it). Left out: the words of the interface
+   * language (i18n/spinInvite). `false`: none, and the hub keeps its word.
+   */
+  invite?: SpinInvite | false;
 }
 
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
@@ -1070,16 +1171,29 @@ export function SpinningWheel({
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
   centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin,
+  invite,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
-  // Under the hub: "tap here" on a touch screen. With a mouse, the keys that spin
-  // the wheel where the page has them, and nothing otherwise ("tap" would be wrong).
-  const [hubSub, setHubSub] = useState<string>(hubText[1]);
+  // A mouse or a finger: "Click to spin" or "Tap to spin", and the keys only
+  // with a mouse. Unknown until the page runs (the server draws no invitation).
+  const [pointerFine, setPointerFine] = useState<boolean | null>(null);
   useEffect(() => {
-    const fine = typeof window.matchMedia === "function" && window.matchMedia("(pointer: fine)").matches;
-    setHubSub(fine ? (keysHint ? spinShortcutLabel() : "") : hubText[1]);
-  }, [keysHint, hubText]);
+    if (typeof window.matchMedia !== "function") { setPointerFine(true); return; }
+    const mq = window.matchMedia("(pointer: fine)");
+    const read = () => setPointerFine(mq.matches);
+    read();
+    // a tablet that gets a keyboard and a trackpad, or loses them
+    mq.addEventListener?.("change", read);
+    return () => mq.removeEventListener?.("change", read);
+  }, []);
+  // Under the hub word (wheels without the invitation): "tap here" on a touch
+  // screen; with a mouse, the keys that spin the wheel where the page has
+  // them, and nothing otherwise ("tap" would be wrong).
+  const hubSub = pointerFine === null ? hubText[1] : pointerFine ? (keysHint ? spinShortcutLabel() : "") : hubText[1];
+  const inviteWords = invite === false ? null : invite ?? SPIN_INVITE[uiLang] ?? SPIN_INVITE.en;
+  // Ids of the arcs the invitation follows (useId's own characters are not all safe in a url).
+  const inviteId = `wi${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   // Read when a spin starts, like the callbacks below.
   const landOnRef = useRef(landOnIndex);
   landOnRef.current = landOnIndex;
@@ -1190,18 +1304,45 @@ export function SpinningWheel({
   // fixed size.
   const wrapRef = useRef<HTMLDivElement>(null);
   const [shownSize, setShownSize] = useState<number | null>(null);
+  // The invitation is measured on the wheel as shown: its width, and the
+  // share of it the hub takes (a themed hub may be larger).
+  const [boxPx, setBoxPx] = useState<number | null>(null);
+  const [hubRatio, setHubRatio] = useState(0.21);
   useEffect(() => {
     const el = wrapRef.current;
     if ((compact && !displaySize) || !el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver((items) => {
       const w = items[0]?.contentRect.width ?? 0;
-      if (w > 0) setShownSize(Math.max(240, Math.min(960, Math.ceil(w / 40) * 40)));
+      if (w <= 0) return;
+      setShownSize(Math.max(240, Math.min(960, Math.ceil(w / 40) * 40)));
+      setBoxPx(Math.round(w));
+      const hub = el.querySelector<HTMLElement>('.btn-spin-center');
+      if (hub && hub.offsetWidth > 0) setHubRatio(Math.round((hub.offsetWidth / w) * 200) / 200);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [compact, displaySize]);
   const canvasDisplaySize = compact && !displaySize ? size : (shownSize ?? size);
   const canvasPixelSize = canvasDisplaySize * dpr;
+
+  // The invitation, on a single wheel large enough to read it. With it, the
+  // hub is a plain cap: the words around it say what it does. A wheel side by
+  // side with others, or a small one, keeps the word on its hub instead.
+  const inviteOn = !!inviteWords && showCenterSpin && !compact && (boxPx === null ? !displaySize : boxPx >= INVITE_MIN_PX);
+  const invitation = useMemo(() => {
+    if (!inviteOn || !inviteWords || pointerFine === null || boxPx === null) return null;
+    let keys = '';
+    if (pointerFine && keysHint) {
+      // "Ctrl+Entrée", "Strg+Enter", "⌘+Enter" on a Mac, kept left to right
+      // inside a right-to-left line (an isolate: "+" and the key must not move).
+      const mod = spinShortcutLabel().startsWith('⌘') ? '⌘' : inviteWords.ctrl ?? 'Ctrl';
+      keys = inviteWords.keys.replace('{keys}', `\u2066${mod}+${inviteWords.enter ?? 'Enter'}\u2069`);
+    }
+    return inviteLayout(pointerFine ? inviteWords.click : inviteWords.tap, keys, boxPx, hubRatio, fontReady ? 'font' : 'fallback');
+  }, [inviteOn, inviteWords, pointerFine, keysHint, boxPx, hubRatio, fontReady]);
+  // From the start of a spin until its win has been shown, the invitation
+  // steps aside (and while a result covers the wheel: see .wheel-invite).
+  const [resting, setResting] = useState(false);
 
   // ─── Draw function — extracted from the useEffect so we can call it directly
   // during the spin animation (bypassing React state and avoiding 60fps re-renders).
@@ -1581,6 +1722,7 @@ export function SpinningWheel({
   function showLiveList() {
     spinRef.current = null;
     drawRef.current?.(rotationRef.current);
+    setResting(false);
   }
   // Only taking the wheel off the page stops a spin.
   useEffect(() => () => {
@@ -1629,6 +1771,7 @@ export function SpinningWheel({
     animatingRef.current = true;
     foldIdle();
     setIsAnimating(true);
+    setResting(true);
     startTimeRef.current = Date.now();
 
     // Reduced motion: one short, gentle turn instead of the long spin.
@@ -1833,6 +1976,35 @@ export function SpinningWheel({
           />
         </div>
 
+        {/* The invitation: words on two arcs round the hub, still while the
+            wheel turns under them. Read out by the hub's own name instead. */}
+        {invitation && (
+          <div
+            className={!isSpinning && !isAnimating && !resting ? 'wheel-invite' : 'wheel-invite is-hidden'}
+            aria-hidden="true"
+            style={{
+              '--shade-in': `${(invitation.shade[0] / 5).toFixed(2)}%`,
+              '--shade-mid': `${(invitation.shade[1] / 5).toFixed(2)}%`,
+              '--shade-out': `${(invitation.shade[2] / 5).toFixed(2)}%`,
+            } as CSSProperties}
+          >
+            <svg className="wheel-invite-words" viewBox="0 0 1000 1000" focusable="false">
+              <defs>
+                <path id={`${inviteId}-a`} d={inviteCircle(invitation.top.r, true)} />
+                {invitation.sub && <path id={`${inviteId}-b`} d={inviteCircle(invitation.sub.r, false)} />}
+              </defs>
+              <text className="wheel-invite-top" fontSize={invitation.top.fs.toFixed(1)} textAnchor="middle">
+                <textPath href={`#${inviteId}-a`} startOffset="50%">{invitation.top.text}</textPath>
+              </text>
+              {invitation.sub && (
+                <text className="wheel-invite-sub" fontSize={invitation.sub.fs.toFixed(1)} textAnchor="middle">
+                  <textPath href={`#${inviteId}-b`} startOffset="50%">{invitation.sub.text}</textPath>
+                </text>
+              )}
+            </svg>
+          </div>
+        )}
+
         {/* Flapper: a lacquered tongue on a brass pivot; its tip rests on the pins. */}
         <div className="wheel-flapper" aria-hidden="true">
           <div ref={pointerRef} className="wheel-flapper-arm">
@@ -1845,16 +2017,17 @@ export function SpinningWheel({
           </div>
         </div>
 
-        {/* The hub is the spin button. */}
+        {/* The hub is the spin button. Under the invitation it is a plain
+            cap (its name, read out, says what it does). */}
         {showCenterSpin && (
           <button
             type="button"
             onClick={onSpin}
             disabled={isSpinning}
-            className="btn-spin-center"
+            className={inviteOn ? 'btn-spin-center is-plain' : 'btn-spin-center'}
             aria-label={hubText[2]}
           >
-            {isSpinning ? (
+            {inviteOn ? null : isSpinning ? (
               <span className="spin-loading"><span /><span /><span /></span>
             ) : (
               <>
