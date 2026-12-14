@@ -493,7 +493,8 @@ const WinnerResult = ({
           {alts.length > 0 && (
             <div className="ticket-alts">
               <p className="ticket-alts-label">{facts.backups}</p>
-              <ol start={main.length + 1}>
+              {/* (numbered from 1, as the giveaway pages' results and stamp say "backup 1") */}
+              <ol>
                 {alts.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
               </ol>
             </div>

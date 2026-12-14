@@ -97,6 +97,8 @@ const boardWinners = (p, where = '.ws-board') => p.evaluate((w) => [...document.
 const boardBackups = (p, where = '.ws-board') => p.evaluate((w) => [...document.querySelectorAll(`${w} .gwp-backups li`)].map((li) => [li.querySelector('.gwp-backup-name').textContent.trim(), li.classList.contains('is-used')]), where);
 const stampOf = (p, where = '.ws-board') => text(p, `${where} .gwp-res .gw-stamp`);
 const key = (n) => n.replace(/^@/, '').toLowerCase();
+// The wheel's box on the screen: it must not move when the list, the funnel or the results change.
+const wheelBox = (p) => p.evaluate(() => { const r = [...document.querySelectorAll('.ws-stage .wheel-root')].find((e) => e.getClientRects().length)?.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(',') : null; });
 // A CSV file read back: quoted cells may hold the separator, quotes doubled.
 function readCsv(textIn, sep) {
   const rows = [];
@@ -151,6 +153,7 @@ for (const route of routes) {
     const steps = await p.evaluate(() => [...document.querySelectorAll('.ws-board .ws-steps li')].map((li) => li.textContent.trim()));
     ok(steps.length === 3 && page.step1.test(steps[0]), 'the board\'s first step names the platform', steps[0]);
     ok(!(await shown(p, '.gwp-funnel')), 'no funnel before a paste');
+    const wheel0 = await wheelBox(p);
 
     console.log('2. The paste');
     await paste(p, page.paste());
@@ -158,6 +161,7 @@ for (const route of routes) {
     ok(f.line === `${W.unit} → : ${W.on(24)}` || f.line === `${W.unit} → ${W.on(24)}` || f.line?.replace(/\s*:\s*/, ' ') === `${W.unit} → ${W.on(24)}`, `"${W.unit} → ${W.on(24)}"`, f.line);
     ok(f.why.includes(W.dupes) && f.why.includes(W.bots(2)) && f.why.includes(W.host), 'the reasons: 3 duplicates, 2 suspected bots, the host', f.why);
     ok((await headCount(p)) === 24, 'the panel\'s head counts 24', String(await headCount(p)));
+    ok((await wheelBox(p)) === wheel0, 'the wheel has not moved', `${wheel0} → ${await wheelBox(p)}`);
     const boxLines = await p.evaluate(() => document.querySelector('.ws-panel section.ws-fill textarea').value.split('\n').filter(Boolean));
     ok(boxLines.length === 24 && !boxLines.some((l) => /giftshop_fr|user84736251|emily\.rose/.test(l)) && new Set(boxLines.map(key)).size === 24, 'the list holds the 24 accounts, without the host or the bots', boxLines.slice(0, 4).join(' '));
 
@@ -202,6 +206,8 @@ for (const route of routes) {
     ok(t1.length === 2 && b1.length === 2 && new Set([...t1, ...b1].map(key)).size === 4 && [...t1, ...b1].every((n) => boxLines.map(key).includes(key(n))), 'the ticket: 2 winners and 2 backups, 4 different accounts of the list', `${t1.join(', ')} / ${b1.join(', ')}`);
     await closeTicket(p);
     ok((await boardWinners(p)).join() === t1.join(), 'the board: the same winners, in order', (await boardWinners(p)).join(', '));
+    // (with backups the roulette takes the draw: same box)
+    ok((await wheelBox(p)) === wheel0, 'after the draw, the wheel has not moved either', `${wheel0} → ${await wheelBox(p)}`);
     ok((await boardBackups(p)).map((x) => x[0]).join() === b1.join(), 'the board: the backups, in order', (await boardBackups(p)).map((x) => x[0]).join(', '));
     const quotes = await p.evaluate(() => [...document.querySelectorAll('.ws-board .gw-win-quote')].map((e) => e.textContent.trim()));
     ok(quotes.length === 2 && t1.every((n, i) => quotes[i] === `“${SAID[key(n)]}”`), 'each winner with what they wrote', quotes.join(' | '));
