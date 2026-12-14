@@ -1307,7 +1307,7 @@ main:focus {
 }
 .faq details > p {
   margin: -0.25rem 0 1.25rem;
-  max-width: 62ch;
+  max-width: min(62ch, 31rem); /* 60-75 characters */
   font-size: 0.9688rem;
   line-height: 1.65;
   color: hsl(var(--muted-foreground));
@@ -3573,6 +3573,7 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 /* Paragraphs beside a band title. */
 /* A note under a band: sources, limits of what the page says. */
 .band-note {
+  --band-measure: 29rem; /* 60-75 characters of its smaller type */
   margin-top: 2rem;
   font-size: 0.875rem;
   line-height: 1.65;

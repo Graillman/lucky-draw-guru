@@ -113,6 +113,8 @@ export function splitLead(html: string, budget = 190, minRest = 50): [string, st
   let depth = 0;
   let visible = 0;
   let cut = -1;
+  let first = -1;
+  let firstAt = 0;
   let total = 0;
   for (let i = 0; i < html.length; i++) {
     const ch = html[i];
@@ -130,16 +132,21 @@ export function splitLead(html: string, budget = 190, minRest = 50): [string, st
       if (end > i && end - i < 10) i = end;
     }
     visible++;
-    if (depth === 0 && CLOSERS.test(ch) && visible <= budget) {
-      // the sentence ends here if a space follows, then a capital, a digit-free start, a quote
+    if (depth === 0 && CLOSERS.test(ch)) {
+      // the sentence ends here if a space follows, then a capital, a quote…
       const next = html.slice(i + 1, i + 3);
       const after = html.slice(i + 1).replace(/^(\s|&nbsp;| | )+/, '');
       const spaced = /^(\s|&nbsp;| | )/.test(next);
       const starts = /^[\p{Lu}«"“„(¿¡<\p{Lo}]/u.test(after);
-      if ((spaced && starts) || (NO_SPACE_NEEDED.test(ch) && after.length > 0)) cut = i + 1;
+      if ((spaced && starts) || (NO_SPACE_NEEDED.test(ch) && after.length > 0)) {
+        if (visible <= budget) cut = i + 1;
+        if (first < 0) { first = i + 1; firstAt = visible; }
+      }
     }
   }
   total = visible;
+  // a first sentence a little longer than the budget is still the point
+  if (cut < 0 && first > 0 && firstAt <= budget * 1.7) cut = first;
   if (cut < 0) return [html, ''];
   const lead = html.slice(0, cut).trim();
   const rest = html.slice(cut).replace(/^(\s|&nbsp;| | )+/, '').trim();
