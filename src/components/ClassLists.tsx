@@ -57,6 +57,15 @@ export interface ClassListsInput {
   isExample: boolean;
   /** A draw is running: the class cannot change under it. */
   busy: boolean;
+  /** The island has put its saved list in the box (the class this page had open comes after it). */
+  ready: boolean;
+  /**
+   * The island's own round of "remove each winner" (SEOPageIsland): the names
+   * it took out of the box, the box with them back in place, and how to end
+   * that round. A list saved as a class takes all its names, and those drawn
+   * count as picked in the class's first round.
+   */
+  quickRound?: { out: string[]; full: string[]; clear: () => void };
 }
 
 export interface ClassBoard {
@@ -172,7 +181,7 @@ function ClassMenu({ anchor, id, label, noteId, onClose, children }: {
   );
 }
 
-export function useClassLists({ enabled, lang, names, setNames, isExample, busy }: ClassListsInput): ClassListsApi {
+export function useClassLists({ enabled, lang, names, setNames, isExample, busy, ready, quickRound }: ClassListsInput): ClassListsApi {
   const w = classWords(lang);
   const uid = useId().replace(/[^A-Za-z0-9_-]/g, "");
   const ids = {
@@ -196,7 +205,10 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
   namesRef.current = names;
   const setNamesRef = useRef(setNames);
   setNamesRef.current = setNames;
+  const quickRoundRef = useRef(quickRound);
+  quickRoundRef.current = quickRound;
   const pageRef = useRef<string | null>(null);
+  const arrived = useRef(false);
   // The box's content before a class's names were put in it: until the box
   // shows something else, that content is not an edit of the class.
   const hold = useRef<string | null>(null);
@@ -269,42 +281,60 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
     setRosterOpen(false);
   }, [change, putList]);
 
+  /** A class carried by the address (#class=…): added to this device (once) and opened. */
+  const takeLink = useCallback((): boolean => {
+    const linked = readClassLink(window.location.hash);
+    if (!linked) return false;
+    stripClassLink();
+    const before = activeRef.current;
+    const { list: next, added, found } = mergeDrafts(classesRef.current, [linked]);
+    const c = added[0] ?? found[0];
+    if (added.length > 0) commit(next);
+    if (c) {
+      openClass(c.id);
+      if (added.length > 0) {
+        say(w.fromLink(c.name), () => {
+          commit(classesRef.current.filter((x) => x.id !== c.id));
+          openClass(before && classesRef.current.some((x) => x.id === before) ? before : null);
+        });
+      }
+    }
+    return true;
+  }, [commit, openClass, say, w]);
+
   // ── Arrival: this device's classes, the class this page had open, or one carried by a link ──
+  // (once the island has its own saved list in the box: that list is the one kept aside)
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !ready || arrived.current) return;
+    arrived.current = true;
     const here = window.location.pathname;
     pageRef.current = here;
     const list = readClasses();
     classesRef.current = list;
     setClasses(list);
-    const linked = readClassLink(window.location.hash);
-    if (linked) {
-      stripClassLink();
-      const before = readActive(here);
-      const { list: next, added, found } = mergeDrafts(list, [linked]);
-      const c = added[0] ?? found[0];
-      if (added.length > 0) commit(next);
-      if (c) {
-        openClass(c.id);
-        if (added.length > 0) {
-          say(w.fromLink(c.name), () => {
-            commit(classesRef.current.filter((x) => x.id !== c.id));
-            openClass(before && classesRef.current.some((x) => x.id === before) ? before : null);
-          });
-        }
-      }
-      return;
-    }
     const id = readActive(here);
-    if (!id) return;
-    const c = list.find((x) => x.id === id);
+    const c = id ? list.find((x) => x.id === id) : undefined;
     // A shared wheel opened over this page takes the box: the class stays closed.
     const shared = !!sharedIdFromLocation() || readWheelFromHash().length >= 2;
-    if (!c || shared) { writeActive(here, null); return; }
-    activeRef.current = id;
-    setActiveId(id);
-    putList(c.names);
-  }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (id && (!c || shared)) writeActive(here, null);
+    if (c && !shared) {
+      activeRef.current = c.id;
+      setActiveId(c.id);
+    }
+    // A class carried by the link opens over it (Undo comes back to it).
+    if (takeLink()) return;
+    if (c && !shared) putList(c.names);
+  }, [enabled, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A link to this same page pasted in the address bar: only the # changes, the page stays.
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  useEffect(() => {
+    if (!enabled) return;
+    const onHash = () => { if (arrived.current && !busyRef.current) takeLink(); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [enabled, takeLink]);
 
   // Another tab changed the classes.
   useEffect(() => {
@@ -314,10 +344,13 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       const list = readClasses();
       classesRef.current = list;
       setClasses(list);
+      // the open class's names changed there: the box follows
+      const open = list.find((c) => c.id === activeRef.current);
+      if (open && !sameNames(open.names, cleanNames(namesRef.current))) putList(open.names);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [enabled]);
+  }, [enabled, putList]);
 
   // The open class is the box: every edit of the box is the class's names.
   const namesKey = names.join("\n");
@@ -414,11 +447,19 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       return;
     }
     // "Save this list as a class" takes the box's names (not the page's
-    // example); "New class" starts empty, the box ready for a paste.
+    // example), with any the page's own round took out of it; "New class"
+    // starts empty, the box ready for a paste.
     const fromBox = form.kind === "save" && !isExample;
-    const c = makeClass(uniqueName(name, classesRef.current.map((x) => x.name)), fromBox ? cleanNames(namesRef.current) : []);
+    const qr = fromBox ? quickRoundRef.current : undefined;
+    const carried = !!qr && qr.out.length > 0;
+    const c = makeClass(
+      uniqueName(name, classesRef.current.map((x) => x.name)),
+      fromBox ? cleanNames(carried && qr ? qr.full : namesRef.current) : [],
+      carried && qr ? { round: qr.out } : undefined,
+    );
     commit([c, ...classesRef.current]);
-    openClass(c.id, { list: !fromBox });
+    if (carried) qr?.clear();
+    openClass(c.id, { list: !fromBox || carried });
     setForm(null);
     focusNext.current = fromBox ? "switch" : "list";
   };

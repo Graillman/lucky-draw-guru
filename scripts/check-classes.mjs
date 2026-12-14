@@ -25,6 +25,9 @@
 //  keyboard  the menu opens on Enter and ArrowDown, arrows move, Escape closes
 //            it back to its button; a class saved, attendance taken with Space,
 //            a rename cancelled with Escape, a delete undone, all from the keyboard
+//  carry     (pages with their own "Remove each winner" switch) a list whose
+//            round took two names out of the box, saved as a class: the class
+//            has all six names, the two count as picked (4 / 6)
 //  privacy   no request leaves the page with a name of a class in it
 // Exit code 1 when a check fails.
 import fs from 'node:fs';
@@ -247,13 +250,26 @@ for (const route of pages) {
   const same = src.every((c) => imported.some((d) => d.name === c.name && d.names.join() === c.names.join() && d.round.join() === c.round.join() && d.log.length === c.log.length && d.log.every((x, i) => x.name === c.log[i].name && x.at === c.log[i].at)));
   ok(imported.length === 2 && same, `[${lang}] import: the same classes, names, rounds and logs`);
   ok(['Classe A2', 'Classe B'].includes(await switchName(clean.p)) && (await clean.p.locator('.cl-toast').count()) === 1, `[${lang}] import: a class opened, "2 classes added" with Undo`, (await clean.p.locator('.cl-toast').textContent())?.trim());
+  // The link in a profile where the page has its own list: a new tab loads the page with it.
   const viaLink = await profile();
-  await viaLink.p.goto(link, { waitUntil: 'load' });
-  await viaLink.p.waitForSelector('.cl-switch');
-  await viaLink.p.waitForTimeout(500);
-  const linked = await store(viaLink.p);
-  ok(linked.length === 1 && linked[0].names.join() === SIX.join() && (await switchName(viaLink.p)) === 'Classe A2', `[${lang}] the link opened in a clean profile adds the class and opens it`);
-  ok(!(await viaLink.p.evaluate(() => location.hash)).includes('class='), `[${lang}] then the address loses its #class=`);
+  const OWN = ['Quick One', 'Quick Two', 'Quick Three'];
+  await open(viaLink.p, route);
+  await typeList(viaLink.p, OWN);
+  await viaLink.p.waitForTimeout(300);
+  const tab = await viaLink.ctx.newPage();
+  tab.on('pageerror', (e) => viaLink.errors.push(e.message));
+  await tab.goto(link, { waitUntil: 'load' });
+  await tab.waitForSelector('.cl-switch');
+  await tab.waitForTimeout(600);
+  const linked = await store(tab);
+  ok(linked.length === 1 && linked[0].names.join() === SIX.join() && (await switchName(tab)) === 'Classe A2', `[${lang}] the link opened in a clean profile adds the class and opens it`);
+  ok(!(await tab.evaluate(() => location.hash)).includes('class='), `[${lang}] then the address loses its #class=`);
+  await menu(tab, 'quick');
+  ok((await boxNames(tab)).join() === OWN.join(), `[${lang}] "Quick list" brings back the page's own list`, (await boxNames(tab)).join(', '));
+  // The same link pasted over the page already open: only the # changes, no reload.
+  await viaLink.p.evaluate((h) => { window.location.hash = h; }, new URL(link).hash);
+  await viaLink.p.waitForTimeout(600);
+  ok((await switchName(viaLink.p)) === 'Classe A2' && (await boxNames(viaLink.p)).join() === SIX.join(), `[${lang}] a link to the page already open: the class opens without a reload`);
 
   // ── keyboard ──────────────────────────────────────────────────────────────
   const kb = await profile();
@@ -323,12 +339,36 @@ for (const route of pages) {
   await k.waitForTimeout(200);
   ok(onUndo && (await switchName(k)) === 'Clavier' && (await store(k)).length === 1, `[${lang}] keyboard: delete puts the focus on Undo; Enter brings the class back`);
 
+  // ── carry: the page's own round, saved as a class ─────────────────────────
+  const cr = await profile();
+  const q = cr.p;
+  await open(q, route);
+  const own = q.locator('.ws-panel .opt-list label.opt-row input.switch').first();
+  if (await own.count()) {
+    if (!(await own.isChecked())) await own.check();
+    await typeList(q, SIX);
+    for (let i = 0; i < 2; i++) {
+      await q.click('.btn-spin-center');
+      await q.waitForSelector('.ws-result', { timeout: 9000 });
+      await q.keyboard.press('Escape');
+      await q.waitForSelector('.ws-result', { state: 'detached', timeout: 5000 });
+    }
+    const left = await boxNames(q);
+    await menu(q, 'save');
+    await nameIt(q, 'Classe C');
+    const c = await byName(q, 'Classe C');
+    const stC = await status(q);
+    ok(left.length === 4 && c?.names.join() === SIX.join() && c?.round.length === 2 && (await boxNames(q)).join() === SIX.join(),
+      `[${lang}] a list whose own round took 2 names out, saved as a class: all six names, the two already picked`, `box had ${left.length}; round ${c?.round.join(', ')}`);
+    ok(stC?.left === 4 && stC?.total === 6, `[${lang}] its counter carries on`, stC?.text);
+  }
+
   // ── privacy, errors ───────────────────────────────────────────────────────
-  const allLeaks = [...leaks, ...clean.leaks, ...viaLink.leaks, ...kb.leaks];
+  const allLeaks = [...leaks, ...clean.leaks, ...viaLink.leaks, ...kb.leaks, ...cr.leaks];
   ok(allLeaks.length === 0, `[${lang}] no request carries a name of a class`, allLeaks.slice(0, 3).join(' '));
-  const allErrors = [...errors, ...clean.errors, ...viaLink.errors, ...kb.errors];
+  const allErrors = [...errors, ...clean.errors, ...viaLink.errors, ...kb.errors, ...cr.errors];
   ok(allErrors.length === 0, `[${lang}] no error in the page`, allErrors.slice(0, 3).join(' | '));
-  for (const c of [ctx, clean.ctx, viaLink.ctx, kb.ctx]) await c.close();
+  for (const c of [ctx, clean.ctx, viaLink.ctx, kb.ctx, cr.ctx]) await c.close();
 }
 
 await browser.close();

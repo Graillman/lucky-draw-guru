@@ -22,7 +22,7 @@ import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
 import { BAND_WORDS, FAQ_VISIBLE } from "@/components/bands/bandWords";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
-import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
+import { type DrawnOut, isDrawnOut, takeOut, putBack, namesOut } from "@/lib/drawnOut";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import ShareDialog from "@/components/share/ShareDialog";
 import { useWheelVideo } from "@/components/share/VideoAct";
@@ -420,6 +420,13 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     },
     isExample: isExampleList(editableList),
     busy,
+    ready: isLoaded,
+    // (a list saved as a class keeps the names this page's round took out, as already picked)
+    quickRound: classes && drawnOut.length > 0 ? {
+      out: namesOut(editableList, drawnOut),
+      full: putBack(editableList, drawnOut, backOnList).map((p) => p.pseudo),
+      clear: () => setDrawnOut([]),
+    } : undefined,
   });
   const clsRef = useRef(cls);
   clsRef.current = cls;

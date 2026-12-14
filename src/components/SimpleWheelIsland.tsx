@@ -252,6 +252,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
     },
     isExample: isDefaultList,
     busy: isSpinning,
+    // (the saved list is in the box once the page's path is known)
+    ready: path !== null,
   });
   const clsRef = useRef(cls);
   clsRef.current = cls;
