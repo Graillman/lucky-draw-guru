@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Image as ImageIcon, Check, AlertCircle, Copy, Share2 } from "lucide-react";
 import { CARD_FONTS, cardFile, cardFileName, drawShareCard, type ShareCard } from "@/lib/shareCard";
 import { imageWords } from "@/i18n/imageWords";
@@ -17,6 +17,8 @@ import "@/styles/share-card.css";
 export interface ShareImageInput { card: ShareCard; text: string; at: Date }
 
 type Made = { key: string; file: File; text: string };
+/** Before the first paint in the browser (the row is measured before it is seen); a plain effect elsewhere. */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 type Status = "idle" | "busy" | "saved" | "retry" | "failed";
 
 /** A phone or a tablet: the share sheet is the way out. A computer saves the file. */
@@ -93,19 +95,28 @@ export function useShareImage({ lang, build, copied, copyFailed, share }: {
   const rowRef = useRef<HTMLDivElement>(null);
   const [pairs, setPairs] = useState(false);
   const enabled = !!build;
-  useEffect(() => {
+  useBeforePaint(() => {
     const row = rowRef.current;
     if (!row || !enabled) return;
+    let measured = -1;
+    let frame = 0;
     const fit = () => {
+      // only a new width matters (two lines change the height alone: no loop)
+      const room = row.clientWidth;
+      if (room === measured) return;
+      measured = room;
       const items = Array.from(row.children) as HTMLElement[];
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const need = items.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) + gap * (items.length - 1);
-      setPairs(items.length === 4 && need > row.clientWidth + 0.5);
+      setPairs(items.length === 4 && need > room + 0.5);
     };
     fit();
-    const watch = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    // (a new width is measured at the next frame, not inside the observer's own delivery)
+    const watch = typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); })
+      : null;
     watch?.observe(row);
-    return () => watch?.disconnect();
+    return () => { watch?.disconnect(); cancelAnimationFrame(frame); };
   }, [enabled, lang]);
   const rowClass = pairs ? "ticket-links is-pairs" : "ticket-links";
 
