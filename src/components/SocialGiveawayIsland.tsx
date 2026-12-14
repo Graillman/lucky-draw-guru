@@ -549,17 +549,24 @@ const SocialGiveawayInner = () => {
       setAnnouncement(`${at(first)} replaces ${at(pending.out)}. ${next.length > 1 ? 'Winners' : 'Winner'}: ${next.map(at).join(', ')}`);
     }
     setConfetti(true);
-    // The launch button was turned off during the spin: the keyboard finds it again.
-    window.setTimeout(() => {
-      const active = document.activeElement;
-      if (active && active !== document.body) return;
-      for (const el of [launchDeskRef.current, launchMobileRef.current]) {
-        if (!el || el.disabled || el.getClientRects().length === 0) continue;
-        el.focus({ preventScroll: true });
-        return;
-      }
-    }, 0);
   }, []);
+
+  // The launch button is turned off while the wheel turns, and a button turned
+  // off loses the focus: once the spin is over, the keyboard finds it again
+  // (not when the focus has gone somewhere else meanwhile).
+  const wasSpinning = useRef(false);
+  useEffect(() => {
+    const was = wasSpinning.current;
+    wasSpinning.current = isSpinning;
+    if (!was || isSpinning) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    for (const el of [launchDeskRef.current, launchMobileRef.current]) {
+      if (!el || el.disabled || el.getClientRects().length === 0) continue;
+      el.focus({ preventScroll: true });
+      return;
+    }
+  }, [isSpinning]);
 
   const current = draws[0] ?? null;
   const winners = useMemo(() => current?.winners ?? [], [current]);
