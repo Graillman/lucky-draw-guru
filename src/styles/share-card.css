@@ -61,3 +61,12 @@
 }
 .ticket-img-offer button:hover { background: #e4e4ea; }
 .ticket-img-offer button:focus-visible { outline: 2px solid #1d1b22; outline-offset: 2px; }
+
+/* The same line on a card that follows the page's theme (the yes or no
+   answer card, the coin's felt): the inks of the theme. */
+.ticket-img-offer.is-themed { color: hsl(var(--foreground) / 0.82); }
+.ticket-img-offer.is-themed button { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.ticket-img-offer.is-themed button:hover { background: hsl(var(--foreground) / 0.12); }
+.ticket-img-offer.is-themed button:focus-visible { outline-color: hsl(var(--foreground)); }
+.dark .ticket-img-offer.is-themed .ticket-img-said svg { color: #3fbf8f; }
+.dark .ticket-img-offer.is-themed.is-error .ticket-img-said svg { color: #ff7a66; }

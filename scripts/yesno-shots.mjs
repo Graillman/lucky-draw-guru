@@ -59,9 +59,10 @@ const steps = {
   toast: async (p, lang) => { await steps.tally(p, lang); await click(p, '.ynw-reset'); await p.waitForTimeout(400); },
   feel: async (p, lang) => { await type(p, lang); await spin(p, 1); await click(p, '.ynw-feel-chips button:nth-child(2)'); await p.waitForTimeout(400); },
   feelask: async (p, lang) => { await type(p, lang); await spin(p, 0); },
-  card: async (p, lang) => { await type(p, lang); await spin(p, 0); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await p.waitForTimeout(500); },
-  cardq: async (p, lang) => { await type(p, lang); await spin(p, 1); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await click(p, '.ynw-dlg-check input'); await p.waitForTimeout(500); },
-  cardmaybe: async (p, lang) => { await click(p, '.ynw-opt .switch'); await spin(p, 2); await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]'); await p.waitForTimeout(500); },
+  // the verdict card: "Image" on the answer card (a computer saves it and says so; a phone shares it)
+  card: async (p, lang) => { await type(p, lang); await spin(p, 0); await click(p, '.ynw-img'); await p.waitForFunction(() => window.__cards.length > 0); await p.waitForTimeout(500); },
+  cardq: async (p, lang) => { await type(p, lang); await spin(p, 1); await click(p, '.ynw-img'); await p.waitForFunction(() => window.__cards.length > 0); await p.waitForTimeout(500); },
+  cardmaybe: async (p, lang) => { await click(p, '.ynw-opt .switch'); await spin(p, 2); await click(p, '.ynw-img'); await p.waitForFunction(() => window.__cards.length > 0); await p.waitForTimeout(500); },
 };
 
 const files = [];
@@ -70,10 +71,16 @@ for (const [w, h] of sizes) {
     for (const state of states) {
       const ctx = await browser.newContext({
         viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 500, hasTouch: w < 500,
-        colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce',
+        colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', acceptDownloads: true,
       });
       await ctx.addInitScript(() => {
         try { localStorage.setItem('cookie_consent', 'declined'); } catch { /* */ }
+        // the verdict card as it is made (lib/yesNoCard.ts); a phone's share sheet keeps the file
+        window.__cards = [];
+        window.addEventListener('rwp:sharecard', (e) => window.__cards.push(e.detail));
+        window.__files = [];
+        navigator.canShare = () => true;
+        navigator.share = async (d) => { const f = d.files?.[0]; if (f) window.__files.push(await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); })); };
         const real = crypto.getRandomValues.bind(crypto);
         crypto.getRandomValues = (a) => {
           if (typeof window.__ynSlice === 'number' && a instanceof Uint32Array && a.length === 1) { a[0] = window.__ynSlice; return a; }
@@ -91,10 +98,10 @@ for (const [w, h] of sizes) {
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const f = path.join(outdir, `${state}_${lang}_${w}${dark ? '_dark' : ''}.png`);
       await p.screenshot({ path: f, fullPage: !!flag('full', false) });
-      // the verdict card itself, as the visitor would save it
-      if (flag('png', false) && (await p.$('.ynw-dlg-card'))) {
-        const data = await p.evaluate(() => document.querySelector('.ynw-dlg-card').toDataURL('image/png'));
-        fs.writeFileSync(f.replace(/\.png$/, '_image.png'), Buffer.from(data.split(',')[1], 'base64'));
+      // the verdict card itself, as the visitor would save it (--png; a phone's share sheet got it)
+      if (flag('png', false) && w < 500) {
+        const data = await p.evaluate(() => window.__files.at(-1) ?? null);
+        if (data) fs.writeFileSync(f.replace(/\.png$/, '_image.png'), Buffer.from(data.split(',')[1], 'base64'));
       }
       files.push(f);
       if (errors.length) console.log(`!! ${state} ${lang} ${w}: ${errors.join(' | ')}`);

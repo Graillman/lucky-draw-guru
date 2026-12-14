@@ -107,7 +107,7 @@ export const STUB_H = 150;
 export const R_MAX = 452;
 export const R_MIN = 214;
 /** The ticket never rises above this much of the wheel's radius under its centre: the pointer and the winner's name stay in view. */
-const CLEAR = 0.34;
+export const CLEAR = 0.34;
 
 export type Ctx = CanvasRenderingContext2D;
 export const TAU = Math.PI * 2;
