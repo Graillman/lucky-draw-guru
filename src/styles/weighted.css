@@ -1028,6 +1028,198 @@
   .wp-trust.is-panel { display: none; }
 }
 
+/* ── Limited quantities ──────────────────────────────────────────────────────
+   Off by default: nothing here is drawn until the switch in "More options" is
+   on. Then the list's grid gets one more column, between the name and the
+   percentage: the stock of each slice (what is left; empty: no limit), with
+   its word over it and the stock left in all in the total line. A slice with
+   none left keeps its place, greyed, its dot hollow, marked sold out; its
+   chance bar is gone (it is out of the draw). When nothing is left, the wheel
+   is dimmed under a calm message and its way back. */
+.wp-list { --wp-c-qty: 2.5rem; }
+.wp-list.has-stock .wp-row,
+.wp-cols {
+  grid-template-columns: var(--wp-c-dot) minmax(0, 1fr) var(--wp-c-qty) var(--wp-c-num) var(--wp-c-unit) var(--wp-c-del);
+}
+/* Two totals now (the stock, the percentages): they get the line under the
+   rows to themselves, each under its column, the word "Total" before them;
+   "Add a slice" goes to the line under it (no room for both on one line in
+   a panel of 1024 to 1440 px, nor on a phone). */
+.wp-list.has-stock .wp-last {
+  grid-template-columns: minmax(0, 1fr) var(--wp-c-qty) var(--wp-c-num) var(--wp-c-unit) var(--wp-c-del);
+  row-gap: 0.25rem;
+}
+.wp-list.has-stock .wp-last > .wp-add { grid-row: 2; grid-column: 1 / -1; }
+.wp-list.has-stock .wp-add .is-long { display: inline; }
+.wp-list.has-stock .wp-add .is-short { display: none; }
+.wp-list.has-stock .wp-sum > * { grid-row: 1; }
+.wp-list.has-stock .wp-sum-label { grid-column: 1; justify-self: end; }
+.wp-list.has-stock .wp-sum-stock { grid-column: 2; }
+.wp-list.has-stock .wp-sum > b { grid-column: 3; }
+.wp-list.has-stock .wp-sum-unit { grid-column: 4; }
+.wp-list.has-stock .wp-sum > i { grid-column: 5; }
+/* the word over the column (each field also has its own name, read aloud) */
+.wp-cols {
+  display: grid;
+  margin: 0 0 -0.25rem;
+  padding-inline: 1px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+.wp-cols > span { grid-column: 3; justify-self: center; white-space: nowrap; }
+/* the stock of a slice: a plain cell, a quiet line before it, the number centred */
+.wp-qty {
+  min-width: 0;
+  padding-inline: 0.125rem;
+  border: 0;
+  border-inline-start: 1px solid hsl(var(--foreground) / 0.12);
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: hsl(var(--foreground));
+}
+.wp-qty::placeholder { font-size: 1.0625rem; font-weight: 500; color: hsl(var(--muted-foreground)); opacity: 1; }
+.wp-qty:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -4px; }
+.wp-qty:disabled { opacity: 0.6; cursor: default; }
+/* None left: the line keeps its columns; the name goes up a little and the
+   tag "sold out" comes under it (the name keeps its whole width), the other
+   cells take both lines. */
+.wp-row.is-out { grid-template-rows: minmax(0, 1fr) auto; border-style: dashed; background: hsl(var(--foreground) / 0.03); }
+.wp-row.is-out > .wp-dot,
+.wp-row.is-out > .wp-qty,
+.wp-row.is-out > .wp-num > *,
+.wp-row.is-out > .wp-del { grid-row: 1 / span 2; }
+.wp-row.is-out > .wp-name { grid-row: 1; grid-column: 2; align-self: end; min-height: 1.375rem; }
+.wp-row.is-out .wp-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.wp-row.is-out .wp-name,
+.wp-row.is-out .wp-qty,
+.wp-row.is-out .wp-num input { color: hsl(var(--muted-foreground)); }
+.wp-row.is-out .wp-bar { display: none; }
+.wp-out-tag {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: start;
+  align-self: start;
+  margin: 0 0 0.3125rem 0.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.09);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1rem;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+}
+/* the stock left in all, in the total line, under its column */
+.wp-sum-stock {
+  align-self: center;
+  justify-self: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+.wp-sum-stock > span:first-child {
+  display: block;
+  min-width: 1.75rem;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.06);
+  text-align: center;
+}
+/* once a slice has none left: one quiet line under the total */
+.wp-stock-note {
+  margin: 0;
+  padding-inline: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.wp-stock-note:empty { display: none; }
+/* the switch, in "More options": label left, switch right; one line under it */
+.wp-stock-opt { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wp-stock-opt .switch:disabled { cursor: default; }
+.wp-more-body > .wp-stock-help { margin: -0.625rem 0 0.25rem; }
+.wp-stock-help + .wp-group { padding-top: 0.625rem; border-top: 1px solid hsl(var(--border)); }
+/* the mark on "More options" while it is closed and the quantities are on */
+.wp-more > .has-mark { display: inline-flex; align-items: center; gap: 0.5rem; }
+.wp-more-mark { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: hsl(var(--foreground)); }
+/* the winner's ticket: what is left of that prize on its own line, then the chance or the caption */
+.wp .ticket-note { white-space: pre-line; }
+
+/* Nothing left: the wheel keeps its place, dimmed; a calm card over its middle.
+   A click on the wheel around it (or on the launch button) brings it back to
+   the eye and gives its button the focus: never a confirm window. */
+.wp-views.is-gone > .wheel-root { filter: grayscale(1); opacity: 0.32; }
+.wp-gone {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+.wp-gone-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  max-width: min(19rem, 100%);
+  padding: 1.25rem 1.375rem 1.375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -22px rgb(0 0 0 / 0.45);
+  text-align: center;
+  pointer-events: auto;
+}
+.wp-gone-title {
+  margin: 0;
+  font-family: var(--wheel-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+.wp-gone-btn svg { flex: none; width: 1rem; height: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .wp-gone-card { animation: wp-rise 0.25s ease-out both; }
+  .wp-gone-title.is-nudged { animation: wp-nudge 0.45s ease-out; }
+}
+@keyframes wp-nudge {
+  0%, 100% { transform: none; }
+  40% { transform: scale(1.07); }
+}
+
+/* Phones: fields at 16 px, a column for fingers (44 px and more). */
+@media (max-width: 1023.98px) {
+  .wp-list { --wp-c-qty: 3.25rem; }
+  .wp-qty { font-size: 1rem; }
+}
+/* A narrow panel (a window of 1024 to about 1300 px). */
+@container ws-panel (max-width: 266px) {
+  .wp-list { --wp-c-qty: 2.125rem; }
+  /* (one column more: the others give a little of their room to the name) */
+  .wp-list.has-stock { --wp-c-dot: 1.25rem; --wp-c-num: 2.25rem; --wp-c-unit: 1rem; --wp-c-del: 1.625rem; }
+  .wp-list.has-stock .wp-name { padding-inline: 0.125rem 0.25rem; }
+  .wp-qty { font-size: 0.8125rem; }
+  /* (the totals have their own line: room for the word) */
+  .wp-list.has-stock .wp-sum-label .is-long { display: inline; }
+  .wp-list.has-stock .wp-sum-label .is-short { display: none; }
+}
+
+/* Fingers on a wide screen (a tablet): the stock field stays 44 px wide. */
+@media (pointer: coarse) and (min-width: 1024px) {
+  .wp-list { --wp-c-qty: 2.75rem; }
+}
+
 /* ── The window where a list is pasted (on the share window's frame) ──────── */
 .share-dlg.wp-paste { width: min(30rem, calc(100vw - 2rem)); }
 .wp-paste-help { margin: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
