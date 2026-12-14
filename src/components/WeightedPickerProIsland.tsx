@@ -330,7 +330,8 @@ function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, s
         // what was typed is checked when the field is left, not at each key (an invalid entry goes back to the last value)
         onBlur={() => { focused.current = false; setText(show(value)); }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); }
+          // (Ctrl+Enter / Cmd+Enter is the page's: it spins the wheel, see useSpinShortcut)
+          if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); onEnter?.(); }
           else if (e.key === 'ArrowUp') { e.preventDefault(); step(1); }
           else if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); }
         }}
@@ -1659,7 +1660,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                         data-name={item.id}
                         onChange={(e) => updateName(item.id, e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
+                          // (Ctrl+Enter / Cmd+Enter is the page's: it spins the wheel)
+                          if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return;
                           e.preventDefault();
                           listRef.current?.querySelector<HTMLInputElement>(`input[data-${stockOn ? 'qty' : 'chance'}="${item.id}"]`)?.focus();
                         }}
