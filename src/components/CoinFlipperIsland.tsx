@@ -1,4 +1,4 @@
-import { Volume2, VolumeX, RotateCcw } from "lucide-react";
+import { ChevronDown, LineChart, Volume2, VolumeX, RotateCcw } from "lucide-react";
 import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
 import { boardWords, boardKindWords } from "@/i18n/boardWords";
 import { resultWords } from "@/i18n/resultWords";
@@ -7,7 +7,8 @@ import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy,
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { cryptoRandom, cryptoRandomInts } from "@/lib/cryptoRandom";
-import { FlipLog, MAX_FLIPS, drawFlips, fairBand, inBand } from "@/lib/coinLab";
+import { FlipLog, MAX_FLIPS, drawFlips, fairBand, inBand, type Flip } from "@/lib/coinLab";
+import CoinLab from "@/components/CoinLab";
 import { coinWords } from "@/i18n/coinWords";
 import { createAudio } from "@/lib/wheel/core";
 import { hapticWin } from "@/lib/haptics";
@@ -29,6 +30,9 @@ import "@/styles/coin.css";
 // fair coin does that; the panel's tally shows, from 10 flips on, the range
 // a fair coin allows for that many flips (lib/coinLab.ts, fairBand: the
 // exact binomial 95 % band) and where the visitor's count lies.
+// The coin lab (CoinLab.tsx) opens from the panel into the space under the
+// tool: the running frequency of heads as a chart, a table, the series as a
+// file, words for a maths class. The first screen stays the coin's.
 // On a computer the last flips are the board's, left of the coin (WorkBoard:
 // how it works, then each flip or series with its time); the panel keeps the
 // call and the score. A phone keeps them all in the panel.
@@ -54,6 +58,8 @@ const SIDE_COLOR: Record<Side, string> = { heads: "#e3bb5c", tails: "#c08a2c" };
 const MANY = [10, 100, 1000] as const;
 
 const SOUND_PREF_KEY = "rwp:sound-on";
+/** The lab under the tool stays open for a visitor who opened it (a teacher comes back to it). */
+const LAB_PREF_KEY = "rwp:coin-lab";
 
 const CoinFlipperIsland = ({
   labelHeads = "HEADS",
@@ -79,6 +85,15 @@ const CoinFlipperIsland = ({
   // (the Bitter of the coin's numbers has no narrow no-break space, the French
   // thousands separator: a thin space, which it has, takes its place there)
   const fmtB = (n: number) => fmt(n).replace(/\u202F/g, "\u2009");
+  const decs = useMemo(() => new Map<number, Intl.NumberFormat>(), [boardLoc]);
+  const dec = (x: number, d: number) => {
+    let f = decs.get(d);
+    if (!f) {
+      try { f = new Intl.NumberFormat(boardLoc, { minimumFractionDigits: d, maximumFractionDigits: d }); } catch { f = new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      decs.set(d, f);
+    }
+    return f.format(x);
+  };
 
   const [side, setSide] = useState<Side>("heads");
   const [flipping, setFlipping] = useState(false);
@@ -88,13 +103,16 @@ const CoinFlipperIsland = ({
   // Every flip of the visit (lib/coinLab.ts): the tally, the band, the lab's
   // series. It changes in place; `ver` redraws what depends on it.
   const log = useRef(new FlipLog()).current;
-  const [, setVer] = useState(0);
+  const [ver, setVer] = useState(0);
   const [throws, setThrows] = useState<Throw[]>([]);
   const throwCount = useRef(0);
   const [callsWon, setCallsWon] = useState(0);
   const [callsMade, setCallsMade] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
   const [confetti, setConfetti] = useState(false);
+  const [labOpen, setLabOpen] = useState(false);
+  const [labJump, setLabJump] = useState(0);
+  const labTitleRef = useRef<HTMLHeadingElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const coinRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -106,6 +124,7 @@ const CoinFlipperIsland = ({
 
   useEffect(() => {
     try { const v = localStorage.getItem(SOUND_PREF_KEY); if (v !== null) setSoundOn(v === "1"); } catch { /* private mode */ }
+    try { if (localStorage.getItem(LAB_PREF_KEY) === "1") setLabOpen(true); } catch { /* */ }
     const t = timers.current;
     return () => { t.forEach((id) => window.clearTimeout(id)); };
   }, []);
@@ -114,13 +133,15 @@ const CoinFlipperIsland = ({
   /**
    * Tosses the coin: it rises, spins, lands on the side `outcome` and rings;
    * then `landed` runs. A series spins faster: its coin lands on the last flip.
+   * From the lab (the coin is out of view) the flips land at once.
    */
-  const toss = useCallback((outcome: Side, quick: boolean, landed: () => void) => {
+  const toss = useCallback((outcome: Side, speed: "one" | "many" | "now", landed: () => void) => {
+    const quick = speed !== "one";
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setShown(null);
     setFlipping(true);
     audio?.ensure();
-    if (audio?.audible()) {
+    if (audio?.audible() && speed !== "now") {
       audio.noise({ f: 1800, f1: 600, q: 0.8, type: "bandpass", peak: 0.12, dur: 0.35 });
       if (quick) audio.noise({ f: 2400, f1: 900, q: 0.8, type: "bandpass", peak: 0.08, dur: 0.3, when: 0.25 });
     }
@@ -131,8 +152,8 @@ const CoinFlipperIsland = ({
     const to = base + (outcome === "heads" ? 0 : 180);
     angleRef.current = to;
     const coin = coinRef.current, shadow = shadowRef.current;
-    const dur = reduce ? 200 : quick ? 1100 : 1750;
-    if (coin && typeof coin.animate === "function" && !reduce) {
+    const dur = speed === "now" ? 120 : reduce ? 200 : quick ? 1100 : 1750;
+    if (coin && typeof coin.animate === "function" && !reduce && speed !== "now") {
       // Seen from above: the coin rises toward you, spins on itself, falls
       // back on the felt and bounces once; its shadow drifts and fades.
       const a = coin.animate([
@@ -176,7 +197,7 @@ const CoinFlipperIsland = ({
     const outcome: Side = drawn[0] === 1 ? "heads" : "tails";
     const called = call;
     setLastCall(called);
-    toss(outcome, false, () => {
+    toss(outcome, "one", () => {
       log.add(drawn);
       setVer((v) => v + 1);
       setShown({ kind: "one", side: outcome });
@@ -188,15 +209,15 @@ const CoinFlipperIsland = ({
     });
   }, [flipping, call, toss, log]);
 
-  /** `count` flips at once, each drawn like a single one. */
-  const flipMany = useCallback((count: number) => {
+  /** `count` flips at once, each drawn like a single one (`now`: from the lab, without the flight). */
+  const flipMany = useCallback((count: number, now = false) => {
     if (flipping || log.length >= MAX_FLIPS) return;
     const drawn = drawFlips(Math.min(count, MAX_FLIPS - log.length), cryptoRandomInts);
     let heads = 0;
     for (let i = 0; i < drawn.length; i++) heads += drawn[i];
     const last: Side = drawn[drawn.length - 1] === 1 ? "heads" : "tails";
     setLastCall(null);
-    toss(last, true, () => {
+    toss(last, now ? "now" : "many", () => {
       log.add(drawn);
       setVer((v) => v + 1);
       setShown({ kind: "many", count: drawn.length, heads });
@@ -234,6 +255,34 @@ const CoinFlipperIsland = ({
     setCallsMade(0);
     setShown(null);
   };
+
+  // The lab: open it (and go to it), or close it. Remembered on the device.
+  const keepLab = (open: boolean) => { try { localStorage.setItem(LAB_PREF_KEY, open ? "1" : "0"); } catch { /* */ } };
+  const toggleLab = () => {
+    const el = document.getElementById("cf-lab");
+    if (labOpen && el) {
+      // open but out of view: go to it; in view: close it
+      const r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight - 80 || r.bottom < 80) { setLabJump((j) => j + 1); return; }
+      setLabOpen(false);
+      keepLab(false);
+      return;
+    }
+    setLabOpen(true);
+    keepLab(true);
+    setLabJump((j) => j + 1);
+  };
+  const closeLab = () => { setLabOpen(false); keepLab(false); };
+  useEffect(() => {
+    if (!labJump) return;
+    const el = document.getElementById("cf-lab");
+    if (!el) return;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const bar = document.querySelector("body header");
+    const barH = bar && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().height : 0;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - barH - 16, behavior: calm ? "auto" : "smooth" });
+    labTitleRef.current?.focus({ preventScroll: true });
+  }, [labJump]);
 
   const launch = (
     <button type="button" className="btn-launch" onClick={flip} disabled={flipping || full}>
@@ -287,7 +336,10 @@ const CoinFlipperIsland = ({
   const manyWords = (sh: Extract<Shown, { kind: "many" }>) =>
     `${nice("heads")} ${fmtB(sh.heads)} · ${nice("tails")} ${fmtB(sh.count - sh.heads)}`;
 
+  const sideName = (f: Flip) => title(f === 1 ? "heads" : "tails");
+
   return (
+    <>
     <div className="ws-bleed">
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
       <div className="ws is-fit has-board work-ws" ref={rootRef}>
@@ -391,6 +443,13 @@ const CoinFlipperIsland = ({
               )}
             </div>
 
+            {/* The lab, under the tool */}
+            <button type="button" className="cf-lab-open" aria-expanded={labOpen} aria-controls="cf-lab" onClick={toggleLab}>
+              <LineChart aria-hidden="true" />
+              <span>{ui.lab.open}</span>
+              <ChevronDown aria-hidden="true" className={labOpen ? "is-open" : undefined} />
+            </button>
+
             {/* (a computer lists them on the board) */}
             <div className="cf-history is-board-twin">
               <p className="cf-label">{ui.history}</p>
@@ -433,6 +492,24 @@ const CoinFlipperIsland = ({
         />
       </div>
     </div>
+    {labOpen && (
+      <CoinLab
+        id="cf-lab"
+        ui={ui}
+        log={log}
+        ver={ver}
+        fmt={fmt}
+        dec={dec}
+        sideName={sideName}
+        busy={flipping}
+        full={full}
+        onAdd={(n) => flipMany(n, true)}
+        onReset={reset}
+        onClose={closeLab}
+        titleRef={labTitleRef}
+      />
+    )}
+    </>
   );
 };
 
