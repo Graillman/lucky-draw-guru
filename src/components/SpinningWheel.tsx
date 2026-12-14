@@ -287,6 +287,13 @@ interface SpinningWheelProps {
    * language (i18n/spinInvite). `false`: none, and the hub keeps its word.
    */
   invite?: SpinInvite | false;
+  /**
+   * Each new value skips the spin under way: the wheel lands at once on the
+   * angle it drew when the spin began (the winner was already decided), and
+   * calls onComplete as it would have at the end. Nothing happens when the
+   * wheel is not turning.
+   */
+  skipToken?: number;
 }
 
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
@@ -1299,7 +1306,7 @@ export function SpinningWheel({
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
   centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin,
-  invite,
+  invite, skipToken,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
@@ -2089,6 +2096,12 @@ export function SpinningWheel({
   useEffect(() => {
     if (isSpinning && !animatingRef.current) spin();
   }, [isSpinning]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Skip: the spin's clock is set past its end, so its next frame is the last
+  // one (the landing branch of animate(): final angle, onComplete once).
+  useEffect(() => {
+    if (skipToken && animatingRef.current) startTimeRef.current = 0;
+  }, [skipToken]);
 
   if (participants.length === 0) return null;
 

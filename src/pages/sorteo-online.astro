@@ -11,6 +11,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 const title = "Sorteo online gratis: ruleta aleatoria para sortear";
 const description = "Pega los nombres y gira la ruleta: un ganador al azar en segundos. Ruleta aleatoria gratis, sin registro, con un sorteo que puedes comprobar.";
@@ -91,6 +93,7 @@ const jsonLd = {
 
       <BandFacts
         lang="es"
+        id="how-the-draw-works"
         title="Un sorteo que puedes explicar"
         lede="Cuando un premio, una nota o una decisión depende del resultado, «confía en mí» no basta. Esto es lo que pasa cuando gira la ruleta."
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}

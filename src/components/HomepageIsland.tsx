@@ -3,19 +3,19 @@ import { useSpinCounter } from "@/hooks/useSpinCounter";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import ParticipantInput, { ParticipantEntry } from "@/components/ParticipantInput";
+import ParticipantInput, { ParticipantEntry, listFromImport, listWords } from "@/components/ParticipantInput";
+import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { Roulette } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
-import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig, CustomizePanel } from "@/components/CustomizePanel";
-import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2 } from "lucide-react";
+import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
@@ -28,7 +28,10 @@ import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
 import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
 import { boardWords } from "@/i18n/boardWords";
+import { panelWords } from "@/i18n/panelWords";
+import { localPath } from "@/i18n/nav";
 import "@/styles/workspace.css";
+import "@/styles/panel.css";
 import { fairWords } from "@/i18n/fairWords";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
@@ -129,6 +132,12 @@ const ELIM_PAGE_KEY = "rwp:elim:page";
 const ELIM_PAGE_LIST = listKey("elimination");
 /** Chained eliminations: how long the ticket of a name that leaves stays before the next spin starts by itself. */
 const ELIM_AUTO_MS = 2600;
+/** "More options" left open on this device. */
+const MORE_KEY = "rwp:home-more";
+/** A press on Skip this soon after the spin began is the second click of a double click on the launch button: ignored. */
+const SKIP_GUARD_MS = 700;
+/** The section under the tool that explains the draw (an id on the page's band), where the home has no method page in its language. */
+const METHOD_ANCHOR = "how-the-draw-works";
 /** The entry of the list for a name that comes back. */
 const backOnList = (pseudo: string, weight: number): ParticipantEntry => ({ pseudo, weight });
 
@@ -225,6 +234,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const entriesTab = ENTRIES_TAB_EXTRA[language] ?? ui.tEntries;
   const act = actWords(language);
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
+  // "×10", as one left-to-right piece (in Arabic the sign stays before the number).
+  const times = (n: number) => `\u2066×${fmtCount(n)}\u2069`;
   const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
   // A new visitor: the most common first names in the world (i18n/worldNames.ts), as the page's language writes them.
@@ -266,12 +277,27 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const MULTIPLIERS = [1, 10, 100, 1_000, 10_000] as const;
   const [multiplierIdx, setMultiplierIdx] = useState(0);
   const multiplier = MULTIPLIERS[multiplierIdx];
-  const [showMultiplierDropdown, setShowMultiplierDropdown] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [calcProgress, setCalcProgress] = useState(0);
   // pct: share drawn; exp: share expected by chance (a name written twice has twice the chance)
   const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number; exp: number}[] | null>(null);
-  const [activeTab, setActiveTab] = useState<number | 'results'>(0); // 0..N = wheel panel, 'results' = results tab
+  // The wheel whose list the panel shows (0 = the first; several wheels: a choice above the list).
+  const [activeWheel, setActiveWheel] = useState(0);
+  // "More options" (animation, chances, number of draws, another wheel): closed
+  // until the visitor opens it, then as they left it (on this device).
+  const [moreOpen, setMoreOpen] = useState(false);
+  // (it unfolds when the visitor opens it, not when the page opens it as they left it)
+  const [moreMoves, setMoreMoves] = useState(false);
+  useEffect(() => {
+    try { if (localStorage.getItem(MORE_KEY) === "1") setMoreOpen(true); } catch { /* private mode */ }
+  }, []);
+  const toggleMore = useCallback(() => {
+    setMoreMoves(true);
+    setMoreOpen((open) => {
+      try { localStorage.setItem(MORE_KEY, open ? "0" : "1"); } catch { /* private mode */ }
+      return !open;
+    });
+  }, []);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   // When and among how many the draw was made: printed on the winner's ticket.
   const [drawStamp, setDrawStamp] = useState<{ at: Date; entries: number } | null>(null);
@@ -314,7 +340,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   useHeaderImport((list) => {
     if (busyRef.current) return;
     setParticipants(list);
-    setActiveTab(0);
+    setActiveWheel(0);
   });
 
   // Multi-wheel winner collection: wait for ALL wheels to finish
@@ -442,6 +468,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const sw = shareWords(language);
   // ── The board's words, its examples, the results' actions ──
   const bw = boardWords(language);
+  // ── The panel's own words, and the import's (shared with the list's box) ──
+  const pw = panelWords(language);
+  const lw = listWords(language);
   const examples = useMemo(() => [
     { id: "names", label: bw.exNames, list: worldNameEntries(language).map((p) => p.pseudo) },
     { id: "yesno", label: `${bw.yes} / ${bw.no}`, list: [bw.yes, bw.no] },
@@ -512,11 +541,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Total wheel count: 1 primary + extras
   const totalWheels = 1 + extraWheels.length;
-  // A computer with one wheel shows the results on the board: the panel's tab is not there to be open.
-  useEffect(() => {
-    if (activeTab !== "results" || totalWheels !== 1 || typeof window.matchMedia !== "function") return;
-    if (window.matchMedia("(min-width: 1024px)").matches && document.documentElement.classList.contains("fs")) setActiveTab(0);
-  }, [activeTab, totalWheels]);
 
   // The wheel or the roulette (one ball per winner), for a single wheel. The
   // choice is the one made last on this device, here or on a tool page.
@@ -605,12 +629,21 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // While the page moves, the launch is on its way: a second press does not start another
   // move, and the list is read again when the wheel starts (it is not locked meanwhile).
   const pendingLaunchRef = useRef(false);
+  // Skip (the launch button while a wheel turns): every wheel on the stage lands at once
+  // on the result it drew when it began (SpinningWheel, Roulette: skipToken).
+  const spinStartRef = useRef(0);
+  const [skipToken, setSkipToken] = useState(0);
+  const skipSpin = useCallback(() => {
+    if (Date.now() - spinStartRef.current < SKIP_GUARD_MS) return;
+    setSkipToken((k) => k + 1);
+  }, []);
   const entriesRef = useRef<(idx: number) => number>(() => 0);
   entriesRef.current = (idx) => wheelEntries(idx).length;
   const launchAfterScroll = useCallback((idx: number, wait: number) => {
     const start = () => {
       pendingLaunchRef.current = false;
       if (entriesRef.current(idx) < 2) return;
+      spinStartRef.current = Date.now();
       setWheelIsSpinning(prev => { const a = [...prev]; a[idx] = true; return a; });
     };
     if (!wait) { start(); return; }
@@ -748,6 +781,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const shortcutRef = useRef<() => void>(() => {});
   useSpinShortcut(() => shortcutRef.current(), !showWinnerModal && !multiResults && !shareOpen && !confirmPublish && !customizeOpen);
 
+  // The results of the x10… draws close with Escape too, as the ticket does.
+  useEffect(() => {
+    if (!multiResults) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMultiResults(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [multiResults]);
+
   const closeTicket = useCallback(() => {
     setShowWinnerModal(false);
     setWinners([]);
@@ -810,7 +851,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     // Its option goes off with the mode: nothing stays on out of sight.
     if (!on) setElimAuto(false);
     // The x10… draws count results; they have no meaning when each draw removes a name.
-    if (on) { setMultiplierIdx(0); setShowMultiplierDropdown(false); }
+    if (on) setMultiplierIdx(0);
   }, []);
   // The ranking again, once the winner's ticket has been closed.
   const showRanking = useCallback(() => {
@@ -827,7 +868,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (totalWheels >= 5 || busyRef.current) return;
     setExtraWheels(prev => [...prev, { participants: [...defaultNames] }]);
     setWheelIsSpinning(prev => [...prev, false]);
-    setActiveTab(totalWheels); // select the new wheel's tab
+    setActiveWheel(totalWheels); // the panel shows the new wheel's list
   }, [totalWheels]);
 
   // Remove wheel N (N >= 1)
@@ -835,27 +876,26 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (idx < 1 || busyRef.current) return;
     setExtraWheels(prev => prev.filter((_, i) => i !== idx - 1));
     setWheelIsSpinning(prev => prev.filter((_, i) => i !== idx));
-    setActiveTab(idx > 1 ? idx - 1 : 0);
+    setActiveWheel(idx > 1 ? idx - 1 : 0);
   }, []);
 
-  // Get/set participants for current panel tab
-  const activePanelParticipants: ParticipantEntry[] = activeTab === 'results' ? [] :
-    activeTab === 0 ? participants :
-    extraWheels[activeTab - 1]?.participants ?? defaultNames;
+  // The list the panel shows, and how it changes (the first wheel's, or the one chosen above it).
+  const activePanelParticipants: ParticipantEntry[] =
+    activeWheel === 0 ? participants :
+    extraWheels[activeWheel - 1]?.participants ?? defaultNames;
 
   const setActivePanelParticipants = useCallback((ps: ParticipantEntry[]) => {
-    if (activeTab === 'results') return;
-    if (activeTab === 0) {
+    if (activeWheel === 0) {
       setParticipants(ps);
     } else {
-      const eIdx = (activeTab as number) - 1;
+      const eIdx = activeWheel - 1;
       setExtraWheels(prev => {
         const next = [...prev];
         next[eIdx] = { participants: ps };
         return next;
       });
     }
-  }, [activeTab, setParticipants]);
+  }, [activeWheel, setParticipants]);
 
   if (!isLoaded) {
     return (
@@ -975,10 +1015,34 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     else if (!elimDone && canDrawMain) launchMain();
   };
 
+  // What "More options" holds, and what it says while it is closed: each of its
+  // choices that is not at its default, so nothing that changes the draw is out of sight.
+  const canAddWheel = totalWheels < 5 && !elimination;
+  const moreHasContent = totalWheels === 1 || canAddWheel;
+  const moreSummary = (totalWheels > 1
+    ? [pw.wheels(totalWheels)]
+    : [
+        roulette ? (rouletteCount > 1 ? `${mw.roulette} · ${pw.winners(rouletteCount)}` : mw.roulette) : "",
+        weightedOn ? cw.weighted : "",
+        multiplier > 1 && !elim && !roulette ? times(multiplier) : "",
+      ]).filter(Boolean).join(" · ");
+  // The line of trust leads to the method: its page in the language when there is
+  // one (nav.ts), else the section of this page that explains the draw (the
+  // English page is not sent to a visitor who reads another language).
+  const methodPage = localPath(language, "/how-the-wheel-works");
+  const methodHref = language === "en" || methodPage !== "/how-the-wheel-works" ? methodPage : `#${METHOD_ANCHOR}`;
+
+  // While a wheel turns, the launch button is Skip (not while a video of the
+  // spin is being filmed: it would end before the wheel stops).
+  const onSkip = anySpinning && !video.recording ? skipSpin : undefined;
+  // The x10… draws count results, which means nothing when each draw removes a
+  // name; the roulette has its own number of winners.
+  const multiOn = multiplier > 1 && !elim && !roulette;
+
   // Several wheels: one button spins them all (each hub still spins its own).
   const spinAllRow = (
     <div className="flex items-stretch gap-2 justify-center w-full">
-      <DrawButton onDraw={spinAgain} isSpinning={busy} disabled={busy} participantCount={2} mode="simple" label={mw.spinAll} hint={null} />
+      <DrawButton onDraw={spinAgain} isSpinning={busy} disabled={busy} participantCount={2} mode="simple" label={mw.spinAll} hint={null} onSkip={onSkip} skipLabel={pw.skip} />
     </div>
   );
 
@@ -992,34 +1056,19 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     </button>
                   </div>
   ) : (
+                  // The launch button alone, full width (the number of draws is under "More
+                  // options"; when it is more than one, the button says how many).
                   <div className="flex items-stretch gap-2 justify-center w-full">
-                    <DrawButton onDraw={launchMain} isSpinning={busy} disabled={!canDrawMain} participantCount={canDrawMain ? participants.length : 0} mode="simple" label={roulette ? mw.launch : undefined} />
-                    {/* Multiplier dropdown: the x10… draws count results, which means nothing when each draw
-                        removes a name; the roulette has its own number of winners. */}
-                    {!elim && !roulette && <div className="relative">
-                      <button
-                        onClick={() => setShowMultiplierDropdown(v => !v)}
-                        disabled={busy}
-                        className="flex items-center justify-center gap-1.5 px-3.5 h-[53px] rounded-[14px] border-2 border-foreground/15 bg-card text-foreground font-bold text-sm enabled:hover:border-foreground/40 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[68px]"
-                        title={ui.drawsCount}
-                      >
-                        x{fmtCount(multiplier)}
-                        <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-                      </button>
-                      {showMultiplierDropdown && !busy && (
-                        <div className="absolute bottom-full mb-1 right-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-30 min-w-[96px]" onClick={e => e.stopPropagation()}>
-                          {MULTIPLIERS.map((m, i) => (
-                            <button
-                              key={m}
-                              onClick={() => { setMultiplierIdx(i); setShowMultiplierDropdown(false); }}
-                              className={`w-full px-4 py-2 text-sm font-bold text-left transition-colors ${multiplierIdx === i ? 'bg-primary/15 text-primary' : 'hover:bg-muted/60 text-muted-foreground'}`}
-                            >
-                              x{fmtCount(m)}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>}
+                    <DrawButton
+                      onDraw={launchMain}
+                      isSpinning={busy}
+                      disabled={!canDrawMain}
+                      participantCount={canDrawMain ? participants.length : 0}
+                      mode="simple"
+                      label={roulette ? mw.launch : multiOn ? `${t.launchDraw} ${times(multiplier)}` : undefined}
+                      onSkip={onSkip}
+                      skipLabel={pw.skip}
+                    />
                   </div>
   );
 
@@ -1183,6 +1232,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   mode={weighted ? "advanced" : "simple"}
                   winnersCount={rouletteCount}
                   colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
+                  skipToken={skipToken}
                 />
               ) : Array.from({ length: totalWheels }, (_, idx) => (
                 <SpinningWheel
@@ -1208,6 +1258,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   compact={totalWheels > 1}
                   wheelShape={customizeConfig.wheelShape}
                   hubTheme={customizeConfig.hubTheme}
+                  skipToken={skipToken}
                 />
               ))}
             </div>
@@ -1313,215 +1364,271 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             </div>
           </section>
 
-          {/* The list: as tall as the wheel, always in view */}
-          <aside className="ws-panel">
-              {/* Tabs: one per wheel, then the results. With a single wheel the
-                  first tab is simply called "Entries". */}
-              <div className="ws-panel-head">
-                <div className="panel-tabs" role="tablist">
-                {Array.from({ length: totalWheels }, (_, idx) => (
-                  <button
-                    key={idx}
-                    role="tab"
-                    aria-selected={activeTab === idx}
-                    onClick={() => setActiveTab(idx)}
-                    className={`panel-tab ${activeTab === idx ? 'is-active' : ''}`}
-                  >
-                    {totalWheels === 1 ? entriesTab : `${t.wheelPrefix} ${idx + 1}`}
-                  </button>
-                ))}
-                <button
-                  role="tab"
-                  aria-selected={activeTab === 'results'}
-                  onClick={() => setActiveTab('results')}
-                  // (one wheel, a computer: the results are the board's, left of the wheel; workspace.css)
-                  className={`panel-tab ${activeTab === 'results' ? 'is-active' : ''}${totalWheels === 1 ? ' is-board-twin' : ''}`}
-                >
-                  {t.indexResultsTab}
-                  {winnerHistory.length > 0 && <span className="panel-tab-count">{winnerHistory.length}</span>}
-                </button>
-                </div>
-                {/* One more wheel on the stage, as one more tab (not on the page
-                    of the elimination wheel: the mode needs a single wheel). */}
-                {totalWheels < 5 && !elimination && (
-                  <button type="button" onClick={addWheel} disabled={busy} className="panel-tab panel-tab-add" title={t.addWheel} aria-label={t.addWheel}>
-                    <Plus aria-hidden="true" />
-                    <span aria-hidden="true">{t.wheelPrefix}</span>
-                  </button>
-                )}
-              </div>
+          {/* The panel: the list and its options, as tall as the stage (styles/panel.css).
+              Head: the list's title and count, Import. Body: the list, labelled above,
+              which takes the room the panel has; its tools; the one option people use
+              often; "More options", closed until opened (then as the visitor left it),
+              which says what is on inside while it is closed; one line on where the draw
+              is made. Foot: the launch button, then the six tiles. No tabs: on a computer
+              the results are the board's (left of the wheel); on a phone, and while
+              several wheels take the board's column, they follow the list. */}
+          <aside className="ws-panel pn" aria-labelledby="home-list-title">
+            <div className="ws-panel-head pn-head">
+              <h2 className="pn-title" id="home-list-title">
+                {entriesTab}
+                <span className="pn-count">{fmtCount(activePanelParticipants.length)}</span>
+              </h2>
+              {/* The same file choice as before (CSV, TXT, Excel), for the list on show. */}
+              <ImportListButton
+                onImport={(entries) => {
+                  if (busyRef.current) return;
+                  const list = listFromImport(entries, activePanelParticipants);
+                  if (list.length > 0) setActivePanelParticipants(list);
+                }}
+                label={t.navImport}
+                title={lw.importFile}
+                disabled={busy}
+                className="pn-import"
+                iconClassName=""
+              />
+            </div>
 
-
-              {/* Wheel entries tab */}
-              {activeTab !== 'results' && (
-                <div className="ws-panel-body">
-                  {/* Locked while a wheel turns (every wheel's list). */}
-                  <ParticipantInput
-                    fill
-                    mode={weighted && activeTab === 0 ? "advanced" : "simple"}
-                    participants={activePanelParticipants}
-                    onParticipantsChange={setActivePanelParticipants}
-                    disabled={busy}
-                  />
-                  {/* Elimination mode: one wheel only. The names out can come back at any time. */}
-                  {activeTab === 0 && totalWheels === 1 && (
-                    <div className="elim-opt">
-                      {/* Wheel or roulette: the same choice as on the tool pages. */}
-                      <div className="elim-switch is-static">
-                        <span className="elim-switch-text">
-                          <span className="elim-switch-label" id="home-anim-label">{mw.label}</span>
-                        </span>
-                        <div className="seg is-inline" role="radiogroup" aria-labelledby="home-anim-label">
-                          {(["wheel", "roulette"] as const).map((v) => (
-                            <button
-                              key={v}
-                              type="button"
-                              role="radio"
-                              aria-checked={anim === v}
-                              className={`seg-item${anim === v ? " is-active" : ""}`}
-                              title={v === "roulette" ? mw.hint : undefined}
-                              disabled={busy}
-                              onClick={() => chooseAnim(v)}
-                            >
-                              {mw[v]}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      {/* Equal chances, or a weight per name (the list shows them). */}
-                      <div className="elim-switch is-static">
-                        <span className="elim-switch-text">
-                          <span className="elim-switch-label" id="home-chance-label">{cw.label}</span>
-                        </span>
-                        <div className="seg is-inline" role="radiogroup" aria-labelledby="home-chance-label">
-                          {([false, true] as const).map((on) => (
-                            <button
-                              key={String(on)}
-                              type="button"
-                              role="radio"
-                              aria-checked={weightedOn === on}
-                              className={`seg-item${weightedOn === on ? " is-active" : ""}`}
-                              disabled={busy}
-                              onClick={() => chooseWeighted(on)}
-                            >
-                              {on ? cw.weighted : cw.equal}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      {roulette && !elimOn && (
-                        <div className="elim-switch is-sub is-static">
-                          <span className="elim-switch-text">
-                            <span className="elim-switch-label" id="home-winners-label">{mw.winners}</span>
-                          </span>
-                          <div className="stepper" role="group" aria-labelledby="home-winners-label">
-                            <button type="button" onClick={() => setRouletteWinners(Math.max(1, rouletteCount - 1))} disabled={busy || rouletteCount <= 1} aria-label={mw.fewer}>
-                              <Minus className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                            <output className="stepper-value" aria-live="polite">{rouletteCount}</output>
-                            <button type="button" onClick={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))} disabled={busy || rouletteCount >= maxRouletteWinners} aria-label={mw.more}>
-                              <Plus className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                      <label className={`elim-switch${elimOn ? " is-on" : ""}`} title={el.hint}>
-                        <span className="elim-switch-text">
-                          <span className="elim-switch-label">{el.mode}</span>
-                          <span className="elim-switch-hint">{el.hint}</span>
-                        </span>
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          className="switch"
-                          checked={elimOn}
-                          disabled={busy}
-                          onChange={(e) => toggleElim(e.target.checked)}
-                        />
-                      </label>
-                      {elimOn && (
-                        <label className={`elim-switch is-sub${elimAuto ? " is-on" : ""}`}>
-                          <span className="elim-switch-text">
-                            <span className="elim-switch-label">{el.auto}</span>
-                          </span>
-                          <input
-                            type="checkbox"
-                            role="switch"
-                            className="switch"
-                            checked={elimAuto}
-                            onChange={(e) => setElimAuto(e.target.checked)}
-                          />
-                        </label>
-                      )}
-                      {outCount > 0 && (
-                        <button type="button" className="elim-restore" onClick={restoreElim} disabled={busy}>
-                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                          {el.restore(outCount)}
+            <div className="ws-panel-body pn-body">
+              {/* Several wheels: whose list the panel shows (a choice of views, not tabs). */}
+              {totalWheels > 1 && (
+                <div className="pn-wheels">
+                  <div className="pn-opt is-static">
+                    <span className="pn-opt-label" id="home-wheel-label">{t.wheelPrefix}</span>
+                    <div className="seg is-inline pn-seg" role="radiogroup" aria-labelledby="home-wheel-label">
+                      {Array.from({ length: totalWheels }, (_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="radio"
+                          aria-checked={activeWheel === idx}
+                          aria-label={`${t.wheelPrefix} ${idx + 1}`}
+                          className={`seg-item${activeWheel === idx ? " is-active" : ""}`}
+                          onClick={() => setActiveWheel(idx)}
+                        >
+                          {idx + 1}
                         </button>
-                      )}
+                      ))}
                     </div>
-                  )}
-                  {/* With several wheels there is no launch button to say it. */}
-                  {totalWheels > 1 && activePanelParticipants.length < 2 && (
-                    <p className="text-xs text-muted-foreground" role="status">{t.addAtLeast2}</p>
-                  )}
-                  {activeTab === 0 && participants.length > 0 && <div className="home-notice"><LocalStorageNotice mode="simple" /></div>}
-
-                  {/* Remove wheel button (not for wheel 1) */}
-                  {(activeTab as number) > 0 && (
-                    <button
-                      onClick={() => removeWheel(activeTab as number)}
-                      disabled={busy}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-destructive/30 text-xs font-medium text-destructive/70 enabled:hover:text-destructive enabled:hover:border-destructive enabled:hover:bg-destructive/5 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                    >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      {a11y.removeWheel((activeTab as number) + 1)}
+                  </div>
+                  {activeWheel > 0 && (
+                    <button type="button" className="pn-link is-danger" onClick={() => removeWheel(activeWheel)} disabled={busy}>
+                      <X aria-hidden="true" />
+                      {a11y.removeWheel(activeWheel + 1)}
                     </button>
                   )}
-
                 </div>
               )}
 
-              {/* Results tab */}
-              {activeTab === 'results' && (
-                <div className="ws-panel-body">
-                <div className="flex-1 min-h-[12rem] overflow-y-auto">
-                  {winnerHistory.length === 0 ? (
-                    <div className="py-12 text-center">
-                      <p className="text-sm text-muted-foreground">{t.indexNoResults}</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      {winnerHistory.map((draw, i) => (
-                        <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-secondary/30">
-                          <span className="text-xs text-muted-foreground w-6 text-right shrink-0">{drawCount - i}.</span>
-                          <span className="text-sm font-medium text-foreground">{draw.join(', ')}</span>
-                        </div>
-                      ))}
-                      <div className="results-acts">
-                        <button type="button" className="results-act" onClick={copyResults}>
-                          {resultsCopied ? sw.copied : sw.copy}
-                        </button>
-                        <button type="button" className="results-act" onClick={downloadResults}>
-                          {resultWords(language).csv}
-                        </button>
-                      </div>
-                      <button
-                        onClick={clearResults}
-                        className="text-xs text-muted-foreground hover:text-destructive transition-colors mt-2 block"
-                      >
-                        {t.indexClearResults}
-                      </button>
-                    </div>
+              {/* The list (it can be read, not changed, while a wheel turns). */}
+              <ParticipantInput
+                panel
+                mode={weighted && activeWheel === 0 ? "advanced" : "simple"}
+                participants={activePanelParticipants}
+                onParticipantsChange={setActivePanelParticipants}
+                disabled={busy}
+              />
+              {/* With several wheels there is no launch button to say it. */}
+              {totalWheels > 1 && activePanelParticipants.length < 2 && (
+                <p className="pn-note" role="status">{t.addAtLeast2}</p>
+              )}
+
+              {/* The option people use often, in their words: each name drawn leaves the
+                  wheel (the elimination mode, one wheel). While it is on, its hint, its
+                  second switch and the way back for the names out hang from it. */}
+              {totalWheels === 1 && (
+                <div className="pn-opts">
+                  <label className={`pn-opt pn-switch${elimOn ? " is-on" : ""}`}>
+                    <span className="pn-opt-text">
+                      <span className="pn-opt-label">{pw.removeWinner}</span>
+                      {elimOn && <span className="pn-opt-hint">{el.hint}</span>}
+                    </span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="switch"
+                      checked={elimOn}
+                      disabled={busy}
+                      onChange={(e) => toggleElim(e.target.checked)}
+                    />
+                  </label>
+                  {elimOn && (
+                    <label className={`pn-opt pn-switch is-sub${elimAuto ? " is-on" : ""}`}>
+                      <span className="pn-opt-text">
+                        <span className="pn-opt-label">{el.auto}</span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className="switch"
+                        checked={elimAuto}
+                        onChange={(e) => setElimAuto(e.target.checked)}
+                      />
+                    </label>
+                  )}
+                  {outCount > 0 && (
+                    <button type="button" className="pn-link" onClick={restoreElim} disabled={busy}>
+                      <RotateCcw aria-hidden="true" />
+                      {el.restore(outCount)}
+                    </button>
                   )}
                 </div>
+              )}
+
+              {/* More options: the rarer choices, one click away (the same group as on the
+                  percentage wheel). Closed, it names what is on inside, so nothing that
+                  changes the draw is out of sight. */}
+              {moreHasContent && (
+                <div className={`pn-more${moreOpen ? " is-open" : ""}${moreMoves ? " is-moving" : ""}`}>
+                  <button type="button" className="pn-more-btn" aria-expanded={moreOpen} aria-controls="home-more" onClick={toggleMore}>
+                    <span className="pn-more-label">{pw.more}</span>
+                    {!moreOpen && moreSummary && <span className="pn-more-sum">{moreSummary}</span>}
+                    <ChevronDown aria-hidden="true" />
+                  </button>
+                  <div id="home-more" className="pn-more-body">
+                    <div className="pn-more-inner">
+                      {totalWheels === 1 && (
+                        <>
+                          {/* Wheel or roulette: the same choice as on the tool pages. */}
+                          <div className="pn-opt is-static">
+                            <span className="pn-opt-label" id="home-anim-label">{mw.label}</span>
+                            <div className="seg is-inline" role="radiogroup" aria-labelledby="home-anim-label">
+                              {(["wheel", "roulette"] as const).map((v) => (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={anim === v}
+                                  className={`seg-item${anim === v ? " is-active" : ""}`}
+                                  title={v === "roulette" ? mw.hint : undefined}
+                                  disabled={busy}
+                                  onClick={() => chooseAnim(v)}
+                                >
+                                  {mw[v]}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {roulette && !elimOn && (
+                            <div className="pn-opt is-sub is-static">
+                              <span className="pn-opt-label" id="home-winners-label">{mw.winners}</span>
+                              <div className="stepper" role="group" aria-labelledby="home-winners-label">
+                                <button type="button" onClick={() => setRouletteWinners(Math.max(1, rouletteCount - 1))} disabled={busy || rouletteCount <= 1} aria-label={mw.fewer}>
+                                  <Minus className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                                <output className="stepper-value" aria-live="polite">{rouletteCount}</output>
+                                <button type="button" onClick={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))} disabled={busy || rouletteCount >= maxRouletteWinners} aria-label={mw.more}>
+                                  <Plus className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                          {/* Equal chances, or a weight per name (the list then shows them). */}
+                          <div className="pn-opt is-static">
+                            <span className="pn-opt-label" id="home-chance-label">{cw.label}</span>
+                            <div className="seg is-inline" role="radiogroup" aria-labelledby="home-chance-label">
+                              {([false, true] as const).map((on) => (
+                                <button
+                                  key={String(on)}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={weightedOn === on}
+                                  className={`seg-item${weightedOn === on ? " is-active" : ""}`}
+                                  disabled={busy}
+                                  onClick={() => chooseWeighted(on)}
+                                >
+                                  {on ? cw.weighted : cw.equal}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {/* The number of draws the launch button makes at once (x10…: counted, not spun). */}
+                          {!elim && !roulette && (
+                            <div className="pn-opt is-static">
+                              <label className="pn-opt-label" htmlFor="home-draws">{ui.drawsCount}</label>
+                              <select
+                                id="home-draws"
+                                className="pn-select"
+                                value={multiplierIdx}
+                                disabled={busy}
+                                onChange={(e) => setMultiplierIdx(Number(e.target.value))}
+                              >
+                                {MULTIPLIERS.map((m, i) => (
+                                  <option key={m} value={i}>{times(m)}</option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+                        </>
+                      )}
+                      {/* One more wheel on the stage (not on the page of the elimination
+                          wheel: the mode needs a single wheel). */}
+                      {canAddWheel && (
+                        <div className="pn-opt">
+                          <button type="button" className="pn-btn" onClick={addWheel} disabled={busy}>
+                            <Plus aria-hidden="true" />
+                            {t.addWheel}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
-              <div className="ws-panel-foot is-desk-only">
-                <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
-                <div className="ws-acts-desk">{actionBar}</div>
-              </div>
+              {/* Trust, beside the tool (charter, rule 17): where the draw is made, where the
+                  list stays, and the way to the method. */}
+              <p className="pn-trust">
+                <Lock aria-hidden="true" />
+                <span>{pw.trust} <a href={methodHref}>{pw.trustLink}</a></span>
+              </p>
+
+              {/* The results where no board stands beside the wheel: on a phone or a tablet,
+                  and on a computer while several wheels take the board's column. */}
+              {history.length > 0 && (
+                <section className={`pn-results${totalWheels > 1 ? " is-multi" : ""}`} aria-labelledby="home-results-title">
+                  <h3 className="pn-sub" id="home-results-title">
+                    {t.indexResultsTab}
+                    <span className="pn-count">{history.length}</span>
+                  </h3>
+                  <ol className="ws-draws pn-draws" role="list" aria-labelledby="home-results-title">
+                    {history.map((h, i) => (
+                      <li key={drawCount - i} className="ws-draw">
+                        <span className="ws-draw-n">{drawCount - i}</span>
+                        <span className="ws-draw-name">
+                          <i style={{ background: h.color ?? "hsl(var(--muted-foreground))" }} aria-hidden="true" />
+                          {h.names.join(", ")}
+                        </span>
+                        <time className="ws-draw-meta" dateTime={new Date(h.at).toISOString()}>{timeOf(h.at)}</time>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="ws-board-tools pn-results-tools" role="group" aria-labelledby="home-results-title">
+                    <button type="button" onClick={copyResults}>
+                      {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                      <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
+                    </button>
+                    <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
+                      <Download aria-hidden="true" />
+                      <span>CSV</span>
+                    </button>
+                    <button type="button" onClick={clearResults} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
+                      <Trash2 aria-hidden="true" />
+                      <span>{bw.clear}</span>
+                    </button>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <div className="ws-panel-foot is-desk-only">
+              <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
+              <div className="ws-acts-desk">{actionBar}</div>
+            </div>
           </aside>
 
           {/* The board: the column left of the wheel on a computer, the panel's twin (the
@@ -1596,7 +1703,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     </div>
                   </div>
                 )}
-                {participants.length > 0 && <div className="home-notice is-board"><LocalStorageNotice mode="simple" /></div>}
+                {/* The line of trust, in the board's foot on a computer as on every other tool page
+                    (the panel keeps it where no board is drawn: phones, several wheels). */}
+                <p className="pn-trust is-board">
+                  <Lock aria-hidden="true" />
+                  <span>{pw.trust} <a href={methodHref}>{pw.trustLink}</a></span>
+                </p>
               </div>
             </div>
           </aside>

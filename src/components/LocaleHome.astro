@@ -13,6 +13,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 interface Props { lang: ExtraLang }
 const { lang } = Astro.props;
@@ -70,7 +72,7 @@ const FREE_TAG: Record<string, string> = {
     <div class="page-body">
       <BandSteps lang={lang} title={p.stepsTitle} art steps={p.steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
-      <BandFacts lang={lang} title={p.fairTitle} lede={p.fairLede} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))} />
+      <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))} />
 
       <BandLinks title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 

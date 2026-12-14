@@ -11,6 +11,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import '@/styles/workspace.css';
+// The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
+import '@/styles/panel.css';
 
 const title = "Sorteggio online gratis: ruota per estrazioni casuali";
 const description = "Incolla i nomi e gira la ruota: un vincitore estratto a caso in pochi secondi. Gratis, senza registrazione, con un'estrazione che puoi verificare.";
@@ -91,6 +93,7 @@ const jsonLd = {
 
       <BandFacts
         lang="it"
+        id="how-the-draw-works"
         title="Un'estrazione che puoi spiegare"
         lede="Quando un premio, un voto o una decisione dipendono dal risultato, «fidati di me» non basta. Ecco cosa succede quando la ruota gira."
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
