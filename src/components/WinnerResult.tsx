@@ -168,24 +168,68 @@ function browserColor(value: string): RGB | null {
   }
 }
 
-/** Text on the winner's colour: ink on light paints, cream on dark ones. */
-function inkFor([r, g, b]: RGB): string {
-  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  return 1.05 / (L + 0.05) < 3 ? "#1d1b22" : "#fffdf8";
+// The two inks of the ticket's banner.
+const INK = "#1d1b22";
+const CREAM = "#fffdf8";
+const INK_RGB: RGB = [29, 27, 34];
+const CREAM_RGB: RGB = [255, 253, 248];
+
+function luminance([r, g, b]: RGB): number {
+  const lin = (v: number) => { const c = clamp(v, 0, 255) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+/** WCAG contrast ratio of two colours. */
+export function contrastRatio(a: RGB, b: RGB): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+const toHex = (c: RGB) => `#${c.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * The banner of the ticket: the winning slice's colour, and the text on it,
+ * which reads at 4.5:1 at least (WCAG AA for any size). Most paints take one
+ * of the two inks as they are. A mid-tone that neither reads on (vermilion,
+ * jade: about 4.1:1 both ways) is deepened under cream, or lightened under
+ * ink, by the smallest step that reaches 4.5:1; cream wins a near tie, as on
+ * a lottery ticket. The stripes of the banner always move away from the text
+ * (darker under cream, lighter under ink), so they never lower the contrast.
+ */
+export function bannerColours(rgb: RGB): { bar: string; ink: string; stripe: string; ratio: number } {
+  const reach = (text: RGB, to: number) => {
+    for (let k = 0; k <= 30; k++) {
+      const bar = rgb.map((v) => v + (to - v) * k * 0.02) as RGB;
+      if (contrastRatio(text, bar) >= 4.5) return { k, bar };
+    }
+    return null;
+  };
+  const cream = reach(CREAM_RGB, 0);
+  const ink = reach(INK_RGB, 255);
+  const useCream = !!cream && (!ink || cream.k <= ink.k + 2);
+  const pick = useCream ? cream! : ink!;
+  return {
+    bar: pick.k === 0 ? "" : toHex(pick.bar),
+    ink: useCream ? CREAM : INK,
+    stripe: useCream ? "rgb(0 0 0 / 0.1)" : "rgb(255 255 255 / 0.2)",
+    ratio: contrastRatio(useCream ? CREAM_RGB : INK_RGB, pick.bar),
+  };
 }
 
-/** The ticket's paint (`--win`) and the text on it (`--win-ink`). */
-function winColours(accent?: string): { paint: string; ink: string } {
+/** The ticket's paint (`--win`: veil, rays), its banner (`--win-bar`) and the text on it (`--win-ink`). */
+function winColours(accent?: string): { paint: string; bar: string; ink: string; stripe: string } {
   const raw = (accent ?? "").trim();
   // The first version also took "e0452f", without the hash.
   const value = /^[0-9a-f]{6}$/i.test(raw) ? `#${raw}` : raw;
   if (value) {
     const supported = typeof CSS !== "undefined" && typeof CSS.supports === "function" ? CSS.supports("color", value) : null;
     const rgb = supported === false ? null : parseCssColor(value) ?? (supported ? browserColor(value) : null);
-    if (rgb) return { paint: value, ink: inkFor(rgb) };
+    if (rgb) {
+      const b = bannerColours(rgb);
+      return { paint: value, bar: b.bar || value, ink: b.ink, stripe: b.stripe };
+    }
   }
-  return { paint: DEFAULT_WIN, ink: inkFor(parseCssColor(DEFAULT_WIN)!) };
+  const b = bannerColours(parseCssColor(DEFAULT_WIN)!);
+  return { paint: DEFAULT_WIN, bar: b.bar || DEFAULT_WIN, ink: b.ink, stripe: b.stripe };
 }
 
 /** Puts the text on the clipboard: the Clipboard API, else the old way
@@ -272,6 +316,12 @@ interface WinnerResultProps {
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
 
+/** The length of the name's longest word (`--name-chars`): the ticket sizes the name so that word holds on one line. */
+function nameStyle(name: string): CSSProperties {
+  const longest = name.split(/\s+/).reduce((n, word) => Math.max(n, Array.from(word).length), 1);
+  return { "--name-chars": Math.max(4, longest) } as CSSProperties;
+}
+
 const WinnerResult = ({
   winners,
   onRelaunch,
@@ -315,8 +365,8 @@ const WinnerResult = ({
   const shareText = SHARE_TEXT[language] ?? SHARE_TEXT.en;
   const copyFail = COPY_FAIL[language] ?? { label: t.copyError, hint: t.copyErrorDesc };
   const drawNo = DRAW_NO[language] ?? DRAW_NO.en;
-  const { paint, ink } = useMemo(() => winColours(accent), [accent]);
-  const winStyle = { "--win": paint, "--win-ink": ink } as CSSProperties;
+  const { paint, bar, ink, stripe } = useMemo(() => winColours(accent), [accent]);
+  const winStyle = { "--win": paint, "--win-bar": bar, "--win-ink": ink, "--win-stripe": stripe } as CSSProperties;
   const backupCount = Math.max(0, Math.min(backups, winners.length - 1));
   const main = backupCount > 0 ? winners.slice(0, winners.length - backupCount) : winners;
   const alts = backupCount > 0 ? winners.slice(winners.length - backupCount) : [];
@@ -437,7 +487,7 @@ const WinnerResult = ({
               <p className="name-badge-name">{main[0]}</p>
             </div>
           ) : (
-            <p className="ticket-name">{main[0]}</p>
+            <p className="ticket-name" style={nameStyle(main[0])}>{main[0]}</p>
           )}
           {note && <p className="ticket-note">{note}</p>}
           {alts.length > 0 && (

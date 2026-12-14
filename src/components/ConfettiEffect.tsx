@@ -2,39 +2,22 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Confetti — premium-feel celebration burst on a winning spin.
+ * Confetti over the whole page when a wheel lands on its winner.
  *
- * Two emitters running at once:
- *   1. CENTER BURST — 60 particles fired radially from middle of the screen
- *      with a sharp velocity envelope. Reads as a "pop" the moment the wheel
- *      stops, before gravity grabs them.
- *   2. RAIN — 120 particles drifting down from above with horizontal jitter.
- *      Sustains the celebration for ~3s after the burst settles.
+ * "party" (every wheel): paper confetti, small rectangles in the wheel's
+ * paints, rains from the top of the window over the whole page for about four
+ * seconds. Each piece tumbles (its height follows the cosine of its tilt, and
+ * its back is a shade darker), turns slowly and sways as it falls, slowed by
+ * the air to a steady speed. Time-based, so a 120 Hz phone sees the same fall
+ * as a 60 Hz screen; the number of pieces follows the window's area (70 on a
+ * phone, 170 at most), drawn in one canvas: light on a modest phone.
  *
- * Mixed shape pool (rect / circle / star strip) gives the cloud visual
- * variety — pure-rect confetti reads as cheap, even at 150+ particles.
+ * "snow" (Secret Santa): a gentler fall of snowflakes, gold stars and white
+ * dots, from a soft puff where the wheel is.
  *
- * Respects `prefers-reduced-motion`: if the user has motion reduction on, we
- * skip animation entirely and just call onComplete after a tiny delay so the
- * downstream UI flow (winner reveal, etc.) still proceeds.
+ * With prefers-reduced-motion nothing falls: the completion callback is called
+ * on the next frame, so the page carries on.
  */
-
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  color: string;
-  size: number;
-  shape: 'rect' | 'circle' | 'strip' | 'star' | 'flake';
-  rotation: number;
-  rotSpeed: number;
-  opacity: number;
-  gravity: number;
-}
-
-// The paints of the wheel, plus white and brass.
-const COLORS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6", "#e3bb5c", "#ffffff"];
 
 interface ConfettiEffectProps {
   active: boolean;
@@ -43,11 +26,124 @@ interface ConfettiEffectProps {
   variant?: 'party' | 'snow';
 }
 
+// ─── Party: paper confetti from the top ──────────────────────────────────────
+
+// The paints of the wheel and its brass (no white: it vanishes on the page).
+const PAPER = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6", "#e3bb5c", "#d7263d"];
+
+/** The back of a piece of paper: its paint, a shade darker. */
+function backOf(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const k = 0.68;
+  const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+interface Paper {
+  x: number; y: number;          // CSS px
+  vx: number; vy: number;        // px per second
+  w: number; h: number;
+  rot: number; spin: number;     // in the plane: rad, rad/s
+  tilt: number; flutter: number; // the tumble: phase, rad/s
+  sway: number; swayAmp: number; swayHz: number;
+  front: string; back: string;
+  delay: number;                 // seconds before it starts to fall
+}
+
+const PARTY_SECONDS = 4.2;
+const PARTY_FADE_FROM = 3.4;
+
+function partyFall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, done: () => void): () => void {
+  const n = Math.round(Math.min(170, Math.max(70, (W * H) / 9000)));
+  // Paper falls at a steady speed: about 3 s from top to bottom of the window.
+  const terminal = Math.max(260, H * 0.36);
+  const gravity = 900;
+  const drag = gravity / terminal;
+  const pieces: Paper[] = [];
+  for (let i = 0; i < n; i++) {
+    const paint = PAPER[Math.floor(Math.random() * PAPER.length)];
+    const w = 6 + Math.random() * 5;
+    const h = w * (1.35 + Math.random() * 0.7);
+    pieces.push({
+      x: Math.random() * W,
+      y: -h - Math.random() * H * 0.22,
+      vx: (Math.random() - 0.5) * 70,
+      vy: terminal * (0.3 + Math.random() * 0.4),
+      w, h,
+      rot: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 5,
+      tilt: Math.random() * Math.PI * 2,
+      flutter: 5 + Math.random() * 8,
+      sway: Math.random() * Math.PI * 2,
+      swayAmp: 14 + Math.random() * 34,
+      swayHz: 0.6 + Math.random() * 0.9,
+      front: paint,
+      back: backOf(paint),
+      // a first wave at once, then the rest over a second and a half
+      delay: i < n * 0.55 ? Math.random() * 0.25 : 0.25 + Math.random() * 1.25,
+    });
+  }
+
+  let raf = 0;
+  const t0 = performance.now();
+  let last = t0;
+  const step = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    const t = (now - t0) / 1000;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (t >= PARTY_SECONDS) { done(); return; }
+    ctx.globalAlpha = t > PARTY_FADE_FROM ? Math.max(0, 1 - (t - PARTY_FADE_FROM) / (PARTY_SECONDS - PARTY_FADE_FROM)) : 1;
+    let falling = 0;
+    for (const p of pieces) {
+      if (t < p.delay) { falling++; continue; }
+      p.vy += (gravity - drag * p.vy) * dt;
+      p.vx -= p.vx * 1.2 * dt;
+      p.x += (p.vx + Math.sin(p.sway + t * p.swayHz * Math.PI * 2) * p.swayAmp) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+      p.tilt += p.flutter * dt;
+      if (p.y - p.h > H) continue;
+      falling++;
+      const f = Math.cos(p.tilt);
+      const c = Math.cos(p.rot) * dpr, s = Math.sin(p.rot) * dpr;
+      // the piece's own frame: turned by rot, its height scaled by the tumble
+      ctx.setTransform(c, s, -s * f, c * f, p.x * dpr, p.y * dpr);
+      ctx.fillStyle = f >= 0 ? p.front : p.back;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    }
+    if (falling === 0) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      done();
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
+// ─── Snow: the Secret Santa's gentle fall ────────────────────────────────────
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+  shape: 'circle' | 'star' | 'flake';
+  rotation: number;
+  rotSpeed: number;
+  opacity: number;
+  gravity: number;
+}
+
 // Snow, a few gold stars and the odd red berry.
 const SNOW_COLORS = ["#ffffff", "#ffffff", "#fff8e8", "#eef5ff", "#f3dc9c", "#e2b04a", "#c8283e"];
 const SNOW_SHAPES: Particle['shape'][] = ['circle', 'circle', 'flake', 'flake', 'star'];
-
-const SHAPES: Particle['shape'][] = ['rect', 'circle', 'strip'];
 
 function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
   ctx.save();
@@ -56,17 +152,10 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
   ctx.globalAlpha = p.opacity;
   ctx.fillStyle = p.color;
   switch (p.shape) {
-    case 'rect':
-      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-      break;
     case 'circle':
       ctx.beginPath();
       ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
       ctx.fill();
-      break;
-    case 'strip':
-      // Long thin streamer — adds movement variety
-      ctx.fillRect(-p.size, -p.size / 4, p.size * 2, p.size / 2);
       break;
     case 'star': {
       const r = p.size / 2;
@@ -99,117 +188,124 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
   ctx.restore();
 }
 
+function snowFall(ctx: CanvasRenderingContext2D, W: number, H: number, done: () => void): () => void {
+  const cx = W / 2;
+  const cy = H * 0.4; // slightly above center where the wheel usually sits
+  const particles: Particle[] = [];
+  const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+  // A soft puff of sparkles where the wheel is
+  for (let i = 0; i < 40; i++) {
+    const angle = (i / 60) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+    const speed = 3 + Math.random() * 6;
+    particles.push({
+      x: cx + (Math.random() - 0.5) * 10,
+      y: cy + (Math.random() - 0.5) * 10,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2, // slight upward bias
+      color: pick(SNOW_COLORS),
+      size: 5 + Math.random() * 9,
+      shape: pick(SNOW_SHAPES),
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.08,
+      opacity: 1,
+      gravity: 0.07,
+    });
+  }
+  // Slow flakes from the top
+  for (let i = 0; i < 110; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: -30 - Math.random() * 250,
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: 1 + Math.random() * 2.2,
+      color: pick(SNOW_COLORS),
+      size: 4 + Math.random() * 9,
+      shape: pick(SNOW_SHAPES),
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.05,
+      opacity: 1,
+      gravity: 0.012,
+    });
+  }
+
+  let raf = 0;
+  const startTime = performance.now();
+  const animate = (now: number) => {
+    const elapsed = now - startTime;
+    ctx.clearRect(0, 0, W, H);
+    let anyAlive = false;
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.992; // air drag
+      p.rotation += p.rotSpeed;
+      if (elapsed > 2400) p.opacity = Math.max(0, p.opacity - 0.018);
+      if (p.y < H + 60 && p.opacity > 0.01 && p.x > -60 && p.x < W + 60) {
+        anyAlive = true;
+        drawParticle(ctx, p);
+      }
+    }
+    if (!anyAlive || elapsed > 4800) {
+      ctx.clearRect(0, 0, W, H);
+      done();
+      return;
+    }
+    raf = requestAnimationFrame(animate);
+  };
+  raf = requestAnimationFrame(animate);
+  return () => cancelAnimationFrame(raf);
+}
+
+// ─── The layer ───────────────────────────────────────────────────────────────
+
 export function ConfettiEffect({ active, onComplete, variant = 'party' }: ConfettiEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animRef = useRef<number>();
-  // The latest callback, read when the burst ends: parents pass a new inline
+  // The latest callback, read when the fall ends: parents pass a new inline
   // function on every render, which must not start the confetti again.
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (!active) return;
+    const finish = () => onCompleteRef.current?.();
 
-    // Honour reduced-motion — skip the animation, fire the completion callback
-    // on the next frame so the parent can advance state.
+    // Reduced motion: nothing falls; the page is told at once (next frame).
     if (typeof window !== "undefined" && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      const id = requestAnimationFrame(() => onCompleteRef.current?.());
+      const id = requestAnimationFrame(finish);
       return () => cancelAnimationFrame(id);
     }
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const W = canvas.width = window.innerWidth;
-    const H = canvas.height = window.innerHeight;
-    const cx = W / 2;
-    const cy = H * 0.4; // slightly above center where the wheel usually sits
-
-    const particles: Particle[] = [];
-    const snow = variant === 'snow';
-    const palette = snow ? SNOW_COLORS : COLORS;
-    const shapes = snow ? SNOW_SHAPES : SHAPES;
-
-    // 1) Center radial burst (instant pop; a soft puff of sparkles for snow)
-    for (let i = 0; i < (snow ? 40 : 60); i++) {
-      const angle = (i / 60) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-      const speed = snow ? 3 + Math.random() * 6 : 6 + Math.random() * 9;
-      particles.push({
-        x: cx + (Math.random() - 0.5) * 10,
-        y: cy + (Math.random() - 0.5) * 10,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2, // slight upward bias
-        color: palette[Math.floor(Math.random() * palette.length)],
-        size: snow ? 5 + Math.random() * 9 : 7 + Math.random() * 9,
-        shape: shapes[Math.floor(Math.random() * shapes.length)],
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * (snow ? 0.08 : 0.25),
-        opacity: 1,
-        gravity: snow ? 0.07 : 0.18,
-      });
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      const id = requestAnimationFrame(finish);
+      return () => cancelAnimationFrame(id);
     }
 
-    // 2) Top rain (sustained drift; slow flakes for snow)
-    for (let i = 0; i < (snow ? 110 : 120); i++) {
-      particles.push({
-        x: Math.random() * W,
-        y: -30 - Math.random() * 250,
-        vx: (Math.random() - 0.5) * (snow ? 1.6 : 4),
-        vy: snow ? 1 + Math.random() * 2.2 : 2 + Math.random() * 5,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        size: snow ? 4 + Math.random() * 9 : 6 + Math.random() * 9,
-        shape: shapes[Math.floor(Math.random() * shapes.length)],
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * (snow ? 0.05 : 0.18),
-        opacity: 1,
-        gravity: snow ? 0.012 : 0.08,
-      });
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (variant === 'snow') {
+      canvas.width = W;
+      canvas.height = H;
+      return snowFall(ctx, W, H, finish);
     }
+    // Sharp edges on a retina screen, without drawing three times the pixels.
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    return partyFall(canvas, ctx, W, H, dpr, finish);
+  }, [active, variant]); // the callback is read from its ref: a new one never restarts the fall
 
-    const startTime = performance.now();
-
-    const animate = (now: number) => {
-      const elapsed = now - startTime;
-      ctx.clearRect(0, 0, W, H);
-
-      let anyAlive = false;
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.vx *= 0.992; // air drag
-        p.rotation += p.rotSpeed;
-        if (elapsed > 2400) p.opacity = Math.max(0, p.opacity - 0.018);
-
-        if (p.y < H + 60 && p.opacity > 0.01 && p.x > -60 && p.x < W + 60) {
-          anyAlive = true;
-          drawParticle(ctx, p);
-        }
-      }
-
-      if (!anyAlive || elapsed > 4800) {
-        ctx.clearRect(0, 0, W, H);
-        onCompleteRef.current?.();
-        return;
-      }
-      animRef.current = requestAnimationFrame(animate);
-    };
-
-    animRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-    };
-  }, [active, variant]); // the callback is read from its ref: a new one never restarts the burst
-
-  if (!active) return null;
+  // Nothing at all with reduced motion (the effect above tells the page at once).
+  if (!active || (typeof window !== "undefined" && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return null;
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 z-[100] pointer-events-none"
-      style={{ width: "100vw", height: "100vh" }}
+      className="confetti-layer"
+      style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", zIndex: 100, pointerEvents: "none" }}
       aria-hidden="true"
     />
   );

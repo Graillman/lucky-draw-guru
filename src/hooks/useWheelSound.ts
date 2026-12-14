@@ -86,6 +86,195 @@ function getCtx(): AudioContext | null {
   return sharedCtx;
 }
 
+/**
+ * True when a sound may start now: the page has had a tap, a click or a key
+ * press, and the speakers' context runs (or is being woken by this very
+ * gesture). Without that, nothing is queued: a suspended context would play
+ * it later, at the next click, out of place.
+ */
+function mayPlay(ctx: AudioContext): boolean {
+  const activation = typeof navigator !== "undefined"
+    ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean; isActive: boolean } }).userActivation
+    : undefined;
+  if (ctx.state === "running") return !activation || activation.hasBeenActive;
+  return !!activation?.isActive;
+}
+
+/**
+ * The winner's sound by default: a short brass fanfare over a crowd's cheer.
+ * Warm, not shrill: the brass is two slightly detuned saws per note through a
+ * low-pass that opens on each attack and settles at a mellow brightness (no
+ * partial above about 3 kHz to speak of); the crowd is noise shaped like
+ * voices ("yeah!": vowel bands that slide up) and claps, all below 2.5 kHz.
+ * Three quick rising notes, then a held major chord with a timpani under it,
+ * while the crowd swells and the claps thin out: 2.2 s in all. A gentle
+ * compressor keeps the voices together from clipping. Scheduled on `ctx` from
+ * `t0` into `dest`; returns when it is over. (Our own synthesis: no sample.)
+ */
+export function scheduleCheerFanfare(ctx: BaseAudioContext, dest: AudioNode, t0: number): number {
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.knee.value = 10;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.006;
+  comp.release.value = 0.25;
+  const out = ctx.createGain();
+  out.gain.value = 0.78;
+  comp.connect(out);
+  out.connect(dest);
+  let end = t0;
+
+  // ── The brass
+  const brass = (freq: number, at: number, hold: number, peak: number, vibrato = false) => {
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(freq * 1.3, at);
+    lp.frequency.linearRampToValueAtTime(Math.min(3000, freq * 4), at + 0.045);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(1900, freq * 2.5), at + 0.24);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + 0.022);
+    g.gain.exponentialRampToValueAtTime(peak * 0.6, at + 0.15);
+    g.gain.setValueAtTime(peak * 0.6, at + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + hold + 0.24);
+    lp.connect(g);
+    g.connect(comp);
+    let depth: GainNode | null = null;
+    if (vibrato) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.3;
+      depth = ctx.createGain();
+      depth.gain.setValueAtTime(0, at);
+      depth.gain.linearRampToValueAtTime(8, at + 0.4);
+      lfo.connect(depth);
+      lfo.start(at);
+      lfo.stop(at + hold + 0.3);
+    }
+    for (const cents of [-7, 6]) {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = freq;
+      o.detune.value = cents;
+      if (depth) depth.connect(o.detune);
+      o.connect(lp);
+      o.start(at);
+      o.stop(at + hold + 0.3);
+    }
+    end = Math.max(end, at + hold + 0.3);
+  };
+  const C4 = 261.63, G4 = 392, C5 = 523.25, E5 = 659.25, G5 = 783.99;
+  const f0 = t0 + 0.02;
+  brass(G4, f0, 0.09, 0.1);
+  brass(C5, f0 + 0.11, 0.09, 0.1);
+  brass(E5, f0 + 0.22, 0.09, 0.1);
+  const chord = f0 + 0.34;
+  brass(G5, chord, 0.72, 0.085, true);
+  brass(E5, chord, 0.72, 0.07, true);
+  brass(C5, chord, 0.72, 0.07, true);
+  brass(C4, chord, 0.72, 0.08);
+
+  // a timpani under the chord: a low, falling sine and the felt of the mallet
+  const timp = ctx.createOscillator();
+  const tg = ctx.createGain();
+  timp.type = "sine";
+  timp.frequency.setValueAtTime(110, chord);
+  timp.frequency.exponentialRampToValueAtTime(72, chord + 0.35);
+  tg.gain.setValueAtTime(0.0001, chord);
+  tg.gain.linearRampToValueAtTime(0.32, chord + 0.008);
+  tg.gain.exponentialRampToValueAtTime(0.0001, chord + 0.55);
+  timp.connect(tg);
+  tg.connect(comp);
+  timp.start(chord);
+  timp.stop(chord + 0.6);
+
+  // ── The crowd
+  const seconds = 2.2;
+  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  // a little pinker than white noise: softer highs
+  let prev = 0;
+  for (let i = 0; i < data.length; i++) {
+    prev = prev * 0.55 + (Math.random() * 2 - 1) * 0.45;
+    data[i] = prev * 1.6;
+  }
+  // the murmur of a crowd, swelling as the chord comes
+  const bed = ctx.createBufferSource();
+  bed.buffer = noise;
+  const bedBand = ctx.createBiquadFilter();
+  bedBand.type = "bandpass";
+  bedBand.frequency.value = 900;
+  bedBand.Q.value = 0.6;
+  const bedLp = ctx.createBiquadFilter();
+  bedLp.type = "lowpass";
+  bedLp.frequency.value = 2400;
+  const bedGain = ctx.createGain();
+  const c0 = t0 + 0.12;
+  bedGain.gain.setValueAtTime(0.0001, c0);
+  bedGain.gain.exponentialRampToValueAtTime(0.11, c0 + 0.42);
+  bedGain.gain.setValueAtTime(0.11, c0 + 0.95);
+  bedGain.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds - 0.05);
+  bed.connect(bedBand);
+  bedBand.connect(bedLp);
+  bedLp.connect(bedGain);
+  bedGain.connect(comp);
+  bed.start(c0);
+  bed.stop(t0 + seconds);
+  // voices: a few "yeah!" in the crowd, vowel bands sliding up then settling
+  const shouts = [0.16, 0.24, 0.31, 0.4, 0.52];
+  shouts.forEach((delay, k) => {
+    const at = t0 + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const f1 = ctx.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.Q.value = 5;
+    const low = 430 + k * 55;
+    f1.frequency.setValueAtTime(low, at);
+    f1.frequency.linearRampToValueAtTime(low * 1.7, at + 0.22);
+    f1.frequency.linearRampToValueAtTime(low * 1.45, at + 0.7);
+    const f2 = ctx.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.Q.value = 6;
+    f2.frequency.setValueAtTime(low * 2.3, at);
+    f2.frequency.linearRampToValueAtTime(low * 3.1, at + 0.22);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(0.26, at + 0.07);
+    g.gain.setValueAtTime(0.26, at + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.95 + k * 0.08);
+    src.connect(f1);
+    src.connect(f2);
+    f1.connect(g);
+    f2.connect(g);
+    g.connect(comp);
+    src.start(at, (k * 0.17) % 1);
+    src.stop(at + 1.1 + k * 0.08);
+  });
+  // claps, thick at first, thinning out
+  const grain = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate);
+  const gd = grain.getChannelData(0);
+  for (let i = 0; i < gd.length; i++) gd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (gd.length * 0.22));
+  for (let k = 0; k < 64; k++) {
+    const u = Math.random();
+    const at = t0 + 0.38 + u * u * 1.55;
+    const src = ctx.createBufferSource();
+    src.buffer = grain;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 1000 + Math.random() * 1300;
+    band.Q.value = 1.3;
+    const g = ctx.createGain();
+    g.gain.value = 0.11 * (1 - (at - t0) / 2.3) * (0.6 + Math.random() * 0.4);
+    src.connect(band);
+    band.connect(g);
+    g.connect(comp);
+    src.start(at);
+    src.stop(at + 0.035);
+  }
+  return Math.max(end, t0 + seconds);
+}
+
 // Gestures that let a page start sound: iPhone and iPad count the end of a tap
 // (touchend, pointerup, click), not the finger going down.
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
@@ -178,27 +367,13 @@ export function useWheelSound() {
     }
   }, []);
 
+  // The winner's sound by default ("fanfare" in the settings): the fanfare
+  // over a cheer (scheduleCheerFanfare). Only after a gesture on the page.
   const playFanfare = useCallback((volume = 1) => {
     try {
       const ctx = getCtx();
-      if (!ctx || volume <= 0) return;
-      const dest = level(ctx, volume);
-      // C5, E5, G5, C6
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(dest);
-        osc.frequency.value = freq;
-        osc.type = "sine";
-        const t = ctx.currentTime + i * 0.13;
-        gain.gain.setValueAtTime(0, t);
-        gain.gain.linearRampToValueAtTime(0.18, t + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        osc.start(t);
-        osc.stop(t + 0.35);
-      });
+      if (!ctx || volume <= 0 || !mayPlay(ctx)) return;
+      scheduleCheerFanfare(ctx, level(ctx, volume), ctx.currentTime + 0.02);
     } catch {
       // Audio API unavailable
     }
@@ -467,6 +642,8 @@ export function useWheelSound() {
 
   /** The winner's sound chosen in the settings (WIN_SOUNDS), at a volume from 0 to 1. */
   const playWin = useCallback((kind: string = "fanfare", volume = 1) => {
+    const ctx = getCtx();
+    if (!ctx || !mayPlay(ctx)) return;
     switch (kind) {
       case "chime": playMusicBox("chime", volume); break;
       case "jingle": playMusicBox("jingle", volume); break;
