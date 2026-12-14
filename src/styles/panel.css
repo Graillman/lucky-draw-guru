@@ -428,3 +428,9 @@
   .pn-opt { gap: 0.5rem; }
   .pn-import { padding-inline: 0.375rem 0.5rem; }
 }
+/* the narrowest panel (a window of about 1024 px): the tools at 12 px, close
+   together, so that the three words stay on one row in long languages too */
+@container ws-panel (max-width: 240px) {
+  .pn-tools { gap: 0; }
+  .pn-tools > button { padding-inline: 0.25rem; font-size: 0.75rem; }
+}
