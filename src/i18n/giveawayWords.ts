@@ -265,12 +265,12 @@ const EN: GiveawayWords = {
   csvOut: "disqualified",
   csvReplaces: (name) => `replaces ${name}`,
   csvExample: "example list",
-  trust: "No login, nothing uploaded: the list stays in this browser, and the draw uses its cryptographic random generator.",
+  trust: "No login, nothing uploaded: the list and the draw stay in this browser.",
   trustLink: "How it works",
   trustHref: "/how-the-wheel-works",
   officialAsk: "Need a draw your followers can check?",
   officialGo: "Use the official draw",
-  officialHint: "Same list, a fingerprint shown before the spin, and a certificate link anyone can check. A public proof page, which stores the draw on realwheelpicker.com, is optional there.",
+  officialHint: "Same list, a fingerprint shown before the spin and a certificate link anyone can check. Saving the draw on a public proof page is up to you there.",
 };
 
 const FR: GiveawayWords = {
@@ -395,12 +395,12 @@ const FR: GiveawayWords = {
   csvOut: "disqualifié",
   csvReplaces: (name) => `remplace ${name}`,
   csvExample: "liste d’exemple",
-  trust: "Sans connexion, rien n’est envoyé : la liste reste dans ce navigateur, et le tirage utilise son générateur aléatoire cryptographique.",
+  trust: "Sans connexion, rien n’est envoyé : la liste et le tirage restent dans ce navigateur.",
   trustLink: "Comment ça marche",
   trustHref: null,
   officialAsk: "Besoin d’un tirage que vos abonnés peuvent vérifier ?",
   officialGo: "Passez au tirage officiel",
-  officialHint: "La même liste, une empreinte montrée avant le lancer et un lien de certificat que chacun peut vérifier. Une page de preuve publique, qui enregistre le tirage sur realwheelpicker.com, y est facultative.",
+  officialHint: "La même liste, une empreinte montrée avant le lancer et un lien de certificat que chacun peut vérifier. L’enregistrer sur une page de preuve publique y reste votre choix.",
 };
 
 export const giveawayWords = (lang?: string): GiveawayWords => ((lang ?? "en").split("-")[0].toLowerCase() === "fr" ? FR : EN);

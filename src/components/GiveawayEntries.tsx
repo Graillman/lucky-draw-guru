@@ -77,6 +77,18 @@ export function useGiveawayEntries(o: {
   const [onlyList, setOnlyList] = useState("");
   const [keepHost, setKeepHost] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // After a paste (or a link), its line is brought into view in the panel: on a
+  // short window the list leaves it at the panel's edge, with Undo out of sight.
+  const [shownSeq, setShownSeq] = useState(0);
+  const noteRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (shownSeq === 0) return;
+    const id = window.requestAnimationFrame(() => {
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      noteRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [shownSeq]);
   useEffect(() => {
     try { setRulesOpen(localStorage.getItem("rwp:gw-rules-open") === "1"); } catch { /* private mode */ }
   }, []);
@@ -122,6 +134,7 @@ export function useGiveawayEntries(o: {
   /** A paste read by lib/giveawayEntries, or comments brought by the Instagram bookmark, or a file. */
   const take = useCallback((source: GwSource, base: string[], asPasted: string) => {
     setLink(null);
+    setShownSeq((n) => n + 1);
     const listNow = o.isExample ? [] : o.list;
     setSrc((cur) => {
       // Another copy of the same page, pasted after what the box holds (untouched since):
@@ -155,6 +168,7 @@ export function useGiveawayEntries(o: {
     if (!r) return false;
     if ("link" in r) {
       setLink(r.link);
+      setShownSeq((n) => n + 1);
       return true;
     }
     // (the bookmark's data is not text anyone would keep)
@@ -234,7 +248,7 @@ export function useGiveawayEntries(o: {
   const setAside = botNames.length + (removed.host > 0 ? 1 : 0);
 
   const funnelBox: ReactNode = src && funnel ? (
-    <div className="gwp-funnel" role="status" aria-live="polite">
+    <div className="gwp-funnel" role="status" aria-live="polite" ref={noteRef}>
       <p className="gwp-funnel-line">
         <span>{w.unit(unit, funnel.comments)}</span>
         <span aria-hidden="true"> → </span>
@@ -280,7 +294,7 @@ export function useGiveawayEntries(o: {
   ) : null;
 
   const linkNote: ReactNode = link ? (
-    <div className="gwp-link" role="status">
+    <div className="gwp-link" role="status" ref={noteRef}>
       <p><b>{w.linkTitle}</b> {w.linkText}</p>
       <p>{w.linkHow[link === "other" ? (preset.key === "sweepstakes" ? "sweepstakes" : "other") : link]}</p>
       <button type="button" className="gwp-link-close" onClick={() => setLink(null)} aria-label={w.close} title={w.close}>
