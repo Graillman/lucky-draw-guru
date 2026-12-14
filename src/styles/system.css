@@ -901,7 +901,7 @@ main:focus {
    centred, the number of columns chosen from the number of items so that no
    row is left with a hole: 3 → 3, 4 → 4 (2 × 2 on a tablet), 5 → 3 + 2,
    6 → 3 × 2, 7 → 4 + 3, 8 → 4 × 2, 9 → 3 × 3… */
-:is(.steps, .facts, .tool-list, .link-list) {
+:is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) {
   --cols: 1;
   --gap: 1.5rem;
   display: flex;
@@ -909,21 +909,21 @@ main:focus {
   justify-content: center;
   gap: var(--row-gap, 1.5rem) var(--gap);
 }
-:is(.steps, .facts, .tool-list, .link-list) > * {
+:is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) > * {
   flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   min-width: 0;
 }
 @media (min-width: 640px) {
-  :is(.steps, .facts, .tool-list, .link-list) { --cols: 2; }
-  :is(.steps, .facts, .tool-list, .link-list):has(> :only-child) { --cols: 1; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)) { --cols: 2; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):has(> :only-child) { --cols: 1; }
 }
 @media (min-width: 768px) {
-  :is(.steps, .facts, .tool-list, .link-list):is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(5)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) { --cols: 3; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(5)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) { --cols: 3; }
 }
 @media (min-width: 1024px) {
-  :is(.steps, .facts, .tool-list, .link-list):is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(7)), :has(> :last-child:nth-child(8)), :has(> :last-child:nth-child(10)), :has(> :last-child:nth-child(11)), :has(> :last-child:nth-child(12)), :has(> :last-child:nth-child(14)), :has(> :last-child:nth-child(15)), :has(> :last-child:nth-child(16)), :has(> :last-child:nth-child(19)), :has(> :last-child:nth-child(20))) { --cols: 4; }
-  :is(.steps, .facts, .tool-list, .link-list):is(:has(> :last-child:nth-child(17)), :has(> :last-child:nth-child(18))) { --cols: 3; }
-  :is(.steps, .facts, .tool-list, .link-list):has(> :last-child:nth-child(13)) { --cols: 5; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(7)), :has(> :last-child:nth-child(8)), :has(> :last-child:nth-child(10)), :has(> :last-child:nth-child(11)), :has(> :last-child:nth-child(12)), :has(> :last-child:nth-child(14)), :has(> :last-child:nth-child(15)), :has(> :last-child:nth-child(16)), :has(> :last-child:nth-child(19)), :has(> :last-child:nth-child(20))) { --cols: 4; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):is(:has(> :last-child:nth-child(17)), :has(> :last-child:nth-child(18))) { --cols: 3; }
+  :is(.steps, .facts, .tool-list, .link-list, .post-list:where(.band *)):has(> :last-child:nth-child(13)) { --cols: 5; }
 }
 /* Long texts read better in two columns: four of them make 2 x 2. */
 @media (min-width: 1024px) {
@@ -1350,6 +1350,82 @@ main:focus {
 .footer-link:hover {
   color: hsl(var(--foreground));
   text-decoration-color: currentColor;
+}
+
+/* The footer, on the page's axis like the sections above it
+   (components/GlobalFooterIsland.tsx): the name, the feedback box, the tools
+   by family (the families of the top bar's menu), a row of pages to read and
+   one legal row. */
+.site-footer .footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.site-footer .footer-feedback { max-width: 42rem; margin-inline: auto; }
+.site-footer .footer-feedback > section { margin-bottom: 2.75rem; }
+.footer-families {
+  --cols: 2;
+  --gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem var(--gap);
+  max-width: 64rem;
+  margin: 0 auto 2.5rem;
+}
+.footer-families > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
+@media (min-width: 768px) { .footer-families { --cols: 3; } }
+@media (min-width: 1024px) { .footer-families { --cols: 5; } }
+.footer-family > h2 {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.footer-family > ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+}
+.footer-family > ul.footer-platforms {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+.footer-row + .footer-row { margin-top: 0.875rem; padding-top: 0; border-top: 0; }
+.footer-row-title { font-weight: 600; color: hsl(var(--foreground)); }
+/* on a touch screen the small links of the footer get a taller target */
+@media (pointer: coarse) {
+  .site-footer :is(.footer-family, .footer-row) .footer-link { display: inline-flex; align-items: center; min-height: 32px; }
+  .footer-family > ul { gap: 0.125rem; }
+}
+.footer-copy {
+  margin-top: 1.5rem;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  text-align: center;
 }
 
 /* Onglets du panneau : encre soulignée pour l'onglet ouvert. */
@@ -4628,15 +4704,9 @@ body { overflow-x: clip; }
 }
 .blog-head + .blog-shelf { margin-top: 4rem; }
 .blog-shelf { scroll-margin-top: 5rem; }
-.blog-shelf-head { display: grid; }
-@media (min-width: 1024px) {
-  .blog-shelf-head {
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    align-items: end;
-    gap: 3rem;
-  }
-  .blog-shelf-head .band-lede { margin-top: 0; max-width: 54ch; }
-}
+/* a shelf's title and its line, centred on the page's axis like every band */
+.blog-shelf-head { display: block; }
+.blog-shelf-head .band-lede { margin-top: 0.75rem; }
 @media (min-width: 1024px) {
   .post-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 }
@@ -4757,7 +4827,7 @@ body { overflow-x: clip; }
   display: block;
   width: 2.75rem;
   height: 5px;
-  margin-bottom: 0.875rem;
+  margin: 0 auto 0.875rem;
   border-radius: 3px;
   background: var(--shelf, var(--rose));
 }
@@ -4941,7 +5011,7 @@ body { overflow-x: clip; }
   display: block;
   width: 2.75rem;
   height: 5px;
-  margin-bottom: 0.875rem;
+  margin: 0 auto 0.875rem;
   border-radius: 3px;
   background: var(--shelf, var(--rose));
 }

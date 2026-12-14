@@ -3,7 +3,7 @@ import type { Translations } from "@/lib/i18n";
 import FeedbackBox from "@/components/FeedbackBox";
 import { EXTRA_UI } from "@/i18n/extra";
 import { LANG_META, type LangMeta } from "@/i18n/langs";
-import { localPath, toolLinks } from "@/i18n/nav";
+import { localPath, toolGroups, toolLinks } from "@/i18n/nav";
 import { ToolChip } from "@/components/ToolIcon";
 import "@/styles/nav.css";
 
@@ -111,6 +111,42 @@ const WIDGET_LINK: Record<string, string> = {
   it: 'Ruota per il tuo sito',
 };
 
+// The legal notice (publisher, host): one page, /mentions-legales, written in
+// French as the publisher is in France. The six first languages have the
+// word in lib/i18n.ts (legalNotice); the others here.
+const LEGAL_LINK: Record<string, string> = {
+  ja: '法的情報',
+  ko: '법적 고지',
+  zh: '法律声明',
+  ru: 'Правовая информация',
+  pl: 'Nota prawna',
+  tr: 'Yasal bilgiler',
+  nl: 'Juridische informatie',
+  id: 'Informasi hukum',
+  vi: 'Thông tin pháp lý',
+  ar: 'إشعار قانوني',
+  th: 'ข้อมูลทางกฎหมาย',
+  hi: 'कानूनी सूचना',
+  uk: 'Правова інформація',
+  sv: 'Juridisk information',
+  cs: 'Právní informace',
+  ro: 'Informații legale',
+};
+
+// The giveaway picker of each platform, under the Giveaways family.
+const PLATFORMS: { path: string; label: string }[] = [
+  { path: '/instagram-giveaway-picker', label: 'Instagram' },
+  { path: '/tiktok-giveaway-picker', label: 'TikTok' },
+  { path: '/youtube-giveaway-picker', label: 'YouTube' },
+  { path: '/discord-giveaway-picker', label: 'Discord' },
+  { path: '/twitter-giveaway-picker', label: 'Twitter / X' },
+  { path: '/facebook-giveaway-picker', label: 'Facebook' },
+  { path: '/twitch-giveaway-picker', label: 'Twitch' },
+  { path: '/reddit-giveaway-picker', label: 'Reddit' },
+  { path: '/linkedin-giveaway-picker', label: 'LinkedIn' },
+  { path: '/snapchat-giveaway-picker', label: 'Snapchat' },
+];
+
 const TERMS_LINK: Record<string, string> = {
   en: 'Terms of service',
   fr: "Conditions d'utilisation",
@@ -120,85 +156,96 @@ const TERMS_LINK: Record<string, string> = {
   it: 'Termini di servizio',
 };
 
+// The footer stands on the page's axis like the sections above it: the name,
+// the feedback box, the tools in the families of the top bar's menu (each with
+// its chip), the pages to read, then one row with what people look for at the
+// bottom of a page: who runs the site, how to reach them, the legal notice,
+// privacy, cookies, terms. A link appears once.
 const GlobalFooterInner = () => {
   const { t, language } = useLanguage();
+  const seen = new Set<string>();
+  const once = <T extends { path: string }>(l: T) => (seen.has(l.path) ? false : (seen.add(l.path), true));
+  // the tools of the header menu, in the page's language and pointing to the
+  // pages written in it, by family
+  const groups = toolGroups(toolLinks(t, language), language, false).map((g) => ({ ...g, tools: g.tools.filter(once) }));
+  const platforms = [
+    ...PLATFORMS.map((p) => ({ ...p, path: p.path === '/instagram-giveaway-picker' ? localPath(language, p.path) : p.path })),
+    { path: '/giveaway-picker', label: t.footerUniversal },
+    { path: '/sweepstakes-picker', label: t.footerSweepstakes },
+  ].filter(once);
+  // pages of the language that are not tools (a guide, a simple wheel); in
+  // English, the French pages (the deepest catalog) on their own row
   const localCol = localColumn(language, t);
-  // The tools of the header menu, in the page's language and pointing to the
-  // pages written in it. The giveaway picker is in the next column.
-  const tools = toolLinks(t, language).filter((l) => l.icon !== "giveaway");
+  const localPages = localCol.links.map((l) => ({ path: l.href, label: l.label })).filter((l) => l.path !== '/mentions-legales');
+  const read = [
+    { path: '/blog', label: t.navBlog },
+    { path: '/faq', label: t.navFaq },
+    { path: '/spin-wheel-widget', label: WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en },
+    ...(language === 'en' ? [] : localPages),
+  ].filter(once);
+  const local = language === 'en' ? localPages.filter(once) : [];
 
   return (
-    <footer className="border-t border-border bg-card/50 mt-12">
+    <footer className="site-footer border-t border-border bg-card/50 mt-12">
       <div className="max-w-6xl mx-auto px-4 py-10">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-8">
+        <div className="footer-brand">
           <WheelLogoSmall />
           <span className="font-bold text-foreground">Real Wheel Picker</span>
           <span className="text-muted-foreground text-sm">{t.footerTagline.replace(/^[—–-]\s*/, '')}</span>
         </div>
 
-        <FeedbackBox lang={language} />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
-          <div className="space-y-3">
-            <h2 className="font-semibold text-sm text-foreground">{t.footerTools}</h2>
-            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              {tools.map(({ path, label, icon }) => (
-                <a key={path} href={path} className="footer-link footer-tool">
-                  <ToolChip name={icon} size="sm" />
-                  <span>{label}</span>
-                </a>
-              ))}
-              <a href="/spin-wheel-widget" className="footer-link footer-tool is-plain">{WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en}</a>
-            </nav>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-semibold text-sm text-foreground">{t.footerGiveaways}</h2>
-            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              {/* BUG FIX: this link previously pointed at /giveaway-picker
-                  (the generic tool) instead of the dedicated Instagram page.
-                  Multiplied by every page on the site = massive SEO leak. */}
-              <a href={localPath(language, "/instagram-giveaway-picker")} className="footer-link">Instagram</a>
-              <a href="/tiktok-giveaway-picker" className="footer-link">TikTok</a>
-              <a href="/youtube-giveaway-picker" className="footer-link">YouTube</a>
-              <a href="/discord-giveaway-picker" className="footer-link">Discord</a>
-              <a href="/twitter-giveaway-picker" className="footer-link">Twitter / X</a>
-              <a href="/facebook-giveaway-picker" className="footer-link">Facebook</a>
-              <a href="/twitch-giveaway-picker" className="footer-link">Twitch</a>
-              <a href="/reddit-giveaway-picker" className="footer-link">Reddit</a>
-              <a href="/linkedin-giveaway-picker" className="footer-link">LinkedIn</a>
-              <a href="/snapchat-giveaway-picker" className="footer-link">Snapchat</a>
-              <a href="/giveaway-picker" className="footer-link">{t.footerUniversal}</a>
-              <a href="/sweepstakes-picker" className="footer-link">{t.footerSweepstakes}</a>
-            </nav>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-semibold text-sm text-foreground">{t.footerResources}</h2>
-            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              <a href="/blog" className="footer-link">{t.navBlog}</a>
-              <a href="/about" className="footer-link">{t.navAbout}</a>
-              <a href="/contact" className="footer-link">{t.contact}</a>
-              <a href="/faq" className="footer-link">{t.navFaq}</a>
-              <a href="/privacy-policy" className="footer-link">{t.privacy}</a>
-              <button type="button" onClick={reopenConsent} className="footer-link text-start">{COOKIE_LINK[language] ?? EXTRA_UI[language]?.footer.cookies ?? COOKIE_LINK.en}</button>
-              <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? EXTRA_UI[language]?.footer.terms ?? TERMS_LINK.en}</a>
-            </nav>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-semibold text-sm text-foreground">{localCol.title}</h2>
-            <nav className="flex flex-col items-start gap-2 text-[13px] text-muted-foreground">
-              {localCol.links.map(({ href, label }) => (
-                <a key={href} href={href} className="footer-link">{label}</a>
-              ))}
-            </nav>
-          </div>
+        <div className="footer-feedback">
+          <FeedbackBox lang={language} />
         </div>
 
-        <div className="border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} Real Wheel Picker. {t.footerAllRights}</span>
-        </div>
+        <nav className="footer-families" aria-label={t.footerTools}>
+          {groups.map((g) => (
+            <div key={g.family} className="footer-family">
+              <h2>{g.title}</h2>
+              <ul>
+                {g.tools.map(({ path, label, icon }) => (
+                  <li key={path}>
+                    <a href={path} className="footer-link footer-tool">
+                      <ToolChip name={icon} size="sm" />
+                      <span>{label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {g.family === 'giveaways' && platforms.length > 0 && (
+                <ul className="footer-platforms">
+                  {platforms.map(({ path, label }) => (
+                    <li key={path}><a href={path} className="footer-link">{label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </nav>
+
+        <nav className="footer-row" aria-label={t.footerResources}>
+          {read.map(({ path, label }) => (
+            <a key={path} href={path} className="footer-link">{label}</a>
+          ))}
+        </nav>
+        {language === 'en' && local.length > 0 && (
+          <nav className="footer-row" aria-label={localCol.title} lang="fr">
+            <span className="footer-row-title">{localCol.title}</span>
+            {local.map(({ path, label }) => (
+              <a key={path} href={path} className="footer-link">{label}</a>
+            ))}
+          </nav>
+        )}
+        <nav className="footer-row footer-legal" aria-label={LEGAL_LINK[language] ?? t.legalNotice}>
+          <a href="/about" className="footer-link">{t.navAbout}</a>
+          <a href="/contact" className="footer-link">{t.contact}</a>
+          <a href="/mentions-legales" className="footer-link">{LEGAL_LINK[language] ?? t.legalNotice}</a>
+          <a href="/privacy-policy" className="footer-link">{t.privacy}</a>
+          <button type="button" onClick={reopenConsent} className="footer-link">{COOKIE_LINK[language] ?? EXTRA_UI[language]?.footer.cookies ?? COOKIE_LINK.en}</button>
+          <a href="/terms-of-service" className="footer-link">{TERMS_LINK[language] ?? EXTRA_UI[language]?.footer.terms ?? TERMS_LINK.en}</a>
+        </nav>
+
+        <p className="footer-copy">© {new Date().getFullYear()} Real Wheel Picker. {t.footerAllRights}</p>
       </div>
     </footer>
   );
