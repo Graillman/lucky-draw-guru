@@ -10,7 +10,6 @@ import WinnerResult from "@/components/WinnerResult";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { Roulette } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
-import LocalStorageNotice from "@/components/LocalStorageNotice";
 import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
@@ -1704,7 +1703,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     </div>
                   </div>
                 )}
-                {participants.length > 0 && <div className="home-notice is-board"><LocalStorageNotice mode="simple" /></div>}
+                {/* The line of trust, in the board's foot on a computer as on every other tool page
+                    (the panel keeps it where no board is drawn: phones, several wheels). */}
+                <p className="pn-trust is-board">
+                  <Lock aria-hidden="true" />
+                  <span>{pw.trust} <a href={methodHref}>{pw.trustLink}</a></span>
+                </p>
               </div>
             </div>
           </aside>

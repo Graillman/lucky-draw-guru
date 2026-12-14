@@ -361,6 +361,13 @@
 .pn-trust a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; }
 .pn-trust a:hover { text-decoration-thickness: 2px; }
 .pn-trust a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+/* Said once: on a computer with one wheel the board stands beside the wheel and
+   the line sits in its foot, as on the other tool pages; the panel keeps it where
+   no board is drawn (phones, tablets, several wheels). */
+@media (min-width: 1024px) {
+  .home-ws:not(:has(> .ws-stage.is-multi)) > .ws-panel .pn-trust { display: none; }
+}
+.ws-board-foot > .pn-trust.is-board { margin: 0; }
 /* the section the line leads to, under the top bar when it is reached */
 #how-the-draw-works { scroll-margin-top: 4.5rem; }
 

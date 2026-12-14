@@ -205,7 +205,9 @@ if (only.includes('flow')) {
       labelFor: !!label && document.getElementById(label.htmlFor) === panel.querySelector('.pn-field'),
       filled: [...panel.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && /btn-launch/.test(b.className)).length,
       multiplierMenu: !!panel.querySelector('.ws-panel-foot [title="Nombre de tirages"]'),
-      trustHref: panel.querySelector('.pn-trust a')?.getAttribute('href'),
+      // (a computer with one wheel: the line of trust stands in the board's foot, hidden in the panel)
+      trustHref: document.querySelector('.home-board .pn-trust a')?.getAttribute('href'),
+      trustOnce: [...document.querySelectorAll('.pn-trust')].filter((t) => t.getClientRects().length).length,
       anchor: !!document.getElementById('how-the-draw-works'),
     };
   });
@@ -216,7 +218,8 @@ if (only.includes('flow')) {
   ok(shape.labelText === 'Noms — un par ligne' && shape.labelFor, 'the list has a real label above it, tied to the field', shape.labelText);
   ok(shape.filled === 1, 'one filled button in the panel (the launch button)', String(shape.filled));
   ok(!shape.multiplierMenu, 'the x1 menu is no longer beside the launch button');
-  ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust leads to the section on the draw, in French', shape.trustHref);
+  ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust (in the board\'s foot) leads to the section on the draw, in French', shape.trustHref);
+  ok(shape.trustOnce === 1, 'the line of trust is said once on the screen (the board\'s foot, not the panel too)', String(shape.trustOnce));
   ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pn-results') ?? document.body).display === 'none' || !document.querySelector('.pn-results')), 'a computer with one wheel: no results in the panel (they are the board\'s)');
 
   // typing and pasting
@@ -395,7 +398,7 @@ if (only.includes('flow')) {
     }));
     await p.keyboard.press('Tab');
   }
-  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'trust', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
+  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
   ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order', path.join(' → '));
   // Clear and Undo with the keyboard: the focus lands on Undo, then back on Clear
   await p.focus('.pn-tools > button.is-clear');
