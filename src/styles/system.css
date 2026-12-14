@@ -5490,8 +5490,19 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
   .xm-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .xm-ideas.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* five budgets: five columns where they fit, otherwise two or three */
-@media (min-width: 900px) and (max-width: 1199.98px) { .xm-ideas.is-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* five budgets: five columns where they fit, otherwise three then two, or two,
+   two then one; the short last row is centred on the page's axis (each budget
+   spans two tracks of a grid twice as fine, the last row starts one track in) */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .xm-ideas.is-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xm-ideas.is-5 > .xm-tier { grid-column: span 2; }
+  .xm-ideas.is-5 > .xm-tier:nth-child(5) { grid-column: 2 / span 2; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .xm-ideas.is-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xm-ideas.is-5 > .xm-tier { grid-column: span 2; }
+  .xm-ideas.is-5 > .xm-tier:nth-child(4) { grid-column: 2 / span 2; }
+}
 @media (min-width: 1200px) { .xm-ideas.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.75rem; } }
 .xm-price { margin-bottom: 0.875rem; font-size: inherit; font-weight: inherit; line-height: inherit; }
 .xm-price span {
@@ -5539,6 +5550,11 @@ select.santa-input { appearance: auto; padding-right: 0.4rem; }
 }
 .xm-ideas-note {
   margin-top: 2rem;
+  /* the page is centred on the wheel's axis: the closing line too */
+  margin-inline: auto;
+  max-width: 40rem;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--xm-conte, "RWP Conte", Georgia, serif);
   font-style: italic;
   font-size: 1.1875rem;
