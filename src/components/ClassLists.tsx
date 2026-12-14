@@ -693,7 +693,7 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
       ) : active && (status || (state && state.away > 0)) ? (
         <p className="cl-status" aria-live="polite">
           <span>{status}</span>
-          {active.rotation && state && state.away > 0 && <> · <span>{w.away(state.away)}</span></>}
+          {active.rotation && state && state.away > 0 && <> <span>· {w.away(state.away)}</span></>}
         </p>
       ) : null}
       {/* what the messages say, for screen readers (a region that stays in the page) */}
