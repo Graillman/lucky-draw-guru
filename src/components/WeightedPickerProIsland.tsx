@@ -1548,10 +1548,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                   <ol className="wp-board-main wp-steps" role="list">
                     {L.steps.map((step) => <li key={step}><p>{step}</p></li>)}
                   </ol>
-                  {/* where the winners will be written: the board's other state, announced */}
-                  <div className="ws-board-wait" aria-hidden="true">
-                    <span className="ws-board-wait-rows"><i /><i /><i /></span>
+                  {/* where the winners will be written: one quiet line, the list grows from it */}
+                  <div className="ws-board-wait">
                     <b>{L.resultsTitle}</b>
+                    <i aria-hidden="true" />
                     <small>{L.resultsEmpty}</small>
                   </div>
                 </>

@@ -64,42 +64,169 @@
 }
 .ws-board-foot:empty { display: none; }
 
-/* Before the first spin, under the three steps: the place where the winners
-   will be written, announced (a quiet well with three faint lines, the word
-   "Results" and "No draws yet"). It takes the rest of the body, so the board
-   reads as two halves: how it works, then where it ends. */
+/* Before the first spin, under the three steps: where the winners will be
+   written, said in one quiet line at the top of the results' place (a hairline,
+   the word "Results", an empty dashed number in the steps' column and "No draws
+   yet"). Nothing filled: until the first spin the board reads as how it works
+   and the examples; the list then grows from this line. */
 .ws-board-wait {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  min-height: 7.5rem;
-  padding: 1rem;
-  border-radius: 12px;
-  background: hsl(var(--foreground) / 0.035);
-  text-align: center;
+  gap: 0.5rem 0.625rem;
+  margin-block-start: 0.25rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid hsl(var(--border));
   color: hsl(var(--muted-foreground));
 }
-.ws-board-wait-rows {
-  display: grid;
-  justify-items: center;
-  gap: 0.375rem;
-  width: min(9rem, 70%);
-  margin-bottom: 0.625rem;
+.ws-board-wait > b { grid-column: 1 / -1; font-size: 0.75rem; font-weight: 650; line-height: 1rem; }
+.ws-board-wait > i {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px dashed hsl(var(--foreground) / 0.28);
+  border-radius: 999px;
 }
-.ws-board-wait-rows > i {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
+.ws-board-wait > small { font-size: 0.875rem; line-height: 1.25rem; text-wrap: pretty; }
+
+/* ── What a board holds (home; the percentage wheel has the same, wp-*) ──── */
+.ws-board-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+}
+.ws-count {
+  min-width: 1.5rem;
+  padding: 0.125rem 0.4375rem;
   border-radius: 999px;
   background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
 }
-.ws-board-wait-rows > i:nth-child(2) { width: 78%; }
-.ws-board-wait-rows > i:nth-child(3) { width: 56%; }
-.ws-board-wait b { font-size: 0.875rem; font-weight: 650; line-height: 1.25rem; color: hsl(var(--foreground) / 0.72); }
-.ws-board-wait small { font-size: 0.8125rem; line-height: 1.125rem; }
+/* three steps, numbered */
+.ws-steps { flex: none; display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; counter-reset: ws-step; }
+.ws-steps li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-items: start; gap: 0.625rem; counter-increment: ws-step; }
+.ws-steps li::before {
+  content: counter(ws-step);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: hsl(var(--foreground));
+}
+.ws-steps p { margin: 0; padding-block-start: 0.125rem; font-size: 0.875rem; line-height: 1.25rem; color: hsl(var(--foreground)); text-wrap: pretty; }
+/* the results, newest first: number, the winner's colour, name; the hour at the end
+   (.ws-draw: .ws-result is the winner's ticket, system.css) */
+.ws-draws {
+  flex: 0 1 auto;
+  display: grid;
+  align-content: start;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ws-draw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.ws-draw-n { flex: none; min-width: 1.125rem; font-size: 0.75rem; font-variant-numeric: tabular-nums; text-align: end; color: hsl(var(--muted-foreground)); }
+.ws-draw-name { flex: 1 1 5.5rem; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ws-draw-name > i { display: inline-block; width: 0.5rem; height: 0.5rem; margin-inline-end: 0.4375rem; border-radius: 999px; vertical-align: 0.0625rem; }
+.ws-draw-meta { flex: none; margin-inline-start: auto; font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: hsl(var(--muted-foreground)); }
+@media (prefers-reduced-motion: no-preference) {
+  .ws-draw:first-child { animation: ws-new 1.6s ease-out both; }
+}
+@keyframes ws-new { from { background: hsl(var(--foreground) / 0.1); } to { background: hsl(var(--foreground) / 0); } }
+/* the results' tools, under the list: small buttons, each with its word */
+.ws-board-tools { flex: none; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: auto -0.375rem 0; }
+.ws-board-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 2.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground) / 0.78);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.ws-board-tools button svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
+.ws-board-tools button:hover:not(:disabled) { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.ws-board-tools button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.ws-board-tools button:disabled { opacity: 0.45; cursor: default; }
+/* one tap fills the wheel */
+.ws-examples { display: grid; gap: 0.25rem; }
+.ws-examples > span { font-size: 0.75rem; font-weight: 600; line-height: 1.125rem; color: hsl(var(--muted-foreground)); }
+.ws-examples > div { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ws-examples button {
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.ws-examples button:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.ws-examples button[aria-pressed="true"] { border-color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.08); }
+.ws-examples button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.ws-examples button:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) {
+  .ws-examples button,
+  .ws-board-tools button { min-height: 2.75rem; }
+}
+
+/* The home's board (HomepageIsland): on a computer only; a phone keeps the
+   results in the panel's tab, in today's order. Outside the first screen it
+   takes the column's width and the row's height and gives nothing back (size
+   containment): it can never move the wheel. */
+.home-board { display: none; }
+@media (min-width: 1024px) {
+  .home-ws > .home-board { display: block; grid-column: 1; grid-row: 1; align-self: stretch; contain: size; }
+  .home-ws > .home-board > .ws-board-card { height: 100%; }
+  .home-ws > .ws-stage.is-multi ~ .home-board { display: none; }
+}
+
+/* The home's options in a narrow panel (a window of about 1024 px; the body's
+   width, its padding off): a choice that does not fit beside its label goes
+   under it, at the end, instead of pushing the panel sideways. */
+@container ws-panel (max-width: 250px) {
+  .home-ws .elim-switch { gap: 0.5rem; }
+  .home-ws .elim-switch.is-static { flex-wrap: wrap; row-gap: 0.25rem; padding-block: 0.25rem; }
+  .home-ws .elim-switch.is-static > .seg { margin-inline-start: auto; }
+  .home-ws .elim-switch .seg-item { padding-inline: 0.5rem; }
+}
 
 /* ── The twin frame, on a computer's first screen ─────────────────────────
    first-screen.css draws the tool as a box under the top bar, three columns
@@ -154,6 +281,24 @@
   .fs .fs-island .ws-bleed > .ws.has-board > .ws-board .ws-board-body { overflow: hidden; }
   /* several wheels take the board's column (home: "+ Wheel"): the board steps aside */
   .fs .fs-island .ws-bleed > .ws.has-board > .ws-stage.is-multi ~ .ws-board { display: none; }
+
+  /* The home's title on the wheel's axis (the home, its 21 languages, the
+     elimination pages): the title alone on its line, so that its own centre is
+     the wheel's; the "Free" tag goes under it, before the subtitle, on the
+     second line (the tag no longer pushes the title aside by half its width). */
+  .fs .stage-band .home-h1 { row-gap: 6px; }
+  .fs .stage-band .home-h1-main { flex-basis: 100%; text-align: center; }
+  .fs .stage-band .home-h1-sub { flex-basis: auto; }
+  .fs .stage-band.has-long-title .home-h1-main { display: block; }
+  .fs .stage-band.has-long-title .home-free { margin-inline: 0 0.5rem; vertical-align: 0.0625rem; }
+  .fs .stage-band.has-long-title .home-h1-sub { display: inline; }
+  /* "Add a title" under the wheel: its words on the axis, the pencil hanging
+     after them (its room and its gap, 22 px, mirrored before the words) */
+  .fs .ws-under .home-title { padding-inline-start: calc(0.75rem + 22px); }
+  /* One place per thing: on a computer the results and the note on where the
+     list is kept are the board's (one wheel); the panel keeps its entries. */
+  .fs .home-ws.has-board .panel-tab.is-board-twin,
+  .fs .home-ws.has-board .ws-panel .home-notice { display: none; }
 
   /* The cue at the bottom of the first screen (first-screen.css, .fs-more):
      its words on the wheel's axis, the chevron hanging after them (the room
