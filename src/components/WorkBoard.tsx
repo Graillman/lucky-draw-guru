@@ -70,6 +70,8 @@ export interface WorkBoardProps {
   examples?: { title: string; items: BoardExample[] };
   /** The foot's quiet line (where the list is kept, how the draw is made). */
   foot?: ReactNode;
+  /** A quiet word at the end of the head, after the title (the class whose picks are listed). */
+  aside?: ReactNode;
 }
 
 /** A quiet line for the board's foot, drawn like the home's note on where the list is kept. */
@@ -91,6 +93,7 @@ export default function WorkBoard(p: WorkBoardProps) {
             {hasRows ? p.resultsTitle : p.howTitle}
             {hasRows && <span className="ws-count">{p.rows.length}</span>}
           </h2>
+          {p.aside}
         </div>
         <div className="ws-board-body">
           {!hasRows ? (

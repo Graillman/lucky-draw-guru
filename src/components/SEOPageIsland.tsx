@@ -22,7 +22,7 @@ import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
 import { BAND_WORDS, FAQ_VISIBLE } from "@/components/bands/bandWords";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
-import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
+import { type DrawnOut, isDrawnOut, takeOut, putBack, namesOut } from "@/lib/drawnOut";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import ShareDialog from "@/components/share/ShareDialog";
 import { useWheelVideo } from "@/components/share/VideoAct";
@@ -35,6 +35,8 @@ import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
 import { boardWords, boardKindWords, type BoardKind } from "@/i18n/boardWords";
 import { resultWords } from "@/i18n/resultWords";
 import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, useDroppedCount, type BoardLine } from "@/lib/boardResults";
+import { useClassLists } from "@/components/ClassLists";
+import "@/styles/classes.css";
 
 // Same entries, in the same order, with the same weights.
 const sameList = (a: ParticipantEntry[], b: ParticipantEntry[]) =>
@@ -82,6 +84,8 @@ interface SEOPageIslandProps {
   /** The board left of the wheel on a computer (how it works, then the draws): the page
    *  imports styles/workspace.css. */
   board?: boolean;
+  /** Classes remembered on this device (components/ClassLists.tsx): the name pages that opt in. */
+  classes?: boolean;
 }
 
 // Pages where the "Tirage Personnalisé" (advanced/weighted) mode is relevant
@@ -295,7 +299,7 @@ interface DrawSnapshot {
   noRepeat: boolean;
 }
 
-const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections, board = false }: SEOPageIslandProps) => {
+const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, howItWorksText, whenToUseTitle, useCases, seoTitle, seoText, faqs, relatedBlogPost, defaultParticipants: propDefaults, hideHero, hideSections, board = false, classes = false }: SEOPageIslandProps) => {
   const { t, language } = useLanguage();
   const isSocial = SOCIAL_SLUGS.has(slug);
   const gw = GIVEAWAY_UI[language] ?? GIVEAWAY_UI.en;
@@ -403,12 +407,36 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     commitList(next);
   }, [commitList]);
   if (editableList.length > 0) lastListRef.current = editableList;
+  // Classes remembered on this device (only where the page opts in): the open
+  // class is the list; the wheel leaves out who is away today and, with the
+  // rule of turns, who was already drawn in this round.
+  const cls = useClassLists({
+    enabled: classes,
+    lang: language,
+    names: editableList.map((p) => p.pseudo),
+    setNames: (list) => {
+      commitList(list.map((pseudo) => ({ pseudo, weight: 1 })));
+      setWinners([]);
+    },
+    isExample: isExampleList(editableList),
+    busy,
+    ready: isLoaded,
+    // (a list saved as a class keeps the names this page's round took out, as already picked)
+    quickRound: classes && drawnOut.length > 0 ? {
+      out: namesOut(editableList, drawnOut),
+      full: putBack(editableList, drawnOut, backOnList).map((p) => p.pseudo),
+      clear: () => setDrawnOut([]),
+    } : undefined,
+  });
+  const clsRef = useRef(cls);
+  clsRef.current = cls;
   // Accounts that may not win (the host, the team): kept in the list, left out of the draw.
   const [excludeText, setExcludeText] = useState("");
   const excluded = useMemo(() => new Set(excludeText.split(/[\s,;]+/).map(normAccount).filter(Boolean)), [excludeText]);
+  const classPool = cls.pool;
   const eligible = useMemo(
-    () => (excluded.size ? editableList.filter((p) => !excluded.has(normAccount(p.pseudo))) : editableList),
-    [editableList, excluded],
+    () => classPool(excluded.size ? editableList.filter((p) => !excluded.has(normAccount(p.pseudo))) : editableList),
+    [editableList, excluded, classPool],
   );
   const excludedCount = editableList.length - eligible.length;
   // The official draw page (ProDraw) takes the list in its address, after the #:
@@ -543,6 +571,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     if (!id) return;
     loadSharedWheel(id).then((w) => {
       if (w) {
+        clsRef.current.detach();
         setParticipants(w.entries);
         setDrawTitle(w.title);
         if (allowAdvanced && w.entries.some((e) => e.weight !== 1)) setMode("advanced");
@@ -576,7 +605,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     setNoRepeat(on);
     try { localStorage.setItem(noRepeatKey, on ? "1" : "0"); } catch {}
   };
-  const noRepeatOn = noRepeat && !isSocial;
+  // (an open class has its own rule of turns, which never takes a name off its list)
+  const noRepeatOn = noRepeat && !isSocial && !cls.active;
   // Entries drawn out and not back in the list (one typed in again is back).
   const outCount = useMemo(() => {
     if (drawnOut.length === 0) return 0;
@@ -589,9 +619,10 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // example names, and an example name could win). Once a round of
   // "Remove each winner" is under way, the last entries may be drawn one by
   // one, so that everyone gets exactly one turn.
-  const roundUnderWay = noRepeatOn && outCount > 0;
+  const quickRound = noRepeatOn && outCount > 0;
+  const roundUnderWay = quickRound || cls.underWay;
   const canDraw = roundUnderWay ? eligible.length >= Math.max(1, winnersCount) : eligible.length >= 2;
-  const allDrawn = roundUnderWay && !canDraw;
+  const allDrawn = quickRound && !canDraw;
   const launchHint = busy || canDraw ? null : allDrawn ? nrUi.allDrawn : t.addAtLeast2;
 
   // Social proof counter
@@ -634,7 +665,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   const [draw, setDraw] = useState<DrawSnapshot | null>(null);
   const ticketOpen = winners.length > 0 && !isSpinning;
   const shown = draw && (isSpinning || countdown !== null || ticketOpen) ? draw : null;
-  const liveWheel = eligible.length > 0 ? eligible : outCount > 0 ? BLANK_WHEEL : pageDefaults;
+  const liveWheel = eligible.length > 0 ? eligible : outCount > 0 || cls.active ? BLANK_WHEEL : pageDefaults;
   const wheelList = shown ? shown.list : liveWheel;
   const wheelAnim = shown ? shown.anim : anim;
   const wheelModeShown = shown ? shown.mode : wheelMode;
@@ -707,6 +738,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     // The winners, without the backups drawn after them.
     const main = selectedWinners.slice(0, d?.winners ?? now.winnersCount);
     if (main.length === 0) return;
+    clsRef.current.onDrawn(main, color);
     const entry = { winners: main, time: Date.now() };
     drawExtras.current.set(entry.time, { color, backups: d ? selectedWinners.slice(d.winners, d.winners + d.backups) : [] });
     onDrawAdded(historyLength.current, HISTORY_KEPT);
@@ -757,7 +789,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
     handleDraw();
   }, [winners, commitList, handleDraw]);
   const ticketMain = draw ? winners.slice(0, draw.winners) : winners;
-  const canRemoveWinners = !!draw && !draw.noRepeat && eligible.filter((p) => !ticketMain.includes(p.pseudo)).length >= 2;
+  const canRemoveWinners = !!draw && !draw.noRepeat && !cls.active && eligible.filter((p) => !ticketMain.includes(p.pseudo)).length >= 2;
 
   // The launch button stays in the page during the spin; when the ticket
   // closes, the focus goes back to it (or, when nothing is left to draw, to
@@ -941,16 +973,17 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       steps={boardKind === "giveaway" && !isSocial ? [kw.steps[0], kw.steps[1], bw.steps[2]] : kw.steps}
       waitTitle={t.indexResultsTab}
       waitText={kw.wait ?? t.indexNoResults}
-      rows={boardRows}
+      rows={cls.board?.rows ?? boardRows}
       copyLabel={sw.copy}
       copiedLabel={sw.copied}
       copied={resultsCopied}
-      onCopy={() => copyResults(boardText(boardLines, [backupsPrefix]))}
+      onCopy={() => copyResults(cls.board ? cls.board.copyText() : boardText(boardLines, [backupsPrefix]))}
       csvLabel={resultWords(language).csv}
-      onCsv={() => downloadCsv(boardCsv(isSocial && kw.sub ? [kw.col, kw.sub] : [kw.col], boardLines, boardLoc))}
+      onCsv={cls.board ? cls.board.onCsv : () => downloadCsv(boardCsv(isSocial && kw.sub ? [kw.col, kw.sub] : [kw.col], boardLines, boardLoc))}
       clearLabel={bw.clear}
       clearTitle={t.indexClearResults}
-      onClear={clearDrawHistory}
+      onClear={cls.board ? cls.board.onClear : clearDrawHistory}
+      aside={cls.board?.aside}
       busy={busy}
       foot={
         <>
@@ -1053,6 +1086,8 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             </fieldset>
           )}
           {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
+          {cls.bar}
+          {cls.rosterOpen ? cls.roster : (
           <ParticipantInput
             fill={mode !== "advanced"}
             mode={mode}
@@ -1064,6 +1099,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             disabled={busy}
             examples={propDefaults?.map((p) => p.pseudo)}
           />
+          )}
           {igWaiting && !ig && (
             <div className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-xs leading-relaxed text-foreground" role="status">
               <p><span className="font-semibold">{gw.waiting}</span> {gw.waitingHint}</p>
@@ -1170,7 +1206,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 ))}
               </div>
             </div>
-            {!isSocial && (
+            {!isSocial && !cls.active && (
               <>
                 <label className="opt-row" style={{ cursor: busy ? "default" : "pointer" }} title={nrUi.hint}>
                   <span className="opt-label" style={{ flexShrink: 1 }}>{nrUi.label}</span>
@@ -1282,8 +1318,33 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
         </div>
       </div>
 
+      {/* The open class's picks (a phone; a computer shows them on the board) */}
+      {cls.active && cls.recent.length > 0 && (
+        <div className={`draw-log${board ? " is-board-twin" : ""}`} style={{ marginTop: "2.5rem" }}>
+          <div className="draw-log-head">
+            <span>{historyUi.title} · {cls.active.name}</span>
+            <button
+              type="button"
+              onClick={cls.clearLog}
+              className="font-medium text-muted-foreground hover:text-foreground underline underline-offset-2"
+            >
+              {historyUi.clear}
+            </button>
+          </div>
+          {cls.recent.slice(0, 10).map((entry) => {
+            const diff = Math.floor((Date.now() - entry.at) / 1000);
+            const rel = diff < 60 ? historyUi.now : diff < 3600 ? historyUi.min(Math.floor(diff / 60)) : diff < 86400 ? historyUi.hours(Math.floor(diff / 3600)) : boardTime(entry.at, boardLoc);
+            return (
+              <div key={entry.key} className="draw-log-row">
+                <span className="font-medium text-foreground">{entry.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{rel}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {/* Recent draws on this device (with the board, a computer shows them there) */}
-      {drawHistory.length > 0 && (
+      {!cls.active && drawHistory.length > 0 && (
         <div className={`draw-log${board ? " is-board-twin" : ""}`} style={{ marginTop: "2.5rem" }}>
           <div className="draw-log-head">
             <span>{historyUi.title}</span>
