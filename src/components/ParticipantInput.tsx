@@ -33,7 +33,7 @@ const PASTE_TEXT: Record<string, { found: (n: number) => string; repeats: (n: nu
 
 // Shown for a few seconds after "clear all", so a slip of the finger does not
 // cost a 200-name list.
-export const UNDO_TEXT: Record<string, { cleared: string; undo: string; importFile: string }> = {
+const UNDO_TEXT: Record<string, { cleared: string; undo: string; importFile: string }> = {
   en: { cleared: "List cleared.", undo: "Undo", importFile: "Import a file (CSV, TXT, Excel)" },
   fr: { cleared: "Liste effacée.", undo: "Annuler", importFile: "Importer un fichier (CSV, TXT, Excel)" },
   es: { cleared: "Lista borrada.", undo: "Deshacer", importFile: "Importar un archivo (CSV, TXT, Excel)" },

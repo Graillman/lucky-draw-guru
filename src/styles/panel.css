@@ -241,7 +241,8 @@
   -webkit-appearance: none;
   cursor: pointer;
 }
-[dir="rtl"] .pn-select { padding-inline: 0.625rem 1.75rem; background-position: left 0.5rem center; }
+/* (the arrow on the end side in Arabic; the padding above is already logical) */
+[dir="rtl"] .pn-select { background-position: left 0.5rem center; }
 .pn-select:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .pn-select:disabled { opacity: 0.5; cursor: default; }
 
