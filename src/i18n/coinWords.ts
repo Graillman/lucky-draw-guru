@@ -109,7 +109,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
   en: {
     call: "Your call", noCall: "No call", won: "You called it!", lost: "Not this time",
     flips: (n, s) => `${s} ${pl(n, "flip", "flips")}`,
-    streak: (n, side) => `${n} ${side} in a row`, score: "Calls won", history: "Last flips", reset: "Start over",
+    streak: (n, side) => `${n} ${side.toLowerCase()} in a row`, score: "Calls won", history: "Last flips", reset: "Start over",
     sound: "Sound on", soundOff: "Sound off", key: "Space", empty: "Your flips will show here.", flipping: "In the air…",
     sides: "The two sides of the coin", headsSide: "the side with the head", tailsSide: "the side with the 1",
     many: "Many flips at once", manyUnit: "flips", manyName: (s) => `Flip ${s} times`,
