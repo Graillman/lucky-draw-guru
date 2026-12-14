@@ -17,8 +17,10 @@ import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/zufallsgenerator).
-const title = "Glücksrad mit Namen: einen Namen zufällig auslosen";
-const description = "Namen eingeben, Rad drehen, einen Namen zufällig auslosen. Für Unterricht, Meetings und Spiele. Kostenlos, ohne Anmeldung, mit Liste der letzten Gewinner.";
+// MARKET.md B3: the variant without the no-repeat claim (the page's own list
+// does not take turns by default; a saved class does), now that classes are live.
+const title = "Namensrad für den Unterricht: merkt sich deine Klassen";
+const description = "Das Glücksrad mit Namen, das sich Klassen und bereits Gezogene merkt. Vollbild für die Tafel, fairer Zufall, kostenlos und ohne Anmeldung.";
 // The site's example names (i18n/worldNames.ts): the most common first names in the world.
 const defaultParticipants = worldNameEntries('de');
 
@@ -40,11 +42,19 @@ const TIPS = [
   { title: "Ruhe in der Klasse", text: "Den Ton des Rads schaltest du mit einem Klick aus." },
 ];
 
+// The classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Jeder kommt einmal dran", text: "Wer gezogen wurde, wartet, bis alle dran waren; dann beginnt von selbst eine neue Runde." },
+  { title: "Wer heute fehlt", text: "„Anwesenheit“ lässt einen Namen in der Liste, nimmt ihn aber bis morgen vom Rad." },
+  { title: "Wer wann dran war", text: "Jede Klasse behält ihre Ziehungen: Lade sie als CSV herunter, für deine Unterlagen." },
+];
+
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
   { q: "Wie lose ich einen Namen zufällig aus?", a: "Schreib die Namen untereinander, einen pro Zeile, und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen." },
   { q: "Ist die Auslosung wirklich zufällig?", a: "Ja. Jede Drehung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Alle Namen haben dieselbe Chance." },
-  { q: "Wie verhindere ich, dass derselbe Name zweimal kommt?", a: "Nach jeder Drehung „Gewinner entfernen und neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden." },
+  { q: "Wie verhindere ich, dass derselbe Name zweimal kommt?", a: "Nach jeder Drehung „Gewinner entfernen und neu drehen“ wählen: Der Name verschwindet vom Rad und kann nicht noch einmal gezogen werden. Mit einer gespeicherten Klasse geht das von selbst: Niemand kommt zweimal dran, bevor alle einmal dran waren." },
+  { q: "Merkt sich das Rad meine Klassen?", a: "Ja, auf diesem Gerät. Öffne „Meine Klassen“ über den Namen und speichere deine Liste als Klasse („7b“, „Montagsrunde“); danach wechselst du mit einem Klick zwischen deinen Klassen. Jede Klasse merkt sich, wer schon gezogen wurde (jeder kommt einmal dran, bevor jemand zweimal drankommt), und wer heute fehlt, bis morgen. Deine Klassen bleiben in deinem Browser: kein Konto, und nichts erreicht unseren Server, außer du teilst das Rad. Für ein anderes Gerät lädst du sie als Datei herunter oder kopierst einen Link, der die Namen hinter dem # trägt, und importierst sie dort." },
   { q: "Wie viele Namen passen auf das Rad?", a: "Es gibt keine feste Grenze. Ab etwa fünfzig Namen wird die Schrift klein, aber jeder Name behält dieselbe Chance." },
   { q: "Werden meine Namen gespeichert?", a: "Nur in deinem Browser, solange du das Rad nicht teilst: Dort ist die Liste beim nächsten Besuch dieser Seite wieder da. Für ein anderes Gerät oder zum Weitergeben nutze „Rad teilen“: Dann speichern wir eine Kopie hinter einem kurzen Link, damit die Empfänger dasselbe Rad öffnen. Im selben Fenster gibt es auch einen Link, der nichts speichert: Er trägt die Namen hinter dem Zeichen #, einem Teil der Adresse, den der Browser nicht an den Server sendet. Die letzten Gewinner speichert dein Browser dagegen, im Tab „Ergebnisse“." },
   { q: "Kann ein Name eine höhere Chance bekommen?", a: "Nicht auf diesem Rad, hier haben alle Namen dieselbe Chance. Dafür gibt es das <a href=\"/gluecksrad-mit-prozent\">Glücksrad mit Prozent</a>: Du gibst jedem Namen eine Prozentzahl oder ein Gewicht, und das Rad hält sich daran." },
@@ -123,6 +133,7 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="So funktioniert das Glücksrad mit Namen" art steps={STEPS} />
+        <BandFacts title="Deine Klassen, auf diesem Gerät gespeichert" lede="Öffne „Meine Klassen“ über den Namen und speichere die Liste als Klasse: Beim nächsten Mal ist sie mit einem Klick wieder da." items={CLASSES} />
         <BandFacts
           title="Wofür ein Glücksrad mit Namen gut ist"
           lede="Immer dann, wenn jemand ausgewählt werden muss, ohne dass es nach Bevorzugung aussieht."

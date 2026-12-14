@@ -17,8 +17,10 @@ import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/sorteggio-online).
-const title = "Ruota dei nomi: estrai un nome a caso, gratis";
-const description = "Scrivi i nomi, gira la ruota ed estrai un nome a caso. Per la classe, le riunioni e i giochi. Gratis, senza registrazione, con lo storico dei vincitori.";
+// MARKET.md B3: the variant without the no-repeat claim (the page's own list
+// does not take turns by default; a saved class does), now that classes are live.
+const title = "Ruota dei nomi per la classe: ricorda i tuoi elenchi";
+const description = "La ruota dei nomi che ricorda le tue classi e chi è già uscito. Schermo intero per la LIM, sorteggio equo, gratis e senza registrazione.";
 // The site's example names (i18n/worldNames.ts): the most common first names in the world.
 const defaultParticipants = worldNameEntries('it');
 
@@ -40,11 +42,19 @@ const TIPS = [
   { title: "Silenzio in classe", text: "Il suono della ruota si disattiva con un clic." },
 ];
 
+// The classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Tutti una volta prima di ripetere", text: "Chi è stato estratto aspetta che escano tutti; poi un nuovo giro parte da solo." },
+  { title: "Chi manca oggi", text: "«Fai l'appello» lascia un alunno nell'elenco, ma fuori dalla ruota fino a domani." },
+  { title: "Chi è uscito e quando", text: "Ogni classe conserva le sue estrazioni: scaricale in CSV per il tuo registro." },
+];
+
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
   { q: "Come estraggo un nome a caso?", a: "Scrivi i nomi, uno per riga, e clicca al centro della ruota. Si ferma su un nome estratto a caso." },
   { q: "L'estrazione è davvero casuale?", a: "Sì. Ogni giro usa crypto.getRandomValues(), il generatore crittografico del tuo browser. Tutti i nomi hanno la stessa probabilità." },
-  { q: "Come evito che esca due volte lo stesso nome?", a: "Dopo ogni giro, usa «Rimuovi vincitore e rigira»: il nome esce dalla ruota e non può più essere estratto." },
+  { q: "Come evito che esca due volte lo stesso nome?", a: "Dopo ogni giro, usa «Rimuovi vincitore e rigira»: il nome esce dalla ruota e non può più essere estratto. Con una classe salvata è automatico: nessuno esce due volte prima che siano usciti tutti." },
+  { q: "La ruota ricorda le mie classi?", a: "Sì, su questo dispositivo. Apri «Le mie classi», sopra i nomi, e salva il tuo elenco come classe («3ª B», «riunione del lunedì»); poi passi da una classe all'altra con un clic. Ogni classe ricorda chi è già stato estratto (tutti escono una volta prima che qualcuno si ripeta) e chi è assente oggi, fino a domani. Le tue classi restano nel tuo browser: nessun account, e nulla arriva al nostro server, a meno che tu non condivida la ruota. Per usarle su un altro dispositivo, scaricale in un file o copia un link che porta i nomi dopo il #, e importalo lì." },
   { q: "Quanti nomi posso inserire?", a: "Non c'è un limite fisso. Oltre una cinquantina di nomi le scritte diventano piccole, ma ogni nome mantiene la stessa probabilità." },
   { q: "I miei nomi vengono salvati?", a: "Solo nel tuo browser, finché non condividi la ruota: lì ritrovi l'elenco alla prossima visita a questa pagina. Per aprirlo su un altro dispositivo o inviarlo a qualcuno, usa «Condividi ruota»: ne conserviamo una copia dietro un link breve, perché chi lo riceve apra la stessa ruota. La stessa finestra offre anche un link che non salva nulla: porta i nomi dopo il segno #, una parte dell'indirizzo che il browser non invia al server. Gli ultimi vincitori, invece, restano salvati nel tuo browser, nella scheda «Risultati»." },
   { q: "Posso dare più probabilità a un nome?", a: "Non su questa ruota, dove tutti hanno la stessa probabilità. Per questo c'è la <a href=\"/ruota-con-percentuali\">ruota con percentuali</a>: dai a ogni nome una percentuale o un peso, e la ruota li rispetta." },
@@ -123,6 +133,7 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="Come usare la ruota dei nomi" art steps={STEPS} />
+        <BandFacts title="Le tue classi, salvate su questo dispositivo" lede="Apri «Le mie classi», sopra i nomi, e salva l'elenco come classe: la prossima volta lo ritrovi qui, a un clic." items={CLASSES} />
         <BandFacts
           title="A cosa serve una ruota dei nomi"
           lede="Ogni volta che bisogna scegliere qualcuno senza che sembri una preferenza."

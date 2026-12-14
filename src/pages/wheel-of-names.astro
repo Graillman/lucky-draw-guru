@@ -14,8 +14,10 @@ import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Wheel of Names — Free Random Name Picker | Spin Now";
-const description = "Spin the wheel to pick a random name. Cryptographically fair, no signup, works on any device. Used by teachers, streamers, and teams worldwide.";
+// MARKET.md B3: the variant without "no repeats" (a page's own list does not
+// take turns by default; a saved class does), now that classes are live.
+const title = "Wheel of Names for Teachers – Remembers Your Classes";
+const description = "A wheel of names that remembers your classes and who was already picked. Fair by design, full screen for the board, free, no sign-up.";
 
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
@@ -37,7 +39,11 @@ const FAQ = [
   },
   {
     q: "Can I remove a winner so they can't win again?",
-    a: "Yes. The winner's ticket has “Remove Winner & Re-spin”: the name leaves the wheel and the wheel spins again straight away, handy for drawing 1st, 2nd and 3rd prizes back to back. Or turn on “Remove each winner from the wheel” so every winner leaves on their own; “Put everyone back” returns them all. To draw several different names at once, set the number of winners before you spin.",
+    a: "Yes. The winner's ticket has “Remove Winner & Re-spin”: the name leaves the wheel and the wheel spins again straight away, handy for drawing 1st, 2nd and 3rd prizes back to back. Or turn on “Remove each winner from the wheel” so every winner leaves on their own; “Put everyone back” returns them all. To draw several different names at once, set the number of winners before you spin. With a saved class it happens by itself: everyone is picked once before anyone twice.",
+  },
+  {
+    q: "Does the wheel remember my classes?",
+    a: "Yes, on this device. Open “My classes” above the names and save your list as a class (“5B”, “Monday stand-up”); then you switch from one class to another in one tap. Each class remembers who has already been picked, so everyone gets a turn before anyone gets a second one, and who is away today, until tomorrow. Your classes stay in this browser: no account, and nothing reaches our server unless you share the wheel. To use them on another device, download them as a file, or copy a link that carries the names after the #, and import it there.",
   },
   {
     q: "Do you save or store my name list?",
@@ -110,6 +116,13 @@ const STEPS = [
   },
 ];
 
+// Classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Everyone once before anyone twice", text: "A name drawn sits out until everyone has had a turn, then a new round starts by itself." },
+  { title: "Who's away today", text: "“Take attendance” keeps a name on the list but off the wheel, until tomorrow." },
+  { title: "Who was picked, and when", text: "Each class keeps its picks: download them as a CSV file for your records." },
+];
+
 const USES = [
   { title: "Contest winners", text: "Pick a giveaway winner with the entire list visible on screen." },
   { title: "Student selection", text: "Decide who answers next or presents first, without playing favorites." },
@@ -176,6 +189,11 @@ const GUIDES = [
 
       <Bands>
         <BandSteps title="Quick start in 3 steps" art steps={STEPS} />
+        <BandFacts
+          title="Your classes, remembered on this device"
+          lede="Open “My classes” above the names and save the list as a class: next time it is one tap away."
+          items={CLASSES}
+        />
         <BandText
           title="How does this wheel of names work?"
           tint="blue"

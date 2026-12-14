@@ -17,8 +17,10 @@ import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/sorteio-online).
-const title = "Roleta de nomes: sorteie um nome online, grátis";
-const description = "Escreva os nomes, gire a roleta e sorteie um ao acaso. Para a sala de aula, reuniões e jogos. Grátis, sem cadastro, com histórico de vencedores.";
+// MARKET.md B3: the variant without the no-repeat claim (the page's own list
+// does not take turns by default; a saved class does), now that classes are live.
+const title = "Roleta de nomes para a sala de aula: guarda suas turmas";
+const description = "A roleta de nomes que lembra suas turmas e quem já foi sorteado. Tela cheia para o quadro, sorteio justo, grátis e sem cadastro.";
 // The site's example names (i18n/worldNames.ts): the most common first names in the world.
 const defaultParticipants = worldNameEntries('pt');
 
@@ -40,11 +42,19 @@ const TIPS = [
   { title: "Silêncio na sala", text: "O som da roleta pode ser desligado com um clique." },
 ];
 
+// The classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Todos uma vez antes de repetir", text: "Quem foi sorteado espera até todos terem saído; depois, uma nova rodada começa sozinha." },
+  { title: "Quem faltou hoje", text: "“Fazer chamada” deixa um aluno na lista, mas fora da roleta até amanhã." },
+  { title: "Quem saiu e quando", text: "Cada turma guarda seus sorteios: baixe em CSV para o seu controle." },
+];
+
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
   { q: "Como sortear um nome online?", a: "Escreva os nomes, um por linha, e clique no centro da roleta. Ela para em um nome sorteado ao acaso." },
   { q: "O sorteio é realmente aleatório?", a: "Sim. Cada giro usa crypto.getRandomValues(), o gerador criptográfico do seu navegador. Todos os nomes têm a mesma chance." },
-  { q: "Como evitar que o mesmo nome saia duas vezes?", a: "Depois de cada giro, use “Remover vencedor e girar novamente”: o nome sai da roleta e não pode ser sorteado de novo." },
+  { q: "Como evitar que o mesmo nome saia duas vezes?", a: "Depois de cada giro, use “Remover vencedor e girar novamente”: o nome sai da roleta e não pode ser sorteado de novo. Com uma turma salva é automático: ninguém sai duas vezes antes de todos terem saído." },
+  { q: "A roleta lembra das minhas turmas?", a: "Sim, neste aparelho. Abra “Minhas turmas”, acima dos nomes, e salve sua lista como turma (“7º B”, “reunião de segunda”); depois, você passa de uma turma para outra com um clique. Cada turma lembra quem já foi sorteado (todos saem uma vez antes de alguém repetir) e quem faltou hoje, até amanhã. Suas turmas ficam no seu navegador: sem cadastro, e nada chega ao nosso servidor, a não ser que você compartilhe a roleta. Para usá-las em outro aparelho, baixe-as em um arquivo ou copie um link que leva os nomes depois do #, e importe lá." },
   { q: "Quantos nomes posso colocar?", a: "Não há um limite fixo. Acima de uns cinquenta nomes as letras ficam pequenas, mas cada nome continua com a mesma chance." },
   { q: "Meus nomes ficam salvos?", a: "Só no seu navegador, enquanto você não compartilhar a roleta: a lista continua lá na próxima visita a esta página. Para abrir em outro aparelho ou enviar a alguém, use “Compartilhar roleta”: guardamos uma cópia por trás de um link curto para que quem receber abra a mesma roleta. A mesma janela também oferece um link que não salva nada: ele leva os nomes depois do sinal #, uma parte do endereço que o navegador não envia ao servidor. Já os últimos vencedores ficam salvos no seu navegador, na aba “Resultados”." },
   { q: "Posso dar mais chance a um nome?", a: "Não nesta roleta, em que todos têm a mesma chance. Para isso existe a <a href=\"/roleta-com-porcentagem\">roleta com porcentagem</a>: você dá a cada nome uma porcentagem ou um peso, e a roleta respeita." },
@@ -123,6 +133,7 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="Como usar a roleta de nomes" art steps={STEPS} />
+        <BandFacts title="Suas turmas, guardadas neste aparelho" lede="Abra “Minhas turmas”, acima dos nomes, e salve a lista como turma: da próxima vez ela estará aqui, a um clique." items={CLASSES} />
         <BandFacts
           title="Para que serve uma roleta de nomes"
           lede="Sempre que for preciso escolher alguém sem parecer preferência."

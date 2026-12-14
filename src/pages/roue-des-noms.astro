@@ -15,8 +15,10 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import { worldNameEntries } from '@/i18n/worldNames';
 
-const title = "Roue des noms : tirage au sort d'un nom, gratuit en ligne";
-const description = "Tournez la roue pour choisir un nom au hasard. Outil gratuit, sans inscription, résultat instantané. Idéal pour les classes, concours et tirages.";
+// MARKET.md B3 : la variante sans « sans répétition » (la liste de la page ne
+// fait pas tourner les noms par défaut ; une classe enregistrée, si).
+const title = "Roue des prénoms pour la classe : vos listes mémorisées";
+const description = "La roue des noms qui retient vos classes et qui est déjà passé. Plein écran pour le tableau, hasard équitable, gratuite et sans inscription.";
 const canonical = "/roue-des-noms";
 const locale = "fr_FR";
 // Shown on the page and given to search engines: the same questions.
@@ -31,7 +33,11 @@ const FAQ = [
   },
   {
     q: "Comment éviter qu'un élève soit tiré deux fois\u202f?",
-    a: "Après un tirage, cliquez sur «\u202fRetirer le gagnant et relancer\u202f» : son nom quitte la roue et la roue tourne de nouveau. L'onglet Résultats garde la liste des tirages.",
+    a: "Après un tirage, cliquez sur «\u202fRetirer le gagnant et relancer\u202f» : son nom quitte la roue et la roue tourne de nouveau. L'onglet Résultats garde la liste des tirages. Avec une classe enregistrée, c'est automatique : personne n'est tiré deux fois avant que tout le monde soit passé.",
+  },
+  {
+    q: "La roue se souvient-elle de mes classes\u202f?",
+    a: "Oui, sur cet appareil. Ouvrez «\u202fMes classes\u202f», au-dessus des noms, et enregistrez votre liste comme classe («\u202f5e B\u202f», «\u202fréunion du lundi\u202f») ; ensuite, vous passez d'une classe à l'autre en un clic. Chaque classe retient qui est déjà passé (chacun son tour : personne ne repasse avant que tout le monde soit passé) et qui est absent aujourd'hui, jusqu'au lendemain. Vos classes restent dans votre navigateur : pas de compte, et rien n'arrive sur notre serveur, sauf si vous partagez la roue. Pour les utiliser sur un autre appareil, téléchargez-les dans un fichier, ou copiez un lien qui porte les noms après le #, puis importez-le là-bas.",
   },
   {
     q: "La roue des noms est-elle utilisable sur mobile\u202f?",
@@ -46,6 +52,7 @@ const jsonLd = {
       "@type": "WebApplication",
       "name": "Roue des noms — Real Wheel Picker",
       "url": "https://realwheelpicker.com/roue-des-noms",
+      "description": description,
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
       "isAccessibleForFree": true,
@@ -72,6 +79,13 @@ const jsonLd = {
 
 // The site's example names (i18n/worldNames.ts): the most common first names in the world.
 const defaultParticipants = worldNameEntries('fr');
+
+// Les classes mémorisées sur cet appareil (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Chacun son tour", text: "Un nom tiré attend que tout le monde soit passé, puis un nouveau tour commence tout seul." },
+  { title: "Les absents du jour", text: "«\u202fFaire l'appel\u202f» garde un élève dans la liste, mais hors de la roue jusqu'au lendemain." },
+  { title: "Qui est passé, et quand", text: "Chaque classe garde ses tirages, à télécharger en CSV pour votre suivi." },
+];
 
 const USES = [
   "Appeler un élève au hasard en classe",
@@ -134,6 +148,11 @@ const USES = [
                 ? "Pour que personne ne sache qui offre à qui, organisateur compris, utilisez le <a href=\"/secret-santa-tirage-au-sort\">tirage au sort Secret Santa</a>."
                 : undefined,
             }))}
+          />
+          <BandFacts
+            title="Vos classes, mémorisées sur cet appareil"
+            lede={"Ouvrez «\u202fMes classes\u202f», au-dessus des noms, et enregistrez la liste comme classe : la prochaine fois, elle est là, à un clic."}
+            items={CLASSES}
           />
           <BandText
             title="La roue des noms : l'outil des enseignants et animateurs"

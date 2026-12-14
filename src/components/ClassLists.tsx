@@ -153,7 +153,8 @@ function ClassMenu({ anchor, id, label, noteId, onClose, children }: {
   }, [anchor]);
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? []);
+    // (an item a computer does not show is skipped)
+    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? []).filter((el) => el.getClientRects().length > 0);
     const at = items.indexOf(document.activeElement as HTMLElement);
     const go = (i: number) => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
     if (e.key === "ArrowDown") go(at + 1);
@@ -502,6 +503,8 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
   const sorted = [...classes].sort((a, b) => b.used - a.used);
   const menu = menuOpen ? (
     <ClassMenu anchor={btnRef} id={ids.menu} label={w.menu} noteId={ids.note} onClose={closeMenu}>
+      {/* said first, plainly: where the lists are kept */}
+      <p className="cl-menu-note" id={ids.note}><Lock aria-hidden="true" /><span>{w.privacy}</span></p>
       {sorted.length > 0 && (
         <>
           <div role="group" aria-labelledby={ids.head}>
@@ -573,8 +576,9 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
             <FileText aria-hidden="true" /><span className="cl-mi-text">{w.exportCsv}</span>
           </button>
         )}
+        {/* (a computer has this file on the board: CSV) */}
         {active && active.log.length > 0 && (
-          <button type="button" role="menuitem" className="cl-mi" onClick={() => { closeMenu(true); exportLog(); }}>
+          <button type="button" role="menuitem" className="cl-mi is-phone" onClick={() => { closeMenu(true); exportLog(); }}>
             <FileText aria-hidden="true" /><span className="cl-mi-text">{w.exportLog}</span>
           </button>
         )}
@@ -587,7 +591,6 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy 
           <Upload aria-hidden="true" /><span className="cl-mi-text"><b>{w.importFile}</b><small>{w.importHint}</small></span>
         </button>
       </div>
-      <p className="cl-menu-note" id={ids.note}><Lock aria-hidden="true" /><span>{w.privacy}</span></p>
     </ClassMenu>
   ) : null;
 

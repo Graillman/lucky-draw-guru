@@ -15,7 +15,8 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
 const title = "Classroom Random Picker — Free Student Selector for Teachers";
-const description = "Pick a random student in seconds. Add your class roster, spin the wheel, call on students fairly. No favoritism, more engagement. Free, no signup.";
+// (no MARKET.md B3 entry: the title stays; the description says the classes are remembered)
+const description = "Pick a random student in seconds. Save each class on this device, mark who's absent, and call on everyone once before anyone twice. Free, no signup.";
 
 // Shown on the page and given to search engines: the same questions.
 const FAQ = [
@@ -25,11 +26,11 @@ const FAQ = [
   },
   {
     q: "Can I avoid picking the same student twice?",
-    a: "Yes. On this page “Remove each winner from the wheel” is on: each student picked leaves the wheel and won't be picked again until you press “Put everyone back”.",
+    a: "Yes. On this page “Remove each winner from the wheel” is on: each student picked leaves the wheel and won't be picked again until you press “Put everyone back”. With a saved class the same rule runs without taking anyone off the roster: everyone is picked once before anyone twice, and the next round starts by itself.",
   },
   {
-    q: "Can I save my class list for next time?",
-    a: "Your list is saved in your browser's local storage. It will still be there the next time you open the tool on the same device and browser.",
+    q: "Does the wheel remember my classes?",
+    a: "Yes, on this device. Open “My classes” above the names and save each roster as a class (“5B”, “Period 3”); then you switch classes in one tap. Each class remembers who has already been picked, so every student gets a turn before anyone gets a second one, and who is absent today, until tomorrow. Your classes stay in this browser: no account, and nothing reaches our server unless you share the wheel. To move them to another device, download them as a file, or copy a link that carries the names after the #, and import it there.",
   },
   {
     q: "Does it work on a smartboard or projector?",
@@ -89,6 +90,13 @@ const STEPS = [
   },
 ];
 
+// Classes remembered on this device (components/ClassLists.tsx).
+const CLASSES = [
+  { title: "Everyone once before anyone twice", text: "A student picked sits out until the whole class has had a turn, then a new round starts by itself." },
+  { title: "Who's absent today", text: "“Take attendance” keeps a student on the roster but off the wheel, until tomorrow." },
+  { title: "Who was picked, and when", text: "Each class keeps its picks: download them as a CSV file to track participation." },
+];
+
 const USES = [
   { title: "Q&A sessions", text: "Pick who answers the next question, without playing favorites." },
   { title: "Group projects", text: "Spin a few times to choose group leaders or fill groups fairly." },
@@ -145,6 +153,11 @@ const TIPS = [
 
       <Bands>
         <BandSteps title="How to use the classroom picker" steps={STEPS} />
+        <BandFacts
+          title="Your classes, remembered on this device"
+          lede="Open “My classes” above the names and save each roster as a class (“5B”, “Period 3”): switching classes is then one tap."
+          items={CLASSES}
+        />
         <BandText
           title="Why use a random student picker?"
           tint="blue"
