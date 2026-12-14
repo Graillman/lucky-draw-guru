@@ -166,3 +166,44 @@
 @media (max-width: 1023.98px) {
   .gwp-rules .opt-input { font-size: 1rem; }
 }
+
+/* ── "Did I really win?" (/did-i-really-win, /ai-je-vraiment-gagne): the code of a draw ── */
+.win-check-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+  margin-block: 1rem;
+  padding: 0.875rem 1rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+}
+.win-check-form > label { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
+.win-check-form > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.win-check-form input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid hsl(240 4% 54%);
+  border-radius: 12px;
+  background: hsl(var(--background));
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: hsl(var(--foreground));
+}
+.win-check-form input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.win-check-form button {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 12px;
+  background: hsl(var(--foreground));
+  font-weight: 700;
+  color: hsl(var(--background));
+  cursor: pointer;
+}
+.win-check-form button:hover { opacity: 0.9; }
+.win-check-form button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.win-check code { font-size: 0.9em; overflow-wrap: anywhere; }

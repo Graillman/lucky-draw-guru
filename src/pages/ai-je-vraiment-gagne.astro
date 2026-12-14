@@ -1,0 +1,147 @@
+---
+// « Ai-je vraiment gagné ? » : pour la personne qui reçoit un message lui
+// annonçant un gain. Les trois signes d'un faux gain, à quoi ressemble un vrai
+// gain, et comment vérifier un tirage fait sur ce site (sa page de preuve,
+// /v/<id>, ouverte depuis son code de 10 caractères sur /verification). Page
+// statique ; sa jumelle anglaise est /did-i-really-win. Liée depuis les outils
+// de tirage au sort des concours et depuis la page de preuve.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import '@/styles/giveaway-pages.css';
+
+const title = "Ai-je vraiment gagné ? Vérifier un gain, repérer l’arnaque";
+const description = "Un message vous annonce un gain ? Vérifiez-le en deux minutes : les trois signes d’un faux gain, et comment ouvrir la page de preuve d’un tirage.";
+const canonical = "/ai-je-vraiment-gagne";
+const HREFLANG = [
+  { hreflang: 'en', href: 'https://realwheelpicker.com/did-i-really-win' },
+  { hreflang: 'fr', href: 'https://realwheelpicker.com/ai-je-vraiment-gagne' },
+  { hreflang: 'x-default', href: 'https://realwheelpicker.com/did-i-really-win' },
+];
+
+const SIGNS = [
+  {
+    title: "On vous demande de payer",
+    text: "Des frais, la livraison, la douane ou des taxes, une carte cadeau, un acompte : on ne paie jamais rien pour recevoir un lot. Un vrai organisateur paie le lot et son envoi.",
+  },
+  {
+    title: "On vous demande un mot de passe, un code ou vos coordonnées bancaires",
+    text: "Ou de vous connecter par un lien pour réclamer le lot. Un vrai organisateur a besoin, au plus, d’un nom et d’une adresse de livraison : jamais d’un mot de passe, d’un code reçu par SMS ni d’un numéro de carte.",
+  },
+  {
+    title: "Le compte ressemble presque à celui de l’organisateur",
+    text: "Une lettre en plus ou en moins dans le nom, un compte tout neuf, peu de publications, un message qui exige une réponse dans l’heure. Ouvrez le vrai profil de l’organisateur et cherchez-y l’annonce.",
+  },
+];
+
+const REAL = [
+  "Il vous contacte depuis ce même compte, ou vous demande de lui écrire, avec un délai pour répondre. Passé ce délai, il passe au suppléant suivant : c’est normal, ce n’est pas un piège.",
+  "Il peut montrer comment il a tiré au sort : une vidéo du tirage, une capture du résultat ou un lien vers une page de preuve.",
+];
+
+const SCAM = [
+  "Signalez le compte à la plateforme, et prévenez l’organisateur par son vrai profil : il voudra avertir ses abonnés. Si vous avez déjà payé ou donné un code, appelez votre banque ou changez votre mot de passe sans attendre.",
+  "Pour aller plus loin (en anglais) : <a href=\"https://www.consumer.ftc.gov/consumer-alerts/2023/11/slow-your-scroll-spot-avoid-social-media-giveaway-scams\" rel=\"noopener\" hreflang=\"en\">l’alerte de la Federal Trade Commission américaine sur les faux concours des réseaux sociaux</a>.",
+];
+
+const RELATED = [
+  { href: "/verification", title: "Vérifier un tirage", desc: "Collez le lien ou le code d’une page de preuve." },
+  { href: "/tirage-au-sort-instagram", title: "Tirage au sort Instagram", desc: "Pour les organisateurs : gagnants et suppléants, tirés au grand jour." },
+  { href: "/tirage-au-sort-professionnel", title: "Tirage au sort professionnel", desc: "Une empreinte avant le lancer, un certificat que chacun peut vérifier." },
+  { href: "/comment-faire-un-tirage-au-sort", title: "Comment faire un tirage au sort", desc: "Règlement, preuve et annonce, étape par étape." },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://realwheelpicker.com/ai-je-vraiment-gagne#page",
+      "name": "Ai-je vraiment gagné ?",
+      "url": "https://realwheelpicker.com/ai-je-vraiment-gagne",
+      "description": description,
+      "inLanguage": "fr",
+      "isPartOf": { "@type": "WebSite", "@id": "https://realwheelpicker.com/#website", "url": "https://realwheelpicker.com", "name": "Real Wheel Picker" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Tirage au sort", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Tirage au sort Instagram", "item": "https://realwheelpicker.com/tirage-au-sort-instagram" },
+        { "@type": "ListItem", "position": 3, "name": "Ai-je vraiment gagné ?", "item": "https://realwheelpicker.com/ai-je-vraiment-gagne" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale="fr_FR"
+  jsonLd={jsonLd}
+  hreflangLinks={HREFLANG}
+>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang="fr" />
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10">
+
+      <nav aria-label="Fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/tirage-au-sort" class="hover:text-foreground transition-colors">Tirage au sort</a>
+        <span>/</span>
+        <a href="/tirage-au-sort-instagram" class="hover:text-foreground transition-colors">Tirage au sort Instagram</a>
+        <span>/</span>
+        <span class="text-foreground">Ai-je vraiment gagné ?</span>
+      </nav>
+
+      <section class="page-hero">
+        <h1>Ai-je vraiment gagné ?</h1>
+        <p>Un message vous annonce que vous avez gagné un concours. Avant de répondre, prenez deux minutes : un vrai organisateur ne vous demande jamais de payer ni un mot de passe, annonce les gagnants publiquement et peut montrer comment le tirage a été fait.</p>
+      </section>
+
+      <Bands>
+        <BandFacts title="Les trois signes d’un faux gain" items={SIGNS} tint="gold" lang="fr" />
+        <section class="band" aria-labelledby="win-real-title">
+          <h2 class="band-title" id="win-real-title">À quoi ressemble un vrai gain</h2>
+          <p class="band-lede">L’organisateur annonce les gagnants publiquement, depuis son propre compte, sous la publication du concours : une réponse, une story, un commentaire épinglé.</p>
+          <div class="band-prose">
+            {REAL.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+
+        <section class="band" aria-labelledby="win-check-title">
+          <h2 class="band-title" id="win-check-title">Vérifier un tirage fait sur Real Wheel Picker</h2>
+          <div class="band-prose win-check">
+            <p>Un tirage officiel fait sur ce site peut avoir une page de preuve publique : <code>realwheelpicker.com/v/</code> suivi d’un code de 10 caractères. Elle indique quand le tirage a été enregistré, combien il comptait de participants et qui a gagné, et votre navigateur revérifie le résultat.</p>
+            <form class="win-check-form" action="/verification" method="get">
+              <label for="win-code">Le code du tirage (10 caractères)</label>
+              <div>
+                <input id="win-code" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="10" pattern="[A-Za-z0-9]{10}" placeholder="ex. Ab3dE5gH7j" required />
+                <button type="submit">Vérifier</button>
+              </div>
+            </form>
+            <p>Vous avez le lien complet ? Ouvrez-le, ou collez-le sur la <a href="/verification">page de vérification</a>. Un lien vers une autre adresse, ou un code que la page ne trouve pas, n’est pas une preuve de chez nous.</p>
+            <p>Un tirage fait avec les outils de tirage au sort rapides n’a pas de page de preuve : demandez à l’organisateur la vidéo du tirage.</p>
+          </div>
+        </section>
+
+        <section class="band is-tinted" aria-labelledby="win-scam-title">
+          <h2 class="band-title" id="win-scam-title">Si cela ressemble à une arnaque</h2>
+          <p class="band-lede">Ne répondez pas, ne cliquez pas sur le lien, ne payez rien.</p>
+          <div class="band-prose">
+            {SCAM.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+        <BandLinks title="Vous organisez un concours ?" links={RELATED} />
+      </Bands>
+
+    </main>
+
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>

@@ -1,0 +1,145 @@
+---
+// "Did I really win?": for the person who got a message saying they won a
+// giveaway. The three signs of a fake win, what a real win looks like, and how
+// to check a draw made on this site (its proof page, /v/<id>, opened from its
+// 10-character code on /verification). A static page; its French twin is
+// /ai-je-vraiment-gagne. Linked from the giveaway pickers and the proof page.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import '@/styles/giveaway-pages.css';
+
+const title = "Did I Really Win? Check a Giveaway Win and Spot Scams";
+const description = "A message says you won a giveaway? Check it in two minutes: the three signs of a fake win, and how to open a draw's proof page on realwheelpicker.com.";
+const canonical = "/did-i-really-win";
+const HREFLANG = [
+  { hreflang: 'en', href: 'https://realwheelpicker.com/did-i-really-win' },
+  { hreflang: 'fr', href: 'https://realwheelpicker.com/ai-je-vraiment-gagne' },
+  { hreflang: 'x-default', href: 'https://realwheelpicker.com/did-i-really-win' },
+];
+
+const SIGNS = [
+  {
+    title: "You are asked to pay",
+    text: "A fee, the shipping, customs or taxes, a gift card, a deposit: you never pay anything to receive a prize. A real organiser pays for the prize and for its delivery.",
+  },
+  {
+    title: "You are asked for a password, a code or bank details",
+    text: "Or to sign in through a link to claim the prize. A real organiser needs a name and a delivery address at most: never a password, a code sent to your phone or a card number.",
+  },
+  {
+    title: "The account is almost the organiser's",
+    text: "A letter more or less in the name, a brand-new account, few posts, a message that wants an answer within the hour. Open the organiser's own profile and look for the announcement there.",
+  },
+];
+
+const REAL = [
+  "They contact you from that same account, or ask you to write to them, and give you a deadline to answer. If you miss it, they move on to the next backup: that is normal, not a trick.",
+  "They can show how they drew: a recording of the spin, a screenshot of the result, or a link to a proof page.",
+];
+
+const SCAM = [
+  "Report the account to the platform, and tell the organiser through their real profile: they will want to warn their followers. If you already paid or gave a code, contact your bank or change the password at once.",
+  "Further reading: <a href=\"https://www.consumer.ftc.gov/consumer-alerts/2023/11/slow-your-scroll-spot-avoid-social-media-giveaway-scams\" rel=\"noopener\">the US Federal Trade Commission's alert on social media giveaway scams</a>.",
+];
+
+const RELATED = [
+  { href: "/verification", title: "Check a draw", desc: "Paste the link or the code of a proof page." },
+  { href: "/giveaway-picker", title: "Giveaway picker", desc: "For organisers: winners and backups, drawn in the open." },
+  { href: "/wheel-spinner-for-presentations", title: "Official prize draw", desc: "A fingerprint before the spin, a certificate anyone can check." },
+  { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "Rules, proof and announcement, step by step." },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://realwheelpicker.com/did-i-really-win#page",
+      "name": "Did I really win?",
+      "url": "https://realwheelpicker.com/did-i-really-win",
+      "description": description,
+      "inLanguage": "en",
+      "isPartOf": { "@type": "WebSite", "@id": "https://realwheelpicker.com/#website", "url": "https://realwheelpicker.com", "name": "Real Wheel Picker" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Giveaway picker", "item": "https://realwheelpicker.com/giveaway-picker" },
+        { "@type": "ListItem", "position": 3, "name": "Did I really win?", "item": "https://realwheelpicker.com/did-i-really-win" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={jsonLd}
+  hreflangLinks={HREFLANG}
+>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load />
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10">
+
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href="/" class="hover:text-foreground transition-colors">Home</a>
+        <span>/</span>
+        <a href="/giveaway-picker" class="hover:text-foreground transition-colors">Giveaway picker</a>
+        <span>/</span>
+        <span class="text-foreground">Did I really win?</span>
+      </nav>
+
+      <section class="page-hero">
+        <h1>Did I really win?</h1>
+        <p>A message says you won a giveaway. Before you answer, take two minutes: a real organiser never asks you to pay or for a password, names the winners in public, and can show how the draw was made.</p>
+      </section>
+
+      <Bands>
+        <BandFacts title="Three signs of a fake win" items={SIGNS} tint="gold" />
+        <section class="band" aria-labelledby="win-real-title">
+          <h2 class="band-title" id="win-real-title">What a real win looks like</h2>
+          <p class="band-lede">The organiser names the winners in public, from their own account, on the giveaway post itself: a reply, a story, a pinned comment.</p>
+          <div class="band-prose">
+            {REAL.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+
+        <section class="band" aria-labelledby="win-check-title">
+          <h2 class="band-title" id="win-check-title">Check a draw made on Real Wheel Picker</h2>
+          <div class="band-prose win-check">
+            <p>An official draw on this site can have a public proof page: <code>realwheelpicker.com/v/</code> followed by a 10-character code. It shows when the draw was registered, how many entries it had and who won, and your browser checks the result again.</p>
+            <form class="win-check-form" action="/verification" method="get">
+              <label for="win-code">The draw's 10-character code</label>
+              <div>
+                <input id="win-code" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="10" pattern="[A-Za-z0-9]{10}" placeholder="e.g. Ab3dE5gH7j" required />
+                <button type="submit">Check</button>
+              </div>
+            </form>
+            <p>Got the whole link instead? Open it, or paste it on the <a href="/verification">verification page</a>. A link to another address, or a code the page cannot find, is not a proof of ours.</p>
+            <p>A draw made with the quick giveaway pickers has no proof page: ask the organiser for the recording of the spin.</p>
+          </div>
+        </section>
+
+        <section class="band is-tinted" aria-labelledby="win-scam-title">
+          <h2 class="band-title" id="win-scam-title">If it looks like a scam</h2>
+          <p class="band-lede">Do not answer, do not click the link, do not pay.</p>
+          <div class="band-prose">
+            {SCAM.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+        <BandLinks title="Running a giveaway yourself?" links={RELATED} />
+      </Bands>
+
+    </main>
+
+    <GlobalFooterIsland client:idle />
+  </div>
+</Layout>
