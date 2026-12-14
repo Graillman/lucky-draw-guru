@@ -96,6 +96,8 @@ const SOCIAL_SLUGS = new Set([
   'youtube-giveaway-picker', 'discord-giveaway-picker', 'facebook-giveaway-picker',
   'twitch-giveaway-picker', 'reddit-giveaway-picker', 'linkedin-giveaway-picker',
   'snapchat-giveaway-picker',
+  // (a list of entrants rather than comments, with the same draw: winners, backups, exclusions)
+  'sweepstakes-picker',
 ]);
 
 const normAccount = (name: string) => name.trim().replace(/^@+/, '').toLowerCase();
