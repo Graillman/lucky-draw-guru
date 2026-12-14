@@ -113,7 +113,8 @@ function CookieConsentBannerInner() {
       <button
         onClick={() => setCollapsed(false)}
         aria-label={t.cookieTitle}
-        className="fixed bottom-3 left-3 rtl:left-auto rtl:right-3 z-[9999] px-3 py-1.5 rounded-full bg-card border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        // (consent-chip: hidden on a computer where a board fills this corner's column, styles/workspace.css)
+        className="consent-chip fixed bottom-3 left-3 rtl:left-auto rtl:right-3 z-[9999] px-3 py-1.5 rounded-full bg-card border border-border shadow-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
       >
         {t.cookieTitle}
       </button>

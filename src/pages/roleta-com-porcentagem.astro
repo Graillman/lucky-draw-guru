@@ -11,6 +11,7 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
@@ -25,7 +26,7 @@ const STEPS = [
 ];
 const FACTS = [
   { title: "30% é 30%", text: "Uma opção com 30% ganha, em média, 30 giros a cada 100. Cada giro é independente: a mesma opção pode sair duas vezes seguidas." },
-  { title: "Porcentagem ou peso", text: "Com “Peso” (1, 2, 5…) você conta números da rifa: quem tem 2 tem o dobro da chance de quem tem 1. A lista mostra a porcentagem que cada peso dá." },
+  { title: "Porcentagem, também a partir da rifa", text: "Conta números da rifa (1, 2, 5…)? Cole “Ana, 2”: quem tem 2 tem o dobro da chance de quem tem 1, e a lista converte em porcentagens com as mesmas chances." },
   { title: "O acaso vem do navegador", text: "O ganhador é escolhido com crypto.getRandomValues(), o gerador criptográfico do navegador, e não com uma fórmula previsível." },
   { title: "A sua lista fica com você", text: "Ela é salva no seu navegador e só é compartilhada se você enviar o link." },
 ];

@@ -11,6 +11,7 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
@@ -25,7 +26,7 @@ const STEPS = [
 ];
 const FACTS = [
   { title: "Un 30 % es un 30 %", text: "Una opción con un 30 % gana, de media, 30 tiradas de cada 100. Cada tirada es independiente: la misma opción puede salir dos veces seguidas." },
-  { title: "Porcentajes o pesos", text: "Con «Peso» (1, 2, 5…) cuentas papeletas: quien tiene 2 tiene el doble de probabilidad que quien tiene 1. La lista muestra el porcentaje que da cada peso." },
+  { title: "Porcentajes, también desde papeletas", text: "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y la lista lo convierte en porcentajes con las mismas probabilidades." },
   { title: "El azar viene de tu navegador", text: "El ganador se elige con crypto.getRandomValues(), el generador criptográfico del navegador, y no con una fórmula previsible." },
   { title: "Tu lista no sale de tu equipo", text: "Se guarda en tu navegador. Solo se comparte si envías el enlace." },
 ];

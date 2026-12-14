@@ -10,17 +10,21 @@
 //  2. the keyboard path: Tab from the wheel reaches the switch, Space moves it,
 //     the views then open and the arrows move between them;
 //  3. the visitor's choice is remembered; a link's state is not taken for it;
-//  4. a share link reopens the same list, unit, number of winners and switch
-//     state for someone else (odds shown and odds hidden);
+//  4. a share link reopens the same list, number of winners and switch state
+//     for someone else (odds shown and odds hidden); percentages only: a link,
+//     a saved list or a pasted list made with weights opens as percentages
+//     that keep the same chances (and add up to 100);
 //  5. the note said once at the switch, after the first chance typed;
 //  6. the spin: with the odds hidden and with the odds shown, the slice under
 //     the pointer when the wheel stops is the winner written on the ticket,
 //     and the ticket prints the chance only while the switch is on;
-//  7. the board left of the wheel on a computer: three steps and the one-tap
-//     examples (which are no longer in the panel there), then the results,
-//     newest first, with the chance only while the switch is on; Clear and
-//     Undo; the wheel does not move by a pixel whatever the board holds; on a
-//     phone the examples stay in the panel and the results follow the list;
+//  7. the board left of the wheel on a computer, the panel's twin (the same
+//     edges, top, bottom, width, and the lines under the heads and over the
+//     feet at one height): three steps and the one-tap examples (which are no
+//     longer in the panel there), then the results, newest first, with the
+//     chance only while the switch is on; Clear and Undo; the wheel does not
+//     move by a pixel whatever the board holds; on a phone the examples stay
+//     in the panel and the results follow the list;
 //  8. from November to Christmas: a Christmas raffle leads the examples and a
 //     line opens the Secret Santa page of the language (on the board on a
 //     computer, under the examples on a phone); the rest of the year, neither.
@@ -62,7 +66,9 @@ const state = (p) => p.evaluate(() => ({
   weighted: document.querySelector('.wp-odds-cap').classList.contains('is-weighted'),
   views: getComputedStyle(document.querySelector('.wp-viewseg')).visibility !== 'hidden' && getComputedStyle(document.querySelector('.wp-viewseg')).display !== 'none',
   rows: [...document.querySelectorAll('.wp-row')].map((r) => [r.querySelector('.wp-name').value, r.querySelector('.wp-num input').value]),
-  percent: document.querySelector('.wp-unit [role="radio"]').getAttribute('aria-checked') === 'true',
+  // percentages only: every line ends with "%", and no unit to choose any more
+  percent: [...document.querySelectorAll('.wp-row')].every((r) => r.querySelector('.wp-num-suffix')?.textContent === '%') && !document.querySelector('.wp-panel .wp-unit'),
+  total: [...document.querySelectorAll('.wp-row .wp-num input')].reduce((t, i) => t + parseFloat(i.value.replace(',', '.')), 0),
   winners: document.querySelector('.wp-opt .stepper-value').textContent,
 }));
 const fresh = (opts = {}) => browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...opts });
@@ -75,6 +81,9 @@ console.log(`\n${url}\n\n1. A new visitor (ODDS_SHOWN_BY_DEFAULT = ${DEFAULT_ON}
   const s = await state(p);
   ok(s.role === 'switch', 'the control is a switch (role="switch")');
   ok(s.on === DEFAULT_ON, `the switch is ${DEFAULT_ON ? 'on' : 'off'}`);
+  // the most common first names of France and of the United States, four different chances, in percent
+  ok(JSON.stringify(s.rows.map(([n, v]) => [n, Number(v)])) === JSON.stringify([['Marie', 40], ['Jean', 30], ['Mary', 20], ['James', 10]]) && s.percent,
+    'a new visitor sees Marie 40 %, Jean 30 %, Mary 20 %, James 10 %, in percent', s.rows.map((x) => x.join(' ')).join(' · '));
   if (!DEFAULT_ON) {
     ok(!!s.cap && s.weighted && !s.views, 'odds hidden and unequal: the caption says so, the views are closed', s.cap ?? '');
     await click(p, '.wp-io-btn');
@@ -155,7 +164,14 @@ async function shareRoundTrip({ list, weights, winners, odds, receiverPrefers })
   await p.fill('.wp-paste textarea', list);
   await click(p, '.wp-paste .wp-btn.is-solid');
   await p.waitForTimeout(300);
-  if (weights && (await state(p)).percent) { await click(p, '.wp-unit [role="radio"]:nth-child(2)'); await p.waitForTimeout(200); }
+  if (weights) {
+    // pasted weights: rewritten as percentages with the same chances (adding up to 100)
+    const w = await state(p);
+    const given = list.split('\n').map((l) => Number(l.split(',')[1]));
+    const sum = given.reduce((a, b) => a + b, 0);
+    const same = w.rows.every(([, v], k) => Math.abs(Number(v.replace(',', '.')) - (given[k] / sum) * 100) < 0.06);
+    ok(w.percent && Math.abs(w.total - 100) < 0.01 && same, 'pasted weights become percentages with the same chances, adding up to 100', w.rows.map((x) => x.join(' ')).join(' · '));
+  }
   for (let k = 1; k < winners; k++) await click(p, '.wp-opt .stepper button:last-child');
   if ((await state(p)).on !== odds) await click(p, '.wp-switch input');
   await p.waitForTimeout(250);
@@ -170,8 +186,8 @@ async function shareRoundTrip({ list, weights, winners, odds, receiverPrefers })
   const address = base + new URL(link).pathname + '?idle=1' + new URL(link).hash;
   const r = await open(rctx, address);
   const got = await state(r);
-  const same = JSON.stringify(got.rows) === JSON.stringify(sent.rows) && got.percent === sent.percent && got.winners === sent.winners;
-  ok(same, `${weights ? 'weights' : 'percentages'}, ${winners} winner(s): the same list, unit and number of winners`, got.rows.map((x) => x.join(' ')).join(' · '));
+  const same = JSON.stringify(got.rows) === JSON.stringify(sent.rows) && got.percent && sent.percent && got.winners === sent.winners;
+  ok(same, `${weights ? 'weights' : 'percentages'}, ${winners} winner(s): the same list, in percent, and number of winners`, got.rows.map((x) => x.join(' ')).join(' · '));
   ok(got.on === odds, `the switch arrives ${odds ? 'on' : 'off'}${receiverPrefers !== undefined ? ` although this visitor had chosen ${receiverPrefers ? 'on' : 'off'}` : ''}`);
   if (!odds) ok(!!got.cap && got.weighted, 'odds hidden: the caption is there on arrival', got.cap ?? '');
   if (receiverPrefers !== undefined) {
@@ -183,6 +199,25 @@ async function shareRoundTrip({ list, weights, winners, odds, receiverPrefers })
 await shareRoundTrip({ list: 'Gros lot 5 %\nLot moyen 15 %\nChloé & Zoë 30,5 %\nRejouez 49,5 %', weights: false, winners: 2, odds: true });
 await shareRoundTrip({ list: 'Gros lot 5 %\nLot moyen 15 %\nPetit lot 30 %\nRejouez 50 %', weights: false, winners: 1, odds: false, receiverPrefers: true });
 await shareRoundTrip({ list: 'Alice, 3\nBob, 1\nCarol, 1', weights: true, winners: 1, odds: true, receiverPrefers: false });
+
+// Made before percentages only: a link that carries weights (p: 0), and a list
+// saved with weights, open as percentages that keep the same chances.
+{
+  const enc = (o) => Buffer.from(encodeURIComponent(JSON.stringify(o))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const want = [['Alice', 60], ['Bob', 20], ['Carol', 20]];
+  const asNums = (rows) => JSON.stringify(rows.map(([n, v]) => [n, Number(v.replace(',', '.'))]));
+  let ctx = await fresh();
+  let r = await open(ctx, url + '#s=' + enc({ i: [['Alice', 3], ['Bob', 1], ['Carol', 1]], w: 1, p: 0, o: 1 }));
+  let got = await state(r);
+  ok(asNums(got.rows) === JSON.stringify(want) && got.percent, 'an old link with weights 3 · 1 · 1 opens as 60 % · 20 % · 20 %', got.rows.map((x) => x.join(' ')).join(' · '));
+  await ctx.close();
+  ctx = await fresh();
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('rwp:weighted-pro:v1', JSON.stringify({ items: [{ name: 'Alice', weight: 3 }, { name: 'Bob', weight: 1 }, { name: 'Carol', weight: 1 }], winnersCount: 1, pctMode: false })); } } catch { /* */ } });
+  r = await open(ctx);
+  got = await state(r);
+  ok(asNums(got.rows) === JSON.stringify(want) && got.percent, 'a list saved with weights 3 · 1 · 1 reopens as 60 % · 20 % · 20 %', got.rows.map((x) => x.join(' ')).join(' · '));
+  await ctx.close();
+}
 
 // ── 5. The note at the switch ───────────────────────────────────────────────
 console.log('\n5. The note said once at the switch');
@@ -282,10 +317,20 @@ console.log('\n7. The board, left of the wheel');
   const ctx = await fresh();
   const p = await open(ctx);
   const place = await p.evaluate(() => {
-    const b = document.querySelector('.wp-board .wp-board-card').getBoundingClientRect(), w = document.querySelector('.wheel-root').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect();
-    return { left: b.right <= w.left, top: Math.abs(b.top - a.top), width: Math.abs(b.width - a.width), inside: b.bottom <= window.innerHeight };
+    const card = document.querySelector('.wp-board .wp-board-card'), b = card.getBoundingClientRect(), w = document.querySelector('.wheel-root').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect();
+    const line = (el) => el.getBoundingClientRect();
+    const r2 = (v) => Math.round(Math.abs(v) * 100) / 100;
+    return {
+      left: b.right <= w.left, top: r2(b.top - a.top), bottom: r2(b.bottom - a.bottom), width: r2(b.width - a.width),
+      // mirrored about the wheel's axis (the board's outer edge as far from it as the panel's)
+      edges: r2((w.left + w.width / 2 - b.left) - (a.right - (w.left + w.width / 2))),
+      head: r2(line(card.querySelector('.wp-board-head')).bottom - line(document.querySelector('.wp-panel .ws-panel-head')).bottom),
+      foot: r2(line(card.querySelector('.wp-board-foot')).top - line(document.querySelector('.wp-panel .ws-panel-foot')).top),
+      inside: b.bottom <= window.innerHeight,
+    };
   });
-  ok(place.left && place.top < 0.5 && place.width < 0.5 && place.inside, 'the board stands left of the wheel, its top on the panel\'s top, as wide as the panel', JSON.stringify(place));
+  ok(place.left && place.top < 0.5 && place.bottom < 0.5 && place.width < 0.5 && place.edges < 0.5 && place.head < 0.5 && place.foot < 0.5 && place.inside,
+    'the board stands left of the wheel, the panel\'s twin: its mirror about the wheel\'s axis, the same top, bottom and width, the lines under the heads and over the feet at one height', JSON.stringify(place));
   const b0 = await board(p);
   ok(b0.steps === 3 && b0.rows.length === 0, 'before the first spin: three steps, no result');
   ok(await shown(p, '.wp-board .wp-examples button') && !(await shown(p, '.wp-panel .wp-examples button')), 'the examples are on the board, and only there');
@@ -309,7 +354,7 @@ console.log('\n7. The board, left of the wheel');
   // many results: the list scrolls inside the board, the board stays inside the window
   for (let k = 0; k < 24; k++) await spin(p, '.ws-launch-desk .btn-launch');
   const many = await p.evaluate(() => { const m = document.querySelector('.wp-board .wp-results'), c = document.querySelector('.wp-board-card').getBoundingClientRect(), a = document.querySelector('.wp-panel').getBoundingClientRect(); return { rows: m.children.length, scrolls: m.scrollHeight > m.clientHeight + 1, bottom: Math.round((a.bottom - c.bottom) * 100) / 100, tools: document.querySelector('.wp-board-tools').getBoundingClientRect().bottom <= c.bottom }; });
-  ok(many.rows === 26 && many.scrolls && many.bottom >= 40 && many.tools, '26 results: the list scrolls inside the board, its tools in view; the board ends 40 px above the panel\'s end (the corner is the consent message\'s)', JSON.stringify(many));
+  ok(many.rows === 26 && many.scrolls && Math.abs(many.bottom) < 0.5 && many.tools, '26 results: the list scrolls inside the board, its tools in view; the board still ends on the panel\'s end', JSON.stringify(many));
   ok(await wheel(p) === at0, 'the wheel has not moved by a hundredth of a pixel', at0);
   // Clear, then Undo
   await click(p, '.wp-board-tools button:last-child');

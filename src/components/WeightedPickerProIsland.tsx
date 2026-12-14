@@ -1,8 +1,11 @@
 /* WeightedPickerProIsland.tsx — the percentage wheel
  * (/tirage-au-sort-pondere, /weighted-random-picker and four more languages).
  *
- * The visitor writes slices and gives each one a chance (a percentage, or a
- * weight); the wheel draws one or several winners with those chances.
+ * The visitor writes slices and gives each one a chance, as a percentage; the
+ * wheel draws one or several winners with those chances. Percentages only (the
+ * owner's choice, Dec 2026): a list that comes with weights (a link or a list
+ * saved by an earlier version of the page, a pasted or imported table) is
+ * rewritten as percentages that keep the same chances (adjustTo100).
  *
  *  - The draw is made by lib/weightedDraw.ts (drawWinners), never by the
  *    wheel: the wheel is told which slice to stop on. The chances are
@@ -14,21 +17,26 @@
  *    What a new visitor gets is ONE constant: ODDS_SHOWN_BY_DEFAULT, in
  *    lib/weightedDraw.ts. The visitor's own choice (kept on the device) and
  *    the state carried by a share link always win over it.
- *  - The panel: the list (a colour, a name, a chance, a cross per slice, then
- *    "Add a slice"), the total, the list's tools, the options; then the launch
- *    button and the action tiles.
- *  - The board, left of the wheel on a computer (the column that mirrors the
- *    panel): before the first spin, how the tool works in three steps and the
- *    one-tap examples; from the first spin on, the results, newest first, with
- *    Copy, CSV and Clear. Under 1024 px there is no left column: the examples
- *    stay in the panel and the results come after it.
+ *  - The panel: the list (a colour, a name, a percentage and a thin bar per
+ *    slice, then "Add a slice" and the total), the list's tools, the options;
+ *    then the launch button and the action tiles.
+ *  - The board, left of the wheel on a computer: the panel's twin (same card,
+ *    same top and bottom, same head, same foot: styles/workspace.css). Before
+ *    the first spin, how the tool works in three steps and where the results
+ *    will come; from the first spin on, the results, newest first, with Copy,
+ *    CSV and Clear. Its foot: the one-tap examples while the list is one, the
+ *    line of trust, and in season the Secret Santa. Under 1024 px there is no
+ *    left column: the examples and the trust line stay in the panel and the
+ *    results come after it.
  *  - From November to Christmas (isSantaSeason, read after the first paint):
  *    a Christmas raffle leads the examples, and one line at the foot of the
  *    board (under the examples on a phone) opens the Secret Santa of the
  *    language.
  *  - Kept on the device: the list (rwp:weighted-pro:v1) and the visitor's
- *    choices (rwp:weighted:ui). A link carries the list, the unit, the number
- *    of winners and the state of the switch.
+ *    choices (rwp:weighted:ui). A link carries the list, the number of winners
+ *    and the state of the switch.
+ *  - What a new visitor sees: TOP_NAMES (i18n/weightedWords.ts), the most
+ *    common first names of France and of the United States.
  */
 import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { isSantaSeason, santaLink } from '@/i18n/nav';
@@ -56,16 +64,17 @@ import { fairWords } from '@/i18n/fairWords';
 import { shareWords } from '@/i18n/share';
 import { WEIGHTED_WORDS, weightedWords, isWLang, type WLang, type WeightedWords, type ExampleList } from '@/i18n/weightedWords';
 import { ODDS_SHOWN_BY_DEFAULT, adjustTo100, chances, decodeShared, drawWinners, encodeShared, equalShares, parseList, simulate, sumsTo100, type SimResult } from '@/lib/weightedDraw';
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 // ───── Types and constants ──────────────────────────────────────────────────
 interface Item {
   id: string;
   name: string;
-  /** The number typed: a percentage or a weight, by the unit chosen. */
+  /** The percentage typed (the chance is this over the total: see the note under the list when the total is not 100). */
   weight: number;
 }
-interface Snapshot { items: Item[]; winnersCount: number; pctMode: boolean }
+interface Snapshot { items: Item[]; winnersCount: number }
 type View = 'wheel' | 'pie' | 'sim';
 /** One draw, as the board lists it. */
 interface Result {
@@ -81,7 +90,8 @@ interface Result {
 }
 
 const MAX_ENTRIES = 100;
-const MAX_WEIGHT = 9999;
+/** The largest value a link, a saved list or a file may bring before it is rewritten as percentages. */
+const MAX_RAW = 1_000_000;
 /** The board keeps the last draws of the visit; older ones leave the list. */
 const MAX_RESULTS = 500;
 const SIM_RUNS = 10000;
@@ -125,9 +135,23 @@ function csvKit(lang: WLang) {
   return { sep, num, cell, text, save };
 }
 
-function clampWeight(w: number, pct: boolean): number {
+/** A percentage as the list keeps it: from 0.01 to 100, two decimals at most. */
+function clampPct(w: number): number {
   if (!Number.isFinite(w) || w <= 0) return 1;
-  return Math.min(pct ? 100 : MAX_WEIGHT, Math.max(0.01, Math.round(w * 100) / 100));
+  return Math.min(100, Math.max(0.01, Math.round(w * 100) / 100));
+}
+/** A value that comes from outside (a link, a saved list, a file), before it is read as a percentage or a weight. */
+const clampRaw = (w: number) => (Number.isFinite(w) && w > 0 ? Math.min(MAX_RAW, w) : 1);
+
+/**
+ * The values of a list that arrives, as percentages: kept when they were
+ * written as percentages (`percent`, or no word on it and a total of 100);
+ * weights (an earlier version of the page had them) are rewritten as
+ * percentages that add up to 100 and keep the same chances.
+ */
+function asPercentages(values: number[], percent: boolean | undefined): number[] {
+  const kept = percent === true || (percent === undefined && sumsTo100(values));
+  return (kept ? values : adjustTo100(values)).map(clampPct);
 }
 
 /** The items of an example. `fixed`: the same ids on the server and in the browser (the first render). */
@@ -137,13 +161,21 @@ const exampleItems = (ex: ExampleList, fixed = false): Item[] =>
 const sameAs = (list: Item[], ex: ExampleList) =>
   list.length === ex.length && list.every((it, i) => it.name === ex[i][0] && it.weight === ex[i][1]);
 
-// The example of the page before percentages were the default.
-const OLD_EXAMPLE: ExampleList = [['Alice', 30], ['Bob', 20], ['Carol', 20], ['David', 10]];
+// The examples earlier versions of the page opened with: never the visitor's own work either.
+const OLD_EXAMPLES: readonly ExampleList[] = [
+  [['Alice', 30], ['Bob', 20], ['Carol', 20], ['David', 10]],
+  [['Alice', 40], ['Bob', 30], ['Carol', 20], ['David', 10]],
+  [['Alice', 40], ['Bastien', 30], ['Chloé', 20], ['David', 10]],
+  [['Ana', 40], ['Bruno', 30], ['Carmen', 20], ['Diego', 10]],
+  [['Ana', 40], ['Bruno', 30], ['Camila', 20], ['Daniel', 10]],
+  [['Anna', 40], ['Ben', 30], ['Clara', 20], ['David', 10]],
+  [['Alessia', 40], ['Bruno', 30], ['Chiara', 20], ['Davide', 10]],
+];
 const ALL_WORDS = Object.values(WEIGHTED_WORDS);
 
 /** One of the examples (of any language: the saved list is shared by the six pages), never edited. */
 const isExample = (list: Item[]) =>
-  sameAs(list, OLD_EXAMPLE) || ALL_WORDS.some((w) => sameAs(list, w.prizes) || sameAs(list, w.names) || sameAs(list, w.yesNo) || sameAs(list, w.xmas));
+  OLD_EXAMPLES.some((ex) => sameAs(list, ex)) || ALL_WORDS.some((w) => sameAs(list, w.prizes) || sameAs(list, w.names) || sameAs(list, w.yesNo) || sameAs(list, w.xmas));
 
 /** The two rows an emptied list starts again from. */
 const isBlank = (list: Item[]) =>
@@ -244,15 +276,12 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
 // one or two units). The arrow keys still move it by 1.
 
 /** Number box that keeps what is being typed (including "0," or "12.") and only reports valid positive numbers. Accepts a decimal comma. */
-function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, suffix, result, resultTitle, onEnter, row }: {
+function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, suffix, onEnter, row }: {
   value: number; onCommit: (n: number) => void; ariaLabel: string; locale: string; max: number; disabled?: boolean;
   /** The unit, after the number ("%"). */
   suffix?: string;
-  /** With weights, in the unit's place: the chance this weight gives ("37.5%"), and what that number is. */
-  result?: string; resultTitle?: string;
   onEnter?: () => void; row?: string;
 }) {
-  const resultId = useId();
   const show = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false });
   const [text, setText] = useState(show(value));
   const focused = useRef(false);
@@ -264,7 +293,7 @@ function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, s
     onCommit(n);
   };
   return (
-    <span className={`wp-num${suffix ? ' has-suffix' : ''}${result ? ' has-result' : ''}`}>
+    <span className={`wp-num${suffix ? ' has-suffix' : ''}`}>
       <input
         type="text"
         inputMode="decimal"
@@ -281,17 +310,15 @@ function NumField({ value, onCommit, ariaLabel, locale, max, disabled = false, s
         }}
         onChange={(e) => {
           const raw = e.target.value.replace(',', '.').trim();
-          if (!/^\d{0,4}\.?\d{0,2}$/.test(raw)) return;
+          if (!/^\d{0,3}\.?\d{0,2}$/.test(raw)) return;
           setText(e.target.value);
           const n = parseFloat(raw);
           if (Number.isFinite(n) && n > 0) onCommit(n);
         }}
         disabled={disabled}
         aria-label={ariaLabel}
-        aria-describedby={result ? resultId : undefined}
       />
       {suffix && <span className="wp-num-suffix" aria-hidden="true">{suffix}</span>}
-      {result && <span className="wp-num-result" id={resultId} title={resultTitle}><span className="sr-only">{resultTitle}: </span>{result}</span>}
     </span>
   );
 }
@@ -438,9 +465,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const fmtPct = useCallback((p: number) => `${fmt(p * 100, p > 0 && p < 0.01 ? 2 : 1)}${L.pct}`, [fmt, L.pct]);
 
   // ── The list ──
-  const [items, setItems] = useState<Item[]>(() => exampleItems(L.prizes, true));
-  // The number beside each slice is a percentage (the default) or a weight.
-  const [pctMode, setPctMode] = useState(true);
+  // A new visitor: the four first names (TOP_NAMES), the same in the six languages.
+  const [items, setItems] = useState<Item[]>(() => exampleItems(L.names, true));
   const [winnersCount, setWinnersCount] = useState(1);
   // ── What the wheel shows ──
   const [oddsShown, setOddsShown] = useState(ODDS_SHOWN_BY_DEFAULT);
@@ -491,8 +517,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const resultsUndoTimer = useRef<number>();
   const copiedTimer = useRef<number>();
   const pendingRef = useRef<{ names: string[]; chance: number } | null>(null);
-  // The values of a list before it was rewritten as percentages: going back to weights gives them back.
-  const unitMemo = useRef<{ ids: string[]; weights: number[]; converted: number[] } | null>(null);
   const tabsId = useId();
 
   // The look and the sounds chosen in "Settings" (one choice for every wheel
@@ -539,8 +563,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const stageLocked = isSpinning || ticketOpen;
 
   // The latest values, for what runs later (a timer, the end of a spin).
-  const live = useRef({ items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners });
-  live.current = { items, winnersCount, pctMode, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners };
+  const live = useRef({ items, winnersCount, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners });
+  live.current = { items, winnersCount, isSpinning, config, soundOn, shares, oddsShown, results, drawCount, lastWinners };
 
   // ── Opening: a shared wheel, a link that carries the list, or the saved list ──
   useEffect(() => {
@@ -553,10 +577,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     // The switch: a link's own state first, then the visitor's remembered
     // choice (read just above), then ODDS_SHOWN_BY_DEFAULT (the first render).
     const apply = (list: Item[], opts: { winners?: number; percent?: boolean; odds?: boolean }) => {
-      setItems(list);
+      // (made with weights, or written before the unit was stored and not adding up to 100: the same chances, in percent)
+      const values = asPercentages(list.map((i) => i.weight), opts.percent);
+      setItems(list.map((it, k) => ({ ...it, weight: values[k] })));
       setWinnersCount(Math.max(1, Math.min(list.length, opts.winners ?? 1)));
-      // A list whose values add up to 100 was written as percentages.
-      setPctMode(opts.percent ?? sumsTo100(list.map((i) => i.weight)));
       if (opts.odds !== undefined) setOddsShown(opts.odds);
     };
 
@@ -565,7 +589,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     if (sharedId) {
       loadSharedWheel(sharedId).then((w) => {
         if (w) {
-          const list: Item[] = w.entries.slice(0, MAX_ENTRIES).map((e) => ({ id: uid(), name: e.pseudo.slice(0, 60), weight: clampWeight(e.weight, false) }));
+          const list: Item[] = w.entries.slice(0, MAX_ENTRIES).map((e) => ({ id: uid(), name: e.pseudo.slice(0, 60), weight: clampRaw(e.weight) }));
           const pm = settingOf<number>(w.settings, 'pm', 'number');
           const od = settingOf<number>(w.settings, 'od', 'number');
           apply(list, {
@@ -589,7 +613,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const shared = code ? decodeShared(code, MAX_ENTRIES) : null;
     if (shared) {
       apply(
-        shared.entries.map((e) => ({ id: uid(), name: e.name, weight: clampWeight(e.weight, false) })),
+        shared.entries.map((e) => ({ id: uid(), name: e.name, weight: clampRaw(e.weight) })),
         { winners: shared.winners, percent: shared.percent, odds: shared.odds },
       );
       // The list is now this visitor's: a reload shows their changes, not the link's list.
@@ -604,7 +628,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         const list: Item[] = [];
         for (const raw of saved.items.slice(0, MAX_ENTRIES) as Partial<Item>[]) {
           if (!raw || typeof raw.name !== 'string' || typeof raw.weight !== 'number') continue;
-          list.push({ id: uid(), name: raw.name.slice(0, 60), weight: clampWeight(raw.weight, false) });
+          list.push({ id: uid(), name: raw.name.slice(0, 60), weight: clampRaw(raw.weight) });
         }
         // An example saved by an earlier version of the page was never the visitor's work: the page keeps its own.
         if (list.length > 0 && !isExample(list)) {
@@ -624,10 +648,11 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     try {
       // Nothing of the visitor's own (an example, an emptied list): nothing is
       // kept, and each language's page shows its own example.
-      if (isStarter(items) && winnersCount === 1 && pctMode) localStorage.removeItem(LIST_KEY);
-      else localStorage.setItem(LIST_KEY, JSON.stringify({ items: items.map(({ name, weight }) => ({ name, weight })), winnersCount, pctMode }));
+      // (`pctMode: true`: an earlier version of the page, still open in another tab, reads the values as percentages)
+      if (isStarter(items) && winnersCount === 1) localStorage.removeItem(LIST_KEY);
+      else localStorage.setItem(LIST_KEY, JSON.stringify({ items: items.map(({ name, weight }) => ({ name, weight })), winnersCount, pctMode: true }));
     } catch { /* private mode, storage full */ }
-  }, [items, winnersCount, pctMode, loaded]);
+  }, [items, winnersCount, loaded]);
   useEffect(() => {
     if (!loaded) return;
     // (`odds` is written only once the visitor has moved the switch: the state a link
@@ -639,7 +664,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // ── Undo ──
   const snapshot = useCallback((): Snapshot => {
     const now = live.current;
-    return { items: now.items, winnersCount: now.winnersCount, pctMode: now.pctMode };
+    return { items: now.items, winnersCount: now.winnersCount };
   }, []);
   const say = useCallback((label: string, before: Snapshot | null) => {
     window.clearTimeout(undoTimer.current);
@@ -651,7 +676,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const b = undo.before;
     setItems(b.items);
     setWinnersCount(b.winnersCount);
-    setPctMode(b.pctMode);
     setSimResult(null);
     window.clearTimeout(undoTimer.current);
     setUndo(null);
@@ -672,9 +696,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   }, [editList]);
 
   const updateWeight = useCallback((id: string, n: number) => {
-    const pct = live.current.pctMode;
-    editList((prev) => prev.map((i) => (i.id === id ? { ...i, weight: clampWeight(n, pct) } : i)));
-    unitMemo.current = null;
+    editList((prev) => prev.map((i) => (i.id === id ? { ...i, weight: clampPct(n) } : i)));
     // The first chance typed while the wheel hides the chances: say once where they can be seen.
     setHint((h) => (h === 'off' && !hintedRef.current && !live.current.oddsShown ? 'wait' : h));
   }, [editList]);
@@ -683,9 +705,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const now = live.current;
     if (now.items.length >= MAX_ENTRIES || now.isSpinning) return;
     const sum = now.items.reduce((s, i) => s + i.weight, 0);
-    // In percent, a new slice takes what is left up to 100 when something is left.
+    // A new slice takes what is left up to 100 when something is left.
     const left = Math.round((100 - sum) * 100) / 100;
-    const weight = now.pctMode ? (left >= 0.01 ? left : 10) : 1;
+    const weight = left >= 0.01 ? left : 10;
     const id = uid();
     editList((prev) => [...prev, { id, name: L.entry(prev.length + 1), weight }]);
     setFocusRow(id);
@@ -708,41 +730,33 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   }, [focusRow]);
 
   /** Replaces the whole list (an example, a pasted list, a file), with the way back when something of the visitor's is lost. */
-  const replaceList = useCallback((list: Item[], pct: boolean, label: string) => {
+  const replaceList = useCallback((list: Item[], label: string) => {
     if (live.current.isSpinning || list.length === 0) return;
     const before = snapshot();
     setItems(list);
-    setPctMode(pct);
     setWinnersCount((c) => Math.max(1, Math.min(c, list.length)));
     setLastWinners([]);
     setSimResult(null);
-    unitMemo.current = null;
     if (isStarter(before.items)) { window.clearTimeout(undoTimer.current); setUndo(null); }
     else say(label, before);
   }, [snapshot, say]);
 
-  const loadExample = useCallback((ex: ExampleList) => replaceList(exampleItems(ex), true, L.replaced), [replaceList, L]);
+  const loadExample = useCallback((ex: ExampleList) => replaceList(exampleItems(ex), L.replaced), [replaceList, L]);
 
-  /** Names with or without numbers (a pasted list, a file) as slices, in the unit the numbers were written in. */
-  const fromEntries = useCallback((entries: { name: string; value: number | null; percent?: boolean }[]): { list: Item[]; pct: boolean } => {
+  /** Names with or without numbers (a pasted list, a file) as slices, with percentages:
+   *  names alone share 100 equally; numbers written with "%", or adding up to 100, are
+   *  percentages; other numbers are weights, rewritten as percentages with the same chances. */
+  const fromEntries = useCallback((entries: { name: string; value: number | null; percent?: boolean }[]): Item[] => {
     const rows = entries.filter((e) => e.name.trim().length > 0).slice(0, MAX_ENTRIES);
     const values = rows.map((e) => e.value);
-    let pct = live.current.pctMode;
-    let weights: number[];
-    if (values.every((v) => v === null)) {
-      // names alone: everyone the same chance, in the unit in use
-      weights = pct ? equalShares(rows.length) : rows.map(() => 1);
-    } else {
-      const given = values.map((v) => v ?? 1);
-      pct = rows.some((e) => e.percent) || sumsTo100(given);
-      weights = given;
-    }
-    return { list: rows.map((e, k) => ({ id: uid(), name: e.name.trim().slice(0, 60), weight: clampWeight(weights[k], pct) })), pct };
+    const pcts = values.every((v) => v === null)
+      ? equalShares(rows.length)
+      : asPercentages(values.map((v) => clampRaw(v ?? 1)), rows.some((e) => e.percent) ? true : undefined);
+    return rows.map((e, k) => ({ id: uid(), name: e.name.trim().slice(0, 60), weight: pcts[k] }));
   }, []);
 
   const pasteList = useCallback((text: string) => {
-    const { list, pct } = fromEntries(parseList(text, MAX_ENTRIES));
-    replaceList(list, pct, L.replaced);
+    replaceList(fromEntries(parseList(text, MAX_ENTRIES)), L.replaced);
   }, [fromEntries, replaceList, L]);
 
   // A list from a file (the menu of the panel, or the header's Import). A
@@ -750,9 +764,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const importEntries = useCallback((list: { pseudo: string; weight: number }[]) => {
     if (live.current.isSpinning) return;
     const plain = list.every((p) => p.weight === 1);
-    const { list: next, pct } = fromEntries(list.map((p) => ({ name: p.pseudo, value: plain ? null : p.weight })));
+    const next = fromEntries(list.map((p) => ({ name: p.pseudo, value: plain ? null : p.weight })));
     if (next.length === 0) { say(L.importedNone, null); return; }
-    replaceList(next, pct, L.imported(next.length));
+    replaceList(next, L.imported(next.length));
     if (isStarter(live.current.items)) say(L.imported(next.length), null);
   }, [fromEntries, replaceList, say, L]);
   useHeaderImport(importEntries);
@@ -763,38 +777,12 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     else importEntries(entries);
   }, [importEntries, say, L]);
 
-  // ── The unit: percent or weight ──
-  const chooseUnit = useCallback((pct: boolean) => {
-    const now = live.current;
-    if (pct === now.pctMode || now.isSpinning) return;
-    if (pct) {
-      // The same chances, written as percentages that add up to 100.
-      const w = now.items.map((i) => i.weight);
-      if (!sumsTo100(w)) {
-        const converted = adjustTo100(w);
-        unitMemo.current = { ids: now.items.map((i) => i.id), weights: w, converted };
-        setItems(now.items.map((it, k) => ({ ...it, weight: converted[k] })));
-      } else unitMemo.current = null;
-    } else {
-      // Back to weights with nothing typed meanwhile: the weights as they were.
-      const m = unitMemo.current;
-      if (m && m.ids.length === now.items.length && now.items.every((it, k) => it.id === m.ids[k] && it.weight === m.converted[k])) {
-        setItems(now.items.map((it, k) => ({ ...it, weight: m.weights[k] })));
-      }
-      unitMemo.current = null;
-    }
-    setPctMode(pct);
-    setSimResult(null);
-  }, []);
-
   const rewrite = useCallback((weightsOf: (list: Item[]) => number[], label: string) => {
     const before = snapshot();
     if (live.current.isSpinning) return;
-    const w = weightsOf(before.items);
-    const next = before.pctMode ? adjustTo100(w) : w;
+    const next = adjustTo100(weightsOf(before.items));
     if (next.every((v, k) => v === before.items[k].weight)) return;
-    editList(before.items.map((it, k) => ({ ...it, weight: clampWeight(next[k], before.pctMode) })));
-    unitMemo.current = null;
+    editList(before.items.map((it, k) => ({ ...it, weight: clampPct(next[k]) })));
     say(label, before);
   }, [editList, snapshot, say]);
 
@@ -822,13 +810,11 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const clearList = useCallback(() => {
     const before = snapshot();
     if (live.current.isSpinning) return;
-    const half = before.pctMode ? 50 : 1;
     const first = uid();
-    setItems([{ id: first, name: L.entry(1), weight: half }, { id: uid(), name: L.entry(2), weight: half }]);
+    setItems([{ id: first, name: L.entry(1), weight: 50 }, { id: uid(), name: L.entry(2), weight: 50 }]);
     setWinnersCount(1);
     setLastWinners([]);
     setSimResult(null);
-    unitMemo.current = null;
     setFocusRow(first);
     say(L.cleared, before);
   }, [snapshot, say, L]);
@@ -1059,7 +1045,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const code = encodeShared({
       entries: items.map((i) => ({ name: i.name, weight: i.weight })),
       winners: winnersCount,
-      percent: pctMode,
+      percent: true,
       odds: oddsShown,
     });
     return `${window.location.origin}${window.location.pathname}#s=${code}`;
@@ -1143,7 +1129,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     <div className={`wp-examples is-${where}`}>
       <span id={`${tabsId}-ex-${where}`}>{L.examples}</span>
       <div role="group" aria-labelledby={`${tabsId}-ex-${where}`}>
-        {([...(xmasSeason ? [[L.exXmas, L.xmas] as const] : []), [L.exPrizes, L.prizes], [L.exNames, L.names], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
+        {([...(xmasSeason ? [[L.exXmas, L.xmas] as const] : []), [L.exNames, L.names], [L.exPrizes, L.prizes], [L.exYesNo, L.yesNo]] as const).map(([word, ex]) => (
           <button key={word} type="button" aria-pressed={sameAs(items, ex)} disabled={isSpinning} onClick={() => loadExample(ex)}>{word}</button>
         ))}
       </div>
@@ -1166,6 +1152,14 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     </a>
   );
 
+  // Where the draw is made, and the way to the method (rendered twice, one copy hidden, like the examples).
+  const trustLine = (where: 'panel' | 'board') => (
+    <p className={`wp-trust is-${where}`}>
+      <Lock aria-hidden="true" />
+      <span>{L.trust} <a href="#method">{L.trustLink}</a></span>
+    </p>
+  );
+
   // Hidden odds: what the wheel does not say, said beside the switch.
   const caption = unequal ? L.capWeighted : L.capEqual;
   // Under the winner's name. Odds shown: the chance that slice had (never
@@ -1185,7 +1179,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           onClose={() => setShareOpen(false)}
           lang={wlang}
           entries={items.map((i) => ({ pseudo: i.name, weight: i.weight }))}
-          settings={{ p: window.location.pathname, wc: winnersCount, pm: pctMode ? 1 : 0, od: oddsShown ? 1 : 0 }}
+          settings={{ p: window.location.pathname, wc: winnersCount, pm: 1, od: oddsShown ? 1 : 0 }}
           fallbackUrl={localLink()}
         />
       )}
@@ -1193,7 +1187,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
       {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} />}
       {pasteOpen && <PasteDialog L={L} onClose={() => setPasteOpen(false)} onReplace={pasteList} />}
 
-      <div className="ws is-fit">
+      <div className="ws is-fit has-board">
         {/* The wheel, as large as the screen allows; the pie and the simulator take its place when chosen */}
         <section ref={stageRef} className="ws-stage">
           <div
@@ -1343,7 +1337,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               </div>
               {hint === 'on' && (
                 <div className="wp-hint" role="status">
-                  <p>{pctMode ? L.hintPct : L.hintWeight}</p>
+                  <p>{L.hintPct}</p>
                   <button type="button" onClick={closeHint} aria-label={L.hintClose} title={L.hintClose}><X aria-hidden="true" /></button>
                 </div>
               )}
@@ -1364,30 +1358,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           <div className="ws-panel-body wp-body">
             {sharedMissing && <p className="wp-note" role="status">{shareWords(wlang).missing}</p>}
 
-            {/* The unit, above the column of numbers it changes: a label on the left, the
-                choice on the right, like every option of the panel. Percent first. */}
-            <div className="wp-unit">
-              <span id={`${tabsId}-unit`}>{L.unitLabel}</span>
-              <div className="seg is-inline" role="radiogroup" aria-labelledby={`${tabsId}-unit`}>
-                {([true, false] as const).map((pct) => (
-                  <button
-                    key={String(pct)}
-                    type="button"
-                    role="radio"
-                    aria-checked={pctMode === pct}
-                    className={`seg-item${pctMode === pct ? ' is-active' : ''}`}
-                    disabled={isSpinning}
-                    onClick={() => chooseUnit(pct)}
-                  >
-                    {pct ? L.unitPercent : L.unitWeight}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* One line per slice: its colour, its name, its chance, a cross. Along the
-                bottom of the line, a bar as long as the slice's real chance: the list reads
-                as a small chart whatever the wheel shows. */}
+            {/* One line per slice, on one grid with the total under it: its colour, its name, its
+                percentage, a cross. Along the bottom of the line, a thin bar as long as the slice's
+                real chance, in its colour: the list reads as a small chart whatever the wheel shows. */}
             <div className="wp-list">
               <ul className="wp-rows" ref={listRef} aria-label={L.listTitle}>
                 {items.map((item, idx) => {
@@ -1417,14 +1390,11 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                       <NumField
                         value={item.weight}
                         onCommit={(n) => updateWeight(item.id, n)}
-                        ariaLabel={pctMode ? L.pctAria(label) : L.weightAria(label)}
+                        ariaLabel={L.pctAria(label)}
                         locale={locale}
-                        max={pctMode ? 100 : MAX_WEIGHT}
+                        max={100}
                         disabled={isSpinning}
-                        // a percentage has its sign; a weight is followed by the chance it gives
-                        suffix={pctMode ? '%' : undefined}
-                        result={pctMode ? undefined : fmtPct(share)}
-                        resultTitle={L.realTitle}
+                        suffix="%"
                         row={item.id}
                         // Enter goes down the column; on the last row it adds a slice
                         onEnter={() => {
@@ -1447,9 +1417,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                   );
                 })}
               </ul>
-              {/* The last line of the list: "Add a slice", and the total under the column it
-                  adds up. The draw never waits for a total of 100: the wheel keeps the
-                  proportions; the note under the list says so and offers to rewrite the numbers. */}
+              {/* The last line of the list: "Add a slice", and the total in the column it adds
+                  up (its number under the numbers, its mark under the crosses). The draw never
+                  waits for a total of 100: the wheel keeps the proportions; one quiet line under
+                  the total says so and offers to rewrite the numbers. */}
               <div className="wp-last">
                 {/* (its full words where the panel is wide enough for them and the total) */}
                 <button type="button" className="wp-add" onClick={addItem} disabled={isSpinning || items.length >= MAX_ENTRIES} aria-label={L.add} title={items.length >= MAX_ENTRIES ? L.addMax(MAX_ENTRIES) : undefined}>
@@ -1457,20 +1428,21 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                   <span className="is-long">{L.add}</span>
                   <span className="is-short">{L.addShort}</span>
                 </button>
-                <p className={`wp-sum${!pctMode ? '' : totalIs100 ? ' is-ok' : ' is-off'}`}>
-                  <span>{L.totalLabel}</span>
-                  <b>{fmt(total, 2)}{pctMode ? L.pct : ''}</b>
-                  <i aria-hidden="true">{pctMode && totalIs100 && <Check />}</i>
+                <p className={`wp-sum${totalIs100 ? ' is-ok' : ' is-off'}`}>
+                  {/* ("=" in a narrow panel) */}
+                  <span className="wp-sum-label"><span className="is-long">{L.totalLabel}</span><span className="is-short" aria-hidden="true">=</span></span>
+                  <b>{fmt(total, 2)}</b>
+                  <span className="wp-sum-unit">%</span>
+                  <i aria-hidden="true">{totalIs100 && <Check />}</i>
                 </p>
               </div>
+              {!totalIs100 && (
+                <div className="wp-off" role="status">
+                  <p><b>{total < 100 ? L.missing(`${fmt(100 - total, 2)}${L.pct}`) : L.extra(`${fmt(total - 100, 2)}${L.pct}`)}</b> {L.totalNote}</p>
+                  <button type="button" className="wp-fix" onClick={adjust} disabled={isSpinning}>{L.adjust}</button>
+                </div>
+              )}
             </div>
-            {pctMode && !totalIs100 && (
-              <div className="wp-off" role="status">
-                <p><b>{total < 100 ? L.missing(`${fmt(100 - total, 2)}${L.pct}`) : L.extra(`${fmt(total - 100, 2)}${L.pct}`)}</b> {L.totalNote}</p>
-                <button type="button" className="wp-btn" onClick={adjust} disabled={isSpinning}>{L.adjust}</button>
-              </div>
-            )}
-            {!pctMode && <p className="wp-help">{L.weightHelp}</p>}
 
             {/* The list's tools: small buttons, each with its word */}
             <div className="wp-tools" role="group" aria-label={L.toolsAria}>
@@ -1523,11 +1495,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               )}
             </div>
 
-            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the method */}
-            <p className="wp-trust">
-              <Lock aria-hidden="true" />
-              <span>{L.trust} <a href="#method">{L.trustLink}</a></span>
-            </p>
+            {/* Trust, beside the tool (charter, rule 17): where the draw is made, and the way to the
+                method. On a computer it is the board's last line (beside the wheel); here on a phone. */}
+            {trustLine('panel')}
 
             {/* Phones and tablets: the wheel is above the list, this goes back to it and spins */}
             <button type="button" className="wp-spin" onClick={handleDraw} disabled={isSpinning || !canDraw}>{L.spinFromList}</button>
@@ -1555,78 +1525,88 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
           </div>
         </aside>
 
-        {/* The board: the column left of the wheel on a computer, the mirror of the panel
-            (the first column of the frame, which stood empty). Written after the panel:
-            the wheel and the list come first for the keyboard and for a screen reader,
-            and where the page is one column (under 1024 px) the results follow the list.
-            Before the first spin: how the tool works, in three steps, and the examples.
-            From the first spin on: the results, newest first; emptied, it says so in the
-            list's place and offers the way back. */}
-        <aside className={`wp-board${boardResults ? ' is-results' : ''}`} aria-labelledby={`${tabsId}-board`}>
-          <div className="wp-board-card">
-            <div className="wp-board-head">
+        {/* The board: the column left of the wheel on a computer, the panel's twin (the first
+            column of the frame, which stood empty): the same card, the same top and bottom, a
+            head, a body and a foot on the panel's rows (styles/workspace.css). Written after
+            the panel: the wheel and the list come first for the keyboard and for a screen
+            reader, and where the page is one column (under 1024 px) the results follow the list.
+            Before the first spin: how the tool works, in three steps, then the place where the
+            results will come. From the first spin on: the results, newest first; emptied, it
+            says so in the list's place and offers the way back. In its foot, in both states:
+            the examples while the list is one, the Secret Santa in season, the line of trust. */}
+        <aside className={`wp-board ws-board${boardResults ? ' is-results' : ''}`} aria-labelledby={`${tabsId}-board`}>
+          <div className="wp-board-card ws-board-card">
+            <div className="wp-board-head ws-board-head">
               <h2 className="wp-title" id={`${tabsId}-board`}>
                 {boardResults ? L.resultsTitle : L.howTitle}
                 {results.length > 0 && <span className="wp-count" aria-label={L.resultsCount(results.length)}>{results.length}</span>}
               </h2>
             </div>
-            {!boardResults ? (
-              <ol className="wp-board-main wp-steps" role="list">
-                {L.steps.map((step) => <li key={step}><p>{step}</p></li>)}
-              </ol>
-            ) : results.length > 0 ? (
-              <ol className="wp-board-main wp-results" role="list" aria-labelledby={`${tabsId}-board`}>
-                {results.map((r) => (
-                  <li key={r.n} className="wp-result">
-                    <span className="wp-result-n">{r.n}</span>
-                    <span className="wp-result-name">
-                      <i style={{ background: r.color ?? 'hsl(var(--muted-foreground))' }} aria-hidden="true" />
-                      {r.names.join(', ')}
+            <div className="wp-board-body ws-board-body">
+              {!boardResults ? (
+                <>
+                  <ol className="wp-board-main wp-steps" role="list">
+                    {L.steps.map((step) => <li key={step}><p>{step}</p></li>)}
+                  </ol>
+                  {/* where the winners will be written: the board's other state, announced */}
+                  <div className="ws-board-wait" aria-hidden="true">
+                    <span className="ws-board-wait-rows"><i /><i /><i /></span>
+                    <b>{L.resultsTitle}</b>
+                    <small>{L.resultsEmpty}</small>
+                  </div>
+                </>
+              ) : results.length > 0 ? (
+                <ol className="wp-board-main wp-results" role="list" aria-labelledby={`${tabsId}-board`}>
+                  {results.map((r) => (
+                    <li key={r.n} className="wp-result">
+                      <span className="wp-result-n">{r.n}</span>
+                      <span className="wp-result-name">
+                        <i style={{ background: r.color ?? 'hsl(var(--muted-foreground))' }} aria-hidden="true" />
+                        {r.names.join(', ')}
+                      </span>
+                      <span className="wp-result-meta">
+                        {oddsShown && r.chance !== null && <span>{fmtPct(r.chance)}</span>}
+                        <time dateTime={new Date(r.at).toISOString()}>{timeOf(r.at)}</time>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className="wp-board-main wp-board-empty">
+                  {resultsUndo ? (
+                    <p className="wp-toast is-inline" role="status">
+                      <span>{L.resultsCleared}</span>
+                      <button type="button" onClick={undoClearResults} disabled={isSpinning}>
+                        <RotateCcw aria-hidden="true" />
+                        {L.undo}
+                      </button>
+                    </p>
+                  ) : (
+                    <p>{L.resultsEmpty}</p>
+                  )}
+                </div>
+              )}
+              {results.length > 0 && (
+                <div className="wp-tools wp-board-tools" role="group" aria-labelledby={`${tabsId}-board`}>
+                  <button type="button" onClick={copyResults}>
+                    {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                    {/* (as wide as the longer of its two words: its neighbours do not move when it says "Copied") */}
+                    <span className="wp-swap">
+                      <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                      <i aria-hidden="true">{shareWords(wlang).copy}</i>
+                      <i aria-hidden="true">{shareWords(wlang).copied}</i>
                     </span>
-                    <span className="wp-result-meta">
-                      {oddsShown && r.chance !== null && <span>{fmtPct(r.chance)}</span>}
-                      <time dateTime={new Date(r.at).toISOString()}>{timeOf(r.at)}</time>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="wp-board-main wp-board-empty">
-                {resultsUndo ? (
-                  <p className="wp-toast is-inline" role="status">
-                    <span>{L.resultsCleared}</span>
-                    <button type="button" onClick={undoClearResults} disabled={isSpinning}>
-                      <RotateCcw aria-hidden="true" />
-                      {L.undo}
-                    </button>
-                  </p>
-                ) : (
-                  <p>{L.steps[2]}</p>
-                )}
-              </div>
-            )}
-            {results.length > 0 && (
-              <div className="wp-tools wp-board-tools" role="group" aria-labelledby={`${tabsId}-board`}>
-                <button type="button" onClick={copyResults}>
-                  {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  {/* (as wide as the longer of its two words: its neighbours do not move when it says "Copied") */}
-                  <span className="wp-swap">
-                    <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
-                    <i aria-hidden="true">{shareWords(wlang).copy}</i>
-                    <i aria-hidden="true">{shareWords(wlang).copied}</i>
-                  </span>
-                </button>
-                <button type="button" onClick={exportResults} aria-label={L.ioCsv} title={L.ioCsv}><Download aria-hidden="true" /><span>CSV</span></button>
-                <button type="button" onClick={clearResults} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.resultsClear}</span></button>
-              </div>
-            )}
-            {/* At the foot of the board, in both states: where to start from, and in season the way to the Secret Santa */}
-            {(starter || (xmasSeason && santa)) && (
-              <div className="wp-board-foot">
-                {examples('board')}
-                {santaLine('board')}
-              </div>
-            )}
+                  </button>
+                  <button type="button" onClick={exportResults} aria-label={L.ioCsv} title={L.ioCsv}><Download aria-hidden="true" /><span>CSV</span></button>
+                  <button type="button" onClick={clearResults} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.resultsClear}</span></button>
+                </div>
+              )}
+            </div>
+            <div className="wp-board-foot ws-board-foot">
+              {examples('board')}
+              {santaLine('board')}
+              {trustLine('board')}
+            </div>
           </div>
         </aside>
       </div>
