@@ -5,6 +5,17 @@
  * takes pictures, offers "Copy image". The ticket stays white paper in dark
  * mode: these inks do not change with it.
  * ========================================================================= */
+/* Four links that do not hold on one line (a phone, a long language) go on
+   two lines, two by two, each line centred: never three and an orphan.
+   (ShareImageButton measures the row and sets the class.) */
+.ticket-links.is-pairs { row-gap: 2px; }
+.ticket-links.is-pairs::after {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
+}
+.ticket-links.is-pairs > :nth-child(n + 3) { order: 2; }
+
 .ticket-links .ticket-img[aria-busy="true"] {
   opacity: 0.6;
   cursor: progress;

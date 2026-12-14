@@ -759,28 +759,30 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   const bannerText = card.banner.toLocaleUpperCase(lang);
   let bs = 54;
   const track = spaced(lang) ? 0.12 : 0;
-  const starR = bs * 0.36;
-  const starGap = bs * 0.6;
-  font(ctx, 800, bs, SERIF);
-  setSpacing(ctx, track, bs);
-  let bw = width(ctx, bannerText) - track * bs;
-  const bMax = TICKET_W - 120 - 2 * (starR * 2 + starGap);
-  if (bw > bMax) {
-    bs = Math.max(30, (bs * bMax) / bw);
-    font(ctx, 800, bs, SERIF);
-    setSpacing(ctx, track, bs);
-    bw = width(ctx, bannerText) - track * bs;
-  }
-  const by = ty + BANNER_H / 2 - 3;
-  ctx.fillStyle = card.ink;
+  const bMax = TICKET_W - 120 - 2 * (bs * 0.72 + bs * 0.6);
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  // (the spacing after the last letter is not part of the word's width)
-  put(bannerText, cx + (rtl ? -1 : 1) * (track * bs) / 2, by + bs * 0.04, bs, "banner");
+  // the ink of the words, measured (letter spacing and side bearings left out), set in the middle
+  const ink = () => {
+    font(ctx, 800, bs, SERIF);
+    setSpacing(ctx, track, bs);
+    const m = ctx.measureText(bannerText);
+    return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight };
+  };
+  let box = ink();
+  if (box.left + box.right > bMax) {
+    bs = Math.max(30, (bs * bMax) / (box.left + box.right));
+    box = ink();
+  }
+  const by = ty + BANNER_H / 2 - 3;
+  const inkW = box.left + box.right;
+  ctx.fillStyle = card.ink;
+  put(bannerText, cx + (box.left - box.right) / 2, by + bs * 0.04, bs, "banner");
   setSpacing(ctx, 0, bs);
-  const sr = Math.min(starR, bs * 0.36);
-  star(ctx, cx - bw / 2 - starGap - sr, by, sr);
-  star(ctx, cx + bw / 2 + starGap + sr, by, sr);
+  const sr = bs * 0.36;
+  const starGap = bs * 0.6;
+  star(ctx, cx - inkW / 2 - starGap - sr, by, sr);
+  star(ctx, cx + inkW / 2 + starGap + sr, by, sr);
 
   // the title, the name(s), the note, the ranking: centred, one under the other
   let y = ty + BANNER_H + 34;
@@ -812,15 +814,24 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
       }
       const perCol = Math.ceil(row.items.length / layout.cols);
       font(ctx, 700, layout.size, SERIF);
+      // one column: each line centred, as on the ticket; two: each column's lines start on one
+      // axis, and the two columns together are centred
+      const lineWidth = (it: { num: string; name: string }) => width(ctx, `${it.num} `) + width(ctx, it.name);
+      const colWidths = Array.from({ length: layout.cols }, (_, c) =>
+        Math.min(colW, Math.max(0, ...row.items.slice(c * perCol, (c + 1) * perCol).map(lineWidth))));
+      const blockW = colWidths.reduce((a, b) => a + b, 0) + gap * (layout.cols - 1);
       row.items.forEach((item, k) => {
         const col = Math.floor(k / perCol);
         const r = k % perCol;
-        // one column: each line centred; two: each column's lines start on one axis
         const numW = width(ctx, `${item.num} `);
         const nameW = width(ctx, item.name);
         const lineW = numW + nameW;
-        const colLeft = tx + PAD + (rtl ? layout.cols - 1 - col : col) * (colW + gap);
-        const left = layout.cols === 1 ? cx - lineW / 2 : rtl ? colLeft + colW - lineW : colLeft;
+        // (right to left: the first column on the right)
+        const order = rtl ? layout.cols - 1 - col : col;
+        const shownFirst = rtl ? [...colWidths].reverse() : colWidths;
+        const colLeft = cx - blockW / 2 + shownFirst.slice(0, order).reduce((a, b) => a + b, 0) + gap * order;
+        const thisW = colWidths[col];
+        const left = layout.cols === 1 ? cx - lineW / 2 : rtl ? colLeft + thisW - lineW : colLeft;
         const baseY = y + r * lead + lead * 0.5 + layout.size * 0.36;
         ctx.textAlign = "left";
         ctx.fillStyle = "#84848f";

@@ -590,7 +590,7 @@ const WinnerResult = ({
               </button>
             )}
           </div>
-          <div className="ticket-links">
+          <div className={image.rowClass} ref={image.rowRef}>
             <button type="button" onClick={() => copyResult("copy")} data-feedback={feedback?.on === "copy" ? (feedback.ok ? "ok" : "error") : undefined} title={feedback?.on === "copy" && !feedback.ok ? copyFail.hint : undefined}>
               {linkIcon("copy", Copy)}
               {linkLabel("copy", t.copy)}

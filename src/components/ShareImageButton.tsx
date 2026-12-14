@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Image as ImageIcon, Check, AlertCircle, Copy, Share2 } from "lucide-react";
 import { CARD_FONTS, cardFile, cardFileName, drawShareCard, type ShareCard } from "@/lib/shareCard";
 import { imageWords } from "@/i18n/imageWords";
@@ -78,7 +78,7 @@ export function useShareImage({ lang, build, copied, copyFailed, share }: {
   copied: string;
   copyFailed: string;
   share: string;
-}): { button: ReactNode; offer: ReactNode } {
+}): { button: ReactNode; offer: ReactNode; rowRef: RefObject<HTMLDivElement>; rowClass: string } {
   const w = imageWords(lang);
   const [status, setStatus] = useState<Status>("idle");
   const [copy, setCopy] = useState<null | "ok" | "error">(null);
@@ -88,7 +88,28 @@ export function useShareImage({ lang, build, copied, copyFailed, share }: {
   const copyTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
-  if (!build) return { button: null, offer: null };
+  // The row of links (Copy, Share, Image, X): on one line when the four hold
+  // on it, else two by two, never three and an orphan (a phone, a long language).
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [pairs, setPairs] = useState(false);
+  const enabled = !!build;
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || !enabled) return;
+    const fit = () => {
+      const items = Array.from(row.children) as HTMLElement[];
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const need = items.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) + gap * (items.length - 1);
+      setPairs(items.length === 4 && need > row.clientWidth + 0.5);
+    };
+    fit();
+    const watch = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    watch?.observe(row);
+    return () => watch?.disconnect();
+  }, [enabled, lang]);
+  const rowClass = pairs ? "ticket-links is-pairs" : "ticket-links";
+
+  if (!build) return { button: null, offer: null, rowRef, rowClass };
 
   /** The picture, made once per result (the ticket does not change while it is open). */
   const make = async (): Promise<Made | null> => {
@@ -207,5 +228,5 @@ export function useShareImage({ lang, build, copied, copyFailed, share }: {
     </>
   );
 
-  return { button, offer };
+  return { button, offer, rowRef, rowClass };
 }
