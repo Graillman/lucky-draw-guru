@@ -5,6 +5,7 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import EmbedBuilderIsland from '@/components/EmbedBuilderIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
 
 // The page that writes the code to paste. The wheel itself is /embed (noindex).
 // Searches it answers: "spin wheel widget", "embed spin wheel", "spinning wheel
@@ -230,17 +231,7 @@ const jsonLd = {
         </div>
       </section>
 
-      <section id="faq" class="band band-split">
-        <h2 class="band-title">Questions about the widget</h2>
-        <div class="faq">
-          {faqItems.map(({ question, answer }) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <BandFaq lang="en" title="Questions about the widget" items={faqItems.map(({ question, answer }) => ({ q: question, a: answer }))} />
 
       <section class="band" style="padding-bottom: 4rem">
         <h2 class="band-title">Other wheels and pickers</h2>
