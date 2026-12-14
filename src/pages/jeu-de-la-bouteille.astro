@@ -58,6 +58,26 @@ const jsonLd = {
       "url": "https://realwheelpicker.com/jeu-de-la-bouteille",
     },
     {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/jeu-de-la-bouteille#app",
+      "name": "Jeu de la bouteille — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/jeu-de-la-bouteille",
+      "description": description,
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (web browser)",
+      "isAccessibleForFree": true,
+      "inLanguage": "fr",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      // ce que la page dit du jeu (STEPS, FAQ)
+      "featureList": [
+        "De 2 à 20 joueurs autour d'une table",
+        "Le joueur est tiré avec crypto.getRandomValues() avant que la bouteille tourne",
+        "Une carte action ou vérité après chaque tour",
+        "Lancer d'un clic, d'un toucher ou avec la touche Espace",
+        "Gratuit, sans application ni compte",
+      ],
+    },
+    {
       "@type": "FAQPage",
       "mainEntity": FAQ.map(({ q, a }) => ({
         "@type": "Question",

@@ -60,6 +60,26 @@ const jsonLd = {
       "url": "https://realwheelpicker.com/spin-the-bottle",
     },
     {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/spin-the-bottle#app",
+      "name": "Spin the Bottle — Real Wheel Picker",
+      "url": "https://realwheelpicker.com/spin-the-bottle",
+      "description": description,
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (web browser)",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      // what the page itself says the game does (STEPS, FAQ)
+      "featureList": [
+        "From 2 to 20 players around a table",
+        "The player is drawn with crypto.getRandomValues() before the bottle turns",
+        "A truth or dare card after each spin",
+        "Spin with a click, a tap or the Space key",
+        "Free, no app to install, no account",
+      ],
+    },
+    {
       "@type": "FAQPage",
       "mainEntity": FAQ.map(({ q, a }) => ({
         "@type": "Question",
