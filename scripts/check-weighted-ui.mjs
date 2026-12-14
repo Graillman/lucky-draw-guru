@@ -82,8 +82,8 @@ console.log(`\n${url}\n\n1. A new visitor (ODDS_SHOWN_BY_DEFAULT = ${DEFAULT_ON}
   ok(s.role === 'switch', 'the control is a switch (role="switch")');
   ok(s.on === DEFAULT_ON, `the switch is ${DEFAULT_ON ? 'on' : 'off'}`);
   // the most common first names of France and of the United States, four different chances, in percent
-  ok(JSON.stringify(s.rows.map(([n, v]) => [n, Number(v)])) === JSON.stringify([['Marie', 40], ['Jean', 30], ['Mary', 20], ['James', 10]]) && s.percent,
-    'a new visitor sees Marie 40 %, Jean 30 %, Mary 20 %, James 10 %, in percent', s.rows.map((x) => x.join(' ')).join(' · '));
+  ok(JSON.stringify(s.rows.map(([n, v]) => [n, Number(v)])) === JSON.stringify([['Louise', 40], ['Gabriel', 30], ['Olivia', 20], ['Liam', 10]]) && s.percent,
+    'a new visitor sees Louise 40 %, Gabriel 30 %, Olivia 20 %, Liam 10 %, in percent', s.rows.map((x) => x.join(' ')).join(' · '));
   if (!DEFAULT_ON) {
     ok(!!s.cap && s.weighted && !s.views, 'odds hidden and unequal: the caption says so, the views are closed', s.cap ?? '');
     await click(p, '.wp-io-btn');

@@ -191,18 +191,22 @@ export interface WeightedWords {
 const NN = " "; // narrow no-break space: before "%" and ":" where the language asks for one
 
 /**
- * What the percentage wheel opens with, in every language: the most common
- * male and female first name in France and in the United States, with four
- * different chances so that the idea of the tool shows at once.
- *  - France, Insee: "En 80 ans, le prénom Marie a été donné à 701 260 filles
- *    et Jean à 690 090 garçons" (Insee Première n° 2127, « 80 ans de prénoms :
- *    de plus en plus de diversité », 16/09/2026, births 1946–2025, Fichier des
- *    prénoms): Marie and Jean, the names most given to the generations alive.
- *  - United States, Social Security Administration, "Top Names Over the Last
- *    100 Years" (births 1926–2025, ssa.gov/oact/babynames/decades/century.html):
- *    James 4,505,076 and Mary 2,845,637, first of the boys and of the girls.
+ * What the percentage wheel opens with, in every language: the first names
+ * most given to babies in France and in the United States in 2025, a girl and
+ * a boy for each country, with four different chances so that the idea of the
+ * tool shows at once.
+ *  - France, Insee: "Louise et Gabriel, prénoms les plus donnés en 2025"
+ *    (Insee Première n° 2127, « 80 ans de prénoms : de plus en plus de
+ *    diversité », 2026; Louise 3 070 births).
+ *  - United States, Social Security Administration, press release of
+ *    8 May 2026: "Olivia and Liam Top America's Most Popular Baby Names for the
+ *    Seventh Straight Year" (births of 2025).
+ * Until 15 December 2026 the wheel opened with the names most given over the
+ * generations (Marie, Jean, Mary, James); Marie and Mary read as one name
+ * written twice, so the page took this year's names instead. A list saved with
+ * those four untouched is treated as an old example (OLD_EXAMPLES).
  */
-export const TOP_NAMES: ExampleList = [["Marie", 40], ["Jean", 30], ["Mary", 20], ["James", 10]];
+export const TOP_NAMES: ExampleList = [["Louise", 40], ["Gabriel", 30], ["Olivia", 20], ["Liam", 10]];
 
 export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
   en: {
@@ -270,8 +274,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Paste a list",
     pasteHelp: "One slice per line, its percentage after the name.",
-    pasteFormats: ["Jackpot 5%", "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
+    pasteFormats: ["Jackpot 5%", "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40%\nGabriel 30%\nOlivia 20%\nLiam 10%`,
     pasteArea: "List to paste", cancel: "Cancel",
     pasteReplace: (n) => (n > 1 ? `Replace with these ${n} slices` : "Replace the list"),
 
@@ -350,8 +354,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Coller une liste",
     pasteHelp: "Une part par ligne, avec son pourcentage après le nom.",
-    pasteFormats: [`Gros lot 5${NN}%`, "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
+    pasteFormats: [`Gros lot 5${NN}%`, "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40${NN}%\nGabriel 30${NN}%\nOlivia 20${NN}%\nLiam 10${NN}%`,
     pasteArea: "Liste à coller", cancel: "Annuler",
     pasteReplace: (n) => (n > 1 ? `Remplacer par ces ${n} parts` : "Remplacer la liste"),
 
@@ -430,8 +434,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Pegar una lista",
     pasteHelp: "Una porción por línea, con su porcentaje después del nombre.",
-    pasteFormats: [`Gran premio 5${NN}%`, "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
+    pasteFormats: [`Gran premio 5${NN}%`, "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40${NN}%\nGabriel 30${NN}%\nOlivia 20${NN}%\nLiam 10${NN}%`,
     pasteArea: "Lista para pegar", cancel: "Cancelar",
     pasteReplace: (n) => (n > 1 ? `Reemplazar por estas ${n} porciones` : "Reemplazar la lista"),
 
@@ -510,8 +514,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Colar uma lista",
     pasteHelp: "Uma fatia por linha, com a porcentagem depois do nome.",
-    pasteFormats: ["1º prêmio 5%", "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
+    pasteFormats: ["1º prêmio 5%", "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40%\nGabriel 30%\nOlivia 20%\nLiam 10%`,
     pasteArea: "Lista para colar", cancel: "Cancelar",
     pasteReplace: (n) => (n > 1 ? `Substituir por estas ${n} fatias` : "Substituir a lista"),
 
@@ -590,8 +594,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Liste einfügen",
     pasteHelp: "Ein Feld pro Zeile, der Prozentsatz hinter dem Namen.",
-    pasteFormats: [`Hauptgewinn 5${NN}%`, "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40${NN}%\nJean 30${NN}%\nMary 20${NN}%\nJames 10${NN}%`,
+    pasteFormats: [`Hauptgewinn 5${NN}%`, "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40${NN}%\nGabriel 30${NN}%\nOlivia 20${NN}%\nLiam 10${NN}%`,
     pasteArea: "Liste zum Einfügen", cancel: "Abbrechen",
     pasteReplace: (n) => (n > 1 ? `Durch diese ${n} Felder ersetzen` : "Liste ersetzen"),
 
@@ -670,8 +674,8 @@ export const WEIGHTED_WORDS: Record<WLang, WeightedWords> = {
 
     pasteTitle: "Incolla un elenco",
     pasteHelp: "Uno spicchio per riga, con la percentuale dopo il nome.",
-    pasteFormats: ["Primo premio 5%", "Marie, 40", "Marie (40)"],
-    pasteSample: `Marie 40%\nJean 30%\nMary 20%\nJames 10%`,
+    pasteFormats: ["Primo premio 5%", "Louise, 40", "Louise (40)"],
+    pasteSample: `Louise 40%\nGabriel 30%\nOlivia 20%\nLiam 10%`,
     pasteArea: "Elenco da incollare", cancel: "Annulla",
     pasteReplace: (n) => (n > 1 ? `Sostituisci con questi ${n} spicchi` : "Sostituisci l’elenco"),
 

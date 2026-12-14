@@ -182,6 +182,8 @@ const stockOf = (it: Item, on: boolean): Stock => (on && it.qty !== undefined ? 
 
 // The examples earlier versions of the page opened with: never the visitor's own work either.
 const OLD_EXAMPLES: readonly ExampleList[] = [
+  // the first names the page opened with until 15 December 2026 (Marie, Jean, Mary, James)
+  [['Marie', 40], ['Jean', 30], ['Mary', 20], ['James', 10]],
   [['Alice', 30], ['Bob', 20], ['Carol', 20], ['David', 10]],
   [['Alice', 40], ['Bob', 30], ['Carol', 20], ['David', 10]],
   [['Alice', 40], ['Bastien', 30], ['Chloé', 20], ['David', 10]],

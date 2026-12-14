@@ -166,7 +166,7 @@ console.log(`\n${url}\n\n1. Off by default`);
   const ctx = await desk();
   const p = await open(ctx);
   const r = await rows(p);
-  ok(JSON.stringify(r.map((x) => [x.name, x.pct])) === JSON.stringify([['Marie', 40], ['Jean', 30], ['Mary', 20], ['James', 10]]), 'the default wheel is still Marie 40 %, Jean 30 %, Mary 20 %, James 10 %');
+  ok(JSON.stringify(r.map((x) => [x.name, x.pct])) === JSON.stringify([['Louise', 40], ['Gabriel', 30], ['Olivia', 20], ['Liam', 10]]), 'the default wheel is still Louise 40 %, Gabriel 30 %, Olivia 20 %, Liam 10 %');
   ok(r.every((x) => x.qty === null) && !(await p.evaluate(() => document.querySelector('.wp-cols, .wp-sum-stock, .wp-stock-note, .wp-more-mark'))), 'no quantity column, no stock in the total line, no mark on "More options"');
   await click(p, '.wp-more');
   await p.waitForTimeout(200);
