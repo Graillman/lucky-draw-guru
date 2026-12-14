@@ -96,17 +96,19 @@ const INVITE_WEIGHT = 700;
 /** Letter spacing of the two lines, in em (also in the CSS of .wheel-invite). */
 const INVITE_TOP_TRACK = 0;
 const INVITE_SUB_TRACK = 0.02;
-/** Cap height of the line above the hub: 6.5 % of the wheel's diameter. */
+/** Cap height of the line above the hub: 6.5 % of the wheel's diameter, 4.5 % at least for a long line. */
 const INVITE_CAP = 65;
+const INVITE_CAP_MIN = 45;
 /** The line below the hub: 58 % of the size of the line above. */
 const INVITE_SUB_RATIO = 0.58;
 /** Radius of the arc the words stand on: 52 % of the wheel's radius (55 % for a long line). */
 const INVITE_R = 260;
 const INVITE_R_LONG = 275;
-/** The arc each line may take: above the hub (a long line up to the wider one), and below it. */
-const INVITE_TOP_SPAN = (138 * Math.PI) / 180;
+/** The arc each line may take: a short crown over the top (a long language up to the wider one), and below. */
+const INVITE_TOP_SPAN = (130 * Math.PI) / 180;
 const INVITE_TOP_SPAN_LONG = (150 * Math.PI) / 180;
 const INVITE_SUB_SPAN = (110 * Math.PI) / 180;
+const INVITE_SUB_SPAN_LONG = (125 * Math.PI) / 180;
 /** A wheel narrower than this keeps its word on the hub and shows no invitation. */
 export const INVITE_MIN_PX = 260;
 /** The site's UI sans (--sans), for measuring before the SVG is drawn. */
@@ -164,37 +166,50 @@ export interface InviteLine { text: string; fs: number; r: number; span: number 
 export interface InviteLayout { top: InviteLine; sub: InviteLine | null }
 /**
  * Where the two lines go, in the SVG's units: font size, radius of the
- * baseline, angle taken. Big and bold, halfway between the hub and the rim:
- * the line above stands on an arc of 52 % of the radius, its capitals 6.5 %
- * of the diameter high; a line too long for its arc first takes a wider and
- * slightly larger arc, then gets smaller (never past its arc). The line below
- * hangs from the same circle on the other side, letters facing the hub, at
- * 58 % of the size of the line above. Both are centred on 12 and 6 o'clock.
+ * baseline, angle taken. Big and bold, halfway between the hub and the rim,
+ * a short crown over the top: the line above stands on an arc of 52 % of the
+ * radius, its capitals 6.5 % of the diameter high, within 130 degrees. A line
+ * that does not fit takes an arc of 55 % and gets smaller until it fits, down
+ * to capitals of 4.5 %; a longer language may then take up to 150 degrees.
+ * The line below hangs from the same circle on the other side, letters
+ * facing the hub, at 58 % of the size of the line above, within 110 degrees
+ * by the same rule. Both are centred on 12 and 6 o'clock.
  */
 export function inviteLayout(top: string, sub: string, boxPx: number, hubRatio: number, font: string): InviteLayout {
   const u = 1000 / Math.max(1, boxPx); // units per CSS pixel
   const cap = capRatio(font);
   const em = emWidth(top, INVITE_TOP_TRACK, font);
   // never smaller than 14 px, whatever the wheel
-  const floor = 14 * u;
+  const px14 = 14 * u;
   let fs = INVITE_CAP / cap;
+  const least = Math.max(px14, INVITE_CAP_MIN / cap);
   // a large hub (a themed one) pushes the arc out with it
   const base = Math.max(INVITE_R, hubRatio * 500 + 0.3 * fs + 24);
   let r = base;
-  let span = (em * fs) / r;
-  if (span > INVITE_TOP_SPAN) {
+  if ((em * fs) / r > INVITE_TOP_SPAN) {
     r = Math.max(base, INVITE_R_LONG);
-    fs = Math.max(floor, Math.min(fs, (INVITE_TOP_SPAN_LONG * r) / em));
-    span = (em * fs) / r;
+    fs = Math.min(fs, Math.max(least, (INVITE_TOP_SPAN * r) / em));
+    // still too long at the smallest size: the wider arc, then smaller still
+    if ((em * fs) / r > INVITE_TOP_SPAN_LONG) fs = Math.max(px14, (INVITE_TOP_SPAN_LONG * r) / em);
   }
-  const topLine: InviteLine = { text: top, fs, r, span };
+  const topLine: InviteLine = { text: top, fs, r, span: (em * fs) / r };
   if (!sub) return { top: topLine, sub: null };
-  let fsSub = Math.max(Math.min(floor, fs), fs * INVITE_SUB_RATIO);
   const emSub = emWidth(sub, INVITE_SUB_TRACK, font);
   // its capitals hang from the circle the line above stands on
-  const rSub = r + cap * fsSub;
-  if ((emSub * fsSub) / rSub > INVITE_SUB_SPAN) fsSub = (INVITE_SUB_SPAN * rSub) / emSub;
-  return { top: topLine, sub: { text: sub, fs: fsSub, r: r + cap * fsSub, span: (emSub * fsSub) / (r + cap * fsSub) } };
+  const subAt = (size: number) => ({ size, r: r + cap * size, span: (emSub * size) / (r + cap * size) });
+  let fsSub = Math.max(Math.min(px14, fs), fs * INVITE_SUB_RATIO);
+  if (subAt(fsSub).span > INVITE_SUB_SPAN) {
+    const leastSub = Math.max(Math.min(px14, fsSub), least * INVITE_SUB_RATIO);
+    // the size that fills 110 degrees (the radius grows a little with the size)
+    let fit = fsSub;
+    for (let k = 0; k < 4; k++) fit = (INVITE_SUB_SPAN * (r + cap * fit)) / emSub;
+    fsSub = Math.max(leastSub, Math.min(fsSub, fit));
+    if (subAt(fsSub).span > INVITE_SUB_SPAN_LONG) {
+      for (let k = 0; k < 4; k++) fsSub = (INVITE_SUB_SPAN_LONG * (r + cap * fsSub)) / emSub;
+    }
+  }
+  const s = subAt(fsSub);
+  return { top: topLine, sub: { text: sub, fs: s.size, r: s.r, span: s.span } };
 }
 
 /** A whole circle round the centre, from 6 o'clock (`over`: clockwise, its middle at 12) or from 12 (its middle at 6). */
