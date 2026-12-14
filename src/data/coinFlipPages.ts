@@ -4,8 +4,9 @@
 // hreflang cluster below.
 //
 // Every page says the same things as the English one: how the coin is drawn
-// (crypto.getRandomValues, 50/50), the 2025 study on real coins, what is kept
-// (the sound setting only). The names of the buttons quoted in the steps are
+// (crypto.getRandomValues, 50/50), the range a fair coin allows, the study of
+// 350,757 real flips, which side is which, and the questions people ask, in
+// their order (market study, C5). The names of the buttons quoted in the steps are
 // the ones the coin shows (components/CoinFlipperIsland.tsx).
 
 export type CoinLang = 'es' | 'pt' | 'de' | 'it';
@@ -27,7 +28,6 @@ export interface CoinPage {
   /** Words on the coin and around it. */
   heads: string;
   tails: string;
-  prompt: string;
   flipCta: string;
   resultTemplate: string;
   stepsTitle: string;
@@ -46,29 +46,30 @@ export interface CoinPage {
 }
 
 const SITE = 'https://realwheelpicker.com';
-const STUDY = 'href="https://doi.org/10.1080/01621459.2025.2516210" rel="noopener" hreflang="en"';
+// The study of 350,757 real flips and the model it tested (market study, C1).
+const STUDY = 'href="https://arxiv.org/abs/2310.04153" rel="noopener" hreflang="en"';
+const MODEL = 'href="https://www.stat.berkeley.edu/~aldous/157/Papers/diaconis_coinbias.pdf" rel="noopener" hreflang="en"';
 
 export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   es: {
     path: '/cara-o-cruz',
     locale: 'es_ES',
-    title: 'Cara o cruz online: lanza una moneda gratis',
-    description: 'Lanza una moneda online: cara o cruz en un toque, exactamente 50/50 gracias al generador criptográfico de tu navegador. Gratis, sin registro.',
+    title: 'Cara o cruz online: lanza una moneda, 50/50 exacto',
+    description: 'Lanza una moneda online con un toque: cara o cruz a 50/50 exacto, con tus rachas y el historial. Gratis, sin app, sin registro y sin apuestas.',
     h1: 'Cara o cruz online',
     sub: 'Exactamente 50/50, en un toque',
     homeLabel: 'Inicio',
     crumb: 'Cara o cruz',
     heads: 'CARA',
     tails: 'CRUZ',
-    prompt: '¿Cara o cruz?',
     flipCta: 'Lanzar la moneda',
     resultTemplate: '¡Ha salido {result}!',
     stepsTitle: 'Cómo jugar a cara o cruz online',
     steps: [
-      { title: 'Apuesta, si quieres', text: 'Antes de lanzar, elige Cara o Cruz en «Tu apuesta», o deja «Sin apuesta». El panel cuenta las apuestas que ganas.' },
-      { title: 'Toca la moneda', text: 'O pulsa el botón «Lanzar la moneda», o la barra espaciadora. La moneda se eleva del tapete, gira en el aire y cae en cara o en cruz.' },
-      { title: 'Lee el resultado', text: 'El lado que queda hacia arriba es el resultado. El panel muestra las caras, las cruces y la racha actual de tus últimos 24 lanzamientos.' },
-      { title: 'Vuelve a lanzar', text: 'Cada lanzamiento empieza de cero: la moneda no recuerda el anterior. «Empezar de nuevo» pone el contador a cero cuando quieras.' },
+      { title: 'Elige un lado, si quieres', text: 'Elige Cara o Cruz en «Tu elección», o deja «Sin elegir». El panel cuenta tus aciertos.' },
+      { title: 'Toca la moneda', text: 'O pulsa «Lanzar la moneda», o la barra espaciadora. Para 10, 100 o 1000 lanzamientos de golpe, usa «Varios lanzamientos de golpe».' },
+      { title: 'Mira el resultado', text: 'El lado que ha salido aparece en grande bajo la moneda, y la leyenda recuerda cuál es cara (el perfil) y cuál es cruz (el 1). El panel cuenta todos tus lanzamientos.' },
+      { title: 'Vuelve a lanzar o abre el laboratorio', text: 'Cada lanzamiento empieza de cero: la moneda no recuerda el anterior. El laboratorio, bajo la moneda, dibuja la frecuencia de caras y exporta la serie.' },
     ],
     factsTitle: 'Cómo funciona esta moneda',
     factsLede: 'Qué decide entre cara y cruz cuando tocas la moneda.',
@@ -82,21 +83,21 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { title: 'Saque inicial y campo', text: 'Quién saca, quién elige campo: el desempate clásico del deporte.' },
       { title: 'Dos buenas opciones', text: 'Pizza o hamburguesa, esta película o la otra: cuando las dos te valen, la moneda ahorra la discusión.' },
       { title: 'Juegos', text: 'Quién empieza, qué regla se aplica, quién elige la próxima partida.' },
-      { title: 'Clases de probabilidad', text: 'Proyecta la moneda y lánzala con la clase. El panel muestra la proporción de caras y cruces de los últimos 24 lanzamientos; apunta el total en la pizarra durante 100 lanzamientos y mira cómo se acerca al 50/50: la ley de los grandes números, en directo.' },
+      { title: 'Clases de probabilidad', text: 'Abre el laboratorio bajo la moneda: lanza 100 o 1000 veces, mira cómo la frecuencia de caras se estabiliza cerca de 0,5 dentro del intervalo del 95 % y descarga la serie en .csv. La ley de los grandes números, en directo.' },
     ],
-    realTitle: '¿Una moneda real es 50/50?',
+    realTitle: 'Una moneda real es casi 50/50',
     real: [
-      `Casi. En 2007, los matemáticos Persi Diaconis, Susan Holmes y Richard Montgomery mostraron que una moneda lanzada se bambolea en el aire, y que ese bamboleo debería hacerla caer del lado del que partió alrededor del 51\u00A0% de las veces. Un equipo dirigido por František Bartoš lo comprobó con 350.757 lanzamientos, hechos con monedas de 46 divisas: las monedas cayeron del lado de partida el 50,8\u00A0% de las veces. Cara y cruz, en cambio, salieron igual de a menudo. El estudio se publicó en 2025 en el <a ${STUDY}>Journal of the American Statistical Association</a>.`,
-      'Así que una moneda real es justa mientras nadie sepa qué lado estaba hacia arriba antes del lanzamiento. La moneda de esta página no tiene lado de partida ni bamboleo: cada resultado lo sortea el generador criptográfico de tu navegador, exactamente 50/50.',
+      `Casi. Una moneda lanzada cae un poco más a menudo del lado que estaba hacia arriba al empezar. František Bartoš y sus colegas lo midieron en 350.757 lanzamientos: alrededor del 50,8 % de las veces la moneda cayó de su lado inicial, como habían <a ${MODEL}>predicho</a> Persi Diaconis, Susan Holmes y Richard Montgomery (alrededor del 51 %). Las cifras vienen de su <a ${STUDY}>artículo</a>.`,
+      'No es una preferencia por cara o por cruz: si nadie sabe qué lado estaba arriba antes del lanzamiento, las dos siguen igualadas. La moneda de esta página no tiene lado inicial: cada resultado lo sortea el generador criptográfico de tu navegador, exactamente 50/50.',
     ],
     faqTitle: 'Preguntas sobre el cara o cruz',
     faq: [
-      { q: '¿Este cara o cruz online es aleatorio?', a: 'Sí. Cada lanzamiento se sortea con crypto.getRandomValues(), el generador aleatorio criptográfico de tu navegador: cara y cruz tienen exactamente un 50\u00A0% de probabilidad cada una, y nadie puede predecir el siguiente resultado.' },
-      { q: '¿Una moneda real es 50/50?', a: 'Casi. Una moneda lanzada se bambolea, y ese bamboleo la hace caer un poco más a menudo del lado del que partió: el 50,8\u00A0% de las veces en un estudio de 350.757 lanzamientos publicado en 2025. Cara y cruz, en cambio, salen igual de a menudo. Una moneda real es justa mientras nadie sepa qué lado estaba hacia arriba antes del lanzamiento.' },
-      { q: '¿Qué probabilidad hay de sacar tres caras seguidas?', a: 'Una entre ocho, es decir, el 12,5\u00A0%: cada lanzamiento es una posibilidad entre dos, y 1/2 × 1/2 × 1/2 = 1/8. Cinco caras seguidas, una posibilidad entre 32; diez seguidas, una entre 1.024.' },
-      { q: '¿Conviene echar a cara o cruz una decisión importante?', a: 'Puede ayudar. En un estudio del economista Steven Levitt, las personas que dudaban ante un gran cambio y a las que la moneda les dijo que lo hicieran lo hicieron más a menudo, y seis meses después decían ser más felices. Usa la moneda para desempatar entre dos opciones que te valen.' },
-      { q: '¿Es lo mismo que «cara o sello» o «águila o sol»?', a: 'Sí, es el mismo juego con otro nombre: «cara o cruz» en España, «cara o sello» en Chile, Colombia o Perú, «águila o sol» en México y «cara o ceca» en Argentina. En la moneda de esta página, la cara es el lado de la ruleta y la cruz, el del número 1.' },
-      { q: '¿Se guarda algo?', a: 'Solo tu ajuste de sonido, en tu navegador. Los lanzamientos no se guardan ni se envían a ningún sitio: recarga la página y el contador vuelve a cero.' },
+      { q: '¿Este cara o cruz online es de verdad 50/50? ¿Se puede trucar?', a: 'Sí, exactamente 50/50. Cada lanzamiento se sortea en tu dispositivo con crypto.getRandomValues(), el generador criptográfico de tu navegador: ningún ajuste favorece un lado y la moneda no recuerda el lanzamiento anterior. Para comprobarlo, lanza 100 o 1000 veces: el panel muestra el margen de una moneda justa (distribución binomial), donde caen al menos el 95 % de las series.' },
+      { q: '¿Una moneda real es 50/50?', a: 'Casi. Una moneda lanzada cae un poco más a menudo del lado que estaba hacia arriba al empezar: alrededor del 50,8 % de las veces en los 350.757 lanzamientos registrados por František Bartoš y sus colegas, cerca del 51 % que predijeron Diaconis, Holmes y Montgomery. No es una preferencia por cara o por cruz: si nadie sabe qué lado estaba arriba antes del lanzamiento, las dos siguen igualadas. La moneda de esta página no tiene lado inicial: es exactamente 50/50.' },
+      { q: '¿Qué probabilidad hay de sacar 5 o 10 caras seguidas?', a: 'Cinco caras seguidas a partir de ahora: una posibilidad entre 32 (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Diez seguidas: una entre 1024. En una serie larga, en cambio, las rachas son normales: en 100 lanzamientos, una racha de al menos 6 resultados iguales aparece unas 4 veces de cada 5, y una de al menos 7, más o menos la mitad de las veces. Después de 5 caras, la cara sigue teniendo una posibilidad entre 2: la moneda no tiene memoria.' },
+      { q: '¿Qué lado es cara y cuál es cruz?', a: 'La cara es el lado de la cabeza, la efigie; la cruz es el otro lado, el del valor. Las monedas de euro, según el BCE, tienen una cara común, con el valor, y una cara nacional, distinta en cada país: la nacional se toma por cara y la común por cruz. Es el mismo juego que «cara o sello» en Chile, Colombia o Perú, «águila o sol» en México y «cara o ceca» en Argentina. En la moneda de esta página, la cara muestra un perfil con corona de laurel y la cruz, el número 1, como indica la leyenda bajo la moneda.' },
+      { q: '¿Cómo echar a cara o cruz a distancia entre dos personas?', a: 'En una videollamada, comparte la pantalla: la otra persona pide cara o cruz antes de que toques la moneda y la ve caer. Una captura enviada después no prueba nada, porque se puede repetir hasta que salga lo que se quiere; sin pantalla compartida, que lance alguien de confianza para los dos.' },
+      { q: '¿Puedo lanzar 100 veces de golpe, o varias monedas?', a: 'Sí. En «Varios lanzamientos de golpe», elige 10, 100 o 1000: cada lanzamiento se sortea como uno suelto y el panel cuenta caras y cruces. Lanzar 100 monedas a la vez o una moneda 100 veces da lo mismo para el recuento: el número de caras sigue la misma distribución. El laboratorio, bajo la moneda, dibuja la frecuencia de caras y exporta la serie en .csv.' },
     ],
     linksTitle: 'Otras formas de decidir',
     links: [
@@ -112,23 +113,22 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   pt: {
     path: '/cara-ou-coroa',
     locale: 'pt_BR',
-    title: 'Cara ou coroa online: lance uma moeda grátis',
-    description: 'Lance uma moeda online: cara ou coroa em um toque, exatamente 50/50 graças ao gerador criptográfico do seu navegador. Grátis, sem cadastro.',
+    title: 'Cara ou coroa online: jogue uma moeda, 50/50 exato',
+    description: 'Jogue uma moeda online com um toque: cara ou coroa a 50/50 exato, com suas sequências e o histórico. Grátis, sem app, sem cadastro e sem apostas.',
     h1: 'Cara ou coroa online',
     sub: 'Exatamente 50/50, em um toque',
     homeLabel: 'Início',
     crumb: 'Cara ou coroa',
     heads: 'CARA',
     tails: 'COROA',
-    prompt: 'Cara ou coroa?',
     flipCta: 'Lançar a moeda',
     resultTemplate: 'Deu {result}!',
     stepsTitle: 'Como jogar cara ou coroa online',
     steps: [
-      { title: 'Aposte, se quiser', text: 'Antes de lançar, escolha Cara ou Coroa em “Sua aposta”, ou deixe em “Sem aposta”. O painel conta as apostas que você ganha.' },
-      { title: 'Toque na moeda', text: 'Ou no botão “Lançar a moeda”, ou aperte a barra de espaço. A moeda sai do feltro, gira no ar e cai em cara ou em coroa.' },
-      { title: 'Veja o resultado', text: 'O lado que fica para cima é o resultado. O painel mostra as caras, as coroas e a sequência atual nos seus últimos 24 lançamentos.' },
-      { title: 'Lance de novo', text: 'Cada lançamento começa do zero: a moeda não se lembra do anterior. “Recomeçar” zera o placar quando você quiser.' },
+      { title: 'Dê um palpite, se quiser', text: 'Escolha Cara ou Coroa em “Seu palpite”, ou deixe em “Sem palpite”. O painel conta os palpites certos.' },
+      { title: 'Toque na moeda', text: 'Ou no botão “Lançar a moeda”, ou aperte a barra de espaço. Para 10, 100 ou 1.000 lançamentos de uma vez, use “Vários lançamentos de uma vez”.' },
+      { title: 'Veja o resultado', text: 'O lado que caiu aparece em letras grandes embaixo da moeda, e a legenda lembra qual é a cara (o perfil) e qual é a coroa (o 1). O painel conta todos os seus lançamentos.' },
+      { title: 'Lance de novo ou abra o laboratório', text: 'Cada lançamento começa do zero: a moeda não se lembra do anterior. O laboratório, embaixo da moeda, desenha a frequência de caras e exporta a série.' },
     ],
     factsTitle: 'Como esta moeda funciona',
     factsLede: 'O que decide entre cara e coroa quando você toca na moeda.',
@@ -142,21 +142,21 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { title: 'Saída de bola e saque', text: 'Quem começa, quem saca, qual lado do campo: o desempate clássico do esporte.' },
       { title: 'Duas boas opções', text: 'Pizza ou hambúrguer, este filme ou aquele: quando os dois servem, a moeda poupa a discussão.' },
       { title: 'Jogos', text: 'Quem joga primeiro, qual regra vale, quem escolhe a próxima partida.' },
-      { title: 'Aulas de probabilidade', text: 'Projete a moeda e lance com a turma. O painel mostra a proporção de caras e coroas nos últimos 24 lançamentos; anote o total no quadro ao longo de 100 lançamentos e veja o resultado se aproximar de 50/50: a lei dos grandes números, ao vivo.' },
+      { title: 'Aulas de probabilidade', text: 'Abra o laboratório embaixo da moeda: lance 100 ou 1.000 vezes, veja a frequência de caras se estabilizar perto de 0,5 dentro do intervalo de 95% e baixe a série em .csv. A lei dos grandes números, ao vivo.' },
     ],
-    realTitle: 'Uma moeda de verdade é 50/50?',
+    realTitle: 'Uma moeda de verdade é quase 50/50',
     real: [
-      `Quase. Em 2007, os matemáticos Persi Diaconis, Susan Holmes e Richard Montgomery mostraram que uma moeda lançada oscila no ar, e que essa oscilação deveria fazê-la cair do lado em que começou cerca de 51% das vezes. Uma equipe liderada por František Bartoš testou a ideia com 350.757 lançamentos, feitos com moedas de 46 unidades monetárias diferentes: as moedas caíram do lado inicial em 50,8% das vezes. Já cara e coroa saíram com a mesma frequência. O estudo foi publicado em 2025 no <a ${STUDY}>Journal of the American Statistical Association</a>.`,
-      'Ou seja, uma moeda de verdade é justa desde que ninguém saiba qual lado estava para cima antes do lançamento. A moeda desta página não tem lado inicial nem oscilação: cada resultado é sorteado pelo gerador criptográfico do seu navegador, exatamente 50/50.',
+      `Quase. Uma moeda lançada cai um pouco mais vezes do lado que estava para cima no início. František Bartoš e colegas mediram isso em 350.757 lançamentos: cerca de 50,8% das vezes a moeda caiu do lado inicial, como Persi Diaconis, Susan Holmes e Richard Montgomery tinham <a ${MODEL}>previsto</a> (cerca de 51%). Os números vêm do <a ${STUDY}>artigo</a> deles.`,
+      'Não é uma preferência por cara ou por coroa: se ninguém sabe qual lado estava para cima antes do lançamento, os dois continuam empatados. A moeda desta página não tem lado inicial: cada resultado é sorteado pelo gerador criptográfico do seu navegador, exatamente 50/50.',
     ],
     faqTitle: 'Perguntas sobre o cara ou coroa',
     faq: [
-      { q: 'Este cara ou coroa online é aleatório?', a: 'Sim. Cada lançamento é sorteado com crypto.getRandomValues(), o gerador aleatório criptográfico do seu navegador: cara e coroa têm exatamente 50% de chance cada, e ninguém consegue prever o próximo resultado.' },
-      { q: 'Uma moeda de verdade é 50/50?', a: 'Quase. Uma moeda lançada oscila, e essa oscilação faz com que ela caia um pouco mais vezes do lado em que começou: 50,8% das vezes em um estudo com 350.757 lançamentos publicado em 2025. Já cara e coroa saem com a mesma frequência. Uma moeda de verdade é justa desde que ninguém saiba qual lado estava para cima antes do lançamento.' },
-      { q: 'Qual é a probabilidade de tirar três caras seguidas?', a: 'Uma em oito, ou 12,5%: cada lançamento é uma chance em duas, e 1/2 × 1/2 × 1/2 = 1/8. Cinco caras seguidas, uma chance em 32; dez seguidas, uma em 1.024.' },
-      { q: 'Vale decidir algo importante no cara ou coroa?', a: 'Pode ajudar. Em um estudo do economista Steven Levitt, pessoas em dúvida diante de uma grande mudança, a quem a moeda mandou mudar, mudaram com mais frequência e se diziam mais felizes seis meses depois. Use a moeda para desempatar entre duas opções que servem para você.' },
-      { q: 'Qual lado é a cara e qual é a coroa?', a: 'Na moeda desta página, a cara é o lado da roleta e a coroa é o lado do número 1. Nas moedas de verdade, a cara é o lado da efígie (o rosto) e a coroa é o lado do valor.' },
-      { q: 'Alguma coisa fica salva?', a: 'Só a sua preferência de som, no seu navegador. Os lançamentos não são salvos nem enviados: recarregue a página e o placar volta a zero.' },
+      { q: 'Este cara ou coroa online é mesmo 50/50? Dá para trapacear?', a: 'Sim, exatamente 50/50. Cada lançamento é sorteado no seu aparelho com crypto.getRandomValues(), o gerador criptográfico do seu navegador: nenhuma configuração favorece um lado, e a moeda não se lembra do lançamento anterior. Para conferir, lance 100 ou 1.000 vezes: o painel mostra a faixa de uma moeda honesta (distribuição binomial), onde caem pelo menos 95% das séries.' },
+      { q: 'Uma moeda de verdade é 50/50?', a: 'Quase. Uma moeda lançada cai um pouco mais vezes do lado que estava para cima no início: cerca de 50,8% das vezes nos 350.757 lançamentos registrados por František Bartoš e colegas, perto dos 51% previstos por Diaconis, Holmes e Montgomery. Não é uma preferência por cara ou por coroa: se ninguém sabe qual lado estava para cima antes do lançamento, os dois continuam empatados. A moeda desta página não tem lado inicial: é exatamente 50/50.' },
+      { q: 'Qual a chance de tirar 5 ou 10 caras seguidas?', a: 'Cinco caras seguidas a partir de agora: uma chance em 32 (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Dez seguidas: uma em 1.024. Numa série longa, porém, sequências são normais: em 100 lançamentos, uma sequência de pelo menos 6 resultados iguais aparece em cerca de 4 de cada 5 vezes, e uma de pelo menos 7, em mais ou menos metade das vezes. Depois de 5 caras, a cara continua com uma chance em 2: a moeda não tem memória.' },
+      { q: 'Qual lado é a cara e qual é a coroa?', a: 'A cara é o lado da efígie, o rosto; a coroa é o outro lado, o do valor. Na moeda desta página, a cara mostra um perfil com louros e a coroa mostra o número 1, como diz a legenda embaixo da moeda.' },
+      { q: 'Como tirar cara ou coroa a distância, entre duas pessoas?', a: 'Numa chamada de vídeo, compartilhe a tela: a outra pessoa escolhe cara ou coroa antes de você tocar na moeda e vê a moeda cair. Um print enviado depois não prova nada, porque dá para lançar de novo até sair o resultado desejado; sem tela compartilhada, peça a alguém de confiança dos dois que lance a moeda.' },
+      { q: 'Dá para lançar 100 vezes de uma vez, ou várias moedas?', a: 'Sim. Em “Vários lançamentos de uma vez”, escolha 10, 100 ou 1.000: cada lançamento é sorteado como um lançamento sozinho, e o painel conta caras e coroas. Lançar 100 moedas juntas ou uma moeda 100 vezes dá no mesmo para a contagem: o número de caras segue a mesma distribuição. O laboratório, embaixo da moeda, desenha a frequência de caras e exporta a série em .csv.' },
     ],
     linksTitle: 'Outras formas de decidir',
     links: [
@@ -172,23 +172,22 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   de: {
     path: '/kopf-oder-zahl',
     locale: 'de_DE',
-    title: 'Kopf oder Zahl online: Münze werfen, kostenlos',
-    description: 'Wirf online eine Münze: Kopf oder Zahl mit einem Klick, exakt 50/50 dank des kryptografischen Zufallsgenerators deines Browsers. Kostenlos, ohne Anmeldung.',
+    title: 'Kopf oder Zahl online: Münze werfen, exakt 50/50',
+    description: 'Wirf online eine Münze: Kopf oder Zahl mit einem Fingertipp, exakt 50/50, mit Serien und Verlauf. Kostenlos, ohne App, ohne Anmeldung, auch im Vollbild.',
     h1: 'Kopf oder Zahl online',
     sub: 'Exakt 50/50, mit einem Klick',
     homeLabel: 'Startseite',
     crumb: 'Kopf oder Zahl',
     heads: 'KOPF',
     tails: 'ZAHL',
-    prompt: 'Kopf oder Zahl?',
     flipCta: 'Münze werfen',
     resultTemplate: 'Es ist {result}!',
     stepsTitle: 'So wirfst du online eine Münze',
     steps: [
-      { title: 'Rate, wenn du magst', text: 'Wähle vor dem Wurf unter „Dein Tipp“ Kopf oder Zahl, oder lass „Kein Tipp“ stehen. Die Anzeige zählt deine richtigen Tipps.' },
-      { title: 'Klick auf die Münze', text: 'Oder auf den Knopf „Münze werfen“, oder drück die Leertaste. Die Münze hebt vom Filz ab, dreht sich in der Luft und landet auf Kopf oder Zahl.' },
-      { title: 'Lies das Ergebnis ab', text: 'Die Seite, die oben liegt, ist das Ergebnis. Die Anzeige zeigt Kopf, Zahl und die aktuelle Serie deiner letzten 24 Würfe.' },
-      { title: 'Wirf noch einmal', text: 'Jeder Wurf beginnt bei null: Die Münze erinnert sich nicht an den letzten. „Neu starten“ setzt den Zähler zurück, wann immer du willst.' },
+      { title: 'Tipp, wenn du magst', text: 'Wähle vor dem Wurf unter „Dein Tipp“ Kopf oder Zahl, oder lass „Kein Tipp“ stehen. Die Anzeige zählt deine richtigen Tipps.' },
+      { title: 'Klick auf die Münze', text: 'Oder auf „Münze werfen“, oder drück die Leertaste. Für 10, 100 oder 1.000 Würfe auf einmal gibt es „Viele Würfe auf einmal“.' },
+      { title: 'Lies das Ergebnis ab', text: 'Die gefallene Seite steht groß unter der Münze, und die Legende zeigt, welche Seite Kopf ist (das Profil) und welche Zahl (die 1). Die Anzeige zählt alle deine Würfe.' },
+      { title: 'Wirf noch einmal oder öffne das Labor', text: 'Jeder Wurf beginnt bei null: Die Münze erinnert sich nicht an den letzten. Das Münzlabor unter der Münze zeichnet die relative Häufigkeit von Kopf und exportiert die Serie.' },
     ],
     factsTitle: 'So funktioniert diese Münze',
     factsLede: 'Was über Kopf oder Zahl entscheidet, wenn du klickst.',
@@ -202,21 +201,21 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { title: 'Anstoß und Aufschlag', text: 'Wer anstößt, wer aufschlägt, wer welche Seite bekommt: der klassische Losentscheid im Sport.' },
       { title: 'Zwei gute Optionen', text: 'Pizza oder Burger, dieser Film oder der andere: Wenn beides passt, erspart die Münze die Diskussion.' },
       { title: 'Spiele', text: 'Wer anfängt, welche Regel gilt, wer das nächste Spiel aussucht.' },
-      { title: 'Stochastik im Unterricht', text: 'Projiziere die Münze und wirf sie mit der Klasse. Die Anzeige zeigt den Anteil von Kopf und Zahl in den letzten 24 Würfen; notiert die Summe über 100 Würfe an der Tafel und seht zu, wie sie sich 50/50 nähert: das Gesetz der großen Zahlen, live.' },
+      { title: 'Stochastik im Unterricht', text: 'Öffne das Münzlabor unter der Münze: Wirf 100- oder 1.000-mal, sieh zu, wie sich die relative Häufigkeit von Kopf im 95-%-Bereich bei 0,5 einpendelt, und lade die Serie als .csv herunter. Das Gesetz der großen Zahlen, live.' },
     ],
-    realTitle: 'Ist eine echte Münze 50/50?',
+    realTitle: 'Eine echte Münze ist fast 50/50',
     real: [
-      `Fast. 2007 zeigten die Mathematiker Persi Diaconis, Susan Holmes und Richard Montgomery, dass eine geworfene Münze in der Luft taumelt und deshalb in etwa 51\u00A0% der Fälle auf der Seite landen sollte, die beim Abwurf oben lag. Ein Team um František Bartoš hat das mit 350.757 Würfen überprüft, mit Münzen aus 46 Währungen: In 50,8\u00A0% der Fälle landeten die Münzen auf der Seite, die beim Abwurf oben lag. Kopf und Zahl selbst kamen gleich oft. Die Studie erschien 2025 im <a ${STUDY}>Journal of the American Statistical Association</a>.`,
-      'Eine echte Münze ist also fair, solange niemand weiß, welche Seite vor dem Wurf oben lag. Die Münze auf dieser Seite hat keine Ausgangslage und taumelt nicht: Jedes Ergebnis lost der kryptografische Zufallsgenerator deines Browsers aus, exakt 50/50.',
+      `Fast. Eine geworfene Münze landet etwas öfter auf der Seite, die beim Abwurf oben lag. František Bartoš und sein Team haben das an 350.757 Würfen gemessen: In etwa 50,8 % der Fälle landete die Münze auf ihrer Ausgangsseite, wie Persi Diaconis, Susan Holmes und Richard Montgomery <a ${MODEL}>vorhergesagt</a> hatten (etwa 51 %). Die Zahlen stammen aus ihrem <a ${STUDY}>Artikel</a>.`,
+      'Das ist keine Vorliebe für Kopf oder Zahl: Weiß niemand, welche Seite vor dem Wurf oben lag, bleiben beide gleich wahrscheinlich. Die Münze auf dieser Seite hat keine Ausgangsseite: Jedes Ergebnis lost der kryptografische Zufallsgenerator deines Browsers aus, exakt 50/50.',
     ],
     faqTitle: 'Fragen zum Münzwurf',
     faq: [
-      { q: 'Ist dieser Münzwurf wirklich zufällig?', a: 'Ja. Jeder Wurf wird mit crypto.getRandomValues() ausgelost, dem kryptografischen Zufallsgenerator deines Browsers: Kopf und Zahl haben jeweils exakt 50\u00A0% Chance, und niemand kann das nächste Ergebnis vorhersagen.' },
-      { q: 'Ist eine echte Münze 50/50?', a: 'Fast. Eine geworfene Münze taumelt und landet deshalb etwas öfter auf der Seite, die beim Abwurf oben lag: in 50,8\u00A0% der Fälle, so eine 2025 veröffentlichte Studie mit 350.757 Würfen. Kopf und Zahl selbst kommen gleich oft. Eine echte Münze ist fair, solange niemand weiß, welche Seite vor dem Wurf oben lag.' },
-      { q: 'Wie wahrscheinlich ist dreimal Kopf hintereinander?', a: 'Ein Achtel, also 12,5\u00A0%: Jeder Wurf hat eine Chance von 50\u00A0%, und 1/2 × 1/2 × 1/2 = 1/8. Fünfmal Kopf in Folge kommt in einem von 32 Fällen vor, zehnmal in Folge in einem von 1.024.' },
-      { q: 'Sollte ich eine große Entscheidung per Münzwurf treffen?', a: 'Es kann helfen. In einer Studie des Ökonomen Steven Levitt setzten Menschen, die vor einer großen Veränderung zögerten und denen die Münze dazu riet, diese häufiger um und waren ein halbes Jahr später nach eigenen Angaben glücklicher. Nimm die Münze, um zwischen zwei Optionen zu entscheiden, mit denen du beide leben könntest.' },
-      { q: 'Welche Seite ist Kopf, welche Zahl?', a: 'Auf dieser Münze ist Kopf die Seite mit dem Rad und Zahl die Seite mit der 1. Bei Euromünzen ist Zahl die gemeinsame Seite mit dem Wert; die nationale Seite gilt als Kopf, auch wenn sie keinen Kopf zeigt.' },
-      { q: 'Wird etwas gespeichert?', a: 'Nur deine Ton-Einstellung, in deinem Browser. Die Würfe werden weder gespeichert noch gesendet: Lade die Seite neu, und der Zähler beginnt wieder bei null.' },
+      { q: 'Ist dieser Münzwurf online wirklich 50/50? Kann man ihn manipulieren?', a: 'Ja, exakt 50/50. Jeder Wurf wird auf deinem Gerät mit crypto.getRandomValues() ausgelost, dem kryptografischen Zufallsgenerator deines Browsers: Keine Einstellung bevorzugt eine Seite, und die Münze erinnert sich nicht an den letzten Wurf. Zum Nachprüfen wirf 100- oder 1.000-mal: Die Anzeige zeigt den Bereich einer fairen Münze (Binomialverteilung), in dem mindestens 95 % der Serien landen.' },
+      { q: 'Ist eine echte Münze 50/50?', a: 'Fast. Eine geworfene Münze landet etwas öfter auf der Seite, die beim Abwurf oben lag: in etwa 50,8 % der 350.757 Würfe, die František Bartoš und sein Team aufgezeichnet haben, nahe an den 51 %, die Diaconis, Holmes und Montgomery vorhergesagt hatten. Das ist keine Vorliebe für Kopf oder Zahl: Weiß niemand, welche Seite vor dem Wurf oben lag, bleiben beide gleich wahrscheinlich. Die Münze auf dieser Seite hat keine Ausgangsseite: Sie wirft exakt 50/50.' },
+      { q: 'Wie wahrscheinlich ist 5- oder 10-mal Kopf in Folge?', a: 'Fünfmal Kopf in Folge ab jetzt: einmal in 32 Fällen (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Zehnmal in Folge: einmal in 1.024 Fällen. In einer langen Serie sind Serien dagegen normal: Bei 100 Würfen kommen mindestens 6 gleiche Ergebnisse hintereinander in etwa 4 von 5 Fällen vor, mindestens 7 in etwa der Hälfte der Fälle. Nach fünfmal Kopf liegt die Chance auf Kopf weiter bei 50 %: Die Münze hat kein Gedächtnis.' },
+      { q: 'Welche Seite ist Kopf, welche Zahl?', a: 'Kopf ist die Seite mit dem Kopf, dem Porträt; Zahl ist die Seite mit dem Wert. Euromünzen haben laut EZB eine gemeinsame Seite mit dem Wert und eine nationale Seite, die je nach Land anders aussieht: Die nationale Seite gilt als Kopf, auch wenn sie keinen Kopf zeigt, die gemeinsame als Zahl. Auf der Münze dieser Seite zeigt Kopf ein Profil mit Lorbeerkranz und Zahl die 1, wie die Legende unter der Münze zeigt.' },
+      { q: 'Wie werfen zwei Leute aus der Ferne fair eine Münze?', a: 'In einem Videoanruf teilst du deinen Bildschirm: Die andere Person sagt Kopf oder Zahl an, bevor du die Münze antippst, und sieht sie fallen. Ein nachträglich geschickter Screenshot beweist nichts, denn man kann so lange werfen, bis das Ergebnis passt; ohne geteilten Bildschirm wirft am besten jemand, dem ihr beide vertraut.' },
+      { q: 'Kann ich 100-mal auf einmal werfen, oder mehrere Münzen?', a: 'Ja. Wähle unter „Viele Würfe auf einmal“ 10, 100 oder 1.000: Jeder Wurf wird wie ein einzelner ausgelost, und die Anzeige zählt Kopf und Zahl. 100 Münzen auf einmal oder eine Münze 100-mal: Für die Zählung ist das dasselbe, denn wie oft Kopf fällt, folgt derselben Verteilung. Das Münzlabor unter der Münze zeichnet die relative Häufigkeit von Kopf und exportiert die Serie als .csv.' },
     ],
     linksTitle: 'Andere Wege zu entscheiden',
     links: [
@@ -232,23 +231,22 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   it: {
     path: '/testa-o-croce',
     locale: 'it_IT',
-    title: 'Testa o croce online: lancia una moneta gratis',
-    description: 'Lancia una moneta online: testa o croce con un tocco, esattamente 50/50 grazie al generatore crittografico del tuo browser. Gratis, senza registrazione.',
+    title: 'Testa o croce online: lancia una moneta, 50/50 esatto',
+    description: 'Lancia una moneta online con un tocco: testa o croce al 50/50 esatto, con le tue serie e lo storico. Gratis, senza app, senza registrazione.',
     h1: 'Testa o croce online',
     sub: 'Esattamente 50/50, con un tocco',
     homeLabel: 'Home',
     crumb: 'Testa o croce',
     heads: 'TESTA',
     tails: 'CROCE',
-    prompt: 'Testa o croce?',
     flipCta: 'Lancia la moneta',
     resultTemplate: 'È uscita {result}!',
     stepsTitle: 'Come giocare a testa o croce online',
     steps: [
       { title: 'Scegli, se vuoi', text: 'Prima del lancio, scegli Testa o Croce sotto «La tua scelta», oppure lascia «Nessuna scelta». Il pannello conta le scelte indovinate.' },
-      { title: 'Tocca la moneta', text: 'Oppure il pulsante «Lancia la moneta», o premi la barra spaziatrice. La moneta si stacca dal panno, ruota in aria e cade su testa o su croce.' },
-      { title: 'Leggi il risultato', text: 'Il lato rivolto verso l\'alto è il risultato. Il pannello mostra le teste, le croci e la serie in corso sugli ultimi 24 lanci.' },
-      { title: 'Lancia di nuovo', text: 'Ogni lancio riparte da zero: la moneta non ricorda quello precedente. «Ricomincia» azzera il conteggio quando vuoi.' },
+      { title: 'Tocca la moneta', text: 'Oppure il pulsante «Lancia la moneta», o la barra spaziatrice. Per 10, 100 o 1.000 lanci in una volta, usa «Tanti lanci in una volta».' },
+      { title: 'Leggi il risultato', text: 'Il lato uscito appare in grande sotto la moneta, e la legenda ricorda qual è la testa (il profilo) e qual è la croce (l\'1). Il pannello conta tutti i tuoi lanci.' },
+      { title: 'Rilancia o apri il laboratorio', text: 'Ogni lancio riparte da zero: la moneta non ricorda quello precedente. Il laboratorio, sotto la moneta, traccia la frequenza di testa ed esporta la serie.' },
     ],
     factsTitle: 'Come funziona questa moneta',
     factsLede: 'Che cosa decide tra testa e croce quando tocchi la moneta.',
@@ -262,21 +260,21 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { title: 'Calcio d\'inizio e servizio', text: 'Chi batte, chi serve, quale metà campo: lo spareggio classico dello sport.' },
       { title: 'Due buone opzioni', text: 'Pizza o hamburger, questo film o quell\'altro: quando vanno bene entrambi, la moneta evita la discussione.' },
       { title: 'Giochi', text: 'Chi gioca per primo, quale regola vale, chi sceglie la prossima partita.' },
-      { title: 'Lezioni di probabilità', text: 'Proietta la moneta e lanciala con la classe. Il pannello mostra la quota di teste e croci sugli ultimi 24 lanci; segnate il totale alla lavagna per 100 lanci e guardatelo avvicinarsi al 50/50: la legge dei grandi numeri, dal vivo.' },
+      { title: 'Lezioni di probabilità', text: 'Apri il laboratorio sotto la moneta: lancia 100 o 1.000 volte, guarda la frequenza di testa stabilizzarsi vicino a 0,5 dentro l\'intervallo al 95% e scarica la serie in .csv. La legge dei grandi numeri, dal vivo.' },
     ],
-    realTitle: 'Una moneta vera è 50/50?',
+    realTitle: 'Una moneta vera è quasi 50/50',
     real: [
-      `Quasi. Nel 2007 i matematici Persi Diaconis, Susan Holmes e Richard Montgomery hanno mostrato che una moneta lanciata oscilla in aria, e che questa oscillazione dovrebbe farla ricadere sul lato da cui è partita circa il 51% delle volte. Un gruppo guidato da František Bartoš lo ha verificato con 350.757 lanci, fatti con monete di 46 valute: le monete sono ricadute sul lato di partenza il 50,8% delle volte. Testa e croce, invece, sono uscite con la stessa frequenza. Lo studio è stato pubblicato nel 2025 sul <a ${STUDY}>Journal of the American Statistical Association</a>.`,
-      'Una moneta vera è quindi equa finché nessuno sa quale lato era rivolto verso l\'alto prima del lancio. La moneta di questa pagina non ha né lato di partenza né oscillazione: ogni risultato è estratto dal generatore crittografico del tuo browser, esattamente 50/50.',
+      `Quasi. Una moneta lanciata ricade un po' più spesso sul lato che era rivolto verso l'alto alla partenza. František Bartoš e i suoi colleghi lo hanno misurato su 350.757 lanci: circa il 50,8% delle volte la moneta è ricaduta sul lato di partenza, come avevano <a ${MODEL}>previsto</a> Persi Diaconis, Susan Holmes e Richard Montgomery (circa il 51%). I numeri vengono dal loro <a ${STUDY}>articolo</a>.`,
+      'Non è una preferenza per testa o per croce: se nessuno sa quale lato era in alto prima del lancio, le due restano alla pari. La moneta di questa pagina non ha un lato di partenza: ogni risultato è estratto dal generatore crittografico del tuo browser, esattamente 50/50.',
     ],
     faqTitle: 'Domande sul testa o croce',
     faq: [
-      { q: 'Questo testa o croce online è casuale?', a: 'Sì. Ogni lancio è estratto con crypto.getRandomValues(), il generatore casuale crittografico del tuo browser: testa e croce hanno ciascuna esattamente il 50% di probabilità, e nessuno può prevedere il risultato successivo.' },
-      { q: 'Una moneta vera è 50/50?', a: 'Quasi. Una moneta lanciata oscilla, e questa oscillazione la fa ricadere un po\' più spesso sul lato da cui è partita: il 50,8% delle volte in uno studio su 350.757 lanci pubblicato nel 2025. Testa e croce, invece, escono con la stessa frequenza. Una moneta vera è equa finché nessuno sa quale lato era rivolto verso l\'alto prima del lancio.' },
-      { q: 'Che probabilità c\'è di fare tre volte testa di fila?', a: 'Una su otto, cioè il 12,5%: ogni lancio è una possibilità su due, e 1/2 × 1/2 × 1/2 = 1/8. Cinque teste di fila, una possibilità su 32; dieci di fila, una su 1.024.' },
-      { q: 'Conviene affidare a testa o croce una decisione importante?', a: 'Può aiutare. In uno studio dell\'economista Steven Levitt, le persone indecise davanti a un grande cambiamento a cui la moneta diceva di farlo lo hanno fatto più spesso, e sei mesi dopo si dicevano più felici. Usa la moneta per scegliere tra due opzioni che ti vanno bene entrambe.' },
-      { q: 'Qual è la testa e qual è la croce?', a: 'Sulla moneta di questa pagina la testa è il lato con la ruota e la croce è il lato con il numero 1. Sulle monete in euro, la croce è la faccia comune con il valore e la testa è la faccia nazionale.' },
-      { q: 'Viene salvato qualcosa?', a: 'Solo la tua impostazione dell\'audio, nel tuo browser. I lanci non vengono salvati né inviati: ricarica la pagina e il conteggio riparte da zero.' },
+      { q: 'Questo testa o croce online è davvero 50/50? Si può truccare?', a: 'Sì, esattamente 50/50. Ogni lancio è estratto sul tuo dispositivo con crypto.getRandomValues(), il generatore crittografico del tuo browser: nessuna impostazione favorisce un lato, e la moneta non ricorda il lancio precedente. Per verificarlo, lancia 100 o 1.000 volte: il pannello mostra l\'intervallo di una moneta equa (distribuzione binomiale), in cui cade almeno il 95% delle serie.' },
+      { q: 'Una moneta vera è 50/50?', a: 'Quasi. Una moneta lanciata ricade un po\' più spesso sul lato che era in alto alla partenza: circa il 50,8% delle volte nei 350.757 lanci registrati da František Bartoš e colleghi, vicino al 51% previsto da Diaconis, Holmes e Montgomery. Non è una preferenza per testa o per croce: se nessuno sa quale lato era in alto prima del lancio, le due restano alla pari. La moneta di questa pagina non ha un lato di partenza: è esattamente 50/50.' },
+      { q: 'Che probabilità c\'è di fare 5 o 10 teste di fila?', a: 'Cinque teste di fila da adesso: una possibilità su 32 (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Dieci di fila: una su 1.024. In una serie lunga, invece, le serie sono normali: in 100 lanci, almeno 6 risultati uguali di fila capitano circa 4 volte su 5, almeno 7 circa una volta su 2. Dopo 5 teste, testa ha sempre una possibilità su 2: la moneta non ha memoria.' },
+      { q: 'Qual è la testa e qual è la croce?', a: 'La testa è il lato con la testa, l\'effigie; la croce è l\'altro lato, quello del valore. Le monete in euro, secondo la BCE, hanno una faccia comune, con il valore, e una faccia nazionale, diversa per ogni Paese: la nazionale vale come testa e la comune come croce. Sulla moneta di questa pagina la testa mostra un profilo con una corona d\'alloro e la croce il numero 1, come indica la legenda sotto la moneta.' },
+      { q: 'Come fare testa o croce a distanza, in due?', a: 'In videochiamata, condividi lo schermo: l\'altra persona sceglie testa o croce prima che tu tocchi la moneta e la vede cadere. Uno screenshot inviato dopo non prova nulla, perché si può rilanciare finché esce il risultato voluto; senza schermo condiviso, fate lanciare una persona di fiducia per entrambi.' },
+      { q: 'Posso lanciare 100 volte in una volta, o più monete?', a: 'Sì. In «Tanti lanci in una volta» scegli 10, 100 o 1.000: ogni lancio è estratto come un lancio singolo, e il pannello conta teste e croci. Lanciare 100 monete insieme o una moneta 100 volte è lo stesso per il conteggio: il numero di teste segue la stessa distribuzione. Il laboratorio, sotto la moneta, traccia la frequenza di testa ed esporta la serie in .csv.' },
     ],
     linksTitle: 'Altri modi per decidere',
     links: [

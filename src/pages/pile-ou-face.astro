@@ -5,6 +5,7 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import CoinFlipperIsland from '@/components/CoinFlipperIsland';
 // (the board left of the tool: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+import '@/styles/coin.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -14,16 +15,16 @@ import BandLinks from '@/components/bands/BandLinks.astro';
 import { COIN_HREFLANG } from '@/data/coinFlipPages';
 
 // Même outil et même grappe hreflang que /coin-flip (EN).
-const title = "Pile ou face en ligne : lancer une pièce, gratuit";
-const description = "Lancez une pièce en ligne : pile ou face d'un geste, exactement 50/50 grâce au générateur cryptographique de votre navigateur. Gratuit, sans inscription.";
+const title = "Pile ou face en ligne : lancez une pièce, 50/50 exact";
+const description = "Lancez une pièce en ligne d'un geste : pile ou face à 50/50 exact, avec vos séries et l'historique des lancers. Gratuit, sans appli, sans inscription.";
 const canonical = "/pile-ou-face";
 const locale = "fr_FR";
 
 const STEPS = [
-  { title: "Pariez, si vous voulez", text: "Avant le lancer, choisissez Face ou Pile sous « Ton pari », ou laissez « Sans pari ». Le panneau compte les paris gagnés." },
-  { title: "Touchez la pièce", text: "Ou le bouton « Lancer la pièce », ou appuyez sur Espace. La pièce quitte le tapis, tourne en l'air et retombe sur pile ou sur face." },
-  { title: "Lisez le résultat", text: "La face visible donne le résultat. Le panneau affiche les pile, les face et la série en cours sur vos 24 derniers lancers." },
-  { title: "Relancez", text: "Chaque lancer repart de zéro : la pièce ne se souvient pas du précédent. « Recommencer » remet le compteur à zéro quand vous voulez." },
+  { title: "Pariez, si vous voulez", text: "Choisissez Face ou Pile sous « Votre pari », ou laissez « Sans pari ». Le panneau compte les paris gagnés." },
+  { title: "Touchez la pièce", text: "Ou le bouton « Lancer la pièce », ou la touche Espace. Pour 10, 100 ou 1 000 lancers d'un coup, passez par « Plusieurs lancers d'un coup »." },
+  { title: "Lisez le résultat", text: "Le côté tombé s'affiche en grand sous la pièce, et la légende rappelle lequel est face (le profil) et lequel est pile (le 1). Le panneau compte tous vos lancers." },
+  { title: "Relancez, ou ouvrez le labo", text: "Chaque lancer repart de zéro : la pièce ne se souvient pas du précédent. Le labo, sous la pièce, trace la fréquence de face et exporte la série." },
 ];
 
 const FACTS = [
@@ -36,30 +37,35 @@ const USES = [
   { title: "Coup d'envoi et service", text: "Qui engage, qui sert, quel côté du terrain : le départage classique du sport." },
   { title: "Deux bonnes options", text: "Pizza ou burger, ce film ou l'autre : quand les deux vous conviennent, la pièce évite le débat." },
   { title: "Jeux", text: "Qui joue en premier, quelle règle s'applique, qui choisit la prochaine partie." },
-  { title: "Cours de probabilités", text: "Projetez la pièce et lancez-la avec la classe. Le panneau affiche la part de pile et de face sur les 24 derniers lancers ; notez le total au tableau sur 100 lancers et regardez-le se rapprocher de 50/50 : la loi des grands nombres, en direct." },
+  { title: "Cours de probabilités", text: "Ouvrez le labo sous la pièce : lancez 100 ou 1 000 fois, regardez la fréquence de face se stabiliser près de 0,5 dans l'intervalle de fluctuation, puis téléchargez la série en .csv. La loi des grands nombres, en direct." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions, those people
+// ask (market study, C5), in their order.
 const FAQ = [
   {
-    q: "Ce pile ou face en ligne est-il aléatoire ?",
-    a: "Oui. Chaque lancer est tiré avec crypto.getRandomValues(), le générateur aléatoire cryptographique de votre navigateur : pile et face ont chacun exactement 50 % de chances, et personne ne peut prévoir le lancer suivant.",
+    q: "Ce pile ou face en ligne est-il vraiment 50/50 ?",
+    a: "Oui, exactement. Chaque lancer est tiré sur votre appareil par crypto.getRandomValues(), le générateur cryptographique de votre navigateur : aucun réglage ne favorise un côté, et la pièce ne se souvient pas du lancer précédent. Pour le constater, lancez 100 ou 1 000 fois : le panneau affiche la fourchette d'une pièce équitable (loi binomiale), où tombent au moins 95 % des séries.",
   },
   {
-    q: "Une vraie pièce est-elle à 50/50 ?",
-    a: "Presque. Une pièce lancée oscille, et cette oscillation la fait retomber un peu plus souvent du côté où elle est partie : 50,8 % du temps dans une étude de 350 757 lancers publiée en 2025. Pile et face, eux, sortent aussi souvent l'un que l'autre. Une vraie pièce est équitable tant que personne ne sait quelle face était visible avant le lancer.",
+    q: "Avec une vraie pièce, pile ou face est-il vraiment 50/50 ?",
+    a: "Presque. Une pièce lancée retombe un peu plus souvent du côté qui était en haut au départ : environ 50,8 % du temps sur les 350 757 lancers enregistrés par František Bartoš et ses collègues, proche des 51 % prédits par Diaconis, Holmes et Montgomery. Ce n'est pas un penchant pour pile ou pour face : si personne ne sait quel côté était en haut avant le lancer, les deux restent à égalité. La pièce de cette page n'a pas de côté de départ : elle fait exactement 50/50.",
   },
   {
-    q: "Quelle est la probabilité de faire trois pile d'affilée ?",
-    a: "Une sur huit, soit 12,5 % : chaque lancer donne une chance sur deux, et 1/2 × 1/2 × 1/2 = 1/8. Cinq pile d'affilée, c'est une chance sur 32 ; dix d'affilée, une sur 1 024.",
+    q: "Quelle chance de faire 5 ou 10 face d'affilée ?",
+    a: "Cinq face d'affilée à partir de maintenant : une chance sur 32 (1/2 × 1/2 × 1/2 × 1/2 × 1/2). Dix d'affilée : une sur 1 024. Sur une longue série, en revanche, les séries sont normales : en 100 lancers, au moins 6 résultats identiques à la suite arrivent environ 4 fois sur 5, et au moins 7 environ une fois sur 2. Après 5 face, face a toujours une chance sur 2 : la pièce n'a pas de mémoire.",
   },
   {
-    q: "Faut-il tirer à pile ou face une grande décision ?",
-    a: "Cela peut aider. Dans une étude de l'économiste Steven Levitt, les personnes hésitant devant un grand changement à qui la pièce disait de le faire l'ont fait plus souvent, et se disaient plus heureuses six mois plus tard. Servez-vous de la pièce pour départager deux options qui vous conviennent toutes les deux.",
+    q: "Quel côté est pile, quel côté est face ?",
+    a: "Face, c'est le côté de la tête, l'effigie ; pile, c'est l'autre côté, celui de la valeur. Les pièces en euros ont, selon la BCE, une face commune, qui porte la valeur, et une face nationale, propre à chaque pays : on prend en général la face nationale pour face et la face commune pour pile. Sur la pièce de cette page, face montre un profil couronné de laurier et pile le chiffre 1, comme le rappelle la légende sous la pièce.",
   },
   {
-    q: "Quelque chose est-il enregistré ?",
-    a: "Seulement votre réglage du son, dans votre navigateur. Les lancers ne sont ni enregistrés ni envoyés : rechargez la page et le compteur repart de zéro.",
+    q: "Comment tirer à pile ou face à distance, à deux ?",
+    a: "En appel vidéo, partagez votre écran : l'autre annonce pile ou face avant que vous ne touchiez la pièce, puis la voit tomber. Une capture d'écran envoyée après coup ne prouve rien, car on peut relancer jusqu'au résultat voulu ; sans écran partagé, confiez le lancer à une personne en qui vous avez confiance tous les deux.",
+  },
+  {
+    q: "Peut-on lancer 100 fois d'un coup, ou plusieurs pièces ?",
+    a: "Oui. Sous « Plusieurs lancers d'un coup », choisissez 10, 100 ou 1 000 : chaque lancer est tiré comme un lancer seul, et le panneau compte pile et face. Lancer 100 pièces à la fois ou une pièce 100 fois revient au même pour le compte : le nombre de face suit la même loi. Le labo, sous la pièce, trace la fréquence de face et exporte la série en .csv.",
   },
 ];
 
@@ -119,7 +125,6 @@ const jsonLd = {
         client:load
         labelHeads="FACE"
         labelTails="PILE"
-        prompt="Pile ou face ?"
         flipCta="Lancer la pièce"
         resultTemplate="C'est {result} !"
         lang="fr"
@@ -136,11 +141,11 @@ const jsonLd = {
         />
         <BandFacts title="Quand tirer à pile ou face" items={USES} />
         <BandText
-          title={"Une vraie pièce, c'est 50/50 ?"}
+          title={"Une vraie pièce, c'est presque 50/50"}
           tint="jade"
           paragraphs={[
-            "Presque. En 2007, les mathématiciens Persi Diaconis, Susan Holmes et Richard Montgomery ont montré qu'une pièce lancée oscille en l'air, et que cette oscillation devrait la faire retomber du côté où elle est partie environ 51 % du temps. Une équipe menée par František Bartoš l'a vérifié avec 350 757 lancers, faits avec des pièces de 46 monnaies : les pièces sont retombées sur leur face de départ dans 50,8 % des cas. Pile et face, eux, sont sortis aussi souvent l'un que l'autre. L'étude a paru en 2025 dans le <a href=\"https://doi.org/10.1080/01621459.2025.2516210\" rel=\"noopener\" hreflang=\"en\">Journal of the American Statistical Association</a>.",
-            "Une vraie pièce est donc équitable tant que personne ne sait quelle face était visible avant le lancer. La pièce de cette page n'a ni face de départ ni oscillation : chaque résultat est tiré par le générateur cryptographique de votre navigateur, exactement 50/50.",
+            "Presque. Une pièce lancée retombe un peu plus souvent du côté qui était en haut au départ. František Bartoš et ses collègues l'ont mesuré sur 350 757 lancers : environ 50,8 % du temps, la pièce est retombée sur son côté de départ, comme l'avaient <a href=\"https://www.stat.berkeley.edu/~aldous/157/Papers/diaconis_coinbias.pdf\" rel=\"noopener\" hreflang=\"en\">prédit</a> Persi Diaconis, Susan Holmes et Richard Montgomery (environ 51 %). Les chiffres viennent de leur <a href=\"https://arxiv.org/abs/2310.04153\" rel=\"noopener\" hreflang=\"en\">article</a>.",
+            "Ce n'est pas un penchant pour pile ou pour face : si personne ne sait quel côté était en haut avant le lancer, les deux restent à égalité. La pièce de cette page n'a pas de côté de départ : chaque résultat est tiré par le générateur cryptographique de votre navigateur, exactement 50/50.",
           ]}
         />
         <BandFaq title="Questions sur le pile ou face" items={FAQ} />
