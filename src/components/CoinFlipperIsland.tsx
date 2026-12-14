@@ -369,7 +369,7 @@ const CoinFlipperIsland = ({
               {shown?.kind === "many" && shownBand && !flipping && (
                 <>
                   {/* a series: how many of each, and whether a fair coin does that */}
-                  <p className="cf-result-word is-many" style={{ "--cf-chars": manyWords(shown).length } as CSSProperties}>{manyWords(shown)}</p>
+                  <p className="cf-result-word is-many" data-count={shown.count} data-heads={shown.heads} style={{ "--cf-chars": manyWords(shown).length } as CSSProperties}>{manyWords(shown)}</p>
                   <p className={`cf-verdict ${inBand(shownBand, shown.heads) ? "is-fair" : "is-rare"}`}>
                     {ui.flips(shown.count, fmt(shown.count))} · {inBand(shownBand, shown.heads) ? ui.tagIn : ui.tagOut}
                   </p>
@@ -420,13 +420,13 @@ const CoinFlipperIsland = ({
               </div>
             </div>
 
-            <div className="cf-stats">
+            <div className="cf-stats" data-total={total} data-heads={heads}>
               <div className="cf-count"><span className="cf-dot is-heads" aria-hidden="true" />{title("heads")}<strong>{fmtB(heads)}</strong><em>{pct(heads)}{percent}</em></div>
               <div className="cf-count"><span className="cf-dot is-tails" aria-hidden="true" />{title("tails")}<strong>{fmtB(tails)}</strong><em>{pct(tails)}{percent}</em></div>
               {/* the share of heads; from 10 flips on, the range a fair coin allows */}
               <div className="cf-meter" aria-hidden="true">
                 <div className="cf-bar"><i style={{ width: `${total ? (100 * heads) / total : 50}%` }} /></div>
-                {band && <span className="cf-band" style={{ left: `${(100 * band.lo) / total}%`, width: `${(100 * (band.hi - band.lo)) / total}%` }} />}
+                {band && <span className="cf-band" data-lo={band.lo} data-hi={band.hi} style={{ left: `${(100 * band.lo) / total}%`, width: `${(100 * (band.hi - band.lo)) / total}%` }} />}
               </div>
               <p className="cf-meta">
                 {ui.flips(total, fmt(total))}

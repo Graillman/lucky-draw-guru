@@ -174,7 +174,7 @@ export default function CoinLab(p: Props) {
   };
 
   return (
-    <section className="cf-lab" id={p.id} aria-labelledby={`${p.id}-title`}>
+    <section className="cf-lab" id={p.id} aria-labelledby={`${p.id}-title`} data-total={total} data-heads={heads}>
       <div className="cf-lab-head">
         <div>
           <h2 className="cf-lab-title" id={`${p.id}-title`} ref={p.titleRef} tabIndex={-1}>
