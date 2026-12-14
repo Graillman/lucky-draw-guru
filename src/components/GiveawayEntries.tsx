@@ -176,13 +176,17 @@ export function useGiveawayEntries(o: {
     const pastedKeys = new Set(pasted.map((p) => accountKey(p.pseudo)));
     const added = next.filter((p) => !was.has(accountKey(p.pseudo)));
     const gone = written.current.filter((k) => !now.has(k));
+    const own = [...src.own.filter((p) => now.has(accountKey(p.pseudo))), ...added];
+    const handOut = [...src.handOut, ...gone.filter((k) => pastedKeys.has(k))];
+    // The box keeps what the host typed, in their order: the list the paste and
+    // the rules would now give is marked as written, so it is not written over
+    // the box (a name typed at the end would jump to the top under the cursor).
+    const ownKeys = new Set(own.map((p) => accountKey(p.pseudo)));
+    const outKeys = new Set(handOut);
+    const would = [...own, ...pasted.filter((p) => !ownKeys.has(accountKey(p.pseudo)) && !outKeys.has(accountKey(p.pseudo)))];
     written.current = nextKeys;
-    writtenKey.current = next.map((p) => `${p.pseudo}\u0000${p.weight}`).join("\n");
-    setSrc({
-      ...src,
-      own: [...src.own.filter((p) => now.has(accountKey(p.pseudo))), ...added],
-      handOut: [...src.handOut, ...gone.filter((k) => pastedKeys.has(k))],
-    });
+    writtenKey.current = would.map((p) => `${p.pseudo}\u0000${p.weight}`).join("\n");
+    setSrc({ ...src, own, handOut });
   }, [src, pasted]);
 
   const undo = () => {

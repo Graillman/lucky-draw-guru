@@ -631,7 +631,9 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
   // After a replacement (giveaway pages; no ticket) the wheel keeps the slices it
   // drew from, its new winner under the pointer, until the list changes or the next spin.
   const [holdReplace, setHoldReplace] = useState(false);
-  useEffect(() => { setHoldReplace(false); }, [eligible]);
+  // (by its content: `eligible` is a new array on each render of a page without classes)
+  const eligibleKey = eligible.map((p) => `${p.pseudo}\u0000${p.weight}`).join("\n");
+  useEffect(() => { setHoldReplace(false); }, [eligibleKey]);
   const shown = draw && (isSpinning || countdown !== null || ticketOpen || (holdReplace && !!draw.replace)) ? draw : null;
   const liveWheel = eligible.length > 0 ? eligible : outCount > 0 || cls.active ? BLANK_WHEEL : pageDefaults;
   const wheelList = shown ? shown.list : liveWheel;

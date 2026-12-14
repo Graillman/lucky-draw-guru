@@ -49,6 +49,7 @@ const WORDS = {
     cleared: 'Results cleared.', results: 'Results', draw: (n) => `Draw ${n}`, fromBackup: 'backup 1', redraw: (n) => `drawn from the ${n} remaining entries`,
     csvHead: ['Draw', 'Date', 'Time', 'Account', 'Comment', 'Role', 'Note', 'Entries on the wheel'], sep: ',', csvOut: 'disqualified', csvReplaces: 'replaces',
     announce: 'Congratulations to our winners', backupsLine: 'Backups, in order', rulesOn: '1 on',
+    plusOwn: (n) => `+ ${n} from your list`, byHand: (n) => `${n} removed by hand`,
   },
   fr: {
     unit: '30 commentaires', on: (n) => `${n} sur la roue`, dupes: '3 doublons fusionnés', bots: (n) => (n > 1 ? `${n} ressemblent à des robots` : `${n} ressemble à un robot`),
@@ -57,6 +58,7 @@ const WORDS = {
     cleared: 'Résultats effacés.', results: 'Résultats', draw: (n) => `Tirage ${n}`, fromBackup: 'suppléant 1', redraw: (n) => `tiré parmi les ${n} participations restantes`,
     csvHead: ['Tirage', 'Date', 'Heure', 'Compte', 'Commentaire', 'Rôle', 'Note', 'Participations sur la roue'], sep: ';', csvOut: 'disqualifié', csvReplaces: 'remplace',
     announce: 'Félicitations à nos gagnants', backupsLine: 'Suppléants, dans l’ordre', rulesOn: '1 active',
+    plusOwn: (n) => `+ ${n} de votre liste`, byHand: (n) => `${n} ${n > 1 ? 'retirés' : 'retiré'} à la main`,
   },
 };
 const PAGE = {
@@ -196,6 +198,22 @@ for (const route of routes) {
     await paste(p, page.paste());
     f = await funnel(p);
     ok(f.line.endsWith(W.on(24)) && f.why.includes(W.bots(2)), 'the paste again: 24 on the wheel (the bots set aside again)', f.line);
+    // by hand: a name typed at the end stays where it was typed; a name deleted is counted
+    const list = p.locator('.ws-panel section.ws-fill textarea').first();
+    await list.click();
+    await p.keyboard.press('ControlOrMeta+End');
+    await p.keyboard.type('\n@newfan');
+    await p.waitForTimeout(300);
+    const typed = await p.evaluate(() => document.querySelector('.ws-panel section.ws-fill textarea').value.split('\n').filter(Boolean));
+    f = await funnel(p);
+    ok(typed[typed.length - 1] === '@newfan' && typed.length === 25 && f.line.includes(W.plusOwn(1)), 'a name typed after the paste stays at the end, and the line counts it', `${typed.slice(-2).join(' ')} | ${f.line}`);
+    await list.fill(typed.filter((l) => l !== '@peter').join('\n'));
+    await p.waitForTimeout(300);
+    f = await funnel(p);
+    ok(f.line.includes(W.on(23)) && f.why.includes(W.byHand(1)) && (await headCount(p)) === 24, 'a name deleted by hand: 23 from the paste on the wheel, "1 removed by hand"', `${f.line} | ${f.why}`);
+    await paste(p, page.paste());
+    f = await funnel(p);
+    ok(f.line.endsWith(W.on(24)) && !f.why.includes(W.byHand(1)) && (await headCount(p)) === 24, 'a paste over the whole list starts again: 24', f.line);
 
     console.log('4. Two draws');
     await click(p, '[aria-labelledby="winners-count-label"] button:last-of-type');
