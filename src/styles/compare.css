@@ -202,3 +202,17 @@
 @media (min-width: 1024px) {
   #choose > .facts { --cols: 2; }
 }
+
+/* The call to action under the two short answers: the reader came for a wheel, so it is one click away. */
+.cmp-hero > p.cmp-cta-row { margin: 1.25rem auto 0; max-width: none; text-align: center; }
+.cmp-cta {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 46px; padding: 0.7rem 1.45rem;
+  border-radius: 999px; background: hsl(var(--foreground)); color: hsl(var(--background));
+  font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none;
+  box-shadow: 0 10px 24px -14px rgb(23 23 31 / 0.6); transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cmp-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgb(23 23 31 / 0.7); }
+.cmp-cta:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+.cmp-cta > span { transition: transform 0.15s ease; }
+.cmp-cta:hover > span { transform: translateX(2px); }
+@media (prefers-reduced-motion: reduce) { .cmp-cta, .cmp-cta > span { transition: none; } .cmp-cta:hover, .cmp-cta:hover > span { transform: none; } }

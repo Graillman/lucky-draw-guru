@@ -37,6 +37,9 @@ export interface ComparePageText {
   /** The answer in two lines: when to take each wheel. */
   short: { won: [string, string]; us: [string, string] };
   disclosure: string;
+  /** The main call to action under the two short answers: the language's home wheel. */
+  cta: string;
+  ctaHref: string;
   tableTitle: string;
   tableLede: string;
   cols: { feature: string; us: string; usSub: string; won: string; wonSub: string; pw: string; pwSub: string };
@@ -87,6 +90,8 @@ const en: ComparePageText = {
     us: ['Take Real Wheel Picker for', 'percentage wheels with limited prizes, classes that take turns, giveaways drawn from comments, private Secret Santa links, draws anyone can check.'],
   },
   disclosure: 'We make Real Wheel Picker. What this page says about the other two comes from their own pages, as of December 2026.',
+  cta: 'Spin the wheel now',
+  ctaHref: '/',
   tableTitle: 'The three wheels side by side',
   tableLede: 'As of December 2026. “Not described” means the tool’s own pages do not describe it: it may still exist.',
   cols: {
@@ -221,6 +226,8 @@ const fr: ComparePageText = frenchSpaces({
     us: ['Prenez Real Wheel Picker pour', 'une roue avec pourcentages et lots limités, des classes où chacun passe à son tour, un tirage parmi des commentaires, des liens Secret Santa privés, un tirage que chacun peut vérifier.'],
   },
   disclosure: 'Real Wheel Picker, c’est nous. Ce que cette page dit des deux autres vient de leurs propres pages, en décembre 2026.',
+  cta: 'Lancer la roue maintenant',
+  ctaHref: '/tirage-au-sort',
   tableTitle: 'Les trois roues côte à côte',
   tableLede: 'En décembre 2026. « Non décrit » signifie que les pages de l’outil n’en parlent pas : la fonction peut tout de même exister.',
   cols: {
@@ -342,6 +349,8 @@ const es: ComparePageText = {
     us: ['Elige Real Wheel Picker para', 'ruletas con porcentajes y premios limitados, clases en las que todos tienen su turno, sorteos entre comentarios, enlaces privados de amigo invisible, sorteos que cualquiera puede comprobar.'],
   },
   disclosure: 'Real Wheel Picker es nuestro. Lo que esta página dice de los otros dos sale de sus propias páginas, en diciembre de 2026.',
+  cta: 'Girar la ruleta ahora',
+  ctaHref: '/sorteo-online',
   tableTitle: 'Las tres ruletas, frente a frente',
   tableLede: 'En diciembre de 2026. «No descrito» significa que las páginas de la herramienta no lo mencionan: puede existir igualmente.',
   cols: {
@@ -463,6 +472,8 @@ const de: ComparePageText = {
     us: ['Nimm Real Wheel Picker für', 'Glücksräder mit Prozenten und begrenzten Preisen, Klassen, in denen jeder drankommt, Auslosungen aus Kommentaren, private Wichtel-Links, Ziehungen, die jeder prüfen kann.'],
   },
   disclosure: 'Real Wheel Picker ist unser Projekt. Was diese Seite über die beiden anderen sagt, stammt von deren eigenen Seiten, Stand Dezember 2026.',
+  cta: 'Jetzt das Rad drehen',
+  ctaHref: '/zufallsgenerator',
   tableTitle: 'Die drei Räder im Vergleich',
   tableLede: 'Stand Dezember 2026. „Nicht beschrieben“ heißt: Die Seiten des Tools erwähnen es nicht – es kann trotzdem existieren.',
   cols: {
@@ -584,6 +595,8 @@ const pt: ComparePageText = {
     us: ['Escolha o Real Wheel Picker para', 'roletas com porcentagens e prêmios limitados, turmas em que todos têm a sua vez, sorteios entre comentários, links privados de amigo secreto, sorteios que qualquer um pode conferir.'],
   },
   disclosure: 'O Real Wheel Picker é nosso. O que esta página diz dos outros dois vem das próprias páginas deles, em dezembro de 2026.',
+  cta: 'Girar a roleta agora',
+  ctaHref: '/sorteio-online',
   tableTitle: 'As três roletas lado a lado',
   tableLede: 'Em dezembro de 2026. “Não descrito” significa que as páginas da ferramenta não falam disso: o recurso pode existir mesmo assim.',
   cols: {
@@ -705,6 +718,8 @@ const it: ComparePageText = {
     us: ['Scegli Real Wheel Picker per', 'ruote con percentuali e premi limitati, classi in cui ognuno ha il suo turno, estrazioni tra i commenti, link privati per il Babbo Natale segreto, estrazioni che chiunque può verificare.'],
   },
   disclosure: 'Real Wheel Picker è nostro. Ciò che questa pagina dice degli altri due viene dalle loro stesse pagine, a dicembre 2026.',
+  cta: 'Gira la ruota ora',
+  ctaHref: '/sorteggio-online',
   tableTitle: 'Le tre ruote a confronto',
   tableLede: 'A dicembre 2026. «Non descritto» significa che le pagine dello strumento non ne parlano: la funzione può comunque esistere.',
   cols: {
