@@ -32,22 +32,22 @@ const STEPS = [
   },
   {
     title: "Set your rules and spin",
-    text: "Tagged friends required, a required word, one entry per account or per comment, accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
+    text: "Under Entry rules: tagged friends required, a required word, entries per person; then accounts to exclude, winners and backups. Then spin, and record your screen if you want to post the draw.",
   },
 ];
 
 const RULES = [
   {
     title: "One account, one entry",
-    text: "Someone who commented five times is in the draw once. If your rules give one chance per comment, turn on Each comment is an entry: that account gets a bigger slice of the wheel.",
+    text: "Someone who commented five times is in the draw once. If your rules give one chance per comment, set Entries per person to One per comment, under Entry rules: that account gets a bigger slice of the wheel.",
   },
   {
     title: "Tagged friends, counted for you",
-    text: "Set Tagged friends required to 1, 2 or 3 and comments that tag fewer accounts are set aside. Tagging yourself or the account that posted does not count.",
+    text: "Set Tagged friends required, under Entry rules, to 1, 2 or 3: comments that tag fewer accounts are set aside, and the line under the list says how many. Tagging yourself or the account that posted does not count.",
   },
   {
     title: "Your own post is not an entry",
-    text: "The account that published the post is left out automatically. You can put it back in one click.",
+    text: "The account that published the post is left out automatically. To put it back, open “See who was set aside” under the list.",
   },
   {
     title: "Follows and likes are yours to check",
@@ -61,35 +61,31 @@ const ANNOUNCE = [
   "For a prize of real value, press <em>Use the official draw</em> (under the results on a computer, under the options on a phone): the same list goes to a draw whose fingerprint is shown before the spin, with a certificate link anyone can check. Its public proof page, which stores the draw on realwheelpicker.com, is optional. Rules, proof and announcement are covered step by step in <a href=\"/how-to-pick-a-random-winner\">how to pick a random winner</a>.",
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I get the comments of my Instagram post?",
-    a: "Drag the Instagram comments button to your bookmarks bar, open your post on instagram.com on a computer and click the bookmark: it loads every comment and opens this picker with them. When you are logged out, you can also copy the post page (Ctrl+A, Ctrl+C) and paste it into the box.",
+    q: "How do I pick a random winner from my Instagram comments?",
+    a: "Use the Instagram comments bookmark under the wheel: on a computer, open your post on instagram.com and click it; it loads every comment and opens this picker with them. Logged out, you can also copy the post page (Ctrl+A, Ctrl+C) and paste it into the list. Commenters are found and counted once, your own account and suspected bots set aside, with the reasons under the list. Then set your rules (tagged friends, a required word, entries per person), the winners and backups, and spin.",
   },
   {
-    q: "Does it work whatever language my Instagram is in?",
-    a: "Yes. The picker reads how the page is laid out, not its words, so it works with Instagram in English, French, Spanish or any other language.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Post it as a Story or a Reel with a recording of the spin. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Can I require participants to tag friends?",
-    a: "Yes. Set Tagged friends required to the number in your rules. Comments that tag fewer other accounts are set aside, and the summary under the box says how many.",
+    q: "Do I have to log in to Instagram or give access to my account?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The bookmark reads only the post page you have open and hands the comments to this page, nowhere else. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Can each comment count as an entry?",
-    a: "Yes, turn on Each comment is an entry. Someone who commented three times then has three times the chances of someone who commented once, and the wheel shows it with a bigger slice.",
+    q: "Why can't I just paste the link to my post?",
+    a: "Instagram gives a post's comments to other apps only through a signed-in business or creator account, and not always all of them. This picker needs neither: the bookmark reads the comments from the post page, in your own browser, whatever language your Instagram is in.",
   },
   {
-    q: "My post has hundreds of comments. Are they all included?",
-    a: "The bookmark scrolls the comments and presses Load more until no new comment appears, for up to about a minute and a half, and shows the count as it goes. Click it again if your post has more: comments already received are ignored.",
+    q: "What rules must an Instagram giveaway follow?",
+    a: "Instagram's <a href=\"https://help.instagram.com/179379842258600\" rel=\"noopener\">promotion guidelines</a> make you responsible for the official rules, and ask for a complete release of Instagram by each entrant and a line saying that Instagram does not sponsor or run your giveaway. You also follow the law where you run it. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a text to adapt. Follows and likes are yours to check: comments do not show them.",
   },
   {
-    q: "Do I need to give access to my Instagram account?",
-    a: "No. You do not sign in anywhere and nothing is sent to Instagram. The bookmark reads the post page you already have open, and the comments stay in your browser.",
-  },
-  {
-    q: "How do I show the draw was fair?",
-    a: "Record your screen while the wheel spins and post the video as a Story or a Reel. The result shows the date, the time and the number of entries.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Send the winner a message with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 

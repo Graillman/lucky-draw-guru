@@ -50,27 +50,27 @@ const USES = [
   { title: "Local businesses", text: "A café or a shop thanking the customers who follow it on Snapchat." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I collect Snapchat giveaway entries?",
-    a: "Ask followers to send you a snap or reply to your Story to enter. Note their usernames as they come in, then paste the list into the picker.",
+    q: "How do I pick a random winner on Snapchat?",
+    a: "Ask followers to reply to your Story or send a snap to enter, note each username as it comes in, and paste the list here when the entry period closes. Repeats are merged, with the count under the list. Set the winners and backups, start a screen recording and spin.",
   },
   {
-    q: "Can I pick multiple winners?",
-    a: "Yes. Set the number of winners before you spin and they are drawn together, each a different person; add backups if you want replacements ready. You can also draw one at a time with Remove Winner & Re-spin.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Post the recording of the spin to your Story. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "How do I prove the winner was picked fairly?",
-    a: "Screen-record the spin on your phone or computer and post the video to your Snapchat Story. The wheel animation shows the result was random, and the result ticket shows the date, the time and the number of entries.",
+    q: "Do you store my follower list? Is it safe?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Is the selection random?",
-    a: "Yes. Each draw uses crypto.getRandomValues(), the cryptographic random generator built into your browser. Every participant has exactly the same chance of winning.",
+    q: "What rules should a Snapchat giveaway follow?",
+    a: "Announce them with the giveaway: the prize, how to enter, the end date and when you will draw. Note usernames rather than display names, which several people can share. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a full text to adapt.",
   },
   {
-    q: "Do you store my follower list?",
-    a: "Only if you share the wheel. Otherwise the list stays in your browser, saved on this device so it is still there next time. Share keeps a copy behind a short link so the people you send it to can open the same wheel, and also offers a link that stores nothing.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Send the winner a snap with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 

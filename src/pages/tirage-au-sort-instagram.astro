@@ -28,13 +28,13 @@ const bookmark = igBookmarklet("fr");
 const STEPS = [
   { title: "Installez le favori, une seule fois", text: "Faites glisser le bouton « Commentaires Instagram » ci-dessus dans la barre de favoris de votre navigateur. Il y reste pour vos prochains concours." },
   { title: "Cliquez dessus sur votre publication", text: "Ouvrez la publication du concours sur instagram.com, sur un ordinateur, et cliquez sur le favori. Il charge tous les commentaires, puis ouvre cette page avec tous les comptes." },
-  { title: "Réglez vos règles et lancez", text: "Amis à identifier, mot obligatoire, une chance par compte ou par commentaire, comptes à exclure, gagnants et suppléants. Lancez ensuite la roue, et filmez votre écran si vous voulez publier le tirage." },
+  { title: "Réglez vos règles et lancez", text: "Dans Règles de participation : amis à identifier, mot obligatoire, chances par personne ; puis comptes à exclure, gagnants et suppléants. Lancez ensuite la roue, et filmez votre écran si vous voulez publier le tirage." },
 ];
 
 const RULES = [
-  { title: "Un compte, une chance", text: "Une personne qui a commenté cinq fois est dans le tirage une seule fois. Si votre règlement donne une chance par commentaire, activez « Une chance par commentaire » : ce compte obtient une part plus grande de la roue." },
-  { title: "Les amis identifiés, comptés pour vous", text: "Réglez « Amis à identifier » sur le nombre prévu par votre règlement : les commentaires qui identifient moins de comptes sont mis de côté. S'identifier soi-même ou identifier le compte qui a publié ne compte pas." },
-  { title: "Votre propre publication n'est pas une participation", text: "Le compte qui a publié est laissé de côté automatiquement. Vous pouvez le remettre en un clic." },
+  { title: "Un compte, une chance", text: "Une personne qui a commenté cinq fois est dans le tirage une seule fois. Si votre règlement donne une chance par commentaire, réglez « Chances par personne » sur « Une par commentaire », dans Règles de participation : ce compte obtient une part plus grande de la roue." },
+  { title: "Les amis identifiés, comptés pour vous", text: "Réglez « Amis à identifier », dans Règles de participation, sur le nombre prévu par votre règlement : les commentaires qui identifient moins de comptes sont mis de côté. S'identifier soi-même ou identifier le compte qui a publié ne compte pas." },
+  { title: "Votre propre publication n'est pas une participation", text: "Le compte qui a publié est laissé de côté automatiquement. Pour le remettre, ouvrez « Voir qui a été mis de côté » sous la liste." },
   { title: "Abonnements et mentions J'aime : à vérifier vous-même", text: "Les commentaires ne disent pas qui vous suit ni qui a aimé la publication. Vérifiez ces conditions pour le gagnant avant de l'annoncer, et passez au premier suppléant si besoin." },
 ];
 
@@ -44,16 +44,32 @@ const ANNOUNCE = [
   "Pour un lot de valeur, cliquez sur <em>Passez au tirage officiel</em> (sous les résultats sur ordinateur, sous les options sur téléphone) : la même liste part vers un tirage dont l’empreinte s’affiche avant le lancer, avec un lien de certificat que chacun peut vérifier. Sa page de preuve publique, qui enregistre le tirage sur realwheelpicker.com, est facultative. Règlement, preuve et règles françaises des jeux-concours sont détaillés dans <a href=\"/comment-faire-un-tirage-au-sort\">comment faire un tirage au sort</a>.",
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
-  { q: "Comment faire un tirage au sort Instagram gratuit ?", a: "Faites glisser le bouton « Commentaires Instagram » dans votre barre de favoris, ouvrez votre publication sur instagram.com sur un ordinateur et cliquez sur le favori : il charge tous les commentaires et ouvre cette page avec eux. Réglez vos règles, puis lancez la roue. C'est gratuit et sans inscription." },
-  { q: "Faut-il connecter son compte Instagram ?", a: "Non. Vous ne vous connectez nulle part et rien n'est envoyé à Instagram. Le favori lit la page de la publication que vous avez déjà ouverte, et les commentaires restent dans votre navigateur." },
-  { q: "Peut-on exiger que les participants identifient des amis ?", a: "Oui. Réglez « Amis à identifier » sur le nombre prévu par votre règlement. Les commentaires qui identifient moins d'autres comptes sont mis de côté, et le résumé sous la liste indique combien." },
-  { q: "Chaque commentaire peut-il compter comme une chance ?", a: "Oui, activez « Une chance par commentaire ». Une personne qui a commenté trois fois a alors trois fois plus de chances qu'une personne qui a commenté une fois, et la roue le montre par une part plus grande." },
-  { q: "Ma publication a des centaines de commentaires. Sont-ils tous pris en compte ?", a: "Le favori fait défiler les commentaires et charge les suivants jusqu'à ce qu'aucun nouveau n'apparaisse, pendant environ une minute et demie au plus, en affichant le compte. Cliquez de nouveau dessus si votre publication en a davantage : les commentaires déjà reçus sont ignorés." },
-  { q: "Peut-on faire le tirage depuis un téléphone ?", a: "Le favori qui relève les commentaires s'utilise sur un ordinateur. Sur téléphone, vous pouvez coller votre liste de participants dans la case et lancer le tirage de la même façon." },
-  { q: "L'outil fonctionne-t-il quelle que soit la langue d'Instagram ?", a: "Oui. Il lit la structure de la page, pas ses mots : il fonctionne avec Instagram en français, en anglais ou dans toute autre langue." },
-  { q: "Comment prouver que le tirage est honnête ?", a: "Filmez votre écran pendant que la roue tourne et publiez la vidéo en story ou en Reel. Le résultat affiche la date, l'heure et le nombre de participants. Pour un lot important, le tirage officiel ajoute un certificat que chacun peut vérifier." },
+  {
+    q: "Comment faire un tirage au sort parmi les commentaires Instagram ?",
+    a: "Utilisez le favori « Commentaires Instagram » sous la roue : sur un ordinateur, ouvrez votre publication sur instagram.com et cliquez dessus ; il charge tous les commentaires et ouvre cet outil avec eux. Déconnecté, vous pouvez aussi copier la page de la publication (Ctrl+A, Ctrl+C) et la coller dans la liste. Chaque compte est relevé une seule fois, le vôtre et les robots probables sont mis de côté, et la ligne sous la liste dit pourquoi. Réglez ensuite vos règles (amis à identifier, mot obligatoire, chances par personne), les gagnants et les suppléants, puis lancez.",
+  },
+  {
+    q: "Le tirage est-il vraiment aléatoire, et comment mes abonnés peuvent-ils le vérifier ?",
+    a: "Oui. Chaque tirage est fait dans votre navigateur avec crypto.getRandomValues(), son générateur cryptographique, et chaque participation a la même chance. Les résultats gardent un tampon du tirage : l’heure, les participations sur la roue et ce que vos règles ont écarté ; publiez-le en story ou en Reel avec la vidéo du tirage. Pour un résultat que vos abonnés vérifient eux-mêmes, passez au <a href=\"/tirage-au-sort-professionnel\">tirage officiel</a> : il affiche une empreinte avant le lancer et donne un lien de certificat que chacun peut vérifier.",
+  },
+  {
+    q: "Faut-il se connecter à Instagram ? Est-ce sûr ? Que gardez-vous ?",
+    a: "Non. Vous ne vous connectez nulle part et rien n’est envoyé à Instagram. Le favori lit seulement la page de la publication que vous avez ouverte et transmet les commentaires à cette page, nulle part ailleurs. La liste reste ensuite dans votre navigateur, enregistrée sur cet appareil pour la prochaine fois (Effacer la retire), et le tirage s’y fait aussi. Rien ne nous parvient, sauf si vous appuyez sur Partager, qui garde une copie derrière un lien court ; Partager propose aussi un lien qui ne garde rien.",
+  },
+  {
+    q: "Pourquoi ne pas simplement coller le lien de la publication ?",
+    a: "Instagram ne donne les commentaires d’une publication aux autres applications qu’au travers d’un compte professionnel ou créateur connecté, et pas toujours tous. Cet outil n’a besoin de rien de cela : le favori lit les commentaires sur la page de la publication, dans votre propre navigateur, quelle que soit la langue de votre Instagram.",
+  },
+  {
+    q: "Quelles règles un concours Instagram doit-il respecter ?",
+    a: "Les <a href=\"https://help.instagram.com/179379842258600\" rel=\"noopener\">règles d’Instagram sur les promotions</a> vous rendent responsable du règlement, et demandent que chaque participant dégage Instagram de toute responsabilité, avec une mention précisant qu’Instagram ne parraine ni ne gère le concours. En France s’ajoutent les règles des loteries publicitaires, résumées par la <a href=\"https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/loterie-des-pratiques-commerciales-reglementees\" rel=\"noopener\">fiche de la DGCCRF</a> ; le règlement, l’huissier et le reste sont détaillés dans <a href=\"/comment-faire-un-tirage-au-sort\">comment faire un tirage au sort</a>, et notre <a href=\"/modele-reglement-jeu-concours\">modèle de règlement</a> donne un texte à adapter.",
+  },
+  {
+    q: "Que faire si le gagnant ne répond pas ?",
+    a: "Tirez des suppléants avec les gagnants : ils sont listés dans l’ordre. Envoyez au gagnant un message avec un délai pour répondre ; passé ce délai, appuyez sur Disqualifier à côté de son nom et le premier suppléant prend sa place, sans nouveau tirage. S’il ne reste aucun suppléant, Disqualifier tire un remplaçant sur la roue parmi les participations restantes, et le tampon note qui a remplacé qui, et à quelle heure.",
+  },
 ];
 
 const RELATED = [

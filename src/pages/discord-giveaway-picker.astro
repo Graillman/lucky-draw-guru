@@ -54,27 +54,27 @@ const USES = [
   { title: "Role rewards", text: "Pick at random who gets a special role for the month." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "Do I need to install anything on my Discord server?",
-    a: "No. Real Wheel Picker runs in your browser, completely separate from Discord. You copy the usernames from Discord into the picker: no bot, no permissions.",
+    q: "How do I pick a random winner on Discord?",
+    a: "On a computer, right-click the giveaway message and choose Reactions: Discord lists everyone who reacted, with a tab for each emoji. For a role, open Server Settings, then Members, and filter by it. Copy the usernames into the list, one per line (usernames, not display names: those can be shared). Repeats are merged, with the count under the list; set the winners and backups and spin.",
   },
   {
-    q: "How do I see everyone who reacted to a message?",
-    a: "On a computer, right-click the message and choose Reactions: Discord lists everyone who reacted, with a tab for each emoji. Copy or type the usernames into the box, one per line; on a big giveaway, go through the list in parts.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Share your screen while it spins, or post a recording in the channel. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Can I use this for Discord Nitro giveaways?",
-    a: "Yes. Nitro giveaways are one of the most common uses. Collect the entrants by any method, spin the wheel, and send the gift link to the winner by direct message.",
+    q: "Do I have to add a bot or log in? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. No bot and no permissions either: the picker runs in your browser, apart from Discord. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Is this better than GiveawayBot?",
-    a: "Different. GiveawayBot automates the whole flow, but the draw happens inside the bot and members only see the result. Real Wheel Picker asks you to collect the names, and in return gives you a visual draw you can record or show live. Use whichever matters more to your community.",
+    q: "What rules should a Discord giveaway follow?",
+    a: "Your server's: announce the prize, how to enter and the deadline in the channel, and put the moderators who run it under Exclude. A Nitro gift goes to the winner by direct message once you have checked them against your rules. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a full text to adapt.",
   },
   {
-    q: "Should I use usernames or display names?",
-    a: "Usernames. Two members can have the same display name, and the box merges repeated names into one entry, while every username on Discord is unique.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Send the winner a direct message with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 

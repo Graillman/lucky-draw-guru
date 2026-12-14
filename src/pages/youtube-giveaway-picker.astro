@@ -53,27 +53,31 @@ const USES = [
   { title: "Collaborations", text: "Two channels, one prize: paste both comment sections into the same box, repeats are merged." },
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I get the comments of my video into the picker?",
-    a: "Open the video on youtube.com on a computer, scroll until the comments have loaded, then select the page, copy it and paste it into the box: each @username is kept once and the rest of the text is dropped. For a long comment section, scroll further and paste again. A list from a comment-export tool works too: paste its username column.",
+    q: "How do I pick a random winner from my YouTube comments?",
+    a: "Open the video on youtube.com on a computer, scroll until the comments have loaded, select the page (Ctrl+A), copy it and paste it into the list: each @username is kept once and the rest of the text is dropped, with the count under the list. For a long comment section, scroll further and paste again; Shorts comments paste the same way. Then set the winners and backups, and spin on camera.",
   },
   {
-    q: "Can I use this during a YouTube Live stream?",
-    a: "Yes. Paste the names from your live chat and spin while your audience watches. To show the wheel as an overlay in OBS or Streamlabs, make it on the <a href=\"/spin-wheel-widget\">spin wheel widget</a> page and add its link as a browser source; or capture your browser window.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Show the loaded wheel on camera before you spin, and keep the recording. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Can I require viewers to subscribe to enter?",
-    a: "You can ask, but you cannot check it: subscriptions can be private, and the picker does not connect to YouTube. YouTube lets creators encourage viewers to subscribe, but its policies forbid content made only to reward likes, comments and other engagement. Most creators make a comment the entry and treat subscribing as a request, not a condition.",
+    q: "Do I have to log in to YouTube? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Can I include YouTube Shorts comments?",
-    a: "Yes. Shorts comments are copied and pasted the same way, and you can combine them with the comments of a long video in one list: repeats are merged.",
+    q: "Why paste the comments instead of the video's link?",
+    a: "Because this page fetches nothing: it reads what you paste, in your browser, so it needs no key and no access to your channel. A copy of the video page brings every @username at once, and a list from a comment-export tool works too: paste its username column.",
   },
   {
     q: "Does YouTube have rules for giveaways?",
-    a: "Yes, its contest policies. Entry must be free, your official rules must say that YouTube is not a sponsor and release YouTube from liability, you cannot ask for the rights to the entries, and nobody may manipulate views, likes or subscribers. You are also responsible for following the laws where you run the contest.",
+    a: "Yes, its contest policies. Entry must be free, your official rules must say that YouTube is not a sponsor and release YouTube from liability, you cannot ask for the rights to the entries, and nobody may manipulate views, likes or subscribers. You can ask viewers to subscribe but not check it, since subscriptions can be private: make a comment the entry.",
+  },
+  {
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. YouTube has no private messages: reply to the winner's comment with a deadline to get in touch, and pin that reply. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 

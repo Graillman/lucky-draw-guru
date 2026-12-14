@@ -42,7 +42,7 @@ const RULES = [
   },
   {
     title: "Only the authors count",
-    text: "Friends tagged in a reply, accounts mentioned in a bio and the “Replying to” line are not entries. When your own account appears on every reply, it is left out and you are told.",
+    text: "Friends tagged in a reply, accounts mentioned in a bio and the “Replying to” line are not entries. Your own account, the author of the post at the top of the copy, is left out, and the line under the list says so with a way to put it back.",
   },
   {
     title: "You decide who is out",
@@ -60,31 +60,31 @@ const ANNOUNCE = [
   "Rules, proof and announcement are covered step by step in <a href=\"/how-to-pick-a-random-winner\">how to pick a random winner</a>.",
 ];
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "How do I get the list of people who reposted my post?",
-    a: "Open the post on x.com in a computer browser and open the list of people who reposted it (on your own post it is under the post's engagements, Reposts tab). Select everything, copy it and paste it into the box. The picker keeps the @usernames only.",
+    q: "How do I pick a random winner from my reposts or replies on X?",
+    a: "Open your post on x.com on a computer, open its replies or its list of reposts, select everything (Ctrl+A, or Cmd+A on a Mac), copy and paste it into the list as it is. Every @username is found and each account counted once; the line under the list says how many came in and why some are out: duplicates, suspected bots, your own account. X shows a long list a part at a time: scroll, copy and paste again, and only the new accounts are added. Then set the winners and backups, and spin.",
   },
   {
-    q: "My giveaway has hundreds of entries. Does one copy get them all?",
-    a: "Usually not: X loads the list as you scroll, so one copy holds what has loaded. Scroll down, copy and paste again as many times as needed. New usernames are added, repeats are dropped, and the counter shows how many accounts are in the draw.",
+    q: "Is the draw really random, and how can my followers check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time, the entries on the wheel and what your rules set aside. Reply to your giveaway with a screenshot of it and a recording of the spin. For a result your followers can verify themselves, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Can I pick a winner from replies?",
-    a: "Yes. Copy the replies the same way. Only the author of each reply becomes an entry: friends tagged in the reply text are not counted, and your own account is left out when it appears on every reply.",
+    q: "Do I have to log in with X? Is it safe? What do you keep?",
+    a: "No. You sign in nowhere and nothing is sent to the platform. The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Do I need to log in with X or give access to my account?",
-    a: "No. Nothing is sent to X and you do not sign in anywhere. The list stays in your browser.",
+    q: "Why can no free tool load reposts from a link any more?",
+    a: "Because X ended free access to its API in 2023 (<a href=\"https://techcrunch.com/2023/02/01/twitter-to-end-free-access-to-its-api\" rel=\"noopener\">announced in February</a>): a tool that loads reposts or replies from a link now pays X for it, so it charges you or asks you to sign in. This picker reads what you copy instead. On a big post the list of reposts may not show every account; replies are easier to check, since they stay in public under your post and anyone can count them again.",
   },
   {
-    q: "What if a winner does not answer?",
-    a: "Draw backups at the same time as the winners. They are listed in order on the result, so you can move to the next one without drawing again.",
+    q: "What rules should a giveaway on X follow?",
+    a: "Write them in the giveaway post: who can enter, what to do (repost, reply, follow), the end date and when you will draw. Avoid rules that reward extra accounts or the same reply posted again and again. The picker cannot see who follows you: check the winner against your rules before you announce. Our <a href=\"/giveaway-rules-template\">giveaway rules template</a> gives a full text to adapt.",
   },
   {
-    q: "How do I show the draw was fair?",
-    a: "Record your screen while the wheel spins and post the video as a reply to your giveaway. The result shows the date, the time and the number of entries.",
+    q: "What if the winner does not answer?",
+    a: "Draw backups with the winners: they are listed in order. Tag the winner in a reply and send them a message with a deadline to answer. If the deadline passes, press Disqualify next to the winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp writes down who replaced whom, and when.",
   },
 ];
 
