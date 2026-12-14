@@ -409,11 +409,11 @@ const CoinFlipperIsland = ({
     return { card, text, at, glyphs: coinGlyphs(card) };
   };
   const imageInput = coinCard();
-  // What the felt says, read out once (the button under it is not part of the news)
+  // What the felt says, in a sentence: read out once, from its own live region
   const news = shown?.kind === "one" && !flipping
     ? `${resultTemplate.replace("{result}", inSentence(shown.side))}${lastCall ? ` ${lastCall === shown.side ? ui.won : ui.lost}` : ""}`
     : shown?.kind === "many" && shownBand && !flipping
-      ? `${manyWords(shown)} ${ui.flips(shown.count, fmt(shown.count))} · ${inBand(shownBand, shown.heads) ? ui.tagIn : ui.tagOut}`
+      ? `${manyWords(shown)} · ${ui.flips(shown.count, fmt(shown.count))} · ${inBand(shownBand, shown.heads) ? ui.tagIn : ui.tagOut}`
       : "";
 
   const sideName = (f: Flip) => title(f === 1 ? "heads" : "tails");
@@ -433,25 +433,28 @@ const CoinFlipperIsland = ({
                 <Face side="tails" label={labelTails} />
               </div>
             </button>
+            {/* The result in a sentence, read out once (screen readers read it here; the
+                words on the felt say the same to the eye, and the button under them is
+                not part of the news) */}
+            <p className="sr-only" aria-live="polite">{news}</p>
             {/* The result lies on the felt, under the coin: the coin stays in view. */}
             <div className="cf-result">
               {shown?.kind === "one" && !flipping && (
                 <>
-                  {/* the side's name, as large as the felt allows; a sentence for screen readers */}
-                  <p className="cf-result-word">
+                  {/* the side's name, as large as the felt allows */}
+                  <p className="cf-result-word" aria-hidden="true">
                     <span aria-hidden="true">{nice(shown.side)}</span>
-                    <span className="sr-only">{resultTemplate.replace("{result}", inSentence(shown.side))}</span>
                   </p>
                   {lastCall && (
-                    <p className={`cf-verdict ${lastCall === shown.side ? "is-won" : "is-lost"}`}>{lastCall === shown.side ? ui.won : ui.lost}</p>
+                    <p className={`cf-verdict ${lastCall === shown.side ? "is-won" : "is-lost"}`} aria-hidden="true">{lastCall === shown.side ? ui.won : ui.lost}</p>
                   )}
                 </>
               )}
               {shown?.kind === "many" && shownBand && !flipping && (
                 <>
                   {/* a series: how many of each, and whether a fair coin does that */}
-                  <p className="cf-result-word is-many" data-count={shown.count} data-heads={shown.heads} style={{ "--cf-chars": manyWords(shown).length } as CSSProperties}>{manyWords(shown)}</p>
-                  <p className={`cf-verdict ${inBand(shownBand, shown.heads) ? "is-fair" : "is-rare"}`}>
+                  <p className="cf-result-word is-many" aria-hidden="true" data-count={shown.count} data-heads={shown.heads} style={{ "--cf-chars": manyWords(shown).length } as CSSProperties}>{manyWords(shown)}</p>
+                  <p className={`cf-verdict ${inBand(shownBand, shown.heads) ? "is-fair" : "is-rare"}`} aria-hidden="true">
                     {ui.flips(shown.count, fmt(shown.count))} · {inBand(shownBand, shown.heads) ? ui.tagIn : ui.tagOut}
                   </p>
                 </>
@@ -461,7 +464,6 @@ const CoinFlipperIsland = ({
                 <FeltImage key={throws[0]?.n} lang={lang} build={() => coinCard() ?? imageInput} share={act.share} />
               )}
             </div>
-            <p className="sr-only" aria-live="polite">{news}</p>
           </div>
           {/* The key: which picture is which side (under the coin: the band under the wheel) */}
           <div className="ws-under cf-key" role="group" aria-label={ui.sides}>
