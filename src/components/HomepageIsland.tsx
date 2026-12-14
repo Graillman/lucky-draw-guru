@@ -235,6 +235,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const entriesTab = ENTRIES_TAB_EXTRA[language] ?? ui.tEntries;
   const act = actWords(language);
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
+  // "×10", as one left-to-right piece (in Arabic the sign stays before the number).
+  const times = (n: number) => `\u2066×${fmtCount(n)}\u2069`;
   const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
   // A new visitor: the most common first names in the world (i18n/worldNames.ts), as the page's language writes them.
@@ -285,10 +287,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // "More options" (animation, chances, number of draws, another wheel): closed
   // until the visitor opens it, then as they left it (on this device).
   const [moreOpen, setMoreOpen] = useState(false);
+  // (it unfolds when the visitor opens it, not when the page opens it as they left it)
+  const [moreMoves, setMoreMoves] = useState(false);
   useEffect(() => {
     try { if (localStorage.getItem(MORE_KEY) === "1") setMoreOpen(true); } catch { /* private mode */ }
   }, []);
   const toggleMore = useCallback(() => {
+    setMoreMoves(true);
     setMoreOpen((open) => {
       try { localStorage.setItem(MORE_KEY, open ? "0" : "1"); } catch { /* private mode */ }
       return !open;
@@ -1020,7 +1025,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     : [
         roulette ? (rouletteCount > 1 ? `${mw.roulette} · ${pw.winners(rouletteCount)}` : mw.roulette) : "",
         weightedOn ? cw.weighted : "",
-        multiplier > 1 && !elim && !roulette ? `×${fmtCount(multiplier)}` : "",
+        multiplier > 1 && !elim && !roulette ? times(multiplier) : "",
       ]).filter(Boolean).join(" · ");
   // The line of trust leads to the method: its page in the language when there is
   // one (nav.ts), else the section of this page that explains the draw (the
@@ -1061,7 +1066,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       disabled={!canDrawMain}
                       participantCount={canDrawMain ? participants.length : 0}
                       mode="simple"
-                      label={roulette ? mw.launch : multiOn ? `${t.launchDraw} ×${fmtCount(multiplier)}` : undefined}
+                      label={roulette ? mw.launch : multiOn ? `${t.launchDraw} ${times(multiplier)}` : undefined}
                       onSkip={onSkip}
                       skipLabel={pw.skip}
                     />
@@ -1479,7 +1484,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   percentage wheel). Closed, it names what is on inside, so nothing that
                   changes the draw is out of sight. */}
               {moreHasContent && (
-                <div className={`pn-more${moreOpen ? " is-open" : ""}`}>
+                <div className={`pn-more${moreOpen ? " is-open" : ""}${moreMoves ? " is-moving" : ""}`}>
                   <button type="button" className="pn-more-btn" aria-expanded={moreOpen} aria-controls="home-more" onClick={toggleMore}>
                     <span className="pn-more-label">{pw.more}</span>
                     {!moreOpen && moreSummary && <span className="pn-more-sum">{moreSummary}</span>}
@@ -1554,7 +1559,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                                 onChange={(e) => setMultiplierIdx(Number(e.target.value))}
                               >
                                 {MULTIPLIERS.map((m, i) => (
-                                  <option key={m} value={i}>×{fmtCount(m)}</option>
+                                  <option key={m} value={i}>{times(m)}</option>
                                 ))}
                               </select>
                             </div>

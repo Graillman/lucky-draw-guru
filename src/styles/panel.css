@@ -338,11 +338,12 @@
   visibility: hidden;
 }
 .pn-more.is-open .pn-more-inner { visibility: visible; }
+/* (it moves when the visitor opens or closes it; restored open, it is simply open) */
 @media (prefers-reduced-motion: no-preference) {
-  .pn-more-btn svg { transition: transform 0.15s ease; }
-  .pn-more-body { transition: grid-template-rows 0.2s ease; }
-  .pn-more-inner { transition: visibility 0s linear 0.2s; }
-  .pn-more.is-open .pn-more-inner { transition: visibility 0s linear 0s; }
+  .pn-more.is-moving .pn-more-btn svg { transition: transform 0.15s ease; }
+  .pn-more.is-moving > .pn-more-body { transition: grid-template-rows 0.2s ease; }
+  .pn-more.is-moving .pn-more-inner { transition: visibility 0s linear 0.2s; }
+  .pn-more.is-moving.is-open .pn-more-inner { transition: visibility 0s linear 0s; }
 }
 
 /* ── Trust: where the draw is made, where the list stays ─────────────────── */
@@ -400,6 +401,11 @@
 .btn-launch.is-skip:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 2px hsl(var(--foreground)); }
 
 /* ── Phones and tablets ──────────────────────────────────────────────────── */
+/* Under the wheel: the launch button as wide as the row of tiles under it (it
+   stood beside the x1 menu, which is now under "More options"). */
+.home-ws .ws-launch-mobile > div { width: 100%; max-width: 26rem; margin-inline: auto; }
+.home-ws .ws-launch-mobile div:has(> .btn-launch) { flex: 1 1 auto; align-self: stretch; min-width: 0; }
+.home-ws .ws-launch-mobile .btn-launch { width: 100%; min-width: 0; }
 @media (max-width: 1023.98px) {
   /* fields at 16 px (iOS zooms into smaller ones); the list shows nine lines */
   .pn .pn-field { font-size: 1rem; }
@@ -415,9 +421,9 @@
 @container ws-panel (max-width: 300px) {
   .pn-tools { gap: 0.125rem; }
   .pn-tools > button svg { display: none; }
+  .pn .seg.is-inline .seg-item { padding-inline: 0.5rem; }
 }
 @container ws-panel (max-width: 266px) {
-  .pn .seg.is-inline .seg-item { padding-inline: 0.5rem; }
   .pn-opt { gap: 0.5rem; }
   .pn-import { padding-inline: 0.375rem 0.5rem; }
 }

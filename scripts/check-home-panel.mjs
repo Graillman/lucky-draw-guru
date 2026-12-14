@@ -1,7 +1,7 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=twin,flow,phone] [--langs=fr,en,de,ru,ar,ja]
+//   node scripts/check-home-panel.mjs <base url> [--only=twin,links,flow,phone] [--langs=fr,en,de,ru,ar,ja]
 //        [--sizes=1470x830,1440x900,1366x768,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
@@ -19,6 +19,9 @@
 //         "More options" and the summary on the closed group; a second wheel;
 //         ten draws at once; Import opens the file chooser; the six tiles; Skip
 //         during a spin; the keyboard path through the panel; no tab left.
+//  links  the link of the line of trust, on the 22 homes and the 6 elimination
+//         pages: the method page in English, the page's own section on the
+//         draw in the other languages (its id exists).
 //  phone  390x844 with touch: no tab; the results come under the list after a
 //         draw and stay reachable; the launch button and the tiles under the
 //         wheel; targets of 44 px.
@@ -28,7 +31,7 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'twin,flow,phone').split(',');
+const only = flag('only', 'twin,links,flow,phone').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
 const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
 
@@ -110,6 +113,29 @@ if (only.includes('twin')) {
   ok(bad.length === 0, `twin holds in ${rows.length} cases (±0.5 px: top, bottom, head height, foot line, width, mirror)`, bad.length ? `${bad.length} off` : '');
 }
 
+// ── links: where the line of trust leads, on every page of the island ─────────
+if (only.includes('links')) {
+  console.log(`\n── links: the line of trust on the 22 homes and the 6 elimination pages, ${base}`);
+  const ELIM = { en: '/elimination-wheel', fr: '/tirage-au-sort-par-elimination', es: '/ruleta-de-eliminacion', pt: '/roleta-de-eliminacao', de: '/gluecksrad-mit-ausscheiden', it: '/ruota-a-eliminazione' };
+  const pages = [...Object.entries(HOMES), ...Object.entries(ELIM).map(([l, r]) => [`${l} (elim.)`, r])];
+  const ctx = await browser.newContext({ viewport: { width: 1470, height: 830 } });
+  const p = await ctx.newPage();
+  const bad = [];
+  for (const [lang, route] of pages) {
+    await p.goto(`${base}${route}?idle=1`, { waitUntil: 'load' });
+    await p.waitForSelector('.pn-trust a', { timeout: 15000 }).catch(() => {});
+    const r = await p.evaluate(() => {
+      const a = document.querySelector('.pn-trust a');
+      const href = a?.getAttribute('href') ?? null;
+      return { href, text: a?.textContent.trim(), target: href?.startsWith('#') ? !!document.getElementById(href.slice(1)) : null };
+    });
+    const good = lang === 'en' || lang === 'en (elim.)' ? r.href === '/how-the-wheel-works' : r.href === '#how-the-draw-works' && r.target === true;
+    if (!good) bad.push(`${lang} ${route}: ${JSON.stringify(r)}`);
+  }
+  ok(bad.length === 0, `the line of trust leads to the method on ${pages.length} pages (English: its page; other languages: the section of the page on the draw)`, bad.join('; '));
+  await ctx.close();
+}
+
 // ── flow ────────────────────────────────────────────────────────────────────
 const FR = `${base}/tirage-au-sort?idle=1`;
 const EIGHT = ['Maria', 'Muhammad', 'Ying', 'José', 'Anna', 'Wei', 'Fatima', 'John'];
@@ -159,7 +185,8 @@ const moreOpen = (p) => p.evaluate(() => document.querySelector('.pn-more-btn').
 async function setMore(p, open) {
   if ((await moreOpen(p)) !== open) { await p.click('.pn-more-btn'); await p.waitForTimeout(350); }
 }
-const summary = (p) => p.evaluate(() => document.querySelector('.pn-more-sum')?.textContent.trim() ?? '');
+// (without the marks that keep "×10" left to right in Arabic)
+const summary = (p) => p.evaluate(() => (document.querySelector('.pn-more-sum')?.textContent ?? '').replace(/[\u2066-\u2069]/g, '').trim());
 
 if (only.includes('flow')) {
   console.log(`\n── flow: the panel in French, 1470x830, ${base}`);
