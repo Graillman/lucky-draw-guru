@@ -62,6 +62,7 @@ const LOCAL_LINKS: Record<string, LinkColumn> = {
     { href: '/roue-fantasy', label: 'Roue fantasy' },
     { href: '/tirage-au-sort-professionnel', label: 'Tirage au sort professionnel' },
     { href: '/tirage-au-sort-instagram', label: 'Tirage au sort Instagram' },
+    { href: '/ai-je-vraiment-gagne', label: 'Ai-je vraiment gagné ?' },
     { href: '/mentions-legales', label: 'Mentions légales' },
   ]},
   de: { title: 'Auf Deutsch', links: [

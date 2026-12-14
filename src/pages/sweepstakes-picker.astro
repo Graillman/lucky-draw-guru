@@ -5,6 +5,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
 // (the board left of the wheel: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+// (the giveaway hub's results, and what its engine adds to this page's list: components/GiveawayEntries.tsx)
+import '@/styles/giveaway.css';
+import '@/styles/giveaway-pages.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -12,34 +15,30 @@ import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 
-const title = "Sweepstakes Picker — Free Random Winner Selector";
-const description = "Pick a random sweepstakes winner fairly. Paste your entrants list, spin the wheel, get a verifiable result. Cryptographically random, free, no signup required.";
+const title = "Sweepstakes Picker: Free Random Winner and Alternates";
+const description = "Paste your sweepstakes entrants, one per line or as a spreadsheet column: duplicates removed, winners and backups (alternates) drawn and dated. Free.";
 
-// Shown on the page and given to search engines: the same questions.
+// Shown on the page and given to search engines: the same questions (MARKET D5, in its order).
 const FAQ = [
   {
-    q: "What is a sweepstakes picker?",
-    a: "A sweepstakes picker is a tool that randomly selects a winner from a list of entrants. It is used by brands, marketers and contest organizers to pick sweepstakes winners in a way that is fair, transparent and documented.",
-  },
-  {
     q: "How do I pick a random sweepstakes winner?",
-    a: "Paste your list of eligible entrants — one name per line — into the wheel. Click Spin. The wheel randomly lands on a winner using cryptographic randomness. Screen-record the spin to document the selection process for your records.",
+    a: "Paste your eligible entrants, one per line, or a column copied from your spreadsheet (with several columns, the first one is the entrant). Duplicates are merged and counted under the list. Set the number of winners (3 for 1st, 2nd and 3rd place, for example) and of backups, the alternates of your official rules, then spin. Nobody can be drawn twice, and CSV keeps the results for your records.",
   },
   {
-    q: "Can I filter out duplicate entries?",
-    a: "Yes. The list merges identical lines automatically, so each name counts once — one entry per person, as most sweepstakes rules require. Names spelled differently count as different entries, so check your list before the draw.",
+    q: "Is the draw really random, and how can entrants check it?",
+    a: "Yes. Each spin is drawn in your browser with crypto.getRandomValues(), its cryptographic generator, and every entry has the same chance. The results keep a stamp of the draw: the time and the entries on the wheel. For a record anyone can verify, use the <a href=\"/wheel-spinner-for-presentations\">official draw</a>: it shows a fingerprint before the spin and gives a certificate link anyone can check.",
   },
   {
-    q: "Is this tool legally compliant for US sweepstakes?",
-    a: "The tool provides a cryptographically random selection, which is the “chance” element of a sweepstakes. Legal compliance also depends on your official rules, eligibility requirements and state-specific regulations, so check the rules that apply to your promotion (our <a class=\"link-ink\" href=\"/blog/giveaway-legal-guide\">giveaway legal guide</a> is a starting point) and ask a lawyer for large promotions.",
+    q: "Is it safe for my entrants' data? What do you keep?",
+    a: "The list stays in your browser, saved on this device so it is there next time (Clear removes it), and the draw is made there too. Nothing reaches us unless you press Share, which keeps a copy behind a short link; Share also offers a link that stores nothing.",
   },
   {
-    q: "Can I pick multiple winners for tiered prizes?",
-    a: "Yes. Set the number of winners — 3 for 1st, 2nd and 3rd place, for example. The winners are listed in the order they were drawn, and each is selected without replacement: no one wins twice.",
+    q: "What rules must a sweepstakes follow?",
+    a: "The tool gives the random selection, the chance element of a sweepstakes. Compliance also depends on your official rules, eligibility requirements and the laws where you run the promotion: our <a class=\"link-ink\" href=\"/blog/giveaway-legal-guide\">giveaway legal guide</a> is a starting point, and a lawyer is worth asking for large promotions.",
   },
   {
-    q: "How is this different from using a random number generator?",
-    a: "A spinning wheel is visual and recordable. You can screen-record the spin with all entrant names visible and share the video as transparent proof of your drawing. A random number generator produces a number with no visible connection to your entrants list.",
+    q: "What if a winner does not respond or is not eligible?",
+    a: "Draw backups with the winners: they are listed in order. Press Disqualify next to a winner's name and the first backup takes the place, without a new spin. With no backup left, Disqualify draws a replacement on the wheel from the entries left, and the stamp and the CSV write down who replaced whom, and when.",
   },
 ];
 
@@ -186,6 +185,7 @@ const USERS = [
             { href: "/wheel-spinner-for-presentations", title: "Official draw", desc: "A result sealed before the spin, and a certificate." },
             { href: "/how-to-pick-a-random-winner", title: "How to pick a random winner", desc: "Steps, methods and the records to keep." },
             { href: "/blog/giveaway-legal-guide", title: "Giveaway legal guide", desc: "What's required in the US, EU, UK and Canada." },
+            { href: "/did-i-really-win", title: "Did I really win?", desc: "For your winner: how to tell your message from a fake one." },
           ]}
         />
       </Bands>

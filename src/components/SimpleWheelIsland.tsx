@@ -4,6 +4,7 @@ import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { SpinningWheel, DEFAULT_COLORS } from "@/components/SpinningWheel";
+import type { CardWheel } from "@/lib/shareCard";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
 import ParticipantInput from "@/components/ParticipantInput";
@@ -140,6 +141,8 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   // Colour of the winning slice, number of draws in this visit and number of
   // entries that were on the wheel, for the ticket.
   const [winColor, setWinColor] = useState<string | undefined>();
+  // The wheel as it stopped: the ticket's image card draws it.
+  const [winStop, setWinStop] = useState<CardWheel | undefined>();
   const [drawCount, setDrawCount] = useState(0);
   const [drawEntries, setDrawEntries] = useState<number | undefined>();
   const [history, setHistory] = useState<WinnerEntry[]>([]);
@@ -297,9 +300,10 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
   // Ctrl+Enter (Cmd+Enter) from anywhere, the list's text box included.
   useSpinShortcut(handleDraw);
 
-  const handleComplete = useCallback((w: string[], color?: string) => {
+  const handleComplete = useCallback((w: string[], color?: string, stop?: CardWheel) => {
     setWinners(w);
     setWinColor(color);
+    setWinStop(stop);
     setDrawCount((n) => n + 1);
     setDrawEntries(countRef.current);
     setShowResult(true);
@@ -532,6 +536,7 @@ const SimpleWheelIslandInner = ({ defaultParticipants, colors, wheelShape, hubTh
               accent={winColor}
               drawNumber={drawCount}
               entries={drawEntries}
+              wheel={winStop}
             />
           )}
         </section>

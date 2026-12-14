@@ -118,6 +118,8 @@ const STR = {
     ctaOwnHref: '/tirage-au-sort-professionnel',
     ctaRules: 'Modèle de règlement de jeu-concours',
     ctaRulesHref: '/modele-reglement-jeu-concours',
+    footWin: 'Ai-je vraiment gagné ?',
+    footWinHref: '/ai-je-vraiment-gagne',
     footLegal: 'Mentions légales',
     footLegalHref: '/mentions-legales',
     footPrivacy: 'Confidentialité',
@@ -229,6 +231,8 @@ const STR = {
     ctaOwnHref: '/wheel-spinner-for-presentations',
     ctaRules: 'Giveaway rules template',
     ctaRulesHref: '/giveaway-rules-template',
+    footWin: 'Did I really win?',
+    footWinHref: '/did-i-really-win',
     footLegal: 'Terms',
     footLegalHref: '/terms-of-service',
     footPrivacy: 'Privacy',
@@ -603,7 +607,7 @@ function about(): DocumentFragment {
 function renderFoot(): void {
   const f = document.getElementById('vp-foot') as HTMLElement;
   f.textContent = '';
-  f.append(h('a', { href: T.homeHref }, 'Real Wheel Picker'), h('a', { href: T.footLegalHref }, T.footLegal), h('a', { href: T.footPrivacyHref }, T.footPrivacy));
+  f.append(h('a', { href: T.homeHref }, 'Real Wheel Picker'), h('a', { href: T.footWinHref }, T.footWin), h('a', { href: T.footLegalHref }, T.footLegal), h('a', { href: T.footPrivacyHref }, T.footPrivacy));
 }
 
 /* ---------- boot ---------- */

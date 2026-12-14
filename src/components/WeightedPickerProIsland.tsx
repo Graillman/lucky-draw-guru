@@ -52,6 +52,7 @@ import { isSantaSeason, santaLink } from '@/i18n/nav';
 import { Plus, Minus, X, Share2, Download, Upload, ClipboardList, ChevronDown, ChevronRight, Palette, Volume2, VolumeX, RotateCcw, RefreshCw, Check, Shuffle, Trash2, Lock, Copy } from 'lucide-react';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { SpinningWheel, DEFAULT_COLORS, sliceColor } from '@/components/SpinningWheel';
+import type { CardWheel } from '@/lib/shareCard';
 import DrawButton from '@/components/DrawButton';
 import WinnerResult, { parseCssColor, writeClipboard } from '@/components/WinnerResult';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
@@ -572,6 +573,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // Winners of the last draw: they stay marked in the CSV after the ticket is closed.
   const [lastWinners, setLastWinners] = useState<string[]>([]);
   const [winColor, setWinColor] = useState<string | undefined>();
+  // The wheel as it stopped: the ticket's image card draws it.
+  const [winStop, setWinStop] = useState<CardWheel | undefined>();
   const [drawCount, setDrawCount] = useState(0);
   // ── The board ──
   // The draws of this visit, newest first; from the first one on, the board is the results' (it stays so once emptied).
@@ -1078,7 +1081,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   }, [startSpin]);
 
   const videoDoneRef = useRef<(winner: string, color?: string) => void>(() => {});
-  const handleComplete = useCallback((fromWheel: string[], color?: string) => {
+  const handleComplete = useCallback((fromWheel: string[], color?: string, stop?: CardWheel) => {
     const now = live.current;
     const drawn = pendingRef.current;
     pendingRef.current = null;
@@ -1100,6 +1103,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     }
     setTicketLeft(leftAfter);
     setWinColor(color);
+    setWinStop(stop);
     setDrawCount((n) => n + 1);
     setWinners(names);
     setLastWinners(names);
@@ -1547,6 +1551,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               accent={winColor}
               drawNumber={drawCount}
               note={ticketNote}
+              wheel={winStop}
             />
           )}
 
