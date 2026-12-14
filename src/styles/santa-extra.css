@@ -318,3 +318,7 @@
   html.print-tag .santa-tagsheet .xm-tag-to span,
   html.print-tag .santa-tagsheet .xm-tag-from span { font-size: 7pt; }
 }
+
+/* After a new draw: what changed, and "Undo" on the same line (it wraps under on a narrow panel). */
+.santa-undo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.santa-undo > .santa-link { flex: none; font-weight: 700; }

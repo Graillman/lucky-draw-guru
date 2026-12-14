@@ -4,7 +4,8 @@
 //   node scripts/santa-flow.mjs http://127.0.0.1:8815 [--lang=fr,en] [--size=1440x900] [--reduced] [--shots=/tmp/dir]
 //
 // For each language: the organiser's page opens, the wheel turns while idle,
-// the main button says what to do before the names exist, five names are
+// the main button turns the wheel even before the names exist (a trial spin,
+// then a calm line and the caret in the names field), five names are
 // typed, the draw is launched (the wheel spins for 2.5 to 4 s), the links
 // appear, one private link is opened in ANOTHER browser profile, the wheel of
 // that page stops on the name of the ticket, and nothing else of the draw is
@@ -66,7 +67,9 @@ for (const lang of langs) {
   await page.waitForFunction(() => window.__islandsAwake === true, null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(900);
 
-  // 1. Before any name: the button says what to do, and is not a dead end.
+  // 1. Before any name: the button never blocks the wheel. It turns (a trial
+  // spin, nothing is drawn), then a calm line asks for the names and the caret
+  // waits in the field.
   const before = await visibleText(page, LAUNCH);
   const a = await wheelAngle(page);
   await page.waitForTimeout(700);
@@ -74,9 +77,15 @@ for (const lang of langs) {
   say(reduced ? a === b : a !== b, reduced ? 'the wheel is still (reduced motion)' : 'the wheel turns while idle');
   await press(page, LAUNCH);
   await page.waitForTimeout(250);
+  const trial = !!(await page.$('.ws-stage.is-spinning'));
+  say(reduced ? !trial : trial, reduced ? 'no trial spin with reduced motion' : 'pressed before the names exist, the wheel turns all the same (a trial spin)');
+  await page.waitForFunction(() => !document.querySelector('.ws-stage.is-spinning'), null, { timeout: 9000 }).catch(() => {});
+  await page.waitForTimeout(300);
   const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
-  say(focused === 'santa-names', 'the button, pressed before the names exist, puts the caret in the names field', `"${before}" → focus on #${focused}`);
-  say(!(await page.$('.ws-stage.is-spinning')), 'no spin without names');
+  const calm = await visibleText(page, '.santa-notice');
+  say(focused === 'santa-names' && !!calm && !(await page.$('.santa-organizer .santa-error')),
+    'after the trial spin: a calm line, no error, the caret in the names field', `"${before}" → focus on #${focused}, "${calm}"`);
+  say(!(await page.evaluate(() => Object.keys(localStorage).some((k) => /santa/i.test(k) && /"codes"/.test(localStorage.getItem(k) || '')))), 'a trial spin draws nothing');
 
   // 2. Five names, then the draw.
   await page.fill('#santa-names', NAMES.join('\n'));
@@ -89,7 +98,7 @@ for (const lang of langs) {
   await page.evaluate(() => { document.querySelector('.santa-opts > details:nth-child(3)').open = false; });
   await page.waitForTimeout(150);
   const ready = await visibleText(page, LAUNCH);
-  say(!!ready && ready !== before, 'with names, the button becomes the launch', `"${before}" → "${ready}"`);
+  say(!!ready && ready === before, 'the button says the same thing before and after the names (it always draws)', `"${before}" → "${ready}"`);
   if (shots) await page.screenshot({ path: `${shots}/${lang}-${W}-1-names.png` });
   // The spin is timed in the page, from the class the stage wears while the
   // wheel turns (a slow machine draws few frames: the count is printed).
