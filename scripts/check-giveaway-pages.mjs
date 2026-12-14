@@ -21,9 +21,11 @@
 //     account drawn, no formula), Clear and Undo;
 //  7. the keyboard: Ctrl+Enter from the list spins, Tab reaches the launch
 //     button, "See who" and Disqualify work with Enter;
-//  8. a phone (390x844, touch): paste, the funnel, a draw, the results card
+//  8. short windows (1366x768, 1024x700): after the paste the funnel's line
+//     and Undo are in view in the panel, and the wheel has not moved;
+//  9. a phone (390x844, touch): paste, the funnel, a draw, the results card
 //     under the wheel, Disqualify, no sideways scroll;
-//  9. no script error.
+// 10. no script error.
 import fs from 'node:fs';
 import { xReplies, igCopy } from './giveaway-fixtures.mjs';
 
@@ -307,9 +309,29 @@ for (const route of routes) {
     await ctx.close();
   }
 
-  // ── 8. A phone ──
+  // ── 8. Short windows: the funnel in view after the paste, the wheel still ──
   {
-    console.log('8. A phone (390x844, touch)');
+    console.log('8. Short windows (1366x768, 1024x700)');
+    for (const [w, h] of [[1366, 768], [1024, 700]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+      const p = await open(ctx, route);
+      const before = await wheelBox(p);
+      await paste(p, page.paste());
+      await p.waitForTimeout(300);
+      const inView = await p.evaluate(() => {
+        const r = document.querySelector('.gwp-funnel').getBoundingClientRect();
+        const body = document.querySelector('.ws-panel .ws-panel-body').getBoundingClientRect();
+        return r.top >= body.top - 1 && r.bottom <= body.bottom + 1;
+      });
+      ok(inView && (await wheelBox(p)) === before, `${w}x${h}: the funnel's line and Undo in view, the wheel still`, `${before} → ${await wheelBox(p)}`);
+      await ctx.close();
+    }
+  }
+
+  // ── 9. A phone ──
+  {
+    console.log('9. A phone (390x844, touch)');
     const ctx = await context(true);
     const p = await open(ctx, route);
     ok(!(await shown(p, '.ws-board')), 'no board on a phone');
