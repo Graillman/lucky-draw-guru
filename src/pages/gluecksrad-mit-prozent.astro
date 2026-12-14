@@ -11,6 +11,7 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
@@ -25,7 +26,7 @@ const STEPS = [
 ];
 const FACTS = [
   { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
-  { title: "Prozent oder Gewichte", text: "Mit „Gewicht“ (1, 2, 5 …) zählst du Lose: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1. Die Liste zeigt, wie viel Prozent jedes Gewicht ergibt." },
+  { title: "Prozent, auch aus Losen", text: "Du zählst Lose (1, 2, 5 …)? Füg „Anna, 2“ ein: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1, und die Liste rechnet es in Prozent mit denselben Chancen um." },
   { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
   { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
 ];

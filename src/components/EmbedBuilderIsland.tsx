@@ -5,6 +5,7 @@ import {
   EMBED_CREDIT, EMBED_HOME, EMBED_LANGS, EMBED_LAUNCH, EMBED_MAX_ENTRIES, EMBED_ORIGIN,
   type EmbedLang, embedQuery, escapeHtml, isEmbedLang, parseNames,
 } from "@/lib/embedWheel";
+import { WORLD_NAMES } from "@/i18n/worldNames";
 
 // Writes the code that puts a wheel on another site: an iframe of /embed with
 // the list in its address, then a visible credit line. The credit line sits
@@ -22,7 +23,8 @@ const LANG_NAMES: Record<EmbedLang, string> = {
   en: "English", fr: "Français", es: "Español", pt: "Português", de: "Deutsch", it: "Italiano",
 };
 
-const EXAMPLE = "Alice\nBruno\nClara\nDavid\nEmma\nFatima";
+// (the site's example names, i18n/worldNames.ts)
+const EXAMPLE = WORLD_NAMES.join("\n");
 // Past this length some platforms cut the address: the list should be shorter.
 const MAX_ADDRESS = 8000;
 

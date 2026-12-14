@@ -12,6 +12,7 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
+import '@/styles/workspace.css';
 import '@/styles/weighted.css';
 
 const title = "Roue de la chance avec pourcentage : tirage pondéré gratuit";
@@ -63,7 +64,7 @@ const FAQ_MORE = [
   },
   {
     q: "Combien de parts, et quelles valeurs maximales ?",
-    a: "Jusqu'à 100 parts. En pourcentage, chaque part va de 0,01 à 100. En poids, de 0,01 à 9 999, ce qui permet par exemple de saisir un nombre de billets.",
+    a: "Jusqu'à 100 parts, chacune de 0,01 à 100 %. Vous comptez en billets ? Collez « Marie, 3 » : la liste le convertit en pourcentages qui gardent les mêmes chances.",
   },
   {
     q: "Puis-je importer ma liste depuis un tableur ?",
@@ -105,7 +106,7 @@ const jsonLd = {
       "publisher": { "@id": "https://realwheelpicker.com/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "featureList": [
-        "Saisie des chances en pourcentages ou en poids",
+        "Saisie des chances en pourcentages (une liste de billets collée est convertie)",
         "Décimales acceptées (0,5 %)",
         "Ajustement du total à 100 % en un clic",
         "Jusqu'à 100 parts par roue",
@@ -165,7 +166,7 @@ const EXAMPLES = [
   },
   {
     title: "Concours avec chances bonus",
-    text: "Une participation simple vaut une part, un partage en vaut deux : choisissez « Poids », saisissez le nombre de participations, et la liste affiche le pourcentage de chacun.",
+    text: "Une participation simple vaut une part, un partage en vaut deux : collez « Prénom, nombre de participations », et la liste le convertit en pourcentage pour chacun.",
   },
   {
     title: "Décision à plusieurs",

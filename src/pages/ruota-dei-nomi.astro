@@ -9,12 +9,14 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { worldNameEntries } from '@/i18n/worldNames';
 
 // Name wheel in this language; same cluster as /wheel-of-names (EN) and
 // /roue-des-noms (FR). The full tool is on the language home (/sorteggio-online).
 const title = "Ruota dei nomi: estrai un nome a caso, gratis";
 const description = "Scrivi i nomi, gira la ruota ed estrai un nome a caso. Per la classe, le riunioni e i giochi. Gratis, senza registrazione, con lo storico dei vincitori.";
-const defaultParticipants = [{"pseudo": "Giulia", "weight": 1}, {"pseudo": "Marco", "weight": 1}, {"pseudo": "Sofia", "weight": 1}, {"pseudo": "Luca", "weight": 1}, {"pseudo": "Chiara", "weight": 1}, {"pseudo": "Matteo", "weight": 1}, {"pseudo": "Aurora", "weight": 1}, {"pseudo": "Leonardo", "weight": 1}];
+// The site's example names (i18n/worldNames.ts): the most common first names in the world.
+const defaultParticipants = worldNameEntries('it');
 
 const STEPS = [
   { title: "Scrivi i nomi", text: "Uno per riga nella scheda «Voci». Puoi incollare un elenco intero: i nomi ripetuti contano una volta sola." },

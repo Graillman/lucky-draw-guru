@@ -15,7 +15,7 @@ import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig, CustomizePanel } from "@/components/CustomizePanel";
-import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette } from "lucide-react";
+import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2 } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
@@ -26,6 +26,9 @@ import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { speakName } from "@/lib/speak";
 import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
+import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
+import { boardWords } from "@/i18n/boardWords";
+import "@/styles/workspace.css";
 import { fairWords } from "@/i18n/fairWords";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
@@ -152,22 +155,13 @@ const ENTRIES_TAB_EXTRA: Record<string, string> = {
 // Sound on/off: one preference for every wheel of the site.
 const SOUND_PREF_KEY = "rwp:sound-on";
 
-// A saved list that is still one language's example names was never edited:
-// it is replaced by the examples of the page's language.
-const EXAMPLE_KEYS = new Set<string>();
+// A saved list that is still an example (this list in any script, or the
+// example names the home showed before it) was never edited: it is replaced
+// by the names of the page's language.
+const EXAMPLE_KEYS = new Set<string>([...WORLD_NAME_LISTS, ...OLD_EXAMPLE_NAMES].map((l) => l.join('|')));
 const isUntouchedExample = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((p) => p.pseudo).join('|'));
-
-const DEFAULT_NAMES: ParticipantEntry[] = [
-  { pseudo: "Alice", weight: 1 },
-  { pseudo: "Bruno", weight: 1 },
-  { pseudo: "Clara", weight: 1 },
-  { pseudo: "David", weight: 1 },
-  { pseudo: "Emma", weight: 1 },
-  { pseudo: "Fatima", weight: 1 },
-  { pseudo: "Gabriel", weight: 1 },
-  { pseudo: "Hannah", weight: 1 },
-];
-EXAMPLE_KEYS.add(DEFAULT_NAMES.map((p) => p.pseudo).join('|'));
+/** The list is these names, in this order. */
+const sameNames = (list: ParticipantEntry[], names: readonly string[]) => list.length === names.length && list.every((p, k) => p.pseudo === names[k]);
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
 // Odometer digit roller — digital clock style
@@ -233,7 +227,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
   const fmtPct = useMemo(() => new Intl.NumberFormat(ui.locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [ui.locale]);
   // A new wheel shows example names in the language of the page.
-  const defaultNames = useMemo<ParticipantEntry[]>(() => EXTRA_UI[language]?.names?.map((pseudo) => ({ pseudo, weight: 1 })) ?? DEFAULT_NAMES, [language]);
+  // A new visitor: the most common first names in the world (i18n/worldNames.ts), as the page's language writes them.
+  const defaultNames = useMemo<ParticipantEntry[]>(() => worldNameEntries(language), [language]);
   // Publishing a wheel makes its entries public: always ask first.
   const [confirmPublish, setConfirmPublish] = useState(false);
   // The gallery is a public list: a wheel goes there with a title of its own.
@@ -258,7 +253,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [winners, setWinners] = useState<string[]>([]);
   const [drawTitle, setDrawTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
-  const [winnerHistory, setWinnerHistory] = useState<string[][]>([]);
+  // The draws of the visit, newest first (the last 20): who won, when, the paint of the slice.
+  const [history, setHistory] = useState<{ names: string[]; at: number; color?: string }[]>([]);
+  const winnerHistory = useMemo(() => history.map((h) => h.names), [history]);
   const [resultsCopied, setResultsCopied] = useState(false);
   // Number of draws since the visit began (or since the results were
   // cleared): the history keeps only the last 20, the count goes on.
@@ -443,6 +440,44 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Share: a window with a short link and the apps to send it to.
   const sw = shareWords(language);
+  // ── The board's words, its examples, the results' actions ──
+  const bw = boardWords(language);
+  const examples = useMemo(() => [
+    { id: "names", label: bw.exNames, list: worldNameEntries(language).map((p) => p.pseudo) },
+    { id: "yesno", label: `${bw.yes} / ${bw.no}`, list: [bw.yes, bw.no] },
+    // (isolated left to right: in Arabic the range would read "10–1")
+    { id: "numbers", label: "\u20661–10\u2069", list: Array.from({ length: 10 }, (_, k) => String(k + 1)) },
+  ], [bw, language]);
+  // (the examples stay offered while the list is still one of them, or the names a new wheel shows)
+  const starterList = participants.length === 0 || isUntouchedExample(participants) || examples.some((ex) => sameNames(participants, ex.list));
+  const loadExample = (list: string[]) => {
+    if (busyRef.current) return;
+    setParticipants(list.map((pseudo) => ({ pseudo, weight: 1 })));
+  };
+  /** The hour of a draw, as the language writes it (14:02, 2:02 PM). */
+  const timeOf = (at: number) => {
+    try { return new Date(at).toLocaleTimeString(ui.locale, { timeStyle: "short" }); } catch { return new Date(at).toLocaleTimeString(); }
+  };
+  // As text, oldest first: "1. Maria".
+  const copyResults = () => {
+    const text = winnerHistory.map((draw, i) => `${drawCount - i}. ${draw.join(", ")}`).reverse().join("\n");
+    void navigator.clipboard?.writeText(text).then(() => {
+      setResultsCopied(true);
+      window.setTimeout(() => setResultsCopied(false), 1800);
+    }).catch(() => {});
+  };
+  const downloadResults = () => {
+    const csv = resultsCsv(winnerHistory, drawCount, language, ui.locale);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `results-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  const clearResults = () => { setHistory([]); setDrawCount(0); };
   const [shareOpen, setShareOpen] = useState(false);
   const handleShare = () => setShareOpen(true);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -477,6 +512,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Total wheel count: 1 primary + extras
   const totalWheels = 1 + extraWheels.length;
+  // A computer with one wheel shows the results on the board: the panel's tab is not there to be open.
+  useEffect(() => {
+    if (activeTab !== "results" || totalWheels !== 1 || typeof window.matchMedia !== "function") return;
+    if (window.matchMedia("(min-width: 1024px)").matches && document.documentElement.classList.contains("fs")) setActiveTab(0);
+  }, [activeTab, totalWheels]);
 
   // The wheel or the roulette (one ball per winner), for a single wheel. The
   // choice is the one made last on this device, here or on a tool page.
@@ -642,7 +682,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setWinners([last ? next[0].pseudo : name]);
       setWinnersForRemoval([]);
       setSpinCount(increment());
-      setWinnerHistory(prev => [[name], ...prev].slice(0, 20));
+      setHistory(prev => [{ names: [name], at: Date.now(), color: winColorRef.current }, ...prev].slice(0, 20));
       setDrawCount(n => n + 1);
       setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
       videoDoneRef.current(last ? next[0].pseudo : name, winColorRef.current);
@@ -661,7 +701,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setWinners(allWinners);
     setWinnersForRemoval(removal);
     setSpinCount(increment());
-    setWinnerHistory(prev => [allWinners, ...prev].slice(0, 20));
+    setHistory(prev => [{ names: allWinners, at: Date.now(), color: winColorRef.current }, ...prev].slice(0, 20));
     setDrawCount(n => n + 1);
     setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
     videoDoneRef.current(allWinners.join(", "), winColorRef.current);
@@ -1127,7 +1167,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
 
       <div className="ws-bleed">
-        <div className="ws home-ws is-fit">
+        <div className="ws home-ws is-fit has-board">
 
           {/* The wheel (or the wheels, side by side) */}
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
@@ -1294,7 +1334,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   role="tab"
                   aria-selected={activeTab === 'results'}
                   onClick={() => setActiveTab('results')}
-                  className={`panel-tab ${activeTab === 'results' ? 'is-active' : ''}`}
+                  // (one wheel, a computer: the results are the board's, left of the wheel; workspace.css)
+                  className={`panel-tab ${activeTab === 'results' ? 'is-active' : ''}${totalWheels === 1 ? ' is-board-twin' : ''}`}
                 >
                   {t.indexResultsTab}
                   {winnerHistory.length > 0 && <span className="panel-tab-count">{winnerHistory.length}</span>}
@@ -1424,7 +1465,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   {totalWheels > 1 && activePanelParticipants.length < 2 && (
                     <p className="text-xs text-muted-foreground" role="status">{t.addAtLeast2}</p>
                   )}
-                  {activeTab === 0 && participants.length > 0 && <LocalStorageNotice mode="simple" />}
+                  {activeTab === 0 && participants.length > 0 && <div className="home-notice"><LocalStorageNotice mode="simple" /></div>}
 
                   {/* Remove wheel button (not for wheel 1) */}
                   {(activeTab as number) > 0 && (
@@ -1458,39 +1499,15 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                         </div>
                       ))}
                       <div className="results-acts">
-                        <button
-                          type="button"
-                          className="results-act"
-                          onClick={() => {
-                            const text = winnerHistory.map((draw, i) => `${drawCount - i}. ${draw.join(", ")}`).reverse().join("\n");
-                            void navigator.clipboard?.writeText(text).then(() => {
-                              setResultsCopied(true);
-                              window.setTimeout(() => setResultsCopied(false), 1800);
-                            }).catch(() => {});
-                          }}
-                        >
+                        <button type="button" className="results-act" onClick={copyResults}>
                           {resultsCopied ? sw.copied : sw.copy}
                         </button>
-                        <button
-                          type="button"
-                          className="results-act"
-                          onClick={() => {
-                            const csv = resultsCsv(winnerHistory, drawCount, language, ui.locale);
-                            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-                            const a = document.createElement("a");
-                            a.href = url;
-                            a.download = `results-${new Date().toISOString().slice(0, 10)}.csv`;
-                            document.body.appendChild(a);
-                            a.click();
-                            a.remove();
-                            window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-                          }}
-                        >
+                        <button type="button" className="results-act" onClick={downloadResults}>
                           {resultWords(language).csv}
                         </button>
                       </div>
                       <button
-                        onClick={() => { setWinnerHistory([]); setDrawCount(0); }}
+                        onClick={clearResults}
                         className="text-xs text-muted-foreground hover:text-destructive transition-colors mt-2 block"
                       >
                         {t.indexClearResults}
@@ -1505,6 +1522,83 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
                 <div className="ws-acts-desk">{actionBar}</div>
               </div>
+          </aside>
+
+          {/* The board: the column left of the wheel on a computer, the panel's twin (the
+              same card, the same top and bottom, a head, a body and a foot on the panel's
+              rows: styles/workspace.css). Before the first spin: how it works in three steps,
+              and one quiet line where the results will come; from the first spin on: the
+              results, newest first, with Copy, CSV and Clear (the panel's "Results" tab steps
+              aside on a computer: one place per thing). Its foot: the one-tap examples while
+              the list is one, and where the list is kept. Several wheels take its column; a
+              phone keeps the results in the panel's tab (the board is not drawn there). */}
+          <aside className="ws-board home-board" aria-labelledby="home-board-title">
+            <div className="ws-board-card">
+              <div className="ws-board-head">
+                <h2 className="ws-board-title" id="home-board-title">
+                  {history.length > 0 ? t.indexResultsTab : bw.howTitle}
+                  {history.length > 0 && <span className="ws-count">{history.length}</span>}
+                </h2>
+              </div>
+              <div className="ws-board-body">
+                {history.length === 0 ? (
+                  <>
+                    <ol className="ws-steps" role="list">
+                      {bw.steps.map((step) => <li key={step}><p>{step}</p></li>)}
+                    </ol>
+                    <div className="ws-board-wait">
+                      <b>{t.indexResultsTab}</b>
+                      <i aria-hidden="true" />
+                      <small>{t.indexNoResults}</small>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <ol className="ws-draws" role="list" aria-labelledby="home-board-title">
+                      {history.map((h, i) => (
+                        <li key={drawCount - i} className="ws-draw">
+                          <span className="ws-draw-n">{drawCount - i}</span>
+                          <span className="ws-draw-name">
+                            <i style={{ background: h.color ?? "hsl(var(--muted-foreground))" }} aria-hidden="true" />
+                            {h.names.join(", ")}
+                          </span>
+                          <time className="ws-draw-meta" dateTime={new Date(h.at).toISOString()}>{timeOf(h.at)}</time>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="ws-board-tools" role="group" aria-labelledby="home-board-title">
+                      <button type="button" onClick={copyResults}>
+                        {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
+                      </button>
+                      <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
+                        <Download aria-hidden="true" />
+                        <span>CSV</span>
+                      </button>
+                      <button type="button" onClick={clearResults} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
+                        <Trash2 aria-hidden="true" />
+                        <span>{bw.clear}</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="ws-board-foot">
+                {starterList && (
+                  <div className="ws-examples">
+                    <span id="home-examples">{bw.examples}</span>
+                    <div role="group" aria-labelledby="home-examples">
+                      {examples.map((ex) => (
+                        <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
+                          {ex.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {participants.length > 0 && <div className="home-notice is-board"><LocalStorageNotice mode="simple" /></div>}
+              </div>
+            </div>
           </aside>
         </div>
       </div>
