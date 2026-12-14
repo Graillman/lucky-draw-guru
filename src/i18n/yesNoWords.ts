@@ -48,16 +48,10 @@ export interface YesNoWords {
   feel: Record<Feel, string>;
   feelLine: Record<Feel, string>;
   feelChange: string;
-  /** The verdict card: an image made on the device, to save or to share. */
-  cardTitle: string;
+  /** The verdict card (lib/yesNoCard.ts), the answer as an image made on the device: the game's name on its banner. */
+  cardBanner: string;
   /** Printed on the image, above the answer. */
   cardKicker: string;
-  /** Checkbox, off by default: a question can be personal. */
-  cardWithQuestion: string;
-  cardNote: string;
-  cardShare: string;
-  cardSave: string;
-  cardSaved: string;
 }
 
 const WORDS: Record<YnLang, YesNoWords> = {
@@ -81,10 +75,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "No clear reaction can be a clue too: both answers may suit you. The wheel does not decide for you.",
     },
     feelChange: "Change",
-    cardTitle: "Share the answer", cardKicker: "The wheel says",
-    cardWithQuestion: "Print my question on the image",
-    cardNote: "The image is made on your device: nothing is sent to us.",
-    cardShare: "Share the image", cardSave: "Save the image", cardSaved: "Image saved.",
+    cardBanner: "Yes or no", cardKicker: "The wheel says",
   },
   fr: {
     words: { yes: "OUI", no: "NON", maybe: "PEUT-ÊTRE" },
@@ -106,10 +97,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "Ne rien ressentir de net peut aussi être un indice : les deux réponses vous conviennent peut-être. La roue ne décide pas à votre place.",
     },
     feelChange: "Modifier",
-    cardTitle: "Partager la réponse", cardKicker: "La roue a dit",
-    cardWithQuestion: "Écrire ma question sur l’image",
-    cardNote: "L’image est créée sur votre appareil\u202F: rien ne nous est envoyé.",
-    cardShare: "Partager l’image", cardSave: "Enregistrer l’image", cardSaved: "Image enregistrée.",
+    cardBanner: "Oui ou non", cardKicker: "La roue a dit",
   },
   es: {
     words: { yes: "SÍ", no: "NO", maybe: "QUIZÁS" },
@@ -131,10 +119,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "No sentir nada claro también puede ser una pista: quizá te valen las dos respuestas. La ruleta no decide por ti.",
     },
     feelChange: "Cambiar",
-    cardTitle: "Compartir la respuesta", cardKicker: "La ruleta dice",
-    cardWithQuestion: "Poner mi pregunta en la imagen",
-    cardNote: "La imagen se crea en tu dispositivo: no se nos envía nada.",
-    cardShare: "Compartir la imagen", cardSave: "Guardar la imagen", cardSaved: "Imagen guardada.",
+    cardBanner: "Sí o no", cardKicker: "La ruleta dice",
   },
   pt: {
     words: { yes: "SIM", no: "NÃO", maybe: "TALVEZ" },
@@ -156,10 +141,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "Não sentir nada claro também pode ser uma pista: talvez as duas respostas sirvam. A roleta não decide por você.",
     },
     feelChange: "Alterar",
-    cardTitle: "Compartilhar a resposta", cardKicker: "A roleta disse",
-    cardWithQuestion: "Colocar minha pergunta na imagem",
-    cardNote: "A imagem é criada no seu aparelho: nada é enviado para nós.",
-    cardShare: "Compartilhar a imagem", cardSave: "Salvar a imagem", cardSaved: "Imagem salva.",
+    cardBanner: "Sim ou não", cardKicker: "A roleta disse",
   },
   de: {
     words: { yes: "JA", no: "NEIN", maybe: "VIELLEICHT" },
@@ -181,10 +163,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "Auch keine klare Reaktion kann ein Hinweis sein: Vielleicht passen dir beide Antworten. Das Rad entscheidet nicht für dich.",
     },
     feelChange: "Ändern",
-    cardTitle: "Antwort teilen", cardKicker: "Das Rad sagt",
-    cardWithQuestion: "Meine Frage auf das Bild schreiben",
-    cardNote: "Das Bild entsteht auf deinem Gerät: Nichts wird an uns gesendet.",
-    cardShare: "Bild teilen", cardSave: "Bild speichern", cardSaved: "Bild gespeichert.",
+    cardBanner: "Ja oder Nein", cardKicker: "Das Rad sagt",
   },
   it: {
     words: { yes: "SÌ", no: "NO", maybe: "FORSE" },
@@ -206,10 +185,7 @@ const WORDS: Record<YnLang, YesNoWords> = {
       unsure: "Anche non provare nulla di netto può essere un indizio: forse ti vanno bene entrambe le risposte. La ruota non decide al posto tuo.",
     },
     feelChange: "Cambia",
-    cardTitle: "Condividi la risposta", cardKicker: "La ruota dice",
-    cardWithQuestion: "Scrivi la mia domanda sull’immagine",
-    cardNote: "L’immagine è creata sul tuo dispositivo: non ci viene inviato nulla.",
-    cardShare: "Condividi l’immagine", cardSave: "Salva l’immagine", cardSaved: "Immagine salvata.",
+    cardBanner: "Sì o no", cardKicker: "La ruota dice",
   },
 };
 
