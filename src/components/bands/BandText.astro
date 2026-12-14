@@ -1,7 +1,12 @@
 ---
-// A heading with a few paragraphs. Paragraphs may hold simple inline HTML
-// (strong, em, a, code) written in the page itself.
+// A heading and a text. Its point stays in view: the lede, or the first
+// sentences of the first paragraph (about three lines). The rest, with what is
+// put inside the component (a list, a note), folds behind "Read more": still in
+// the page for search engines and for whoever opens it. A picture or a diagram
+// given in the "art" slot stands above the text, on the same axis.
+// Paragraphs may hold simple inline HTML (strong, em, a, code).
 import { bandClasses, type Tint } from "./bandClasses";
+import { bandWords, foldParagraphs } from "./bandWords";
 interface Props {
   title: string;
   lede?: string;
@@ -9,16 +14,27 @@ interface Props {
   split?: boolean;
   tint?: Tint;
   id?: string;
+  lang?: string;
 }
-const { title, lede, paragraphs = [], split = true, tint, id } = Astro.props;
+const { title, lede, paragraphs = [], tint, id, lang } = Astro.props;
+const words = bandWords(lang, Astro.url);
+const { lead, rest } = lede ? { lead: [] as string[], rest: paragraphs } : foldParagraphs(paragraphs);
+const hasMore = rest.length > 0 || Astro.slots.has("default");
 ---
-<section class:list={bandClasses({ split, tint })} id={id}>
-  <div>
-    <h2 class="band-title">{title}</h2>
-    {lede && <p class="band-lede">{lede}</p>}
-  </div>
-  <div class="band-prose">
-    {paragraphs.map((p) => <p set:html={p} />)}
-    <slot />
-  </div>
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  {Astro.slots.has("art") && <div class="band-art"><slot name="art" /></div>}
+  {(lead.length > 0 || hasMore) && (
+    <div class:list={["band-prose", hasMore && "has-more"]}>
+      {lead.map((p) => <p set:html={p} />)}
+      {hasMore && (
+        <details class="band-more">
+          <summary>{words.more}</summary>
+          {rest.map((p) => <p set:html={p} />)}
+          <slot />
+        </details>
+      )}
+    </div>
+  )}
 </section>

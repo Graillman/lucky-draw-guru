@@ -20,6 +20,7 @@ import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStoragePar
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ParticipantEntry } from "@/components/ParticipantInput";
 import { EXTRA_UI } from "@/i18n/extra";
+import { BAND_WORDS, FAQ_VISIBLE } from "@/components/bands/bandWords";
 import { igFromBookmarklet, instagramEntries, type IgComment, type IgPaste } from "@/lib/instagramComments";
 import { type DrawnOut, isDrawnOut, takeOut, putBack } from "@/lib/drawnOut";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
@@ -1254,13 +1255,28 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
       {!hideSections && displayFaqs && displayFaqs.length > 0 && (
         <section className="band band-ruled band-split">
           <h2 className="band-title">{t.faqsTitle}</h2>
+          {/* the six questions asked most in view, the others under one line
+              (the same as components/bands/BandFaq.astro) */}
           <div className="faq">
-            {displayFaqs.map(({ question, answer }, i) => (
+            {(displayFaqs.length > FAQ_VISIBLE + 1 ? displayFaqs.slice(0, FAQ_VISIBLE) : displayFaqs).map(({ question, answer }, i) => (
               <details key={i}>
                 <summary>{question}</summary>
                 <p>{answer}</p>
               </details>
             ))}
+            {displayFaqs.length > FAQ_VISIBLE + 1 && (
+              <details className="faq-more">
+                <summary>{(BAND_WORDS[language] ?? BAND_WORDS.en).all} ({displayFaqs.length})</summary>
+                <div className="faq">
+                  {displayFaqs.slice(FAQ_VISIBLE).map(({ question, answer }, i) => (
+                    <details key={i}>
+                      <summary>{question}</summary>
+                      <p>{answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
         </section>
       )}

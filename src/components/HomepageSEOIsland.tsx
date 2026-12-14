@@ -1,13 +1,12 @@
-import type { CSSProperties } from "react";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
+import { ToolChip, toolVars, type ToolIconName } from "@/components/ToolIcon";
+import StepArt, { type StepScene } from "@/components/bands/StepArt";
 
-// The wheel's paints (defined once in system.css): the vivid colours of the
-// page all come from the wheel.
-const seg = (...c: string[]) =>
-  `conic-gradient(from -90deg, ${c.map((v, i) => `${v} ${(360 / c.length) * i}deg ${(360 / c.length) * (i + 1)}deg`).join(", ")})`;
-
-const ROSE = "var(--rose)", ORANGE = "var(--amber-2)", AMBER = "var(--amber)";
-const GREEN = "var(--emerald)", SKY = "var(--sky)", VIOLET = "var(--violet)";
+// The sections under the home's tool, in the markup of the shared sections
+// (components/bands, styles in system.css): cards for the steps with a drawn
+// scene each, one tile per wheel in its own colour and glyph (the chips of the
+// top bar), facts as cards, use cases as links.
+const SCENES: StepScene[] = ["list", "wheel", "winner"];
 
 const HomepageSEOIslandInner = () => {
   const { t } = useLanguage();
@@ -17,37 +16,37 @@ const HomepageSEOIslandInner = () => {
       title: "Wheel of Names",
       desc: "Paste a list, spin, and pick one name or several.",
       href: "/wheel-of-names",
-      conic: seg(ROSE, ORANGE, AMBER, GREEN, SKY, VIOLET),
+      icon: "names" as ToolIconName,
     },
     {
       title: "Weighted wheel",
       desc: "Give each entry its own odds, then check them with a 10,000-spin simulation.",
       href: "/weighted-random-picker",
-      conic: "conic-gradient(from -90deg, var(--sky) 0deg 180deg, var(--emerald) 180deg 270deg, var(--amber) 270deg 330deg, var(--rose) 330deg 360deg)",
+      icon: "weighted" as ToolIconName,
     },
     {
       title: "Giveaway picker",
       desc: "Paste your entrants or comments and draw one or several winners.",
       href: "/giveaway-picker",
-      conic: seg(VIOLET, ROSE, ORANGE, AMBER, VIOLET, ROSE, ORANGE, AMBER),
+      icon: "giveaway" as ToolIconName,
     },
     {
       title: "Presentation wheel",
       desc: "A clean wheel with a full-screen stage mode for meetings, classes and live events.",
       href: "/wheel-spinner-for-presentations",
-      conic: seg("#0a66e8", "#5aa5ff", "#0a3f9c", "#9cc8ff", "#0a66e8", "#5aa5ff", "#0a3f9c", "#9cc8ff"),
+      icon: "presentation" as ToolIconName,
     },
     {
       title: "Fantasy wheel",
       desc: "Arcane, dragon and forest themes for game nights and loot tables.",
       href: "/fantasy-wheel-spinner",
-      conic: seg("#3b2a6b", "#b98a2f", "#6b3fa0", "#1f2a52", "#8f6a1f", "#4a2f7a"),
+      icon: "fantasy" as ToolIconName,
     },
     {
       title: "Yes or No wheel",
       desc: "One spin for a quick decision.",
       href: "/yes-no-wheel",
-      conic: seg(GREEN, ROSE, GREEN, ROSE, GREEN, ROSE),
+      icon: "yesno" as ToolIconName,
     },
   ];
 
@@ -73,8 +72,6 @@ const HomepageSEOIslandInner = () => {
     { title: t.indexHowToStep3Title, text: t.indexHowToStep3Text },
   ];
 
-  // No cards: headings, lists and rules (classes in system.css). The only vivid
-  // colours are the small wheels that show each tool.
   return (
     <div className="page-body" style={{ paddingBottom: 0 }}>
 
@@ -82,8 +79,9 @@ const HomepageSEOIslandInner = () => {
       <section className="band">
         <h2 className="band-title">{t.indexHowToTitle}</h2>
         <ol className="steps" role="list">
-          {steps.map((step) => (
-            <li key={step.title}>
+          {steps.map((step, i) => (
+            <li key={step.title} className="has-art">
+              <span className="step-art-box"><StepArt scene={SCENES[i]} /></span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
             </li>
@@ -99,9 +97,9 @@ const HomepageSEOIslandInner = () => {
         </p>
         <div className="tool-list">
           {wheels.map((w) => (
-            <a key={w.href} href={w.href} className="tool">
-              <span className="mini-wheel" style={{ "--mw": w.conic } as CSSProperties} aria-hidden="true" />
-              <div>
+            <a key={w.href} href={w.href} className="tool" style={toolVars(w.icon)}>
+              <ToolChip name={w.icon} />
+              <div className="tool-text">
                 <h3 className="tool-name">{w.title}</h3>
                 <p className="tool-desc">{w.desc}</p>
               </div>

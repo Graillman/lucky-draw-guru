@@ -1,0 +1,170 @@
+// What the sections under a tool (the "bands") need besides the page's own
+// texts: two words in every language, the language of the page, the tool a
+// link leads to (its colour and glyph), and the cut between the point of a
+// text and the rest, which folds behind "Read more".
+import { EXTRA_TOOLS, LOCAL_PATHS } from '@/i18n/nav';
+import { LANG_META } from '@/i18n/langs';
+import type { ToolIconName } from '@/components/ToolIcon';
+
+export interface BandWords {
+  /** Opens the rest of a text (a native details/summary). */
+  more: string;
+  /** Opens the questions folded under the first six; followed by their total, "(13)". */
+  all: string;
+}
+
+export const BAND_WORDS: Record<string, BandWords> = {
+  en: { more: 'Read more', all: 'All questions' },
+  fr: { more: 'En savoir plus', all: 'Toutes les questions' },
+  es: { more: 'Leer más', all: 'Todas las preguntas' },
+  pt: { more: 'Ler mais', all: 'Todas as perguntas' },
+  de: { more: 'Weiterlesen', all: 'Alle Fragen' },
+  it: { more: 'Continua a leggere', all: 'Tutte le domande' },
+  ja: { more: '続きを読む', all: 'すべての質問' },
+  ko: { more: '더 보기', all: '모든 질문' },
+  zh: { more: '阅读更多', all: '全部问题' },
+  ru: { more: 'Подробнее', all: 'Все вопросы' },
+  pl: { more: 'Czytaj dalej', all: 'Wszystkie pytania' },
+  tr: { more: 'Devamını oku', all: 'Tüm sorular' },
+  nl: { more: 'Lees meer', all: 'Alle vragen' },
+  id: { more: 'Selengkapnya', all: 'Semua pertanyaan' },
+  vi: { more: 'Xem thêm', all: 'Tất cả câu hỏi' },
+  ar: { more: 'اقرأ المزيد', all: 'جميع الأسئلة' },
+  th: { more: 'อ่านต่อ', all: 'คำถามทั้งหมด' },
+  hi: { more: 'और पढ़ें', all: 'सभी प्रश्न' },
+  uk: { more: 'Докладніше', all: 'Усі запитання' },
+  sv: { more: 'Läs mer', all: 'Alla frågor' },
+  cs: { more: 'Číst dál', all: 'Všechny otázky' },
+  ro: { more: 'Citește mai mult', all: 'Toate întrebările' },
+};
+
+/** The questions shown before "All questions": the six people ask most (the page lists them first). */
+export const FAQ_VISIBLE = 6;
+
+const clean = (href: string): string => {
+  let p = href.replace(/^https?:\/\/(www\.)?realwheelpicker\.com/, '').replace(/[?#].*$/, '');
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  return p || '/';
+};
+
+// The English page of each tool and its glyph (the same tools as i18n/nav.ts).
+const EN_ICON: Record<string, ToolIconName> = {
+  '/': 'wheel', '/wheel-of-names': 'names', '/weighted-random-picker': 'weighted', '/probability-picker': 'weighted',
+  '/yes-no-wheel': 'yesno', '/coin-flip': 'coin', '/decision-wheel': 'decision',
+  '/random-number-picker': 'number', '/random-number-generator': 'number',
+  '/giveaway-picker': 'giveaway', '/classroom-picker': 'classroom', '/truth-or-dare-wheel': 'truth',
+  '/party-wheel': 'party', '/spin-the-bottle': 'bottle', '/random-team-generator': 'teams',
+  '/list-randomizer': 'order', '/elimination-wheel': 'elimination', '/wheel-spinner-for-presentations': 'presentation',
+  '/fantasy-wheel-spinner': 'fantasy', '/giveaway-rules-template': 'rules', '/secret-santa-generator': 'santa',
+};
+
+const PATH_LANG = new Map<string, string>();
+const PATH_ICON = new Map<string, ToolIconName>(Object.entries(EN_ICON));
+for (const [lang, meta] of Object.entries(LANG_META)) {
+  PATH_LANG.set(clean(meta.home), lang);
+  if (!PATH_ICON.has(clean(meta.home))) PATH_ICON.set(clean(meta.home), 'wheel');
+}
+const extraLangs = ['en', ...Object.keys(EXTRA_TOOLS).filter((l) => l !== 'en')];
+for (const lang of extraLangs) {
+  for (const l of EXTRA_TOOLS[lang] ?? []) {
+    const p = clean(l.path);
+    if (!PATH_LANG.has(p)) PATH_LANG.set(p, lang);
+    if (!PATH_ICON.has(p)) PATH_ICON.set(p, l.icon);
+  }
+}
+for (const [lang, map] of Object.entries(LOCAL_PATHS)) {
+  for (const [en, local] of Object.entries(map)) {
+    const p = clean(local);
+    if (!PATH_LANG.has(p)) PATH_LANG.set(p, lang);
+    const icon = EN_ICON[en];
+    if (icon && !PATH_ICON.has(p)) PATH_ICON.set(p, icon);
+  }
+}
+
+/** The language of the page: the one it says, else the one of its address, else English. */
+export function bandLang(lang?: string, url?: URL): string {
+  if (lang && BAND_WORDS[lang]) return lang;
+  const fromPath = url ? PATH_LANG.get(clean(url.pathname)) : undefined;
+  return fromPath && BAND_WORDS[fromPath] ? fromPath : 'en';
+}
+
+export const bandWords = (lang?: string, url?: URL): BandWords => BAND_WORDS[bandLang(lang, url)];
+
+/** The tool a link leads to (its glyph and its colour), when it is one of the site's tools. */
+export function toolIconFor(href: string): ToolIconName | undefined {
+  const p = clean(href);
+  return PATH_ICON.get(p) ?? (/-giveaway-picker$/.test(p) ? 'giveaway' : undefined);
+}
+
+// ---------------------------------------------------------------------------
+// The point of a text, and the rest. A text is cut after a whole sentence, at
+// the last sentence end that keeps the point within `budget` visible
+// characters (about three lines), outside any inline element (a link, a
+// <code>…). No cut when the rest would be a few words, or when no sentence ends
+// in time (a language written without sentence marks keeps its text whole).
+// ---------------------------------------------------------------------------
+const VOID = /^(br|wbr|img|hr)$/i;
+const CLOSERS = /[.!?…。！？؟।]/;
+const NO_SPACE_NEEDED = /[。！？]/;
+
+export function splitLead(html: string, budget = 190, minRest = 50): [string, string] {
+  // a text that fits (give or take a few words) stays whole
+  if (visibleLength(html) <= budget * 1.15) return [html, ''];
+  let depth = 0;
+  let visible = 0;
+  let cut = -1;
+  let first = -1;
+  let firstAt = 0;
+  let total = 0;
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') {
+      const end = html.indexOf('>', i);
+      if (end < 0) break;
+      const tag = html.slice(i + 1, end);
+      const name = tag.replace(/^\//, '').split(/[\s/>]/)[0];
+      if (!VOID.test(name) && !tag.endsWith('/')) depth += tag.startsWith('/') ? -1 : 1;
+      i = end;
+      continue;
+    }
+    if (ch === '&') {
+      const end = html.indexOf(';', i);
+      if (end > i && end - i < 10) i = end;
+    }
+    visible++;
+    if (depth === 0 && CLOSERS.test(ch)) {
+      // the sentence ends here if a space follows, then a capital, a quote…
+      const next = html.slice(i + 1, i + 3);
+      const after = html.slice(i + 1).replace(/^(\s|&nbsp;| | )+/, '');
+      const spaced = /^(\s|&nbsp;| | )/.test(next);
+      const starts = /^[\p{Lu}«"“„(¿¡<\p{Lo}]/u.test(after);
+      if ((spaced && starts) || (NO_SPACE_NEEDED.test(ch) && after.length > 0)) {
+        if (visible <= budget) cut = i + 1;
+        if (first < 0) { first = i + 1; firstAt = visible; }
+      }
+    }
+  }
+  total = visible;
+  // a first sentence a little longer than the budget is still the point
+  if (cut < 0 && first > 0 && firstAt <= budget * 1.7) cut = first;
+  if (cut < 0) return [html, ''];
+  const lead = html.slice(0, cut).trim();
+  const rest = html.slice(cut).replace(/^(\s|&nbsp;| | )+/, '').trim();
+  const restVisible = total - visibleLength(lead);
+  if (!rest || restVisible < minRest) return [html, ''];
+  return [lead, rest];
+}
+
+/** Characters a reader sees: without the tags, an entity counted once. */
+export function visibleLength(html: string): number {
+  return html.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').length;
+}
+
+/** A text in paragraphs: the point (at most `budget` characters of the first one), and the paragraphs that fold. */
+export function foldParagraphs(paragraphs: string[], budget = 190): { lead: string[]; rest: string[] } {
+  if (paragraphs.length === 0) return { lead: [], rest: [] };
+  const [first, ...others] = paragraphs;
+  if (visibleLength(first) <= budget * 1.15) return { lead: [first], rest: others };
+  const [lead, tail] = splitLead(first, budget);
+  return { lead: [lead], rest: tail ? [tail, ...others] : others };
+}
