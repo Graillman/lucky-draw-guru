@@ -10,6 +10,8 @@ import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import '@/styles/workspace.css';
+import '@/styles/giveaway.css';
 
 const title = "Giveaway Picker Wheel — Free Random Winner Generator";
 const description = "Pick giveaway winners fairly. Paste comments from Instagram, TikTok, YouTube or any platform, filter keywords, tags and duplicates, then spin. Free.";
@@ -29,8 +31,8 @@ const STEPS = [
     text: "Open Entry rules &amp; filters: required keyword, minimum friends tagged, duplicates, suspected bots, several entries per person, a Story share whitelist.",
   },
   {
-    title: "Load and spin",
-    text: "Choose the number of winners and click Load into wheel &amp; spin: your list goes onto the wheel. Spin it, and screen-record the draw to post as proof.",
+    title: "Spin",
+    text: "Your list is on the wheel as soon as you paste it. Choose the number of winners and click Spin the wheel, and screen-record the draw to post as proof.",
   },
 ];
 
@@ -175,10 +177,9 @@ const jsonLd = {
         Giveaway Picker – Pick Contest Winners Fairly
       </h1>
 
-      <!-- Main tool: paste, filter, spin -->
-      <section>
-        <SocialGiveawayIsland client:load />
-      </section>
+      <!-- Main tool: the wheel at the centre of the first screen, the participants and
+           the rules on its right, how it works then the results on its left -->
+      <SocialGiveawayIsland client:load />
 
       <AdPlaceholder position="bottom" client:visible />
 

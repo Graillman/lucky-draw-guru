@@ -1,11 +1,21 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect, useId } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect, useId, type RefObject } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SpinningWheel } from '@/components/SpinningWheel';
 import DrawButton from '@/components/DrawButton';
 import { ConfettiEffect } from '@/components/ConfettiEffect';
 import { cryptoRandomInts } from '@/lib/cryptoRandom';
-import { ChevronDown, ChevronRight, Copy, Check, X, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useSpinShortcut } from '@/hooks/useSpinShortcut';
+import { ChevronDown, Copy, Check, X, RotateCcw, ShieldCheck, Download, Trash2, Lock } from 'lucide-react';
 import ImportListButton from '@/components/ImportListButton';
+
+// The giveaway picker (/giveaway-picker), on the frame of the site's tool pages
+// (styles/first-screen.css, styles/workspace.css): the wheel at the centre of
+// the first screen; on its right the panel (the participants, the entry rules,
+// the number of winners, the launch button); on its left the board, the
+// panel's twin (how it works, then the results: the winners with their
+// comment, the replacements, the stamp of the draw, Copy, CSV, Clear). On a
+// phone: the wheel, the launch button, the results once there are some, then
+// the panel. The page's own styles: styles/giveaway.css.
 
 interface FilterConfig {
   removeDuplicates: boolean;
@@ -15,7 +25,6 @@ interface FilterConfig {
   allowMultipleEntries: boolean;
   maxEntriesPerUser: number;
   storyShareList: string;
-  winnersCount: number;
 }
 
 interface ParsedEntry {
@@ -25,8 +34,8 @@ interface ParsedEntry {
 
 type Entry = { pseudo: string; weight: number };
 
-/** The list on the wheel, and what it came from (for the audit). */
-interface Loaded {
+/** A list the wheel draws from, and what it came from (for the stamp). */
+interface Source {
   list: Entry[];
   /** Entries pasted, before the rules. */
   raw: number;
@@ -34,9 +43,11 @@ interface Loaded {
   filtered: number;
   /** The example list shown on arrival. */
   sample: boolean;
+  /** What each account wrote (its first comment), to quote the winners. */
+  comments: Record<string, string>;
 }
 
-/** What the audit footer prints about a draw: the counts it was made from. */
+/** What the stamp prints about a draw: the counts it was made from. */
 interface DrawAudit {
   at: Date;
   raw: number;
@@ -57,16 +68,43 @@ interface Replacement {
   pool: number;
 }
 
+/** A draw (one spin for its winners, then one spin per replacement). */
+interface Draw {
+  /** Its number on the board: 1, 2, 3… */
+  n: number;
+  /** The winners now, in their order (a replacement takes the place of the one it replaces). */
+  winners: string[];
+  /** The winners as the spin drew them. */
+  first: string[];
+  /** Its winners disqualified since, in order. */
+  out: string[];
+  audit: DrawAudit;
+  replacements: Replacement[];
+  /** The list it was drawn from: its replacements are drawn from it too. */
+  list: Entry[];
+  comments: Record<string, string>;
+}
+
 /** The draw the wheel is turning for. */
 type PendingDraw =
-  | { kind: 'full'; count: number; pool: Entry[]; audit: Omit<DrawAudit, 'at'> }
-  | { kind: 'replace'; out: string; slot: number; keep: string[]; pool: Entry[] };
+  | { kind: 'full'; count: number; pool: Entry[]; list: Entry[]; comments: Record<string, string>; audit: Omit<DrawAudit, 'at'> }
+  | { kind: 'replace'; n: number; out: string; slot: number; keep: string[]; pool: Entry[] };
 
 const SAMPLE: Entry[] = ['@alice', '@bruno', '@clara', '@david', '@emma', '@fatima', '@gabriel', '@hannah'].map(pseudo => ({ pseudo, weight: 1 }));
+const SAMPLE_SOURCE: Source = { list: SAMPLE, raw: SAMPLE.length, filtered: SAMPLE.length, sample: true, comments: {} };
 
 /** One account, whatever the case or the @. */
 const keyOf = (name: string) => name.replace(/^@/, '').trim().toLowerCase();
 const at = (name: string) => (name.startsWith('@') ? name : `@${name}`);
+/** What the wheel shows, as one string: a new list is a new key. */
+const keyOfSource = (s: Source) => (s.sample ? 's:' : 'l:') + s.list.map(p => p.pseudo).join('\n');
+const SAMPLE_KEY = keyOfSource(SAMPLE_SOURCE);
+/** A wheel with nothing to draw (the rules left no entry): one grey slice, no words. */
+const EMPTY_WHEEL: Entry[] = [{ pseudo: ' ', weight: 1 }];
+const EMPTY_COLORS = ['#9a9aa6'];
+
+const timeOf = (d: Date) => d.toLocaleTimeString(undefined, { timeStyle: 'short' });
+const nEntries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 
 /**
  * Looks like an account made by a bot: Latin letters followed by a long run of
@@ -99,9 +137,39 @@ function drawMore(pool: Entry[], drawn: string[], count: number): string[] {
   return out;
 }
 
-const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps: string[] }> = {
+/**
+ * The results as a spreadsheet file, oldest draw first: one line per account
+ * drawn (a winner, a winner disqualified since, a replacement). Accounts are
+ * written without their @ and a cell that starts like a formula gets a quote
+ * first: a comment pasted from a social network never runs as a formula in
+ * the host's spreadsheet.
+ */
+function resultsCsv(draws: Draw[]): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hour = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const cell = (v: string | number) => {
+    let s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows: (string | number)[][] = [['Draw', 'Date', 'Time', 'Account', 'Comment', 'Note', 'Entries on the wheel']];
+  for (const d of [...draws].reverse()) {
+    const out = new Set(d.out.map(keyOf));
+    const note = (name: string, base: string) => [base, out.has(keyOf(name)) ? 'disqualified' : ''].filter(Boolean).join('; ');
+    for (const name of d.first) {
+      rows.push([d.n, day(d.audit.at), hour(d.audit.at), keyOf(name), d.comments[keyOf(name)] ?? '', note(name, d.audit.sample ? 'example list' : ''), d.audit.onWheel]);
+    }
+    for (const r of d.replacements) {
+      rows.push([d.n, day(r.at), hour(r.at), keyOf(r.in), d.comments[keyOf(r.in)] ?? '', note(r.in, `replaces ${keyOf(r.out)}`), r.pool]);
+    }
+  }
+  return '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; steps: string[] }> = {
   instagram: {
-    name: 'Instagram', icon: '📸',
+    name: 'Instagram',
     steps: [
       'Open your post on instagram.com in a desktop browser',
       'Scroll through all comments (click "Load more comments")',
@@ -110,7 +178,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   tiktok: {
-    name: 'TikTok', icon: '🎵',
+    name: 'TikTok',
     steps: [
       'Open your video on tiktok.com',
       'Scroll through the comments and copy the commenters',
@@ -119,7 +187,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   youtube: {
-    name: 'YouTube', icon: '▶️',
+    name: 'YouTube',
     steps: [
       'Go to YouTube Studio → Content → your video → Comments tab',
       'Copy the names of the people who commented',
@@ -128,7 +196,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   twitter: {
-    name: 'Twitter / X', icon: '𝕏',
+    name: 'Twitter / X',
     steps: [
       'Open your tweet on x.com',
       'Scroll through the replies',
@@ -136,7 +204,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   facebook: {
-    name: 'Facebook', icon: '📘',
+    name: 'Facebook',
     steps: [
       'Open your Facebook post',
       'Scroll through the comments',
@@ -144,7 +212,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   twitch: {
-    name: 'Twitch', icon: '🟣',
+    name: 'Twitch',
     steps: [
       'Export your chat log using a bot like Streamlabs or Nightbot',
       'Or copy usernames from the VOD replay chat panel',
@@ -152,7 +220,7 @@ const PLATFORM_EXPORT_GUIDE: Record<string, { name: string; icon: string; steps:
     ],
   },
   discord: {
-    name: 'Discord', icon: '💬',
+    name: 'Discord',
     steps: [
       'Copy the list of usernames from reactions, roles or messages',
       'Paste one username per line in the area above',
@@ -172,6 +240,15 @@ function detectPlatform(url: string): string | null {
   return null;
 }
 
+/** What each rule took out, in the order the rules run. */
+interface Removed { keyword: number; tags: number; bots: number; story: number; dupes: number }
+
+const STEPS = [
+  'Paste your participants: comments, usernames or a spreadsheet column.',
+  'Set entry rules if you want: a keyword, tagged friends, no duplicates or bots.',
+  'Spin the wheel: the winners show up here, with their comment.',
+] as const;
+
 const SocialGiveawayInner = () => {
   const ids = useId();
   const id = (name: string) => `${ids}-${name}`;
@@ -186,34 +263,34 @@ const SocialGiveawayInner = () => {
     allowMultipleEntries: false,
     maxEntriesPerUser: 1,
     storyShareList: '',
-    winnersCount: 1,
   });
+  const [winnersCount, setWinnersCount] = useState(1);
   // Accounts the host put back after the bot filter set them aside.
   const [botKept, setBotKept] = useState<string[]>([]);
-  // The wheel is shown on arrival with 8 example accounts, so the visitor
-  // sees the tool at once; "Load into wheel & spin" replaces them with the
-  // entries kept by the rules and starts the draw.
-  const [loaded, setLoaded] = useState<Loaded>({ list: SAMPLE, raw: SAMPLE.length, filtered: SAMPLE.length, sample: true });
-  // The slices of the wheel: the entries of the draw being made or last made.
-  const [wheelPool, setWheelPool] = useState<Entry[]>(SAMPLE);
-  const [winners, setWinners] = useState<string[]>([]);
+  // The draws, newest first: the first one is the result shown with its
+  // winners; the others are listed under it.
+  const [draws, setDraws] = useState<Draw[]>([]);
+  // What "Clear" took away, for a few seconds (Undo).
+  const [cleared, setCleared] = useState<{ draws: Draw[]; disqualified: string[] } | null>(null);
+  // The slices of the wheel during a spin and after it, and the list they
+  // were taken from: until the list changes, the wheel keeps the slices of
+  // the last spin (its winner under the pointer).
+  const [shown, setShown] = useState<{ key: string; pool: Entry[] }>({ key: SAMPLE_KEY, pool: SAMPLE });
   const [isSpinning, setIsSpinning] = useState(false);
   const spinningRef = useRef(false);
   const pendingRef = useRef<PendingDraw | null>(null);
-  // Audit of the last draw (a stamp the creator can screenshot), and the
-  // winners replaced since.
-  const [audit, setAudit] = useState<DrawAudit | null>(null);
-  const [replacements, setReplacements] = useState<Replacement[]>([]);
   // Accounts disqualified (DM'd, no reply…): out of the following draws,
-  // until "Spin again from full list" or a new list.
+  // until "Spin again from full list", a new list or Clear.
   const [disqualified, setDisqualified] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
   // Read out by screen readers when a draw ends.
   const [announcement, setAnnouncement] = useState('');
   // Feedback of the announcement-text button.
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null);
-  const previewRef = useRef<HTMLDetailsElement>(null);
-  const wheelRef = useRef<HTMLDivElement>(null);
+  const previewRefs = useRef<Record<string, HTMLDetailsElement | null>>({});
+  const stageRef = useRef<HTMLElement>(null);
+  const launchDeskRef = useRef<HTMLButtonElement>(null);
+  const launchMobileRef = useRef<HTMLButtonElement>(null);
 
   const detectedPlatform = useMemo(() => detectPlatform(linkInput.trim()), [linkInput]);
 
@@ -241,31 +318,34 @@ const SocialGiveawayInner = () => {
       .filter(e => e.username.length > 0 && e.username.length <= 50);
   }, [rawInput]);
 
-  // The entries kept by the rules, and the accounts the bot filter set aside.
-  const { filteredEntries, botRemoved } = useMemo(() => {
+  // The entries kept by the rules, the accounts the bot filter set aside, and
+  // how many entries each rule took out.
+  const { filteredEntries, botRemoved, removed } = useMemo(() => {
     let entries = [...parsedEntries];
     const removedByBots: string[] = [];
+    const removed: Removed = { keyword: 0, tags: 0, bots: 0, story: 0, dupes: 0 };
+    const count = (key: keyof Removed, next: ParsedEntry[]) => { removed[key] = entries.length - next.length; entries = next; };
 
     if (filters.requiredKeyword.trim()) {
       const kw = filters.requiredKeyword.toLowerCase();
-      entries = entries.filter(e =>
+      count('keyword', entries.filter(e =>
         e.comment.toLowerCase().includes(kw) || e.username.toLowerCase().includes(kw)
-      );
+      ));
     }
 
     if (filters.minTags > 0) {
-      entries = entries.filter(e => (e.comment.match(/@\w/g) || []).length >= filters.minTags);
+      count('tags', entries.filter(e => (e.comment.match(/@\w/g) || []).length >= filters.minTags));
     }
 
     if (filters.excludeBots) {
       const kept = new Set(botKept);
       const seen = new Set<string>();
-      entries = entries.filter(e => {
+      count('bots', entries.filter(e => {
         const key = keyOf(e.username);
         if (kept.has(key) || !looksLikeBot(e.username)) return true;
         if (!seen.has(key)) { seen.add(key); removedByBots.push(e.username); }
         return false;
-      });
+      }));
     }
 
     if (filters.storyShareList.trim()) {
@@ -274,31 +354,31 @@ const SocialGiveawayInner = () => {
           .map(l => l.trim().replace(/^@/, '').toLowerCase())
           .filter(Boolean)
       );
-      entries = entries.filter(e => storyUsers.has(e.username.toLowerCase()));
+      count('story', entries.filter(e => storyUsers.has(e.username.toLowerCase())));
     }
 
     if (filters.removeDuplicates) {
       if (filters.allowMultipleEntries) {
         const countMap = new Map<string, number>();
-        entries = entries.filter(e => {
+        count('dupes', entries.filter(e => {
           const key = e.username.toLowerCase();
           const count = countMap.get(key) || 0;
           if (count < filters.maxEntriesPerUser) { countMap.set(key, count + 1); return true; }
           return false;
-        });
+        }));
       } else {
         const seen = new Set<string>();
-        entries = entries.filter(e => {
+        count('dupes', entries.filter(e => {
           const key = e.username.toLowerCase();
           if (seen.has(key)) return false;
           seen.add(key); return true;
-        });
+        }));
       }
     }
 
     // Sort alphabetically for easy review
     entries.sort((a, b) => a.username.localeCompare(b.username));
-    return { filteredEntries: entries, botRemoved: removedByBots };
+    return { filteredEntries: entries, botRemoved: removedByBots, removed };
   }, [parsedEntries, filters, botKept]);
 
   const activeFiltersCount = useMemo(() => {
@@ -310,90 +390,132 @@ const SocialGiveawayInner = () => {
     return n;
   }, [filters]);
 
-  // ── The draw ──────────────────────────────────────────────────────────────
-  // Every draw goes through here: the first one, "Spin again", a disqualified
-  // winner's replacement. The wheel gets the entries of the draw and the
-  // audit the counts it was really made from.
-
-  const startSpin = (pending: PendingDraw) => {
-    pendingRef.current = pending;
-    spinningRef.current = true;
-    setWheelPool(pending.pool);
-    setNotice('');
-    setAnnouncement('');
-    setCopied(null);
-    setIsSpinning(true);
-  };
-
-  /** A full draw from `source`, without the accounts in `left`. */
-  const drawFrom = (source: Loaded, left: string[]) => {
-    if (spinningRef.current) return;
-    const out = new Set(left.map(keyOf));
-    const pool = source.list.filter(p => !out.has(keyOf(p.pseudo)));
-    if (pool.length < 2) {
-      setNotice('Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or load a new list.');
-      return;
+  // ── The list on the wheel ─────────────────────────────────────────────────
+  // The example list until something is pasted; then the entries the rules
+  // keep, as they are typed: the wheel shows who is in the draw.
+  const hasInput = rawInput.trim().length > 0;
+  const source = useMemo((): Source => {
+    if (!hasInput) return SAMPLE_SOURCE;
+    const comments: Record<string, string> = {};
+    for (const e of filteredEntries) {
+      const key = keyOf(e.username);
+      if (!(key in comments)) comments[key] = e.comment;
     }
-    setWinners([]);
-    setReplacements([]);
-    startSpin({
-      kind: 'full',
-      count: filters.winnersCount,
-      pool,
-      audit: { raw: source.raw, filtered: source.filtered, onWheel: pool.length, left, sample: source.sample },
-    });
-  };
-
-  // The entries kept by the rules go on the wheel, and the draw starts.
-  const loadAndSpin = () => {
-    if (spinningRef.current || filteredEntries.length < 2) return;
-    const source: Loaded = {
+    return {
       list: filteredEntries.map(e => ({ pseudo: e.username, weight: 1 })),
       raw: parsedEntries.length,
       filtered: filteredEntries.length,
       sample: false,
+      comments,
     };
-    setLoaded(source);
+  }, [hasInput, filteredEntries, parsedEntries.length]);
+  const sourceKey = useMemo(() => keyOfSource(source), [source]);
+
+  // A new list (pasted, edited, other rules) is a new draw: the accounts
+  // disqualified from the old one come back.
+  const lastKey = useRef(sourceKey);
+  useEffect(() => {
+    if (lastKey.current === sourceKey) return;
+    lastKey.current = sourceKey;
     setDisqualified([]);
-    drawFrom(source, []);
-    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.setTimeout(() => {
-      wheelRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    }, 50);
+    setNotice('');
+  }, [sourceKey]);
+
+  // The next draw's entries: the list, without the accounts disqualified.
+  const nextPool = useMemo(() => {
+    const out = new Set(disqualified.map(keyOf));
+    return source.list.filter(p => !out.has(keyOf(p.pseudo)));
+  }, [source, disqualified]);
+  const showLast = isSpinning || shown.key === sourceKey;
+  const wheelList = showLast ? shown.pool : nextPool;
+  const wheelIsSample = (showLast ? shown.key : sourceKey) === SAMPLE_KEY;
+
+  // ── The draw ──────────────────────────────────────────────────────────────
+  // Every draw goes through here: the launch button and the wheel's hub,
+  // "Spin again from full list", a disqualified winner's replacement. The
+  // wheel gets the entries of the draw and the stamp the counts it was
+  // really made from.
+
+  const startSpin = (pending: PendingDraw) => {
+    pendingRef.current = pending;
+    spinningRef.current = true;
+    setShown({ key: sourceKey, pool: pending.pool });
+    setNotice('');
+    setAnnouncement('');
+    setCopied(null);
+    setCleared(null);
+    setIsSpinning(true);
   };
 
-  // The spin button and the wheel's hub: a draw from the list on the wheel,
-  // without the accounts disqualified so far (the audit says so).
-  const handleDraw = () => drawFrom(loaded, disqualified);
+  // The wheel partly off screen (a spin started from the end of the list, on
+  // a phone): it comes into view, so the spin is watched.
+  const showWheel = () => {
+    const stage = stageRef.current;
+    const box = stage?.querySelector('.wheel-box')?.getBoundingClientRect();
+    if (!stage || !box || (box.top >= 0 && box.bottom <= window.innerHeight + 40)) return;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fits = stage.getBoundingClientRect().height <= window.innerHeight - 72;
+    window.setTimeout(() => stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: fits ? 'center' : 'start' }), 50);
+  };
+
+  /** A full draw from `src`, without the accounts in `left`. */
+  const drawFrom = (src: Source, left: string[]) => {
+    if (spinningRef.current) return;
+    const out = new Set(left.map(keyOf));
+    const pool = src.list.filter(p => !out.has(keyOf(p.pseudo)));
+    if (pool.length < 2) {
+      const text = src.list.length >= 2
+        ? 'Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or paste a new list.'
+        : 'Add at least 2 participants to spin the wheel.';
+      setNotice(text);
+      setAnnouncement(text);
+      return;
+    }
+    startSpin({
+      kind: 'full',
+      count: winnersCount,
+      pool,
+      list: src.list,
+      comments: src.comments,
+      audit: { raw: src.raw, filtered: src.filtered, onWheel: pool.length, left, sample: src.sample },
+    });
+    showWheel();
+  };
+
+  // The launch button, the wheel's hub and Ctrl+Enter: a draw from the list
+  // on the wheel, without the accounts disqualified so far (the stamp says so).
+  const handleDraw = () => drawFrom(source, disqualified);
+  useSpinShortcut(handleDraw);
 
   // "Spin again from full list": the disqualified accounts come back, every
-  // entry is on the wheel again, and the audit counts them all.
+  // entry is on the wheel again, and the stamp counts them all.
   const handleRelaunch = () => {
     if (spinningRef.current) return;
     setDisqualified([]);
-    drawFrom(loaded, []);
+    drawFrom(source, []);
   };
 
   // Disqualify a winner (typically: DM'd, no reply within X hours). The other
-  // winners keep their prize; one replacement is drawn from the entries that
-  // are neither a winner nor disqualified.
+  // winners keep their prize; one replacement is drawn from the entries of
+  // that draw that are neither a winner nor disqualified.
   const handleDisqualify = (username: string) => {
-    if (spinningRef.current) return;
-    const slot = winners.findIndex(w => keyOf(w) === keyOf(username));
+    const d = draws[0];
+    if (spinningRef.current || !d) return;
+    const slot = d.winners.findIndex(w => keyOf(w) === keyOf(username));
     if (slot < 0) return;
-    const outName = winners[slot];
-    const keep = winners.filter((_, i) => i !== slot);
-    const nextDisqualified = [...disqualified, outName];
-    const out = new Set([...nextDisqualified, ...keep].map(keyOf));
-    const pool = loaded.list.filter(p => !out.has(keyOf(p.pseudo)));
-    setDisqualified(nextDisqualified);
+    const outName = d.winners[slot];
+    const keep = d.winners.filter((_, i) => i !== slot);
+    const nextOut = [...d.out, outName];
+    const out = new Set([...d.audit.left, ...nextOut, ...keep].map(keyOf));
+    const pool = d.list.filter(p => !out.has(keyOf(p.pseudo)));
+    setDisqualified(q => (q.some(x => keyOf(x) === keyOf(outName)) ? q : [...q, outName]));
+    setDraws(ds => ds.map(x => (x.n === d.n ? { ...x, out: nextOut, ...(pool.length === 0 ? { winners: keep } : {}) } : x)));
     if (pool.length === 0) {
-      setWinners(keep);
       setNotice(`${at(outName)} is disqualified. No eligible entry is left to replace them.`);
       setAnnouncement(`${at(outName)} disqualified. No eligible entry left.`);
       return;
     }
-    startSpin({ kind: 'replace', out: outName, slot, keep, pool });
+    startSpin({ kind: 'replace', n: d.n, out: outName, slot, keep, pool });
   };
 
   const [confetti, setConfetti] = useState(false);
@@ -407,30 +529,52 @@ const SocialGiveawayInner = () => {
     const now = new Date();
     if (pending.kind === 'full') {
       const drawn = [first, ...drawMore(pending.pool, [first], pending.count - 1)];
-      setWinners(drawn);
-      setAudit({ ...pending.audit, at: now });
-      setReplacements([]);
+      setDraws(ds => [{
+        n: (ds[0]?.n ?? 0) + 1,
+        winners: drawn,
+        first: drawn,
+        out: [],
+        audit: { ...pending.audit, at: now },
+        replacements: [],
+        list: pending.list,
+        comments: pending.comments,
+      }, ...ds]);
       setAnnouncement(`${drawn.length > 1 ? 'Winners' : 'Winner'}: ${drawn.map(at).join(', ')}`);
     } else {
       const next = [...pending.keep];
       next.splice(pending.slot, 0, first);
-      setWinners(next);
-      setReplacements(r => [...r, { at: now, out: pending.out, in: first, pool: pending.pool.length }]);
+      setDraws(ds => ds.map(d => (d.n === pending.n
+        ? { ...d, winners: next, replacements: [...d.replacements, { at: now, out: pending.out, in: first, pool: pending.pool.length }] }
+        : d)));
       setAnnouncement(`${at(first)} replaces ${at(pending.out)}. ${next.length > 1 ? 'Winners' : 'Winner'}: ${next.map(at).join(', ')}`);
     }
     setConfetti(true);
+    // The launch button was turned off during the spin: the keyboard finds it again.
+    window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      for (const el of [launchDeskRef.current, launchMobileRef.current]) {
+        if (!el || el.disabled || el.getClientRects().length === 0) continue;
+        el.focus({ preventScroll: true });
+        return;
+      }
+    }, 0);
   }, []);
 
-  // Pair each winner username back to its original parsed comment so the
-  // result panel can show what they wrote (lets the host quote it in the
-  // announcement post, "@user said 'comment' — and just won!").
+  const current = draws[0] ?? null;
+  const winners = useMemo(() => current?.winners ?? [], [current]);
+
+  // Each winner with the comment they wrote (lets the host quote it in the
+  // announcement post, "@user said 'comment' — and just won!") and, for a
+  // replacement, the account they replace.
   const winnersWithComment = useMemo(() => {
-    return winners.map(w => {
-      const cleaned = keyOf(w);
-      const entry = filteredEntries.find(e => e.username.toLowerCase() === cleaned);
-      return { username: w, comment: entry?.comment || '' };
-    });
-  }, [winners, filteredEntries]);
+    if (!current) return [];
+    return current.winners.map(w => ({
+      username: w,
+      comment: current.comments[keyOf(w)] || '',
+      replaces: current.replacements.find(r => keyOf(r.in) === keyOf(w)) ?? null,
+    }));
+  }, [current]);
 
   // Generate a ready-to-paste announcement message. Variable per winners.
   const announcementText = useMemo(() => {
@@ -449,7 +593,11 @@ const SocialGiveawayInner = () => {
     } catch {
       // Clipboard blocked: say so, and open the text so it can be copied by hand.
       setCopied('error');
-      if (previewRef.current) previewRef.current.open = true;
+      for (const el of Object.values(previewRefs.current)) {
+        if (!el) continue;
+        el.open = true;
+        if (el.getClientRects().length) el.scrollIntoView({ block: 'nearest' });
+      }
     }
   }, [announcementText]);
 
@@ -460,423 +608,550 @@ const SocialGiveawayInner = () => {
     return () => window.clearTimeout(t);
   }, [copied]);
 
+  const downloadCsv = () => {
+    if (draws.length === 0) return;
+    const url = URL.createObjectURL(new Blob([resultsCsv(draws)], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `giveaway-results-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  // Clear the results at once, with a few seconds to take it back (the
+  // disqualified accounts go with them: nothing shown, nothing left out).
+  const clearResults = () => {
+    if (spinningRef.current || draws.length === 0) return;
+    setCleared({ draws, disqualified });
+    setDraws([]);
+    setDisqualified([]);
+    setNotice('');
+    setCopied(null);
+    setShown({ key: '', pool: [] });
+  };
+  const undoClear = () => {
+    if (!cleared || spinningRef.current) return;
+    setDraws(cleared.draws);
+    setDisqualified(cleared.disqualified);
+    setCleared(null);
+  };
+  useEffect(() => {
+    if (!cleared) return;
+    const t = window.setTimeout(() => setCleared(null), 7000);
+    return () => window.clearTimeout(t);
+  }, [cleared]);
+
   const platformGuide = detectedPlatform ? PLATFORM_EXPORT_GUIDE[detectedPlatform] : null;
-  const showWheel = loaded.list.length >= 2 && wheelPool.length >= 1;
 
-  return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
+  // Why the launch button cannot be pressed, under it and read with it.
+  const launchHint = nextPool.length >= 2 ? null
+    : source.list.length >= 2 ? 'Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or paste a new list.'
+    : parsedEntries.length >= 2 ? 'Your rules leave fewer than 2 entries: loosen them in Entry rules & filters.'
+    : 'Add at least 2 participants to spin the wheel.';
 
-      {/* STEP 1 — Paste participants */}
-      <section className="space-y-4">
-        <div>
-          <h2 id={id('step1')} className="text-xl font-bold mb-1 text-foreground">1. Add your participants</h2>
-          <p id={id('step1-hint')} className="text-sm text-muted-foreground">
-            Paste directly from <strong className="text-foreground">Google Sheets</strong>, Excel, Word, or copy-paste comments from any social network
-          </p>
-          <div className="mt-2">
-            <ImportListButton
-              onImport={(entries) => setRawInput(entries.map((e) => e.pseudo).join('\n'))}
-              label="Import a file"
-              title="Import a file (CSV, TXT, Excel)"
-              className="ws-tool"
-              iconClassName=""
-            />
-          </div>
+  const launch = (ref: RefObject<HTMLButtonElement>) => (
+    <DrawButton
+      onDraw={handleDraw}
+      isSpinning={isSpinning}
+      disabled={nextPool.length < 2}
+      participantCount={nextPool.length}
+      mode="simple"
+      hint={launchHint}
+      buttonRef={ref}
+    />
+  );
+
+  const removedTotal = parsedEntries.length - filteredEntries.length;
+  const removedWhy = [
+    removed.dupes > 0 && (filters.allowMultipleEntries
+      ? `${removed.dupes} over the limit per person`
+      : `${removed.dupes} duplicate${removed.dupes > 1 ? 's' : ''}`),
+    removed.keyword > 0 && `${removed.keyword} without the keyword`,
+    removed.tags > 0 && `${removed.tags} with too few tags`,
+    removed.bots > 0 && `${removed.bots} suspected bot${removed.bots > 1 ? 's' : ''}`,
+    removed.story > 0 && `${removed.story} not on the Story list`,
+  ].filter(Boolean).join(', ');
+
+  // ── The results: on the board on a computer, under the wheel on a phone
+  // (rendered twice, one copy hidden; `where` keeps their ids apart). ───────
+  const results = (where: 'board' | 'phone') => {
+    const d = current;
+    if (!d) {
+      return (
+        <div className="gw-cleared" role="status">
+          <span>Results cleared.</span>
+          <button type="button" onClick={undoClear} disabled={isSpinning}>
+            <RotateCcw aria-hidden="true" />
+            Undo
+          </button>
         </div>
-
-        <textarea
-          id={id('entries')}
-          aria-labelledby={id('step1')}
-          aria-describedby={id('step1-hint')}
-          value={rawInput}
-          onChange={e => setRawInput(e.target.value)}
-          placeholder={
-            'Paste your participant list here...\n\nAccepted formats:\n• Google Sheets / Excel → paste directly (tab-separated, first column = username)\n• @username: comment @friend1 @friend2\n• One username per line\n• Mix of formats — all recognised automatically'
-          }
-          className="w-full h-48 p-4 rounded-xl border border-border bg-card font-mono text-sm resize-y focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-foreground placeholder:text-muted-foreground/50"
-        />
-
-        {rawInput.trim() && (
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-primary">{parsedEntries.length}</span> participant{parsedEntries.length !== 1 ? 's' : ''} detected
-            </span>
-            <button type="button" onClick={() => setRawInput('')} className="text-xs text-muted-foreground hover:text-destructive transition-colors">
-              Clear all
-            </button>
-          </div>
-        )}
-
-        {/* URL input — paste a post link to get platform-specific export instructions */}
-        <div className="p-4 rounded-xl border border-dashed border-border bg-secondary/10 space-y-3">
-          <div>
-            <label htmlFor={id('link')} className="block text-sm font-medium text-foreground mb-0.5">
-              Or paste the link to your post / live stream
-            </label>
-            <p id={id('link-hint')} className="text-xs text-muted-foreground mb-2">
-              Instagram, TikTok, YouTube, Twitter/X, Facebook, Twitch, Discord…
+      );
+    }
+    const many = d.winners.length > 1;
+    const audit = d.audit;
+    return (
+      <>
+        <div className="gw-main">
+          <section className="gw-now" aria-labelledby={id(`now-${where}`)}>
+            <p className="gw-kicker" id={id(`now-${where}`)}>
+              <span className="gw-kicker-what">
+                <span>{many ? `${d.winners.length} winners` : d.winners.length === 1 ? 'Winner' : 'No winner left'}</span>
+                <span className="gw-verified"><ShieldCheck aria-hidden="true" /> verified random</span>
+              </span>
+              <span className="gw-kicker-when">Draw {d.n} · <time dateTime={audit.at.toISOString()}>{timeOf(audit.at)}</time></span>
             </p>
-            <input
-              id={id('link')}
-              aria-describedby={id('link-hint')}
-              type="url"
-              value={linkInput}
-              onChange={e => setLinkInput(e.target.value)}
-              placeholder="https://www.instagram.com/p/... or https://www.tiktok.com/@..."
-              className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
+            {/* Winner cards — username + their comment + per-winner disqualify */}
+            <ol className={`gw-wins${many ? ' is-many' : ''}`} role="list">
+              {winnersWithComment.map((w, i) => (
+                <li key={w.username + i} className="gw-win">
+                  {many && <span className="gw-win-n"><span className="sr-only">Winner #</span>{i + 1}</span>}
+                  <p className="gw-win-name">{at(w.username)}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleDisqualify(w.username)}
+                    disabled={isSpinning}
+                    title="Disqualify this winner and draw one replacement from the remaining entries (the other winners keep their prize)"
+                    aria-label={`Disqualify ${at(w.username)} and draw a replacement`}
+                    className="gw-dq"
+                  >
+                    <X aria-hidden="true" /> Disqualify
+                  </button>
+                  {w.comment && (
+                    <p className="gw-win-quote">
+                      "{w.comment.length > 220 ? w.comment.slice(0, 217) + '…' : w.comment}"
+                    </p>
+                  )}
+                  {w.replaces && (
+                    <p className="gw-win-note">Replaces {at(w.replaces.out)} · {timeOf(w.replaces.at)}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {notice && !isSpinning && <p role="status" className="gw-notice">{notice}</p>}
+            {disqualified.length > 0 && (
+              <button
+                type="button"
+                onClick={handleRelaunch}
+                disabled={isSpinning}
+                title="Every entry goes back on the wheel, disqualified accounts included, for a new draw"
+                className="gw-again"
+              >
+                <RotateCcw aria-hidden="true" /> Spin again from full list
+              </button>
+            )}
 
-          {platformGuide && (
-            <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-              <p className="text-sm font-semibold text-foreground mb-2">
-                {platformGuide.icon} How to export comments from {platformGuide.name}:
+            {/* The stamp — timestamp + the counts the draws were made from + RNG verification hint */}
+            <div className="gw-stamp">
+              <p>
+                <span className="gw-stamp-k">Drawn at</span> {audit.at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                <span className="gw-stamp-sep" aria-hidden="true"> · </span>
+                <span className="gw-stamp-k">{audit.onWheel}</span> entries on the wheel
+                {audit.sample ? <> (example list)</> : audit.raw !== audit.filtered && (
+                  <> ({audit.raw} raw, {audit.raw - audit.filtered} filtered out)</>
+                )}
+                {audit.left.length > 0 && (
+                  <>
+                    <span className="gw-stamp-sep" aria-hidden="true"> · </span>
+                    <span className="gw-stamp-k">{audit.left.length}</span> disqualified before this draw, left out: {audit.left.map(at).join(', ')}
+                  </>
+                )}
               </p>
-              <ol className="space-y-1.5">
-                {platformGuide.steps.map((step, i) => (
-                  <li key={i} className="text-xs text-muted-foreground flex gap-2">
-                    <span className="text-primary font-bold shrink-0">{i + 1}.</span>
-                    <span>{step}</span>
+              {d.replacements.map((r, i) => (
+                <p key={`${r.out}-${i}`}>
+                  <span className="gw-stamp-k">Replaced at</span> {timeOf(r.at)}: {at(r.out)} disqualified → {at(r.in)} drawn from <span className="gw-stamp-k">{r.pool}</span> remaining {r.pool === 1 ? 'entry' : 'entries'} (other winners and disqualified accounts left out)
+                </p>
+              ))}
+              <p className="gw-stamp-rng">
+                RNG: <code>window.crypto.getRandomValues()</code> — open DevTools → Network during the next spin, you'll see zero outgoing requests for the draw itself.
+              </p>
+            </div>
+
+            {/* Pre-baked announcement preview — collapsible */}
+            {d.winners.length > 0 && (
+              <details ref={(el) => { previewRefs.current[where] = el; }} className="gw-preview">
+                <summary>
+                  <span>Preview the announcement text</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <pre>{announcementText}</pre>
+              </details>
+            )}
+          </section>
+
+          {draws.length > 1 && (
+            <section className="gw-past" aria-labelledby={id(`past-${where}`)}>
+              <h3 className="gw-past-title" id={id(`past-${where}`)}>Earlier draws</h3>
+              <ol className="ws-draws" role="list">
+                {draws.slice(1).map(p => (
+                  <li key={p.n} className="ws-draw">
+                    <span className="ws-draw-n">{p.n}</span>
+                    <span className="ws-draw-name">{p.winners.length > 0 ? p.winners.map(at).join(', ') : '—'}</span>
+                    <time className="ws-draw-meta" dateTime={p.audit.at.toISOString()}>{timeOf(p.audit.at)}</time>
                   </li>
                 ))}
               </ol>
-              <p className="text-xs text-muted-foreground mt-2 italic">
-                Note: Automatic comment fetching from social networks requires official API access. Copy-paste is currently the most reliable method.
-              </p>
-            </div>
-          )}
-
-          {linkInput.trim() && !platformGuide && (
-            <p className="text-xs text-muted-foreground">
-              Platform not recognised. Copy-paste the comments manually into the area above.
-            </p>
+            </section>
           )}
         </div>
-      </section>
 
-      {/* STEP 2 — Filters (collapsible, always accessible) */}
-      <section className="rounded-xl border border-border overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowFilters(v => !v)}
-          aria-expanded={showFilters}
-          aria-controls={id('filters')}
-          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-secondary/20 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-foreground">2. Entry rules &amp; filters</span>
-            {activeFiltersCount > 0 ? (
-              <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-medium">
-                {activeFiltersCount} active rule{activeFiltersCount > 1 ? 's' : ''}
-              </span>
-            ) : (
-              <span className="text-sm text-muted-foreground">Optional</span>
-            )}
-          </div>
-          {showFilters
-            ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
-          }
-        </button>
+        {/* Copy the announcement post, the results as a file, clear them */}
+        <div className="ws-board-tools gw-tools" role="group" aria-label="Results">
+          <button
+            type="button"
+            onClick={copyAnnouncement}
+            disabled={d.winners.length === 0}
+            aria-label="Copy announcement post"
+            title="Copy announcement post"
+          >
+            {copied === 'ok' ? <Check aria-hidden="true" /> : copied === 'error' ? <X aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            <span className="gw-swap">
+              <span>{copied === 'ok' ? 'Copied' : copied === 'error' ? "Couldn't copy" : <><span className="gw-long">Copy announcement</span><span className="gw-short">Copy</span></>}</span>
+              <i aria-hidden="true"><span className="gw-long">Copy announcement</span><span className="gw-short">Copy</span></i>
+              <i aria-hidden="true">Couldn't copy</i>
+            </span>
+          </button>
+          <button type="button" onClick={downloadCsv} aria-label="Download the results (.csv)" title="Download the results (.csv)">
+            <Download aria-hidden="true" />
+            <span>CSV</span>
+          </button>
+          <button type="button" onClick={clearResults} disabled={isSpinning} aria-label="Clear the results" title="Clear the results">
+            <Trash2 aria-hidden="true" />
+            <span>Clear</span>
+          </button>
+        </div>
+      </>
+    );
+  };
+  const hasResults = draws.length > 0 || cleared !== null;
 
-        {showFilters && (
-          <div id={id('filters')} className="p-4 border-t border-border">
-            <div className="grid sm:grid-cols-2 gap-4">
-
-              <div>
-                <label htmlFor={id('keyword')} className="block text-sm font-medium mb-1 text-foreground">Required keyword in comment</label>
-                <input
-                  id={id('keyword')}
-                  aria-describedby={id('keyword-hint')}
-                  type="text"
-                  value={filters.requiredKeyword}
-                  onChange={e => setFilters(f => ({ ...f, requiredKeyword: e.target.value }))}
-                  placeholder='e.g. "entered" or "#giveaway"'
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
-                />
-                <p id={id('keyword-hint')} className="text-xs text-muted-foreground mt-1">Only entries containing this word are kept</p>
-              </div>
-
-              <div>
-                <label htmlFor={id('tags')} className="block text-sm font-medium mb-1 text-foreground">Minimum friends tagged (@mentions)</label>
-                <select
-                  id={id('tags')}
-                  value={filters.minTags}
-                  onChange={e => setFilters(f => ({ ...f, minTags: Number(e.target.value) }))}
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value={0}>No minimum</option>
-                  <option value={1}>At least 1 friend tagged</option>
-                  <option value={2}>At least 2 friends tagged</option>
-                  <option value={3}>At least 3 friends tagged</option>
-                  <option value={5}>At least 5 friends tagged</option>
-                </select>
-              </div>
-
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" checked={filters.removeDuplicates} onChange={e => setFilters(f => ({ ...f, removeDuplicates: e.target.checked }))} className="rounded border-border w-4 h-4 accent-primary" />
-                <span className="text-sm text-foreground">Remove duplicate usernames</span>
-              </label>
-
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" checked={filters.excludeBots} onChange={e => setFilters(f => ({ ...f, excludeBots: e.target.checked }))} className="rounded border-border w-4 h-4 accent-primary" />
-                <span className="text-sm text-foreground">
-                  Exclude suspected bot accounts
-                  <span className="block text-xs text-muted-foreground">Names ending in 6 or more digits, e.g. user84736251</span>
-                </span>
-              </label>
-
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" checked={filters.allowMultipleEntries} onChange={e => setFilters(f => ({ ...f, allowMultipleEntries: e.target.checked }))} className="rounded border-border w-4 h-4 accent-primary" />
-                <span className="text-sm text-foreground">Allow multiple entries per user</span>
-              </label>
-
-              {filters.allowMultipleEntries && (
-                <div>
-                  <label htmlFor={id('max')} className="block text-sm font-medium mb-1 text-foreground">Max entries per user</label>
-                  <select
-                    id={id('max')}
-                    value={filters.maxEntriesPerUser}
-                    onChange={e => setFilters(f => ({ ...f, maxEntriesPerUser: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground outline-none"
-                  >
-                    <option value={2}>2</option>
-                    <option value={3}>3</option>
-                    <option value={5}>5</option>
-                    <option value={10}>10</option>
-                    <option value={999}>Unlimited</option>
-                  </select>
-                </div>
-              )}
-
-              <div className="sm:col-span-2">
-                <label htmlFor={id('story')} className="block text-sm font-medium mb-1 text-foreground">
-                  Story share whitelist (optional)
-                </label>
-                <textarea
-                  id={id('story')}
-                  aria-describedby={id('story-hint')}
-                  value={filters.storyShareList}
-                  onChange={e => setFilters(f => ({ ...f, storyShareList: e.target.value }))}
-                  placeholder={"Paste usernames of people who shared your story here (one per line).\nLeave empty to skip this filter."}
-                  rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-card font-mono text-sm resize-none focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-foreground"
-                />
-                <p id={id('story-hint')} className="text-xs text-muted-foreground mt-1">Only participants who also appear in this list will be kept.</p>
-              </div>
-
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* STEP 3 — Load & spin */}
-      {parsedEntries.length >= 2 && (
-        <section className="p-4 rounded-xl bg-card border border-border">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <span className="text-2xl font-bold text-primary">{filteredEntries.length}</span>
-              <span className="text-sm text-muted-foreground ml-2">
-                participant{filteredEntries.length !== 1 ? 's' : ''} after filtering
-              </span>
-              {parsedEntries.length !== filteredEntries.length && (
-                <span className="text-xs text-muted-foreground ml-2">
-                  ({parsedEntries.length - filteredEntries.length} removed)
-                </span>
-              )}
-              {filteredEntries.length > 0 && filteredEntries.length <= 15 && (
-                <p className="text-xs text-muted-foreground mt-1 font-mono">
-                  {filteredEntries.map(e => e.username).join(', ')}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="flex items-center gap-2">
-                <label htmlFor={id('winners')} className="text-sm text-muted-foreground whitespace-nowrap">Winners:</label>
-                <select
-                  id={id('winners')}
-                  value={filters.winnersCount}
-                  onChange={e => setFilters(f => ({ ...f, winnersCount: Number(e.target.value) }))}
-                  className="px-2 py-1.5 rounded-lg border border-border bg-card text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
-                >
-                  {[1, 2, 3, 4, 5, 10].map(n => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-              <button
-                type="button"
-                onClick={loadAndSpin}
-                disabled={filteredEntries.length < 2 || isSpinning}
-                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 hover:shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                🎰 Load into wheel &amp; spin
-              </button>
-            </div>
-          </div>
-
-          {/* What the bot filter set aside, with a way to put an account back. */}
-          {filters.excludeBots && botRemoved.length > 0 && (
-            <details className="mt-3 rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
-              <summary className="cursor-pointer select-none">
-                <span className="font-semibold text-foreground">{botRemoved.length}</span> removed by the bot filter: see who
-              </summary>
-              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Accounts removed by the bot filter">
-                {botRemoved.map(name => (
-                  <li key={keyOf(name)} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1">
-                    <span className="font-mono text-foreground">{at(name)}</span>
-                    <button
-                      type="button"
-                      onClick={() => setBotKept(k => [...k, keyOf(name)])}
-                      aria-label={`Put ${at(name)} back in the draw`}
-                      className="underline underline-offset-2 hover:text-foreground"
-                    >
-                      Put back
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => setFilters(f => ({ ...f, excludeBots: false }))}
-                className="mt-2 underline underline-offset-2 hover:text-foreground"
-              >
-                Keep them all (turn the bot filter off)
-              </button>
-            </details>
-          )}
-        </section>
-      )}
-
+  return (
+    <div className="ws-bleed gw">
+      <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
       {/* Read out by screen readers when a draw ends. */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <p className="sr-only" aria-live="polite">{copied === 'ok' ? 'Announcement copied to the clipboard.' : copied === 'error' ? 'The browser blocked the clipboard. The announcement text is shown with the results: select it and copy it by hand.' : ''}</p>
 
-      {/* WHEEL */}
-      {showWheel && (
-        <section ref={wheelRef} className="space-y-4">
-          <h2 className="text-xl font-bold text-foreground text-center">3. Spin to pick the winner!</h2>
-          <p className="text-sm text-muted-foreground text-center">
-            {wheelPool.length} {wheelPool.length === 1 ? 'entry' : 'entries'} on the wheel{loaded.sample ? ' (example list)' : ''}
-          </p>
-          <div className="flex flex-col items-center space-y-4">
-            <SpinningWheel
-              participants={wheelPool}
-              isSpinning={isSpinning}
-              onComplete={handleComplete}
-              mode="simple"
-              winnersCount={1}
-              onSpin={handleDraw}
+      <div className="ws is-fit has-board">
+        {/* The wheel, as large as the screen allows */}
+        <section ref={stageRef} className="ws-stage" aria-label="Wheel">
+          <SpinningWheel
+            participants={wheelList.length > 0 ? wheelList : EMPTY_WHEEL}
+            isSpinning={isSpinning}
+            onComplete={handleComplete}
+            mode="simple"
+            winnersCount={1}
+            onSpin={handleDraw}
+            colors={wheelList.length > 0 ? undefined : EMPTY_COLORS}
+            invite={wheelList.length > 0 ? undefined : false}
+            keysHint
+          />
+          <div className="ws-launch-mobile">{launch(launchMobileRef)}</div>
+          {/* The band under the wheel: who is on it */}
+          <div className="ws-under">
+            <p className="gw-caption">
+              {nEntries(wheelList.length)} on the wheel{wheelIsSample ? ' (example list)' : ''}
+            </p>
+          </div>
+        </section>
+
+        {/* Phones and tablets: the results under the wheel and its button (the board is not drawn there) */}
+        {hasResults && (
+          <section className="gw-phone" aria-labelledby={id('phone-title')}>
+            <div className="ws-board-card gw-phone-card">
+              <div className="ws-board-head">
+                <h2 className="ws-board-title" id={id('phone-title')}>
+                  Results
+                  {draws.length > 0 && <span className="ws-count">{draws.length}</span>}
+                </h2>
+              </div>
+              <div className="ws-board-body">{results('phone')}</div>
+            </div>
+          </section>
+        )}
+
+        {/* The participants, the rules, the number of winners, the launch button */}
+        <aside className="ws-panel gw-panel" aria-labelledby={id('list-title')}>
+          <div className="ws-panel-head gw-head">
+            <h2 className="ws-board-title" id={id('list-title')}>
+              Participants
+              {hasInput && <span className="ws-count" aria-label={`${nEntries(filteredEntries.length)} after the rules`}>{filteredEntries.length}</span>}
+            </h2>
+            <ImportListButton
+              onImport={(entries) => setRawInput(entries.map((e) => e.pseudo).join('\n'))}
+              label="Import"
+              title="Import a file (CSV, TXT, Excel)"
+              disabled={isSpinning}
             />
-            {notice && !isSpinning && (
-              <p role="status" className="max-w-md text-center text-sm text-foreground rounded-lg border border-border bg-secondary/20 px-3 py-2">{notice}</p>
-            )}
-            {!isSpinning && winners.length === 0 && (
-              <DrawButton onDraw={handleDraw} isSpinning={isSpinning} disabled={wheelPool.length < 2} participantCount={wheelPool.length} mode="simple" />
-            )}
-            {winners.length > 0 && !isSpinning && (
-              <div className="w-full max-w-2xl space-y-4">
-                {/* Winner cards — username + their comment + per-winner disqualify */}
-                <div className="space-y-3">
-                  {winnersWithComment.map((w, i) => (
-                    <div key={w.username + i} className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-lg">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                              {winners.length > 1 ? `Winner #${i + 1}` : 'Winner'}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                              <ShieldCheck className="w-3 h-3" aria-hidden="true" /> verified random
-                            </span>
-                          </div>
-                          <p className="font-serif text-2xl md:text-3xl text-foreground leading-tight tracking-tight break-all">
-                            {at(w.username)}
-                          </p>
-                          {w.comment && (
-                            <p className="mt-2 text-sm text-muted-foreground italic">
-                              "{w.comment.length > 220 ? w.comment.slice(0, 217) + '…' : w.comment}"
-                            </p>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDisqualify(w.username)}
-                          title="Disqualify this winner and draw one replacement from the remaining entries (the other winners keep their prize)"
-                          aria-label={`Disqualify ${at(w.username)} and draw a replacement`}
-                          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
-                        >
-                          <X className="w-3.5 h-3.5" aria-hidden="true" /> Disqualify
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          </div>
 
-                {/* Action row — copy announcement + re-spin from scratch */}
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <button
-                    type="button"
-                    onClick={copyAnnouncement}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-foreground text-background font-semibold text-sm hover:opacity-90 transition-opacity"
-                  >
-                    {copied === 'ok' ? <><Check className="w-4 h-4" aria-hidden="true" /> Copied to clipboard</>
-                      : copied === 'error' ? <><X className="w-4 h-4" aria-hidden="true" /> Couldn't copy: select the text below</>
-                      : <><Copy className="w-4 h-4" aria-hidden="true" /> Copy announcement post</>}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRelaunch}
-                    title="Every entry goes back on the wheel, disqualified accounts included, for a new draw"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
-                  >
-                    <RotateCcw className="w-4 h-4" aria-hidden="true" /> Spin again from full list
-                  </button>
-                </div>
-                <p className="sr-only" aria-live="polite">{copied === 'ok' ? 'Announcement copied to the clipboard.' : copied === 'error' ? 'The browser blocked the clipboard. The announcement text is shown below: select it and copy it by hand.' : ''}</p>
+          <div className="ws-panel-body gw-body">
+            {/* The list: it takes the room the panel has */}
+            <div className="ws-fill gw-paste">
+              <label htmlFor={id('entries')} className="gw-label">Paste your participants</label>
+              <p id={id('entries-hint')} className="gw-hint">
+                From <strong>Google Sheets</strong>, Excel, Word, or comments copied from any social network
+              </p>
+              <textarea
+                id={id('entries')}
+                aria-describedby={id('entries-hint')}
+                value={rawInput}
+                onChange={e => setRawInput(e.target.value)}
+                readOnly={isSpinning}
+                spellCheck={false}
+                placeholder={'@username: comment @friend1\n@username\nA Google Sheets or Excel column\n(first column = username)\n\nOne per line, formats can mix.'}
+                className="gw-textarea"
+              />
+            </div>
 
-                {/* Pre-baked announcement preview — collapsible */}
-                <details ref={previewRef} className="rounded-xl border border-border bg-card overflow-hidden group">
-                  <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-sm font-medium text-foreground hover:bg-muted/30 transition-colors">
-                    <span>Preview the announcement text</span>
-                    <ChevronDown className="w-4 h-4 text-muted-foreground group-open:rotate-180 transition-transform" aria-hidden="true" />
-                  </summary>
-                  <pre className="px-4 pb-4 pt-1 text-xs text-muted-foreground whitespace-pre-wrap font-mono leading-relaxed border-t border-border bg-secondary/20">{announcementText}</pre>
-                </details>
-
-                {/* Audit footer — timestamp + the counts the draws were made from + RNG verification hint */}
-                {audit && (
-                  <div className="rounded-xl border border-dashed border-border bg-secondary/10 px-4 py-3 text-xs text-muted-foreground space-y-1 font-mono">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span><span className="text-foreground">Drawn at</span> {audit.at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                      <span className="opacity-50">·</span>
-                      <span>
-                        <span className="text-foreground">{audit.onWheel}</span> entries on the wheel
-                        {audit.sample ? <> (example list)</> : audit.raw !== audit.filtered && (
-                          <> ({audit.raw} raw, {audit.raw - audit.filtered} filtered out)</>
-                        )}
-                      </span>
-                      {audit.left.length > 0 && (
-                        <>
-                          <span className="opacity-50">·</span>
-                          <span><span className="text-foreground">{audit.left.length}</span> disqualified before this draw, left out: {audit.left.map(at).join(', ')}</span>
-                        </>
-                      )}
-                    </div>
-                    {replacements.map((r, i) => (
-                      <div key={`${r.out}-${i}`}>
-                        <span className="text-foreground">Replaced at</span> {r.at.toLocaleTimeString(undefined, { timeStyle: 'short' })}: {at(r.out)} disqualified → {at(r.in)} drawn from <span className="text-foreground">{r.pool}</span> remaining {r.pool === 1 ? 'entry' : 'entries'} (other winners and disqualified accounts left out)
-                      </div>
-                    ))}
-                    <div className="opacity-75">
-                      RNG: <code>window.crypto.getRandomValues()</code> — open DevTools → Network during the next spin, you'll see zero outgoing requests for the draw itself.
-                    </div>
-                  </div>
+            {/* What came in, what the rules took out, what is on the wheel */}
+            {hasInput && (
+              <div className="gw-count">
+                <p className="gw-count-line">
+                  <span><b>{parsedEntries.length}</b> participant{parsedEntries.length !== 1 ? 's' : ''} detected</span>
+                  <button type="button" onClick={() => setRawInput('')} disabled={isSpinning} className="gw-clear">Clear all</button>
+                </p>
+                {parsedEntries.length > 0 && (
+                  <p className="gw-funnel">
+                    <b>{filteredEntries.length}</b> on the wheel after your rules
+                    {removedTotal > 0 && <> · {removedTotal} removed: {removedWhy}</>}
+                  </p>
+                )}
+                {/* What the bot filter set aside, with a way to put an account back. */}
+                {filters.excludeBots && botRemoved.length > 0 && (
+                  <details className="gw-bots">
+                    <summary>
+                      <span className="font-semibold text-foreground">{botRemoved.length}</span> removed by the bot filter: see who
+                    </summary>
+                    <ul aria-label="Accounts removed by the bot filter">
+                      {botRemoved.map(name => (
+                        <li key={keyOf(name)}>
+                          <span className="gw-bot-name">{at(name)}</span>
+                          <button
+                            type="button"
+                            onClick={() => setBotKept(k => [...k, keyOf(name)])}
+                            disabled={isSpinning}
+                            aria-label={`Put ${at(name)} back in the draw`}
+                          >
+                            Put back
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => setFilters(f => ({ ...f, excludeBots: false }))}
+                      disabled={isSpinning}
+                      className="gw-bots-all"
+                    >
+                      Keep them all (turn the bot filter off)
+                    </button>
+                  </details>
                 )}
               </div>
             )}
-          </div>
-        </section>
-      )}
 
+            {/* URL input — paste a post link to get platform-specific export instructions */}
+            <div className="gw-field">
+              <label htmlFor={id('link')} className="gw-label">
+                Or paste the link to your post / live stream
+              </label>
+              <input
+                id={id('link')}
+                aria-describedby={id('link-hint')}
+                type="url"
+                value={linkInput}
+                onChange={e => setLinkInput(e.target.value)}
+                placeholder="https://www.instagram.com/p/..."
+                className="gw-input"
+              />
+              <p id={id('link-hint')} className="gw-hint">
+                Instagram, TikTok, YouTube, Twitter/X, Facebook, Twitch, Discord…
+              </p>
+              {platformGuide && (
+                <div className="gw-guide">
+                  <p className="gw-guide-title">How to export comments from {platformGuide.name}:</p>
+                  <ol>
+                    {platformGuide.steps.map((step, i) => <li key={i}>{step}</li>)}
+                  </ol>
+                  <p className="gw-guide-note">
+                    Note: Automatic comment fetching from social networks requires official API access. Copy-paste is currently the most reliable method.
+                  </p>
+                </div>
+              )}
+              {linkInput.trim() && !platformGuide && (
+                <p className="gw-hint">
+                  Platform not recognised. Copy-paste the comments manually into the area above.
+                </p>
+              )}
+            </div>
+
+            {/* Filters (collapsible, always accessible) */}
+            <div className="gw-rules-box">
+              <button
+                type="button"
+                onClick={() => setShowFilters(v => !v)}
+                aria-expanded={showFilters}
+                aria-controls={id('filters')}
+                className="gw-rules-toggle"
+              >
+                <span className="gw-rules-name">Entry rules &amp; filters</span>
+                {activeFiltersCount > 0 ? (
+                  <span className="gw-badge is-on">{activeFiltersCount} active rule{activeFiltersCount > 1 ? 's' : ''}</span>
+                ) : (
+                  <span className="gw-badge">Optional</span>
+                )}
+                <ChevronDown aria-hidden="true" />
+              </button>
+
+              {showFilters && (
+                <fieldset id={id('filters')} className="gw-rules" disabled={isSpinning}>
+                  <div className="gw-field">
+                    <label htmlFor={id('keyword')} className="gw-label">Required keyword in comment</label>
+                    <input
+                      id={id('keyword')}
+                      aria-describedby={id('keyword-hint')}
+                      type="text"
+                      value={filters.requiredKeyword}
+                      onChange={e => setFilters(f => ({ ...f, requiredKeyword: e.target.value }))}
+                      placeholder='e.g. "entered" or "#giveaway"'
+                      className="gw-input"
+                    />
+                    <p id={id('keyword-hint')} className="gw-hint">Only entries containing this word are kept</p>
+                  </div>
+
+                  <div className="gw-field">
+                    <label htmlFor={id('tags')} className="gw-label">Minimum friends tagged (@mentions)</label>
+                    <select
+                      id={id('tags')}
+                      value={filters.minTags}
+                      onChange={e => setFilters(f => ({ ...f, minTags: Number(e.target.value) }))}
+                      className="gw-input gw-select"
+                    >
+                      <option value={0}>No minimum</option>
+                      <option value={1}>At least 1 friend tagged</option>
+                      <option value={2}>At least 2 friends tagged</option>
+                      <option value={3}>At least 3 friends tagged</option>
+                      <option value={5}>At least 5 friends tagged</option>
+                    </select>
+                  </div>
+
+                  <div className="gw-switches">
+                    <label className="gw-switch">
+                      <span className="gw-switch-text">Remove duplicate usernames</span>
+                      <input type="checkbox" role="switch" className="switch" checked={filters.removeDuplicates} onChange={e => setFilters(f => ({ ...f, removeDuplicates: e.target.checked }))} />
+                    </label>
+                    <label className="gw-switch">
+                      <span className="gw-switch-text">
+                        Exclude suspected bot accounts
+                        <small>Names ending in 6 or more digits, e.g. user84736251</small>
+                      </span>
+                      <input type="checkbox" role="switch" className="switch" checked={filters.excludeBots} onChange={e => setFilters(f => ({ ...f, excludeBots: e.target.checked }))} />
+                    </label>
+                    <label className="gw-switch">
+                      <span className="gw-switch-text">Allow multiple entries per user</span>
+                      <input type="checkbox" role="switch" className="switch" checked={filters.allowMultipleEntries} onChange={e => setFilters(f => ({ ...f, allowMultipleEntries: e.target.checked }))} />
+                    </label>
+                    {filters.allowMultipleEntries && (
+                      <div className="gw-switch is-sub">
+                        <label htmlFor={id('max')} className="gw-switch-text">Max entries per user</label>
+                        <select
+                          id={id('max')}
+                          value={filters.maxEntriesPerUser}
+                          onChange={e => setFilters(f => ({ ...f, maxEntriesPerUser: Number(e.target.value) }))}
+                          className="gw-input gw-select is-small"
+                        >
+                          <option value={2}>2</option>
+                          <option value={3}>3</option>
+                          <option value={5}>5</option>
+                          <option value={10}>10</option>
+                          <option value={999}>Unlimited</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="gw-field">
+                    <label htmlFor={id('story')} className="gw-label">
+                      Story share whitelist (optional)
+                    </label>
+                    <textarea
+                      id={id('story')}
+                      aria-describedby={id('story-hint')}
+                      value={filters.storyShareList}
+                      onChange={e => setFilters(f => ({ ...f, storyShareList: e.target.value }))}
+                      placeholder={"Paste usernames of people who shared your story here (one per line).\nLeave empty to skip this filter."}
+                      rows={3}
+                      spellCheck={false}
+                      className="gw-textarea is-small"
+                    />
+                    <p id={id('story-hint')} className="gw-hint">Only participants who also appear in this list will be kept.</p>
+                  </div>
+                </fieldset>
+              )}
+            </div>
+
+            {/* The number of winners, right above the launch button */}
+            <div className="gw-opt">
+              <label htmlFor={id('winners')} className="gw-label">Winners</label>
+              <select
+                id={id('winners')}
+                value={winnersCount}
+                onChange={e => setWinnersCount(Number(e.target.value))}
+                disabled={isSpinning}
+                className="gw-input gw-select is-small"
+              >
+                {[1, 2, 3, 4, 5, 10].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+
+            {/* Phones and tablets: the wheel is above the list; this goes back to it and spins */}
+            <button type="button" className="gw-spin" onClick={handleDraw} disabled={isSpinning || nextPool.length < 2}>Spin the wheel</button>
+          </div>
+
+          <div className="ws-panel-foot is-desk-only">
+            <div className="ws-launch-desk">{launch(launchDeskRef)}</div>
+          </div>
+        </aside>
+
+        {/* The board: the column left of the wheel on a computer, the panel's twin (the same
+            card, the same top and bottom, a head, a body and a foot on the panel's rows:
+            styles/workspace.css). Before the first draw: how it works in three steps, and one
+            quiet line where the results will come; from the first draw on: the results, the
+            newest first, with Copy, CSV and Clear. Its foot: where the draw is made. Not drawn
+            on a phone (the results follow the wheel there). */}
+        <aside className="ws-board gw-board" aria-labelledby={id('board-title')}>
+          <div className="ws-board-card">
+            <div className="ws-board-head">
+              <h2 className="ws-board-title" id={id('board-title')}>
+                {hasResults ? 'Results' : 'How it works'}
+                {draws.length > 0 && <span className="ws-count">{draws.length}</span>}
+              </h2>
+            </div>
+            <div className="ws-board-body">
+              {hasResults ? results('board') : (
+                <>
+                  <ol className="ws-steps" role="list">
+                    {STEPS.map(step => <li key={step}><p>{step}</p></li>)}
+                  </ol>
+                  <div className="ws-board-wait">
+                    <b>Results</b>
+                    <i aria-hidden="true" />
+                    <small>No draws yet</small>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="ws-board-foot">
+              <p className="gw-trust">
+                <Lock aria-hidden="true" />
+                <span>The draw runs in your browser, with its cryptographic random generator: your list is not sent anywhere. <a href="/how-the-wheel-works">How it works</a></span>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 };

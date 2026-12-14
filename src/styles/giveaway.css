@@ -1,0 +1,563 @@
+/* ============================================================================
+ * The giveaway picker (/giveaway-picker, SocialGiveawayIsland.tsx), Dec 2026.
+ *
+ * The tool on the frame of the site's tool pages (first-screen.css): the wheel
+ * at the centre of the first screen, the panel on its right, the board on its
+ * left (workspace.css: the board is the panel's twin, the same card on the
+ * same three rows, head, body, foot). What is here is what this tool holds:
+ *  - the panel: the participants (the paste box takes the room the panel has),
+ *    what the rules took out, the post link, "Entry rules & filters" (folded),
+ *    the number of winners; its foot is the launch button;
+ *  - the board: how it works in three steps, then the results (the winners of
+ *    the last draw with their comment and "Disqualify", the replacements, the
+ *    stamp of the draw, the earlier draws) and Copy · CSV · Clear; its foot
+ *    says where the draw is made;
+ *  - on a phone (under 1024 px): the wheel, its caption, the launch button,
+ *    the results once there are some (the board is not drawn), the panel.
+ * One filled button (the launch button); fields and switches keep a 3:1
+ * boundary (--gw-line); sizes from the 12 / 14 / 16 scale; logical properties.
+ * ========================================================================= */
+.gw {
+  /* the boundary of a field, the track of a switch that is off: 3.6:1 on the card (WCAG 1.4.11) */
+  --gw-line: hsl(240 4% 54%);
+  --gw-ok: #0f7a52;
+  /* a small control; 44 px where fingers are used */
+  --gw-hit: 2.25rem;
+}
+.dark .gw {
+  --gw-line: hsl(240 4% 50%);
+  --gw-ok: #5fd0a2;
+}
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .gw { --gw-hit: 2.75rem; }
+}
+.gw .switch { background: var(--gw-line); }
+.gw .switch:checked { background: hsl(var(--foreground)); }
+
+/* ── Under the wheel: who is on it ──────────────────────────────────────── */
+.gw-caption {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ── The panel ────────────────────────────────────────────────────────── */
+/* its head: the board's head (the same height, the same title) */
+.gw .gw-head {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-block: 0.375rem;
+  padding-inline: 1rem 0.625rem;
+  overflow: visible;
+}
+.gw .gw-body { gap: 0.875rem; scrollbar-width: thin; }
+
+.gw-label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: hsl(var(--foreground));
+}
+.gw-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.gw-hint strong { font-weight: 600; color: hsl(var(--foreground)); }
+
+/* The paste box: the main thing of the panel (.ws-fill makes it take the room left) */
+.gw-paste { gap: 0.375rem; }
+.gw-paste > .gw-hint { margin-block: -0.125rem 0.125rem; }
+.gw-textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--gw-line);
+  border-radius: 12px;
+  background: hsl(var(--background));
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+  resize: none;
+}
+.gw-textarea::placeholder { color: hsl(var(--muted-foreground)); }
+.gw-textarea:focus-visible,
+.gw-input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.gw-textarea.is-small { min-height: 4.75rem; resize: vertical; }
+.gw-textarea[readonly] { opacity: 0.7; }
+
+/* What came in, what the rules took out, what is on the wheel */
+.gw-count { display: grid; gap: 0.25rem; margin-block-start: -0.375rem; }
+.gw-count-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+}
+.gw-count-line b,
+.gw-funnel b { font-weight: 700; font-variant-numeric: tabular-nums; color: hsl(var(--foreground)); }
+.gw-clear {
+  flex: none;
+  min-height: 1.75rem;
+  padding-inline: 0.375rem;
+  margin-inline-end: -0.375rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.gw-clear:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.08); }
+.gw-clear:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.gw-funnel {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+/* the accounts the bot filter set aside, and the way to put one back */
+.gw-bots {
+  margin-block-start: 0.25rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px dashed hsl(var(--border));
+  border-radius: 10px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+}
+.gw-bots > summary { cursor: pointer; user-select: none; }
+.gw-bots > summary:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+.gw-bots > ul { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.gw-bots > ul > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--card));
+}
+.gw-bot-name { min-width: 0; font-family: var(--mono); color: hsl(var(--foreground)); overflow-wrap: anywhere; }
+.gw-bots button { flex: none; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.gw-bots button:hover:not(:disabled) { color: hsl(var(--foreground)); }
+.gw-bots-all { margin-block-start: 0.5rem; }
+
+/* A field: its label, the control, a line of help */
+.gw-field { display: grid; gap: 0.375rem; min-width: 0; }
+.gw-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--gw-hit);
+  padding: 0 0.75rem;
+  border: 1px solid var(--gw-line);
+  border-radius: 10px;
+  background: hsl(var(--background));
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+}
+.gw-input::placeholder { color: hsl(var(--muted-foreground)); }
+.gw-select { padding-inline: 0.625rem 0.375rem; cursor: pointer; }
+.gw-select.is-small { width: auto; min-width: 4.75rem; }
+.gw-input:disabled { opacity: 0.6; cursor: default; }
+
+/* How to copy the comments of the platform of the link */
+.gw-guide {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 12px;
+  background: hsl(var(--foreground) / 0.05);
+}
+.gw-guide-title { margin: 0; font-size: 0.8125rem; font-weight: 650; line-height: 1.25rem; color: hsl(var(--foreground)); }
+.gw-guide > ol {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding-inline-start: 1.125rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+}
+.gw-guide > ol > li::marker { font-weight: 700; color: hsl(var(--foreground)); }
+.gw-guide-note { margin: 0; font-size: 0.75rem; line-height: 1.125rem; font-style: italic; color: hsl(var(--muted-foreground)); }
+
+/* "Entry rules & filters": one line, folded; a mark when a rule is on */
+.gw-rules-box { border-top: 1px solid hsl(var(--border)); }
+.gw-rules-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: calc(var(--gw-hit) + 0.625rem);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+}
+.gw-rules-name { flex: 1 1 auto; min-width: 0; }
+.gw-badge {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  color: hsl(var(--muted-foreground));
+}
+.gw-badge.is-on { background: hsl(var(--foreground) / 0.12); color: hsl(var(--foreground)); }
+.gw-rules-toggle > svg { flex: none; width: 1.125rem; height: 1.125rem; color: hsl(var(--muted-foreground)); transition: transform 0.15s ease; }
+.gw-rules-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.gw-rules-toggle:hover > svg { color: hsl(var(--foreground)); }
+.gw-rules-toggle:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 8px; }
+.gw-rules {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.125rem 0 0.375rem;
+  border: 0;
+}
+.gw-switches { display: grid; }
+/* a switch: what it does on the left, the switch on the right */
+.gw-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: calc(var(--gw-hit) + 0.25rem);
+  padding-block: 0.25rem;
+  cursor: pointer;
+}
+.gw-switch-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: hsl(var(--foreground));
+}
+.gw-switch-text > small { font-size: 0.75rem; font-weight: 400; line-height: 1.125rem; color: hsl(var(--muted-foreground)); }
+.gw-switch.is-sub { padding-inline-start: 0.75rem; cursor: default; }
+.gw-switch.is-sub > .gw-switch-text { font-size: 0.8125rem; }
+.gw-rules:disabled .gw-switch { cursor: default; opacity: 0.6; }
+
+/* The number of winners: the last line of the list, right above the launch button */
+.gw-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: calc(var(--gw-hit) + 0.75rem);
+  border-top: 1px solid hsl(var(--border));
+}
+
+/* Phones and tablets, at the end of the list: back to the wheel, and spin
+   (outlined: the filled launch button is under the wheel). */
+.gw-spin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  border: 1.5px solid hsl(var(--foreground));
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.gw-spin:active:not(:disabled) { background: hsl(var(--foreground) / 0.06); }
+.gw-spin:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.gw-spin:disabled { opacity: 0.5; cursor: default; }
+
+/* ── The results (the board on a computer, the card under the wheel on a phone) ── */
+/* what scrolls: the last draw, then the earlier ones; Copy · CSV · Clear stay under it */
+.gw-main {
+  flex: 0 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 0;
+  margin-inline: -0.25rem;
+  padding-inline: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.gw-now { display: grid; gap: 0.75rem; min-width: 0; }
+.gw-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.gw-kicker-what { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; }
+.gw-verified { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--gw-ok); }
+.gw-verified > svg { width: 0.75rem; height: 0.75rem; }
+.gw-kicker-when { font-weight: 600; letter-spacing: 0.02em; text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* the winners: the name large, the Disqualify button beside it, the comment under it */
+.gw-wins { display: grid; margin: 0; padding: 0; list-style: none; }
+.gw-win {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+}
+.gw-win > .gw-win-quote,
+.gw-win > .gw-win-note { grid-column: 1 / -1; }
+.gw-win-name {
+  margin: 0;
+  font-family: var(--wheel-font);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+.gw-win-quote {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.gw-win-note { margin: 0; font-size: 0.75rem; line-height: 1.125rem; color: hsl(var(--muted-foreground)); }
+/* several winners: one line each, numbered */
+.gw-wins.is-many .gw-win {
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  padding-block: 0.5rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.gw-wins.is-many .gw-win:first-child { padding-block-start: 0; border-top: 0; }
+.gw-wins.is-many .gw-win > .gw-win-quote,
+.gw-wins.is-many .gw-win > .gw-win-note { grid-column: 2 / -1; }
+.gw-wins.is-many .gw-win-name { font-size: 1.125rem; line-height: 1.5rem; }
+.gw-win-n {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+.gw-dq {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 9px;
+  background: hsl(var(--card));
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.gw-dq > svg { flex: none; width: 0.875rem; height: 0.875rem; }
+.gw-dq:hover:not(:disabled) { color: hsl(var(--destructive)); border-color: hsl(var(--destructive) / 0.4); }
+.gw-dq:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.gw-dq:disabled { opacity: 0.45; cursor: default; }
+@media (pointer: coarse) { .gw-dq { min-height: 2.75rem; } }
+
+.gw-notice {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.05);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: hsl(var(--foreground));
+}
+.gw-again {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--gw-hit);
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.gw-again > svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
+.gw-again:hover:not(:disabled) { background: hsl(var(--foreground) / 0.07); }
+.gw-again:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.gw-again:disabled { opacity: 0.45; cursor: default; }
+
+/* the stamp of the draw: when, from how many entries, the replacements, the generator */
+.gw-stamp {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px dashed hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--foreground) / 0.02);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  overflow-wrap: anywhere;
+}
+.gw-stamp > p { margin: 0; }
+.gw-stamp-k { color: hsl(var(--foreground)); }
+.gw-stamp-sep { opacity: 0.5; }
+.gw-stamp-rng { opacity: 0.8; }
+.gw-stamp code { font-family: inherit; font-size: inherit; }
+
+/* the announcement text, folded */
+.gw-preview { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); overflow: hidden; }
+.gw-preview > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  list-style: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.gw-preview > summary::-webkit-details-marker { display: none; }
+.gw-preview > summary > svg { flex: none; width: 1rem; height: 1rem; color: hsl(var(--muted-foreground)); transition: transform 0.15s ease; }
+.gw-preview[open] > summary > svg { transform: rotate(180deg); }
+.gw-preview > summary:hover { background: hsl(var(--foreground) / 0.03); }
+.gw-preview > summary:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -2px; border-radius: 12px; }
+.gw-preview > pre {
+  margin: 0;
+  padding: 0.625rem 0.75rem 0.75rem;
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--foreground) / 0.03);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: hsl(var(--muted-foreground));
+}
+
+/* the earlier draws: the board's lines (workspace.css, .ws-draw) */
+.gw-past { display: grid; gap: 0.25rem; padding-block-start: 0.75rem; border-top: 1px solid hsl(var(--border)); }
+.gw-past-title { margin: 0; font-size: 0.75rem; font-weight: 650; line-height: 1.125rem; color: hsl(var(--muted-foreground)); }
+.gw-past > .ws-draws { overflow: visible; }
+
+/* Copy · CSV · Clear (workspace.css, .ws-board-tools): "Copy announcement" where there is room */
+.gw-swap { display: inline-grid; }
+.gw-swap > * { grid-area: 1 / 1; }
+.gw-swap > i { visibility: hidden; font-style: normal; }
+.gw-short { display: none; }
+@container ws-board (max-width: 17.5rem) {
+  .gw-long { display: none; }
+  .gw-short { display: inline; }
+}
+
+/* Cleared: one line in the results' place, with Undo */
+.gw-cleared {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border-radius: 12px;
+  background: hsl(var(--foreground));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--background));
+}
+.gw-cleared > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 2.25rem;
+  padding-inline: 0.625rem;
+  border-radius: 9px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.gw-cleared > button > svg { width: 0.9375rem; height: 0.9375rem; }
+.gw-cleared > button:hover:not(:disabled) { background: hsl(var(--background) / 0.14); }
+.gw-cleared > button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+/* The board's foot: where the draw is made */
+.gw-trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.gw-trust > svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.125rem; }
+.gw-trust a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.gw-trust a:hover { text-decoration-thickness: 2px; }
+.gw-trust a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
+
+/* ── Where each part stands ─────────────────────────────────────────────── */
+/* The board: on a computer only (a phone has the results card under the wheel).
+   Outside the first screen it takes the column's width and the row's height and
+   gives nothing back (size containment): it can never move the wheel. On the
+   first screen, workspace.css lays it on the panel's rows. */
+.gw-board { display: none; }
+.gw-phone { min-width: 0; }
+.gw-phone-card { width: 100%; max-width: 32rem; margin-inline: auto; }
+.gw-phone .gw-past .ws-draws { max-height: 15rem; overflow-y: auto; }
+@media (max-width: 1023.98px) {
+  .gw-textarea,
+  .gw-input { font-size: 1rem; }
+}
+@media (min-width: 1024px) {
+  .gw .ws > .gw-board {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    contain: size;
+  }
+  .gw .ws > .gw-board > .ws-board-card { height: 100%; }
+  .gw-phone,
+  .gw-spin { display: none; }
+}
