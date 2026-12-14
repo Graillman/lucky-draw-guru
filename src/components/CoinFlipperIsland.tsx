@@ -54,13 +54,13 @@ const UI: Record<string, {
     key: "Espace", empty: "Vos lancers s'afficheront ici.", flipping: "En l'air…",
   },
   es: {
-    call: "Tu apuesta", noCall: "Sin apuesta", won: "¡Acertaste!", lost: "Esta vez no", flips: (n) => `${n} ${n === 1 ? "lanzamiento" : "lanzamientos"}`,
-    streak: (n, side) => `${side} ${n} veces seguidas`, score: "Apuestas ganadas", history: "Últimos lanzamientos", reset: "Empezar de nuevo", sound: "Sonido activado", soundOff: "Sonido desactivado",
+    call: "Tu elección", noCall: "Sin elegir", won: "¡Acertaste!", lost: "Esta vez no", flips: (n) => `${n} ${n === 1 ? "lanzamiento" : "lanzamientos"}`,
+    streak: (n, side) => `${side} ${n} veces seguidas`, score: "Aciertos", history: "Últimos lanzamientos", reset: "Empezar de nuevo", sound: "Sonido activado", soundOff: "Sonido desactivado",
     key: "Espacio", empty: "Tus lanzamientos aparecerán aquí.", flipping: "En el aire…",
   },
   pt: {
-    call: "Sua aposta", noCall: "Sem aposta", won: "Acertou!", lost: "Não foi dessa vez", flips: (n) => `${n} ${n === 1 ? "lançamento" : "lançamentos"}`,
-    streak: (n, side) => `${side} ${n} vezes seguidas`, score: "Apostas ganhas", history: "Últimos lançamentos", reset: "Recomeçar", sound: "Som ligado", soundOff: "Som desligado",
+    call: "Seu palpite", noCall: "Sem palpite", won: "Acertou!", lost: "Não foi dessa vez", flips: (n) => `${n} ${n === 1 ? "lançamento" : "lançamentos"}`,
+    streak: (n, side) => `${side} ${n} vezes seguidas`, score: "Palpites certos", history: "Últimos lançamentos", reset: "Recomeçar", sound: "Som ligado", soundOff: "Som desligado",
     key: "Espaço", empty: "Seus lançamentos aparecem aqui.", flipping: "No ar…",
   },
   de: {

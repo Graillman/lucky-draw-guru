@@ -52,8 +52,8 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   es: {
     path: '/cara-o-cruz',
     locale: 'es_ES',
-    title: 'Cara o cruz online: lanza una moneda gratis',
-    description: 'Lanza una moneda online: cara o cruz en un toque, exactamente 50/50 gracias al generador criptográfico de tu navegador. Gratis, sin registro.',
+    title: 'Cara o cruz online: lanza una moneda, 50/50 exacto',
+    description: 'Lanza una moneda online con un toque: cara o cruz a 50/50 exacto, con tus rachas y el historial. Gratis, sin app, sin registro y sin apuestas.',
     h1: 'Cara o cruz online',
     sub: 'Exactamente 50/50, en un toque',
     homeLabel: 'Inicio',
@@ -65,7 +65,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     resultTemplate: '¡Ha salido {result}!',
     stepsTitle: 'Cómo jugar a cara o cruz online',
     steps: [
-      { title: 'Apuesta, si quieres', text: 'Antes de lanzar, elige Cara o Cruz en «Tu apuesta», o deja «Sin apuesta». El panel cuenta las apuestas que ganas.' },
+      { title: 'Elige un lado, si quieres', text: 'Antes de lanzar, elige Cara o Cruz en «Tu elección», o deja «Sin elegir». El panel cuenta tus aciertos.' },
       { title: 'Toca la moneda', text: 'O pulsa el botón «Lanzar la moneda», o la barra espaciadora. La moneda se eleva del tapete, gira en el aire y cae en cara o en cruz.' },
       { title: 'Lee el resultado', text: 'El lado que queda hacia arriba es el resultado. El panel muestra las caras, las cruces y la racha actual de tus últimos 24 lanzamientos.' },
       { title: 'Vuelve a lanzar', text: 'Cada lanzamiento empieza de cero: la moneda no recuerda el anterior. «Empezar de nuevo» pone el contador a cero cuando quieras.' },
@@ -112,8 +112,8 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   pt: {
     path: '/cara-ou-coroa',
     locale: 'pt_BR',
-    title: 'Cara ou coroa online: lance uma moeda grátis',
-    description: 'Lance uma moeda online: cara ou coroa em um toque, exatamente 50/50 graças ao gerador criptográfico do seu navegador. Grátis, sem cadastro.',
+    title: 'Cara ou coroa online: jogue uma moeda, 50/50 exato',
+    description: 'Jogue uma moeda online com um toque: cara ou coroa a 50/50 exato, com suas sequências e o histórico. Grátis, sem app, sem cadastro e sem apostas.',
     h1: 'Cara ou coroa online',
     sub: 'Exatamente 50/50, em um toque',
     homeLabel: 'Início',
@@ -125,7 +125,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     resultTemplate: 'Deu {result}!',
     stepsTitle: 'Como jogar cara ou coroa online',
     steps: [
-      { title: 'Aposte, se quiser', text: 'Antes de lançar, escolha Cara ou Coroa em “Sua aposta”, ou deixe em “Sem aposta”. O painel conta as apostas que você ganha.' },
+      { title: 'Dê um palpite, se quiser', text: 'Antes de lançar, escolha Cara ou Coroa em “Seu palpite”, ou deixe em “Sem palpite”. O painel conta os palpites certos.' },
       { title: 'Toque na moeda', text: 'Ou no botão “Lançar a moeda”, ou aperte a barra de espaço. A moeda sai do feltro, gira no ar e cai em cara ou em coroa.' },
       { title: 'Veja o resultado', text: 'O lado que fica para cima é o resultado. O painel mostra as caras, as coroas e a sequência atual nos seus últimos 24 lançamentos.' },
       { title: 'Lance de novo', text: 'Cada lançamento começa do zero: a moeda não se lembra do anterior. “Recomeçar” zera o placar quando você quiser.' },
@@ -172,8 +172,8 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   de: {
     path: '/kopf-oder-zahl',
     locale: 'de_DE',
-    title: 'Kopf oder Zahl online: Münze werfen, kostenlos',
-    description: 'Wirf online eine Münze: Kopf oder Zahl mit einem Klick, exakt 50/50 dank des kryptografischen Zufallsgenerators deines Browsers. Kostenlos, ohne Anmeldung.',
+    title: 'Kopf oder Zahl online: Münze werfen, exakt 50/50',
+    description: 'Wirf online eine Münze: Kopf oder Zahl mit einem Fingertipp, exakt 50/50, mit Serien und Verlauf. Kostenlos, ohne App, ohne Anmeldung, auch im Vollbild.',
     h1: 'Kopf oder Zahl online',
     sub: 'Exakt 50/50, mit einem Klick',
     homeLabel: 'Startseite',
@@ -232,8 +232,8 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
   it: {
     path: '/testa-o-croce',
     locale: 'it_IT',
-    title: 'Testa o croce online: lancia una moneta gratis',
-    description: 'Lancia una moneta online: testa o croce con un tocco, esattamente 50/50 grazie al generatore crittografico del tuo browser. Gratis, senza registrazione.',
+    title: 'Testa o croce online: lancia una moneta, 50/50 esatto',
+    description: 'Lancia una moneta online con un tocco: testa o croce al 50/50 esatto, con le tue serie e lo storico. Gratis, senza app, senza registrazione.',
     h1: 'Testa o croce online',
     sub: 'Esattamente 50/50, con un tocco',
     homeLabel: 'Home',
