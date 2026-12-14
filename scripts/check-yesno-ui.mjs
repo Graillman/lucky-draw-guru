@@ -18,6 +18,10 @@
 //  6. the wheel stops on the slice it was told: every slice of both wheels
 //     (8 and 9) is forced in turn, and the card says the word painted on it;
 //  7. nothing leaves the device: no request carries the question;
+//  9. the verdict card: "Share" on the answer card opens a window with the
+//     image (1080 x 1350); the question is NOT drawn on it until the box is
+//     ticked, then it is; "Save the image" downloads a PNG of that size; the
+//     answer card is still there when the window closes;
 //  8. under the tool: four to six questions in an accordion, the same ones
 //     given to search engines (FAQ structured data), and every link of the
 //     text leads to a page of the site (the decision wheel among them).
@@ -69,6 +73,10 @@ async function open(lang, w, h) {
   await ctx.addInitScript(() => {
     try { localStorage.setItem('cookie_consent', 'declined'); } catch { /* */ }
     window.__sameDocument = true;
+    // (every text drawn on a canvas, to see what the verdict card prints)
+    window.__drawn = [];
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { window.__drawn.push(String(text)); return fillText.call(this, text, ...rest); };
     // (to force a slice in step 6 only: the page's generator is left alone until then)
     const real = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = (a) => { if (typeof window.__ynSlice === 'number' && a instanceof Uint32Array && a.length === 1) { a[0] = window.__ynSlice; return a; } return real(a); };
@@ -188,6 +196,28 @@ for (const lang of langsArg.split(',')) {
     await click(p, '.ynw-feel-chips button:nth-child(2)');
     await p.waitForTimeout(150);
     ok(await p.evaluate((word) => document.querySelector('.ynw-past-q small')?.textContent === word, w.feel.disappointed), 'the reaction is kept with the answer in the list');
+
+    // 9. the verdict card (the answer on screen is the one asked with the question)
+    {
+      const drawnSince = async (fn) => { await p.evaluate(() => { window.__drawn.length = 0; }); await fn(); await p.waitForTimeout(450); return p.evaluate(() => window.__drawn.slice()); };
+      const opened = await drawnSince(async () => { await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]', { timeout: 5000 }); });
+      const answerWord = (await card(p)).word;
+      const canvas = await p.evaluate(() => { const c = document.querySelector('.ynw-dlg-card'); const px = c.getContext('2d').getImageData(540, 300, 1, 1).data; return { w: c.width, h: c.height, flag: c.dataset.question, painted: px[3] === 255 && (px[0] + px[1] + px[2]) < 720, box: document.querySelector('.ynw-dlg-check input')?.checked ?? null }; });
+      ok(canvas.w === 1080 && canvas.h === 1350 && canvas.painted, 'the verdict card is drawn, 1080 x 1350');
+      ok(opened.includes(answerWord) && opened.some((t) => t.includes('realwheelpicker.com')), 'it prints the answer and the site\'s name', answerWord);
+      ok(canvas.box === false && canvas.flag === '0' && !opened.some((t) => t.includes(QUESTION[lang].slice(0, 10))), 'the question is not printed: the box starts empty');
+      const ticked = await drawnSince(() => click(p, '.ynw-dlg-check input'));
+      ok(ticked.join(' ').replace(/\s+/g, ' ').includes(QUESTION[lang].slice(0, 14)), 'ticking the box prints the question');
+      const unticked = await drawnSince(() => click(p, '.ynw-dlg-check input'));
+      ok(unticked.length > 0 && !unticked.some((t) => t.includes(QUESTION[lang].slice(0, 10))), 'unticking it takes the question off again');
+      const [download] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), click(p, '.ynw-dlg-btn:last-of-type')]);
+      const file = await download.path();
+      const png = fs.readFileSync(file);
+      ok(png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350 && png.length > 20000, '"' + w.cardSave + '" downloads a PNG of 1080 x 1350', `${download.suggestedFilename()}, ${Math.round(png.length / 1024)} KB`);
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(300);
+      ok(await p.evaluate(() => !document.querySelector('.ynw-dlg') && !!document.querySelector('.ynw-card')), 'Escape closes the window, and the answer card is still there');
+    }
 
     // 5. the tally, Reset and Undo
     await click(p, '.ynw-x');
