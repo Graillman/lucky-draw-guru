@@ -5,6 +5,7 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import CoinFlipperIsland from '@/components/CoinFlipperIsland';
 // (the board left of the tool: components/WorkBoard.tsx)
 import '@/styles/workspace.css';
+import '@/styles/coin.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -119,7 +120,6 @@ const jsonLd = {
         client:load
         labelHeads="FACE"
         labelTails="PILE"
-        prompt="Pile ou face ?"
         flipCta="Lancer la pièce"
         resultTemplate="C'est {result} !"
         lang="fr"

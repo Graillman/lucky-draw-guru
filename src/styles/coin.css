@@ -1,0 +1,50 @@
+/* ============================================================================
+ * Heads or tails (CoinFlipperIsland): what the coin pages add to system.css.
+ * Imported by the island and by each coin page (pile-ou-face, coin-flip,
+ * cara-o-cruz, cara-ou-coroa, kopf-oder-zahl, testa-o-croce).
+ * The selectors start at .cf-stage / .cf-panel so that they win over the
+ * rules of system.css whatever the order the stylesheets arrive in.
+ * ========================================================================= */
+
+/* ── The result on the felt: the side's name, as large as the felt allows ── */
+/* (the mat is the container its words measure: 1cqi = 1 % of the felt) */
+.cf-stage .cf-mat { container-type: inline-size; }
+.cf-stage .cf-mat > .cf-result { bottom: 5.5%; gap: 6px; }
+.cf-stage .cf-mat > .cf-result .cf-result-word {
+  padding: 0.08em 0.45em 0.12em;
+  font-size: min(52px, max(24px, 8.6cqi));
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+}
+.cf-stage .cf-mat > .cf-result .cf-verdict {
+  padding: 4px 12px;
+  font-size: min(15px, max(12px, 2.6cqi));
+}
+
+/* ── The key under the coin: each picture with its name ─────────────────── */
+.cf-stage .cf-key { gap: 0.5rem 1.5rem; }
+.cf-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.2s ease;
+}
+.cf-key-item.is-up { color: hsl(var(--foreground)); }
+.cf-mini {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.22));
+}
+.cf-key-item:not(.is-up) .cf-mini { opacity: 0.92; }
+
+/* ── The panel: targets of 44 px (UI charter, rule 9) ───────────────────── */
+.cf-panel .cf-seg .seg-item { min-height: 44px; }
+
+/* the verdict of a call: a light tag on the felt in both modes (a "lost" one
+   was a faint grey veil on the dark felt) */
+.cf-stage .cf-mat > .cf-result .cf-verdict.is-lost { color: #1d1b22; background: rgb(255 253 248 / 0.9); }

@@ -11,11 +11,17 @@ import { createAudio } from "@/lib/wheel/core";
 import { hapticWin } from "@/lib/haptics";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { useToolKeys } from "@/hooks/useToolKeys";
+import { Face, MiniFace, type Side } from "@/components/CoinFaces";
+import "@/styles/coin.css";
 
 // Heads or tails, with a real coin: a brass coin tossed over a felt mat, that
 // spins in the air, lands, bounces and rings. The visitor can call it first;
 // the panel keeps the score, the streak and the last flips. The side is drawn
 // with crypto.getRandomValues (cryptoRandom), exactly 50/50.
+// The first screen: the coin (a tap flips it), the side that came out in
+// large type on the felt under it, and a key under the mat that names the
+// two pictures (heads = the head, tails = the 1: the question French
+// visitors ask, "quel côté est pile ?"). The page's h1 is the only title.
 // On a computer the last flips are the board's, left of the coin (WorkBoard:
 // how it works, then each flip with its time); the panel keeps the call and
 // the score. A phone keeps them all in the panel.
@@ -23,8 +29,6 @@ import { useToolKeys } from "@/hooks/useToolKeys";
 interface Props {
   labelHeads?: string;
   labelTails?: string;
-  /** Question above the coin, e.g. "Heads or Tails?" / "Pile ou face ?" */
-  prompt?: string;
   /** Label of the flip button, e.g. "Flip the coin" / "Lancer la pièce" */
   flipCta?: string;
   /** Result line, with a {result} placeholder, e.g. "It's {result}!" */
@@ -33,7 +37,6 @@ interface Props {
   lang?: string;
 }
 
-type Side = "heads" | "tails";
 /** One flip: its number since the page opened (or the last start over), the side, when. */
 interface Flip { n: number; side: Side; at: number }
 /** The colours of the two sides' dots (system.css, .cf-dot). */
@@ -42,109 +45,52 @@ const SIDE_COLOR: Record<Side, string> = { heads: "#e3bb5c", tails: "#c08a2c" };
 const UI: Record<string, {
   call: string; noCall: string; won: string; lost: string; flips: (n: number) => string; streak: (n: number, side: string) => string;
   score: string; history: string; reset: string; sound: string; soundOff: string; key: string; empty: string; flipping: string;
+  /** The key under the coin: its name, and what each picture is (read by screen readers). */
+  sides: string; headsSide: string; tailsSide: string;
 }> = {
   en: {
     call: "Your call", noCall: "No call", won: "You called it!", lost: "Not this time", flips: (n) => `${n} ${n === 1 ? "flip" : "flips"}`,
     streak: (n, side) => `${n} ${side} in a row`, score: "Calls won", history: "Last flips", reset: "Start over", sound: "Sound on", soundOff: "Sound off",
     key: "Space", empty: "Your flips will show here.", flipping: "In the air…",
+    sides: "The two sides of the coin", headsSide: "the side with the head", tailsSide: "the side with the 1",
   },
   fr: {
     call: "Votre pari", noCall: "Sans pari", won: "Bien vu !", lost: "Raté cette fois", flips: (n) => `${n} ${n === 1 ? "lancer" : "lancers"}`,
     streak: (n, side) => `${n} × ${side} d'affilée`, score: "Paris gagnés", history: "Derniers lancers", reset: "Recommencer", sound: "Son activé", soundOff: "Son coupé",
     key: "Espace", empty: "Vos lancers s'afficheront ici.", flipping: "En l'air…",
+    sides: "Les deux côtés de la pièce", headsSide: "le côté avec la tête", tailsSide: "le côté avec le chiffre 1",
   },
   es: {
     call: "Tu elección", noCall: "Sin elegir", won: "¡Acertaste!", lost: "Esta vez no", flips: (n) => `${n} ${n === 1 ? "lanzamiento" : "lanzamientos"}`,
     streak: (n, side) => `${side} ${n} veces seguidas`, score: "Aciertos", history: "Últimos lanzamientos", reset: "Empezar de nuevo", sound: "Sonido activado", soundOff: "Sonido desactivado",
     key: "Espacio", empty: "Tus lanzamientos aparecerán aquí.", flipping: "En el aire…",
+    sides: "Los dos lados de la moneda", headsSide: "el lado con la cabeza", tailsSide: "el lado con el número 1",
   },
   pt: {
     call: "Seu palpite", noCall: "Sem palpite", won: "Acertou!", lost: "Não foi dessa vez", flips: (n) => `${n} ${n === 1 ? "lançamento" : "lançamentos"}`,
     streak: (n, side) => `${side} ${n} vezes seguidas`, score: "Palpites certos", history: "Últimos lançamentos", reset: "Recomeçar", sound: "Som ligado", soundOff: "Som desligado",
     key: "Espaço", empty: "Seus lançamentos aparecem aqui.", flipping: "No ar…",
+    sides: "Os dois lados da moeda", headsSide: "o lado com o rosto", tailsSide: "o lado com o número 1",
   },
   de: {
     call: "Dein Tipp", noCall: "Kein Tipp", won: "Richtig getippt!", lost: "Diesmal nicht", flips: (n) => `${n} ${n === 1 ? "Wurf" : "Würfe"}`,
     streak: (n, side) => `${n}-mal ${side} in Folge`, score: "Richtige Tipps", history: "Letzte Würfe", reset: "Neu starten", sound: "Ton an", soundOff: "Ton aus",
     key: "Leertaste", empty: "Deine Würfe erscheinen hier.", flipping: "In der Luft …",
+    sides: "Die beiden Seiten der Münze", headsSide: "die Seite mit dem Kopf", tailsSide: "die Seite mit der 1",
   },
   it: {
     call: "La tua scelta", noCall: "Nessuna scelta", won: "Indovinato!", lost: "Stavolta no", flips: (n) => `${n} ${n === 1 ? "lancio" : "lanci"}`,
     streak: (n, side) => `${side} ${n} volte di fila`, score: "Scelte indovinate", history: "Ultimi lanci", reset: "Ricomincia", sound: "Audio attivo", soundOff: "Audio disattivato",
     key: "Spazio", empty: "I tuoi lanci appariranno qui.", flipping: "In aria…",
+    sides: "I due lati della moneta", headsSide: "il lato con la testa", tailsSide: "il lato con il numero 1",
   },
 };
 
 const SOUND_PREF_KEY = "rwp:sound-on";
 
-function Face({ side, label }: { side: Side; label: string }) {
-  // Embossed brass: the same gradient on both faces, a reeded rim, a ring of
-  // lettering, and the emblem — the wheel on one side, a big 1 on the other.
-  const id = `cf-${side}`;
-  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
-  return (
-    <svg viewBox="0 0 200 200" className={`cf-face cf-${side}`} aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}-g`} cx="38%" cy="32%" r="80%">
-          <stop offset="0" stopColor="#fff4c8" />
-          <stop offset="0.35" stopColor="#f0cd6a" />
-          <stop offset="0.75" stopColor="#c9962f" />
-          <stop offset="1" stopColor="#8f6519" />
-        </radialGradient>
-        <linearGradient id={`${id}-r`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fbe7a6" />
-          <stop offset="0.5" stopColor="#b9862a" />
-          <stop offset="1" stopColor="#7a5513" />
-        </linearGradient>
-        <path id={`${id}-top`} d="M 36 100 A 64 64 0 0 1 164 100" />
-        <path id={`${id}-bottom`} d="M 29 100 A 71 71 0 0 0 171 100" />
-      </defs>
-      <circle cx="100" cy="100" r="98" fill={`url(#${id}-r)`} />
-      <g stroke="#7a5513" strokeWidth="1.4" opacity="0.55">
-        {ticks.map((a) => {
-          const r = (a * Math.PI) / 180;
-          return <line key={a} x1={100 + Math.cos(r) * 92} y1={100 + Math.sin(r) * 92} x2={100 + Math.cos(r) * 98} y2={100 + Math.sin(r) * 98} />;
-        })}
-      </g>
-      <circle cx="100" cy="100" r="88" fill={`url(#${id}-g)`} />
-      <circle cx="100" cy="100" r="80" fill="none" stroke="#a9782a" strokeWidth="1.5" opacity="0.7" />
-      <circle cx="100" cy="100" r="79" fill="none" stroke="#fff3c4" strokeWidth="1" opacity="0.6" transform="translate(0.8 0.8)" />
-      <text fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="14" letterSpacing="3" fill="#8a5f16">
-        <textPath href={`#${id}-top`} startOffset="50%" textAnchor="middle">{label}</textPath>
-      </text>
-      <text fontFamily="'RWP Bitter', Georgia, serif" fontWeight="700" fontSize="8.5" letterSpacing="2.2" fill="#8a5f16" opacity="0.8">
-        <textPath href={`#${id}-bottom`} startOffset="50%" textAnchor="middle">★ REALWHEELPICKER ★</textPath>
-      </text>
-      {side === "heads" ? (
-        <g transform="translate(100 100)">
-          {/* the wheel, in relief */}
-          <circle r="34" fill="none" stroke="#8a5f16" strokeWidth="5" />
-          <circle r="34" fill="none" stroke="#fff0b8" strokeWidth="1.4" opacity="0.7" transform="translate(-1 -1)" />
-          {Array.from({ length: 8 }, (_, i) => {
-            const a = (i * Math.PI) / 4;
-            return <line key={i} x1={Math.cos(a) * 9} y1={Math.sin(a) * 9} x2={Math.cos(a) * 31} y2={Math.sin(a) * 31} stroke="#8a5f16" strokeWidth="3.2" strokeLinecap="round" />;
-          })}
-          <circle r="9" fill="#d4a443" stroke="#8a5f16" strokeWidth="3" />
-          <path d="M 40 -6 L 52 0 L 40 6 Z" fill="#8a5f16" />
-        </g>
-      ) : (
-        <g transform="translate(100 100)">
-          <text y="21" textAnchor="middle" fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="66" fill="#8a5f16">1</text>
-          <text y="19" x="-1.2" textAnchor="middle" fontFamily="'RWP Bitter', Georgia, serif" fontWeight="800" fontSize="66" fill="#fff0b8" opacity="0.45">1</text>
-          <path d="M -46 22 C -40 4 -42 -14 -30 -28 M -50 6 l 7 -2 M -48 -6 l 7 -1 M -42 -17 l 6 0" stroke="#8a5f16" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          <path d="M 46 22 C 40 4 42 -14 30 -28 M 50 6 l -7 -2 M 48 -6 l -7 -1 M 42 -17 l -6 0" stroke="#8a5f16" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        </g>
-      )}
-      {/* a soft sheen across the metal */}
-      <ellipse cx="74" cy="62" rx="46" ry="26" fill="#fff9df" opacity="0.28" transform="rotate(-28 74 62)" />
-    </svg>
-  );
-}
-
 const CoinFlipperIsland = ({
   labelHeads = "HEADS",
   labelTails = "TAILS",
-  prompt = "Heads or Tails?",
   flipCta = "Flip the coin",
   resultTemplate = "It's {result}!",
   lang = "en",
@@ -157,6 +103,9 @@ const CoinFlipperIsland = ({
   // letter (cara / cruz, cara / coroa), two letters tell them apart.
   const sameInitial = labelHeads.charAt(0).toUpperCase() === labelTails.charAt(0).toUpperCase();
   const chip = (s: Side) => (sameInitial ? title(s).slice(0, 2) : nice(s).charAt(0));
+  // In a sentence: a noun keeps its capital in German, the others write it small.
+  const inSentence = (s: Side) => (lang === "de" ? title(s) : nice(s).toLowerCase());
+  const colon = lang === "fr" ? "\u202F: " : ": ";
 
   const [side, setSide] = useState<Side>("heads");
   const [flipping, setFlipping] = useState(false);
@@ -302,7 +251,6 @@ const CoinFlipperIsland = ({
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
       <div className="ws is-fit has-board work-ws" ref={rootRef}>
         <section className="ws-stage cf-stage">
-          <p className="cf-prompt">{prompt}</p>
           <div className="cf-mat">
             <div className="cf-shadow" ref={shadowRef} aria-hidden="true" />
             <button type="button" className="cf-coin-btn" onClick={flip} disabled={flipping} aria-label={flipCta}>
@@ -315,7 +263,11 @@ const CoinFlipperIsland = ({
             <div className="cf-result" aria-live="polite">
               {result && !flipping && (
                 <>
-                  <p className="cf-result-word">{resultTemplate.replace("{result}", nice(result))}</p>
+                  {/* the side's name, as large as the felt allows; a sentence for screen readers */}
+                  <p className="cf-result-word">
+                    <span aria-hidden="true">{nice(result)}</span>
+                    <span className="sr-only">{resultTemplate.replace("{result}", inSentence(result))}</span>
+                  </p>
                   {lastCall && (
                     <p className={`cf-verdict ${lastCall === result ? "is-won" : "is-lost"}`}>{lastCall === result ? ui.won : ui.lost}</p>
                   )}
@@ -323,11 +275,20 @@ const CoinFlipperIsland = ({
               )}
             </div>
           </div>
+          {/* The key: which picture is which side (under the coin: the band under the wheel) */}
+          <div className="ws-under cf-key" role="group" aria-label={ui.sides}>
+            {(["heads", "tails"] as Side[]).map((s) => (
+              <span key={s} className={`cf-key-item${result === s && !flipping ? " is-up" : ""}`}>
+                <MiniFace side={s} />
+                <span>{title(s)}<span className="sr-only">{colon}{s === "heads" ? ui.headsSide : ui.tailsSide}</span></span>
+              </span>
+            ))}
+          </div>
           <div className="ws-launch-mobile">{launch}</div>
           <div className="ws-acts-mobile">{actionBar}</div>
         </section>
 
-        <aside className="ws-panel">
+        <aside className="ws-panel cf-panel">
           {/* A computer names the call in a head, the twin of the board's (the label stays for screen readers) */}
           <div className="ws-panel-head is-desk-head" aria-hidden="true">
             <span className="panel-tab is-active">{ui.call}</span>

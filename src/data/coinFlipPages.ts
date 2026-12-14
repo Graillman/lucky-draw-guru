@@ -27,7 +27,6 @@ export interface CoinPage {
   /** Words on the coin and around it. */
   heads: string;
   tails: string;
-  prompt: string;
   flipCta: string;
   resultTemplate: string;
   stepsTitle: string;
@@ -60,7 +59,6 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     crumb: 'Cara o cruz',
     heads: 'CARA',
     tails: 'CRUZ',
-    prompt: '¿Cara o cruz?',
     flipCta: 'Lanzar la moneda',
     resultTemplate: '¡Ha salido {result}!',
     stepsTitle: 'Cómo jugar a cara o cruz online',
@@ -95,7 +93,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { q: '¿Una moneda real es 50/50?', a: 'Casi. Una moneda lanzada se bambolea, y ese bamboleo la hace caer un poco más a menudo del lado del que partió: el 50,8\u00A0% de las veces en un estudio de 350.757 lanzamientos publicado en 2025. Cara y cruz, en cambio, salen igual de a menudo. Una moneda real es justa mientras nadie sepa qué lado estaba hacia arriba antes del lanzamiento.' },
       { q: '¿Qué probabilidad hay de sacar tres caras seguidas?', a: 'Una entre ocho, es decir, el 12,5\u00A0%: cada lanzamiento es una posibilidad entre dos, y 1/2 × 1/2 × 1/2 = 1/8. Cinco caras seguidas, una posibilidad entre 32; diez seguidas, una entre 1.024.' },
       { q: '¿Conviene echar a cara o cruz una decisión importante?', a: 'Puede ayudar. En un estudio del economista Steven Levitt, las personas que dudaban ante un gran cambio y a las que la moneda les dijo que lo hicieran lo hicieron más a menudo, y seis meses después decían ser más felices. Usa la moneda para desempatar entre dos opciones que te valen.' },
-      { q: '¿Es lo mismo que «cara o sello» o «águila o sol»?', a: 'Sí, es el mismo juego con otro nombre: «cara o cruz» en España, «cara o sello» en Chile, Colombia o Perú, «águila o sol» en México y «cara o ceca» en Argentina. En la moneda de esta página, la cara es el lado de la ruleta y la cruz, el del número 1.' },
+      { q: '¿Es lo mismo que «cara o sello» o «águila o sol»?', a: 'Sí, es el mismo juego con otro nombre: «cara o cruz» en España, «cara o sello» en Chile, Colombia o Perú, «águila o sol» en México y «cara o ceca» en Argentina. En la moneda de esta página, la cara es el lado con la cabeza de perfil y la cruz, el del número 1.' },
       { q: '¿Se guarda algo?', a: 'Solo tu ajuste de sonido, en tu navegador. Los lanzamientos no se guardan ni se envían a ningún sitio: recarga la página y el contador vuelve a cero.' },
     ],
     linksTitle: 'Otras formas de decidir',
@@ -120,7 +118,6 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     crumb: 'Cara ou coroa',
     heads: 'CARA',
     tails: 'COROA',
-    prompt: 'Cara ou coroa?',
     flipCta: 'Lançar a moeda',
     resultTemplate: 'Deu {result}!',
     stepsTitle: 'Como jogar cara ou coroa online',
@@ -155,7 +152,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { q: 'Uma moeda de verdade é 50/50?', a: 'Quase. Uma moeda lançada oscila, e essa oscilação faz com que ela caia um pouco mais vezes do lado em que começou: 50,8% das vezes em um estudo com 350.757 lançamentos publicado em 2025. Já cara e coroa saem com a mesma frequência. Uma moeda de verdade é justa desde que ninguém saiba qual lado estava para cima antes do lançamento.' },
       { q: 'Qual é a probabilidade de tirar três caras seguidas?', a: 'Uma em oito, ou 12,5%: cada lançamento é uma chance em duas, e 1/2 × 1/2 × 1/2 = 1/8. Cinco caras seguidas, uma chance em 32; dez seguidas, uma em 1.024.' },
       { q: 'Vale decidir algo importante no cara ou coroa?', a: 'Pode ajudar. Em um estudo do economista Steven Levitt, pessoas em dúvida diante de uma grande mudança, a quem a moeda mandou mudar, mudaram com mais frequência e se diziam mais felizes seis meses depois. Use a moeda para desempatar entre duas opções que servem para você.' },
-      { q: 'Qual lado é a cara e qual é a coroa?', a: 'Na moeda desta página, a cara é o lado da roleta e a coroa é o lado do número 1. Nas moedas de verdade, a cara é o lado da efígie (o rosto) e a coroa é o lado do valor.' },
+      { q: 'Qual lado é a cara e qual é a coroa?', a: 'Na moeda desta página, a cara é o lado com o rosto de perfil e a coroa é o lado do número 1. Nas moedas de verdade, a cara é o lado da efígie (o rosto) e a coroa é o lado do valor.' },
       { q: 'Alguma coisa fica salva?', a: 'Só a sua preferência de som, no seu navegador. Os lançamentos não são salvos nem enviados: recarregue a página e o placar volta a zero.' },
     ],
     linksTitle: 'Outras formas de decidir',
@@ -180,7 +177,6 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     crumb: 'Kopf oder Zahl',
     heads: 'KOPF',
     tails: 'ZAHL',
-    prompt: 'Kopf oder Zahl?',
     flipCta: 'Münze werfen',
     resultTemplate: 'Es ist {result}!',
     stepsTitle: 'So wirfst du online eine Münze',
@@ -215,7 +211,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { q: 'Ist eine echte Münze 50/50?', a: 'Fast. Eine geworfene Münze taumelt und landet deshalb etwas öfter auf der Seite, die beim Abwurf oben lag: in 50,8\u00A0% der Fälle, so eine 2025 veröffentlichte Studie mit 350.757 Würfen. Kopf und Zahl selbst kommen gleich oft. Eine echte Münze ist fair, solange niemand weiß, welche Seite vor dem Wurf oben lag.' },
       { q: 'Wie wahrscheinlich ist dreimal Kopf hintereinander?', a: 'Ein Achtel, also 12,5\u00A0%: Jeder Wurf hat eine Chance von 50\u00A0%, und 1/2 × 1/2 × 1/2 = 1/8. Fünfmal Kopf in Folge kommt in einem von 32 Fällen vor, zehnmal in Folge in einem von 1.024.' },
       { q: 'Sollte ich eine große Entscheidung per Münzwurf treffen?', a: 'Es kann helfen. In einer Studie des Ökonomen Steven Levitt setzten Menschen, die vor einer großen Veränderung zögerten und denen die Münze dazu riet, diese häufiger um und waren ein halbes Jahr später nach eigenen Angaben glücklicher. Nimm die Münze, um zwischen zwei Optionen zu entscheiden, mit denen du beide leben könntest.' },
-      { q: 'Welche Seite ist Kopf, welche Zahl?', a: 'Auf dieser Münze ist Kopf die Seite mit dem Rad und Zahl die Seite mit der 1. Bei Euromünzen ist Zahl die gemeinsame Seite mit dem Wert; die nationale Seite gilt als Kopf, auch wenn sie keinen Kopf zeigt.' },
+      { q: 'Welche Seite ist Kopf, welche Zahl?', a: 'Auf dieser Münze ist Kopf die Seite mit dem Kopf im Profil und Zahl die Seite mit der 1. Bei Euromünzen ist Zahl die gemeinsame Seite mit dem Wert; die nationale Seite gilt als Kopf, auch wenn sie keinen Kopf zeigt.' },
       { q: 'Wird etwas gespeichert?', a: 'Nur deine Ton-Einstellung, in deinem Browser. Die Würfe werden weder gespeichert noch gesendet: Lade die Seite neu, und der Zähler beginnt wieder bei null.' },
     ],
     linksTitle: 'Andere Wege zu entscheiden',
@@ -240,7 +236,6 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
     crumb: 'Testa o croce',
     heads: 'TESTA',
     tails: 'CROCE',
-    prompt: 'Testa o croce?',
     flipCta: 'Lancia la moneta',
     resultTemplate: 'È uscita {result}!',
     stepsTitle: 'Come giocare a testa o croce online',
@@ -275,7 +270,7 @@ export const COIN_PAGES: Record<CoinLang, CoinPage> = {
       { q: 'Una moneta vera è 50/50?', a: 'Quasi. Una moneta lanciata oscilla, e questa oscillazione la fa ricadere un po\' più spesso sul lato da cui è partita: il 50,8% delle volte in uno studio su 350.757 lanci pubblicato nel 2025. Testa e croce, invece, escono con la stessa frequenza. Una moneta vera è equa finché nessuno sa quale lato era rivolto verso l\'alto prima del lancio.' },
       { q: 'Che probabilità c\'è di fare tre volte testa di fila?', a: 'Una su otto, cioè il 12,5%: ogni lancio è una possibilità su due, e 1/2 × 1/2 × 1/2 = 1/8. Cinque teste di fila, una possibilità su 32; dieci di fila, una su 1.024.' },
       { q: 'Conviene affidare a testa o croce una decisione importante?', a: 'Può aiutare. In uno studio dell\'economista Steven Levitt, le persone indecise davanti a un grande cambiamento a cui la moneta diceva di farlo lo hanno fatto più spesso, e sei mesi dopo si dicevano più felici. Usa la moneta per scegliere tra due opzioni che ti vanno bene entrambe.' },
-      { q: 'Qual è la testa e qual è la croce?', a: 'Sulla moneta di questa pagina la testa è il lato con la ruota e la croce è il lato con il numero 1. Sulle monete in euro, la croce è la faccia comune con il valore e la testa è la faccia nazionale.' },
+      { q: 'Qual è la testa e qual è la croce?', a: 'Sulla moneta di questa pagina la testa è il lato con la testa di profilo e la croce è il lato con il numero 1. Sulle monete in euro, la croce è la faccia comune con il valore e la testa è la faccia nazionale.' },
       { q: 'Viene salvato qualcosa?', a: 'Solo la tua impostazione dell\'audio, nel tuo browser. I lanci non vengono salvati né inviati: ricarica la pagina e il conteggio riparte da zero.' },
     ],
     linksTitle: 'Altri modi per decidere',
