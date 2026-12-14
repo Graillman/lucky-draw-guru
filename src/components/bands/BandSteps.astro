@@ -1,22 +1,49 @@
 ---
-// A real sequence: numbered painted chips, as on the home ("How to use").
-// Anything put inside the component comes under the steps (a drawing, a note).
+// A real sequence: numbered cards in one centred row (the number of columns
+// follows the number of steps, so no row has a hole). With `art`, each card
+// opens on a small drawn scene: the list, the wheel, the winner (StepArt). A
+// long text keeps its first sentence in view and folds the rest behind
+// "Read more". Anything put inside the component comes under the steps.
 import { bandClasses, type Tint } from "./bandClasses";
+import { bandWords, splitLead } from "./bandWords";
+import StepArt, { type StepScene } from "./StepArt";
 interface Step { title: string; text?: string }
-interface Props { title: string; lede?: string; steps: Step[]; tint?: Tint; id?: string }
-const { title, lede, steps, tint, id } = Astro.props;
-const per = steps.length === 4 ? "is-four" : steps.length === 2 ? "is-two" : "";
+interface Props {
+  title: string;
+  lede?: string;
+  steps: Step[];
+  tint?: Tint;
+  id?: string;
+  /** true: list → wheel → winner; or one scene per step. */
+  art?: boolean | StepScene[];
+  lang?: string;
+}
+const { title, lede, steps, tint, id, art, lang } = Astro.props;
+const words = bandWords(lang, Astro.url);
+const scenes: StepScene[] = art === true ? ["list", "wheel", "winner"] : Array.isArray(art) ? art : [];
+const plain = (h: string) => h.replace(/<[^>]*>/g, "");
+const wordy = steps.some((s) => plain(s.text ?? "").length > 170);
 ---
 <section class:list={bandClasses({ tint })} id={id}>
   <h2 class="band-title">{title}</h2>
   {lede && <p class="band-lede">{lede}</p>}
-  <ol class:list={["steps", per]} role="list">
-    {steps.map((s) => (
-      <li>
-        <h3>{s.title}</h3>
-        {s.text && <p set:html={s.text} />}
-      </li>
-    ))}
+  <ol class:list={["steps", wordy && "is-wordy"]} role="list">
+    {steps.map((s, i) => {
+      const [lead, rest] = s.text ? splitLead(s.text, 160) : ["", ""];
+      return (
+        <li class:list={[scenes[i] && "has-art"]}>
+          {scenes[i] && <span class="step-art-box"><StepArt scene={scenes[i]} /></span>}
+          <h3>{s.title}</h3>
+          {lead && <p set:html={lead} />}
+          {rest && (
+            <details class="band-more">
+              <summary>{words.more}</summary>
+              <p set:html={rest} />
+            </details>
+          )}
+        </li>
+      );
+    })}
   </ol>
   <slot />
 </section>
