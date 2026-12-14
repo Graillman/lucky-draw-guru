@@ -392,8 +392,6 @@ console.log('\n7. Reload');
   await setQty(p, [1, 5, 50]);
   await spin(p);
   await closeTicket(p);
-  await spin(p);
-  await closeTicket(p);
   const before = await rows(p);
   await p.reload({ waitUntil: 'load' });
   await p.waitForTimeout(1300);
@@ -416,6 +414,25 @@ console.log('\n7. Reload');
   await q.waitForTimeout(300);
   ok((await rows(q)).every((x) => x.qty === null), '"Prénoms": the names, without quantities');
   await ctx2.close();
+}
+
+{
+  // A spin started from a quantity field (Ctrl+Enter): the field, left without a blur, then
+  // shows the stock the spin has just taken one from. ("Un" has 99.99 % of the chances.)
+  const ctx = await desk();
+  const p = await open(ctx);
+  await pasteList(p, 'Un 99.99 %\nDeux 0.01 %');
+  await stockOn(p);
+  await setQty(p, [5, 5]);
+  await p.focus('.wp-row:nth-child(1) .wp-qty');
+  await p.keyboard.press('Control+Enter');
+  await p.waitForSelector('.ws-result .ticket-main', { timeout: 30000 });
+  await p.waitForTimeout(300);
+  const won = await p.evaluate(() => document.querySelector('.ws-result .ticket-name')?.textContent.trim());
+  const shown = (await rows(p)).map((x) => x.qty);
+  const want = won === 'Un' ? ['4', '5'] : ['5', '4'];
+  ok(JSON.stringify(shown) === JSON.stringify(want), 'Ctrl+Enter from a quantity field spins; afterwards that field shows the stock less the win', `${won} won; ${shown.join(' · ')}`);
+  await ctx.close();
 }
 
 // ── 8. Links ────────────────────────────────────────────────────────────────

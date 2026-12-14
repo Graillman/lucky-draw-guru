@@ -103,7 +103,6 @@ interface Result {
 }
 
 const MAX_ENTRIES = 100;
-
 /** The largest value a link, a saved list or a file may bring before it is rewritten as percentages. */
 const MAX_RAW = 1_000_000;
 /** The board keeps the last draws of the visit; older ones leave the list. */
@@ -362,6 +361,9 @@ function QtyField({ value, onCommit, ariaLabel, describedBy, disabled = false, o
   const show = (n: number | undefined) => (n === undefined ? '' : String(n));
   const [text, setText] = useState(show(value));
   const focused = useRef(false);
+  // (a spin started from this field, Ctrl+Enter, disables it, which some browsers do without a
+  // blur: what it shows afterwards is the stock, which the spin may have just taken one from)
+  useEffect(() => { if (disabled) focused.current = false; }, [disabled]);
   useEffect(() => { if (!focused.current) setText(show(value)); }, [value]);
   const step = (d: number) => {
     // (nothing below 1 by the arrows; from "no limit", the up arrow starts at 1)
@@ -384,7 +386,8 @@ function QtyField({ value, onCommit, ariaLabel, describedBy, disabled = false, o
       // (0, or anything that is not a number, goes back to what is left when the field is left)
       onBlur={() => { focused.current = false; setText(show(value)); }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); }
+        // (Ctrl+Enter / Cmd+Enter is the page's: it spins the wheel)
+        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); onEnter?.(); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); step(1); }
         else if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); }
       }}
@@ -765,7 +768,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         }
         const stock = saved.stock === true;
         // An example saved by an earlier version of the page was never the visitor's work: the page keeps its own.
-        // (the prizes with stock used up are: the stock is theirs)
+        // (an example whose stock has been used is not: that stock is the visitor's)
         if (list.length > 0 && !(isExample(list) && stockAsExample(list, stock))) {
           apply(list, {
             winners: typeof saved.winnersCount === 'number' ? saved.winnersCount : 1,
@@ -1406,6 +1409,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     : (unequal ? L.capWeighted : undefined);
   // Limited quantities, first line: what is left of that prize ("4 left", or "The last one!").
   const stockNote = ticketLeft === null ? undefined : ticketLeft === 0 ? L.lastOne : L.leftN(ticketLeft);
+  // Under the total: what the draw does once a slice has none left.
+  const stockLine = allGone ? L.allGone : outIds.size > 0 ? L.recomputed : '';
   const ticketNote = [stockNote, oddsNote].filter(Boolean).join('\n') || undefined;
 
   return (
@@ -1738,10 +1743,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                 </div>
               )}
               {/* Limited quantities: once a slice has none left, one quiet line says what the draw
-                  does now (said aloud too); when nothing is left at all, that. */}
-              {stockOn && (
-                <p className="wp-stock-note" role="status">{allGone ? L.allGone : outIds.size > 0 ? L.recomputed : ''}</p>
-              )}
+                  does now; when nothing is left at all, that. Said aloud by a status that is there
+                  from the switch on (a live region added with its words is not always read). */}
+              {stockOn && stockLine && <p className="wp-stock-note" aria-hidden="true">{stockLine}</p>}
+              {stockOn && <p className="sr-only" role="status">{stockLine}</p>}
             </div>
 
             {/* The list's tools: small buttons, each with its word ("Reset quantities" once some stock
