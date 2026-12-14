@@ -35,6 +35,8 @@ export interface CoinWords {
   /** The tag under a series' result on the felt. */
   tagIn: string;
   tagOut: string;
+  /** The game's name, on the banner of the result as an image (lib/coinCard.ts). */
+  game: string;
   /** The coin lab, under the tool (components/CoinLab.tsx). */
   lab: LabWords;
 }
@@ -83,7 +85,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `Sur ${n} lancers, une pièce équitable tombe sur face entre ${lo} et ${hi} fois dans au moins 95 % des cas (loi binomiale).`,
     inBand: (h) => `Vous : ${h}, dans cette fourchette.`,
     outBand: (h) => `Vous : ${h}, hors de cette fourchette (moins de 5 % des cas).`,
-    tagIn: "dans la fourchette", tagOut: "hors de la fourchette",
+    tagIn: "dans la fourchette", tagOut: "hors de la fourchette", game: "Pile ou face",
     lab: {
       open: "Labo\u202F: fréquence des lancers", close: "Fermer le labo",
       title: "Labo\u202F: la fréquence de face",
@@ -117,7 +119,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `Over ${n} flips, a fair coin lands heads ${lo} to ${hi} times in at least 95% of cases (binomial distribution).`,
     inBand: (h) => `You: ${h}, inside this range.`,
     outBand: (h) => `You: ${h}, outside this range (under 5% of cases).`,
-    tagIn: "inside the fair range", tagOut: "outside the fair range",
+    tagIn: "inside the fair range", tagOut: "outside the fair range", game: "Heads or tails",
     lab: {
       open: "Coin lab: frequency chart", close: "Close the lab",
       title: "Coin lab: the frequency of heads",
@@ -151,7 +153,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `En ${n} lanzamientos, una moneda justa saca entre ${lo} y ${hi} caras en al menos el 95 % de los casos (distribución binomial).`,
     inBand: (h) => `Tu resultado: ${h}, dentro de este margen.`,
     outBand: (h) => `Tu resultado: ${h}, fuera de este margen (menos del 5 % de los casos).`,
-    tagIn: "dentro del margen", tagOut: "fuera del margen",
+    tagIn: "dentro del margen", tagOut: "fuera del margen", game: "Cara o cruz",
     lab: {
       open: "Laboratorio: gráfico de frecuencias", close: "Cerrar el laboratorio",
       title: "Laboratorio: la frecuencia de caras",
@@ -185,7 +187,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `Em ${n} lançamentos, uma moeda honesta dá entre ${lo} e ${hi} caras em pelo menos 95% dos casos (distribuição binomial).`,
     inBand: (h) => `Seu resultado: ${h}, dentro dessa faixa.`,
     outBand: (h) => `Seu resultado: ${h}, fora dessa faixa (menos de 5% dos casos).`,
-    tagIn: "dentro da faixa", tagOut: "fora da faixa",
+    tagIn: "dentro da faixa", tagOut: "fora da faixa", game: "Cara ou coroa",
     lab: {
       open: "Laboratório: gráfico de frequência", close: "Fechar o laboratório",
       title: "Laboratório: a frequência de caras",
@@ -219,7 +221,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `Bei ${n} Würfen zeigt eine faire Münze in mindestens 95 % der Fälle ${lo}- bis ${hi}-mal Kopf (Binomialverteilung).`,
     inBand: (h) => `Dein Ergebnis: ${h}, also in diesem Bereich.`,
     outBand: (h) => `Dein Ergebnis: ${h}, außerhalb dieses Bereichs (weniger als 5 % der Fälle).`,
-    tagIn: "im Normalbereich", tagOut: "außerhalb des Normalbereichs",
+    tagIn: "im Normalbereich", tagOut: "außerhalb des Normalbereichs", game: "Kopf oder Zahl",
     lab: {
       open: "Münzlabor: Häufigkeit als Kurve", close: "Labor schließen",
       title: "Münzlabor: die relative Häufigkeit von Kopf",
@@ -253,7 +255,7 @@ export const COIN_WORDS: Record<string, CoinWords> = {
     band: (n, lo, hi) => `Su ${n} lanci, una moneta equa fa testa da ${lo} a ${hi} volte in almeno il 95% dei casi (distribuzione binomiale).`,
     inBand: (h) => `Il tuo risultato: ${h}, dentro questo intervallo.`,
     outBand: (h) => `Il tuo risultato: ${h}, fuori da questo intervallo (meno del 5% dei casi).`,
-    tagIn: "nell'intervallo", tagOut: "fuori dall'intervallo",
+    tagIn: "nell'intervallo", tagOut: "fuori dall'intervallo", game: "Testa o croce",
     lab: {
       open: "Laboratorio: grafico delle frequenze", close: "Chiudi il laboratorio",
       title: "Laboratorio: la frequenza di testa",

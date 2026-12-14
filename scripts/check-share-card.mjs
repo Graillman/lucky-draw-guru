@@ -31,6 +31,22 @@
 //  7. the elimination run: a name that leaves gets no image (a quiet ticket),
 //     the last ticket does, its wheel holds the winner alone, its card the ranking;
 //  8. a giveaway page (another agent's): its ticket has no "Image".
+// The yes or no wheel (fr, en, de; a question, and a best of three), whose
+// answer card has "Image" (lib/yesNoCard.ts): the PNG of 1080 x 1350, its
+// name; every word drawn (the game, the question, "The wheel says", the
+// answer, the score, the date and time, the site) is the page's and left ink;
+// the answer's colour: the painted ticket wears the answer card's paint, the
+// slice under the flapper is the answer's, its word is the answer; a phone's
+// share sheet gets the file with the question and the answer, a computer
+// saves it, says so and copies it; nothing is sent.
+// The coin (fr, en, es; a flip with a call, and 100 flips at once; German
+// 1 000), whose felt has "Image" under the result (lib/coinCard.ts): the PNG
+// and its name; the game, the side's name (very large) or both counts, the
+// call and its verdict, or the tag of the fair range and its sentence, the
+// date and time, the site, each as the felt says it and with ink; the coin
+// drawn on the side that is up; the tags in their colours (jade for a call
+// won or a count inside the range, grey for a call missed, marigold outside
+// the range); the banner in the felt's green; share or save, nothing sent.
 // The PNGs are saved in --out (default /tmp/share-card) to be looked at.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,7 +89,32 @@ const CASES = [
   { name: 'long', route: '/zufallsgenerator', lang: 'de', list: LONG },
   { name: 'elim', route: '/tirage-au-sort-par-elimination', lang: 'fr', list: ['Inès', 'Lucas', 'Chloé'], elim: true },
   { name: 'giveaway', route: '/instagram-giveaway-picker', lang: 'en', none: true },
+  // the yes or no wheel: a spin with a question, and a best of three (phone and computer in turn)
+  { name: 'yn-fr', kind: 'yesno', route: '/roue-oui-ou-non', lang: 'fr', q: 'Est-ce que je lui écris ce soir ?' },
+  { name: 'yn-fr-bo3', kind: 'yesno', route: '/roue-oui-ou-non', lang: 'fr', q: 'On commande des pizzas ?', bo3: true, phone: true },
+  { name: 'yn-en', kind: 'yesno', route: '/yes-no-wheel', lang: 'en', q: 'Should I text them tonight?', phone: true },
+  { name: 'yn-en-bo3', kind: 'yesno', route: '/yes-no-wheel', lang: 'en', bo3: true },
+  { name: 'yn-de', kind: 'yesno', route: '/ja-oder-nein', lang: 'de', q: 'Soll ich ihr heute Abend schreiben?' },
+  { name: 'yn-de-bo3', kind: 'yesno', route: '/ja-oder-nein', lang: 'de', q: 'Soll ich das Angebot annehmen?', bo3: true, phone: true },
+  // the longest question the box takes (120 characters), and "maybe"
+  { name: 'yn-es-long', kind: 'yesno', route: '/ruleta-si-o-no', lang: 'es', q: '¿Debería aceptar el trabajo en Valencia aunque tenga que dejar a mis amigos, mi familia y mi equipo de fútbol del barrio?', maybe: true },
 ];
+CASES.push(
+  // the coin: a flip with a call, and 100 flips at once (phone and computer in turn)
+  { name: 'cf-fr-call', kind: 'coin', route: '/pile-ou-face', lang: 'fr', call: 0 },
+  { name: 'cf-fr-100', kind: 'coin', route: '/pile-ou-face', lang: 'fr', many: 100, phone: true },
+  { name: 'cf-en-call', kind: 'coin', route: '/coin-flip', lang: 'en', call: 1, phone: true },
+  { name: 'cf-en-100', kind: 'coin', route: '/coin-flip', lang: 'en', many: 100 },
+  { name: 'cf-es-call', kind: 'coin', route: '/cara-o-cruz', lang: 'es', call: 0 },
+  { name: 'cf-es-100', kind: 'coin', route: '/cara-o-cruz', lang: 'es', many: 100, phone: true },
+  { name: 'cf-de-1000', kind: 'coin', route: '/kopf-oder-zahl', lang: 'de', many: 1000 },
+);
+/** The game's name on the coin card's banner, and the paints of its tags (lib/coinCard.ts). */
+const COIN_GAME = { fr: 'PILE OU FACE', en: 'HEADS OR TAILS', es: 'CARA O CRUZ', pt: 'CARA OU COROA', de: 'KOPF ODER ZAHL', it: 'TESTA O CROCE' };
+const COIN_TAG = { won: '#178f66', lost: '#ececf1', fair: '#178f66', rare: '#f4b72f', banner: '#1d6b4b' };
+/** The answer card's paint (styles/yesno.css) and the wheel's slice paint, per answer. */
+const YN_CARD = { yes: '#14805b', no: '#cc3b27', maybe: '#f4b72f' };
+const YN_SLICE = { yes: '#178f66', no: '#e0452f', maybe: '#f4b72f' };
 
 // Before the page's own scripts: no consent banner; the card's layout kept; on a phone, a share sheet that keeps the file.
 const INIT = ({ phone }) => {
@@ -144,6 +185,212 @@ const inspect = (p, b64, layout) => p.evaluate(async ({ b64, layout }) => {
 
 const strip = (s) => (s ?? '').replace(/\s+/g, '');
 
+/** Decodes the PNG in the page and reads it: the colour at each point asked, and the ink in each text's box. */
+const readPng = (p, b64, points, texts) => p.evaluate(async ({ b64, points, texts }) => {
+  const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+  const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  const c = new OffscreenCanvas(bmp.width, bmp.height);
+  const x = c.getContext('2d');
+  x.drawImage(bmp, 0, 0);
+  const rgbOf = (color) => { const k = new OffscreenCanvas(1, 1).getContext('2d'); k.fillStyle = '#000'; k.fillStyle = color; k.fillRect(0, 0, 1, 1); return Array.from(k.getImageData(0, 0, 1, 1).data.slice(0, 3)); };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const at = points.map((pt) => { const got = Array.from(x.getImageData(Math.round(pt.x), Math.round(pt.y), 1, 1).data.slice(0, 3)); const want = rgbOf(pt.color); return { what: pt.what, got, want, d: dist(got, want) }; });
+  const ink = texts.map((t) => {
+    const [x0, y0, x1, y1] = t.box.map(Math.round);
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    const data = x.getImageData(x0, y0, w, h).data;
+    const col = rgbOf(t.color);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (dist([data[i], data[i + 1], data[i + 2]], col) < 70) n++;
+    return { role: t.role, text: t.text, share: n / (w * h) };
+  });
+  return { width: bmp.width, height: bmp.height, at, ink };
+}, { b64, points, texts });
+
+/**
+ * Presses "Image" (`sel`) and takes the picture where it goes: the share sheet
+ * of a phone (the stand-in), or the download of a computer. Returns the PNG,
+ * its name, what the share sheet got, and the card's layout.
+ */
+async function pressImage(p, c, sel) {
+  const clickedAt = Date.now();
+  let png, fileName, shared = null;
+  if (c.phone) {
+    await p.evaluate((s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length > 0).click(), sel);
+    await p.waitForFunction(() => window.__shared.length > 0, null, { timeout: 15000 });
+    shared = await p.evaluate(() => window.__shared.at(-1));
+    png = Buffer.from(shared.b64, 'base64');
+    fileName = shared.name;
+    fs.writeFileSync(path.join(outDir, `${c.name}.png`), png);
+  } else {
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.evaluate((s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length > 0).click(), sel)]);
+    fileName = dl.suggestedFilename();
+    const f = path.join(outDir, `${c.name}.png`);
+    await dl.saveAs(f);
+    png = fs.readFileSync(f);
+  }
+  await p.waitForFunction(() => window.__cards.length > 0, null, { timeout: 5000 });
+  const madeAt = Date.now();
+  const card = await p.evaluate(() => window.__cards.at(-1));
+  return { png, fileName, shared, card, clickedAt, madeAt };
+}
+
+/**
+ * The checks every picture passes: the file, the share sheet or the saved file
+ * and its copy, nothing sent. `offerSel`: the line that says the picture is
+ * saved (its .ticket-img-said) and offers "Copy image" (its button); or, on the
+ * coin's felt, { said, copy }: the button that turned to a check (its title
+ * says it), and "Copy image" beside it.
+ */
+async function commonChecks(p, c, tag, got, requests, offerSel) {
+  const sel = typeof offerSel === 'string' ? { said: `${offerSel} .ticket-img-said`, copy: `${offerSel} button` } : offerSel;
+  const { png, fileName, shared, clickedAt, madeAt } = got;
+  const w = png.readUInt32BE(16);
+  const h = png.readUInt32BE(20);
+  ok(`${tag} a PNG of 1080 x 1350`, png.subarray(1, 4).toString() === 'PNG' && w === 1080 && h === 1350, `${w} x ${h}, ${Math.round(png.length / 1024)} KB`);
+  ok(`${tag} named <word>-YYYY-MM-DD.png`, /^[a-z-]+-\d{4}-\d{2}-\d{2}\.png$/.test(fileName ?? ''), fileName);
+  if (c.phone) {
+    ok(`${tag} the share sheet gets the PNG`, shared.type === 'image/png', shared.type);
+    ok(`${tag} and the page's address`, shared.url === (await p.evaluate(() => location.href)), shared.url);
+    ok(`${tag} nothing saved instead`, !(await p.evaluate((s) => !!document.querySelector(s.said), sel)));
+  } else {
+    const offer = await p.evaluate((s) => { const said = document.querySelector(s.said); return { said: (said?.getAttribute('title') || said?.textContent || '').trim(), copy: !!document.querySelector(s.copy) }; }, sel);
+    ok(`${tag} it says the image is saved, and offers "Copy image"`, !!offer.said && offer.copy, offer.said);
+    if (offer.copy) {
+      await p.evaluate((s) => document.querySelector(s.copy).click(), sel);
+      await p.waitForTimeout(500);
+      const clip = await p.evaluate(async () => {
+        try {
+          const items = await navigator.clipboard.read();
+          const it = items.find((i) => i.types.includes('image/png'));
+          if (!it) return { types: items.map((i) => i.types.join('+')).join(',') };
+          const bmp = await createImageBitmap(await it.getType('image/png'));
+          return { w: bmp.width, h: bmp.height };
+        } catch (e) { return { error: String(e) }; }
+      });
+      ok(`${tag} "Copy image" puts the 1080 x 1350 PNG on the clipboard`, clip.w === 1080 && clip.h === 1350, JSON.stringify(clip));
+    }
+  }
+  const sent = requests.filter((r) => r.t >= clickedAt && r.t <= madeAt + 300 && (r.method !== 'GET' || r.body > 0));
+  ok(`${tag} nothing is sent while the picture is made`, sent.length === 0, sent.map((r) => `${r.method} ${r.url.slice(0, 60)}`).join('; ') || `${requests.filter((r) => r.t >= clickedAt && r.t <= madeAt).length} GET`);
+}
+
+/** The coin: a flip (called or not) or many at once, then "Image" under the result on the felt. */
+async function runCoin(c, p, tag, requests) {
+  await p.waitForSelector('.cf-coin-btn', { state: 'attached', timeout: 15000 });
+  await p.waitForTimeout(700);
+  const vis = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length > 0).click(), sel);
+  if (c.call !== undefined) await vis(`.cf-seg .seg-item:nth-child(${c.call + 1})`);
+  if (c.many) await vis(`.cf-many-btn[data-count="${c.many}"]`);
+  else await vis('.btn-launch');
+  await p.waitForSelector('.cf-img-btn', { timeout: 20000 });
+  await p.waitForTimeout(500);
+  const felt = await p.evaluate(() => {
+    const word = document.querySelector('.cf-result-word');
+    const verdict = document.querySelector('.cf-verdict');
+    const up = [...document.querySelectorAll('.cf-key-item')].findIndex((e) => e.classList.contains('is-up'));
+    return {
+      many: word.classList.contains('is-many'),
+      word: (word.querySelector('span[aria-hidden]')?.textContent ?? word.textContent).trim(),
+      verdict: verdict?.textContent.trim() ?? '', verdictClass: verdict?.className ?? '',
+      up: up === 0 ? 'heads' : up === 1 ? 'tails' : '',
+      call: document.querySelector('.cf-seg .seg-item.is-active')?.textContent.trim() ?? '',
+      button: document.querySelector('.cf-img-btn')?.textContent.trim() ?? '',
+    };
+  });
+  ok(`${tag} "Image" is under the result on the felt`, !!felt.button, felt.button);
+  const got = await pressImage(p, c, '.cf-img-btn');
+  const { layout } = got.card;
+  const T = (role) => layout.texts.filter((t) => t.role === role).map((t) => t.text);
+  await commonChecks(p, c, tag, got, requests, { said: '.cf-img-btn[data-status="saved"]', copy: '.cf-img .cf-img-btn:nth-of-type(2)' });
+  ok(`${tag} a coin card`, layout.kind === 'coin');
+  ok(`${tag} the game on the banner`, T('banner')[0] === COIN_GAME[c.lang], T('banner')[0]);
+  ok(`${tag} the coin shows the side that is up`, layout.coin.side === felt.up && layout.coin.r > 150, `${layout.coin.side} / ${felt.up}, radius ${Math.round(layout.coin.r)}`);
+  const points = [{ what: 'banner', ...layout.swatches.find((w) => w.what === 'banner') }];
+  if (felt.many) {
+    const fair = /is-fair/.test(felt.verdictClass);
+    ok(`${tag} both counts, as the felt says them`, strip(T('counts')[0]) === strip(felt.word.replace(/\u00a0/g, ' ')) && (layout.texts.find((t) => t.role === 'counts')?.size ?? 0) >= 60, `${T('counts')[0]} (${Math.round(layout.texts.find((t) => t.role === 'counts')?.size ?? 0)} px)`);
+    ok(`${tag} the fair range's tag, as the felt says it`, strip(T('tag')[0]) === strip(felt.verdict), T('tag')[0]);
+    ok(`${tag} the range in a sentence`, T('band').length >= 1 && /95/.test(T('band').join(' ')), T('band').join(' / '));
+    const sw = layout.swatches.find((w) => w.what === 'tag');
+    ok(`${tag} the tag in its colour (${fair ? 'inside: jade' : 'outside: marigold'})`, sw?.color === (fair ? COIN_TAG.fair : COIN_TAG.rare), sw?.color);
+    points.push({ what: 'tag', ...sw });
+    ok(`${tag} no side's name alone, no call`, T('word').length === 0 && T('call').length === 0);
+  } else {
+    ok(`${tag} the side's name, very large`, T('word')[0] === felt.word && (layout.texts.find((t) => t.role === 'word')?.size ?? 0) >= 120, `${T('word')[0]} (${Math.round(layout.texts.find((t) => t.role === 'word')?.size ?? 0)} px)`);
+    const won = /is-won/.test(felt.verdictClass);
+    ok(`${tag} the call and its verdict, as the felt says them`, T('call')[0] === felt.call && T('verdict')[0] === felt.verdict && T('call-label').length === 1, `${T('call-label')[0]} ${T('call')[0]} · ${T('verdict')[0]}`);
+    const sw = layout.swatches.find((w) => w.what === 'verdict');
+    ok(`${tag} the verdict in its colour (${won ? 'won: jade' : 'missed: grey'})`, sw?.color === (won ? COIN_TAG.won : COIN_TAG.lost), sw?.color);
+    points.push({ what: 'verdict', ...sw });
+  }
+  ok(`${tag} the date and the time on the stub`, T('fact').length === 2 && T('fact-label').length === 2, T('fact').join(' · '));
+  ok(`${tag} the site`, T('site')[0] === 'realwheelpicker.com');
+  const px = await readPng(p, got.png.toString('base64'), points, layout.texts);
+  ok(`${tag} decoded in the page: 1080 x 1350`, px.width === 1080 && px.height === 1350);
+  for (const a of px.at) ok(`${tag} the ${a.what} wears its paint`, a.d < 12, `rgb(${a.got}) vs rgb(${a.want}), distance ${a.d.toFixed(1)}`);
+  const thin = px.ink.filter((k) => k.share < 0.05);
+  ok(`${tag} every word left ink on the picture`, thin.length === 0, thin.length ? thin.map((k) => `${k.role} "${k.text}" ${(k.share * 100).toFixed(1)} %`).join('; ') : `${px.ink.length} texts, least ${(Math.min(...px.ink.map((k) => k.share)) * 100).toFixed(0)} %`);
+  if (c.phone) ok(`${tag} with the result in words`, strip(got.shared.text).toLowerCase().includes(strip(felt.word.replace(/\u00a0/g, ' ')).slice(0, 4).toLowerCase()), got.shared.text.replace(/\n/g, ' / '));
+  ok(`${tag} the result stays on the felt`, await p.evaluate(() => !!document.querySelector('.cf-result-word')));
+}
+
+/** The yes or no wheel: a spin (or a best of three), then "Image" on the answer card. */
+async function runYesNo(c, p, tag, requests) {
+  await p.waitForSelector('.ynw .btn-launch', { state: 'attached', timeout: 15000 });
+  await p.waitForTimeout(700);
+  if (c.maybe) { await p.evaluate(() => document.querySelector('.ynw-opt .switch').click()); await p.waitForTimeout(200); }
+  if (c.bo3) {
+    if (await p.evaluate(() => document.querySelector('.ynw-more')?.getAttribute('aria-expanded') !== 'true')) await p.evaluate(() => document.querySelector('.ynw-more').click());
+    await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#yn-more .switch').click());
+    await p.waitForTimeout(200);
+  }
+  if (c.q) await p.fill('#yn-question', c.q);
+  await p.evaluate(() => [...document.querySelectorAll('.btn-launch')].find((b) => b.getClientRects().length > 0).click());
+  await p.waitForSelector('.ynw-card', { timeout: 30000 });
+  await p.waitForTimeout(600);
+  const page = await p.evaluate(() => {
+    const card = document.querySelector('.ynw-card');
+    return {
+      answer: card.dataset.answer, word: card.querySelector('.ynw-word').textContent.trim(),
+      question: card.querySelector('.ynw-card-q')?.textContent ?? '', score: card.querySelector('.ynw-card-score')?.textContent ?? '',
+      button: card.querySelector('.ynw-img')?.textContent.trim() ?? '',
+    };
+  });
+  ok(`${tag} "Image" is on the answer card`, !!page.button, page.button);
+  const got = await pressImage(p, c, '.ynw-card .ynw-img');
+  const { layout } = got.card;
+  const T = (role) => layout.texts.filter((t) => t.role === role).map((t) => t.text);
+  await commonChecks(p, c, tag, got, requests, '.ynw-card .ticket-img-offer');
+  ok(`${tag} a verdict card`, layout.kind === 'verdict');
+  ok(`${tag} the game on the banner`, T('banner').length === 1 && T('banner')[0] === T('banner')[0].toLocaleUpperCase(c.lang), T('banner')[0]);
+  ok(`${tag} the question, as asked`, strip(T('question').join(' ').replace(/…$/, '')) === strip(page.question) || (page.question.length > 80 && strip(page.question).startsWith(strip(T('question').join(' ').replace(/…$/, '')))), T('question').join(' / ') || '(none)');
+  ok(`${tag} "The wheel says"`, T('kicker').length === 1, T('kicker')[0]);
+  ok(`${tag} the answer, very large`, T('word')[0] === page.word && (layout.texts.find((t) => t.role === 'word')?.size ?? 0) >= 120, `${T('word')[0]} (${Math.round(layout.texts.find((t) => t.role === 'word')?.size ?? 0)} px)`);
+  if (c.bo3) ok(`${tag} the score of the best of three`, strip(T('score')[0]) === strip(page.score.replace(/\u00a0/g, ' ')), `${T('score')[0]} / ${page.score}`);
+  else ok(`${tag} no score for a single spin`, T('score').length === 0);
+  ok(`${tag} the date and the time on the stub`, T('fact').length === 2 && T('fact-label').length === 2, T('fact').join(' · '));
+  ok(`${tag} the site`, T('site')[0] === 'realwheelpicker.com');
+  ok(`${tag} the word under the flapper is the answer`, T('slice')[0] === page.word, T('slice')[0]);
+  // the answer's colour: the painted ticket, the slice under the flapper
+  const rim = layout.wheel ? Math.hypot(layout.probe.x - layout.wheel.cx, layout.probe.y - layout.wheel.cy) : 0;
+  const shade = layout.wheel ? 0.2 * Math.min(1, Math.max(0, (rim - 0.9 * layout.wheel.faceR) / (0.1 * layout.wheel.faceR))) : 0;
+  const px = await readPng(p, got.png.toString('base64'), [
+    { what: 'body', x: layout.body.x, y: layout.body.y, color: YN_CARD[page.answer] },
+    { what: 'probe', x: layout.probe.x, y: layout.probe.y, color: YN_SLICE[page.answer] },
+  ], layout.texts.filter((t) => t.role !== 'slice'));
+  ok(`${tag} decoded in the page: 1080 x 1350`, px.width === 1080 && px.height === 1350);
+  ok(`${tag} the ticket wears the answer card's paint`, layout.body.color === YN_CARD[page.answer] && px.at[0].d < 12, `rgb(${px.at[0].got}) vs ${YN_CARD[page.answer]}, distance ${px.at[0].d.toFixed(1)}`);
+  const probeWant = px.at[1].want.map((v, i) => v * (1 - shade) + [20, 14, 6][i] * shade);
+  const probeD = Math.hypot(...px.at[1].got.map((v, i) => v - probeWant[i]));
+  ok(`${tag} the slice under the flapper wears the answer's paint`, layout.winColor === YN_SLICE[page.answer] && probeD < 20, `rgb(${px.at[1].got}) vs ${YN_SLICE[page.answer]}, distance ${probeD.toFixed(1)}`);
+  const thin = px.ink.filter((k) => k.share < 0.05);
+  ok(`${tag} every word left ink on the picture`, thin.length === 0, thin.length ? thin.map((k) => `${k.role} "${k.text}" ${(k.share * 100).toFixed(1)} %`).join('; ') : `${px.ink.length} texts, least ${(Math.min(...px.ink.map((k) => k.share)) * 100).toFixed(0)} %`);
+  if (c.phone) ok(`${tag} with the question and the answer`, got.shared.text.includes(page.word) && (!page.question || got.shared.text.includes(page.question)), got.shared.text.replace(/\n/g, ' / '));
+  ok(`${tag} the answer card stays open`, await p.evaluate(() => !!document.querySelector('.ynw-card')));
+}
+
 async function runCase(c) {
   const ctx = await browser.newContext(c.phone
     ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' }
@@ -158,6 +405,11 @@ async function runCase(c) {
   const tag = `[${c.name}${c.phone ? ', phone' : ''}]`;
   try {
     await p.goto(`${base}${c.route}?idle=1`, { waitUntil: 'load' });
+    if (c.kind === 'yesno' || c.kind === 'coin') {
+      await (c.kind === 'coin' ? runCoin : runYesNo)(c, p, tag, requests);
+      ok(`${tag} no script error`, errors.length === 0, errors.join(' | '));
+      return;
+    }
     await p.waitForSelector('.btn-spin-center', { timeout: 15000 });
     await p.waitForTimeout(900);
 

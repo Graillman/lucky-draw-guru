@@ -18,10 +18,12 @@
 //  6. the wheel stops on the slice it was told: every slice of both wheels
 //     (8 and 9) is forced in turn, and the card says the word painted on it;
 //  7. nothing leaves the device: no request carries the question;
-//  9. the verdict card: "Share" on the answer card opens a window with the
-//     image (1080 x 1350); the question is NOT drawn on it until the box is
-//     ticked, then it is; "Save the image" downloads a PNG of that size; the
-//     answer card is still there when the window closes;
+//  9. the verdict card: "Image" on the answer card makes the answer as a
+//     picture of 1080 x 1350 (lib/yesNoCard.ts), with the question that was
+//     asked, the answer and the site's name; a phone sends it to the share
+//     sheet (a stand-in here), a computer saves it and says so; the answer
+//     card stays open; the panel offers the same picture among its tiles;
+//     (the picture itself is proven in scripts/check-share-card.mjs)
 //  8. under the tool: four to six questions in an accordion, the same ones
 //     given to search engines (FAQ structured data), and every link of the
 //     text leads to a page of the site (the decision wheel among them).
@@ -63,6 +65,7 @@ async function load(file) {
 }
 const { SLICES } = await load('src/lib/yesNoDraw.ts');
 const { yesNoWords } = await load('src/i18n/yesNoWords.ts');
+const { imageWords } = await load('src/i18n/imageWords.ts');
 
 let failed = 0;
 const ok = (cond, label, detail = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); if (!cond) failed++; };
@@ -77,6 +80,14 @@ async function open(lang, w, h) {
     window.__drawn = [];
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { window.__drawn.push(String(text)); return fillText.call(this, text, ...rest); };
+    // (the verdict card: what it drew; on a phone, a share sheet that keeps the file)
+    window.__cards = [];
+    window.addEventListener('rwp:sharecard', (e) => window.__cards.push(e.detail));
+    if (matchMedia('(pointer: coarse)').matches) {
+      window.__shared = [];
+      navigator.canShare = (d) => !!d && (Array.isArray(d.files) ? d.files.every((f) => f instanceof File) : true);
+      navigator.share = async (d) => { const f = d.files?.[0]; window.__shared.push({ text: d.text, url: d.url, name: f?.name, type: f?.type, size: f?.size, head: f ? [...new Uint8Array(await f.slice(0, 24).arrayBuffer())] : [] }); };
+    }
     // (to force a slice in step 6 only: the page's generator is left alone until then)
     const real = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = (a) => { if (typeof window.__ynSlice === 'number' && a instanceof Uint32Array && a.length === 1) { a[0] = window.__ynSlice; return a; } return real(a); };
@@ -199,24 +210,30 @@ for (const lang of langsArg.split(',')) {
 
     // 9. the verdict card (the answer on screen is the one asked with the question)
     {
-      const drawnSince = async (fn) => { await p.evaluate(() => { window.__drawn.length = 0; }); await fn(); await p.waitForTimeout(450); return p.evaluate(() => window.__drawn.slice()); };
-      const opened = await drawnSince(async () => { await click(p, '.ynw-share'); await p.waitForSelector('.ynw-dlg[open]', { timeout: 5000 }); });
+      const iw = imageWords(lang);
       const answerWord = (await card(p)).word;
-      const canvas = await p.evaluate(() => { const c = document.querySelector('.ynw-dlg-card'); const px = c.getContext('2d').getImageData(540, 300, 1, 1).data; return { w: c.width, h: c.height, flag: c.dataset.question, painted: px[3] === 255 && (px[0] + px[1] + px[2]) < 720, box: document.querySelector('.ynw-dlg-check input')?.checked ?? null }; });
-      ok(canvas.w === 1080 && canvas.h === 1350 && canvas.painted, 'the verdict card is drawn, 1080 x 1350');
-      ok(opened.includes(answerWord) && opened.some((t) => t.includes('realwheelpicker.com')), 'it prints the answer and the site\'s name', answerWord);
-      ok(canvas.box === false && canvas.flag === '0' && !opened.some((t) => t.includes(QUESTION[lang].slice(0, 10))), 'the question is not printed: the box starts empty');
-      const ticked = await drawnSince(() => click(p, '.ynw-dlg-check input'));
-      ok(ticked.join(' ').replace(/\s+/g, ' ').includes(QUESTION[lang].slice(0, 14)), 'ticking the box prints the question');
-      const unticked = await drawnSince(() => click(p, '.ynw-dlg-check input'));
-      ok(unticked.length > 0 && !unticked.some((t) => t.includes(QUESTION[lang].slice(0, 10))), 'unticking it takes the question off again');
-      const [download] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), click(p, '.ynw-dlg-btn:last-of-type')]);
-      const file = await download.path();
-      const png = fs.readFileSync(file);
-      ok(png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350 && png.length > 20000, '"' + w.cardSave + '" downloads a PNG of 1080 x 1350', `${download.suggestedFilename()}, ${Math.round(png.length / 1024)} KB`);
-      await p.keyboard.press('Escape');
-      await p.waitForTimeout(300);
-      ok(await p.evaluate(() => !document.querySelector('.ynw-dlg') && !!document.querySelector('.ynw-card')), 'Escape closes the window, and the answer card is still there');
+      const label = await p.evaluate(() => document.querySelector('.ynw-card .ynw-img')?.textContent.trim() ?? '');
+      ok(label === iw.image, '"' + iw.image + '" is on the answer card', label);
+      const drawnNow = async () => p.evaluate(() => window.__cards.at(-1)?.layout.texts.map((t) => t.text) ?? []);
+      let png = null;
+      if (device === 'phone') {
+        await click(p, '.ynw-card .ynw-img');
+        await p.waitForFunction(() => window.__shared.length > 0, null, { timeout: 8000 }).catch(() => {});
+        const sh = await p.evaluate(() => window.__shared.at(-1) ?? null);
+        ok(!!sh && sh.type === 'image/png' && /^[a-z-]+-\d{4}-\d{2}-\d{2}\.png$/.test(sh.name) && sh.text.includes(QUESTION[lang]) && sh.text.includes(answerWord), 'the share sheet gets the picture, with the question and the answer', sh ? `${sh.name}, "${sh.text.replace(/\n/g, ' / ')}"` : 'nothing shared');
+        if (sh) png = Buffer.from(sh.head);
+      } else {
+        const [download] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), click(p, '.ynw-card .ynw-img')]);
+        png = fs.readFileSync(await download.path());
+        await p.waitForTimeout(300);
+        const said = await p.evaluate(() => document.querySelector('.ynw-card .ticket-img-offer .ticket-img-said')?.textContent.trim() ?? '');
+        ok(said === iw.saved, 'the card says the picture is saved', `${download.suggestedFilename()}, ${Math.round(png.length / 1024)} KB · "${said}"`);
+      }
+      ok(!!png && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350, 'the picture is a PNG of 1080 x 1350');
+      const drawn = await drawnNow();
+      ok(drawn.includes(answerWord) && drawn.includes(QUESTION[lang]) && drawn.includes('realwheelpicker.com') && drawn.includes(w.cardBanner.toLocaleUpperCase(lang)), 'it prints the question, the answer, the game and the site', drawn.slice(0, 6).join(' · '));
+      ok(await p.evaluate(() => !!document.querySelector('.ynw-card')), 'the answer card is still there');
+      ok(await p.evaluate((word) => [...document.querySelectorAll('.ws-act[data-act="image"]')].some((b) => b.textContent.trim() === word), iw.image), 'the panel offers the picture among its tiles');
     }
 
     // 5. the tally, Reset and Undo

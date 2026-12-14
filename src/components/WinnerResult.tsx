@@ -5,16 +5,9 @@ import { EXTRA_UI } from "@/i18n/extra";
 import { LANG_META } from "@/i18n/langs";
 import type { CardWheel } from "@/lib/shareCard";
 import { useShareImage } from "@/components/ShareImageButton";
+import { COPY_FAIL, TICKET_TEXT, stampText } from "@/i18n/ticketWords";
 
-// Words and date format printed on the result ticket.
-const TICKET_TEXT: Record<string, { date: string; time: string; entries: string; backups: string; locale: string }> = {
-  en: { date: "Date", time: "Time", entries: "Entries", backups: "Backups, in order", locale: "en-US" },
-  fr: { date: "Date", time: "Heure", entries: "Entrées", backups: "Suppléants, dans l'ordre", locale: "fr-FR" },
-  es: { date: "Fecha", time: "Hora", entries: "Entradas", backups: "Suplentes, por orden", locale: "es-ES" },
-  de: { date: "Datum", time: "Uhrzeit", entries: "Einträge", backups: "Nachrücker, der Reihe nach", locale: "de-DE" },
-  pt: { date: "Data", time: "Hora", entries: "Entradas", backups: "Suplentes, por ordem", locale: "pt-BR" },
-  it: { date: "Data", time: "Ora", entries: "Partecipanti", backups: "Riserve, in ordine", locale: "it-IT" },
-};
+// Words and date format printed on the result ticket: i18n/ticketWords.ts.
 
 // The banner of the winning ticket (one winner, several), the word before the
 // draw number on its stub, and the name of the key that spins again.
@@ -64,16 +57,8 @@ const SHARE_TEXT: Record<string, { pickedOn: string; tweetTail: string; colon: s
   it: { pickedOn: "🎲 Estratto su realwheelpicker.com (casualità crittografica)", tweetTail: "Estratto con casualità crittografica su realwheelpicker.com.", colon: ":" },
 };
 
-// Written on the Copy or Share button when the clipboard refuses the text,
-// and what to do then (read out, and shown when the pointer rests on it).
-const COPY_FAIL: Record<string, { label: string; hint: string }> = {
-  en: { label: "Couldn't copy", hint: "The browser blocked the clipboard: select the names on the ticket and copy them by hand." },
-  fr: { label: "Copie impossible", hint: "Le navigateur a bloqué le presse-papiers : sélectionnez les noms sur le ticket et copiez-les à la main." },
-  es: { label: "No se pudo copiar", hint: "El navegador bloqueó el portapapeles: selecciona los nombres del ticket y cópialos a mano." },
-  de: { label: "Kopieren fehlgeschlagen", hint: "Der Browser hat die Zwischenablage blockiert: Namen auf dem Ticket markieren und von Hand kopieren." },
-  pt: { label: "Não foi possível copiar", hint: "O navegador bloqueou a área de transferência: selecione os nomes no bilhete e copie-os manualmente." },
-  it: { label: "Copia non riuscita", hint: "Il browser ha bloccato gli appunti: seleziona i nomi sul biglietto e copiali a mano." },
-};
+// Written on the Copy or Share button when the clipboard refuses the text:
+// i18n/ticketWords.ts (COPY_FAIL).
 
 // Colours: the ticket takes the colour of the winning slice, in any CSS
 // syntax the wheels use (hex, rgb(), hsl() with commas or spaces, a name…).
@@ -395,8 +380,7 @@ const WinnerResult = ({
   useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
 
   // The facts of the stub, as the ticket prints them (and the image card).
-  const dateText = stamp.toLocaleDateString(facts.locale, { day: 'numeric', month: 'short', year: 'numeric' });
-  const timeText = stamp.toLocaleTimeString(facts.locale, { hour: '2-digit', minute: '2-digit' });
+  const { date: dateText, time: timeText } = stampText(stamp, facts.locale);
   // The result as an image: the ticket's words, the wheel as it stopped, the share text.
   const image = useShareImage({
     lang: language,

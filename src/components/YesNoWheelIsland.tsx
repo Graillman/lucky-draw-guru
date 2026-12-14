@@ -16,9 +16,13 @@
  *    disappointed, not sure), then ONE modest line. A random answer helps
  *    people notice what they already lean toward (Jaffé, Reutner & Greifeneder,
  *    2019); the line says a reaction CAN be a clue, never that the wheel knows.
- *  - The verdict card ("Share", on the answer card and among the tiles): the
- *    answer as an image made in the browser (lib/yesNoCard.ts), to save or to
- *    share; the question is printed on it only if the visitor ticks the box.
+ *  - The verdict card ("Image", on the answer card and among the tiles once
+ *    the wheel has answered): the answer as an image, made in the browser only
+ *    when the visitor asks (lib/yesNoCard.ts, in the house style of the
+ *    winner's card): the wheel as it stopped, the question when one was
+ *    asked, the answer in very large type in its colour, the score of a best
+ *    of three, the date and the site. A phone shares it, a computer saves it
+ *    (components/ShareImageButton.tsx); nothing is uploaded.
  *  - Best of 3, a switch under "More options", never on by default and not
  *    kept from one visit to the next: up to three spins of the yes/no wheel
  *    in a row, the first answer to come up twice wins. The score stands under
@@ -35,10 +39,10 @@
  *    on the device: the "maybe" switch (rwp:yesno:ui) and the sound choice.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ChevronDown, Lock, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, Image as ImageIcon, Lock, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { SpinningWheel } from "@/components/SpinningWheel";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
-import YesNoVerdictDialog from "@/components/YesNoVerdictDialog";
+import { ImageOffer, useCardImage, type ShareImageInput } from "@/components/ShareImageButton";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { useToolKeys } from "@/hooks/useToolKeys";
 import { useWheelSound } from "@/hooks/useWheelSound";
@@ -50,9 +54,14 @@ import { boardWords, boardKindWords } from "@/i18n/boardWords";
 import { resultWords } from "@/i18n/resultWords";
 import { shareWords } from "@/i18n/share";
 import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, type BoardLine } from "@/lib/boardResults";
+import { drawVerdictCard, verdictGlyphs, type VerdictCard } from "@/lib/yesNoCard";
+import type { CardWheel } from "@/lib/shareCard";
+import { COPY_FAIL, stampFacts } from "@/i18n/ticketWords";
 
 // Slice colours: the paints of the main wheel (jade, vermilion, marigold).
 const PAINT: Record<Answer, string> = { yes: "#178f66", no: "#e0452f", maybe: "#f4b72f" };
+/** The answer card's paint and its ink (styles/yesno.css: --ynw-yes, --ynw-no, --ynw-maybe, --on-c): the verdict card's too. */
+const CARD_PAINT: Record<Answer, [string, string]> = { yes: ["#14805b", "#ffffff"], no: ["#cc3b27", "#ffffff"], maybe: ["#f4b72f", "#1d1b22"] };
 const ANSWERS: readonly Answer[] = ["yes", "no", "maybe"];
 type Tally = Record<Answer, number>;
 const ZERO: Tally = { yes: 0, no: 0, maybe: 0 };
@@ -65,6 +74,8 @@ interface Round {
   at: number;
   /** The spins of a best of three. */
   series?: Answer[];
+  /** The wheel as it stopped (the last spin of a best of three): drawn on the verdict card. */
+  wheel?: CardWheel;
 }
 const FEELS: readonly Feel[] = ["relieved", "disappointed", "unsure"];
 
@@ -81,18 +92,35 @@ const UNDO_MS = 7000;
 /** Questions listed under the tally. */
 const PAST_SHOWN = 6;
 
-/** The answer, on the wheel: the word in very large type, then "Spin again".
- *  Escape, the cross or a click outside the card closes it. */
-function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }: {
+/** The words the image action says: "Copied", "Couldn't copy", "Share" (to share again). */
+interface ImageSay { copied: string; copyFailed: string; share: string }
+
+/** The answer, on the wheel: the word in very large type, then "Spin again"
+ *  and "Image". Escape, the cross or a click outside the card closes it. */
+// "With the question": the question can be personal, so whoever shares the
+// picture decides whether it is printed on it (on by default: it is what makes
+// the picture worth sharing).
+const WITH_QUESTION: Record<string, string> = {
+  fr: "Avec la question", en: "Include the question", es: "Con la pregunta",
+  pt: "Com a pergunta", de: "Mit der Frage", it: "Con la domanda",
+};
+
+function AnswerCard({ round, w, lang, say, image, withQuestion, onWithQuestion, onAgain, onFeel, onClose }: {
   round: Round;
+  /** Whether the picture prints the question (only offered when one was typed). */
+  withQuestion: boolean;
+  onWithQuestion: (on: boolean) => void;
   w: YesNoWords;
-  shareLabel: string;
+  lang: string;
+  say: ImageSay;
+  /** The verdict card of this answer, built when "Image" is pressed. */
+  image: () => ShareImageInput<VerdictCard>;
   onAgain: () => void;
   onFeel: (feel: Feel | undefined) => void;
-  onShare: () => void;
   /** `hadFocus`: the card had the focus, which must go somewhere visible. */
   onClose: (hadFocus: boolean) => void;
 }) {
+  const picture = useCardImage({ lang, build: image, draw: drawVerdictCard, copied: say.copied, copyFailed: say.copyFailed });
   const cardRef = useRef<HTMLDivElement>(null);
   const againRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
@@ -124,7 +152,7 @@ function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }:
       card.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
     }
 
-    // (a window open above the page, the verdict card's, takes Escape and its own clicks)
+    // (a window open above the page takes Escape and its own clicks)
     const windowOpen = () => !!document.querySelector("dialog[open]");
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || windowOpen()) return;
@@ -134,6 +162,8 @@ function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }:
     // panel, the page). The launch button closes it and spins.
     const onClick = (e: MouseEvent) => {
       if (e.target instanceof Element && e.target.closest("dialog")) return;
+      // (the verdict card being saved: the link that downloads it is clicked outside the card)
+      if (e.target instanceof Element && e.target.closest("a[download]")) return;
       if (e.target instanceof Node && !card.contains(e.target)) closeRef.current(false);
     };
     window.addEventListener("keydown", onKey);
@@ -179,11 +209,18 @@ function AnswerCard({ round, w, shareLabel, onAgain, onFeel, onShare, onClose }:
           </div>
           <div className="ynw-card-acts">
             <button ref={againRef} type="button" className="win-again" onClick={onAgain}>{w.again}</button>
-            <button type="button" className="ynw-share" onClick={onShare}>
-              <Share2 aria-hidden="true" />
-              {shareLabel}
+            <button type="button" className="ynw-img" onClick={picture.run} aria-busy={picture.status === "busy" || undefined}>
+              <ImageIcon aria-hidden="true" />
+              {picture.words.image}
             </button>
           </div>
+          {round.question && (
+            <label className="ynw-img-q">
+              <input type="checkbox" checked={withQuestion} onChange={(e) => onWithQuestion(e.target.checked)} />
+              <span>{WITH_QUESTION[lang] ?? WITH_QUESTION.en}</span>
+            </label>
+          )}
+          <ImageOffer image={picture} copied={say.copied} copyFailed={say.copyFailed} share={say.share} themed />
         </div>
       </div>
     </div>
@@ -197,6 +234,7 @@ const YesNoWheelInner = () => {
   const { playTick, playWin } = useWheelSound();
 
   const [maybe, setMaybe] = useState(false);
+  const [withQuestion, setWithQuestion] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   /** Best of three: chosen for this visit only, played with yes and no. */
   const [bestOf3, setBestOf3] = useState(false);
@@ -216,8 +254,6 @@ const YesNoWheelInner = () => {
   /** The board numbers the answers from the last reset: the id of the last answer before it. */
   const [base, setBase] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
-  /** The answer whose verdict card is open. */
-  const [sharing, setSharing] = useState<Round | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const deskLaunchRef = useRef<HTMLButtonElement>(null);
@@ -274,7 +310,7 @@ const YesNoWheelInner = () => {
     turn(question.trim());
   }, [bestOf3, question, turn]);
 
-  const handleComplete = useCallback((shown: string[]) => {
+  const handleComplete = useCallback((shown: string[], _color?: string, stop?: CardWheel) => {
     setSpinning(false);
     const drawn = pending.current;
     pending.current = null;
@@ -298,7 +334,7 @@ const YesNoWheelInner = () => {
     seriesRef.current = null;
     setInSeries(false);
     if (!answer) return;
-    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer, at: Date.now(), series: spins };
+    const next: Round = { id: ++lastId.current, question: drawn?.question ?? "", answer, at: Date.now(), series: spins, wheel: stop };
     setRound(next);
     setTally((t) => ({ ...t, [answer]: t[answer] + 1 }));
     setPast((list) => [next, ...list].slice(0, 30));
@@ -346,7 +382,7 @@ const YesNoWheelInner = () => {
 
   // Space or Enter spins while the visitor is on the tool (pointer over it,
   // nothing focused); elsewhere the keys keep their job (scroll, FAQ, links).
-  useToolKeys(rootRef, spin, { enabled: !sharing });
+  useToolKeys(rootRef, spin);
 
   // The reaction is kept with the answer it was about (card and list).
   const setFeel = useCallback((id: number, feel: Feel | undefined) => {
@@ -398,6 +434,23 @@ const YesNoWheelInner = () => {
     n: r.id - base,
     cells: [sentenceCase(w.words[r.answer]) + (r.series ? ` (${scoreOf(r)}, ${w.bestOf3})` : ""), r.question],
   }));
+  // ── The verdict card: the answer as an image (lib/yesNoCard.ts) ──
+  const say: ImageSay = { copied: sw.copied, copyFailed: (COPY_FAIL[language] ?? COPY_FAIL.en).label, share: act.share };
+  const verdictOf = (r: Round): ShareImageInput<VerdictCard> => {
+    const at = new Date(r.at);
+    const word = w.words[r.answer];
+    const score = r.series ? `${scoreOf(r)} · ${w.bestOf3}` : undefined;
+    const [paint, ink] = CARD_PAINT[r.answer];
+    const card: VerdictCard = {
+      kind: "verdict", lang: language, banner: w.cardBanner, paint, ink, kicker: w.cardKicker,
+      question: (withQuestion && r.question) || undefined, word, score, facts: stampFacts(language, at), site: "realwheelpicker.com", wheel: r.wheel,
+    };
+    // (sent with the picture: the question, what the wheel said, the score)
+    return { card, text: [withQuestion ? r.question : "", `${w.cardKicker} ${word}`, score].filter(Boolean).join("\n"), at, glyphs: verdictGlyphs(card) };
+  };
+  const last = past[0];
+  const lastImage = useCardImage({ lang: language, build: last ? () => verdictOf(last) : null, draw: drawVerdictCard, copied: say.copied, copyFailed: say.copyFailed, resetKey: last?.id });
+
   const trustLine = (
     <p className="ynw-trust">
       <Lock aria-hidden="true" />
@@ -437,10 +490,13 @@ const YesNoWheelInner = () => {
               key={round.id}
               round={round}
               w={w}
-              shareLabel={act.share}
+              lang={language}
+              say={say}
+              image={() => verdictOf(round)}
+              withQuestion={withQuestion}
+              onWithQuestion={setWithQuestion}
               onAgain={spin}
               onFeel={(f) => setFeel(round.id, f)}
-              onShare={() => setSharing(round)}
               onClose={closeAnswer}
             />
           )}
@@ -594,10 +650,10 @@ const YesNoWheelInner = () => {
             <div className="ws-launch-desk">{launch(deskLaunchRef)}</div>
             <ActBar label={act.group}>
               {/* The last answer as an image: there once the wheel has answered */}
-              {past.length > 0 && (
-                <button type="button" className="ws-act" data-act="share" onClick={() => setSharing(past[0])} disabled={busy}>
-                  <Share2 aria-hidden="true" />
-                  <span>{act.share}</span>
+              {last && (
+                <button type="button" className="ws-act" data-act="image" onClick={lastImage.run} disabled={busy} aria-busy={lastImage.status === "busy" || undefined}>
+                  <ImageIcon aria-hidden="true" />
+                  <span>{act.image}</span>
                 </button>
               )}
               <button type="button" className="ws-act" data-act="sound" onClick={toggleSound} aria-pressed={soundOn}>
@@ -606,6 +662,7 @@ const YesNoWheelInner = () => {
               </button>
               <FullscreenAct label={act.fullscreen} onLabel={act.fullscreen} offLabel={act.fullscreen} />
             </ActBar>
+            {last && <ImageOffer image={lastImage} copied={say.copied} copyFailed={say.copyFailed} share={say.share} themed />}
             <p className="ynw-key" aria-hidden="true">{keyBefore}<kbd className="kbd-ed">{w.key}</kbd>{keyAfter}</p>
           </div>
         </aside>
@@ -630,7 +687,6 @@ const YesNoWheelInner = () => {
           foot={trustLine}
         />
       </div>
-      {sharing && <YesNoVerdictDialog verdict={sharing} w={w} lang={language} onClose={() => setSharing(null)} />}
       <p className="sr-only" aria-live="polite">
         {showAnswer
           ? `${round.question ? `${round.question} ` : ""}${w.words[round.answer]}${round.series ? `, ${count(round.series, round.answer)}–${round.series.length - count(round.series, round.answer)}, ${w.bestOf3}` : ""}`
