@@ -1,4 +1,9 @@
 import { Volume2, VolumeX, RotateCcw } from "lucide-react";
+import WorkBoard, { BoardNote, type BoardRow } from "@/components/WorkBoard";
+import { boardWords, boardKindWords } from "@/i18n/boardWords";
+import { resultWords } from "@/i18n/resultWords";
+import { shareWords } from "@/i18n/share";
+import { boardCsv, boardLocale, boardText, boardTime, downloadCsv, useBoardCopy, type BoardLine } from "@/lib/boardResults";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cryptoRandom } from "@/lib/cryptoRandom";
@@ -11,6 +16,9 @@ import { useToolKeys } from "@/hooks/useToolKeys";
 // spins in the air, lands, bounces and rings. The visitor can call it first;
 // the panel keeps the score, the streak and the last flips. The side is drawn
 // with crypto.getRandomValues (cryptoRandom), exactly 50/50.
+// On a computer the last flips are the board's, left of the coin (WorkBoard:
+// how it works, then each flip with its time); the panel keeps the call and
+// the score. A phone keeps them all in the panel.
 
 interface Props {
   labelHeads?: string;
@@ -26,6 +34,10 @@ interface Props {
 }
 
 type Side = "heads" | "tails";
+/** One flip: its number since the page opened (or the last start over), the side, when. */
+interface Flip { n: number; side: Side; at: number }
+/** The colours of the two sides' dots (system.css, .cf-dot). */
+const SIDE_COLOR: Record<Side, string> = { heads: "#e3bb5c", tails: "#c08a2c" };
 
 const UI: Record<string, {
   call: string; noCall: string; won: string; lost: string; flips: (n: number) => string; streak: (n: number, side: string) => string;
@@ -151,7 +163,9 @@ const CoinFlipperIsland = ({
   const [result, setResult] = useState<Side | null>(null);
   const [call, setCall] = useState<Side | null>(null);
   const [lastCall, setLastCall] = useState<Side | null>(null);
-  const [history, setHistory] = useState<Side[]>([]);
+  const [flips, setFlips] = useState<Flip[]>([]);
+  const history = useMemo(() => flips.map((f) => f.side), [flips]);
+  const flipCount = useRef(0);
   const [callsWon, setCallsWon] = useState(0);
   const [callsMade, setCallsMade] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
@@ -220,7 +234,8 @@ const CoinFlipperIsland = ({
       setFlipping(false);
       setSide(outcome);
       setResult(outcome);
-      setHistory((h) => [outcome, ...h].slice(0, 24));
+      const landed: Flip = { n: ++flipCount.current, side: outcome, at: Date.now() };
+      setFlips((h) => [landed, ...h].slice(0, 24));
       if (call) {
         setCallsMade((n) => n + 1);
         if (call === outcome) { setCallsWon((n) => n + 1); setConfetti(true); hapticWin(); }
@@ -244,7 +259,7 @@ const CoinFlipperIsland = ({
     try { localStorage.setItem(SOUND_PREF_KEY, v ? "0" : "1"); } catch { /* */ }
     return !v;
   });
-  const reset = () => { setHistory([]); setCallsWon(0); setCallsMade(0); setResult(null); };
+  const reset = () => { setFlips([]); flipCount.current = 0; setCallsWon(0); setCallsMade(0); setResult(null); };
 
   const launch = (
     <button type="button" className="btn-launch" onClick={flip} disabled={flipping}>
@@ -273,10 +288,19 @@ const CoinFlipperIsland = ({
     </>
   );
 
+  // ── The board (a computer): how it works, then the flips, newest first ──
+  const bw = boardWords(lang);
+  const kw = boardKindWords("coin", lang);
+  const boardLoc = boardLocale(lang);
+  const sw = shareWords(lang);
+  const [resultsCopied, copyResults] = useBoardCopy();
+  const boardRows: BoardRow[] = flips.map((f) => ({ key: f.n, n: f.n, label: title(f.side), color: SIDE_COLOR[f.side], at: f.at, time: boardTime(f.at, boardLoc) }));
+  const boardLines: BoardLine[] = flips.map((f) => ({ n: f.n, cells: [title(f.side)] }));
+
   return (
     <div className="ws-bleed">
       <ConfettiEffect active={confetti} onComplete={() => setConfetti(false)} />
-      <div className="ws is-fit" ref={rootRef}>
+      <div className="ws is-fit has-board work-ws" ref={rootRef}>
         <section className="ws-stage cf-stage">
           <p className="cf-prompt">{prompt}</p>
           <div className="cf-mat">
@@ -304,9 +328,13 @@ const CoinFlipperIsland = ({
         </section>
 
         <aside className="ws-panel">
+          {/* A computer names the call in a head, the twin of the board's (the label stays for screen readers) */}
+          <div className="ws-panel-head is-desk-head" aria-hidden="true">
+            <span className="panel-tab is-active">{ui.call}</span>
+          </div>
           <div className="ws-panel-body">
             <div>
-              <p className="cf-label" id="cf-call">{ui.call}</p>
+              <p className="cf-label is-head-twin" id="cf-call">{ui.call}</p>
               <div className="seg cf-seg" role="radiogroup" aria-labelledby="cf-call">
                 {([["heads", title("heads")], ["tails", title("tails")], [null, ui.noCall]] as [Side | null, string][]).map(([v, label]) => (
                   <button key={label} type="button" role="radio" aria-checked={call === v} disabled={flipping} onClick={() => setCall(v)} className={`seg-item ${call === v ? "is-active" : ""}`}>
@@ -327,7 +355,8 @@ const CoinFlipperIsland = ({
               </p>
             </div>
 
-            <div className="cf-history">
+            {/* (a computer lists them on the board) */}
+            <div className="cf-history is-board-twin">
               <p className="cf-label">{ui.history}</p>
               {history.length === 0 ? (
                 <p className="text-xs text-muted-foreground">{ui.empty}</p>
@@ -346,6 +375,26 @@ const CoinFlipperIsland = ({
             <p className="ws-acts-hint" aria-hidden="true"><kbd className="kbd-ed">{ui.key}</kbd></p>
           </div>
         </aside>
+
+        <WorkBoard
+          id="board-coin"
+          howTitle={bw.howTitle}
+          resultsTitle={kw.results ?? ui.history}
+          steps={kw.steps}
+          waitTitle={kw.results ?? ui.history}
+          waitText={ui.empty}
+          rows={boardRows}
+          copyLabel={sw.copy}
+          copiedLabel={sw.copied}
+          copied={resultsCopied}
+          onCopy={() => copyResults(boardText(boardLines))}
+          csvLabel={resultWords(lang).csv}
+          onCsv={() => downloadCsv(boardCsv([kw.col], boardLines, boardLoc))}
+          clearLabel={bw.clear}
+          onClear={reset}
+          busy={flipping}
+          foot={kw.trust ? <BoardNote>{kw.trust}</BoardNote> : undefined}
+        />
       </div>
     </div>
   );
