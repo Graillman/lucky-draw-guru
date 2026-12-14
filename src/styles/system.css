@@ -834,10 +834,13 @@ main:focus {
   isolation: isolate;
   padding-block: clamp(3rem, 1.75rem + 3.25vw, 4.5rem);
 }
-.band > * {
-  max-width: var(--band-w);
-  margin-inline: auto;
-}
+.band > * { max-width: var(--band-w); }
+/* Every block of a section is centred on the axis, whatever side margins its
+   own rules give it (an id-strength selector: a page's rule such as
+   "margin: 2rem 0 0" cannot push a block to one side). */
+:where(.band) > :not(#band-axis) { margin-inline: auto; }
+/* a row of chips in a section (the truth-or-dare lists) is centred too */
+.band > .tod-jump { justify-content: center; }
 .band > * + * { margin-top: 2rem; }
 /* One band in two is painted, from one edge of the window to the other. */
 .band.is-tinted::before,
@@ -4711,6 +4714,9 @@ body { overflow-x: clip; }
 @media (min-width: 1024px) {
   .post-list.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 }
+/* inside a band (the blog's shelves) the guides use the hole-free rows of the
+   sections: columns from their number, the last row centred */
+.band .post-list { display: flex; --gap: 2.5rem; --row-gap: 2rem; gap: var(--row-gap) var(--gap); }
 .post-list.is-compact .post-title { font-size: 1.0625rem; }
 
 /* ── Petite roue « au hasard » (SpinPick) ─────────────────────────────── */
