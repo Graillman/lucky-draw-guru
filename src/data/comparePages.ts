@@ -193,7 +193,141 @@ const en: ComparePageText = {
   ],
 };
 
-export const COMPARE_PAGES: Record<CompareLang, ComparePageText> = { en } as Record<CompareLang, ComparePageText>;
+/** French spacing: a narrow no-break space before : ; ? ! % » and after «, and in 1 000. */
+const frenchSpaces = <T,>(v: T): T => {
+  if (typeof v === 'string') {
+    return v
+      .replace(/ ([:;?!%»])/g, ' $1')
+      .replace(/« /g, '« ')
+      .replace(/(\d) (\d{3})(?!\d)/g, '$1 $2') as T;
+  }
+  if (Array.isArray(v)) return v.map(frenchSpaces) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, frenchSpaces(x)])) as T;
+  return v;
+};
+
+const fr: ComparePageText = frenchSpaces({
+  path: '/alternative-wheel-of-names',
+  locale: 'fr_FR',
+  hreflang: 'fr',
+  title: 'Alternative gratuite à Wheel of Names : comparatif honnête',
+  description: 'Real Wheel Picker, Wheel of Names et Picker Wheel côte à côte : fonctions, vie privée, publicité et prix, sources à l’appui, et ce que chacun fait mieux.',
+  homeLabel: 'Accueil',
+  crumb: 'Alternative à Wheel of Names',
+  h1: 'Alternative à Wheel of Names : le comparatif honnête',
+  lede: 'Real Wheel Picker est une roue gratuite, indépendante de Wheel of Names. Voici comment elle se compare à Wheel of Names et à Picker Wheel, fonction par fonction, d’après leurs propres pages.',
+  short: {
+    won: ['Prenez Wheel of Names pour', 'des images sur les parts, de la musique, une roue à vos couleurs, un compte qui garde vos roues, des outils pour le streaming.'],
+    us: ['Prenez Real Wheel Picker pour', 'une roue avec pourcentages et lots limités, des classes où chacun passe à son tour, un tirage parmi des commentaires, des liens Secret Santa privés, un tirage que chacun peut vérifier.'],
+  },
+  disclosure: 'Real Wheel Picker, c’est nous. Ce que cette page dit des deux autres vient de leurs propres pages, en décembre 2026.',
+  tableTitle: 'Les trois roues côte à côte',
+  tableLede: 'En décembre 2026. « Non décrit » signifie que les pages de l’outil n’en parlent pas : la fonction peut tout de même exister.',
+  cols: {
+    feature: 'Fonction',
+    us: 'Real Wheel Picker', usSub: 'Ce site',
+    won: 'Wheel of Names', wonSub: `D’après sa ${src(WON_FAQ, 'FAQ')} et sa ${src(WON_HOME, 'page d’accueil')}`,
+    pw: 'Picker Wheel', pwSub: src(PW_HOME, 'D’après sa page d’accueil'),
+  },
+  groups: [
+    {
+      title: 'Prix, compte et vie privée',
+      rows: [
+        { f: 'Prix', us: i('Gratuit, financé par des annonces Google AdSense. Aucune offre payante.'), won: i('Gratuit, avec publicité ; « Close ads » la masque pour la session. Aucune offre payante.'), pw: i('Gratuit, avec publicité. L’offre Premium la retire.') },
+        { f: 'Compte', us: i('Aucun : rien à créer.'), won: i('Facultatif : connectez-vous pour garder vos roues dans son cloud.'), pw: i('Compte gratuit facultatif pour les fichiers en ligne : 15, ou 120 en Premium.') },
+        { f: 'Où est gardée votre liste', us: i('Dans votre navigateur, tant que vous ne partagez pas la roue.'), won: i('Sur votre appareil ; dans son cloud (centres de données aux États-Unis) une fois connecté.'), pw: i('Dans votre navigateur ; dans son cloud avec un compte.') },
+        { f: 'Comment le gagnant est tiré', us: i(`${GEN}, le générateur cryptographique du navigateur ; la <a href="/how-the-wheel-works" hreflang="en">méthode</a> est publiée (en anglais).`), won: i(`${GEN}, d’après sa FAQ.`), pw: i('Un « algorithme avancé », sans nommer le générateur.') },
+        { f: 'Langues', us: i('22'), won: i('Interface en 65 langues'), pw: nd('Non indiqué sur sa page d’accueil') },
+      ],
+    },
+    {
+      title: 'Tirage et résultats',
+      rows: [
+        { f: 'Poids et pourcentages', us: y('Un pourcentage par entrée, « Ajuster à 100 % », chances affichées ou cachées.'), won: y('Des poids, en mode Advanced.'), pw: y('Un poids par entrée.') },
+        { f: 'Quantités limitées par lot', us: y('Un lot épuisé quitte la roue.'), won: nd('Non décrit dans sa FAQ.'), pw: nd('Non décrit sur sa page d’accueil.') },
+        { f: 'Sans répétition', us: y('« Retirer chaque gagnant », ou une classe enregistrée : chacun une fois avant que quelqu’un passe deux fois.'), won: y('Un bouton Remove après chaque tirage.'), pw: y('Le mode Elimination.') },
+        { f: 'Classes mémorisées', us: y('Sur votre appareil : chacun son tour, les absents, un historique à télécharger (CSV).'), won: nd('Non décrit dans sa FAQ.'), pw: nd('Non décrit sur sa page d’accueil.') },
+        { f: 'Historique des résultats', us: y('Chaque résultat avec son heure ; Copier ou CSV.'), won: nd('Non décrit dans sa FAQ.'), pw: y('Les résultats de la visite, le total des scores, une page de résultats.') },
+        { f: 'Tirage parmi des commentaires', us: y('Collez les commentaires : doublons, bots, règles de mention et de mot-clé ; gagnants et suppléants.'), won: nd('Non décrit dans sa FAQ.'), pw: nd('Non décrit sur sa page d’accueil.') },
+        { f: 'Secret Santa', us: y('Un lien privé par personne, sans adresse e-mail.'), won: nd('Non décrit dans sa FAQ.'), pw: nd('Pas parmi les outils de sa page d’accueil.') },
+        { f: 'Résultat en image', us: y('Une carte 1080 × 1350 dessinée sur votre appareil.'), won: nd('Non décrit dans sa FAQ.'), pw: y('Une image des résultats, depuis sa page de résultats.') },
+        { f: 'Un tirage que chacun peut vérifier', us: y('Tirage professionnel : une empreinte avant le lancer, un certificat après.'), won: nd('Non décrit dans sa FAQ.'), pw: nd('Non décrit sur sa page d’accueil.') },
+      ],
+    },
+    {
+      title: 'Apparence, son et intégrations',
+      rows: [
+        { f: 'Images sur les entrées', us: n('Non : du texte seulement.'), won: y('Import d’image, ou recherche dans Unsplash.'), pw: y('Oui ; images HD en Premium.') },
+        { f: 'Son et musique', us: i('Son activé ou coupé.'), won: y('Tic-tac et applaudissements ; plus de 150 musiques et effets sonores.'), pw: y('Son activé ou coupé, sons personnalisés.') },
+        { f: 'Apparence', us: i('Thèmes de couleurs.'), won: y('Logo au centre, image de fond, thèmes de couleurs, taille du centre.'), pw: y('Couleurs et thèmes ; image de fond et logo en Premium.') },
+        { f: 'Partage', us: y('Liens courts, un lien qui ne stocke rien, code d’intégration.'), won: y('Liens de partage, liens pour lancer seulement, code d’intégration.'), pw: y('Fichiers partagés et pages de résultats.') },
+        { f: 'Streaming et développeurs', us: n('Ni API ni panneau de streaming.'), won: y('Source OBS et Streamlabs, panneau de contrôle pour le streaming, API publique.'), pw: nd('Non décrit sur sa page d’accueil.') },
+        { f: 'Open source', us: n('Non.'), won: y('Oui, et il peut être auto-hébergé.'), pw: nd('Non indiqué sur sa page d’accueil.') },
+      ],
+    },
+  ],
+  tableNote: `Sources : la ${src(WON_FAQ, 'FAQ')} et la ${src(WON_HOME, 'page d’accueil')} de Wheel of Names ; la ${src(PW_HOME, 'page d’accueil')} de Picker Wheel ; lues les 13 et 14 décembre 2026.`,
+  chooseTitle: 'Choisissez Real Wheel Picker si…',
+  chooseLede: 'Huit besoins pour lesquels il a été conçu, chacun avec l’outil qui y répond.',
+  choose: [
+    { title: 'Vos lots ont des chances fixées, et certains s’épuisent', text: 'Donnez à chaque lot son pourcentage, appuyez sur « Ajuster à 100 % » et activez « Quantités limitées » : un lot épuisé quitte la roue, et les chances des autres sont recalculées.', href: '/tirage-au-sort-pondere', cta: 'Ouvrir la roue avec pourcentage' },
+    { title: 'Vous interrogez des élèves chaque jour', text: 'Enregistrez chaque classe dans « Mes classes » : chacun passe avant que quelqu’un repasse, « Faire l’appel » écarte les absents du jour, et chaque tirage est noté, prêt pour un fichier CSV.', href: '/roue-des-noms', cta: 'Ouvrir la roue des noms' },
+    { title: 'Vous tirez au sort parmi des commentaires', text: 'Collez les commentaires tels que copiés : doublons fusionnés, bots présumés et votre propre compte mis de côté, règles de mention et de mot-clé appliquées. Puis tirez gagnants et suppléants.', href: '/tirage-au-sort-instagram', cta: 'Ouvrir le tirage Instagram' },
+    { title: 'Vous organisez un Secret Santa', text: 'Chacun reçoit un lien privé qui montre le nom qu’il a tiré : sans adresse e-mail, sans compte, avec des exclusions si deux personnes ne doivent pas se tirer.', href: '/secret-santa-tirage-au-sort', cta: 'Ouvrir le Secret Santa' },
+    { title: 'Vous voulez publier le résultat', text: 'Le bouton « Image » du ticket dessine sur votre appareil une carte 1080 × 1350, prête pour une story ou un groupe ; celle de la roue oui ou non peut montrer la question.', href: '/roue-oui-ou-non', cta: 'Ouvrir la roue oui ou non' },
+    { title: 'Vous devez garder une trace des gagnants', text: 'Chaque résultat est listé avec l’heure du tirage. Copiez la liste, ou téléchargez-la en fichier CSV pour vos archives.', href: '/tirage-au-sort', cta: 'Lancer la roue' },
+    { title: 'Il vous faut plus qu’une roue', text: 'Une roue oui ou non qui peut jouer au meilleur des 3, un pile ou face qui lance 10, 100 ou 1 000 pièces et montre la fourchette d’une pièce équitable, un tirage d’équipes, un ordre de passage.', href: '/pile-ou-face', cta: 'Lancer une pièce' },
+    { title: 'Vous devez prouver que le tirage était honnête', text: 'Le <a href="/tirage-au-sort-professionnel">tirage au sort professionnel</a> scelle le résultat avant le lancer et donne un certificat que chacun peut vérifier ; un gagnant peut le contrôler sur <a href="/ai-je-vraiment-gagne">Ai-je vraiment gagné ?</a>', href: '/comment-faire-un-tirage-au-sort', cta: 'Comment faire un tirage au sort' },
+  ],
+  wonTitle: 'Ce que Wheel of Names fait mieux',
+  wonLede: 'D’après sa FAQ et sa page d’accueil, en décembre 2026. Si c’est ce qui compte le plus pour vous, c’est lui qu’il vous faut.',
+  won: [
+    { title: 'Des images sur les parts', text: 'Chaque entrée peut porter une image, importée ou trouvée par une recherche dans Unsplash. Real Wheel Picker ne propose que du texte.' },
+    { title: 'Du son et de la musique', text: 'Tic-tac et applaudissements, et une bibliothèque de plus de 150 musiques et effets sonores.' },
+    { title: 'Une roue à votre image', text: 'Un logo au centre, une image de fond, des thèmes de couleurs, et un centre de la taille XS à XXL.' },
+    { title: 'Un compte qui garde vos roues', text: 'Une fois connecté, vous retrouvez vos roues dans son cloud, sur un autre appareil. Ici, les listes restent sur l’appareil, sauf si vous les partagez.' },
+    { title: 'Streamers et développeurs', text: 'Une source pour OBS et Streamlabs, un panneau de contrôle pour le streaming, une intégration pilotable en JavaScript et une API publique pour les roues enregistrées.' },
+    { title: 'Open source', text: 'Son code est un fork d’un projet open source, et il peut être auto-hébergé.' },
+    { title: 'Les grandes listes', text: 'Jusqu’à 1 000 noms sur la roue à la fois, l’import depuis Google Sheets, et plusieurs roues lancées ensemble.' },
+    { title: 'Plus de langues, un nom connu', text: 'Une interface en 65 langues, et le nom que beaucoup connaissent : des blogs d’enseignants disent « wheel of names » pour parler de lui.' },
+  ],
+  pwTitle: 'Ce que Picker Wheel fait mieux',
+  pwLede: 'D’après sa page d’accueil, en décembre 2026.',
+  pw: [
+    { title: 'Trois modes', text: 'Normal, Elimination (le résultat quitte la roue) et Accumulation (chaque résultat est compté d’un lancer à l’autre).' },
+    { title: 'Des images et une page de résultats', text: 'Des entrées en image, une page de résultats à partager ou à enregistrer en image, et la vidéo des 10 derniers lancers.' },
+    { title: 'Une offre payante sans publicité', text: 'L’offre Premium retire la publicité et ajoute les images HD, une image de fond, un logo et plus de fichiers en ligne (120 au lieu de 15).' },
+    { title: 'Des idées d’entrées par IA', text: 'Il peut proposer les entrées d’une roue grâce à l’IA, dans une limite quotidienne.' },
+  ],
+  faqTitle: 'Les questions qu’on nous pose',
+  faq: [
+    { q: 'Real Wheel Picker fait-il partie de Wheel of Names ?', a: 'Non. Real Wheel Picker (realwheelpicker.com) est un site indépendant, sans lien avec Wheel of Names (wheelofnames.com) ni avec Picker Wheel (pickerwheel.com). Leurs noms ne figurent sur cette page que pour comparer les outils.' },
+    { q: 'Real Wheel Picker est-il gratuit ? Y a-t-il de la publicité ?', a: 'Il est gratuit, sans compte et sans offre payante. Le site est financé par des annonces Google AdSense, tenues à l’écart de la roue et de son bouton ; la bannière des cookies vous permet de refuser les annonces personnalisées.' },
+    { q: 'Lequel est le plus aléatoire, Wheel of Names ou Real Wheel Picker ?', a: 'Aucun des deux : tous deux disent tirer avec crypto.getRandomValues(), le générateur cryptographique du navigateur. Real Wheel Picker publie en plus <a href="/how-the-wheel-works" hreflang="en">comment un nombre aléatoire devient un nom</a> (en anglais), et son <a href="/tirage-au-sort-professionnel">tirage au sort professionnel</a> scelle le résultat avant le lancer pour que chacun puisse le vérifier. La page d’accueil de Picker Wheel parle d’un « algorithme avancé » sans nommer son générateur.' },
+    { q: 'Puis-je reprendre ma liste de Wheel of Names ?', a: 'Oui. Copiez les entrées de sa zone de texte et collez-les dans la liste, une par ligne, ou importez un fichier CSV, TXT ou Excel, ou le lien d’un Google Sheets partagé avec « Tous les utilisateurs disposant du lien ». Les poids vont sur la <a href="/tirage-au-sort-pondere">roue avec pourcentage</a> ; les images ne suivent pas, les entrées étant ici du texte seulement.' },
+    { q: 'Real Wheel Picker garde-t-il un historique des résultats ?', a: 'Oui. Chaque résultat est listé avec l’heure du tirage, et la liste se copie ou se télécharge en fichier CSV ; les derniers résultats restent sur votre appareil pour la visite suivante, et une classe enregistrée garde tous ses tirages. La FAQ de Wheel of Names ne décrit pas d’historique ; Picker Wheel liste les résultats de la visite en cours et propose une page de résultats.' },
+    { q: 'Quand vaut-il mieux prendre Wheel of Names ?', a: 'Quand vous voulez des images sur les parts, de la musique et des effets sonores, un logo et une image de fond, un compte qui garde vos roues dans le cloud, une API publique ou une configuration pour le streaming dans OBS. Il est aussi open source.' },
+  ],
+  methodTitle: 'Comment cette page a été faite',
+  method: [
+    `Real Wheel Picker, c’est nous : lisez donc cette page comme le comparatif de l’un des éditeurs. Ce qu’elle dit de Wheel of Names vient de ${src(WON_FAQ, 'sa FAQ')} et de ${src(WON_HOME, 'sa page d’accueil')} ; ce qu’elle dit de Picker Wheel, de ${src(PW_HOME, 'sa page d’accueil')}. Nous les avons lues les 13 et 14 décembre 2026.`,
+    '« Non décrit » signifie que ces pages ne décrivent pas une fonction : elle peut exister ailleurs, ou arriver plus tard. Ni notes ni nombre d’utilisateurs : le tableau dit ce que chaque outil affirme, rien de plus.',
+    'Wheel of Names et Picker Wheel sont les noms des outils de leurs propriétaires, cités ici pour les comparer. Une erreur, un changement ? <a href="/contact">Écrivez-nous</a>, et nous corrigerons la page.',
+  ],
+  linksTitle: 'Les outils de cette page',
+  links: [
+    { href: '/tirage-au-sort-pondere', title: 'Roue avec pourcentage', desc: 'Chances en %, quantités limitées.' },
+    { href: '/roue-des-noms', title: 'Roue des noms', desc: 'Classes mémorisées, chacun son tour.' },
+    { href: '/tirage-au-sort-instagram', title: 'Tirage au sort Instagram', desc: 'Les commentaires, puis gagnants et suppléants.' },
+    { href: '/secret-santa-tirage-au-sort', title: 'Secret Santa', desc: 'Un lien privé par personne.' },
+    { href: '/roue-oui-ou-non', title: 'Roue oui ou non', desc: 'Un lancer, ou au meilleur des 3.' },
+    { href: '/pile-ou-face', title: 'Pile ou face', desc: '1, 10, 100 ou 1 000 pièces.' },
+    { href: '/tirage-au-sort-professionnel', title: 'Tirage au sort professionnel', desc: 'Scellé avant le lancer, avec certificat.' },
+    { href: '/comment-faire-un-tirage-au-sort', title: 'Comment faire un tirage au sort', desc: 'Méthode, preuve et règles, pas à pas.' },
+  ],
+});
+
+export const COMPARE_PAGES: Record<CompareLang, ComparePageText> = { en, fr } as Record<CompareLang, ComparePageText>;
 
 /** The pages of the cluster that exist, each naming all the others (and English as x-default). */
 export const compareHreflang = () => {
