@@ -10,6 +10,9 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SchemaFAQ from '@/components/SchemaFAQ.astro';
 import SchemaBreadcrumb from '@/components/SchemaBreadcrumb.astro';
 import ProDraw from '@/components/ProDraw.astro';
+// (the board and the panel beside the wheel, twins on a computer: the shared parts, then this tool's frame)
+import '@/styles/workspace.css';
+import '@/styles/fantasy-pro.css';
 
 interface Item { t: string; d: string }
 interface Props {
@@ -178,12 +181,15 @@ const R = RECORD[p.lang];
 
 <style>
 .pp {
-  --paper: #eef0ea; --sheet: #f8f9f5; --ink: #10262b; --ink-2: #4a5e61; --line: #cdd5cf; --brass: #a9874a; --seal: #b3261e;
-  --serif: "RWP Bitter", "Rockwell", Georgia, serif;
-  min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--serif);
+  --paper: #eef0ea; --sheet: #f8f9f5; --brass: #a9874a; --seal: #b3261e;
+  min-height: 100vh; background: var(--paper); color: #10262b; font-family: "RWP Bitter", "Rockwell", Georgia, serif;
   /* The rosette behind the title runs past the right edge: it must not widen the page. */
   overflow-x: clip;
 }
+/* The page's ink, lines and letters carry the site's own names (--ink, --line…):
+   they are the content's, so that the top bar and the footer keep the site's
+   (in a dark theme the bar is dark, and its name was written in the page's ink). */
+.pp-main { --ink: #10262b; --ink-2: #4a5e61; --line: #cdd5cf; --serif: "RWP Bitter", "Rockwell", Georgia, serif; }
 .pp-main { max-width: 1240px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 32px) 72px; display: grid; gap: clamp(28px, 4vw, 48px); }
 .pp-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--ink-2); }
 .pp-crumbs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
