@@ -7,6 +7,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -79,7 +81,7 @@ const jsonLd = {
         </h1>
       </div>
 
-      <SEOPageIsland slug="decision-wheel" lang={lang} hideHero hideSections defaultParticipants={defaultOptions} client:load />
+      <SEOPageIsland slug="decision-wheel" lang={lang} hideHero hideSections defaultParticipants={defaultOptions} board client:load />
 
       <Bands>
         <BandSteps title={page.stepsTitle} steps={page.steps} />

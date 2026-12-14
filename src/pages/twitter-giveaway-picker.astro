@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -147,7 +149,7 @@ const jsonLd = {
         <p>Paste the reposts or replies of your post exactly as you copied them. Every @username is found, repeats and your own account are removed, then the wheel draws winners and backups.</p>
       </section>
 
-      <SEOPageIsland slug="twitter-giveaway-picker" hideHero hideSections client:load />
+      <SEOPageIsland slug="twitter-giveaway-picker" hideHero hideSections board client:load />
 
       <Bands class="mt-10">
         <BandSteps title="Collect the entries from X in two minutes" steps={STEPS} />

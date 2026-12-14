@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import AdPlaceholder from '@/components/AdPlaceholder';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -123,7 +125,7 @@ const USES = [
           </p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="zh" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="options" client:load lang="zh" />
 
         <AdPlaceholder position="after-use-cases" client:visible />
 

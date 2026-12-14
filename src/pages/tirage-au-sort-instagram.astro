@@ -6,6 +6,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -117,7 +119,7 @@ const jsonLd = {
         <p>Récupérez tous les commentaires de votre publication en un clic. Les comptes sont relevés, les doublons et votre propre compte retirés, vos règles sur les amis identifiés et les mots appliquées, puis la roue tire gagnants et suppléants.</p>
       </section>
 
-      <SEOPageIsland slug="instagram-giveaway-picker" lang="fr" hideHero hideSections client:load />
+      <SEOPageIsland slug="instagram-giveaway-picker" lang="fr" hideHero hideSections board client:load />
 
       <!-- The bookmark that brings the comments: right below the tool, so the
            wheel is whole on arrival. -->

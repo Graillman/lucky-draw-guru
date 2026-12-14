@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SEOPageIsland from '@/components/SEOPageIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -137,7 +139,7 @@ const TIPS = [
       </section>
 
       {/* Tool above the fold so teachers can start picking immediately */}
-      <SEOPageIsland slug="classroom-picker" hideHero hideSections client:load />
+      <SEOPageIsland slug="classroom-picker" hideHero hideSections board client:load />
 
       <Bands>
         <BandSteps title="How to use the classroom picker" steps={STEPS} />

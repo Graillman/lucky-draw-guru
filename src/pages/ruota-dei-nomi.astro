@@ -3,6 +3,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -114,7 +116,7 @@ const jsonLd = {
           <p>Scrivi i nomi, gira la ruota e lascia scegliere al caso. Per la classe, le riunioni, i giochi e ogni volta che c'è un turno da assegnare.</p>
         </section>
 
-        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} client:load lang="it" />
+        <SimpleWheelIsland badge defaultParticipants={defaultParticipants} board="names" client:load lang="it" />
       </div>
 
       <Bands>
