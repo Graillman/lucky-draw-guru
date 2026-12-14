@@ -1609,7 +1609,12 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <div className="wp-tools wp-board-tools" role="group" aria-labelledby={`${tabsId}-board`}>
                 <button type="button" onClick={copyResults}>
                   {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                  <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                  {/* (as wide as the longer of its two words: its neighbours do not move when it says "Copied") */}
+                  <span className="wp-swap">
+                    <span aria-live="polite">{resultsCopied ? shareWords(wlang).copied : shareWords(wlang).copy}</span>
+                    <i aria-hidden="true">{shareWords(wlang).copy}</i>
+                    <i aria-hidden="true">{shareWords(wlang).copied}</i>
+                  </span>
                 </button>
                 <button type="button" onClick={exportResults} aria-label={L.ioCsv} title={L.ioCsv}><Download aria-hidden="true" /><span>CSV</span></button>
                 <button type="button" onClick={clearResults} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.resultsClear}</span></button>
