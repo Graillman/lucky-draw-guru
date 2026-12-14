@@ -103,8 +103,7 @@ interface Result {
 }
 
 const MAX_ENTRIES = 100;
-/** (one empty list, the same at every render: what is drawn from it is not recomputed) */
-const NO_IDS: string[] = [];
+
 /** The largest value a link, a saved list or a file may bring before it is rewritten as percentages. */
 const MAX_RAW = 1_000_000;
 /** The board keeps the last draws of the visit; older ones leave the list. */
@@ -550,8 +549,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [winnersCount, setWinnersCount] = useState(1);
   // ── Limited quantities (off: the tool as it always was) ──
   const [stockOn, setStockOn] = useState(false);
-  // The slices of the draw just made, while its ticket is open: one that has just run out stays on the wheel until then.
-  const [keepIds, setKeepIds] = useState<string[]>([]);
+  // The slices on the wheel when it was spun (limited quantities): it keeps them while it turns and while
+  // its ticket is open, a slice that has just run out included (the wheel keeps showing the winner it stopped on).
+  const [heldIds, setHeldIds] = useState<string[] | null>(null);
   // What is left of the winner's prize, for its ticket (null: no limit, or several winners).
   const [ticketLeft, setTicketLeft] = useState<number | null>(null);
   // A spin asked for while nothing is left: the wheel's message is shown again and its button takes the focus.
@@ -650,14 +650,17 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const total = useMemo(() => items.reduce((s, i) => s + i.weight, 0), [items]);
   const totalIs100 = Math.abs(total - 100) < 0.05;
   // ── The slices on the wheel ──
-  // Those in the draw. A slice that has just run out stays until its ticket is
-  // closed (the wheel keeps showing the winner it stopped on); when nothing is
-  // left, the whole list, dimmed under the message (the wheel keeps its place).
-  const keep = winners.length > 0 ? keepIds : NO_IDS;
-  const ghost = allGone && keep.length === 0;
+  // Those in the draw. With limited quantities, the wheel keeps the slices it
+  // was spun with until its ticket is closed: one that has just run out stays
+  // (the wheel keeps showing the winner it stopped on), and nothing done in the
+  // list meanwhile moves it. When nothing is left, the whole list, dimmed under
+  // the message (the wheel keeps its place).
+  const busy = isSpinning || winners.length > 0;
+  const holding = busy && heldIds !== null;
+  const ghost = allGone && !busy;
   const onWheel = useMemo(
-    () => (ghost ? items : outIds.size === 0 ? items : items.filter((i) => !outIds.has(i.id) || keep.includes(i.id))),
-    [items, outIds, ghost, keep],
+    () => (holding ? items.filter((i) => heldIds.includes(i.id)) : ghost ? items : inDraw),
+    [holding, heldIds, ghost, items, inDraw],
   );
   /** The chances on the wheel differ: the wheel is a weighted one. */
   const unequal = onWheel.some((i) => Math.abs(i.weight - onWheel[0].weight) > 1e-9);
@@ -1040,6 +1043,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     // its "Reset quantities" takes the focus.
     if (order.length === 0) { setGoneNudge((n) => n + 1); return; }
     const first = now.items[order[0]];
+    setHeldIds(now.stockOn ? now.inDraw.map((i) => i.id) : null);
     pendingRef.current = {
       names: order.map((k) => now.items[k].name),
       ids: order.map((k) => now.items[k].id),
@@ -1078,7 +1082,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     const names = drawn?.names ?? fromWheel;
     hasSpunRef.current = true;
     // Limited quantities: each win takes one from its slice's stock. A slice that runs out
-    // stays on the wheel until its ticket is closed (keepIds); its ticket says what is left.
+    // stays on the wheel until its ticket is closed (heldIds); its ticket says what is left.
     let leftAfter: number | null = null;
     if (now.stockOn && drawn) {
       const took = new Map<string, number>();
@@ -1087,7 +1091,6 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         const n = took.get(it.id);
         return n && it.qty !== undefined ? { ...it, left: Math.max(0, (it.left ?? it.qty) - n) } : it;
       }));
-      setKeepIds([...took.keys()]);
       setSimResult(null);
       const won = names.length === 1 ? now.items.find((i) => i.id === drawn.ids[0]) : undefined;
       if (won && won.qty !== undefined) leftAfter = Math.max(0, (won.left ?? won.qty) - 1);
@@ -1135,10 +1138,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
       }
     });
   }, []);
-  const handleCloseResult = useCallback(() => { setWinners([]); setKeepIds([]); focusLaunch(); }, [focusLaunch]);
+  const handleCloseResult = useCallback(() => { setWinners([]); focusLaunch(); }, [focusLaunch]);
   const handleRelaunch = useCallback(() => {
     setWinners([]);
-    setKeepIds([]);
     window.setTimeout(startSpin, 100);
   }, [startSpin]);
 
@@ -1151,14 +1153,16 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // A wheel that has been spun rests on its winner. When slices leave it or come back
   // because of the stock (one that ran out once its ticket is closed, the quantities
   // reset, the switch moved), the others take new sizes under the same pointer, which
-  // would then name someone else: a fresh wheel instead (as for "Show the odds").
-  const wheelOut = (stockOn ? items.filter((i) => outIds.has(i.id) && !keep.includes(i.id)).map((i) => i.id).join(' ') : '') + (ghost ? ' |all' : '');
+  // would then name someone else: a fresh wheel instead (as for "Show the odds"),
+  // decided once the wheel is free again. (Slices added or removed in the list are
+  // not "out": the wheel takes them as it always did.)
+  const wheelOut = items.filter((i) => !onWheel.includes(i)).map((i) => i.id).join(' ') + (ghost ? ' |all' : '');
   const wheelOutRef = useRef(wheelOut);
   useEffect(() => {
-    if (wheelOutRef.current === wheelOut) return;
+    if (holding || wheelOutRef.current === wheelOut) return;
     wheelOutRef.current = wheelOut;
     if (hasSpunRef.current && !live.current.isSpinning) { hasSpunRef.current = false; setWheelKey((k) => k + 1); }
-  }, [wheelOut]);
+  }, [wheelOut, holding]);
 
   // A spin asked for when nothing is left: the message on the wheel comes again, and the
   // focus goes to the way out of it.
@@ -1794,7 +1798,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
                       role="switch"
                       className="switch"
                       checked={stockOn}
-                      disabled={isSpinning}
+                      // (locked while the wheel turns or its ticket is open, like "Show the odds")
+                      disabled={stageLocked}
                       aria-describedby={`${tabsId}-stockhelp`}
                       onChange={(e) => toggleStock(e.target.checked)}
                     />
