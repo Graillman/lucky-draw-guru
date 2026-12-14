@@ -663,6 +663,70 @@ function drawFlash(ctx: Ctx2D, sg: Segment, look: Look, alpha: number) {
   ctx.fill();
 }
 
+/** A four-pointed twinkle, white, with a little bloom. */
+function drawTwinkle(ctx: Ctx2D, x: number, y: number, r: number, alpha: number) {
+  if (alpha <= 0.01 || r <= 0.5) return;
+  const star = (rr: number) => {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const d = i % 2 === 0 ? rr : rr * 0.26;
+      if (i === 0) ctx.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+      else ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    ctx.closePath();
+  };
+  ctx.fillStyle = `rgba(255,246,214,${(alpha * 0.35).toFixed(3)})`;
+  star(r * 1.6);
+  ctx.fill();
+  ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+  star(r);
+  ctx.fill();
+}
+
+/**
+ * The quiet sparkle round the winning slice, for a second (`k` from 0 to 1):
+ * its outline lights up, a bright line on a soft bloom with a faint dark
+ * edge under it, so it shows on pale paints and on every skin too; three
+ * twinkles run along its rim. Drawn in the wheel's turned space, over the
+ * names. (The bloom is a few wide strokes, not a blur: light on a phone.)
+ */
+function drawWinGlow(ctx: Ctx2D, sg: Segment, look: Look, k: number) {
+  const { center, faceR, scale } = look;
+  const env = k < 0.16 ? k / 0.16 : k > 0.68 ? Math.max(0, (1 - k) / 0.32) : 1;
+  if (env <= 0) return;
+  const r = faceR - Math.max(1.5, 2.5 * scale);
+  const a0 = sg.startAngle - Math.PI / 2;
+  const a1 = sg.endAngle - Math.PI / 2;
+  const outline = () => {
+    ctx.beginPath();
+    if (a1 - a0 < Math.PI * 2 - 1e-6) ctx.moveTo(center, center);
+    ctx.arc(center, center, r, a0, a1);
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  outline();
+  ctx.strokeStyle = `rgba(22,14,34,${(0.3 * env).toFixed(3)})`;
+  ctx.lineWidth = Math.max(3, 5.5 * scale);
+  ctx.stroke();
+  for (const [w, a] of [[18, 0.12], [10, 0.24], [5, 0.55], [2.6, 1]] as const) {
+    outline();
+    ctx.strokeStyle = `rgba(255,${w > 4 ? 244 : 255},${w > 4 ? 206 : 255},${(a * env).toFixed(3)})`;
+    ctx.lineWidth = Math.max(w / 4, w * scale);
+    ctx.stroke();
+  }
+  // twinkles along the rim of the slice, each brightening and fading in turn
+  for (let i = 0; i < 3; i++) {
+    const p = (0.12 + i / 3 + k * 0.5) % 1;
+    const a = a0 + (a1 - a0) * p;
+    const tw = Math.sin(Math.PI * ((k * 1.6 + i * 0.33) % 1));
+    drawTwinkle(ctx, center + Math.cos(a) * r, center + Math.sin(a) * r, (5 + 7 * tw) * scale, env * (0.4 + 0.6 * tw));
+  }
+  ctx.restore();
+}
+
 function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Look) {
   const { center, faceR, scale } = look;
   const rOut = faceR - Math.round(12 * scale);
@@ -1432,7 +1496,8 @@ export function SpinningWheel({
   // Motif fills, made once per motif, colour and wheel size.
   const motifCacheRef = useRef<Map<string, CanvasPattern | null>>(new Map());
   // Winning slice flash, read by the draw function.
-  const highlightRef = useRef<{ index: number; alpha: number } | null>(null);
+  // (alpha: the slice's soft brightening; k: how far into the second of the sparkle)
+  const highlightRef = useRef<{ index: number; alpha: number; k: number } | null>(null);
   const flashRafRef = useRef<number>();
   const resumeIdleRef = useRef<number>();
 
@@ -1488,7 +1553,7 @@ export function SpinningWheel({
       const look = img ? withPicture : plain;
       const layerKey = img ? `${key}|picture` : key;
       const hl = highlightRef.current;
-      const flash = hl && hl.alpha > 0 ? segs[hl.index] : undefined;
+      const flash = hl ? segs[hl.index] : undefined;
 
       // The bitmaps are drawn again when what they show has changed, and when
       // the wheel rests at another angle than theirs (never mid-spin for that:
@@ -1554,10 +1619,14 @@ export function SpinningWheel({
           blit(layers.under, turnBy);
           ctx.save();
           toWheel();
-          drawFlash(ctx, flash, look, hl.alpha);
+          if (hl.alpha > 0) drawFlash(ctx, flash, look, hl.alpha);
           ctx.restore();
           blit(layers.over, turnBy);
           if (layers.lettering) blit(layers.lettering, turnBy);
+          ctx.save();
+          toWheel();
+          drawWinGlow(ctx, flash, look, hl.k);
+          ctx.restore();
         } else {
           if (layers.faceAlpha !== namesAlpha) composeFace(layers, namesAlpha);
           blit(layers.face, turnBy);
@@ -1633,13 +1702,14 @@ export function SpinningWheel({
         ctx.save();
         toWheel();
         drawUnder(ctx, segs, look, motifsFor(ctx));
-        if (hl && flash) drawFlash(ctx, flash, look, hl.alpha);
+        if (hl && flash && hl.alpha > 0) drawFlash(ctx, flash, look, hl.alpha);
         drawOver(ctx, segs, null, look, pins);
         if (!img && named) {
           ctx.globalAlpha = hl && flash ? 1 : namesAlpha;
           drawLabels(ctx, segs, named.labels, look);
           ctx.globalAlpha = 1;
         }
+        if (hl && flash) drawWinGlow(ctx, flash, look, hl.k);
         if (rimW > 0 && borderStyle !== 'white') drawGlints(ctx, pins, look, rotation);
         ctx.restore();
         if (img) {
@@ -1811,7 +1881,8 @@ export function SpinningWheel({
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The win: the slice flashes twice and the wheel gives a small jolt. Then it
+  // The win: the wheel gives a small jolt and, for a second, the winning
+  // slice brightens softly while its outline sparkles (drawWinGlow). Then it
   // stays on the winner, as a real wheel does: the pointer keeps showing the
   // name the ticket shows (a screenshot or a video of the draw must agree with
   // itself). The slow turn is only for a wheel that has not been spun yet.
@@ -1829,7 +1900,7 @@ export function SpinningWheel({
     const step = (now: number) => {
       const t = (now - start) / 1100;
       if (t >= 1) { highlightRef.current = null; showLiveList(); return; }
-      highlightRef.current = { index, alpha: 0.62 * Math.max(0, Math.sin(t * Math.PI * 4)) * (1 - t * 0.5) };
+      highlightRef.current = { index, alpha: 0.3 * Math.sin(Math.PI * Math.min(1, t / 0.75)), k: t };
       drawRef.current?.(rotationRef.current);
       flashRafRef.current = requestAnimationFrame(step);
     };
