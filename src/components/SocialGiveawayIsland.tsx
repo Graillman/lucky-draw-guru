@@ -430,6 +430,12 @@ const SocialGiveawayInner = () => {
   const wheelList = showLast ? shown.pool : nextPool;
   const wheelIsSample = (showLast ? shown.key : sourceKey) === SAMPLE_KEY;
 
+  // Why the launch button cannot be pressed, under it and read with it.
+  const launchHint = nextPool.length >= 2 ? null
+    : source.list.length >= 2 ? 'Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or paste a new list.'
+    : parsedEntries.length >= 2 ? 'Your rules leave fewer than 2 entries: loosen them in Entry rules & filters.'
+    : 'Add at least 2 participants to spin the wheel.';
+
   // ── The draw ──────────────────────────────────────────────────────────────
   // Every draw goes through here: the launch button and the wheel's hub,
   // "Spin again from full list", a disqualified winner's replacement. The
@@ -464,9 +470,8 @@ const SocialGiveawayInner = () => {
     const out = new Set(left.map(keyOf));
     const pool = src.list.filter(p => !out.has(keyOf(p.pseudo)));
     if (pool.length < 2) {
-      const text = src.list.length >= 2
-        ? 'Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or paste a new list.'
-        : 'Add at least 2 participants to spin the wheel.';
+      // (the wheel's hub, pressed with too few entries: the launch button's reason, said aloud)
+      const text = launchHint ?? 'Add at least 2 participants to spin the wheel.';
       setNotice(text);
       setAnnouncement(text);
       return;
@@ -651,12 +656,6 @@ const SocialGiveawayInner = () => {
   }, [cleared]);
 
   const platformGuide = detectedPlatform ? PLATFORM_EXPORT_GUIDE[detectedPlatform] : null;
-
-  // Why the launch button cannot be pressed, under it and read with it.
-  const launchHint = nextPool.length >= 2 ? null
-    : source.list.length >= 2 ? 'Fewer than 2 entries are left on the wheel. Use "Spin again from full list" or paste a new list.'
-    : parsedEntries.length >= 2 ? 'Your rules leave fewer than 2 entries: loosen them in Entry rules & filters.'
-    : 'Add at least 2 participants to spin the wheel.';
 
   const launch = (ref: RefObject<HTMLButtonElement>) => (
     <DrawButton
