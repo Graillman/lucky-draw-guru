@@ -1172,7 +1172,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   useEffect(() => {
     if (goneNudge > 0) refillRef.current?.focus({ preventScroll: true });
   }, [goneNudge]);
-  const refillFromWheel = useCallback(() => { refill(); focusLaunch(); }, [refill, focusLaunch]);
+  // (its button leaves with what it resets: the focus goes to the launch button, ready to spin)
+  const refillAndFocus = useCallback(() => { refill(); focusLaunch(); }, [refill, focusLaunch]);
   // (nothing left: the wheel itself, where the message is)
   useEffect(() => { if (ghost) setView('wheel'); }, [ghost]);
   const handleRemoveAndRespin = useCallback(() => {
@@ -1474,7 +1475,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <div className="wp-gone">
                 <div className="wp-gone-card" role="group" aria-labelledby={`${tabsId}-gone`}>
                   <p key={goneNudge} id={`${tabsId}-gone`} className={`wp-gone-title${goneNudge > 0 ? ' is-nudged' : ''}`}>{L.allGone}</p>
-                  <button ref={refillRef} type="button" className="wp-btn is-strong wp-gone-btn" onClick={refillFromWheel} disabled={isSpinning} aria-describedby={`${tabsId}-gone`}>
+                  <button ref={refillRef} type="button" className="wp-btn is-strong wp-gone-btn" onClick={refillAndFocus} disabled={isSpinning} aria-describedby={`${tabsId}-gone`}>
                     <RefreshCw aria-hidden="true" />
                     {L.refill}
                   </button>
@@ -1756,7 +1757,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               <button type="button" onClick={sortList} disabled={isSpinning} title={L.sortAria}><SortIcon /><span>{L.sort}</span></button>
               <button type="button" onClick={clearList} disabled={isSpinning}><Trash2 aria-hidden="true" /><span>{L.clear}</span></button>
               {stockUsed && (
-                <button type="button" className="wp-refill" onClick={refill} disabled={isSpinning}><RefreshCw aria-hidden="true" /><span>{L.refill}</span></button>
+                <button type="button" className="wp-refill" onClick={refillAndFocus} disabled={isSpinning}><RefreshCw aria-hidden="true" /><span>{L.refill}</span></button>
               )}
             </div>
 

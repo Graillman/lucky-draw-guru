@@ -336,9 +336,10 @@ console.log('\n3–4. Spun until one prize runs out; the odds hidden, then shown
   await p.waitForTimeout(300);
   s2 = await panel(p);
   ok(s2.gone && (await rows(p)).every((x) => x.out), 'Undo brings back the state before the reset');
-  await click(p, '.wp-tools .wp-refill');
+  await p.focus('.wp-tools .wp-refill');
+  await p.keyboard.press('Enter');
   await p.waitForTimeout(300);
-  ok(!(await panel(p)).gone, 'the reset is also among the list\'s tools');
+  ok(!(await panel(p)).gone && await p.evaluate(() => document.activeElement?.classList.contains('btn-launch')), 'the reset is also among the list\'s tools; used, it leaves, and the focus goes to the launch button');
   await ctx.close();
 }
 
