@@ -663,6 +663,22 @@ const SocialGiveawayInner = () => {
     />
   );
 
+  // The number of winners (rendered twice, one copy hidden, like the launch button).
+  const winnersRow = (where: 'desk' | 'phone') => (
+    <div className={`gw-opt is-${where}`}>
+      <label htmlFor={id(`winners-${where}`)} className="gw-label">Winners</label>
+      <select
+        id={id(`winners-${where}`)}
+        value={winnersCount}
+        onChange={e => setWinnersCount(Number(e.target.value))}
+        disabled={isSpinning}
+        className="gw-input gw-select is-small"
+      >
+        {[1, 2, 3, 4, 5, 10].map(n => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </div>
+  );
+
   const removedTotal = parsedEntries.length - filteredEntries.length;
   const removedWhy = [
     removed.dupes > 0 && (filters.allowMultipleEntries
@@ -764,7 +780,7 @@ const SocialGiveawayInner = () => {
                 </p>
               ))}
               <p className="gw-stamp-rng">
-                RNG: <code>window.crypto.getRandomValues()</code> — open DevTools → Network during the next spin, you'll see zero outgoing requests for the draw itself.
+                RNG: <code>window.<wbr />crypto.<wbr />getRandomValues()</code> — open DevTools → Network during the next spin, you'll see zero outgoing requests for the draw itself.
               </p>
             </div>
 
@@ -772,7 +788,7 @@ const SocialGiveawayInner = () => {
             {d.winners.length > 0 && (
               <details ref={(el) => { previewRefs.current[where] = el; }} className="gw-preview">
                 <summary>
-                  <span>Preview the announcement text</span>
+                  <span>Preview the announcement</span>
                   <ChevronDown aria-hidden="true" />
                 </summary>
                 <pre>{announcementText}</pre>
@@ -806,10 +822,11 @@ const SocialGiveawayInner = () => {
             title="Copy announcement post"
           >
             {copied === 'ok' ? <Check aria-hidden="true" /> : copied === 'error' ? <X aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            {/* (as wide as "Copy announcement" or "Copy" and "Copied": its neighbours do not move when it says so) */}
             <span className="gw-swap">
               <span>{copied === 'ok' ? 'Copied' : copied === 'error' ? "Couldn't copy" : <><span className="gw-long">Copy announcement</span><span className="gw-short">Copy</span></>}</span>
               <i aria-hidden="true"><span className="gw-long">Copy announcement</span><span className="gw-short">Copy</span></i>
-              <i aria-hidden="true">Couldn't copy</i>
+              <i aria-hidden="true">Copied</i>
             </span>
           </button>
           <button type="button" onClick={downloadCsv} aria-label="Download the results (.csv)" title="Download the results (.csv)">
@@ -889,7 +906,10 @@ const SocialGiveawayInner = () => {
           <div className="ws-panel-body gw-body">
             {/* The list: it takes the room the panel has */}
             <div className="ws-fill gw-paste">
-              <label htmlFor={id('entries')} className="gw-label">Paste your participants</label>
+              <div className="gw-paste-top">
+                <label htmlFor={id('entries')} className="gw-label">Paste your participants</label>
+                {hasInput && <button type="button" onClick={() => setRawInput('')} disabled={isSpinning} className="gw-clear">Clear all</button>}
+              </div>
               <p id={id('entries-hint')} className="gw-hint">
                 From <strong>Google Sheets</strong>, Excel, Word, or comments copied from any social network
               </p>
@@ -908,16 +928,11 @@ const SocialGiveawayInner = () => {
             {/* What came in, what the rules took out, what is on the wheel */}
             {hasInput && (
               <div className="gw-count">
-                <p className="gw-count-line">
-                  <span><b>{parsedEntries.length}</b> participant{parsedEntries.length !== 1 ? 's' : ''} detected</span>
-                  <button type="button" onClick={() => setRawInput('')} disabled={isSpinning} className="gw-clear">Clear all</button>
+                <p className="gw-funnel">
+                  <b>{parsedEntries.length}</b> participant{parsedEntries.length !== 1 ? 's' : ''} detected
+                  {parsedEntries.length > 0 && <>, <b>{filteredEntries.length}</b> on the wheel after your rules</>}
+                  {removedTotal > 0 && <span className="gw-funnel-why"> ({removedTotal} removed: {removedWhy})</span>}
                 </p>
-                {parsedEntries.length > 0 && (
-                  <p className="gw-funnel">
-                    <b>{filteredEntries.length}</b> on the wheel after your rules
-                    {removedTotal > 0 && <> · {removedTotal} removed: {removedWhy}</>}
-                  </p>
-                )}
                 {/* What the bot filter set aside, with a way to put an account back. */}
                 {filters.excludeBots && botRemoved.length > 0 && (
                   <details className="gw-bots">
@@ -955,7 +970,7 @@ const SocialGiveawayInner = () => {
             {/* URL input — paste a post link to get platform-specific export instructions */}
             <div className="gw-field">
               <label htmlFor={id('link')} className="gw-label">
-                Or paste the link to your post / live stream
+                Link to your post or live stream <span className="gw-optional">(optional)</span>
               </label>
               <input
                 id={id('link')}
@@ -967,7 +982,7 @@ const SocialGiveawayInner = () => {
                 className="gw-input"
               />
               <p id={id('link-hint')} className="gw-hint">
-                Instagram, TikTok, YouTube, Twitter/X, Facebook, Twitch, Discord…
+                Instagram, TikTok, YouTube, X, Facebook, Twitch or Discord: get the steps to copy its comments.
               </p>
               {platformGuide && (
                 <div className="gw-guide">
@@ -996,12 +1011,15 @@ const SocialGiveawayInner = () => {
                 aria-controls={id('filters')}
                 className="gw-rules-toggle"
               >
-                <span className="gw-rules-name">Entry rules &amp; filters</span>
-                {activeFiltersCount > 0 ? (
-                  <span className="gw-badge is-on">{activeFiltersCount} active rule{activeFiltersCount > 1 ? 's' : ''}</span>
-                ) : (
-                  <span className="gw-badge">Optional</span>
-                )}
+                {/* (the name on one line; in a narrow panel the mark goes under it) */}
+                <span className="gw-rules-name">
+                  <span>Entry rules &amp; filters</span>
+                  {activeFiltersCount > 0 ? (
+                    <span className="gw-badge is-on">{activeFiltersCount} active rule{activeFiltersCount > 1 ? 's' : ''}</span>
+                  ) : (
+                    <span className="gw-badge">Optional</span>
+                  )}
+                </span>
                 <ChevronDown aria-hidden="true" />
               </button>
 
@@ -1092,25 +1110,15 @@ const SocialGiveawayInner = () => {
               )}
             </div>
 
-            {/* The number of winners, right above the launch button */}
-            <div className="gw-opt">
-              <label htmlFor={id('winners')} className="gw-label">Winners</label>
-              <select
-                id={id('winners')}
-                value={winnersCount}
-                onChange={e => setWinnersCount(Number(e.target.value))}
-                disabled={isSpinning}
-                className="gw-input gw-select is-small"
-              >
-                {[1, 2, 3, 4, 5, 10].map(n => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </div>
-
-            {/* Phones and tablets: the wheel is above the list; this goes back to it and spins */}
+            {/* Phones and tablets: the number of winners, then back to the wheel to spin
+                (the wheel is above the list; on a computer both are in the panel's foot) */}
+            {winnersRow('phone')}
             <button type="button" className="gw-spin" onClick={handleDraw} disabled={isSpinning || nextPool.length < 2}>Spin the wheel</button>
           </div>
 
+          {/* The number of winners, right above the launch button: always in view */}
           <div className="ws-panel-foot is-desk-only">
+            {winnersRow('desk')}
             <div className="ws-launch-desk">{launch(launchDeskRef)}</div>
           </div>
         </aside>
