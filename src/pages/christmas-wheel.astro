@@ -1,0 +1,159 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+
+// The English twin of /roue-de-noel: a wheel for Christmas Eve and Christmas Day
+// (dares, family games, who opens the first present), with lists ready to paste.
+const title = "Christmas Wheel Spinner: Dares, Games and Gift Draws";
+const description = "Spin the Christmas wheel: party dares, family games, who opens the first present. Free, no sign-up, full screen on the TV for the whole table.";
+const canonical = "/christmas-wheel";
+
+// What the wheel opens with: Christmas dares that work for every age.
+const defaultParticipants = [
+  { pseudo: "🎤 Sing a carol", weight: 1 },
+  { pseudo: "🎅 Do your best Santa", weight: 1 },
+  { pseudo: "🎬 Act out a movie", weight: 1 },
+  { pseudo: "🎁 Guess a present", weight: 1 },
+  { pseudo: "💬 Your best Christmas", weight: 1 },
+  { pseudo: "🧝 Talk like an elf", weight: 1 },
+  { pseudo: "⭐ Compliment everyone", weight: 1 },
+  { pseudo: "❄️ Merry Xmas in 3 languages", weight: 1 },
+  { pseudo: "🍪 Serve dessert", weight: 1 },
+  { pseudo: "🔔 Joker", weight: 1 },
+];
+// Red, pine, gold, burgundy, deep green: the colours of a festive table.
+const COLORS = ["#c8102e", "#15803d", "#e0a526", "#7f1d1d", "#14532d"];
+
+const STEPS = [
+  { title: "Pick the list", text: "The wheel opens with ten Christmas dares. Keep them, or swap in your names, games or ideas: one line per slice." },
+  { title: "Spin", text: "Click the wheel or press Space. On a phone, a swipe does it. In full screen, the whole table can follow it on the TV." },
+  { title: "Next player", text: "“Spin Again” for the next player, or “Remove & Re-spin” so that a dare comes up only once in the evening." },
+];
+
+// Lists to paste into the wheel (one line per slice).
+const LISTS = [
+  { title: "Who opens the first present?", text: "Type everyone's name, one per line, and spin: the winner opens first. Use “Remove & Re-spin” and the wheel gives the whole order." },
+  { title: "Christmas games for the family", text: "Christmas song quiz, Christmas movie charades, Christmas trivia, Christmas Pictionary, “Who am I?”, a present treasure hunt." },
+  { title: "Christmas movie tonight", text: "Home Alone; The Polar Express; How the Grinch Stole Christmas; Elf; Love Actually; The Muppet Christmas Carol; The Nightmare Before Christmas; Klaus." },
+  { title: "Christmas dinner chores", text: "Set the table, pour the drinks, carve, clear the table, wash up, take out the trash. The wheel decides; nobody argues." },
+  { title: "Advent challenge", text: "One challenge a day until the 24th: write a card, call a grandparent, bake cookies, decorate a window, buy someone a coffee, clear a shelf to give away." },
+];
+
+const FAQ = [
+  {
+    q: "How do I make a Christmas wheel?",
+    a: "The wheel on this page is ready: it opens with ten Christmas dares. To make your own, clear the list and type your slices, one per line: names, games, movies. Click the wheel or press Space to spin. Your list stays saved in your browser.",
+  },
+  {
+    q: "What are good Christmas dares for the family?",
+    a: "Dares that get a laugh without embarrassing anyone: sing a carol, do your best Santa, act out a Christmas movie, tell your best Christmas, talk like an elf for a minute, compliment everyone at the table. Keep a “Joker” slice for anyone who would rather skip.",
+  },
+  {
+    q: "How do we decide who opens the first present?",
+    a: "Put everyone's name on the wheel and spin: the winner opens first. Then “Remove & Re-spin”: the wheel takes that name out and picks the next one, down to the last. Everyone sees the draw, so nobody can cheat.",
+  },
+  {
+    q: "Can I show the wheel on the TV?",
+    a: "Yes. Open the page on a computer connected to the TV, or cast your phone's screen, and go full screen: the wheel fills the screen and the whole table can follow the spin.",
+  },
+  {
+    q: "Can I run a Secret Santa with this wheel?",
+    a: "A wheel shows the result to everyone, and a Secret Santa has to stay secret: use the <a class=\"link-ink\" href=\"/secret-santa-generator\">Secret Santa generator</a> instead. Each person gets a private link that shows only the name they drew, with no account and no email.",
+  },
+  {
+    q: "Is the Christmas wheel really random?",
+    a: "Yes. Every slice has the same chance, and the draw uses crypto.getRandomValues(), your browser's cryptographic generator. To give some prizes better odds than others, as in a Christmas raffle, use the <a class=\"link-ink\" href=\"/weighted-random-picker\">wheel with percentages</a>.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/christmas-wheel#app",
+      "name": "Christmas Wheel Spinner",
+      "url": "https://realwheelpicker.com/christmas-wheel",
+      "description": description,
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (web browser)",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://realwheelpicker.com" },
+        { "@type": "ListItem", "position": 2, "name": "Christmas Wheel", "item": "https://realwheelpicker.com/christmas-wheel" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={jsonLd}
+  hreflangLinks={[
+    { hreflang: 'en',       href: 'https://realwheelpicker.com/christmas-wheel' },
+    { hreflang: 'fr',       href: 'https://realwheelpicker.com/roue-de-noel' },
+    { hreflang: 'x-default', href: 'https://realwheelpicker.com/christmas-wheel' },
+  ]}
+>
+  <div class="relative min-h-screen overflow-hidden">
+    <div class="relative z-10">
+      <HeaderIsland client:load />
+      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+
+        <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+          <a href="/" class="hover:text-primary transition-colors">Home</a>
+          <span>/</span>
+          <span class="text-foreground">Christmas Wheel</span>
+        </nav>
+
+        <section class="page-hero">
+          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">Christmas Wheel Spinner</h1>
+          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+            Christmas dares, family games, who opens the first present: give the wheel a spin. Free, no sign-up.
+          </p>
+        </section>
+
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={COLORS} board="themed" client:load />
+
+        <Bands>
+          <BandSteps title="How to play" steps={STEPS} />
+          <BandFacts title="Lists ready for the holidays" lede="Copy a list into the wheel, one line per slice." layout="list" tint="gold" items={LISTS} />
+          <BandFaq title="Frequently asked questions" items={FAQ} />
+          <BandLinks
+            title="For Christmas, on this site"
+            tint="blue"
+            links={[
+              { href: "/secret-santa-generator", title: "Secret Santa generator", desc: "One private link per person, exclusions, gift ideas by budget." },
+              { href: "/weighted-random-picker", title: "Wheel with percentages", desc: "A Christmas raffle: some prizes rarer than others, in limited quantities." },
+              { href: "/truth-or-dare-wheel", title: "Truth or dare wheel", desc: "Questions and dares for the end of the evening." },
+              { href: "/", title: "Spin the wheel", desc: "The main wheel: your names, one click, one winner." },
+            ]}
+          />
+        </Bands>
+      </main>
+      <GlobalFooterIsland client:idle />
+    </div>
+  </div>
+</Layout>

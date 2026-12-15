@@ -1,0 +1,162 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import SimpleWheelIsland from '@/components/SimpleWheelIsland';
+// (the board left of the wheel: components/WorkBoard.tsx)
+import '@/styles/workspace.css';
+import Bands from '@/components/bands/Bands.astro';
+import BandSteps from '@/components/bands/BandSteps.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+
+// « roue de noël en ligne » : en décembre 2026, Google ne montre en tête que des
+// roues de quiz scolaires, de petits sites et des boutiques. Une page qui sert
+// vraiment le réveillon (gages, jeux, qui ouvre son cadeau en premier) a sa place.
+const title = "Roue de Noël en ligne : gages, jeux et tirages en famille";
+const description = "Faites tourner la roue de Noël : gages pour le réveillon, jeux en famille, qui ouvre son cadeau en premier. Gratuite, sans inscription, aussi sur la télé.";
+const canonical = "/roue-de-noel";
+const locale = "fr_FR";
+
+// Ce que la roue propose à l'ouverture : des gages de réveillon, pour tous les âges.
+const defaultParticipants = [
+  { pseudo: "🎤 Un chant de Noël", weight: 1 },
+  { pseudo: "🎅 Imiter le Père Noël", weight: 1 },
+  { pseudo: "🎬 Mimer un film", weight: 1 },
+  { pseudo: "🎁 Deviner un cadeau", weight: 1 },
+  { pseudo: "💬 Son plus beau Noël", weight: 1 },
+  { pseudo: "🧝 Parler comme un lutin", weight: 1 },
+  { pseudo: "⭐ Un compliment à chacun", weight: 1 },
+  { pseudo: "❄️ Joyeux Noël en 3 langues", weight: 1 },
+  { pseudo: "🍪 Servir le dessert", weight: 1 },
+  { pseudo: "🔔 Joker", weight: 1 },
+];
+// Rouge, sapin, or, bordeaux, vert profond : les couleurs d'une table de fête.
+const COLORS = ["#c8102e", "#15803d", "#e0a526", "#7f1d1d", "#14532d"];
+
+const STEPS = [
+  { title: "Choisissez la liste", text: "La roue s'ouvre sur dix gages de réveillon. Gardez-les, ou remplacez-les par vos prénoms, vos jeux ou vos idées : une ligne par case." },
+  { title: "Faites tourner", text: "Un clic sur la roue, ou la barre d'espace. Sur téléphone, un geste suffit. En plein écran, toute la tablée suit sur la télé." },
+  { title: "Le joueur suivant", text: "« Relancer » pour le joueur suivant, ou « Retirer et relancer » pour qu'un gage ne sorte qu'une fois dans la soirée." },
+];
+
+// Des listes à coller dans la roue (une ligne par case).
+const LISTS = [
+  { title: "Qui ouvre son cadeau en premier ?", text: "Écrivez les prénoms de la famille, un par ligne, et faites tourner : le gagnant ouvre le premier. Avec « Retirer et relancer », la roue donne tout l'ordre de passage." },
+  { title: "Jeux de Noël en famille", text: "Blind test de chants de Noël, mime de films de Noël, quiz de Noël, Pictionary de Noël, « Devine qui je suis », chasse au trésor des cadeaux." },
+  { title: "Film de Noël ce soir", text: "Maman, j'ai raté l'avion ; Le Pôle Express ; Le Grinch ; Elfe ; Love Actually ; Le Père Noël est une ordure ; L'Étrange Noël de Monsieur Jack ; Klaus." },
+  { title: "Corvées du réveillon", text: "Mettre la table, servir l'apéritif, découper la bûche, débarrasser, faire la vaisselle, sortir les poubelles. La roue tranche, personne ne discute." },
+  { title: "Défi de l'Avent", text: "Un défi par jour jusqu'au 24 : écrire une carte, appeler un grand-parent, faire des biscuits, décorer une fenêtre, offrir un café, ranger un placard pour donner." },
+];
+
+const FAQ = [
+  {
+    q: "Comment faire une roue de Noël ?",
+    a: "La roue de cette page est prête : elle s'ouvre sur dix gages de réveillon. Pour la vôtre, effacez la liste et écrivez vos cases, une par ligne : des prénoms, des jeux, des films. Cliquez sur la roue ou appuyez sur la barre d'espace pour la lancer. Votre liste reste enregistrée dans votre navigateur.",
+  },
+  {
+    q: "Quels gages de Noël proposer en famille ?",
+    a: "Des gages qui font rire sans mettre personne mal à l'aise : chanter un chant de Noël, imiter le Père Noël, mimer un film de Noël, raconter son plus beau Noël, parler comme un lutin pendant une minute, faire un compliment à chacun. Gardez une case « Joker » pour ceux qui préfèrent passer.",
+  },
+  {
+    q: "Comment décider qui ouvre son cadeau en premier ?",
+    a: "Écrivez les prénoms de tous dans la roue et faites-la tourner : le gagnant ouvre le premier. Puis « Retirer et relancer » : la roue enlève le nom sorti et désigne le suivant, jusqu'au dernier. Tout le monde voit le tirage, personne ne peut tricher.",
+  },
+  {
+    q: "Peut-on afficher la roue sur la télé ?",
+    a: "Oui. Ouvrez la page sur l'ordinateur relié à la télé, ou partagez l'écran du téléphone, et passez en plein écran : la roue occupe tout l'écran et la tablée suit le tirage de loin.",
+  },
+  {
+    q: "Peut-on organiser un Secret Santa avec cette roue ?",
+    a: "Une roue montre le résultat à tout le monde : pour un Secret Santa, où chacun doit garder le secret, utilisez plutôt le <a class=\"link-ink\" href=\"/secret-santa-tirage-au-sort\">tirage au sort Secret Santa</a>. Chacun reçoit un lien privé qui ne montre que le nom qu'il a tiré, sans compte ni e-mail.",
+  },
+  {
+    q: "La roue de Noël tire-t-elle vraiment au hasard ?",
+    a: "Oui. Chaque case a la même chance, et le tirage utilise crypto.getRandomValues(), le générateur cryptographique de votre navigateur. Pour donner plus de chances à certains lots, comme pour une tombola, prenez la <a class=\"link-ink\" href=\"/tirage-au-sort-pondere\">roue avec pourcentage</a>.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://realwheelpicker.com/roue-de-noel#app",
+      "name": "Roue de Noël",
+      "url": "https://realwheelpicker.com/roue-de-noel",
+      "description": description,
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (web browser)",
+      "isAccessibleForFree": true,
+      "inLanguage": "fr",
+      "publisher": { "@type": "Organization", "@id": "https://realwheelpicker.com/#organization", "name": "Real Wheel Picker", "url": "https://realwheelpicker.com" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": FAQ.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://realwheelpicker.com/tirage-au-sort" },
+        { "@type": "ListItem", "position": 2, "name": "Roue de Noël", "item": "https://realwheelpicker.com/roue-de-noel" },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  locale={locale}
+  jsonLd={jsonLd}
+  hreflangLinks={[
+    { hreflang: 'en',       href: 'https://realwheelpicker.com/christmas-wheel' },
+    { hreflang: 'fr',       href: 'https://realwheelpicker.com/roue-de-noel' },
+    { hreflang: 'x-default', href: 'https://realwheelpicker.com/christmas-wheel' },
+  ]}
+>
+  <div class="relative min-h-screen overflow-hidden">
+    <div class="relative z-10">
+      <HeaderIsland client:load lang="fr" />
+      <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
+
+        <nav aria-label="fil d'Ariane" class="text-xs text-muted-foreground flex gap-1">
+          <a href="/tirage-au-sort" class="hover:text-primary transition-colors">Accueil</a>
+          <span>/</span>
+          <span class="text-foreground">Roue de Noël</span>
+        </nav>
+
+        <section class="page-hero">
+          <h1 class="text-2xl md:text-4xl font-bold text-foreground leading-tight">Roue de Noël en ligne</h1>
+          <p class="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+            Gages du réveillon, jeux en famille, qui ouvre son cadeau en premier : faites tourner la roue. Gratuite, sans inscription.
+          </p>
+        </section>
+
+        <SimpleWheelIsland defaultParticipants={defaultParticipants} colors={COLORS} board="themed" client:load lang="fr" />
+
+        <Bands>
+          <BandSteps title="Comment jouer" steps={STEPS} />
+          <BandFacts title="Des listes prêtes pour les fêtes" lede="Copiez une liste dans la roue, une ligne par case." layout="list" tint="gold" items={LISTS} />
+          <BandFaq title="Questions fréquentes" items={FAQ} />
+          <BandLinks
+            title="Pour Noël, sur le site"
+            tint="blue"
+            links={[
+              { href: "/secret-santa-tirage-au-sort", title: "Tirage au sort Secret Santa", desc: "Un lien privé par personne, exclusions, idées cadeaux par budget." },
+              { href: "/tirage-au-sort-pondere", title: "Roue avec pourcentage", desc: "La tombola de Noël : des lots plus rares que d'autres, en quantités limitées." },
+              { href: "/action-ou-verite", title: "Action ou vérité", desc: "La bouteille et ses questions, pour la fin de soirée." },
+              { href: "/tirage-au-sort", title: "Tirage au sort en ligne", desc: "La roue de base : vos noms, un clic, un gagnant." },
+            ]}
+          />
+        </Bands>
+      </main>
+      <GlobalFooterIsland client:idle lang="fr" />
+    </div>
+  </div>
+</Layout>
