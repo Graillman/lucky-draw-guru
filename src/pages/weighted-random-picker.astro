@@ -41,7 +41,7 @@ const FAQ = [
     a: "Yes. Set “Winners to draw” to any number from 1 to the number of entries. Each winner leaves the pool and the chances of the others are recalculated in proportion before the next pick, so no entry wins twice in the same draw — standard weighted sampling without replacement. With “Limited quantities” on, a prize can come up again as long as some are left.",
   },
   {
-    q: "What is a weighted random picker and how is it different from a normal random picker?",
+    q: "What is a weighted wheel (or weighted random picker), and how is it different from a normal one?",
     a: "A weighted random picker gives each entry its own chance instead of equal odds for everyone. Here you type that chance as a percentage: with Alice at 75% and Bob at 25%, Alice wins three draws out of four on average, where a standard random picker gives both 50%. It is the right tool for raffles where some people hold more tickets, prize wheels with a rare jackpot, loyalty rewards, or any draw where some participants earned extra entries.",
   },
   {
@@ -194,6 +194,10 @@ const USES = [
     title: "Workload distribution",
     text: "Someone has half the workload this week? Give them 20% where the others have 10%. Just finished a heavy project? 5%. Spin to hand out extra tasks fairly, without a spreadsheet.",
   },
+  {
+    title: "Weighted random number generator",
+    text: "Type numbers instead of names (1, 2, 3…) with a percentage each, and the wheel becomes a weighted random number generator: loot tables, uneven dice, or a class game where some numbers should come up more often.",
+  },
 ];
 
 // What this picker does (nothing about other tools).
@@ -269,7 +273,7 @@ const ALGORITHM = [
             Weighted Random Picker
           </h1>
           <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
-            A probability wheel with custom odds for every entry, drawn with your browser's cryptographic generator. Free, no signup.
+            The weighted wheel spinner: give every entry its own percentage, then spin. Drawn with your browser's cryptographic generator. Free, no signup.
           </p>
         </section>
 
@@ -317,6 +321,14 @@ const ALGORITHM = [
             <li>Verdict: the results match the chances</li>
           </ul>
         </BandText>
+        <BandText
+          id="margins"
+          title="How close should the results be?"
+          paragraphs={[
+            "Chance has a margin. In 95 series out of 100, each entry's observed share stays within these limits of its percentage (worst case, an entry at 50%): ±9.8 points over 100 draws, ±3.1 points over 1,000 draws, ±1 point over 10,000 draws. The smaller the percentage, the tighter the margin: an entry at 10% stays within ±0.6 points over 10,000 draws.",
+            "Over a few spins, luck dominates. An entry at 10% wins at least once in 10 spins 65% of the time, and twice in a row once in 100. A short streak is not a sign of a rigged wheel; a gap that lasts over thousands of draws would be, and that is exactly what the 10,000-draw test checks.",
+          ]}
+        />
         <BandSteps
           title="The algorithm — inverse cumulative distribution sampling"
           lede="Weighted random selection has several valid algorithms. We use inverse-CDF sampling because it is exact when the underlying generator is uniform, and it needs only one random number per draw."
