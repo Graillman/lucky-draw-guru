@@ -283,6 +283,14 @@ const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${hre
             {VERIFY_ROWS.map((row) => <li>{row}</li>)}
           </ul>
         </BandText>
+        <BandText
+          id="marges"
+          title={"Quel écart attendre entre les pourcentages et les résultats ?"}
+          paragraphs={[
+            "Le hasard a une marge. Dans 95 séries sur 100, la part observée de chaque nom reste dans ces limites autour de son pourcentage (pire cas, un nom à 50 %) : ±9,8 points sur 100 tirages, ±3,1 points sur 1 000 tirages, ±1 point sur 10 000 tirages. Plus le pourcentage est petit, plus la marge est serrée : un nom à 10 % reste à ±0,6 point sur 10 000 tirages.",
+            "Sur quelques tours, la chance l'emporte : un nom à 10 % sort au moins une fois en 10 tours dans 65 % des cas, et deux fois de suite une fois sur 100. Une petite série n'est donc pas la preuve d'une roue truquée ; un écart qui dure sur des milliers de tirages le serait, et c'est exactement ce que vérifie le test des 10 000 tirages.",
+          ]}
+        />
         <BandFaq title="Questions fréquentes" items={FAQ}>
           {/* the other questions, folded: one line that opens the list (as on the Secret Santa pages) */}
           <details class="faq-more">
