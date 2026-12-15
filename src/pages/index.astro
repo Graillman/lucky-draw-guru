@@ -109,18 +109,24 @@ const jsonLd = {
       "url": "https://realwheelpicker.com",
       "description": "Free online spin the wheel and random picker. Cryptographically secure randomness for giveaways, classrooms, teams and more.",
       "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "All",
+      "operatingSystem": "Any (web browser)",
       "isAccessibleForFree": true,
+      "inLanguage": "en",
       "publisher": { "@id": "https://realwheelpicker.com/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      // Each item is something a tool of the site does today (see public/llms.txt).
       "featureList": [
-        "Cryptographically secure random selection",
-        "Weighted draws — custom probabilities per entry",
-        "Multi-winner draws without replacement",
-        "Giveaway mode for Instagram, TikTok, Discord",
-        "50+ pre-built wheel presets",
-        "No signup required",
-        "Mobile and desktop"
+        "Draws made in the browser with crypto.getRandomValues()",
+        "Several winners per spin, without repeats",
+        "Percentage wheel with limited quantities per prize",
+        "Classes remembered on the device, with fair turns and absences",
+        "Giveaway pickers that read pasted comments and draw backups",
+        "Secret Santa with one private link per person",
+        "The result as a 1080×1350 image",
+        "Results listed with their time, downloadable as CSV",
+        "Official draws sealed before the spin, with a certificate",
+        "50+ ready-made wheels",
+        "22 languages, no account"
       ],
     },
     {
@@ -206,7 +212,7 @@ const jsonLd = {
         items={principles}
       >
         <p>
-          Prefer to check rather than believe? <a class="link-ink" href="/weighted-random-picker">Run 10,000 simulated spins</a> and compare the results with the expected odds, or use the <a class="link-ink" href="/wheel-spinner-for-presentations">presentation wheel</a>: it shows a fingerprint of each draw before the spin, so anyone can verify the result afterwards. The method, step by step: <a class="link-ink" href="/how-the-wheel-works">how the wheel picks a winner</a>.
+          Prefer to check rather than believe? <a class="link-ink" href="/weighted-random-picker">Run 10,000 simulated spins</a> and compare the results with the expected odds, or use the <a class="link-ink" href="/wheel-spinner-for-presentations">presentation wheel</a>: it shows a fingerprint of each draw before the spin, so anyone can verify the result afterwards. The method, step by step: <a class="link-ink" href="/how-the-wheel-works">how the wheel picks a winner</a>. Next to Wheel of Names and Picker Wheel: <a class="link-ink" href="/wheel-of-names-alternative">an honest comparison</a>.
         </p>
       </BandFacts>
 

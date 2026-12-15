@@ -1,0 +1,175 @@
+---
+// The comparison of three wheels in one language (texts and sources:
+// data/comparePages.ts). A page to read, in the guides' design: the painted
+// title and the answer in two lines, then the bands: the table, when to choose
+// this site, what the two others do better, the questions, how the page was
+// made, the tools it names. No tool on the page: each case links to its own.
+// Same structure in every language; the pages of the cluster name each other.
+import Layout from '@/layouts/Layout.astro';
+import HeaderIsland from '@/components/HeaderIsland';
+import GlobalFooterIsland from '@/components/GlobalFooterIsland';
+import Bands from '@/components/bands/Bands.astro';
+import BandFacts from '@/components/bands/BandFacts.astro';
+import BandFaq from '@/components/bands/BandFaq.astro';
+import BandLinks from '@/components/bands/BandLinks.astro';
+import { COMPARE_PAGES, SOURCES, compareHreflang, type CompareLang, type Cell } from '@/data/comparePages';
+import { homePath } from '@/i18n/nav';
+import '@/styles/compare.css';
+
+interface Props { lang: CompareLang }
+const { lang } = Astro.props;
+const page = COMPARE_PAGES[lang];
+const SITE = 'https://realwheelpicker.com';
+const url = `${SITE}${page.path}`;
+const home = homePath(lang);
+const homeUrl = home === '/' ? `${SITE}/` : `${SITE}${home}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#page`,
+      "url": url,
+      "name": page.h1,
+      "description": page.description,
+      "inLanguage": page.hreflang,
+      "dateModified": "2026-12-14",
+      "isPartOf": { "@type": "WebSite", "@id": `${SITE}/#website`, "url": `${SITE}/`, "name": "Real Wheel Picker" },
+      "publisher": { "@type": "Organization", "@id": `${SITE}/#organization`, "name": "Real Wheel Picker", "url": `${SITE}/` },
+      "mentions": [
+        { "@type": "WebSite", "name": "Wheel of Names", "url": SOURCES.WON_HOME },
+        { "@type": "WebSite", "name": "Picker Wheel", "url": SOURCES.PW_HOME },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": page.faq.map(({ q, a }) => ({
+        "@type": "Question",
+        "name": q,
+        "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, `href="${SITE}/`) },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": page.homeLabel, "item": homeUrl },
+        { "@type": "ListItem", "position": 2, "name": page.crumb, "item": url },
+      ],
+    },
+  ],
+};
+
+const cols = [
+  { key: 'us', name: page.cols.us, sub: page.cols.usSub },
+  { key: 'won', name: page.cols.won, sub: page.cols.wonSub },
+  { key: 'pw', name: page.cols.pw, sub: page.cols.pwSub },
+] as const;
+const cellOf = (row: (typeof page.groups)[number]['rows'][number], key: 'us' | 'won' | 'pw'): Cell => row[key];
+---
+
+<Layout
+  title={page.title}
+  description={page.description}
+  canonical={page.path}
+  locale={page.locale}
+  jsonLd={jsonLd}
+  hreflangLinks={compareHreflang()}
+>
+  <div class="min-h-screen" style="background: var(--gradient-bg)">
+    <HeaderIsland client:load lang={lang} />
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-10">
+
+      <nav aria-label="breadcrumb" class="text-xs text-muted-foreground flex gap-1">
+        <a href={home} class="hover:text-foreground transition-colors">{page.homeLabel}</a>
+        <span>/</span>
+        <span class="text-foreground">{page.crumb}</span>
+      </nav>
+
+      <section class="page-hero cmp-hero">
+        <h1>{page.h1}</h1>
+        <p>{page.lede}</p>
+        <dl class="cmp-short">
+          <div>
+            <dt>{page.short.won[0]}</dt>
+            <dd>{page.short.won[1]}</dd>
+          </div>
+          <div class="is-us">
+            <dt>{page.short.us[0]}</dt>
+            <dd>{page.short.us[1]}</dd>
+          </div>
+        </dl>
+        <p class="cmp-cta-row"><a class="cmp-cta" href={page.ctaHref}>{page.cta}<span aria-hidden="true">→</span></a></p>
+        <p class="cmp-disclosure">{page.disclosure}</p>
+      </section>
+
+      <Bands>
+        <section class="band cmp-band" id="table" aria-labelledby="cmp-title">
+          <h2 class="band-title" id="cmp-title">{page.tableTitle}</h2>
+          <p class="band-lede">{page.tableLede}</p>
+          <div class="cmp-wrap">
+            <table class="cmp" role="table">
+              <colgroup>
+                <col class="cmp-c-f" />
+                <col class="cmp-c-us" />
+                <col />
+                <col />
+              </colgroup>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader"><span class="sr-only">{page.cols.feature}</span></th>
+                  {cols.map((c) => (
+                    <th scope="col" role="columnheader" class:list={[c.key === 'us' && 'cmp-us']}>
+                      {c.name}
+                      <span class="cmp-src" set:html={c.sub} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {page.groups.map((g) => (
+                <tbody role="rowgroup">
+                  <tr class="cmp-group" role="row">
+                    <th scope="colgroup" colspan="4" role="columnheader">{g.title}</th>
+                  </tr>
+                  {g.rows.map((r) => (
+                    <tr role="row">
+                      <th scope="row" role="rowheader">{r.f}</th>
+                      {cols.map((c) => {
+                        const cell = cellOf(r, c.key);
+                        return (
+                          <td role="cell" data-label={c.name} class:list={[c.key === 'us' && 'cmp-us']}>
+                            <span class:list={['cmp-v', cell.m !== 'info' && 'has-m']}>
+                              {cell.m !== 'info' && <span class:list={['cmp-m', `is-${cell.m}`]} aria-hidden="true" />}
+                              <span set:html={cell.t} />
+                            </span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+          <p class="band-note cmp-note" set:html={page.tableNote} />
+        </section>
+
+        <BandFacts title={page.chooseTitle} lede={page.chooseLede} items={page.choose} lang={lang} id="choose" />
+        <BandFacts title={page.wonTitle} lede={page.wonLede} items={page.won} lang={lang} id="wheel-of-names" />
+        <BandFacts title={page.pwTitle} lede={page.pwLede} items={page.pw} lang={lang} id="picker-wheel" />
+        <BandFaq title={page.faqTitle} items={page.faq} lang={lang} />
+        <section class="band" id="method" aria-labelledby="cmp-method">
+          <h2 class="band-title" id="cmp-method">{page.methodTitle}</h2>
+          <div class="band-prose">
+            {page.method.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+        <BandLinks title={page.linksTitle} links={page.links} />
+      </Bands>
+
+    </main>
+
+    <GlobalFooterIsland client:idle lang={lang} />
+  </div>
+</Layout>

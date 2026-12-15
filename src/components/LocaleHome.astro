@@ -37,9 +37,11 @@ const jsonLd = {
       url,
       description: p.description,
       applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'All',
+      operatingSystem: 'Any (web browser)',
       isAccessibleForFree: true,
       inLanguage: meta.hreflang ?? lang,
+      // the three facts of the page's "fair draw" section, in its language
+      featureList: p.fair.map(({ t }) => t),
       offers: { '@type': 'Offer', price: '0', priceCurrency: CURRENCY[lang] ?? 'USD' },
     },
     {
