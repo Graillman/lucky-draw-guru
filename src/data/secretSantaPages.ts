@@ -247,7 +247,7 @@ const en: SantaPage = {
     { href: "/templates/gift-idea-wheel", title: "Gift idea wheel", desc: "Gift ideas for any occasion, on a wheel." },
     { href: "/wheel-of-names", title: "Wheel of names", desc: "Pick one person from a list, in front of everyone." },
     { href: "/party-wheel", title: "Party wheel", desc: "Games and dares for the evening itself." },
-    { href: "/yes-no-wheel", title: "Yes or no wheel", desc: "One question, one answer." },
+    { href: "/christmas-wheel", title: "Christmas wheel", desc: "Dares, games and who opens the first present." },
   ],
 };
 
@@ -401,7 +401,7 @@ const fr: SantaPage = {
   links: [
     { href: "/tirage-au-sort", title: "Tirage au sort", desc: "Une liste, un ou plusieurs gagnants." },
     { href: "/roue-des-noms", title: "Roue des noms", desc: "Écrivez les prénoms et lancez la roue." },
-    { href: "/pile-ou-face", title: "Pile ou face", desc: "Une pièce, une chance sur deux." },
+    { href: "/roue-de-noel", title: "Roue de Noël", desc: "Gages, jeux et qui ouvre son cadeau en premier." },
     { href: "/jeu-de-la-bouteille", title: "Jeu de la bouteille", desc: "La bouteille désigne un joueur." },
     { href: "/tirage-au-sort-pondere", title: "Tirage au sort pondéré", desc: "Des chances différentes pour chacun." },
     { href: "/roue-fantasy", title: "Roue fantasy", desc: "Des roues à thème pour vos soirées." },
