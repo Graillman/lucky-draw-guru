@@ -84,6 +84,14 @@ const SANTA: Record<string, ToolLink> = {
   ro: { path: '/mos-craciun-secret', label: 'Secret Santa', subtitle: 'Link privat pentru fiecare', icon: 'santa' },
 };
 
+/** The Christmas wheel (dares and games for the holidays), in English and French. It wears the
+ * Secret Santa's red hat but sits with the games: it is played, not drawn between people. */
+const CHRISTMAS_WHEEL: Record<'en' | 'fr', ToolLink> = {
+  en: { path: '/christmas-wheel', label: 'Christmas wheel', subtitle: 'Holiday dares and games', icon: 'santa' },
+  fr: { path: '/roue-de-noel', label: 'Roue de Noël', subtitle: 'Gages et jeux du réveillon', icon: 'santa' },
+};
+const isSantaPage = (l: ToolLink): boolean => Object.values(SANTA).some((s) => s.path === l.path);
+
 /** The Secret Santa page of a language, if it has one (fourteen languages). */
 export const santaLink = (lang: string): ToolLink | undefined => SANTA[lang];
 
@@ -95,6 +103,7 @@ export const isSantaSeason = (now: Date = new Date()): boolean =>
 export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   en: [
     SANTA.en,
+    CHRISTMAS_WHEEL.en,
     { path: '/random-team-generator', label: 'Team generator', subtitle: 'Even teams in one click', icon: 'teams' },
     { path: '/list-randomizer', label: 'List randomizer', subtitle: 'Shuffle any list', icon: 'order' },
     { path: '/elimination-wheel', label: 'Elimination wheel', subtitle: 'Last name standing wins', icon: 'elimination' },
@@ -104,6 +113,7 @@ export const EXTRA_TOOLS: Record<string, ToolLink[]> = {
   ],
   fr: [
     SANTA.fr,
+    CHRISTMAS_WHEEL.fr,
     { path: '/tirage-au-sort-equipes', label: "Tirage d'équipes", subtitle: 'Des équipes équilibrées', icon: 'teams' },
     { path: '/ordre-de-passage-aleatoire', label: 'Ordre de passage', subtitle: 'Qui passe en premier ?', icon: 'order' },
     { path: '/tirage-au-sort-par-elimination', label: 'Tirage par élimination', subtitle: 'Le dernier restant gagne', icon: 'elimination' },
@@ -269,9 +279,10 @@ export interface ToolGroup { family: ToolFamily; title: string; tools: ToolLink[
 export const toolGroups = (links: ToolLink[], lang: string, santa: boolean): ToolGroup[] => {
   const words = NAV_WORDS[lang] ?? NAV_WORDS.en;
   const families: ToolFamily[] = ['draw', 'decide', 'groups', 'games', 'giveaways'];
-  const family = (l: ToolLink): ToolFamily => (l.icon === 'santa' ? 'groups' : TOOL_FAMILY[l.icon]);
+  // the Secret Santa sits with the groups, the Christmas wheel with the games
+  const family = (l: ToolLink): ToolFamily => (l.icon === 'santa' ? (isSantaPage(l) ? 'groups' : 'games') : TOOL_FAMILY[l.icon]);
   return families
-    .map((f, i) => ({ family: f, title: words.fam[i], tools: links.filter((l) => family(l) === f && !(santa && l.icon === 'santa')) }))
+    .map((f, i) => ({ family: f, title: words.fam[i], tools: links.filter((l) => family(l) === f && !(santa && isSantaPage(l))) }))
     .filter((g) => g.tools.length > 0);
 };
 
