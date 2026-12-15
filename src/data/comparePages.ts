@@ -195,6 +195,7 @@ const en: ComparePageText = {
     { href: '/coin-flip', title: 'Coin flip', desc: '1, 10, 100 or 1,000 coins.' },
     { href: '/wheel-spinner-for-presentations', title: 'Official draw', desc: 'Sealed before the spin, with a certificate.' },
     { href: '/how-the-wheel-works', title: 'How the wheel picks', desc: 'The method, step by step.' },
+    { href: '/best-free-wheel-spinner', title: 'Best free spinning wheels', desc: 'What to check before you spin.' },
   ],
 };
 
