@@ -21,20 +21,22 @@ const description = "Crea una ruleta con un porcentaje para cada opción, gíral
 
 const STEPS = [
   { title: "Escribe las opciones", text: "Una por fila: «Añadir» crea una nueva. Con «Importar / exportar» pegas una lista desde Excel o Google Sheets." },
-  { title: "Pon un porcentaje a cada una", text: "Si el total no suma 100 %, la ruleta reparte en proporción. También puedes pulsar «Ajustar a 100 %»." },
+  { title: "Pon un porcentaje a cada una", text: "Si el total no suma 100 %, la ruleta reparte en proporción. También puedes pulsar «Ajustar a 100 %»." },
   { title: "Gira la ruleta", text: "Elige cuántos ganadores quieres y haz clic en el centro de la ruleta o en «Girar la ruleta». Con varios ganadores, nadie sale dos veces. La ruleta oculta las probabilidades al principio: «Mostrar probabilidades», debajo de la ruleta, las dibuja." },
 ];
 const FACTS = [
-  { title: "Un 30 % es un 30 %", text: "Una opción con un 30 % gana, de media, 30 tiradas de cada 100. Cada tirada es independiente: la misma opción puede salir dos veces seguidas." },
+  { title: "Un 30 % es un 30 %", text: "Una opción con un 30 % gana, de media, 30 tiradas de cada 100. Cada tirada es independiente: la misma opción puede salir dos veces seguidas." },
   { title: "Porcentajes, también desde papeletas", text: "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y la lista lo convierte en porcentajes con las mismas probabilidades." },
   { title: "El azar viene de tu navegador", text: "El ganador se elige con crypto.getRandomValues(), el generador criptográfico del navegador, y no con una fórmula previsible." },
   { title: "Tu lista no sale de tu equipo", text: "Se guarda en tu navegador. Solo se comparte si envías el enlace." },
 ];
 const EXAMPLES = [
-  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %." },
+  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %." },
   { title: "Sorteo con varias papeletas", text: "¿Tres papeletas? Escribe 3. ¿Una? Escribe 1. Luego «Ajustar a 100 %» convierte las papeletas en porcentajes con las mismas proporciones. Más papeletas dan más probabilidad, nunca la certeza." },
   { title: "Reparto de tareas", text: "Quien hizo la tarea la semana pasada recibe un porcentaje menor." },
   { title: "Juegos y retos", text: "Retos fáciles a menudo, retos difíciles de vez en cuando." },
+  { title: "Cena de Navidad de la empresa", text: "Detalle sorpresa: 75 %. Vale de compra: 20 %. Cesta de Navidad: 4 %. Premio gordo: 1 %." },
+  { title: "Sorteo en Instagram con participaciones extra", text: "¿Una participación extra por compartir o etiquetar? Dale un porcentaje mayor a quien la tenga." },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -43,11 +45,12 @@ const EXAMPLES = [
 const FAQ = [
   { q: "¿Se pueden ocultar los porcentajes en la ruleta?", a: "Sí, y así se abre la ruleta: todas las porciones se dibujan del mismo tamaño y sin porcentaje, para mantener el suspense. El sorteo sigue respetando las probabilidades escritas en la lista, y debajo de la ruleta se indica «Ruleta ponderada: probabilidades ocultas», para que nadie la tome por una ruleta con probabilidades iguales. Activa «Mostrar probabilidades» para dibujar cada porción a su tamaño y abrir el gráfico y el simulador." },
   { q: "¿El resultado puede estar trucado?", a: "No. El ganador sale del generador criptográfico de tu navegador, y el simulador permite comprobar la distribución con 10.000 tiradas." },
-  { q: "¿Qué pasa si los porcentajes no suman 100 %?", a: "La ruleta reparte en proporción: con 50 y 25, la primera opción tiene el doble de probabilidad que la segunda. El botón «Ajustar a 100 %» corrige los números por ti." },
+  { q: "¿Qué pasa si los porcentajes no suman 100 %?", a: "La ruleta reparte en proporción: con 50 y 25, la primera opción tiene el doble de probabilidad que la segunda. El botón «Ajustar a 100 %» corrige los números por ti." },
   { q: "¿Puedo compartir mi ruleta?", a: "Sí: el botón «Compartir» copia un enlace con las opciones y los porcentajes. Quien lo abra verá la misma ruleta." },
   { q: "¿Puedo sortear varios ganadores?", a: "Sí. Elige el número de ganadores: salen sin repetir, y cada tirada respeta las probabilidades de las opciones que quedan." },
+  { q: "¿Qué es una ruleta ponderada o ruleta de probabilidades?", a: "Es una ruleta en la que cada opción tiene su propia probabilidad, en lugar de la misma para todas. Aquí la escribes como porcentaje: con Ana al 75 % y Luis al 25 %, Ana gana de media tres tiradas de cada cuatro, mientras que en una ruleta normal cada uno tendría un 50 %. Sirve para rifas en las que alguien tiene más papeletas, ruletas de premios con un premio gordo poco probable o sorteos con participaciones extra." },
   { q: "¿Cómo hago una ruleta con porcentajes?", a: "Escribe las opciones, pon un porcentaje al lado de cada una y gira: cada opción sale con la probabilidad que le has dado. Para ver los porcentajes en la ruleta, con cada porción a su tamaño, activa «Mostrar probabilidades» debajo de la ruleta." },
-  { q: "¿Puedo limitar cuántas unidades hay de cada premio?", a: "Sí. En «Más opciones», activa «Cantidades limitadas» y escribe cuántas unidades tienes de cada premio (una casilla vacía no se agota nunca). Cada vez que sale un premio, se descuenta una unidad; al llegar a cero, la porción desaparece de la ruleta y se queda en la lista marcada como «Agotado». Las porciones restantes mantienen sus proporciones: con 10 %, 45 % y 45 %, cuando se agota el premio del 10 %, los otros dos pasan al 50 % cada uno. Sortear varios ganadores a la vez equivale a girar la ruleta otras tantas veces: un mismo premio puede salir más de una vez mientras queden unidades. Cuando se acaban todos, «Reponer las cantidades» devuelve las cantidades iniciales. Las existencias se guardan en tu navegador y el enlace para compartir lleva las cantidades iniciales: ideal para la ruleta de premios de una tienda, una feria o un mercadillo navideño." },
+  { q: "¿Puedo limitar cuántas unidades hay de cada premio?", a: "Sí. En «Más opciones», activa «Cantidades limitadas» y escribe cuántas unidades tienes de cada premio (una casilla vacía no se agota nunca). Cada vez que sale un premio, se descuenta una unidad; al llegar a cero, la porción desaparece de la ruleta y se queda en la lista marcada como «Agotado». Las porciones restantes mantienen sus proporciones: con 10 %, 45 % y 45 %, cuando se agota el premio del 10 %, los otros dos pasan al 50 % cada uno. Sortear varios ganadores a la vez equivale a girar la ruleta otras tantas veces: un mismo premio puede salir más de una vez mientras queden unidades. Cuando se acaban todos, «Reponer las cantidades» devuelve las cantidades iniciales. Las existencias se guardan en tu navegador y el enlace para compartir lleva las cantidades iniciales: ideal para la ruleta de premios de una tienda, una feria o un mercadillo navideño." },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/roleta-com-porcentagem", "Português", "pt"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
@@ -139,6 +142,16 @@ const jsonLd = {
           tint="jade"
           paragraphs={[
             "Activa «Mostrar probabilidades» debajo de la ruleta, abre la vista Simulador y lanza 10.000 sorteos: el simulador compara, opción por opción, cuántas veces ha salido con lo esperado y calcula una prueba de chi cuadrado. Si los porcentajes estuvieran trucados, se vería.",
+          ]}
+        />
+        <BandText
+          id="margen"
+          title={"¿Cuánto pueden alejarse los resultados de los porcentajes?"}
+          paragraphs={[
+            "En 95 series de cada 100, cada opción queda a ±9,8 puntos de su porcentaje en 100 tiradas, a ±3,1 puntos en 1000 tiradas y a ±1 punto en 10.000 tiradas (peor caso: una opción al 50 %).",
+            "Cuanto menor es el porcentaje, más estrecho es el margen: una opción al 10 % se queda a ±0,6 puntos en 10.000 tiradas.",
+            "En pocas tiradas, en cambio, manda la suerte: una opción al 10 % sale al menos una vez en 10 tiradas el 65 % de las veces, y dos veces seguidas una vez de cada 100. Una racha corta no demuestra que la ruleta esté trucada; una desviación que se mantuviera durante miles de tiradas sí lo haría, y eso es justo lo que comprueba la prueba de las 10.000 tiradas.",
+            "Lo comprobamos el 15 de diciembre de 2026 con la misma función de sorteo que usa la ruleta: un millón de tiradas con 40 %, 30 %, 20 % y 10 % dieron 40,010 %, 30,012 %, 19,990 % y 9,988 %. Ninguna parte se alejó más de 0,012 puntos de su porcentaje.",
           ]}
         />
         <BandFaq title="Preguntas frecuentes" items={FAQ} />

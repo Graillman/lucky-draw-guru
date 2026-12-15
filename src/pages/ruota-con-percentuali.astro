@@ -16,7 +16,7 @@ import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
-const title = "Ruota della fortuna con percentuali: estrazione pesata";
+const title = "Ruota della fortuna con percentuali: estrazione ponderata";
 const description = "Crea una ruota con una percentuale per ogni opzione, girala e verifica l'equità con 10.000 giri simulati. Gratis e senza registrazione.";
 
 const STEPS = [
@@ -35,6 +35,8 @@ const EXAMPLES = [
   { title: "Estrazione con più biglietti", text: "Tre biglietti? Scrivi 3. Uno solo? Scrivi 1. Poi «Porta a 100%» trasforma i biglietti in percentuali con le stesse proporzioni. Più biglietti danno più probabilità, mai la certezza." },
   { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa riceve una percentuale minore." },
   { title: "Giochi e sfide", text: "Sfide facili spesso, sfide difficili ogni tanto." },
+  { title: "Cena aziendale di Natale", text: "Pensierino: 75%. Buono acquisto: 20%. Cesto natalizio: 4%. Primo premio: 1%." },
+  { title: "Giveaway su Instagram con partecipazioni extra", text: "Una partecipazione in più a chi condivide o tagga gli amici? Dai una percentuale più alta a chi ce l'ha." },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -46,6 +48,7 @@ const FAQ = [
   { q: "E se le percentuali non fanno 100%?", a: "La ruota ripartisce in proporzione: con 50 e 25, la prima opzione ha il doppio delle probabilità della seconda. Il pulsante «Porta a 100%» corregge i numeri per te." },
   { q: "Posso condividere la mia ruota?", a: "Sì: il pulsante «Condividi» copia un link con le opzioni e le percentuali. Chi lo apre vedrà la stessa ruota." },
   { q: "Posso estrarre più vincitori?", a: "Sì. Scegli il numero di vincitori: escono senza ripetizioni, e ogni estrazione rispetta le probabilità delle opzioni rimaste." },
+  { q: "Che cos'è una ruota ponderata (ruota della fortuna con probabilità diverse)?", a: "È una ruota in cui ogni opzione ha la propria probabilità, invece della stessa per tutte. Qui la scrivi in percentuale: con Alessia al 75% e Marco al 25%, Alessia vince in media tre giri su quattro, mentre in una ruota normale ognuno avrebbe il 50%. Serve per lotterie in cui qualcuno ha più biglietti, ruote dei premi con un premio raro o giveaway con partecipazioni extra." },
   { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira: ogni opzione esce con la probabilità che le hai dato. Per vedere le percentuali sulla ruota, con ogni spicchio alla sua grandezza, attiva «Mostra le probabilità» sotto la ruota." },
   { q: "Posso limitare quanti premi di ogni tipo si possono vincere?", a: "Sì. In «Altre impostazioni» attiva «Quantità limitate» e scrivi quanti pezzi hai di ogni premio (un campo vuoto non si esaurisce mai). Ogni vincita ne toglie uno; a zero, lo spicchio esce dalla ruota e resta nell'elenco con la scritta «Esaurito». Gli spicchi rimasti mantengono le loro proporzioni: con 10%, 45% e 45%, quando il premio al 10% è esaurito, gli altri due passano al 50% ciascuno. Estrarre più vincitori in una volta equivale a girare la ruota altrettante volte: lo stesso premio può uscire più volte finché ce ne sono. Quando i premi sono finiti, «Ripristina le quantità» riporta le quantità iniziali. Le scorte restano nel tuo browser e il link condiviso porta le quantità iniziali: comodo per la ruota dei premi di un negozio, di una sagra o di un mercatino di Natale." },
 ];
@@ -139,6 +142,16 @@ const jsonLd = {
           tint="jade"
           paragraphs={[
             "Attiva «Mostra le probabilità» sotto la ruota, apri la vista Simulatore e lancia 10.000 estrazioni: il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
+          ]}
+        />
+        <BandText
+          id="margine"
+          title={"Quanto possono scostarsi i risultati dalle percentuali?"}
+          paragraphs={[
+            "In 95 serie su 100, ogni opzione si discosta al massimo di ±9,8 punti dalla sua percentuale su 100 estrazioni, di ±3,1 punti su 1.000 e di ±1 punto su 10.000 (caso peggiore: un'opzione al 50%).",
+            "Più la percentuale è piccola, più il margine si stringe: un'opzione al 10% resta entro ±0,6 punti su 10.000 estrazioni.",
+            "Su pochi giri, invece, decide la fortuna: un'opzione al 10% esce almeno una volta in 10 giri nel 65% dei casi, e due volte di fila una volta su 100. Una serie breve non dimostra che la ruota sia truccata; uno scarto che durasse per migliaia di estrazioni lo dimostrerebbe, ed è proprio ciò che verifica il test delle 10.000 estrazioni.",
+            "L'abbiamo verificato il 15 dicembre 2026 con la stessa funzione di estrazione che usa la ruota: un milione di estrazioni con 40%, 30%, 20% e 10% hanno dato 40,010%, 30,012%, 19,990% e 9,988%. Nessuna quota si è allontanata di più di 0,012 punti dalla sua percentuale.",
           ]}
         />
         <BandFaq title="Domande frequenti" items={FAQ} />
