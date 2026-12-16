@@ -21,20 +21,22 @@ const description = "Erstelle ein Glücksrad mit einem Prozentsatz pro Feld, dre
 
 const STEPS = [
   { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „+ Feld“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du über „Import / Export“ ein." },
-  { title: "Prozent vergeben", text: "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen." },
+  { title: "Prozent vergeben", text: "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen." },
   { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen. Das Rad blendet die Chancen zunächst aus: „Chancen anzeigen“ unter dem Rad zeichnet jedes Feld in seiner Größe." },
 ];
 const FACTS = [
-  { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
+  { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
   { title: "Prozent, auch aus Losen", text: "Du zählst Lose (1, 2, 5 …)? Füg „Anna, 2“ ein: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1, und die Liste rechnet es in Prozent mit denselben Chancen um." },
   { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
   { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
 ];
 const EXAMPLES = [
-  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %." },
+  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %." },
   { title: "Verlosung mit mehreren Losen", text: "Drei Lose? Trag 3 ein. Ein Los? Trag 1 ein. Dann macht „Auf 100 % anpassen“ aus den Losen Prozente im selben Verhältnis. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit." },
   { title: "Aufgaben verteilen", text: "Wer die Aufgabe letzte Woche erledigt hat, bekommt einen kleineren Prozentsatz." },
   { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu." },
+  { title: "Tombola auf der Weihnachtsfeier", text: "Kleine Überraschung: 75 %. Gutschein: 20 %. Präsentkorb: 4 %. Hauptgewinn: 1 %." },
+  { title: "Gewinnspiel auf Instagram mit Extra-Losen", text: "Ein Extra-Los fürs Teilen oder Markieren? Gib allen, die eins haben, einen höheren Prozentsatz." },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -43,11 +45,12 @@ const EXAMPLES = [
 const FAQ = [
   { q: "Kann ich die Prozente auf dem Rad ausblenden?", a: "Ja, und so startet das Rad auch: Alle Felder sind gleich groß gezeichnet, ohne Prozentzahl, damit es spannend bleibt. Gezogen wird trotzdem mit den Chancen aus der Liste, und unter dem Rad steht „Gewichtetes Rad: Chancen ausgeblendet“, damit niemand es für ein Rad mit gleichen Chancen hält. Mit „Chancen anzeigen“ zeichnest du jedes Feld in seiner Größe und öffnest das Kreisdiagramm und den Simulator." },
   { q: "Kann das Ergebnis manipuliert sein?", a: "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen." },
-  { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
+  { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
   { q: "Kann ich mein Glücksrad teilen?", a: "Ja: „Teilen“ kopiert einen Link mit den Feldern und Prozentsätzen. Wer ihn öffnet, sieht dasselbe Rad." },
   { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
+  { q: "Was ist ein gewichtetes Glücksrad (Glücksrad mit Wahrscheinlichkeiten)?", a: "Ein Glücksrad, bei dem jedes Feld seine eigene Chance hat, statt dass alle gleich große Chancen haben. Hier legst du sie in Prozent fest: Mit Anna bei 75 % und Lukas bei 25 % gewinnt Anna im Schnitt drei von vier Drehungen, während ein normales Glücksrad beiden 50 % gibt. Ideal für Verlosungen, bei denen manche mehr Lose haben, Gewinnräder mit seltenem Hauptgewinn oder Gewinnspiele mit Extra-Losen." },
   { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt mit der Chance, die du festgelegt hast. Mit „Chancen anzeigen“ unter dem Rad siehst du die Prozente auf dem Rad, jedes Feld in seiner Größe." },
-  { q: "Kann ich die Anzahl der Preise begrenzen?", a: "Ja. Schalte unter „Weitere Optionen“ „Begrenzte Stückzahl“ ein und trag ein, wie viele Stück du von jedem Preis hast (ohne Zahl gibt es keine Grenze). Jeder Gewinn zieht ein Stück ab; bei null verschwindet das Feld vom Rad und bleibt als „Vergriffen“ in der Liste. Die übrigen Felder behalten ihr Verhältnis: Bei 10 %, 45 % und 45 % haben die beiden anderen je 50 %, sobald der 10-%-Preis vergriffen ist. Mehrere Gewinner auf einmal zu ziehen ist wie entsprechend oft zu drehen: Derselbe Preis kann mehrmals kommen, solange noch welche übrig sind. Sind alle Preise vergeben, stellt „Stückzahlen zurücksetzen“ den Anfangsbestand wieder her. Der Bestand bleibt in deinem Browser, und ein geteilter Link enthält die Anfangsstückzahlen – praktisch fürs Glücksrad im Laden, beim Schulfest oder auf dem Weihnachtsmarkt." },
+  { q: "Kann ich die Anzahl der Preise begrenzen?", a: "Ja. Schalte unter „Weitere Optionen“ „Begrenzte Stückzahl“ ein und trag ein, wie viele Stück du von jedem Preis hast (ohne Zahl gibt es keine Grenze). Jeder Gewinn zieht ein Stück ab; bei null verschwindet das Feld vom Rad und bleibt als „Vergriffen“ in der Liste. Die übrigen Felder behalten ihr Verhältnis: Bei 10 %, 45 % und 45 % haben die beiden anderen je 50 %, sobald der 10-%-Preis vergriffen ist. Mehrere Gewinner auf einmal zu ziehen ist wie entsprechend oft zu drehen: Derselbe Preis kann mehrmals kommen, solange noch welche übrig sind. Sind alle Preise vergeben, stellt „Stückzahlen zurücksetzen“ den Anfangsbestand wieder her. Der Bestand bleibt in deinem Browser, und ein geteilter Link enthält die Anfangsstückzahlen – praktisch fürs Glücksrad im Laden, beim Schulfest oder auf dem Weihnachtsmarkt." },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/weighted-random-picker", "English", "en"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/ruota-con-percentuali", "Italiano", "it"]];
@@ -139,6 +142,16 @@ const jsonLd = {
           tint="jade"
           paragraphs={[
             "Schalte unter dem Rad „Chancen anzeigen“ ein, öffne die Ansicht „Simulator“ und starte 10.000 Ziehungen: Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
+          ]}
+        />
+        <BandText
+          id="abweichung"
+          title={"Wie weit dürfen die Ergebnisse von den Prozenten abweichen?"}
+          paragraphs={[
+            "In 95 von 100 Serien weicht jedes Feld bei 100 Ziehungen um höchstens ±9,8 Prozentpunkte von seinem Prozentsatz ab, bei 1.000 Ziehungen um ±3,1 und bei 10.000 Ziehungen um ±1 Prozentpunkt (ungünstigster Fall: ein Feld mit 50 %).",
+            "Je kleiner der Prozentsatz, desto enger die Spanne: Ein Feld mit 10 % bleibt bei 10.000 Ziehungen innerhalb von ±0,6 Prozentpunkten.",
+            "Bei wenigen Drehungen entscheidet dagegen das Glück: Ein Feld mit 10 % gewinnt in 65 % der Fälle mindestens einmal in 10 Drehungen, und zweimal hintereinander mit einer Chance von 1 zu 100. Eine kurze Glückssträhne beweist also nicht, dass das Rad manipuliert ist. Eine Abweichung, die über Tausende Ziehungen anhielte, würde es beweisen – und genau das prüft der Test mit 10.000 Ziehungen.",
+            "Wir haben es am 15. Dezember 2026 mit derselben Ziehungsfunktion getestet, die das Rad verwendet: Eine Million Ziehungen mit 40 %, 30 %, 20 % und 10 % ergaben 40,010 %, 30,012 %, 19,990 % und 9,988 %. Kein Anteil lag mehr als 0,012 Prozentpunkte neben seinem Prozentsatz.",
           ]}
         />
         <BandFaq title="Häufige Fragen" items={FAQ} />

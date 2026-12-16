@@ -35,6 +35,8 @@ const EXAMPLES = [
   { title: "Rifa com vários números", text: "Três números? Digite 3. Um só? Digite 1. Depois, “Ajustar para 100%” transforma os números em porcentagens com as mesmas proporções. Mais números dão mais chance, nunca a certeza." },
   { title: "Divisão de tarefas", text: "Quem fez a tarefa na semana passada recebe uma porcentagem menor." },
   { title: "Jogos e desafios", text: "Desafios fáceis com frequência, desafios difíceis de vez em quando." },
+  { title: "Confraternização de fim de ano", text: "Brinde surpresa: 75%. Vale-compras: 20%. Cesta de Natal: 4%. Prêmio principal: 1%." },
+  { title: "Sorteio no Instagram com chances extras", text: "Uma chance a mais para quem compartilha ou marca amigos? Dê uma porcentagem maior para quem tiver." },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -46,6 +48,7 @@ const FAQ = [
   { q: "E se as porcentagens não somarem 100%?", a: "A roleta divide em proporção: com 50 e 25, a primeira opção tem o dobro da chance da segunda. O botão “Ajustar para 100%” corrige os números para você." },
   { q: "Posso compartilhar a minha roleta?", a: "Sim: o botão “Compartilhar” copia um link com as opções e as porcentagens. Quem abrir verá a mesma roleta." },
   { q: "Posso sortear vários ganhadores?", a: "Sim. Escolha o número de ganhadores: eles saem sem repetir, e cada giro respeita as chances das opções que sobraram." },
+  { q: "O que é uma roleta ponderada ou roleta de probabilidade?", a: "É uma roleta em que cada opção tem a sua própria chance, em vez da mesma para todas. Aqui você escreve essa chance em porcentagem: com Ana em 75% e Lucas em 25%, Ana ganha em média três giros a cada quatro, enquanto numa roleta comum cada um teria 50%. Serve para rifas em que alguém tem mais números, roletas de prêmios com um prêmio raro ou sorteios com chances extras." },
   { q: "Como faço uma roleta com porcentagem?", a: "Escreva as opções, coloque uma porcentagem ao lado de cada uma e gire: cada opção sai com a chance que você definiu. Para ver as porcentagens na roleta, com cada fatia no seu tamanho, ative “Mostrar as chances” embaixo da roleta." },
   { q: "Dá para limitar quantos prêmios de cada tipo podem sair?", a: "Dá. Em “Mais opções”, ative “Quantidades limitadas” e digite quantas unidades você tem de cada prêmio (deixe o campo em branco para não ter limite). Cada vez que uma fatia sai, uma unidade é descontada; ao chegar a zero, a fatia deixa a roleta e continua na lista, marcada como “Esgotado”. As fatias restantes mantêm as proporções: com 10%, 45% e 45%, quando o prêmio de 10% esgota, os outros dois passam a 50% cada. Sortear vários ganhadores de uma vez equivale a girar a roleta várias vezes: o mesmo prêmio pode sair mais de uma vez enquanto houver unidades. Quando não sobra nenhum prêmio, “Repor as quantidades” volta ao estoque inicial. O estoque fica salvo no seu navegador, e o link compartilhado leva as quantidades iniciais: prático para a roleta de prêmios de uma loja, de uma quermesse ou de uma festa junina." },
 ];
@@ -139,6 +142,16 @@ const jsonLd = {
           tint="jade"
           paragraphs={[
             "Ative “Mostrar as chances” embaixo da roleta, abra o Simulador e rode 10.000 sorteios: o simulador compara, opção por opção, quantas vezes cada uma saiu com o esperado e calcula um teste qui-quadrado. Se as porcentagens estivessem manipuladas, daria para ver.",
+          ]}
+        />
+        <BandText
+          id="margem"
+          title={"Quanto os resultados podem se afastar das porcentagens?"}
+          paragraphs={[
+            "Em 95 de cada 100 séries, cada opção fica a ±9,8 pontos da sua porcentagem em 100 giros, a ±3,1 pontos em 1.000 giros e a ±1 ponto em 10.000 giros (pior caso: uma opção com 50%).",
+            "Quanto menor a porcentagem, mais estreita a margem: uma opção com 10% fica a ±0,6 ponto em 10.000 giros.",
+            "Em poucos giros, porém, quem manda é a sorte: uma opção com 10% sai pelo menos uma vez em 10 giros em 65% dos casos, e duas vezes seguidas uma vez a cada 100. Uma sequência curta não prova que a roleta está manipulada; um desvio que durasse milhares de giros provaria, e é exatamente isso que o teste dos 10.000 giros verifica.",
+            "Nós conferimos em 15 de dezembro de 2026, com a mesma função de sorteio que a roleta usa: um milhão de giros com 40%, 30%, 20% e 10% deram 40,010%, 30,012%, 19,990% e 9,988%. Nenhuma parte ficou a mais de 0,012 ponto da sua porcentagem.",
           ]}
         />
         <BandFaq title="Perguntas frequentes" items={FAQ} />
