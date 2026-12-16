@@ -195,6 +195,7 @@ const GlobalFooterInner = () => {
     { path: '/spin-wheel-widget', label: WIDGET_LINK[language] ?? EXTRA_UI[language]?.footer.widget ?? WIDGET_LINK.en },
     ...(language === 'en' ? [] : localPages),
     ...(COMPARE_LINK[language] ? [{ path: localPath(language, '/wheel-of-names-alternative'), label: COMPARE_LINK[language] }] : []),
+    ...(language === 'en' ? [{ path: '/best-free-wheel-spinner', label: 'Best free wheel spinners' }] : []),
   ].filter(once);
   const local = language === 'en' ? localPages.filter(once) : [];
 
