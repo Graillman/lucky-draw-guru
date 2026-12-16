@@ -2,7 +2,7 @@
 
 > Real Wheel Picker (realwheelpicker.com) is a free online spinning wheel and random picker: a wheel of names, giveaway winner pickers for each social platform, a weighted (percentage) wheel, a no-repeat picker, a coin flip, a yes/no wheel, ready-made wheel templates and guides. Every draw is made in the visitor's browser with crypto.getRandomValues() (the Web Crypto API), not Math.random(). No account is needed.
 
-Updated: 2026-12-14
+Updated: 2026-12-16
 Terms: https://realwheelpicker.com/terms-of-service
 Privacy: https://realwheelpicker.com/privacy-policy
 Contact: https://realwheelpicker.com/contact
@@ -11,7 +11,7 @@ Contact: https://realwheelpicker.com/contact
 
 - Randomness: the result of each spin comes from crypto.getRandomValues(), the cryptographically secure generator built into the browser and seeded by the operating system. The draw takes place in the browser; no server chooses the winner.
 - Method, step by step: https://realwheelpicker.com/how-the-wheel-works (a 32-bit random number becomes the angle where the wheel stops; the name under the pointer wins; further winners are drawn among the names left; official draws show a SHA-256 fingerprint of their seed before the spin).
-- Odds: on a normal wheel every entry has the same chance. The weighted picker shows the exact percentage of each entry and can simulate 10,000 spins to compare the results with the expected odds.
+- Odds: on a normal wheel every entry has the same chance. The weighted picker shows the exact percentage of each entry and can simulate 10,000 spins to compare the results with the expected odds. Checked on 15 December 2026 with the wheel's own draw function: one million draws at 40%, 30%, 20% and 10% gave 40.010%, 30.012%, 19.990% and 9.988% (chi-squared 0.27, p = 0.97).
 - Your lists: entries are saved in the visitor's own browser (local storage), so they are still there on the next visit. They reach the site's server only when the visitor asks: a short share link (realwheelpicker.com/w/…) or a wheel published to the gallery stores a copy of the wheel, and an official draw with its public proof page switched on sends its list to be fingerprinted and checked (the list is kept only if the organiser publishes it). The Share window also offers a link that stores nothing: it carries the entries inside the link itself (after the #). A list can come from a CSV, TXT or Excel file, from cells pasted from a spreadsheet, or from the link of a Google Sheets file shared with "Anyone with the link": the visitor's browser reads that sheet directly from Google, and a Refresh button reads it again. The site keeps an anonymous count of spins, and messages sent through the contact or feedback forms reach the site.
 - Advertising and cookies: the site is free and paid for by Google AdSense ads, which use cookies. The cookie banner lets visitors refuse personalised ads.
 - Results: each result is listed with the time it came out and can be copied or downloaded as a CSV file; the last results stay in the browser for the next visit.
@@ -77,7 +77,7 @@ On the platform pickers below (and the French /tirage-au-sort-instagram), a past
 - [Giveaway Winner Announcement](https://realwheelpicker.com/blog/giveaway-winner-announcement): templates, claim deadlines, backup winners.
 - [Giveaway Legal Guide](https://realwheelpicker.com/blog/giveaway-legal-guide): US, UK, Canada and EU rules, with sources.
 - [Workplace Giveaways and Office Raffles](https://realwheelpicker.com/blog/workplace-giveaway-guide) and [Raffle Fundraisers for Charities, Schools and PTAs](https://realwheelpicker.com/blog/charity-raffle-guide)
-- [Weighted Random Selection Explained](https://realwheelpicker.com/blog/weighted-random-picker): how weights become odds, with worked examples.
+- [Weighted Random Selection Explained](https://realwheelpicker.com/blog/weighted-random-picker): how weights become odds, with worked examples and the full results of the one million draws.
 - [25 Ways to Use a Spin Wheel in the Classroom](https://realwheelpicker.com/blog/classroom-spin-wheel-guide) and [How to Split Teams Fairly](https://realwheelpicker.com/blog/spin-wheel-team-generator)
 - [Spin the Wheel Ideas](https://realwheelpicker.com/blog/spin-wheel-ideas): ready-made wheels by occasion. Also: [random book picker](https://realwheelpicker.com/blog/random-book-picker), [dinner wheel](https://realwheelpicker.com/blog/meal-decision-wheel), [chore wheel](https://realwheelpicker.com/blog/chore-wheel), [game night](https://realwheelpicker.com/blog/game-night-wheel), [how to play truth or dare](https://realwheelpicker.com/blog/truth-or-dare-wheel), [D&D random tables](https://realwheelpicker.com/blog/dnd-random-wheel), [workout wheel](https://realwheelpicker.com/blog/random-workout-wheel), [Secret Santa](https://realwheelpicker.com/blog/secret-santa-guide)
 - [All guides](https://realwheelpicker.com/blog)
