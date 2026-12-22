@@ -1267,6 +1267,43 @@
 .faq-more > .faq { margin: 0 0 0.5rem; padding-inline-start: clamp(0.75rem, 2vw, 1.5rem); }
 .faq-more > .faq > details:first-child { border-top: 0; }
 
+/* ── Under the tool: wheels to load (components/bands/BandWheels) ───────────
+   The tiles of the tools, each with its wheel drawn at its true odds. --s1 to
+   --s8: the eight paints of the wheel (DEFAULT_COLORS, SpinningWheel.tsx). */
+.wheel-tiles {
+  --s1: #e0452f;
+  --s2: #f4b72f;
+  --s3: #2d5cc8;
+  --s4: #f28c9b;
+  --s5: #178f66;
+  --s6: #f08a2a;
+  --s7: #5b47a8;
+  --s8: #7cc4d6;
+}
+.wheel-tiles > .tool > .mini-wheel { width: 5rem; height: 5rem; border-width: 3px; }
+/* the action on one line across a row of tiles */
+.wheel-tiles > .tool > .tool-text { flex: 1 1 auto; display: flex; flex-direction: column; }
+.wheel-tiles .tool-name { hyphens: manual; }
+@media (min-width: 640px) {
+  .wheel-tiles :is(.tool-name, .tool-desc) { text-wrap: balance; }
+}
+.wheel-tiles .tool-go {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.wheel-tiles > .tool:is(:hover, :focus-visible) .tool-go { text-decoration-thickness: 2.5px; }
+@media (max-width: 639px) {
+  .wheel-tiles > .tool > .mini-wheel { width: 3.5rem; height: 3.5rem; }
+  .wheel-tiles .tool-go { padding-top: 0.25rem; }
+}
+
 /* ── Under the tool: what a percentage is worth (components/bands/BandOdds) ── */
 .band > .odds-box {
   width: 100%;

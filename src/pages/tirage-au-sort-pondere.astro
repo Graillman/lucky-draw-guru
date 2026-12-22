@@ -9,10 +9,10 @@ import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
 import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
-import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -148,7 +148,7 @@ const jsonLd = {
 const STEPS = [
   {
     title: "Écrivez vos parts",
-    text: "Une ligne par part : prénoms, lots, récompenses, tâches. « Ajouter » crée une ligne ; « Import / export » colle une liste venue d'Excel ou de Google Sheets.",
+    text: "Une ligne par part : prénoms, lots, tâches. « Import / export » colle une liste d'Excel ou de Google Sheets.",
   },
   {
     title: "Donnez un pourcentage à chacune",
@@ -156,64 +156,37 @@ const STEPS = [
   },
   {
     title: "Lancez la roue",
-    text: "Cliquez au centre de la roue ou sur « Lancer la roue » : le gagnant est tiré avec le générateur cryptographique de votre navigateur, selon vos pourcentages. La roue les masque au départ ; « Afficher les chances », sous la roue, les dessine.",
+    text: "Cliquez au centre de la roue ou sur « Lancer la roue » : le gagnant est tiré au sort selon vos pourcentages. Le hasard vient du générateur cryptographique de votre navigateur. La roue masque les pourcentages au départ ; « Afficher les chances », sous la roue, les dessine.",
   },
 ];
 
-// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
 const LOAD = "Charger cette roue";
-const EXAMPLES = [
-  {
-    title: "Roue des lots",
-    text: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retentez votre chance » 50 %. À vous de choisir si la roue montre les chances ou garde le suspense.",
-    href: wheelLink([["Gros lot", 1], ["Lot moyen", 9], ["Petit lot", 40], ["Retentez votre chance", 50]]),
-    cta: LOAD,
-  },
-  {
-    title: "Table de butin de jeu de rôle",
-    text: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %. La <a class=\"link-ink\" href=\"/roue-fantasy\">roue fantasy</a> a déjà la sienne, de la potion commune à l'épée légendaire, dans cinq mondes.",
-    href: wheelLink([["Commun", 60], ["Peu commun", 25], ["Rare", 10], ["Épique", 4], ["Légendaire", 1]]),
-    cta: LOAD,
-  },
-  {
-    title: "Concours avec chances bonus",
-    text: "Une participation simple vaut une part, un partage en vaut deux : collez « Prénom, nombre de participations », et la liste le convertit en pourcentage pour chacun.",
-    href: wheelLink([["Léa", 50], ["Hugo", 25], ["Inès", 25]]),
-    cta: LOAD,
-  },
-  {
-    title: "Décision à plusieurs",
-    text: "Restaurant italien 50 %, japonais 30 %, burger 20 % : chacun donne son envie, la roue tranche en respectant les préférences.",
-    href: wheelLink([["Italien", 50], ["Japonais", 30], ["Burger", 20]]),
-    cta: LOAD,
-  },
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Roue des lots", text: "Gros lot 1 %, lot moyen 9 %, petit lot 40 %, « retentez votre chance » 50 %.", slices: [["Gros lot", 1], ["Lot moyen", 9], ["Petit lot", 40], ["Retentez votre chance", 50]] },
+  { title: "Table de butin de jeu de rôle", text: "Commun 60 %, peu commun 25 %, rare 10 %, épique 4 %, légendaire 1 %.", slices: [["Commun", 60], ["Peu commun", 25], ["Rare", 10], ["Épique", 4], ["Légendaire", 1]] },
+  { title: "Concours avec chances bonus", text: "Un partage double les chances : Léa 50 %, Hugo 25 %, Inès 25 %.", slices: [["Léa", 50], ["Hugo", 25], ["Inès", 25]] },
+  { title: "Décision à plusieurs", text: "Restaurant italien 50 %, japonais 30 %, burger 20 %.", slices: [["Italien", 50], ["Japonais", 30], ["Burger", 20]] },
 ];
 
 const HOW = [
-  "Un tirage pondéré donne à chaque participant sa propre probabilité, au lieu de la même pour tous. Avec Alice à 60 %, Bob à 20 % et Carol à 20 %, la roue est divisée en segments de 3/5, 1/5 et 1/5 du cercle, et Alice gagne en moyenne trois tirages sur cinq.",
+  "Avec Alice à 60 %, Bob à 20 % et Carol à 20 %, la roue est divisée en segments de 3/5, 1/5 et 1/5 du cercle, et Alice gagne en moyenne trois tirages sur cinq.",
   "Real Wheel Picker calcule cela par échantillonnage selon la fonction de répartition inverse : somme des chances, génération d'un nombre aléatoire de 53 bits avec <code>window.crypto.getRandomValues()</code>, mise à l'échelle dans l'intervalle [0, somme), puis parcours des entrées en cumulant leurs chances jusqu'à dépasser la valeur tirée. Le gagnant est tiré d'abord, par cette seule fonction ; la roue reçoit ensuite la part sur laquelle s'arrêter. Les chances sont donc les mêmes, que la roue les affiche ou les masque.",
+  "Besoin de tirer selon une loi de probabilité donnée ? Saisissez directement vos probabilités en pourcentages, lancez un tirage, ou simulez-en 10 000 pour comparer la répartition obtenue à la théorie.",
 ];
 
 const USES = [
   {
-    title: "Concours avec participations bonus",
-    text: "« J'aime = 1 participation, partage = +1, identifier un ami = +1 ». Tapez le nombre de participations de chacun dans la colonne des %, puis « Ajuster à 100 % » : la roue les convertit en pourcentages aux mêmes proportions, et le simulateur vérifie le calcul avant le direct.",
-  },
-  {
-    title: "Tombolas avec billets multiples",
-    text: "Cinq billets ? Tapez 5. Un seul ? Tapez 1. Puis « Ajuster à 100 % » convertit les billets en pourcentages. Une ligne par personne, sans noms en double qui encombrent la roue : chaque part est proportionnelle aux billets achetés.",
+    title: "Tombolas et concours à participations bonus",
+    text: "Cinq billets ? Tapez 5. Un seul ? Tapez 1. Puis « Ajuster à 100 % » convertit le tout en pourcentages, aux mêmes proportions. Pour un concours, c'est pareil : « J'aime = 1 participation, partage = +1, identifier un ami = +1 ». Une ligne par personne, sans noms en double qui encombrent la roue : chaque part est proportionnelle à ses participations.",
   },
   {
     title: "Récompenses fidélité et paliers",
-    text: "Dans « Plus d'options », « Répartir les chances » propose « Or, argent, bronze » : les lignes reçoivent tour à tour 9, 3 et 1 parts, si bien qu'un membre Or a neuf fois la chance d'un membre Bronze. Pour Patreon, les abonnés ou tout programme de fidélité qui promet plus de chances aux membres anciens.",
+    text: "Dans « Plus d'options », « Répartir les chances » propose « Or, argent, bronze » : 9, 3 et 1 parts, tour à tour. Un membre Or a donc neuf fois la chance d'un membre Bronze. Pour Patreon, les abonnés ou tout programme de fidélité qui promet plus de chances aux membres anciens.",
   },
   {
     title: "Ordre de draft sportif",
     text: "Répartition « En escalier » : listez les équipes de la dernière à la première du classement. Avec 5 équipes, la dernière reçoit 5 parts, la suivante 4, et ainsi de suite jusqu'à 1 pour le champion, soit environ 33 %, 27 %, 20 %, 13 % et 7 %. Tirage en visio, capture d'écran, publication.",
-  },
-  {
-    title: "Simulations probabilistes",
-    text: "Besoin de tirer selon une loi de probabilité donnée ? Saisissez directement vos probabilités en pourcentages, lancez un tirage, ou simulez-en 10 000 pour comparer la répartition obtenue à la théorie.",
   },
   {
     title: "Répartition de tâches inégale",
@@ -286,16 +259,17 @@ const languageLinks = otherLanguages.map(([href, name, code]) => `<a href="${hre
 
       <Bands>
         <BandSteps title="Comment faire une roue avec des pourcentages" steps={STEPS} />
-        <BandFacts title="Exemples de roues avec pourcentages" lede="Quatre roues à probabilités réglables, à charger d'un clic puis à modifier." tint="blue" items={EXAMPLES} />
+        <BandWheels title="Exemples de roues avec pourcentages" lede="Quatre roues à probabilités réglables, à charger d'un clic puis à modifier." tint="blue" cta={LOAD} wheels={WHEELS} />
         <BandOdds
           id="tableau"
-          title={"Quelle part pour quel pourcentage ?"}
-          lede="Multipliez par 3,6 : 1 % de chance, c'est une part de 3,6° sur les 360° de la roue."
+          title={"Comment fonctionne un tirage au sort pondéré ?"}
+          lede={"Un tirage pondéré donne à chaque participant sa propre probabilité, au lieu de la même pour tous. 1 % de chance, c'est une part de 3,6° sur les 360° de la roue."}
+          caption={"Quelle part pour quel pourcentage ?"}
           head={["Pourcentage", "Part", "En moyenne", "Au moins une fois en 10 tours"]}
           oneIn="1 sur {n}"
+          more={HOW}
           lang="fr"
         />
-        <BandText title={"Comment fonctionne un tirage au sort pondéré ?"} paragraphs={HOW} />
         <BandFacts title={"À quoi sert un tirage au sort pondéré ?"} layout="list" tint="jade" items={USES} />
         <BandText id="method" title="Vérifiez vous-même l'équité du tirage" paragraphs={VERIFY}>
           <ul>

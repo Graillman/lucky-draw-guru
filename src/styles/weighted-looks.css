@@ -171,6 +171,8 @@
 [data-look="vitrail"] .ws-act[data-act="customize"] { --act: #0c8f5f; }
 [data-look="vitrail"] .ws-act[data-act="sound"] { --act: #d9560a; }
 [data-look="vitrail"] .ws-act[data-act="fullscreen"] { --act: #6a3bb5; }
+/* the wheels to load, under the tool: small rose windows */
+[data-look="vitrail"] .wheel-tiles { --s1: #c81e3c; --s2: #f3a712; --s3: #1c4fc4; --s4: #ee7f9e; --s5: #0b8457; --s6: #f47a26; --s7: #6a3bb5; --s8: #35b3c4; --wheel-rim: var(--lk-lead); }
 
 /* ── Painted plate ─────────────────────────────────────────────────────────
    A lemon plate on a table of blue and white tiles. */
@@ -258,6 +260,8 @@
 [data-look="faience"] .ws-act[data-act="customize"] { --act: #35793a; }
 [data-look="faience"] .ws-act[data-act="sound"] { --act: #c96510; }
 [data-look="faience"] .ws-act[data-act="fullscreen"] { --act: #6b3a6e; }
+/* the wheels to load, under the tool: small plates */
+[data-look="faience"] .wheel-tiles { --s1: #cb4325; --s2: #f7c927; --s3: #1d4fa3; --s4: #f39a86; --s5: #37803a; --s6: #ee8a23; --s7: #6b3a6e; --s8: #86bfe0; --wheel-rim: #17458f; }
 
 /* ── The record ────────────────────────────────────────────────────────────
    Coloured vinyl on a turntable: matt white fronts, four small screws, a red
@@ -394,6 +398,15 @@
 [data-look="vinyle"] .ws-act[data-act="customize"] { --act: #16874f; }
 [data-look="vinyle"] .ws-act[data-act="sound"] { --act: #d2600a; }
 [data-look="vinyle"] .ws-act[data-act="fullscreen"] { --act: #7a3fd0; }
+/* the wheels to load, under the tool: small records, their grooves and their label */
+[data-look="vinyle"] .wheel-tiles { --s1: #dc2f38; --s2: #ffc21a; --s3: #2b69dd; --s4: #ff8fc0; --s5: #12854f; --s6: #ff8a1f; --s7: #7a3fd0; --s8: #5fd0ea; --wheel-rim: #17171d; }
+[data-look="vinyle"] .wheel-tiles .mini-wheel {
+  background:
+    conic-gradient(from 18deg, transparent, rgb(255 255 255 / 0.34) 22deg, transparent 48deg 180deg, rgb(255 255 255 / 0.3) 204deg, transparent 230deg),
+    repeating-radial-gradient(circle, transparent 0 2px, rgb(0 0 0 / 0.17) 2.6px 3px),
+    var(--mw);
+}
+[data-look="vinyle"] .wheel-tiles .mini-wheel::after { inset: 31%; border: 0; background: radial-gradient(circle closest-side, #17171d 0 15%, #fffdf6 21% 68%, #e2383f 74% 88%, #17171d 93%); }
 
 /* ── The cake ──────────────────────────────────────────────────────────────
    To each their slice: a tart on its paper lace, a checked tablecloth. */
@@ -486,3 +499,5 @@
 [data-look="gateau"] .ws-act[data-act="customize"] { --act: #557f2c; }
 [data-look="gateau"] .ws-act[data-act="sound"] { --act: #c4600f; }
 [data-look="gateau"] .ws-act[data-act="fullscreen"] { --act: #6e412b; }
+/* the wheels to load, under the tool: small tarts */
+[data-look="gateau"] .wheel-tiles { --s1: #d23359; --s2: #f9d44a; --s3: #5a4a9e; --s4: #f7a8b8; --s5: #8fbe5c; --s6: #f59a3c; --s7: #6e412b; --s8: #fff0cc; --wheel-rim: #c07a3a; }

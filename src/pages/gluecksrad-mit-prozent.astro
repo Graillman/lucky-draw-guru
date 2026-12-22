@@ -6,12 +6,11 @@ import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
 import { LOOK } from '@/components/weighted/looks';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
-import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
 import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
-import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -24,25 +23,26 @@ const title = "Glücksrad mit Prozent: Wahrscheinlichkeit selbst einstellen";
 const description = "Glücksrad mit verschiedenen Wahrscheinlichkeiten: Prozent pro Feld eintragen (50 %, 30 %, 0,5 % …), drehen, mit 10.000 Drehungen prüfen. Gratis, ohne Anmeldung.";
 
 const STEPS = [
-  { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „+ Feld“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du über „Import / Export“ ein." },
+  { title: "Felder eintragen", text: "Ein Feld pro Zeile. Eine ganze Liste aus Excel oder Google Sheets fügst du über „Import / Export“ ein." },
   { title: "Prozent vergeben", text: "Ergibt die Summe nicht 100 %, verteilt das Rad im Verhältnis. Du kannst auch auf „Auf 100 % anpassen“ tippen." },
-  { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen. Das Rad blendet die Chancen zunächst aus: „Chancen anzeigen“ unter dem Rad zeichnet jedes Feld in seiner Größe." },
+  { title: "Rad drehen", text: "Wähle die Anzahl der Gewinner und klick in die Mitte des Rads oder auf „Rad drehen“. Bei mehreren Gewinnern wird niemand zweimal gezogen, und das Rad blendet die Chancen zunächst aus: „Chancen anzeigen“ unter dem Rad zeichnet jedes Feld in seiner Größe." },
 ];
-const FACTS = [
-  { title: "30 % heißt 30 %", text: "Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen." },
-  { title: "Prozent, auch aus Losen", text: "Du zählst Lose (1, 2, 5 …)? Füg „Anna, 2“ ein: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1, und die Liste rechnet es in Prozent mit denselben Chancen um." },
-  { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
-  { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
+// Under the table, folded.
+const HOW = [
+  "Jede Drehung ist unabhängig: Dasselbe Feld kann zweimal hintereinander kommen.",
+  "Du zählst Lose (1, 2, 5 …)? Füg „Anna, 2“ ein, oder trag 2 ein und klick auf „Auf 100 % anpassen“: Wer 2 hat, hat doppelt so große Chancen wie jemand mit 1, und aus den Losen werden Prozente im selben Verhältnis. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit.",
+  "Der Gewinner wird mit <code>crypto.getRandomValues()</code> bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel.",
+  "Deine Liste wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst.",
 ];
-// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
 const LOAD = "Dieses Rad laden";
-const EXAMPLES = [
-  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %.", href: wheelLink([["10 % Rabatt", 60], ["Kostenloser Versand", 25], ["Geschenk", 14], ["Hauptgewinn", 1]]), cta: LOAD },
-  { title: "Verlosung mit mehreren Losen", text: "Drei Lose? Trag 3 ein. Ein Los? Trag 1 ein. Dann macht „Auf 100 % anpassen“ aus den Losen Prozente im selben Verhältnis. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit.", href: wheelLink([["Anna (3 Lose)", 60], ["Lukas (1 Los)", 20], ["Mia (1 Los)", 20]]), cta: LOAD },
-  { title: "Wahrscheinlichkeit im Unterricht", text: "Vier Farben mit 50 %, 25 %, 15 % und 10 %: Die Klasse schätzt, dreht und vergleicht dann im Simulator mit 10.000 Drehungen die relative Häufigkeit mit der Wahrscheinlichkeit.", href: wheelLink([["Rot", 50], ["Gelb", 25], ["Blau", 15], ["Rosa", 10]]), cta: LOAD },
-  { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu.", href: wheelLink([["Leichte Aufgabe", 60], ["Mittlere Aufgabe", 30], ["Schwere Aufgabe", 10]]), cta: LOAD },
-  { title: "Tombola auf der Weihnachtsfeier", text: "Kleine Überraschung: 75 %. Gutschein: 20 %. Präsentkorb: 4 %. Hauptgewinn: 1 %.", href: wheelLink([["Kleine Überraschung", 75], ["Gutschein", 20], ["Präsentkorb", 4], ["Hauptgewinn", 1]]), cta: LOAD },
-  { title: "Gewinnspiel auf Instagram mit Extra-Losen", text: "Ein Extra-Los fürs Teilen oder Markieren? Gib allen, die eins haben, einen höheren Prozentsatz.", href: wheelLink([["Anna", 40], ["Lukas", 20], ["Mia", 20], ["Paul", 20]]), cta: LOAD },
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %.", slices: [["10 % Rabatt", 60], ["Kostenloser Versand", 25], ["Geschenk", 14], ["Hauptgewinn", 1]] },
+  { title: "Verlosung mit mehreren Losen", text: "Anna hat drei Lose (60 %), Lukas und Mia je eins (20 %).", slices: [["Anna (3 Lose)", 60], ["Lukas (1 Los)", 20], ["Mia (1 Los)", 20]] },
+  { title: "Wahrscheinlichkeit im Unterricht", text: "Vier Farben mit 50 %, 25 %, 15 % und 10 %: schätzen, drehen, im Simulator prüfen.", slices: [["Rot", 50], ["Gelb", 25], ["Blau", 15], ["Rosa", 10]] },
+  { title: "Spiele und Challenges", text: "Leichte Aufgabe: 60 %. Mittlere Aufgabe: 30 %. Schwere Aufgabe: 10 %.", slices: [["Leichte Aufgabe", 60], ["Mittlere Aufgabe", 30], ["Schwere Aufgabe", 10]] },
+  { title: "Tombola auf der Weihnachtsfeier", text: "Kleine Überraschung: 75 %. Gutschein: 20 %. Präsentkorb: 4 %. Hauptgewinn: 1 %.", slices: [["Kleine Überraschung", 75], ["Gutschein", 20], ["Präsentkorb", 4], ["Hauptgewinn", 1]] },
+  { title: "Gewinnspiel auf Instagram mit Extra-Losen", text: "Anna hat geteilt und doppelt so große Chancen: 40 %. Alle anderen: 20 %.", slices: [["Anna", 40], ["Lukas", 20], ["Mia", 20], ["Paul", 20]] },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -134,20 +134,15 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="So erstellst du ein Glücksrad mit Prozent" steps={STEPS} />
-        <BandFacts
-          title="So funktionieren die Prozentsätze"
-          lede="Was das Rad mit deinen Zahlen macht."
-          layout="list"
-          tint="blue"
-          items={FACTS}
-        />
-        <BandFacts title="Beispiele für ein Glücksrad mit Prozent" lede="Sechs Räder mit unterschiedlichen Wahrscheinlichkeiten: mit einem Klick laden, dann anpassen." items={EXAMPLES} />
+        <BandWheels title="Beispiele für ein Glücksrad mit Prozent" lede="Sechs Räder mit unterschiedlichen Wahrscheinlichkeiten: mit einem Klick laden, dann anpassen." tint="blue" cta={LOAD} wheels={WHEELS} />
         <BandOdds
           id="tabelle"
-          title={"Wie groß ist das Feld bei welchem Prozentsatz?"}
-          lede="Prozent mal 3,6 ergibt den Winkel: 1 % Wahrscheinlichkeit ist ein Feld von 3,6° auf dem 360°-Rad."
+          title={"So funktionieren die Prozentsätze"}
+          lede={"Ein Feld mit 30 % gewinnt im Schnitt 30 von 100 Drehungen. 1 % Wahrscheinlichkeit entspricht auf dem Rad einem Winkel von 3,6°."}
+          caption={"Wie groß ist das Feld bei welchem Prozentsatz?"}
           head={["Prozent", "Feld", "Im Schnitt", "Mindestens einmal in 10 Drehungen"]}
           oneIn="1 von {n}"
+          more={HOW}
           lang="de"
         />
         <BandText
@@ -155,14 +150,14 @@ const jsonLd = {
           title="Prüfe selbst, ob es fair ist"
           tint="jade"
           paragraphs={[
-            "Schalte unter dem Rad „Chancen anzeigen“ ein, öffne die Ansicht „Simulator“ und starte 10.000 Ziehungen: Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
+            "Schalte unter dem Rad „Chancen anzeigen“ ein, öffne die Ansicht „Simulator“ und starte 10.000 Ziehungen. Der Simulator vergleicht für jedes Feld, wie oft es gezogen wurde, mit dem erwarteten Wert und berechnet einen Chi-Quadrat-Test. Wären die Prozentsätze manipuliert, würde man es sehen.",
           ]}
         />
         <BandText
           id="abweichung"
           title={"Wie weit dürfen die Ergebnisse von den Prozenten abweichen?"}
           paragraphs={[
-            "In 95 von 100 Serien weicht jedes Feld bei 100 Ziehungen um höchstens ±9,8 Prozentpunkte von seinem Prozentsatz ab, bei 1.000 Ziehungen um ±3,1 und bei 10.000 Ziehungen um ±1 Prozentpunkt (ungünstigster Fall: ein Feld mit 50 %).",
+            "In 95 von 100 Serien weicht ein Feld höchstens um ±9,8 Prozentpunkte von seinem Wert ab (bei 100 Ziehungen), um ±3,1 (bei 1.000) und um ±1 (bei 10.000). Ungünstigster Fall: ein Feld mit 50 %.",
             "Je kleiner der Prozentsatz, desto enger die Spanne: Ein Feld mit 10 % bleibt bei 10.000 Ziehungen innerhalb von ±0,6 Prozentpunkten.",
             "Bei wenigen Drehungen entscheidet dagegen das Glück: Ein Feld mit 10 % gewinnt in 65 % der Fälle mindestens einmal in 10 Drehungen, und zweimal hintereinander mit einer Chance von 1 zu 100. Eine kurze Glückssträhne beweist also nicht, dass das Rad manipuliert ist. Eine Abweichung, die über Tausende Ziehungen anhielte, würde es beweisen – und genau das prüft der Test mit 10.000 Ziehungen.",
             "Wir haben es am 15. Dezember 2026 mit derselben Ziehungsfunktion getestet, die das Rad verwendet: Eine Million Ziehungen mit 40 %, 30 %, 20 % und 10 % ergaben 40,010 %, 30,012 %, 19,990 % und 9,988 %. Kein Anteil lag mehr als 0,012 Prozentpunkte neben seinem Prozentsatz.",
