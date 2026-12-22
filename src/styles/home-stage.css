@@ -206,8 +206,23 @@
 .home-ws .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
 
 /* the press shows before anything else is worked out (HomepageIsland, launchAfterScroll) */
-.home-ws[data-launching] .btn-launch:not(.is-skip) { translate: 0 3px; box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
+.home-ws:is([data-launching], [data-asked]) .btn-launch:not(.is-skip) { translate: 0 3px; box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
 .home-ws[data-launching] .btn-spin-center.is-medal .spin-medal { scale: 0.95; }
+
+/* ── Before the tool's code has come ─────────────────────────────────────────
+   The page is written with the tool in place (HomepageIsland, `waiting`), its
+   wheel without names and the example in its list. Nothing is greyed; and where
+   another list is about to come (html[data-own], set by the page's first script,
+   layouts/Layout.astro), no name is shown before it. */
+.home-ws[data-waiting="list"] .pn-count,
+html[data-own] .home-ws[data-waiting] .pn-count { visibility: hidden; }
+html[data-own] .home-ws[data-waiting] .pn-field,
+.home-ws[data-waiting] .pn-field::placeholder { color: transparent; }
+html[data-own] .home-ws[data-waiting] .pn-examples { visibility: hidden; }
+.home-ws[data-waiting] :disabled { opacity: 1; }
+.home-ws[data-waiting] .ws-panel-body { pointer-events: none; }
+/* (the hub of a large wheel is larger: .is-medal) */
+@container (min-width: 443px) { .home-ws .wheel-poster .btn-spin-center { width: 23.5%; } }
 
 /* ── The panel ───────────────────────────────────────────────────────────── */
 @media screen and (min-width: 1024px) {

@@ -1,7 +1,7 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,new,phone] [--langs=fr,en,de,ru,ar,ja]
+//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,new,phone,wake] [--langs=fr,en,de,ru,ar,ja]
 //        [--sizes=1470x830,1440x900,1366x768,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
@@ -30,13 +30,16 @@
 //         draw in the other languages (its id exists).
 //  phone  390x844 with touch: the list on the first screen, the tiles under it;
 //         the results in their tab after a draw; targets of 44 px.
+//  wake   the page before its code has come: the tool already in place, nothing that
+//         moves when the code wakes, a launch tapped too early kept, and no example
+//         shown to someone who has a list of their own.
 // Exit code 1 when a check fails.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'frame,links,flow,new,phone').split(',');
+const only = flag('only', 'frame,links,flow,new,phone,wake').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
 const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
 
@@ -639,6 +642,63 @@ if (only.includes('phone')) {
   ok(r.shown && r.inPanel && r.first === winner, 'after a draw: the results in their tab, newest first', JSON.stringify(r));
   ok(r.tools.length === 3 && r.tools.every((x) => Number(x.split(':')[1]) >= 44), 'Copy, CSV, Clear for the results, 44 px or more', r.tools.join(' '));
   await ctx.close();
+}
+
+// ── wake: the page before its code has come ─────────────────────────────────
+// The page is written with its tool in place: the code is held back, the boxes are
+// measured, then the code comes and nothing may move.
+if (only.includes('wake')) {
+  console.log(`\n── wake: the page before its code, and when it comes, ${base}`);
+  const open = async (path, w, h, touch, stored) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    if (stored) await ctx.addInitScript((v) => { try { localStorage.setItem('realwheelpicker_participants_v3', v); } catch { /* private mode */ } }, JSON.stringify(stored.map((pseudo) => ({ pseudo, weight: 1 }))));
+    let come;
+    const held = new Promise((r) => { come = r; });
+    await p.route(/\.js(\?|$)/, async (r) => { await held; await r.continue(); });
+    await p.goto(base + path, { waitUntil: 'commit' });
+    await p.waitForSelector('.home-ws[data-waiting]');
+    await p.waitForTimeout(700);
+    return { ctx, p, come, awake: () => p.waitForFunction(() => !document.querySelector('.home-ws[data-waiting]'), null, { timeout: 20000 }) };
+  };
+  const boxes = (p) => p.evaluate(() => Object.fromEntries(['.home-h1-main', '.wheel-disc', '.btn-spin-center', '.ws-launch-desk .btn-launch', '.ws-launch-mobile .btn-launch', '.ws-panel', '.ws-panel textarea', '.pn-tools', '.pn-switch', '.pn-more-btn', '.home-proof', '.ws-acts-desk', '.ws-acts-mobile', '.page-body'].map((s) => {
+    const e = document.querySelector(s), q = e?.getBoundingClientRect();
+    return [s, q?.width ? [q.left, q.top, q.width, q.height].map((x) => Math.round(x)).join(' ') : null];
+  })));
+  const bad = [];
+  let n = 0;
+  for (const lang of langs) for (const [w, h, touch] of [[1440, 790, false], [390, 844, true]]) {
+    const t = await open(HOMES[lang], w, h, touch);
+    const before = await boxes(t.p);
+    t.come();
+    await t.awake();
+    await t.p.waitForTimeout(700);
+    const after = await boxes(t.p);
+    n++;
+    for (const k of Object.keys(before)) if (before[k] !== after[k]) bad.push(`${lang} ${w} ${k}: ${before[k]} -> ${after[k]}`);
+    await t.ctx.close();
+  }
+  ok(!bad.length, `nothing moves when the code comes (${n} cases)`, bad.slice(0, 5).join(' | '));
+  {
+    const t = await open(HOMES.fr, 390, 844, true);
+    await t.p.tap('.ws-launch-mobile .btn-launch');
+    t.come();
+    const won = await t.p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 }).then(() => true, () => false);
+    ok(won, 'a launch tapped before the code has come is kept, then made');
+    await t.ctx.close();
+  }
+  {
+    const mine = ['Zoé', 'Yanis', 'Xavier'];
+    const t = await open(HOMES.fr, 1440, 790, false, mine);
+    const look = () => t.p.evaluate(() => { const f = document.querySelector('.ws-panel textarea'); return { names: f.value.split('\n').join(), seen: getComputedStyle(f).color !== 'rgba(0, 0, 0, 0)' }; });
+    const a1 = await look();
+    t.come();
+    await t.awake();
+    await t.p.waitForTimeout(400);
+    const a2 = await look();
+    ok(!a1.seen && a2.seen && a2.names === mine.join(), 'someone who has a list of their own never sees the example', `${a1.seen ? a1.names : 'nothing'}, then ${a2.names}`);
+    await t.ctx.close();
+  }
 }
 
 await browser.close();

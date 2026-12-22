@@ -7,7 +7,7 @@ import ParticipantInput, { ParticipantEntry, listFromImport, listWords } from "@
 import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
-import { SpinningWheel, DEFAULT_COLORS } from "@/components/SpinningWheel";
+import { SpinningWheel, WheelPoster, DEFAULT_COLORS } from "@/components/SpinningWheel";
 import type { CardWheel } from "@/lib/shareCard";
 import { Roulette } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
@@ -290,6 +290,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [drawCount, setDrawCount] = useState(0);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [hasInitialized, setHasInitialized] = useState(false);
+  // A shared wheel is on its way (its list, its title, its look).
+  const [fetching, setFetching] = useState(false);
+  // Until this code has read the visitor's list, the tool is as the page was written: in its
+  // place, with the example a new visitor gets. (Whoever has a list of their own on this device,
+  // or opens a shared wheel, is not shown it: the page's first script hides those names,
+  // layouts/Layout.astro. The page of the elimination wheel is written without a list.)
+  const waiting = !isLoaded || !hasInitialized || fetching;
+  const written = waiting && !elimination ? defaultNames : null;
   const [spinCount, setSpinCount] = useState(0);
   const MULTIPLIERS = [1, 10, 100, 1_000, 10_000] as const;
   const [multiplierIdx, setMultiplierIdx] = useState(0);
@@ -372,7 +380,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // left, with their place in the list; `elimTicket` is what the ticket on
   // screen says (a name that leaves, or the winner and the ranking).
   const el = ELIM_UI[language] ?? EXTRA_UI[language]?.elim ?? ELIM_UI.en;
-  const [elimOn, setElimOn] = useState(false);
+  const [elimOn, setElimOn] = useState(elimination);
   const [elimOut, setElimOut] = useState<DrawnOut[]>([]);
   const [elimLoaded, setElimLoaded] = useState(false);
   const [elimTicket, setElimTicket] = useState<{ out: string; left: number; ranking: string[] | null } | null>(null);
@@ -419,8 +427,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setHasInitialized(true);
 
     // /w/<id> — a wheel someone shared (Share window): its list, title and look.
+    // (four seconds at most: past that the tool opens, and the list comes when it comes)
+    const arrives = () => setFetching(false);
     const sharedId = sharedIdFromLocation();
     if (sharedId) {
+      setFetching(true);
+      window.setTimeout(arrives, 4000);
       loadSharedWheel(sharedId).then(w => {
         if (w) {
           setParticipants(w.entries.map(e => ({ pseudo: e.pseudo, weight: e.weight })));
@@ -446,7 +458,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           if (participants.length === 0) setParticipants(defaultNames);
         }
         leaveSharedAddress();
-      });
+      }).finally(arrives);
       return;
     }
 
@@ -454,6 +466,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const params = new URLSearchParams(window.location.search);
     const wheelId = params.get('wheel');
     if (wheelId) {
+      setFetching(true);
+      window.setTimeout(arrives, 4000);
       getWheelById(wheelId).then(w => {
         if (w && w.items.length >= 2) {
           setParticipants(w.items.map(pseudo => ({ pseudo, weight: 1 })));
@@ -465,7 +479,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         } else if (participants.length === 0) {
           setParticipants(defaultNames);
         }
-      });
+      }).finally(arrives);
       return;
     }
 
@@ -1062,22 +1076,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     }
   }, [activeWheel, setParticipants]);
 
-  if (!isLoaded) {
-    return (
-      <div className="relative min-h-screen overflow-hidden" style={{ background: "var(--gradient-bg)" }}>
-        <Toaster position="top-center" richColors />
-        <div className="relative z-10">
-          <main className="max-w-7xl mx-auto px-4 pb-2">
-            <div className="animate-pulse space-y-4 pt-4">
-              <div className="h-8 bg-muted rounded-lg w-64 mx-auto" />
-              <div className="h-4 bg-muted rounded w-48 mx-auto" />
-            </div>
-          </main>
-        </div>
-      </div>
-    );
-  }
-
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
   // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
   // it is disabled and says to add at least 2.
@@ -1180,6 +1178,16 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     else if (!elimDone && canDrawMain) launchMain();
   };
 
+  // A launch asked before this code had come was kept by the page's script
+  // (layouts/Layout.astro): it is answered as soon as the wheel is there.
+  useEffect(() => {
+    if (waiting) return;
+    const tool = stageRef.current?.closest(".home-ws[data-asked]");
+    if (!tool) return;
+    tool.removeAttribute("data-asked");
+    shortcutRef.current?.();
+  }, [waiting]);
+
   // What "More options" holds, and what it says while it is closed: each of its
   // choices that is not at its default, so nothing that changes the draw is out of sight.
   const canAddWheel = totalWheels < 5 && !elimination;
@@ -1235,8 +1243,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     <DrawButton
                       onDraw={launchMain}
                       isSpinning={busy}
-                      disabled={!canDrawMain}
-                      participantCount={canDrawMain ? participants.length : 0}
+                      disabled={!canDrawMain && !waiting}
+                      participantCount={waiting ? 2 : canDrawMain ? participants.length : 0}
                       mode="simple"
                       label={roulette ? mw.launch : multiOn ? `${t.launchDraw} ${times(multiplier)}` : undefined}
                       onSkip={onSkip}
@@ -1389,14 +1397,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
 
       <div className="ws-bleed">
-        <div className="ws home-ws is-fit has-rail">
+        <div className="ws home-ws is-fit has-rail" data-waiting={waiting ? (written ? "example" : "list") : undefined}>
 
           {/* The wheel (or the wheels, side by side) */}
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
             <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "home-wheels gap-7 overflow-x-auto" : "gap-2"}`}>
-              {roulette ? (
+              {waiting ? <WheelPoster /> : roulette ? (
                 <Roulette
                   participants={getWheelParticipants(0)}
                   isSpinning={wheelIsSpinning[0] ?? false}
@@ -1570,7 +1578,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               {history.length === 0 ? (
                 <h2 className="pn-title" id="home-list-title">
                   {entriesTab}
-                  <span className="pn-count">{fmtCount(activePanelParticipants.length)}</span>
+                  <span className="pn-count">{fmtCount((written ?? activePanelParticipants).length)}</span>
                 </h2>
               ) : (
                 <div className="pn-tabs" role="tablist" aria-label={entriesTab}>
@@ -1674,7 +1682,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               <ParticipantInput
                 panel
                 mode={weighted && activeWheel === 0 ? "advanced" : "simple"}
-                participants={activePanelParticipants}
+                participants={written ?? activePanelParticipants}
                 onParticipantsChange={setActivePanelParticipants}
                 // The names of a new wheel are an example: the first click selects them, and a
                 // pasted list takes their place instead of joining them.
@@ -1726,7 +1734,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               ) : starterList && totalWheels === 1 && (
                 <div className="pn-examples" role="group" aria-label={bw.examples}>
                   {examples.map((ex) => (
-                    <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
+                    <button key={ex.id} type="button" aria-pressed={sameNames(written ?? participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
                       {ex.label}
                     </button>
                   ))}

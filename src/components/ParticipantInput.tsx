@@ -163,7 +163,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     }
     return n !== 1 ? t.participants : t.participant;
   };
-  const [textareaValue, setTextareaValue] = useState("");
+  // (the list it is given at first is in the field from the first moment, in the page's own HTML too)
+  const [textareaValue, setTextareaValue] = useState(() => participants.map((p) => p.pseudo).join("\n"));
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");

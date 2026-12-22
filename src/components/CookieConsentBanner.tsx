@@ -107,6 +107,11 @@ function CookieConsentBannerInner() {
 
   if (!visible) return null;
 
+  // "We use cookies… AdSense. | See our" (a language without a full stop keeps one block)
+  const cut = t.cookieMessageBefore.search(/[^.。।]*$/);
+  const what = t.cookieMessageBefore.slice(0, cut).trim();
+  const see = t.cookieMessageBefore.slice(cut).trimStart();
+
   // Collapsed: small chip in the corner that re-opens the dialog
   if (collapsed) {
     return (
@@ -133,8 +138,11 @@ function CookieConsentBannerInner() {
       aria-live="polite"
       className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto sm:rtl:left-auto sm:rtl:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
     >
+      {/* The first sentence on its own, the one with the link under it. (Google times the display of a
+          page on its largest text: in one block, this card, which comes seconds later, was that text.) */}
+      {what && <p className="text-xs text-muted-foreground leading-relaxed">{what}</p>}
       <p className="text-xs text-muted-foreground leading-relaxed">
-        {t.cookieMessageBefore}{gap}
+        {see}{gap}
         <a href="/privacy-policy" className="font-medium text-foreground underline underline-offset-2">
           {t.cookiePrivacyLink}
         </a>

@@ -459,6 +459,46 @@ export const DEFAULT_COLORS = [
   '#7cc4d6', // sky
 ];
 
+/** The flapper's drawing: a lacquered tongue on a brass pivot. */
+const FLAPPER = (
+  <svg viewBox="0 0 64 40" focusable="false">
+    <path className="wheel-flapper-body" d="M2 20 L42 6.5 Q60 6 60 20 Q60 34 42 33.5 Z" fill="currentColor" />
+    <path d="M9 17.6 L41 8.9" stroke="rgba(255,255,255,0.22)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+    <circle cx="45" cy="20" r="6.2" fill={BRASS} stroke={BRASS_EDGE} strokeWidth="1.4" />
+    <circle cx="43.3" cy="18.3" r="2" fill="rgba(255,250,228,0.85)" />
+  </svg>
+);
+
+/** The wheel before its list is known: the ring, the slices, the pins, and no name. A page is
+ *  written with it, in the boxes the wheel takes when its code wakes, so that nothing moves and
+ *  nobody is shown an example in place of the list they left on their device. */
+export const WheelPoster = () => {
+  const n = DEFAULT_COLORS.length;
+  const at = (i: number, r: number) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    return [(Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1)];
+  };
+  return (
+    <div className="wheel-root wheel-poster" aria-hidden="true">
+      <div className="wheel-box is-fluid">
+        <div className="wheel-disc has-shadow">
+          <svg className="wheel-face" viewBox="-500 -500 1000 1000" focusable="false">
+            <circle r="494.5" fill={RIM} />
+            {DEFAULT_COLORS.map((c, i) => (
+              <path key={c} d={`M0 0L${at(i, 472).join(" ")}A472 472 0 0 1 ${at(i + 1, 472).join(" ")}Z`} fill={c} stroke="#fffdf8" strokeWidth="3" />
+            ))}
+            {DEFAULT_COLORS.map((c, i) => (
+              <circle key={c} cx={at(i, 483)[0]} cy={at(i, 483)[1]} r="7" fill={BRASS} stroke={BRASS_EDGE} strokeWidth="1.5" />
+            ))}
+          </svg>
+        </div>
+        <div className="wheel-flapper"><div className="wheel-flapper-arm">{FLAPPER}</div></div>
+        <span className="btn-spin-center" />
+      </div>
+    </div>
+  );
+};
+
 // Colour of slice i of n: the palette in turn, except that the last slice never
 // takes the colour of the first one, which it touches.
 export function sliceColor(palette: string[], i: number, n: number): string {
@@ -2536,12 +2576,7 @@ export function SpinningWheel({
         {/* Flapper: a lacquered tongue on a brass pivot; its tip rests on the pins. */}
         <div className="wheel-flapper" aria-hidden="true">
           <div ref={pointerRef} className="wheel-flapper-arm">
-            <svg viewBox="0 0 64 40" focusable="false">
-              <path className="wheel-flapper-body" d="M2 20 L42 6.5 Q60 6 60 20 Q60 34 42 33.5 Z" fill="currentColor" />
-              <path d="M9 17.6 L41 8.9" stroke="rgba(255,255,255,0.22)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-              <circle cx="45" cy="20" r="6.2" fill={BRASS} stroke={BRASS_EDGE} strokeWidth="1.4" />
-              <circle cx="43.3" cy="18.3" r="2" fill="rgba(255,250,228,0.85)" />
-            </svg>
+            {FLAPPER}
           </div>
         </div>
 

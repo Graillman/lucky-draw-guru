@@ -264,6 +264,20 @@ const isProd = import.meta.env.PROD;
         })();
       </script>
     )}
+    {home && (
+      <!-- The home is written with the example list in its tool, so that the page is whole at
+           once. Whoever has a list of their own on this device, or opens a shared wheel, is not
+           shown those names: they stay hidden (styles/home-stage.css) until the tool has read
+           the right list (components/HomepageIsland.tsx). -->
+      <script is:inline>
+        try {
+          if (localStorage.getItem('realwheelpicker_participants_v3') ||
+            /^\/w\/|[?&#](w|wheel|entries)=/.test(location.pathname + location.search + location.hash)) {
+            document.documentElement.setAttribute('data-own', '');
+          }
+        } catch (e) {}
+      </script>
+    )}
     <meta name="indexnow-key" content="a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5" />
     <!-- Head elements a page or component needs (stylesheets, preloads): <Fragment slot="head">…</Fragment> -->
     <slot name="head" />
@@ -565,9 +579,12 @@ const isProd = import.meta.env.PROD;
           }
           fold();
           if (narrow.addEventListener) narrow.addEventListener('change', fold);
-          // A tap on the test before its code has come is kept: FairTest answers it when it wakes.
+          // A tap that comes before the code is kept, and answered when it wakes: the launch
+          // (HomepageIsland) and the test of the section on the draw (FairTest).
           document.addEventListener('click', function (e) {
-            var go = e.target.closest && e.target.closest('.ft-go');
+            if (!e.target.closest) return;
+            var go = e.target.closest('.ft-go') ||
+              (e.target.closest('.btn-launch, .btn-spin-center') && e.target.closest('.home-ws[data-waiting]'));
             if (go) go.setAttribute('data-asked', '');
           }, true);
         })();
