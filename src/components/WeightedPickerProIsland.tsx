@@ -74,8 +74,10 @@ import { fairWords } from '@/i18n/fairWords';
 import { shareWords } from '@/i18n/share';
 import { WEIGHTED_WORDS, weightedWords, isWLang, type WLang, type WeightedWords, type ExampleList } from '@/i18n/weightedWords';
 import { ODDS_SHOWN_BY_DEFAULT, MAX_QTY, adjustTo100, asQty, asStock, chances, decodeShared, drawFromStock, drawWinners, encodeShared, equalShares, parseList, simulate, stockLeft, sumsTo100, type SimResult, type Stock } from '@/lib/weightedDraw';
+import { LOOK } from '@/components/weighted/looks';
 import '@/styles/workspace.css';
 import '@/styles/weighted.css';
+import '@/styles/weighted-looks.css';
 
 // ───── Types and constants ──────────────────────────────────────────────────
 interface Item {
@@ -258,9 +260,6 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
       ctx.closePath();
       ctx.fillStyle = s.color;
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
       // Inside the slice: its name and its chance when it is wide enough for
       // both, its chance alone when it is thin (the list names every slice).
@@ -285,14 +284,23 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
       angle += sweep;
     });
 
-    // The hub, cream like the wheel's
+    // The slices apart, and the hub: cut out of the paint, so that the page shows through, light or dark
+    ctx.globalCompositeOperation = 'destination-out';
+    if (slices.length > 1) {
+      angle = -Math.PI / 2;
+      ctx.beginPath();
+      for (const s of slices) {
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * (r + 2), cy + Math.sin(angle) * (r + 2));
+        angle += s.share * Math.PI * 2;
+      }
+      ctx.lineWidth = slices.length > 40 ? 1 : 3;
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.13, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffdf8';
+    ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#24212b';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
   }, [slices, pctSign, locale]);
 
   return <canvas ref={canvasRef} className="wp-pie" role="img" aria-label={label} />;
@@ -623,7 +631,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const config = mounted ? savedConfig : DEFAULT_CONFIG;
-  const palette = WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
+  // The page's own look (components/weighted/looks): its colours, until the
+  // visitor picks a theme in the settings, which then paints the same dial.
+  const palette = config.theme === DEFAULT_CONFIG.theme ? LOOK.colors : WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
   const { playTick, playWin, startMusic } = useWheelSound();
   const [soundOn, setSoundOn] = useState(true);
   useEffect(() => {
@@ -1469,7 +1479,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
 
   return (
     <div className="ws-bleed wp">
-      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
+      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} colors={palette} />
       {shareOpen && (
         <ShareDialog
           open
@@ -1484,7 +1494,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         />
       )}
       {video.dialog}
-      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} />}
+      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} ownColors={LOOK.colors} />}
       {pasteOpen && <PasteDialog L={L} onClose={() => setPasteOpen(false)} onReplace={pasteList} />}
 
       <div className="ws is-fit has-board">
@@ -1510,6 +1520,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               onSpin={handleDraw}
               onTick={soundOn && config.spinSoundEnabled ? () => playTick(config.tickSound, config.spinSoundVolume / 100) : undefined}
               colors={wheelColors}
+              skin={LOOK.skin}
               borderStyle={config.borderStyle}
               spinDuration={config.spinDuration}
               wheelShape={config.wheelShape}
@@ -1517,9 +1528,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               clickToSpinLabel={t.clickToSpin}
               clickToSpinSub={t.clickToSpinSub}
               keysHint
-              // (nothing left: a still wheel, no invitation to spin it)
+              // (nothing left: a still wheel)
               idleAnimation={ghost ? false : undefined}
-              invite={ghost ? false : undefined}
+              // The hub says "spin": nothing is written over the names.
+              invite={false}
             />
             {/* Nothing left to win: a calm message on the dimmed wheel, and the way back. No
                 confirm window anywhere: the launch button and a click on the wheel bring the
@@ -1600,7 +1612,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               accent={winColor}
               drawNumber={drawCount}
               note={ticketNote}
-              wheel={winStop}
+              wheel={winStop && { ...winStop, sober: true }}
             />
           )}
 

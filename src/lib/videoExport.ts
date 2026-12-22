@@ -121,9 +121,12 @@ export class WheelRecorder {
   private sound: { stream: MediaStream; stop: () => void } | null = null;
   private format: { mime: string; ext: "mp4" | "webm" } | null = null;
   private stopped = false;
+  /** The percentage page's look (styles/weighted-looks.css): a dark dial, a plain hub, a white pointer, the device's sans. */
+  private sober: boolean;
 
   constructor(opts: RecorderOptions) {
     this.opts = opts;
+    this.sober = !!opts.source.closest('[data-look="sobre"]');
     this.canvas = document.createElement("canvas");
     this.canvas.width = W;
     this.canvas.height = H;
@@ -194,13 +197,15 @@ export class WheelRecorder {
     const { ctx } = this;
     const { source, kind, winnerWord } = this.opts;
     const title = this.opts.title || this.opts.hook;
+    const { sober } = this;
+    const face = sober ? SANS : FONT;
 
     // Background: the night of the site's decks, lit behind the wheel.
     ctx.fillStyle = "#15141b";
     ctx.fillRect(0, 0, W, H);
     const glow = ctx.createRadialGradient(W / 2, 980, 60, W / 2, 980, 760);
-    glow.addColorStop(0, "rgba(255,240,214,0.20)");
-    glow.addColorStop(1, "rgba(255,240,214,0)");
+    glow.addColorStop(0, sober ? "rgba(150,190,240,0.14)" : "rgba(255,240,214,0.20)");
+    glow.addColorStop(1, sober ? "rgba(150,190,240,0)" : "rgba(255,240,214,0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
@@ -209,7 +214,7 @@ export class WheelRecorder {
       ctx.fillStyle = "#fffdf8";
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
-      const px = fit(ctx, title, (p) => `700 ${p}px ${FONT}`, 92, 60, 940);
+      const px = fit(ctx, title, (p) => `700 ${p}px ${face}`, 92, 60, 940);
       const ls = lines(ctx, title, 940, 2);
       ls.forEach((l, i) => ctx.fillText(l, W / 2, 300 - (ls.length - 1) * px * 0.6 + i * px * 1.15));
     }
@@ -229,7 +234,26 @@ export class WheelRecorder {
     ctx.restore();
     try { ctx.drawImage(source, cx - D / 2, cy - D / 2, D, D); } catch { /* a canvas being resized */ }
 
-    if (kind === "wheel") {
+    if (kind === "wheel" && sober) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+      ctx.fillStyle = "#1d1b22";
+      ctx.fill();
+      // the drop of the page (SpinningWheel's SVG), in white
+      const u = (D * 0.096) / 64;
+      ctx.save();
+      ctx.translate(cx + D / 2 + D * 0.045 - 64 * u, cy - 20 * u);
+      ctx.scale(u, u);
+      ctx.beginPath();
+      ctx.moveTo(2, 20);
+      ctx.lineTo(42, 6.5);
+      ctx.quadraticCurveTo(60, 6, 60, 20);
+      ctx.quadraticCurveTo(60, 34, 42, 33.5);
+      ctx.closePath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    } else if (kind === "wheel") {
       // The hub, and the pointer on the right where the wheel's own stands.
       ctx.beginPath();
       ctx.arc(cx, cy, 92, 0, Math.PI * 2);
@@ -290,7 +314,7 @@ export class WheelRecorder {
       ctx.globalAlpha = e * 0.85;
       ctx.fillText(winnerWord.toUpperCase(), W / 2, y + 86);
       ctx.globalAlpha = e;
-      fit(ctx, this.winner.name, (p) => `800 ${p}px ${FONT}`, 120, 48, cardW - 80);
+      fit(ctx, this.winner.name, (p) => `${sober ? 700 : 800} ${p}px ${face}`, 120, 48, cardW - 80);
       ctx.fillText(lines(ctx, this.winner.name, cardW - 80, 1)[0] ?? "", W / 2, y + 220);
       ctx.restore();
     }
@@ -299,7 +323,7 @@ export class WheelRecorder {
     ctx.fillStyle = "rgba(255,253,248,0.62)";
     ctx.textAlign = "center";
     ctx.font = `600 38px ${SANS}`;
-    ctx.fillText("realwheelpicker.com", W / 2, H - 92);
+    ctx.fillText("realwheelpicker.com", W / 2, H - 68);
   }
 }
 

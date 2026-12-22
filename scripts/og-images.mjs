@@ -9,6 +9,8 @@
 // preview fetch the new one) and src/data/ogImages.json (page → picture), which Layout.astro reads.
 // Pages with their own picture (Secret Santa), without a wheel on the first screen, noindex pages,
 // articles and embeds keep theirs. Needs Playwright and Chrome (PLAYWRIGHT=… if not installed).
+// The percentage wheel (its page has a look of its own, data-look="sobre") gets a plain card in the
+// device's sans, and shows its odds: the picture says at once what the wheel does.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -34,6 +36,17 @@ const SHOT = { width: 1470, height: 830 };
 const W = 1200, H = 630;
 const slugOf = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase());
 
+/** The card of the sober look (styles/weighted-looks.css). */
+const SOBER_CSS = `
+body { font-family: Inter, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; background: #f4f4f7; }
+.brand, .sub, .pill { font-family: inherit; }
+.brand { color: #1d1d1f; letter-spacing: -0.01em; }
+h1 { font-weight: 700; color: #1d1d1f; text-shadow: none; letter-spacing: -0.03em; line-height: 1.06; }
+.sub { color: #5f5f68; }
+.pill { background: #1d1d1f; font-weight: 600; letter-spacing: -0.01em; }
+.pill b { color: #8db9e6; }
+.wheel img { width: 560px; height: 560px; filter: none; }`;
+
 const card = (o) => `<!doctype html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><style>
 @font-face { font-family: "RWP Bitter"; src: url("${base}/fonts/bitter-latin.woff") format("woff"); font-weight: 100 900; }
 @font-face { font-family: "RWP Bitter"; src: url("${base}/fonts/bitter-extra.woff") format("woff"); font-weight: 100 900; }
@@ -54,7 +67,7 @@ h1 { margin: 0; font-weight: 800; color: #1d1b22; text-shadow: 3px 3px 0 #f4b72f
 .pill b { color: #f4b72f; font-weight: 800; }
 .wheel { flex: 1; display: flex; align-items: center; justify-content: center; }
 .wheel img { width: 540px; height: 540px; object-fit: contain; filter: drop-shadow(0 18px 28px rgb(23 23 31 / 0.28)); }
-</style></head><body><div class="card">
+${o.sober ? SOBER_CSS : ''}</style></head><body><div class="card">
   <div class="text">
     <div class="brand"><img src="${base}/icon-192.png" alt="">Real Wheel Picker</div>
     <h1 id="t">${o.title}</h1>
@@ -96,6 +109,8 @@ function isolateWheel() {
   const el = [...document.querySelectorAll('.wheel-root, .cf-mat, .stb-table, .pd-stage, .fw-stage')].find(vis);
   if (!el) return null;
   document.querySelectorAll('.wheel-invite').forEach((e) => e.style.setProperty('visibility', 'hidden', 'important'));
+  // the keyboard shortcut under the hub's word means nothing on a picture
+  document.querySelectorAll('.spin-sub').forEach((e) => e.style.setProperty('display', 'none', 'important'));
   const keep = new Set(); for (let n = el; n; n = n.parentElement) keep.add(n);
   document.body.querySelectorAll('*').forEach((e) => { if (!keep.has(e) && !el.contains(e)) e.style.setProperty('visibility', 'hidden', 'important'); });
   for (let n = el.parentElement; n; n = n.parentElement) n.style.setProperty('background', 'transparent', 'important');
@@ -129,7 +144,7 @@ async function draw(route, o, wheelPng, ctx) {
   await c.setViewportSize({ width: W, height: H });
   // the card is written on the site's own address, so that its fonts load (no cross-origin font)
   await c.goto(base + '/robots.txt', { waitUntil: 'load' });
-  await c.setContent(card({ lang: o.lang, dir: o.dir, title: esc(o.title), sub: esc(o.sub || ''), wheel: 'data:image/png;base64,' + wheelPng.toString('base64') }), { waitUntil: 'load' });
+  await c.setContent(card({ lang: o.lang, dir: o.dir, title: esc(o.title), sub: esc(o.sub || ''), sober: o.sober, wheel: 'data:image/png;base64,' + wheelPng.toString('base64') }), { waitUntil: 'load' });
   await c.evaluate(() => document.fonts.ready);
   await c.evaluate(fit);
   await c.waitForTimeout(100);
@@ -161,6 +176,12 @@ async function one(route) {
     // a page that names its own picture (the Secret Santa scenes) keeps it
     if (/\/og\/(?!p\/)/.test(meta.og)) { skipped.push(`${route} (has its own picture)`); return; }
     const t = await p.evaluate(titleOf);
+    const sober = await p.evaluate(() => {
+      if (document.querySelector('[data-look]')?.getAttribute('data-look') !== 'sobre') return false;
+      document.querySelector('.wp-switch input:not(:checked)')?.click();
+      return true;
+    });
+    if (sober) await p.waitForTimeout(500);
     if (!t.title) { skipped.push(`${route} (no title)`); return; }
     let wheel = await shoot(p);
     if (!wheel) {
@@ -169,7 +190,7 @@ async function one(route) {
       wheel = await homeWheel(meta.lang.split('-')[0], ctx);
       if (!wheel) { skipped.push(`${route} (no home wheel for ${meta.lang})`); return; }
     }
-    await draw(route, { lang: meta.lang, dir: meta.dir, title: t.title, sub: t.sub }, wheel, ctx);
+    await draw(route, { lang: meta.lang, dir: meta.dir, title: t.title, sub: t.sub, sober }, wheel, ctx);
   } catch (e) { skipped.push(`${route} (error: ${String(e.message).split('\n')[0]})`); }
   finally { await ctx.close(); }
 }

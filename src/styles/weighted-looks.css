@@ -1,0 +1,100 @@
+/* ============================================================================
+ * The look of the percentage wheel (Dec 2026): sober. A white dial on a plain
+ * page, one colour in eight tones, the device's own face everywhere, hairlines
+ * in place of shadows, ink in place of paint on the buttons. Colours, borders
+ * and grounds only: same places, same sizes, same words, same behaviour as the
+ * other wheels (components/weighted/looks draws the wheel).
+ * ========================================================================= */
+.scene-lab[data-look="sobre"] {
+  --wheel-font: var(--sans);
+  --wheel-rim: hsl(var(--foreground));
+  /* what shows between the slices, round them and under the hub */
+  --dial: hsl(var(--card));
+  /* the one line round a card, a tile, the dial */
+  --line: hsl(var(--foreground) / 0.1);
+  /* the ground of a quiet button */
+  --quiet: hsl(var(--foreground) / 0.05);
+  --quiet-hover: hsl(var(--foreground) / 0.1);
+  --band-tint: hsl(var(--card));
+  background: hsl(var(--background));
+}
+.scene-lab[data-look="sobre"][data-look] main h1:is(.text-foreground, :not([class])) { font-weight: 700; letter-spacing: -0.022em; text-shadow: none; }
+
+/* ── The wheel ───────────────────────────────────────────────────────────── */
+[data-look="sobre"] .wheel-disc { background: var(--dial); }
+[data-look="sobre"] .wheel-disc.has-shadow { box-shadow: 0 0 0 1px var(--line), 0 22px 44px -34px rgb(0 0 0 / 0.4); }
+[data-look="sobre"] .btn-spin-center {
+  background: var(--dial);
+  color: hsl(var(--foreground));
+  gap: 0.6cqi;
+  box-shadow: 0 0 0 max(3px, 0.7cqi) var(--dial);
+}
+[data-look="sobre"] .btn-spin-center .spin-label { display: block; font-weight: 700; letter-spacing: -0.015em; text-transform: lowercase; }
+[data-look="sobre"] .btn-spin-center .spin-label::first-letter { text-transform: uppercase; }
+[data-look="sobre"] .btn-spin-center .spin-sub { font-size: 12px; opacity: 0.7; }
+/* a plain drop of ink; its tip reaches the slices, over the edge of the dial */
+[data-look="sobre"] .wheel-flapper { right: -4.5%; filter: none; }
+[data-look="sobre"] .wheel-flapper :is(circle, path:not(.wheel-flapper-body)) { display: none; }
+[data-look="sobre"] .wheel-flapper-body { stroke: none; }
+
+/* ── The cards beside it, and what they hold ─────────────────────────────── */
+/* (a field keeps a boundary of 3:1 on its card: WCAG 1.4.11) */
+[data-look="sobre"] .wp { --wp-line: hsl(240 4% 57%); }
+.dark [data-look="sobre"] .wp { --wp-line: hsl(240 4% 47%); }
+[data-look="sobre"] .wp :is(.ws-panel, .ws-board-card) { border-color: var(--line); border-radius: 16px; box-shadow: none; }
+[data-look="sobre"] .wp :is(.ws-panel-foot, .ws-board-foot) { background: none; }
+[data-look="sobre"] .wp :is(.ws-panel-head, .ws-panel-foot, .ws-board-head, .ws-board-foot, .ws-board-wait) { border-color: var(--line); }
+[data-look="sobre"] :is(.wp-odds, .wp-sim) { border-color: var(--line); box-shadow: none; }
+[data-look="sobre"] .wp-row { border-radius: 10px; }
+[data-look="sobre"] :is(.wp-num input, .wp-num-suffix) { background: none; }
+[data-look="sobre"] .wp-dot { box-shadow: none; }
+.dark [data-look="sobre"] .wp-dot { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4); }
+[data-look="sobre"] .wp-add { padding-inline: 0.625rem 0.75rem; border: 0; border-radius: 10px; background: var(--quiet); }
+[data-look="sobre"] .wp-add:hover:not(:disabled) { background: var(--quiet-hover); }
+[data-look="sobre"] .ws-act { padding-inline: 2px; border: 0; border-radius: 10px; background: var(--quiet); font-size: 13px; font-weight: 600; letter-spacing: -0.01em; box-shadow: none; }
+[data-look="sobre"] .ws-act > svg { width: 1.375rem; height: 1.375rem; padding: 0.125rem; border-radius: 0; color: inherit; background: none; box-shadow: none; }
+[data-look="sobre"] .ws-act:hover:not(:disabled) { transform: none; background: var(--quiet-hover); box-shadow: none; }
+[data-look="sobre"] .ws-act:active:not(:disabled) { transform: scale(0.98); box-shadow: none; }
+[data-look="sobre"] .btn-launch {
+  border-radius: 12px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: hsl(var(--background));
+  background: hsl(var(--foreground));
+  box-shadow: none;
+}
+[data-look="sobre"] .btn-launch:hover:not(:disabled) { background: hsl(var(--foreground) / 0.86); }
+[data-look="sobre"] .btn-launch:active:not(:disabled) { transform: scale(0.985); box-shadow: none; }
+
+/* ── The winner's ticket: white in both modes, its button in ink ─────────── */
+/* (a plain card, no notches at the tear line: as on the image to share, lib/shareCard.ts) */
+[data-look="sobre"] .ws-result-ticket .ticket { --notch: 6px; filter: drop-shadow(0 14px 26px rgb(0 0 0 / 0.22)); }
+[data-look="sobre"] .ws-result-ticket :is(.ticket-main, .ticket-stub) { background: #ffffff; }
+[data-look="sobre"] .win-banner { font-weight: 650; letter-spacing: 0; text-transform: none; background-image: none; box-shadow: none; }
+[data-look="sobre"] .win-banner span { display: none; }
+[data-look="sobre"] .win-ticket :is(.ticket-name, .ticket-names) { font-weight: 700; letter-spacing: -0.025em; color: #1d1d1f; }
+[data-look="sobre"] .ticket-stub::before { border-top: 1px solid #e3e3e8; }
+[data-look="sobre"] .win-ticket .ticket-issuer { color: #6b6b74; }
+[data-look="sobre"] .win-again { font-weight: 650; letter-spacing: -0.01em; text-transform: none; color: #ffffff; background: #1d1d1f; box-shadow: none; animation: none; }
+[data-look="sobre"] .win-again:hover { background: #3a3a3e; }
+[data-look="sobre"] .win-again:active { transform: scale(0.985); box-shadow: none; }
+
+/* ── Under the tool ──────────────────────────────────────────────────────── */
+[data-look="sobre"] :is(.steps > li, .facts > *, .tool-list > .tool, .band > .odds-box) { box-shadow: 0 0 0 1px var(--line); }
+[data-look="sobre"] .facts > *::before { display: none; }
+[data-look="sobre"] .steps > li::before { border: 1.5px solid hsl(var(--foreground)); font-size: 1.125rem; font-weight: 650; color: hsl(var(--foreground)); background: none; box-shadow: none; }
+/* what the wheel shows, small: the same eight tones, on the same dial (looks/sobre.ts) */
+[data-look="sobre"] .wheel-tiles {
+  --s1: #2c70bd;
+  --s2: #c2dbf5;
+  --s3: #1d4f8c;
+  --s4: #8db9e6;
+  --s5: #3b79ad;
+  --s6: #d3e2f0;
+  --s7: #17406f;
+  --s8: #a9caec;
+}
+[data-look="sobre"] .wheel-tiles .mini-wheel { border: 0; box-shadow: none; }
+[data-look="sobre"] .wheel-tiles .mini-wheel::after { inset: 35%; border: 0; background: var(--dial); }
+[data-look="sobre"] .odds tbody i { background: conic-gradient(#2c70bd var(--p), hsl(var(--foreground) / 0.09) 0); box-shadow: none; }

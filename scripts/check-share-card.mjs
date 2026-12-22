@@ -162,10 +162,10 @@ const inspect = (p, b64, layout) => p.evaluate(async ({ b64, layout }) => {
   const at = (X, Y) => Array.from(x.getImageData(Math.round(X), Math.round(Y), 1, 1).data.slice(0, 3));
   const rgbOf = (color) => { const k = new OffscreenCanvas(1, 1).getContext('2d'); k.fillStyle = color; k.fillRect(0, 0, 1, 1); return Array.from(k.getImageData(0, 0, 1, 1).data.slice(0, 3)); };
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  // the face darkens a little toward the rim (lib/shareCard.ts: the shade, 0 at 90 % of the face, 0.2 at its edge)
+  // the face darkens a little toward the rim (lib/shareCard.ts: the shade, 0 at 90 % of the face, 0.2 at its edge; none on the percentage wheel's flat dial)
   const { cx, cy, faceR } = layout.wheel;
   const r = Math.hypot(layout.probe.x - cx, layout.probe.y - cy);
-  const a = 0.2 * Math.min(1, Math.max(0, (r - 0.9 * faceR) / (0.1 * faceR)));
+  const a = layout.flat ? 0 : 0.2 * Math.min(1, Math.max(0, (r - 0.9 * faceR) / (0.1 * faceR)));
   const shaded = (rgb) => rgb.map((v, i) => v * (1 - a) + [20, 14, 6][i] * a);
   const probe = at(layout.probe.x, layout.probe.y);
   const expected = shaded(rgbOf(layout.winColor));
@@ -509,7 +509,8 @@ async function runCase(c) {
 
     // 3. the words
     const T = (role) => card.layout.texts.filter((t) => t.role === role).map((t) => t.text);
-    ok(`${tag} banner`, T('banner')[0] === ticket.banner.toLocaleUpperCase(c.lang), `${T('banner')[0]} / ${ticket.banner}`);
+    // (in capitals, as on the ticket; as it is written on the percentage wheel's plain one)
+    ok(`${tag} banner`, T('banner')[0] === (card.layout.flat ? ticket.banner : ticket.banner.toLocaleUpperCase(c.lang)), `${T('banner')[0]} / ${ticket.banner}`);
     ok(`${tag} title`, strip(T('title').join('')) === strip(ticket.title), T('title').join(' ') || '(none)');
     if (ticket.names.length === 1 && !ticket.backups.length) {
       ok(`${tag} the winner's name, very large`, strip(T('name').join('')) === strip(ticket.names[0]) && Math.min(...card.layout.texts.filter((t) => t.role === 'name').map((t) => t.size)) >= 52, `${T('name').join(' / ')} (${Math.round(card.layout.texts.find((t) => t.role === 'name')?.size)} px)`);
