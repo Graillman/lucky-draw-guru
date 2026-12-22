@@ -112,7 +112,7 @@ const jsonLd = {
        
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
       >
-        <FairTest client:visible lang="pt" slot="before" />
+        <FairTest client:visible={{ rootMargin: "800px" }} lang="pt" slot="before" />
       </BandFacts>
 
       <BandFacts lang="pt" title="Para que serve um sorteio online" items={uses.map(({ t, d }) => ({ title: t, text: d }))} />

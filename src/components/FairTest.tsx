@@ -57,7 +57,7 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
   // stands in the middle when the chances are equal
   const top = Math.min(1, Math.max(...share) * 2);
   const named = list.length <= NAMED_ROWS;
-  const runs = drawsFor(list.length);
+  const label = fairTestLabel(lang, fmt.format(drawsFor(list.length)));
 
   // The list may have changed since the last look at this part of the page.
   const refresh = useCallback(() => {
@@ -149,8 +149,8 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
         ))}
       </ul>
       {/* while it runs, the button counts the draws */}
-      <button type="button" className="ft-go" onClick={run} aria-disabled={state === "run"}>
-        <span className="ft-label">{fairTestLabel(lang, fmt.format(runs))}</span>
+      <button type="button" className="ft-go" onClick={run} aria-label={label} aria-disabled={state === "run"}>
+        <span className="ft-label">{label}</span>
         <span ref={countRef} className="ft-count" aria-hidden="true" />
       </button>
       <p className="ft-note">{fairWords(lang).note}</p>

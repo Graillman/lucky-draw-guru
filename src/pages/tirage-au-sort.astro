@@ -179,7 +179,7 @@ const jsonLd = {
         art={["chance", "device", "check"]}
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
       >
-        <FairTest client:visible lang="fr" slot="before" />
+        <FairTest client:visible={{ rootMargin: "800px" }} lang="fr" slot="before" />
       </BandFacts>
 
       <BandDuo title="Avec ou sans remise : peut‑on être tiré deux fois ?" sides={replacement} />

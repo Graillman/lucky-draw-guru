@@ -295,3 +295,9 @@ body.is-home .facts { --gap: 3rem; --row-gap: 2rem; }
   .is-home .lang-band ul { gap: 0 1.5rem; margin-top: 0; padding-bottom: 0.75rem; }
   .is-home .lang-band :is(a, [aria-current]) { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
 }
+
+/* the cookie message: its two answers and its small tab, 44 px under a finger */
+@media (pointer: coarse) {
+  .is-home .consent-btn { height: 2.75rem; }
+  .is-home .consent-chip { min-width: 2.75rem; min-height: 2.75rem; }
+}

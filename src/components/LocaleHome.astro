@@ -80,7 +80,7 @@ const FREE_TAG: Record<string, string> = {
       <BandLinks lang={lang} title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
       <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} art={["chance", "device", "check"]} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))}>
-        <FairTest client:visible lang={lang} slot="before" />
+        <FairTest client:visible={{ rootMargin: "800px" }} lang={lang} slot="before" />
       </BandFacts>
 
       <BandFaq lang={lang} title={p.faqTitle} items={p.faq} />

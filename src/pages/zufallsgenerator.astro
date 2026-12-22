@@ -112,7 +112,7 @@ const jsonLd = {
        
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
       >
-        <FairTest client:visible lang="de" slot="before" />
+        <FairTest client:visible={{ rootMargin: "800px" }} lang="de" slot="before" />
       </BandFacts>
 
       <BandFacts lang="de" title="Wofür du den Zufallsgenerator nutzen kannst" items={uses.map(({ t, d }) => ({ title: t, text: d }))} />

@@ -143,13 +143,13 @@ function CookieConsentBannerInner() {
       <div className="mt-2 flex gap-2">
         <button
           onClick={decline}
-          className="flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground/30 text-foreground hover:border-foreground transition-colors"
+          className="consent-btn flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground/30 text-foreground hover:border-foreground transition-colors"
         >
           {t.cookieDecline}
         </button>
         <button
           onClick={accept}
-          className="flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground bg-foreground text-background hover:opacity-90 transition-opacity"
+          className="consent-btn flex-1 h-9 text-xs font-semibold rounded-lg border border-foreground bg-foreground text-background hover:opacity-90 transition-opacity"
         >
           {t.cookieAccept}
         </button>
