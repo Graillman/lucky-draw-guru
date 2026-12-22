@@ -6,6 +6,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import FairTest from '@/components/FairTest';
 import { LANG_META, HOME_ALTERNATES, type ExtraLang } from '@/i18n/langs';
 import { LOCALE_PAGES } from '@/i18n/pages';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -16,6 +17,7 @@ import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
 import '@/styles/home-stage.css';
+import '@/styles/home-page.css';
 
 interface Props { lang: ExtraLang }
 const { lang } = Astro.props;
@@ -57,7 +59,7 @@ const FREE_TAG: Record<string, string> = {
   vi: 'Miễn phí', ar: 'مجاني', th: 'ฟรี', hi: 'मुफ़्त', uk: 'Безкоштовно', sv: 'Gratis', cs: 'Zdarma', ro: 'Gratuit',
 };
 ---
-<Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir}>
+<Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir} home>
   <HeaderIsland client:load lang={lang} />
 
   <div class="stage-band">
@@ -75,13 +77,15 @@ const FREE_TAG: Record<string, string> = {
     <div class="page-body">
       <BandSteps lang={lang} title={p.stepsTitle} art steps={p.steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
-      <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))} />
+      <BandLinks lang={lang} title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
-      <BandLinks title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
+      <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} art={["chance", "device", "check"]} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))}>
+        <FairTest client:visible lang={lang} slot="before" />
+      </BandFacts>
 
       <BandFaq lang={lang} title={p.faqTitle} items={p.faq} />
     </div>
   </div>
 
-  <GlobalFooterIsland client:idle lang={lang} />
+  <GlobalFooterIsland client:idle lang={lang} home />
 </Layout>

@@ -37,6 +37,7 @@ import "@/styles/workspace.css";
 import "@/styles/panel.css";
 import "@/styles/home-stage.css";
 import { fairWords } from "@/i18n/fairWords";
+import type { ListRequest } from "@/components/FairTest";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { weighWords } from "@/i18n/weighWords";
 import { recentWords } from "@/i18n/recentWords";
@@ -616,6 +617,15 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   }, [elimination]);
   const keepRef = useRef(() => {});
   keepRef.current = () => { if (!examples.some((ex) => sameNames(participants, ex.list))) keep(participants, drawTitle); };
+
+  // The test under the tool (FairTest) draws from this list, with its chances.
+  const listForTest = useRef<() => { name: string; weight: number }[]>(() => []);
+  listForTest.current = () => participants.map((p) => ({ name: p.pseudo, weight: weighted ? Math.max(0, Number(p.weight) || 0) : 1 }));
+  useEffect(() => {
+    const answer = (e: Event) => (e as CustomEvent<ListRequest>).detail?.reply(listForTest.current());
+    window.addEventListener("rwp:list", answer);
+    return () => window.removeEventListener("rwp:list", answer);
+  }, []);
   const beforeRef = useRef<{ list: ParticipantEntry[]; title: string }>({ list: [], title: "" });
   useEffect(() => {
     const before = beforeRef.current;

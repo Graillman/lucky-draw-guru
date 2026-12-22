@@ -334,7 +334,8 @@
 @media (max-width: 767.98px) {
   .bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; padding-inline: 12px 6px; }
   .bar-wordmark { display: none; }
-  .bar-logo { min-height: 44px; padding-inline-end: 6px; }
+  /* 44 px under the finger, the wheel where it was (the margins take the padding back) */
+  .bar-logo { min-width: 44px; min-height: 44px; padding-inline: 8px 14px; margin-inline: -8px; }
   .bar-nav { gap: 4px; }
   .bar-fit { flex-direction: row; flex-wrap: nowrap; }
   .bar-group { flex: 1 1 auto; gap: 4px; }

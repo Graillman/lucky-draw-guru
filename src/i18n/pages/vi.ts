@@ -7,16 +7,16 @@ const page: LocalePage = {
   sub: 'Nhập tên rồi quay. Miễn phí, không cần đăng ký',
   stepsTitle: 'Cách quay số bằng vòng quay',
   steps: [
-    { t: 'Nhập tên', d: 'Mỗi dòng một tên hoặc một lựa chọn. Bạn cũng có thể dán danh sách chép từ Excel hay Google Trang tính.' },
+    { t: 'Nhập tên', d: 'Mỗi dòng một tên hoặc một lựa chọn. Bạn cũng có thể dán từ Excel hay Google Trang tính.' },
     { t: 'Quay vòng quay', d: 'Bấm vào giữa vòng quay hoặc vào nút. Vòng quay chạy, chậm dần rồi dừng ở một cái tên.' },
-    { t: 'Công bố kết quả', d: 'Người thắng hiện chữ lớn. “Loại người thắng & quay lại” bỏ tên đó ra trước lượt sau, nên không ai thắng hai lần.' },
+    { t: 'Công bố kết quả', d: 'Người thắng hiện chữ lớn. “Loại người thắng & quay lại” chọn ngay người tiếp theo.' },
   ],
   fairTitle: 'Quay số công bằng, giải thích được',
-  fairLede: 'Khi giải thưởng hay lượt chơi phụ thuộc vào kết quả, câu “cứ tin tôi” là không đủ. Đây là điều xảy ra khi bạn quay.',
+  fairLede: 'Khi giải thưởng hay lượt chơi phụ thuộc vào kết quả, câu “cứ tin tôi” là không đủ.',
   fair: [
-    { t: 'Ngẫu nhiên theo chuẩn mật mã', d: 'Người thắng do bộ sinh số mật mã của trình duyệt chọn (crypto.getRandomValues). Trước khi quay, kết quả chưa tồn tại và mọi tên đều có cơ hội như nhau.' },
-    { t: 'Danh sách ở lại với bạn', d: 'Danh sách lưu trong trình duyệt của bạn. Nó chỉ tới máy chủ của chúng tôi khi bạn chia sẻ hoặc đăng vòng quay: “Chia sẻ” lưu một bản sao và tạo liên kết ngắn để người nhận mở đúng vòng quay này, còn “Đăng” gửi vòng quay lên thư viện. Cửa sổ chia sẻ cũng có liên kết không lưu gì.' },
-    { t: 'Kết quả kiểm tra được', d: 'Với minigame có giải thưởng, hãy dùng trang “Quay thưởng chính thức”: dấu vân tay hiện trước khi quay, ai cũng kiểm tra được chứng nhận.' },
+    { t: 'Ngẫu nhiên theo chuẩn mật mã', d: 'Trước khi quay, kết quả chưa tồn tại: bộ sinh số mật mã của trình duyệt chọn, mọi tên có cơ hội như nhau.' },
+    { t: 'Danh sách ở lại với bạn', d: 'Danh sách nằm trong trình duyệt của bạn, trừ khi bạn chọn chia sẻ hoặc đăng vòng quay.' },
+    { t: 'Kết quả kiểm tra được', d: 'Khi có giải thưởng, “Quay thưởng chính thức” hiện dấu vân tay trước khi quay và cấp chứng nhận.' },
   ],
   toolsTitle: 'Công cụ khác',
   tools: [
@@ -32,7 +32,7 @@ const page: LocalePage = {
   faqTitle: 'Câu hỏi thường gặp',
   faq: [
     { q: 'Quay số online như thế nào?', a: 'Nhập mỗi dòng một tên vào danh sách rồi bấm vào giữa vòng quay. Vòng quay dừng ở một tên được chọn ngẫu nhiên. Miễn phí, không cần đăng ký.' },
-    { q: 'Kết quả có thật sự ngẫu nhiên không?', a: 'Có. Người thắng do bộ sinh số mật mã của trình duyệt chọn, không phải công thức đoán trước được. Mọi tên đều có cơ hội như nhau.' },
+    { q: 'Kết quả có thật sự ngẫu nhiên không?', a: 'Có. Người thắng do bộ sinh số mật mã của trình duyệt (crypto.getRandomValues) chọn, không phải công thức đoán trước được. Mọi tên đều có cơ hội như nhau.' },
     { q: 'Có chọn được nhiều người thắng không?', a: 'Được. Sau mỗi lượt, “Loại người thắng & quay lại” bỏ tên đó khỏi danh sách và quay tiếp: không ai thắng hai lần.' },
     { q: 'Tên tôi nhập có bị gửi đi đâu không?', a: 'Chỉ khi bạn chia sẻ hoặc đăng vòng quay. Ngoài ra, danh sách ở lại trong trình duyệt của bạn. “Chia sẻ” lưu một bản sao và tạo liên kết ngắn để người bạn gửi mở đúng vòng quay này, còn “Đăng” gửi vòng quay lên thư viện công khai. Cửa sổ chia sẻ cũng có liên kết không lưu gì: tên nằm sau dấu #, phần này không gửi tới máy chủ.' },
     { q: 'Có dùng được cho minigame trên mạng xã hội không?', a: 'Được. Hãy công bố trước điều kiện tham gia và cách quay, rồi quay màn hình khi quay. Nếu cần chứng nhận, dùng trang “Quay thưởng chính thức”.' },

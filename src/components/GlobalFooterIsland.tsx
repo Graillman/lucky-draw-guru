@@ -173,7 +173,10 @@ const TERMS_LINK: Record<string, string> = {
 // its chip), the pages to read, then one row with what people look for at the
 // bottom of a page: who runs the site, how to reach them, the legal notice,
 // privacy, cookies, terms. A link appears once.
-const GlobalFooterInner = () => {
+// On the home (`home`, styles/home-page.css) the families come first and fold on
+// a phone (data-fold: layouts/Layout.astro closes them there), and the feedback
+// box is one line that opens.
+const GlobalFooterInner = ({ home = false }: { home?: boolean }) => {
   const { t, language } = useLanguage();
   const seen = new Set<string>();
   const once = <T extends { path: string }>(l: T) => (seen.has(l.path) ? false : (seen.add(l.path), true));
@@ -208,14 +211,16 @@ const GlobalFooterInner = () => {
           <span className="text-muted-foreground text-sm">{t.footerTagline.replace(/^[—–-]\s*/, '')}</span>
         </div>
 
-        <div className="footer-feedback">
-          <FeedbackBox lang={language} />
-        </div>
+        {!home && (
+          <div className="footer-feedback">
+            <FeedbackBox lang={language} />
+          </div>
+        )}
 
         <nav className="footer-families" aria-label={t.footerTools}>
-          {groups.map((g) => (
-            <div key={g.family} className="footer-family">
-              <h2>{g.title}</h2>
+          {groups.map((g) => {
+            const lists = (
+              <>
               <ul>
                 {g.tools.map(({ path, label, icon }) => (
                   <li key={path}>
@@ -233,9 +238,27 @@ const GlobalFooterInner = () => {
                   ))}
                 </ul>
               )}
-            </div>
-          ))}
+              </>
+            );
+            return home ? (
+              <details key={g.family} className="footer-family" data-fold="" open>
+                <summary><h2>{g.title}</h2></summary>
+                {lists}
+              </details>
+            ) : (
+              <div key={g.family} className="footer-family">
+                <h2>{g.title}</h2>
+                {lists}
+              </div>
+            );
+          })}
         </nav>
+
+        {home && (
+          <div className="footer-feedback">
+            <FeedbackBox lang={language} fold />
+          </div>
+        )}
 
         <nav className="footer-row" aria-label={t.footerResources}>
           {read.map(({ path, label }) => (
@@ -265,9 +288,9 @@ const GlobalFooterInner = () => {
   );
 };
 
-const GlobalFooterIsland = ({ lang }: { lang?: string }) => (
+const GlobalFooterIsland = ({ lang, home }: { lang?: string; home?: boolean }) => (
   <LanguageProvider initial={lang}>
-    <GlobalFooterInner />
+    <GlobalFooterInner home={home} />
   </LanguageProvider>
 );
 

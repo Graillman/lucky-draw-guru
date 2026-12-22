@@ -22,10 +22,12 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8790').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const GOAL = { words: 70, controls: 30, solid: 1, small: 0, long: 10, sizes: 8, screens: 8, faint: 0 };
+const GOAL = { words: 70, controls: 30, solid: 1, small: 0, long: 3, sizes: 8, screens: 8, faint: 0 };
 const KEPT = new URL('./attention-budget.json', import.meta.url);
 const kept = fs.existsSync(KEPT) ? JSON.parse(fs.readFileSync(KEPT, 'utf8')) : {};
-const routes = flag('routes', '/,/tirage-au-sort,/tirage-au-sort-pondere,/weighted-random-picker,/yes-no-wheel,/wheel-of-names,/instagram-giveaway-picker,/secret-santa-generator').split(',');
+// (--routes=homes: the home in each language)
+const HOMES = '/,/tirage-au-sort,/sorteo-online,/sorteio-online,/zufallsgenerator,/sorteggio-online,/ja,/ko,/zh,/ru,/pl,/tr,/nl,/id,/vi,/ar,/th,/hi,/uk,/sv,/cs,/ro';
+const routes = flag('routes', '/,/tirage-au-sort,/tirage-au-sort-pondere,/weighted-random-picker,/yes-no-wheel,/wheel-of-names,/instagram-giveaway-picker,/secret-santa-generator').replace(/^homes$/, HOMES).split(',');
 
 let chromium;
 for (const mod of [process.env.PLAYWRIGHT, 'playwright', '/opt/npm-tools/node_modules/playwright/index.mjs'].filter(Boolean)) {
@@ -57,6 +59,7 @@ function measure() {
     const t = w.currentNode, e = t.parentElement;
     if (t.data.trim() && e && !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) && !e.closest('svg') && vis(e)) texts.push([t.data.trim(), e]);
   }
+  const words = new Intl.Segmenter(document.documentElement.lang || 'en', { granularity: 'word' });
   const controls = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="switch"], [role="radio"], [role="tab"]')].filter(vis);
   const box = (e) => (e.matches('input') && e.closest('label') ? e.closest('label') : e).getBoundingClientRect();
   const main = document.querySelector('main') ?? document.body;
@@ -70,7 +73,7 @@ function measure() {
     if ((hi + 0.05) / (lo + 0.05) < need) faint++;
   }
   return {
-    words: texts.filter(([, e]) => first(e) && !e.closest('textarea')).reduce((n, [t]) => n + (t.match(/[\p{L}\p{N}]+/gu) ?? []).length, 0),
+    words: texts.filter(([, e]) => first(e) && !e.closest('textarea')).reduce((n, [t]) => n + [...words.segment(t)].filter((w) => w.isWordLike).length, 0),
     controls: controls.filter(first).length,
     solid: controls.filter((e) => {
       const cs = getComputedStyle(e), c = rgb(/gradient/.test(cs.backgroundImage) ? cs.backgroundImage : cs.backgroundColor);

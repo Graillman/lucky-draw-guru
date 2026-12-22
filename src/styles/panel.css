@@ -404,6 +404,10 @@
   .pn-tools > button svg { display: none; }
   .pn .seg.is-inline .seg-item { padding-inline: 0.5rem; }
 }
+@container ws-panel (max-width: 280px) {
+  .pn-import svg { display: none; }
+  .pn-examples:not(.is-lists) button { padding-inline: 0.625rem; }
+}
 @container ws-panel (max-width: 266px) {
   .pn-opt { gap: 0.5rem; }
   .pn-import { padding-inline: 0.375rem 0.5rem; }

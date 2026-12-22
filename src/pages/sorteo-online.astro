@@ -5,7 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
-import DrawNav from '@/components/DrawNav.astro';
+import FairTest from '@/components/FairTest';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
@@ -14,33 +14,34 @@ import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
 import '@/styles/home-stage.css';
+import '@/styles/home-page.css';
 
 const title = "Sorteo online gratis: ruleta aleatoria para sortear";
 const description = "Pega los nombres y gira la ruleta: un ganador al azar en segundos. Ruleta aleatoria gratis, sin registro, con un sorteo que puedes comprobar.";
 const canonical = "/sorteo-online";
 const locale = "es_ES";
 
-const steps = [{"t": "Escribe los nombres", "d": "Un nombre u opción por línea. También puedes pegar una lista copiada de Excel o de Google Sheets."}, {"t": "Gira la ruleta", "d": "Haz clic en el centro de la ruleta o en el botón. Gira, frena y se detiene en un nombre."}, {"t": "Anuncia el resultado", "d": "El ganador aparece en grande. «Eliminar ganador y volver a girar» lo saca de la lista antes del siguiente sorteo; «Compartir» crea un enlace a la ruleta para enviarla o abrirla más tarde."}];
+const steps = [{"t": "Escribe los nombres", "d": "Un nombre u opción por línea. También puedes pegar una lista de Excel o de Google Sheets."}, {"t": "Gira la ruleta", "d": "Haz clic en el centro de la ruleta o en el botón. Gira, frena y se detiene en un nombre."}, {"t": "Anuncia el resultado", "d": "El ganador aparece en grande. «Eliminar ganador y volver a girar» saca al siguiente."}];
 
-const principles = [{"t": "Azar de calidad criptográfica", "d": "Cada sorteo usa crypto.getRandomValues(), el generador criptográfico de tu navegador. El resultado no existe antes del giro."}, {"t": "Tus nombres se quedan contigo", "d": "La lista se guarda en tu navegador. Solo llega a nuestros servidores si compartes la ruleta, con un enlace corto que guarda una copia para quienes lo reciban, o si la publicas en la galería. «Compartir» también ofrece un enlace que no guarda nada."}, {"t": "Un resultado que se puede comprobar", "d": "¿Tienes dudas? La ruleta con porcentajes simula 10.000 giros y compara los resultados con las probabilidades anunciadas.", "href": "/ruleta-con-porcentajes", "cta": "Abrir el simulador"}];
+const principles = [{"t": "Azar de calidad criptográfica", "d": "El resultado no existe antes del giro: lo saca el generador criptográfico de tu navegador."}, {"t": "Tus nombres se quedan contigo", "d": "La lista se guarda en tu navegador, salvo que decidas compartir o publicar la ruleta."}, {"t": "Un resultado que se puede comprobar", "d": "La ruleta con porcentajes simula 10.000 giros y compara los resultados con lo anunciado.", "href": "/ruleta-con-porcentajes", "cta": "Abrir el simulador"}];
 
-const uses = [{"t": "Sorteos en Instagram y TikTok", "d": "Pega la lista de participantes, un nombre por línea, y gira la ruleta grabando la pantalla: tus seguidores ven que el ganador sale al azar."}, {"t": "En clase", "d": "Elige quién responde, quién sale a la pizarra o en qué orden se exponen los trabajos, sin que nadie piense que hay favoritos."}, {"t": "Turnos y orden", "d": "Quién empieza la partida, quién habla primero en la reunión, a quién le toca la tarea de la semana."}, {"t": "Decisiones del día a día", "d": "Qué cenar, qué película ver, adónde ir el fin de semana: la ruleta decide y nadie discute."}];
+const uses = [{"t": "Sorteos en Instagram y TikTok", "d": "Pega los participantes y gira grabando la pantalla: tus seguidores ven que el ganador sale al azar."}, {"t": "En clase", "d": "Quién responde, quién sale a la pizarra, en qué orden se expone: sin favoritos."}, {"t": "Turnos y orden", "d": "Quién empieza la partida, quién habla primero en la reunión, a quién le toca la tarea de la semana."}, {"t": "Decisiones del día a día", "d": "Qué cenar, qué película ver, adónde ir el fin de semana: la ruleta decide y nadie discute."}];
 
 // Each tool is shown by its tile: its colour and glyph, the same as in the top bar and its menu (components/ToolIcon.tsx).
 const tools: { href: string; t: string; d: string }[] = [
-  { href: "/generador-de-equipos-aleatorios", t: "Generador de equipos aleatorios", d: "Reparte una lista en equipos del mismo tamaño, por número de equipos o por personas por equipo." },
-  { href: "/orden-aleatorio", t: "Orden aleatorio", d: "Baraja una lista y obtén un orden numerado, para enseñar, copiar o imprimir." },
-  { href: "/generador-de-numeros-aleatorios", t: "Generador de números aleatorios", d: "Uno o varios números entre dos límites, con o sin repetición: rifa, número ganador, dado." },
-  { href: "/ruleta-con-porcentajes", t: "Ruleta con porcentajes", d: "Da a cada opción su propia probabilidad en porcentaje y saca varios ganadores sin repetir." },
+  { href: "/ruleta-con-porcentajes", t: "Ruleta con porcentajes", d: "Cada opción, con su propia probabilidad." },
+  { href: "/generador-de-equipos-aleatorios", t: "Generador de equipos aleatorios", d: "Una lista repartida en equipos iguales." },
+  { href: "/ruleta-si-o-no", t: "Ruleta sí o no", d: "Una pregunta, un giro: sí, no o quizás." },
+  { href: "/generador-de-numeros-aleatorios", t: "Generador de números aleatorios", d: "Uno o varios números, con o sin repetición." },
+  { href: "/orden-aleatorio", t: "Orden aleatorio", d: "Una lista barajada y numerada, para copiar o imprimir." },
+  { href: "/verdad-o-reto", t: "Verdad o reto", d: "480 preguntas y retos, de los niños a las fiestas." },
   { href: "/rueda-de-la-suerte", t: "Ruleta de nombres", d: "Pega una lista de nombres y elige uno al azar: preguntas en clase, orden de los turnos, voluntarios." },
-  { href: "/verdad-o-reto", t: "Verdad o reto", d: "La ruleta elige quién juega: 480 preguntas y retos, de los niños a las fiestas entre amigos." },
   { href: "/amigo-invisible", t: "Amigo invisible", d: "A nadie le toca su propio nombre, y cada persona recibe un enlace privado: sin correo ni registro." },
-  { href: "/ruleta-si-o-no", t: "Ruleta sí o no", d: "Haz una pregunta y gira: sí o no, con la misma probabilidad, y «quizás» si quieres." },
   { href: "/cara-o-cruz", t: "Cara o cruz", d: "Lanza una moneda online para decidir entre dos opciones, exactamente 50/50." },
   { href: "/ruleta-de-decisiones", t: "Ruleta de decisiones", d: "Escribe tus opciones y gira: qué cenar, qué película ver o por dónde empezar." },
 ];
 
-const faq = [{"q": "¿Cómo hacer un sorteo online?", "a": "Escribe un nombre por línea en la lista y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar. Es gratis y sin registro."}, {"q": "¿El sorteo es realmente aleatorio?", "a": "Sí. El ganador lo elige crypto.getRandomValues(), el generador criptográfico de tu navegador, y no una fórmula predecible. Cada nombre tiene la misma probabilidad. Para dar probabilidades distintas, usa la ruleta con porcentajes."}, {"q": "¿Qué es una ruleta aleatoria?", "a": "Una rueda dividida en partes, una por opción, que gira y se detiene en una de ellas. Sirve para sortear un nombre, un premio, una pregunta o una decisión delante de todos."}, {"q": "¿Se pueden sacar varios ganadores?", "a": "Sí. Después de cada giro, «Eliminar ganador y volver a girar» saca el nombre de la lista y vuelve a girar: nadie sale dos veces. Para sacar varios ganadores de una vez, la ruleta con porcentajes permite elegir cuántos."}, {"q": "¿Cómo sorteo equipos, un orden o números?", "a": "Con las herramientas hechas para eso, enlazadas bajo la ruleta: «Equipos» reparte una lista en equipos del mismo tamaño, «Orden» baraja la lista y la numera, y «Números» saca uno o varios números entre dos límites."}, {"q": "¿Mis nombres se envían a algún sitio?", "a": "Solo si compartes o publicas la ruleta. Si no, la lista se queda en tu navegador. «Compartir» guarda una copia tras un enlace corto para que quienes lo reciban abran la misma ruleta, y «Publicar» la envía a la galería pública. La ventana de «Compartir» también ofrece un enlace que no guarda nada: lleva los nombres después del signo #, y esa parte de la dirección nunca se transmite a un servidor."}, {"q": "¿Puedo usar la ruleta para un sorteo en Instagram?", "a": "La ruleta elige un ganador al azar; no sustituye las bases de tu sorteo. Publica antes la fecha, las condiciones para participar y cómo se hará el sorteo, y guarda una prueba del resultado, por ejemplo una grabación de pantalla."}];
+const faq = [{"q": "¿Cómo hacer un sorteo online?", "a": "Escribe un nombre por línea en la lista y haz clic en el centro de la ruleta. Se detiene en un nombre elegido al azar. Es gratis y sin registro."}, {"q": "¿El sorteo es realmente aleatorio?", "a": "Sí. El ganador lo elige crypto.getRandomValues(), el generador criptográfico de tu navegador, y no una fórmula predecible. Cada nombre tiene la misma probabilidad. Para dar probabilidades distintas, usa la ruleta con porcentajes."}, {"q": "¿Qué es una ruleta aleatoria?", "a": "Una rueda dividida en partes, una por opción, que gira y se detiene en una de ellas. Sirve para sortear un nombre, un premio, una pregunta o una decisión delante de todos."}, {"q": "¿Se pueden sacar varios ganadores?", "a": "Sí. Después de cada giro, «Eliminar ganador y volver a girar» saca el nombre de la lista y vuelve a girar: nadie sale dos veces. Para sacar varios ganadores de una vez, la ruleta con porcentajes permite elegir cuántos."}, {"q": "¿Cómo sorteo equipos, un orden o números?", "a": "Con las herramientas hechas para eso: el <a href=\"/generador-de-equipos-aleatorios\">generador de equipos</a> reparte una lista en equipos del mismo tamaño, el <a href=\"/orden-aleatorio\">orden aleatorio</a> baraja la lista y la numera, y el <a href=\"/generador-de-numeros-aleatorios\">generador de números</a> saca uno o varios números entre dos límites."}, {"q": "¿Mis nombres se envían a algún sitio?", "a": "Solo si compartes o publicas la ruleta. Si no, la lista se queda en tu navegador. «Compartir» guarda una copia tras un enlace corto para que quienes lo reciban abran la misma ruleta, y «Publicar» la envía a la galería pública. La ventana de «Compartir» también ofrece un enlace que no guarda nada: lleva los nombres después del signo #, y esa parte de la dirección nunca se transmite a un servidor."}, {"q": "¿Puedo usar la ruleta para un sorteo en Instagram?", "a": "La ruleta elige un ganador al azar; no sustituye las bases de tu sorteo. Publica antes la fecha, las condiciones para participar y cómo se hará el sorteo, y guarda una prueba del resultado, por ejemplo una grabación de pantalla."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,7 +67,7 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') } })),
     },
   ],
 };
@@ -79,6 +80,7 @@ const jsonLd = {
   locale={locale}
   jsonLd={jsonLd}
   hreflangLinks={HOME_ALTERNATES}
+  home
 >
   <HeaderIsland client:load lang="es" />
 
@@ -92,7 +94,6 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="es" />
-  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="es" current="/sorteo-online" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
@@ -100,22 +101,26 @@ const jsonLd = {
 
       <BandSteps lang="es" title="Cómo hacer un sorteo online" art steps={steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
+      <BandLinks lang="es" visible={6} title="Un sorteo para cada ocasión" links={tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
+
       <BandFacts
         lang="es"
         id="how-the-draw-works"
         title="Un sorteo que puedes explicar"
-        lede="Cuando un premio, una nota o una decisión depende del resultado, «confía en mí» no basta. Esto es lo que pasa cuando gira la ruleta."
+        lede="Cuando un premio o una decisión depende del resultado, «confía en mí» no basta."
+        art={["chance", "device", "check"]}
+       
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
-      />
+      >
+        <FairTest client:visible lang="es" slot="before" />
+      </BandFacts>
 
       <BandFacts lang="es" title="Para qué sirve un sorteo online" items={uses.map(({ t, d }) => ({ title: t, text: d }))} />
-
-      <BandLinks title="Un sorteo para cada ocasión" links={tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
       <BandFaq lang="es" title="Preguntas frecuentes sobre el sorteo online" items={faq} />
 
     </div>
   </div>
 
-  <GlobalFooterIsland client:idle lang="es" />
+  <GlobalFooterIsland client:idle lang="es" home />
 </Layout>

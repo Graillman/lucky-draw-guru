@@ -5,7 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
-import DrawNav from '@/components/DrawNav.astro';
+import FairTest from '@/components/FairTest';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
@@ -14,33 +14,34 @@ import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
 import '@/styles/home-stage.css';
+import '@/styles/home-page.css';
 
 const title = "Glücksrad online: kostenloser Zufallsgenerator zum Auslosen";
 const description = "Namen eingeben, Rad drehen: ein Gewinner per Zufall in Sekunden. Kostenloses Glücksrad ohne Anmeldung, mit einer Auslosung, die du überprüfen kannst.";
 const canonical = "/zufallsgenerator";
 const locale = "de_DE";
 
-const steps = [{"t": "Namen eingeben", "d": "Ein Name oder eine Option pro Zeile. Du kannst auch eine Liste aus Excel oder Google Sheets einfügen."}, {"t": "Rad drehen", "d": "Klick in die Mitte des Rads oder auf den Knopf. Es dreht sich, wird langsamer und bleibt auf einem Namen stehen."}, {"t": "Ergebnis verkünden", "d": "Der Gewinner erscheint groß. „Gewinner entfernen und neu drehen“ nimmt ihn vor der nächsten Runde von der Liste, „Teilen“ erstellt einen Link zum Rad, damit du es verschicken oder später wieder öffnen kannst."}];
+const steps = [{"t": "Namen eingeben", "d": "Ein Name oder eine Option pro Zeile. Du kannst auch eine Liste aus Excel oder Google Sheets einfügen."}, {"t": "Rad drehen", "d": "Klick in die Mitte oder auf den Knopf. Das Rad wird langsamer und bleibt auf einem Namen stehen."}, {"t": "Ergebnis verkünden", "d": "Der Gewinner erscheint groß. „Gewinner entfernen und neu drehen“ lost gleich den nächsten aus."}];
 
-const principles = [{"t": "Zufall in kryptografischer Qualität", "d": "Jede Auslosung nutzt crypto.getRandomValues(), den kryptografischen Zufallsgenerator deines Browsers. Das Ergebnis steht vor dem Drehen noch nicht fest."}, {"t": "Deine Namen bleiben bei dir", "d": "Die Liste wird in deinem Browser gespeichert. Auf unsere Server kommt sie nur, wenn du das Rad über einen kurzen Link teilst, der eine Kopie für die Empfänger speichert, oder es in der Galerie veröffentlichst. „Teilen“ bietet auch einen Link, der nichts speichert."}, {"t": "Ein überprüfbares Ergebnis", "d": "Zweifel? Das Glücksrad mit Prozent simuliert 10.000 Drehungen und vergleicht die Ergebnisse mit den angegebenen Chancen.", "href": "/gluecksrad-mit-prozent", "cta": "Simulator öffnen"}];
+const principles = [{"t": "Zufall in kryptografischer Qualität", "d": "Vor dem Drehen steht nichts fest: Der kryptografische Zufallsgenerator deines Browsers entscheidet."}, {"t": "Deine Namen bleiben bei dir", "d": "Die Liste bleibt in deinem Browser, außer du teilst oder veröffentlichst das Rad."}, {"t": "Ein überprüfbares Ergebnis", "d": "Das Glücksrad mit Prozent simuliert 10.000 Drehungen und vergleicht sie mit den angegebenen Chancen.", "href": "/gluecksrad-mit-prozent", "cta": "Simulator öffnen"}];
 
-const uses = [{"t": "Gewinnspiele auf Instagram und TikTok", "d": "Füg die Liste der Teilnehmer ein, ein Name pro Zeile, und dreh das Rad bei laufender Bildschirmaufnahme: Deine Follower sehen, dass der Gewinner per Zufall gezogen wird."}, {"t": "Im Unterricht", "d": "Wer antwortet, wer an die Tafel kommt, in welcher Reihenfolge die Referate gehalten werden, ohne dass jemand Bevorzugung vermutet."}, {"t": "Reihenfolge und Dienste", "d": "Wer das Spiel beginnt, wer im Meeting zuerst spricht, wer diese Woche den Abwasch macht."}, {"t": "Alltagsentscheidungen", "d": "Was es heute zu essen gibt, welcher Film läuft, wohin es am Wochenende geht: Das Rad entscheidet, und keiner diskutiert."}];
+const uses = [{"t": "Gewinnspiele auf Instagram und TikTok", "d": "Füg die Teilnehmer ein und dreh bei laufender Bildschirmaufnahme: Alle sehen, dass der Zufall entscheidet."}, {"t": "Im Unterricht", "d": "Wer antwortet, wer an die Tafel kommt, in welcher Reihenfolge vorgetragen wird: ohne Lieblinge."}, {"t": "Reihenfolge und Dienste", "d": "Wer das Spiel beginnt, wer im Meeting zuerst spricht, wer diese Woche den Abwasch macht."}, {"t": "Alltagsentscheidungen", "d": "Was es heute zu essen gibt, welcher Film läuft, wohin es am Wochenende geht: Das Rad entscheidet, und keiner diskutiert."}];
 
 // Each tool is shown by its tile: its colour and glyph, the same as in the top bar and its menu (components/ToolIcon.tsx).
 const tools: { href: string; t: string; d: string }[] = [
-  { href: "/wahrheit-oder-pflicht", t: "Wahrheit oder Pflicht", d: "Das Rad lost aus, wer dran ist: 480 Fragen und Aufgaben, von Kindern bis zur Party." },
-  { href: "/gruppen-einteilen", t: "Gruppen einteilen", d: "Teil eine Liste in gleich große Teams auf, nach Anzahl der Teams oder nach Personen pro Team." },
-  { href: "/liste-mischen", t: "Liste mischen", d: "Misch eine Liste und erhalte eine nummerierte Reihenfolge zum Zeigen, Kopieren oder Drucken." },
-  { href: "/zufallszahlengenerator", t: "Zufallszahlengenerator", d: "Eine oder mehrere Zahlen zwischen zwei Grenzen, mit oder ohne Wiederholung: Losnummer, Gewinnzahl, Würfel." },
-  { href: "/gluecksrad-mit-prozent", t: "Glücksrad mit Prozent", d: "Gib jeder Option ihre eigene Chance in Prozent und lose mehrere Gewinner ohne Wiederholung aus." },
+  { href: "/gluecksrad-mit-prozent", t: "Glücksrad mit Prozent", d: "Jede Option mit ihrer eigenen Chance." },
+  { href: "/gruppen-einteilen", t: "Gruppen einteilen", d: "Eine Liste, aufgeteilt in gleich große Teams." },
+  { href: "/ja-oder-nein", t: "Ja-oder-Nein-Rad", d: "Eine Frage, eine Drehung: Ja, Nein oder Vielleicht." },
+  { href: "/zufallszahlengenerator", t: "Zufallszahlengenerator", d: "Eine oder mehrere Zahlen, mit oder ohne Wiederholung." },
+  { href: "/liste-mischen", t: "Liste mischen", d: "Eine gemischte, nummerierte Liste zum Kopieren oder Drucken." },
+  { href: "/wahrheit-oder-pflicht", t: "Wahrheit oder Pflicht", d: "480 Fragen und Aufgaben, von Kindern bis zur Party." },
   { href: "/namenrad", t: "Glücksrad mit Namen", d: "Füge eine Namensliste ein und lose einen Namen aus: Abfrage im Unterricht, Reihenfolge, Freiwillige." },
   { href: "/wichteln-auslosen", t: "Wichteln auslosen", d: "Niemand zieht sich selbst, und jede Person bekommt einen privaten Link: ohne E-Mail und Anmeldung." },
-  { href: "/ja-oder-nein", t: "Ja-oder-Nein-Rad", d: "Stell eine Frage und dreh: Ja oder Nein mit gleicher Chance, auf Wunsch mit „Vielleicht“." },
   { href: "/kopf-oder-zahl", t: "Kopf oder Zahl", d: "Wirf online eine Münze, um zwischen zwei Optionen zu entscheiden, exakt 50/50." },
   { href: "/entscheidungsrad", t: "Entscheidungsrad", d: "Trag deine Optionen ein und dreh: was es zu essen gibt, welcher Film läuft, womit du anfängst." },
 ];
 
-const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen und neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Wie lose ich Teams, eine Reihenfolge oder Zahlen aus?", "a": "Dafür gibt es eigene Werkzeuge, verlinkt unter dem Rad: „Teams“ teilt eine Liste in gleich große Teams ein, „Reihenfolge“ mischt die Liste und nummeriert sie, und „Zahlen“ zieht eine oder mehrere Zahlen zwischen zwei Grenzen."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nur wenn du das Rad teilst oder veröffentlichst. Sonst bleibt die Liste in deinem Browser. „Teilen“ speichert eine Kopie hinter einem kurzen Link, damit alle, denen du ihn schickst, dasselbe Rad öffnen; „Veröffentlichen“ schickt das Rad in die öffentliche Galerie. Im Fenster von „Teilen“ gibt es auch einen Link, der nichts speichert: Er trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
+const faq = [{"q": "Wie lose ich online etwas aus?", "a": "Schreib einen Namen pro Zeile in die Liste und klick in die Mitte des Rads. Es bleibt auf einem zufällig gezogenen Namen stehen. Kostenlos und ohne Anmeldung."}, {"q": "Ist die Auslosung wirklich zufällig?", "a": "Ja. Der Gewinner wird von crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator deines Browsers, nicht von einer vorhersehbaren Formel. Jeder Eintrag hat dieselbe Chance. Für unterschiedliche Chancen gibt es das Glücksrad mit Prozent."}, {"q": "Was ist ein Glücksrad als Zufallsgenerator?", "a": "Ein Rad mit einem Feld pro Eintrag, das sich dreht und auf einem Feld stehen bleibt. Damit lost man vor allen einen Namen, einen Preis, eine Frage oder eine Entscheidung aus."}, {"q": "Kann ich mehrere Gewinner auslosen?", "a": "Ja. Nach jeder Drehung nimmt „Gewinner entfernen und neu drehen“ den Namen von der Liste und dreht erneut: Niemand wird zweimal gezogen. Mehrere Gewinner auf einmal lost das Glücksrad mit Prozent aus."}, {"q": "Wie lose ich Teams, eine Reihenfolge oder Zahlen aus?", "a": "Dafür gibt es eigene Werkzeuge: <a href=\"/gruppen-einteilen\">Gruppen einteilen</a> teilt eine Liste in gleich große Teams ein, <a href=\"/liste-mischen\">Liste mischen</a> bringt sie in eine nummerierte Reihenfolge, und der <a href=\"/zufallszahlengenerator\">Zufallszahlengenerator</a> zieht eine oder mehrere Zahlen zwischen zwei Grenzen."}, {"q": "Werden meine Namen irgendwohin geschickt?", "a": "Nur wenn du das Rad teilst oder veröffentlichst. Sonst bleibt die Liste in deinem Browser. „Teilen“ speichert eine Kopie hinter einem kurzen Link, damit alle, denen du ihn schickst, dasselbe Rad öffnen; „Veröffentlichen“ schickt das Rad in die öffentliche Galerie. Im Fenster von „Teilen“ gibt es auch einen Link, der nichts speichert: Er trägt die Namen hinter dem Zeichen #, und dieser Teil der Adresse wird nie an einen Server übertragen."}, {"q": "Kann ich das Rad für ein Gewinnspiel nutzen?", "a": "Das Rad zieht einen Gewinner per Zufall; es ersetzt nicht die Teilnahmebedingungen deines Gewinnspiels. Gib Datum, Teilnahmebedingungen und Art der Auslosung vorher bekannt und halte das Ergebnis fest, zum Beispiel mit einer Bildschirmaufnahme."}];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,7 +67,7 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+      "mainEntity": faq.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a.replace(/href="\//g, 'href="https://realwheelpicker.com/') } })),
     },
   ],
 };
@@ -79,6 +80,7 @@ const jsonLd = {
   locale={locale}
   jsonLd={jsonLd}
   hreflangLinks={HOME_ALTERNATES}
+  home
 >
   <HeaderIsland client:load lang="de" />
 
@@ -92,7 +94,6 @@ const jsonLd = {
   </div>
 
   <HomepageIsland client:load lang="de" />
-  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="de" current="/zufallsgenerator" /></div>
   </div>
 
   <div style="background: var(--gradient-bg)">
@@ -100,22 +101,26 @@ const jsonLd = {
 
       <BandSteps lang="de" title="So lost du online aus" art steps={steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
+      <BandLinks lang="de" visible={6} title="Für jede Situation die passende Auslosung" links={tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
+
       <BandFacts
         lang="de"
         id="how-the-draw-works"
         title="Eine Auslosung, die du erklären kannst"
-        lede="Wenn ein Preis, eine Note oder eine Entscheidung vom Ergebnis abhängt, reicht „Vertrau mir“ nicht. Das passiert, wenn sich das Rad dreht."
+        lede="Wenn ein Preis oder eine Entscheidung vom Ergebnis abhängt, reicht „Vertrau mir“ nicht."
+        art={["chance", "device", "check"]}
+       
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
-      />
+      >
+        <FairTest client:visible lang="de" slot="before" />
+      </BandFacts>
 
       <BandFacts lang="de" title="Wofür du den Zufallsgenerator nutzen kannst" items={uses.map(({ t, d }) => ({ title: t, text: d }))} />
-
-      <BandLinks title="Für jede Situation die passende Auslosung" links={tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
       <BandFaq lang="de" title="Häufige Fragen zum Glücksrad" items={faq} />
 
     </div>
   </div>
 
-  <GlobalFooterIsland client:idle lang="de" />
+  <GlobalFooterIsland client:idle lang="de" home />
 </Layout>

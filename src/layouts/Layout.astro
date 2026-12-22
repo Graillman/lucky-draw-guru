@@ -34,6 +34,8 @@ interface Props {
   bare?: boolean;
   /** Reading direction of the page (Arabic: rtl). */
   dir?: 'ltr' | 'rtl';
+  /** The home page, in any language: its sections and its foot follow styles/home-page.css. */
+  home?: boolean;
 }
 
 const BASE_URL = 'https://realwheelpicker.com';
@@ -54,6 +56,7 @@ const {
   robots = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
   bare = false,
   dir,
+  home = false,
 } = Astro.props;
 
 // One spelling per URL: no trailing slash (the home page is "/"), no ".html", no "/index".
@@ -265,7 +268,7 @@ const isProd = import.meta.env.PROD;
     <!-- Head elements a page or component needs (stylesheets, preloads): <Fragment slot="head">…</Fragment> -->
     <slot name="head" />
   </head>
-  <body>
+  <body class={home ? 'is-home' : undefined}>
     {!bare && (
       <!-- The width of a classic scrollbar (Windows; 0 with the overlay
            scrollbars of a Mac or a phone), so that full-width blocks span the
@@ -528,7 +531,44 @@ const isProd = import.meta.env.PROD;
       </script>
     )}
     <slot />
-    {!bare && (
+    {/* On the home, the families of tools of the footer and the languages fold on a phone,
+        each under its name (data-fold: open in the page, closed by the script below before
+        the first paint, so that nothing is hidden without JavaScript). */}
+    {!bare && home && (
+      <nav class="lang-band" aria-label={langBandTitle}>
+        <details open data-fold>
+          <summary class="lang-band-title">{langBandTitle}</summary>
+          <ul>
+            {langBand.map((l) => (
+              <li>
+                {l.current ? (
+                  <span aria-current="page" lang={l.tag} dir={l.rtl ? 'rtl' : undefined}>{l.name}</span>
+                ) : (
+                  <a href={l.href} hreflang={l.tag} lang={l.tag} dir={l.rtl ? 'rtl' : undefined}>{l.name}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+    )}
+    {!bare && home && (
+      <script is:inline>
+        (function () {
+          if (!window.matchMedia) return;
+          var narrow = window.matchMedia('(max-width: 767.98px)');
+          function fold() {
+            document.querySelectorAll('details[data-fold]').forEach(function (d) {
+              d.open = !narrow.matches;
+              d.firstElementChild.tabIndex = narrow.matches ? 0 : -1; // a title, on a computer
+            });
+          }
+          fold();
+          if (narrow.addEventListener) narrow.addEventListener('change', fold);
+        })();
+      </script>
+    )}
+    {!bare && !home && (
       <nav class="lang-band" aria-label={langBandTitle}>
         <span class="lang-band-title" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9M12 3c-2.6 2.6-3.9 5.6-3.9 9s1.3 6.4 3.9 9" /></svg>

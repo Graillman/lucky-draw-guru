@@ -183,17 +183,25 @@
 .btn-spin-center.is-medal:disabled { cursor: default; }
 .btn-spin-center.is-medal:disabled .spin-medal { opacity: 0.28; transition: opacity 0.2s; }
 
+/* ── Three heights, and no more ───────────────────────────────────────────────
+   a button (its lower edge, then this shadow: the launch button and the six
+   tiles), the panel, and what stands above the page (the wheel, the ticket).
+   Everything else is flat. */
+.home-ws { --lift-button: 0 8px 14px -10px rgb(0 0 0 / 0.35); }
+.home-ws .ws-act { font-size: 0.75rem; }
+
 /* ── The launch button: the one marigold thing beside the wheel ───────────── */
+.home-ws .btn-launch { font-size: 1.125rem; letter-spacing: 0.01em; }
 .home-ws .btn-launch:not(.is-skip) {
   color: #1d1b22;
   background: #f4b72f;
-  box-shadow: 0 4px 0 #b9851a, 0 14px 24px -14px rgb(120 82 6 / 0.7);
+  box-shadow: 0 4px 0 #b9851a, var(--lift-button);
 }
 .home-ws .btn-launch:not(.is-skip):hover:not(:disabled) { background: #f8c44d; }
-.home-ws .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, 0 8px 14px -10px rgb(120 82 6 / 0.7); }
+.home-ws .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
 
 /* the press shows before anything else is worked out (HomepageIsland, launchAfterScroll) */
-.home-ws[data-launching] .btn-launch:not(.is-skip) { translate: 0 3px; box-shadow: 0 1px 0 #b9851a, 0 8px 14px -10px rgb(120 82 6 / 0.7); }
+.home-ws[data-launching] .btn-launch:not(.is-skip) { translate: 0 3px; box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
 .home-ws[data-launching] .btn-spin-center.is-medal .spin-medal { scale: 0.95; }
 
 /* ── The panel ───────────────────────────────────────────────────────────── */

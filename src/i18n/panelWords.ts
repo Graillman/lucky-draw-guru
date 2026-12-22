@@ -107,7 +107,7 @@ export const PANEL_WORDS: Record<string, PanelWords> = {
     skip: "跳过", wheels: (n) => `${n} 个转盘`, winners: (n) => `${n} 位中奖者`,
   },
   ru: {
-    listLabel: "Имена — по одному в строке", toolsAria: "Действия со списком", sort: "Сортировать", clear: "Очистить",
+    listLabel: "По имени в строке", toolsAria: "Действия со списком", sort: "Сортировать", clear: "Очистить",
     removeWinner: "Убирать победителя после каждого розыгрыша", more: "Ещё настройки",
     trust: "Криптографический розыгрыш в браузере, где остаётся ваш список.", trustLink: "О методе",
     skip: "Пропустить", wheels: eastSlavic("колесо", "колеса", "колёс"), winners: eastSlavic("победитель", "победителя", "победителей"),
@@ -119,7 +119,7 @@ export const PANEL_WORDS: Record<string, PanelWords> = {
     skip: "Pomiń", wheels: polish("koło", "koła", "kół"), winners: polish("zwycięzca", "zwycięzców", "zwycięzców"),
   },
   tr: {
-    listLabel: "İsimler — her satıra bir tane", toolsAria: "Liste araçları", sort: "Sırala", clear: "Temizle",
+    listLabel: "Her satıra bir isim", toolsAria: "Liste araçları", sort: "Sırala", clear: "Temizle",
     removeWinner: "Her çekilişten sonra kazananı çıkar", more: "Diğer seçenekler",
     trust: "Kriptografik çekiliş, listenizin kaldığı tarayıcınızda yapılır.", trustLink: "Yöntemi görün",
     skip: "Atla", wheels: (n) => `${n} çark`, winners: (n) => `${n} kazanan`,
@@ -163,7 +163,7 @@ export const PANEL_WORDS: Record<string, PanelWords> = {
     skip: "छोड़ें", wheels: (n) => `${n} पहिये`, winners: (n) => `${n} विजेता`,
   },
   uk: {
-    listLabel: "Імена — по одному в рядку", toolsAria: "Дії зі списком", sort: "Сортувати", clear: "Очистити",
+    listLabel: "По імені в рядку", toolsAria: "Дії зі списком", sort: "Сортувати", clear: "Очистити",
     removeWinner: "Прибирати переможця після кожного розіграшу", more: "Ще налаштування",
     trust: "Криптографічний розіграш у браузері, де залишається ваш список.", trustLink: "Як це влаштовано",
     skip: "Пропустити", wheels: eastSlavic("колесо", "колеса", "коліс"), winners: eastSlavic("переможець", "переможці", "переможців"),
