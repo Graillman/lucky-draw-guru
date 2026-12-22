@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo, ChangeEvent } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo, type ChangeEvent, type MouseEvent } from "react";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -39,6 +39,8 @@ import "@/styles/home-stage.css";
 import { fairWords } from "@/i18n/fairWords";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { weighWords } from "@/i18n/weighWords";
+import { recentWords } from "@/i18n/recentWords";
+import { type SavedList, keepList, listName, readLists, writeLists } from "@/lib/recentLists";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
@@ -356,6 +358,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   useHeaderImport((list) => {
     if (busyRef.current) return;
     setParticipants(list);
+    if (list.some((p) => p.weight !== list[0].weight)) { setWeightedOn(true); saveWeighted(true); }
     setActiveWheel(0);
   });
 
@@ -487,6 +490,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // ── The panel's own words, and the import's (shared with the list's box) ──
   const pw = panelWords(language);
   const lw = listWords(language);
+  const rw = recentWords(language);
   const examples = useMemo(() => [
     { id: "names", label: bw.exNames, list: worldNameEntries(language).map((p) => p.pseudo) },
     { id: "yesno", label: `${bw.yes} / ${bw.no}`, list: [bw.yes, bw.no] },
@@ -580,11 +584,62 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setParticipants((participants.length > 0 ? participants : defaultNames).map((p, i) => ({ ...p, weight: shares[i] ?? p.weight })));
     if (!weightedOn) chooseWeighted(true);
   };
+  const takeChances = useCallback((list: ParticipantEntry[]) => {
+    if (busyRef.current) return;
+    setParticipants(list);
+    setWeightedOn(true);
+    saveWeighted(true);
+  }, [setParticipants]);
   const evenChances = () => {
     if (busyRef.current) return;
     setParticipants(participants.map((p) => ({ ...p, weight: 1 })));
     chooseWeighted(false);
   };
+  // ── The last lists of this device (lib/recentLists.ts) ──
+  // Someone who comes back finds them where a newcomer finds the examples. A list
+  // is kept once it has been drawn from, or when another takes its place.
+  const [lists, setLists] = useState<SavedList[]>([]);
+  const [forgotten, setForgotten] = useState<SavedList[] | null>(null);
+  useEffect(() => { if (!elimination) setLists(readLists()); }, [elimination]);
+  const keep = useCallback((list: ParticipantEntry[], title: string) => {
+    if (elimination || list.length < 2 || isExampleNames(list)) return;
+    setForgotten(null);
+    setLists((prev) => {
+      const next = keepList(prev, {
+        names: list.map((p) => p.pseudo),
+        weights: list.some((p) => p.weight !== list[0].weight) ? list.map((p) => p.weight) : undefined,
+        title: title.trim() || undefined,
+      });
+      writeLists(next);
+      return next;
+    });
+  }, [elimination]);
+  const keepRef = useRef(() => {});
+  keepRef.current = () => { if (!examples.some((ex) => sameNames(participants, ex.list))) keep(participants, drawTitle); };
+  const beforeRef = useRef<{ list: ParticipantEntry[]; title: string }>({ list: [], title: "" });
+  useEffect(() => {
+    const before = beforeRef.current;
+    const now = new Set(participants.map((p) => p.pseudo));
+    // (nothing in common with the list before it: another list, or none)
+    if (isLoaded && before.list.length >= 2 && !before.list.some((p) => now.has(p.pseudo)) && !examples.some((ex) => sameNames(before.list, ex.list))) keep(before.list, before.title);
+    beforeRef.current = { list: participants, title: drawTitle };
+  }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
+  const isCurrent = (l: SavedList) => sameNames(participants, l.names);
+  // They stand under the list while it is an example, empty, or one of them as it was kept.
+  const offerLists = totalWheels === 1 && lists.some((l) => !isCurrent(l)) && (starterList || lists.some(isCurrent));
+  const openList = (l: SavedList) => {
+    if (busyRef.current || isCurrent(l)) return;
+    setParticipants(l.names.map((pseudo, i) => ({ pseudo, weight: l.weights?.[i] ?? 1 })));
+    chooseWeighted(!!l.weights);
+    setDrawTitle(l.title ?? "");
+  };
+  const forgetLists = () => { setForgotten(lists); setLists([]); writeLists([]); };
+  const bringBackLists = () => { if (forgotten) { setLists(forgotten); writeLists(forgotten); } setForgotten(null); };
+  useEffect(() => {
+    if (!forgotten) return;
+    const id = window.setTimeout(() => setForgotten(null), 8000);
+    return () => window.clearTimeout(id);
+  }, [forgotten]);
   const chooseAnim = (v: AnimChoice) => { setAnim(v); saveAnimChoice(v); };
   const roulette = anim === "roulette" && totalWheels === 1;
   const [rouletteWinners, setRouletteWinners] = useState(1);
@@ -699,6 +754,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       if (entriesRef.current(idx) < 2) return;
       spinStartRef.current = Date.now();
       setSpinSeconds(spinLengthRef.current(idx));
+      if (idx === 0) keepRef.current();
       setWheelIsSpinning(prev => { const a = [...prev]; a[idx] = true; return a; });
     };
     pendingLaunchRef.current = true;
@@ -1116,6 +1172,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const methodPage = localPath(language, "/how-the-wheel-works");
   const methodHref = language === "en" || methodPage !== "/how-the-wheel-works" ? methodPage : `#${METHOD_ANCHOR}`;
 
+  // (smoothly, unless the visitor asked for less motion: the link alone jumps)
+  const showMethod = (e: MouseEvent<HTMLAnchorElement>) => {
+    const section = document.getElementById(METHOD_ANCHOR);
+    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   // While a wheel turns, the launch button is Skip (not while a video of the
   // spin is being filmed: it would end before the wheel stops).
   const onSkip = (anySpinning || landing) && !video.recording ? skipSpin : undefined;
@@ -1455,6 +1519,17 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 </button>
               )}
             </div>
+
+            {/* The proof, under the wheel (a computer): where the draw is made, where the list
+                stays, and the way down to the section that explains it. */}
+            <p className="home-proof">
+              <Lock aria-hidden="true" />
+              <span>{pw.trust}</span>
+              <a href={`#${METHOD_ANCHOR}`} onClick={showMethod}>
+                {pw.trustLink}
+                <ChevronDown aria-hidden="true" />
+              </a>
+            </p>
           </section>
 
           {/* The panel: the list and its options, as tall as the stage (styles/panel.css).
@@ -1580,13 +1655,18 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 // pasted list takes their place instead of joining them.
                 exampleList={isExampleNames(activePanelParticipants)}
                 disabled={busy}
+                // "Alice 30 %": her slice takes 30 % of the wheel (one wheel).
+                onChances={totalWheels === 1 ? takeChances : undefined}
                 labelEnd={
                   // The same file choice as before (CSV, TXT, Excel), for the list on show.
                   <ImportListButton
                     onImport={(entries) => {
                       if (busyRef.current) return;
                       const list = listFromImport(entries, activePanelParticipants);
-                      if (list.length > 0) setActivePanelParticipants(list);
+                      if (list.length === 0) return;
+                      // (a file with a column of tickets or percentages: they are the chances)
+                      if (totalWheels === 1 && list.some((p) => p.weight !== list[0].weight)) takeChances(list);
+                      else setActivePanelParticipants(list);
                     }}
                     label={t.navImport}
                     title={lw.importFile}
@@ -1596,8 +1676,29 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   />
                 }
               />
-              {/* One tap fills the wheel, while its list is still an example. */}
-              {starterList && totalWheels === 1 && (
+              {/* One tap fills the wheel, while its list is still an example: with the last
+                  lists of this device for someone who comes back, else with an example. */}
+              {offerLists ? (
+                <div className="pn-examples is-lists" role="group" aria-label={rw.yours}>
+                  <span className="pn-examples-word" aria-hidden="true">{rw.yours}</span>
+                  <button type="button" className="is-forget" disabled={busy} onClick={forgetLists}>{rw.forget}</button>
+                  <div className="pn-lists">
+                    {lists.map((l) => (
+                      <button key={l.born} type="button" aria-pressed={isCurrent(l)} disabled={busy} title={l.names.slice(0, 12).join(", ")} onClick={() => openList(l)}>
+                        <bdi>{listName(l)}</bdi>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : forgotten ? (
+                <p className="pn-toast" role="status">
+                  <span>{rw.forgotten}</span>
+                  <button type="button" onClick={bringBackLists}>
+                    <RotateCcw aria-hidden="true" />
+                    {lw.undo}
+                  </button>
+                </p>
+              ) : starterList && totalWheels === 1 && (
                 <div className="pn-examples" role="group" aria-label={bw.examples}>
                   {examples.map((ex) => (
                     <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>

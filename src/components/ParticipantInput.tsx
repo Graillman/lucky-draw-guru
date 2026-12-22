@@ -13,6 +13,8 @@ import ImportListButton from "@/components/ImportListButton";
 import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@/lib/sheetLink";
 import { worldNames } from "@/i18n/worldNames";
 import { panelWords } from "@/i18n/panelWords";
+import { recentWords } from "@/i18n/recentWords";
+import { hasPercent, readChances, type ChanceEntry } from "@/lib/chanceText";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -126,9 +128,15 @@ interface ParticipantInputProps {
   panel?: boolean;
   /** In the panel: what stands at the end of the label's line (Import). */
   labelEnd?: ReactNode;
+  /**
+   * In the panel: a list written with its percentages ("Alice 30 %"), as names
+   * and chances. Pasted, it is taken at once when nothing else can be meant;
+   * otherwise a line under the list offers it. Left out: names are names.
+   */
+  onChances?: (entries: ParticipantEntry[]) => void;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, onChances }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
@@ -236,6 +244,19 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     try { localStorage.removeItem(sheetKey()); } catch { /* private mode */ }
   }, []);
 
+  // The percentages of a list become chances, and leave the names.
+  const takeChances = useCallback((entries: ChanceEntry[]) => {
+    if (!onChances || disabledRef.current) return;
+    setUndoList(null);
+    setTextareaValue(entries.map((e) => e.pseudo).join("\n"));
+    onChances(entries.map((e) => ({ pseudo: e.pseudo, weight: e.weight })));
+  }, [onChances]);
+  // (asked at each letter: a list without the sign is not read at all)
+  const chancesInText = useMemo(
+    () => (onChances && hasPercent(textareaValue) ? readChances(textareaValue) : null),
+    [onChances, textareaValue],
+  );
+
   // A list pasted over the example names replaces them. On a giveaway page the
   // page reads the paste first (comments, a page copy, a post's link).
   const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -259,6 +280,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       setUndoList(null);
       return;
     }
+    // "Alice 30 %", or a table of names and numbers, on its own in the box
+    if (onChances && base.length === 0) {
+      const read = readChances(raw, true);
+      if (read?.sure) {
+        e.preventDefault();
+        takeChances(read.entries);
+        return;
+      }
+    }
     // Cells copied from Excel or Google Sheets arrive separated by tabs: one
     // entry per row (the name column), not one per cell.
     if (raw.includes("\t")) {
@@ -275,7 +305,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       e.preventDefault();
       applyText(asPasted);
     }
-  }, [exampleList, applyText, onSmartPaste, disabled, loadSheet]);
+  }, [exampleList, applyText, onSmartPaste, disabled, loadSheet, onChances, takeChances]);
 
   const sheetLine = sheet && (
     <div className="sheet-line" role="status">
@@ -626,6 +656,11 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       {repeats > 0 && (
         <button type="button" className="pn-link" onClick={handleRemoveDuplicates} disabled={disabled}>
           {t.removeDuplicates} ({repeats})
+        </button>
+      )}
+      {chancesInText && (
+        <button type="button" className="pn-link" onClick={() => takeChances(chancesInText.entries)} disabled={disabled}>
+          {recentWords(language).asChances}
         </button>
       )}
     </>
