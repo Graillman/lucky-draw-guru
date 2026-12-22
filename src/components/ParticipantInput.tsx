@@ -697,7 +697,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       {isAdvanced ? (
         <>
           <span id={seenId} className="sr-only">{t.participantList}</span>
-          <Choice
+          <Choice<"names" | "odds">
             value={seen}
             options={[{ value: "names", label: leanWords(language).names }, { value: "odds", label: chanceWords(language).label }]}
             onChange={setSeen}

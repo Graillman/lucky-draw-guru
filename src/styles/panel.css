@@ -158,16 +158,17 @@
 
 /* ── The body ────────────────────────────────────────────────────────────── */
 /* (when it holds more than it shows, a soft shadow at the edge says that it goes on: two
-   covers that scroll with the content hide the shadows at each end) */
+   covers that scroll with the content hide the shadows at each end; the shadows start 1 px
+   inside, so that no hairline is left on a screen that rounds) */
 .pn > .pn-body {
   gap: 0.75rem;
   padding: 0.625rem 1rem 0.875rem;
   scrollbar-width: thin;
   background:
-    linear-gradient(hsl(var(--card)) 35%, transparent) top / 100% 2rem no-repeat local,
-    linear-gradient(transparent, hsl(var(--card)) 65%) bottom / 100% 2rem no-repeat local,
-    linear-gradient(hsl(var(--foreground) / 0.16), transparent) top / 100% 0.625rem no-repeat scroll,
-    linear-gradient(transparent, hsl(var(--foreground) / 0.16)) bottom / 100% 0.625rem no-repeat scroll;
+    linear-gradient(hsl(var(--card)) 45%, transparent) 0 -2px / 100% 2.125rem no-repeat local,
+    linear-gradient(transparent, hsl(var(--card)) 55%) 0 calc(100% + 2px) / 100% 2.125rem no-repeat local,
+    linear-gradient(hsl(var(--foreground) / 0.16), transparent) 0 1px / 100% 0.625rem no-repeat scroll,
+    linear-gradient(transparent, hsl(var(--foreground) / 0.16)) 0 calc(100% - 1px) / 100% 0.625rem no-repeat scroll;
 }
 
 /* the list: how many, what to write, where from */

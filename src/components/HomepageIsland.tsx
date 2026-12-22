@@ -144,6 +144,8 @@ const ELIM_PAGE_KEY = "rwp:elim:page";
 const ELIM_PAGE_LIST = listKey("elimination");
 /** Chained eliminations: how long the ticket of a name that leaves stays before the next spin starts by itself. */
 const ELIM_AUTO_MS = 2600;
+/** What the panel shows, under its tabs. */
+type PanelView = "list" | "results" | "options";
 /** The first spin of a list takes its time; those that follow it (the next winner, once more) go
  *  faster. A length chosen in the settings is always kept. Seconds. */
 const NEXT_SPIN_S = 4.5;
@@ -532,12 +534,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const clearResults = () => { setHistory([]); setDrawCount(0); };
   // The panel's views: the list; the results, from the first one on (an empty
   // "Results" tab would be one more thing to read); the options.
-  const [panelView, setPanelView] = useState<"list" | "results" | "options">("list");
+  const [panelView, setPanelView] = useState<PanelView>("list");
   const view = panelView === "results" && history.length === 0 ? "list" : panelView;
   // (the tab answers the finger at once; the view under it is built just after, so that a
   // slow phone paints in between: same for the windows below and the shares on the wheel)
   const viewShown = useDeferredValue(view);
-  const views = history.length > 0 ? (["list", "results", "options"] as const) : (["list", "options"] as const);
+  const views: PanelView[] = history.length > 0 ? ["list", "results", "options"] : ["list", "options"];
   const tabsRef = useGlide(`${view}/${views.length}`);
   const [shareOpen, setShareOpen] = useState(false);
   const handleShare = () => startTransition(() => setShareOpen(true));
