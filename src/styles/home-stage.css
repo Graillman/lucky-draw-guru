@@ -197,6 +197,8 @@
 
 /* ── The launch button: the one marigold thing beside the wheel ───────────── */
 .home-ws .btn-launch { font-size: 1.125rem; letter-spacing: 0.01em; }
+/* (the sign of "Skip" as tall as the letters: the button, and the panel above it, keep their height) */
+.home-ws .btn-launch > svg { width: 1.125rem; height: 1.125rem; }
 .home-ws .btn-launch:not(.is-skip) {
   color: #1d1b22;
   background: #f4b72f;
