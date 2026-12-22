@@ -14,6 +14,8 @@
  * ========================================================================= */
 
 /* ── Sections ────────────────────────────────────────────────────────────── */
+/* (the skip link moves the focus here: the page is at its place, no ring round all of it) */
+.is-home > #main:focus { outline: none; }
 .is-home .page-body { padding-inline: 1rem; }
 .is-home .band { --page: var(--gradient-bg); padding-block: 4rem; }
 .is-home .page-body > .band:nth-child(even of .band) { --page: var(--band-tint); }

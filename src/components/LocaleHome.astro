@@ -62,6 +62,7 @@ const FREE_TAG: Record<string, string> = {
 <Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir} home>
   <HeaderIsland client:load lang={lang} />
 
+  <main id="main">
   <div class="stage-band">
     <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
       <h1 class="home-h1">
@@ -86,6 +87,7 @@ const FREE_TAG: Record<string, string> = {
       <BandFaq lang={lang} title={p.faqTitle} items={p.faq} />
     </div>
   </div>
+  </main>
 
   <GlobalFooterIsland client:idle lang={lang} home />
 </Layout>
