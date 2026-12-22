@@ -30,7 +30,7 @@ const page: LocalePage = {
   faqTitle: 'Vanliga frågor',
   faq: [
     { q: 'Hur lottar man online?', a: 'Skriv ett namn per rad i listan och klicka mitt på hjulet. Det stannar på ett slumpvis valt namn. Gratis och utan konto.' },
-    { q: 'Är lottningen verkligen slumpmässig?', a: 'Ja. Vinnaren väljs av webbläsarens kryptografiska slumpgenerator (crypto.getRandomValues), inte av en förutsägbar formel. Alla namn har samma chans.' },
+    { q: 'Är lottningen verkligen slumpmässig?', a: 'Ja. Vinnaren väljs av webbläsarens kryptografiska slumpgenerator (crypto.getRandomValues), inte av en förutsägbar formel. Alla namn har samma chans, om du inte själv ändrar den.' },
     { q: 'Kan man lotta fram flera vinnare?', a: 'Ja. Efter varje snurr tar ”Ta bort vinnaren och snurra” bort namnet och snurrar igen: ingen vinner två gånger.' },
     { q: 'Skickas mina namn någonstans?', a: 'Bara om du delar eller publicerar hjulet. Annars stannar listan i din webbläsare. ”Dela” sparar en kopia bakom en kort länk så att de du skickar länken till kan öppna samma hjul, och ”Publicera” skickar hjulet till det offentliga galleriet. Delningsfönstret har också en länk som inte sparar något: där står namnen efter tecknet #, och den delen skickas inte till någon server.' },
     { q: 'Kan jag använda hjulet till en utlottning på Instagram?', a: 'Ja. Publicera villkoren och hur lottningen går till i förväg och spela in skärmen när du snurrar. Behöver du ett certifikat, använd sidan ”Officiell lottning”.' },

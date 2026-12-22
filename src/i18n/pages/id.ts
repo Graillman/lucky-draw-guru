@@ -32,7 +32,7 @@ const page: LocalePage = {
   faqTitle: 'Pertanyaan umum',
   faq: [
     { q: 'Bagaimana cara mengundi secara online?', a: 'Tulis satu nama per baris di daftar, lalu klik bagian tengah roda. Roda berhenti di nama yang dipilih secara acak. Gratis dan tanpa daftar.' },
-    { q: 'Apakah undiannya benar-benar acak?', a: 'Ya. Pemenang dipilih oleh pengacak kriptografis browser (crypto.getRandomValues), bukan rumus yang bisa ditebak. Setiap nama punya peluang yang sama.' },
+    { q: 'Apakah undiannya benar-benar acak?', a: 'Ya. Pemenang dipilih oleh pengacak kriptografis browser (crypto.getRandomValues), bukan rumus yang bisa ditebak. Setiap nama punya peluang yang sama, kecuali kamu sendiri mengubahnya.' },
     { q: 'Bisakah memilih beberapa pemenang?', a: 'Bisa. Setelah setiap putaran, “Hapus pemenang & putar lagi” mengeluarkan nama itu dan memutar lagi: tidak ada yang menang dua kali.' },
     { q: 'Apakah nama yang saya tulis dikirim ke mana pun?', a: 'Hanya jika kamu membagikan atau menerbitkan roda. Selain itu, daftar tetap di browsermu. “Bagikan” menyimpan salinan di balik tautan pendek agar orang yang kamu kirimi tautan itu bisa membuka roda yang sama, dan “Terbitkan” mengirim roda ke galeri publik. Jendela berbagi juga menawarkan tautan yang tidak menyimpan apa pun: nama ada setelah tanda #, dan bagian itu tidak dikirim ke server.' },
     { q: 'Bisakah dipakai untuk giveaway di Instagram?', a: 'Bisa. Umumkan dulu syarat ikut dan cara undiannya, lalu rekam layar saat roda diputar. Kalau butuh sertifikat, pakai halaman “Undian resmi”.' },

@@ -32,7 +32,7 @@ const page: LocalePage = {
   faqTitle: 'Najczęstsze pytania',
   faq: [
     { q: 'Jak zrobić losowanie online?', a: 'Wpisz na listę jedno imię w wierszu i kliknij środek koła. Zatrzyma się na losowo wybranym imieniu. Za darmo i bez rejestracji.' },
-    { q: 'Czy losowanie jest naprawdę losowe?', a: 'Tak. Zwycięzcę wybiera kryptograficzny generator przeglądarki (crypto.getRandomValues), a nie przewidywalny wzór. Każde imię ma taką samą szansę.' },
+    { q: 'Czy losowanie jest naprawdę losowe?', a: 'Tak. Zwycięzcę wybiera kryptograficzny generator przeglądarki (crypto.getRandomValues), a nie przewidywalny wzór. Każde imię ma taką samą szansę, dopóki jej nie zmienisz.' },
     { q: 'Czy można wylosować kilku zwycięzców?', a: 'Tak. Po każdym zakręceniu „Usuń zwycięzcę i kręć” wyklucza imię i kręci ponownie: nikt nie wygra dwa razy.' },
     { q: 'Czy moje imiona są gdzieś wysyłane?', a: 'Tylko jeśli udostępnisz lub opublikujesz koło. Poza tym lista zostaje w Twojej przeglądarce. „Udostępnij” zapisuje kopię pod krótkim linkiem, żeby osoby, którym go wyślesz, otworzyły to samo koło, a „Opublikuj” wysyła koło do publicznej galerii. W oknie udostępniania jest też link, który niczego nie zapisuje: imiona są w nim po znaku #, a ta część adresu nie jest wysyłana na serwer.' },
     { q: 'Czy mogę użyć koła w konkursie na Instagramie?', a: 'Tak. Opublikuj wcześniej regulamin i sposób losowania oraz nagraj ekran podczas kręcenia. Jeśli potrzebujesz certyfikatu, użyj strony „Oficjalne losowanie”.' },

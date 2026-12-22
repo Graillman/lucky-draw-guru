@@ -14,7 +14,7 @@ const page: LocalePage = {
   fairTitle: 'Férové losování, které umíte vysvětlit',
   fairLede: 'Když na výsledku závisí cena nebo pořadí, „věřte mi“ nestačí.',
   fair: [
-    { t: 'Kryptografická náhoda', d: 'Před zatočením výsledek neexistuje: vybírá ho kryptografický generátor prohlížeče a všichni mají stejnou šanci.' },
+    { t: 'Kryptografická náhoda', d: 'Před zatočením výsledek neexistuje: vybírá ho kryptografický generátor vašeho prohlížeče.' },
     { t: 'Seznam zůstává u vás', d: 'Seznam zůstává ve vašem prohlížeči, pokud se sami nerozhodnete kolo sdílet nebo zveřejnit.' },
     { t: 'Ověřitelný výsledek', d: 'U soutěží o ceny „Oficiální losování“ před zatočením ukáže otisk a vystaví certifikát.' },
   ],
@@ -30,7 +30,7 @@ const page: LocalePage = {
   faqTitle: 'Časté otázky',
   faq: [
     { q: 'Jak losovat online?', a: 'Napište do seznamu jedno jméno na řádek a klikněte doprostřed kola. Zastaví se na náhodně vybraném jménu. Zdarma a bez registrace.' },
-    { q: 'Je losování opravdu náhodné?', a: 'Ano. Vítěze vybírá kryptografický generátor prohlížeče (crypto.getRandomValues), ne předvídatelný vzorec. Každé jméno má stejnou šanci.' },
+    { q: 'Je losování opravdu náhodné?', a: 'Ano. Vítěze vybírá kryptografický generátor prohlížeče (crypto.getRandomValues), ne předvídatelný vzorec. Každé jméno má stejnou šanci, pokud ji sami nezměníte.' },
     { q: 'Dá se vylosovat více vítězů?', a: 'Ano. Po každém zatočení „Odebrat vítěze a zatočit“ jméno vyřadí a zatočí znovu: nikdo nevyhraje dvakrát.' },
     { q: 'Posílají se moje jména někam?', a: 'Jen když kolo sdílíte nebo zveřejníte. Jinak seznam zůstává ve vašem prohlížeči. „Sdílet“ uloží kopii pod krátkým odkazem, aby ti, komu ho pošlete, otevřeli stejné kolo, a „Publikovat“ pošle kolo do veřejné galerie. V okně sdílení je i odkaz, který nic neukládá: jména jsou v něm za znakem #, a tato část se na server neposílá.' },
     { q: 'Můžu kolo použít pro soutěž na Instagramu?', a: 'Ano. Předem zveřejněte pravidla a způsob losování a během točení si nahrajte obrazovku. Pokud potřebujete certifikát, použijte stránku „Oficiální losování“.' },

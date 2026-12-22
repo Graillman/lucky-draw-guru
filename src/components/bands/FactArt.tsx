@@ -2,12 +2,11 @@
 // hand of StepArt (the ink of the text, the wheel's paints, the card's paper),
 // so they need no image file and follow the dark theme. Static, one idea each:
 //   chance  a die: the draw itself
-//   equal   a level balance: no entry is favoured
 //   device  the list on its screen, under a lock: it stays with the visitor
 //   check   bars on their dashed line, ticked: the result can be checked
 import type { CSSProperties } from "react";
 
-export type FactScene = "chance" | "equal" | "device" | "check";
+export type FactScene = "chance" | "device" | "check";
 
 const paint = (v: string): CSSProperties => ({ fill: `var(${v})` });
 const PAPER: CSSProperties = { fill: "hsl(var(--card))" };
@@ -23,21 +22,6 @@ function Chance() {
         <circle key={`${x}-${y}`} cx={x} cy={y} r="4.6" style={paint(["--rose", "--sky", "--amber", "--emerald", "--violet"][i])} />
       ))}
     </g>
-  );
-}
-
-function Equal() {
-  return (
-    <>
-      <path d="M36 15v44M25 60h22M13 22h46" fill="none" {...INK} />
-      <circle cx="36" cy="15" r="4" style={paint("--amber")} {...INK} strokeWidth="2" />
-      {[{ x: 13, c: "--rose" }, { x: 59, c: "--sky" }].map(({ x, c }) => (
-        <g key={x}>
-          <path d={`M${x} 22l-9 20M${x} 22l9 20`} fill="none" {...INK} strokeWidth="2" />
-          <path d={`M${x - 11} 42h22a11 9 0 0 1-22 0z`} style={paint(c)} {...INK} />
-        </g>
-      ))}
-    </>
   );
 }
 
@@ -77,7 +61,7 @@ function Check() {
 export default function FactArt({ scene }: { scene: FactScene }) {
   return (
     <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" focusable="false">
-      {scene === "chance" ? <Chance /> : scene === "equal" ? <Equal /> : scene === "device" ? <Device /> : <Check />}
+      {scene === "chance" ? <Chance /> : scene === "device" ? <Device /> : <Check />}
     </svg>
   );
 }
