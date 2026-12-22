@@ -305,22 +305,41 @@
 [data-look="vinyle"] .wp-light {
   display: block;
   position: absolute;
-  inset-block: 27% 27%;
+  inset-block: 36.5% 36.5%;
   inset-inline: -100vw;
-  background: linear-gradient(180deg, #7a3fd0 0 11%, transparent 11% 22.25%, #dc2f38 22.25% 33.25%, transparent 33.25% 44.5%, #ff8a1f 44.5% 55.5%, transparent 55.5% 66.75%, #ffc21a 66.75% 77.75%, transparent 77.75% 89%, #2b69dd 89%);
+  /* four bands side by side, a thread of the ground between them */
+  --cut: 1.6%;
+  background: linear-gradient(180deg,
+    #dc2f38 0 calc(25% - var(--cut)), transparent 0 25%,
+    #ff8a1f 0 calc(50% - var(--cut)), transparent 0 50%,
+    #ffc21a 0 calc(75% - var(--cut)), transparent 0 75%,
+    #2b69dd 0 calc(100% - var(--cut)), transparent 0);
 }
 [data-look="vinyle"] .wp-light::after {
-  /* the five stripes take the winner's colour while its ticket is open */
+  /* the four bands take the winner's colour while its ticket is open */
   content: "";
   position: absolute;
   inset: 0;
   background: var(--won);
-  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 11%, transparent 11% 22.25%);
-  mask-image: repeating-linear-gradient(180deg, #000 0 11%, transparent 11% 22.25%);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 calc(25% - var(--cut)), transparent 0 25%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 calc(25% - var(--cut)), transparent 0 25%);
   opacity: 0;
   transition: opacity 0.5s ease 0.25s;
 }
 [data-look="vinyle"] .wp-light.is-won::after { opacity: 1; }
+[data-look="vinyle"] .wp-light::before {
+  /* the arm that holds the cartridge (the pointer): it comes from behind the panel */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(100% - 100vw + 4cqi);
+  right: 0;
+  height: max(4px, 1.15cqi);
+  translate: 0 -50%;
+  background: linear-gradient(180deg, #8d939d, #ffffff 34%, #d6dade 58%, #757b85);
+  box-shadow: 0 0 0 1px rgb(23 23 29 / 0.75), 0 0.9cqi 1cqi -0.3cqi rgb(0 0 0 / 0.45);
+}
 .dark [data-look="vinyle"] .wp-light { opacity: 0.8; }
 [data-look="vinyle"] .wheel-disc.has-shadow { box-shadow: 0 2px 2px rgb(0 0 0 / 0.45), 0 30px 44px -20px rgb(0 0 0 / 0.75); }
 [data-look="vinyle"] .wheel-disc::after {
