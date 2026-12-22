@@ -5,12 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
-import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
 import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
-import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -24,23 +23,24 @@ const description = "Crea tu ruleta personalizada con porcentajes: pon la probab
 const STEPS = [
   { title: "Escribe las opciones", text: "Una por fila: «Añadir» crea una nueva. Con «Importar / exportar» pegas una lista desde Excel o Google Sheets." },
   { title: "Pon un porcentaje a cada una", text: "Si el total no suma 100 %, la ruleta reparte en proporción. También puedes pulsar «Ajustar a 100 %»." },
-  { title: "Gira la ruleta", text: "Elige cuántos ganadores quieres y haz clic en el centro de la ruleta o en «Girar la ruleta». Con varios ganadores, nadie sale dos veces. La ruleta oculta las probabilidades al principio: «Mostrar probabilidades», debajo de la ruleta, las dibuja." },
+  { title: "Gira la ruleta", text: "Elige cuántos ganadores quieres y haz clic en el centro de la ruleta o en «Girar la ruleta». Con varios ganadores nadie sale dos veces, y la ruleta oculta las probabilidades al principio: «Mostrar probabilidades», debajo de la ruleta, las dibuja." },
 ];
-const FACTS = [
-  { title: "Un 30 % es un 30 %", text: "Una opción con un 30 % gana, de media, 30 tiradas de cada 100. Cada tirada es independiente: la misma opción puede salir dos veces seguidas." },
-  { title: "Porcentajes, también desde papeletas", text: "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y la lista lo convierte en porcentajes con las mismas probabilidades." },
-  { title: "El azar viene de tu navegador", text: "El ganador se elige con crypto.getRandomValues(), el generador criptográfico del navegador, y no con una fórmula previsible." },
-  { title: "Tu lista no sale de tu equipo", text: "Se guarda en tu navegador. Solo se comparte si envías el enlace." },
+// Under the table, folded.
+const HOW = [
+  "Cada tirada es independiente: la misma opción puede salir dos veces seguidas.",
+  "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2», o escribe 2 y pulsa «Ajustar a 100 %»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y las papeletas se convierten en porcentajes con las mismas proporciones. Más papeletas dan más probabilidad, nunca la certeza.",
+  "El ganador se elige con <code>crypto.getRandomValues()</code>, el generador criptográfico del navegador, y no con una fórmula previsible.",
+  "Tu lista se guarda en tu navegador y solo se comparte si envías el enlace.",
 ];
-// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
 const LOAD = "Cargar esta ruleta";
-const EXAMPLES = [
-  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %.", href: wheelLink([["10 % de descuento", 60], ["Envío gratis", 25], ["Regalo", 14], ["Premio especial", 1]]), cta: LOAD },
-  { title: "Sorteo con varias papeletas", text: "¿Tres papeletas? Escribe 3. ¿Una? Escribe 1. Luego «Ajustar a 100 %» convierte las papeletas en porcentajes con las mismas proporciones. Más papeletas dan más probabilidad, nunca la certeza.", href: wheelLink([["Ana (3 papeletas)", 60], ["Luis (1 papeleta)", 20], ["Marta (1 papeleta)", 20]]), cta: LOAD },
-  { title: "Reparto de tareas", text: "Quien hizo la tarea la semana pasada recibe un porcentaje menor.", href: wheelLink([["Ana", 10], ["Luis", 45], ["Marta", 45]]), cta: LOAD },
-  { title: "Juegos y retos", text: "Retos fáciles a menudo, retos difíciles de vez en cuando.", href: wheelLink([["Reto fácil", 60], ["Reto medio", 30], ["Reto difícil", 10]]), cta: LOAD },
-  { title: "Cena de Navidad de la empresa", text: "Detalle sorpresa: 75 %. Vale de compra: 20 %. Cesta de Navidad: 4 %. Premio gordo: 1 %.", href: wheelLink([["Detalle sorpresa", 75], ["Vale de compra", 20], ["Cesta de Navidad", 4], ["Premio gordo", 1]]), cta: LOAD },
-  { title: "Sorteo en Instagram con participaciones extra", text: "¿Una participación extra por compartir o etiquetar? Dale un porcentaje mayor a quien la tenga.", href: wheelLink([["Ana", 40], ["Luis", 20], ["Marta", 20], ["Pablo", 20]]), cta: LOAD },
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %.", slices: [["10 % de descuento", 60], ["Envío gratis", 25], ["Regalo", 14], ["Premio especial", 1]] },
+  { title: "Sorteo con varias papeletas", text: "Ana tiene tres papeletas (60 %); Luis y Marta, una cada uno (20 %).", slices: [["Ana (3 papeletas)", 60], ["Luis (1 papeleta)", 20], ["Marta (1 papeleta)", 20]] },
+  { title: "Reparto de tareas", text: "Quien la hizo la semana pasada tiene un 10 %; los demás, un 45 %.", slices: [["Ana", 10], ["Luis", 45], ["Marta", 45]] },
+  { title: "Juegos y retos", text: "Reto fácil: 60 %. Reto medio: 30 %. Reto difícil: 10 %.", slices: [["Reto fácil", 60], ["Reto medio", 30], ["Reto difícil", 10]] },
+  { title: "Cena de Navidad de la empresa", text: "Detalle sorpresa: 75 %. Vale de compra: 20 %. Cesta de Navidad: 4 %. Premio gordo: 1 %.", slices: [["Detalle sorpresa", 75], ["Vale de compra", 20], ["Cesta de Navidad", 4], ["Premio gordo", 1]] },
+  { title: "Sorteo en Instagram con participaciones extra", text: "Ana comparte y duplica su probabilidad: 40 %. Los demás: 20 %.", slices: [["Ana", 40], ["Luis", 20], ["Marta", 20], ["Pablo", 20]] },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -132,20 +132,15 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="Cómo hacer una ruleta con porcentajes" steps={STEPS} />
-        <BandFacts
-          title="Cómo funcionan los porcentajes"
-          lede="Lo que hace la ruleta con los números que escribes."
-          layout="list"
-          tint="blue"
-          items={FACTS}
-        />
-        <BandFacts title="Ejemplos de ruletas con porcentajes" lede="Seis ruletas personalizables: cárgalas con un clic y cámbialas a tu gusto." items={EXAMPLES} />
+        <BandWheels title="Ejemplos de ruletas con porcentajes" lede="Seis ruletas personalizables: cárgalas con un clic y cámbialas a tu gusto." tint="blue" cta={LOAD} wheels={WHEELS} />
         <BandOdds
           id="tabla"
-          title={"¿Qué porción corresponde a cada porcentaje?"}
-          lede="Multiplica por 3,6: un 1 % de probabilidad es una porción de 3,6° de los 360° de la ruleta."
+          title={"Cómo funcionan los porcentajes"}
+          lede={"Una opción con un 30 % gana, de media, 30 tiradas de cada 100. En la ruleta, un 1 % de probabilidad es una porción de 3,6° de los 360°."}
+          caption={"¿Qué porción corresponde a cada porcentaje?"}
           head={["Porcentaje", "Porción", "De media", "Al menos una vez en 10 tiradas"]}
           oneIn="1 de cada {n}"
+          more={HOW}
           lang="es"
         />
         <BandText
@@ -153,7 +148,7 @@ const jsonLd = {
           title="Comprueba tú mismo que es justa"
           tint="jade"
           paragraphs={[
-            "Activa «Mostrar probabilidades» debajo de la ruleta, abre la vista Simulador y lanza 10.000 sorteos: el simulador compara, opción por opción, cuántas veces ha salido con lo esperado y calcula una prueba de chi cuadrado. Si los porcentajes estuvieran trucados, se vería.",
+            "Activa «Mostrar probabilidades» debajo de la ruleta, abre la vista Simulador y lanza 10.000 sorteos. El simulador compara, opción por opción, cuántas veces ha salido con lo esperado y calcula una prueba de chi cuadrado. Si los porcentajes estuvieran trucados, se vería.",
           ]}
         />
         <BandText

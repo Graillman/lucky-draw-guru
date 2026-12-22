@@ -5,12 +5,11 @@ import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
-import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
 import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
-import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -22,25 +21,26 @@ const title = "Ruota della fortuna con percentuale: probabilità su misura";
 const description = "Crea una ruota della fortuna con una percentuale per ogni opzione (50%, 30%, 0,5%…), girala e verificala con 10.000 giri simulati. Gratis, senza registrazione.";
 
 const STEPS = [
-  { title: "Scrivi le opzioni", text: "Una per riga dell'elenco: «Aggiungi» ne crea una nuova. Con «Importa / esporta» incolli un elenco da Excel o Google Sheets." },
+  { title: "Scrivi le opzioni", text: "Una per riga. Con «Importa / esporta» incolli un elenco da Excel o Google Sheets." },
   { title: "Dai una percentuale a ognuna", text: "Se il totale non fa 100%, la ruota ripartisce in proporzione. Puoi anche toccare «Porta a 100%»." },
-  { title: "Gira la ruota", text: "Scegli quanti vincitori vuoi e clicca al centro della ruota o su «Gira la ruota». Con più vincitori, nessuno esce due volte. All'inizio la ruota nasconde le probabilità: «Mostra le probabilità», sotto la ruota, disegna ogni spicchio alla sua grandezza." },
+  { title: "Gira la ruota", text: "Scegli quanti vincitori vuoi e clicca al centro della ruota o su «Gira la ruota». Con più vincitori nessuno esce due volte, e all'inizio la ruota nasconde le probabilità: «Mostra le probabilità», sotto la ruota, disegna ogni spicchio alla sua grandezza." },
 ];
-const FACTS = [
-  { title: "Il 30% è il 30%", text: "Un'opzione al 30% vince in media 30 giri su 100. Ogni giro è indipendente: la stessa opzione può uscire due volte di fila." },
-  { title: "Percentuali, anche dai biglietti", text: "Conti i biglietti (1, 2, 5…)? Incolla «Alessia, 2»: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1, e l'elenco lo converte in percentuali con le stesse probabilità." },
-  { title: "Il caso viene dal browser", text: "Il vincitore è scelto con crypto.getRandomValues(), il generatore crittografico del browser, non con una formula prevedibile." },
-  { title: "La tua lista resta tua", text: "È salvata nel tuo browser e viene condivisa solo se invii il link." },
+// Under the table, folded.
+const HOW = [
+  "Ogni giro è indipendente: la stessa opzione può uscire due volte di fila.",
+  "Conti i biglietti (1, 2, 5…)? Incolla «Alessia, 2», oppure scrivi 2 e clicca su «Porta a 100%»: chi ne ha 2 ha il doppio delle probabilità di chi ne ha 1, e i biglietti diventano percentuali con le stesse proporzioni. Più biglietti danno più probabilità, mai la certezza.",
+  "Il vincitore è scelto con <code>crypto.getRandomValues()</code>, il generatore crittografico del browser, non con una formula prevedibile.",
+  "La tua lista è salvata nel tuo browser e viene condivisa solo se invii il link.",
 ];
-// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
 const LOAD = "Carica questa ruota";
-const EXAMPLES = [
-  { title: "Ruota dei premi per un negozio", text: "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%.", href: wheelLink([["Sconto del 10%", 60], ["Spedizione gratuita", 25], ["Omaggio", 14], ["Premio speciale", 1]]), cta: LOAD },
-  { title: "Estrazione con più biglietti", text: "Tre biglietti? Scrivi 3. Uno solo? Scrivi 1. Poi «Porta a 100%» trasforma i biglietti in percentuali con le stesse proporzioni. Più biglietti danno più probabilità, mai la certezza.", href: wheelLink([["Alessia (3 biglietti)", 60], ["Marco (1 biglietto)", 20], ["Giulia (1 biglietto)", 20]]), cta: LOAD },
-  { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa riceve una percentuale minore.", href: wheelLink([["Alessia", 10], ["Marco", 45], ["Giulia", 45]]), cta: LOAD },
-  { title: "Giochi e sfide", text: "Sfide facili spesso, sfide difficili ogni tanto.", href: wheelLink([["Sfida facile", 60], ["Sfida media", 30], ["Sfida difficile", 10]]), cta: LOAD },
-  { title: "Cena aziendale di Natale", text: "Pensierino: 75%. Buono acquisto: 20%. Cesto natalizio: 4%. Primo premio: 1%.", href: wheelLink([["Pensierino", 75], ["Buono acquisto", 20], ["Cesto natalizio", 4], ["Primo premio", 1]]), cta: LOAD },
-  { title: "Giveaway su Instagram con partecipazioni extra", text: "Una partecipazione in più a chi condivide o tagga gli amici? Dai una percentuale più alta a chi ce l'ha.", href: wheelLink([["Alessia", 40], ["Marco", 20], ["Giulia", 20], ["Luca", 20]]), cta: LOAD },
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Ruota dei premi per un negozio", text: "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%.", slices: [["Sconto del 10%", 60], ["Spedizione gratuita", 25], ["Omaggio", 14], ["Premio speciale", 1]] },
+  { title: "Estrazione con più biglietti", text: "Alessia ha tre biglietti (60%); Marco e Giulia, uno a testa (20%).", slices: [["Alessia (3 biglietti)", 60], ["Marco (1 biglietto)", 20], ["Giulia (1 biglietto)", 20]] },
+  { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa ha il 10%; gli altri, il 45%.", slices: [["Alessia", 10], ["Marco", 45], ["Giulia", 45]] },
+  { title: "Giochi e sfide", text: "Sfida facile: 60%. Sfida media: 30%. Sfida difficile: 10%.", slices: [["Sfida facile", 60], ["Sfida media", 30], ["Sfida difficile", 10]] },
+  { title: "Cena aziendale di Natale", text: "Pensierino: 75%. Buono acquisto: 20%. Cesto natalizio: 4%. Primo premio: 1%.", slices: [["Pensierino", 75], ["Buono acquisto", 20], ["Cesto natalizio", 4], ["Primo premio", 1]] },
+  { title: "Giveaway su Instagram con partecipazioni extra", text: "Alessia ha condiviso e raddoppia le probabilità: 40%. Gli altri: 20%.", slices: [["Alessia", 40], ["Marco", 20], ["Giulia", 20], ["Luca", 20]] },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
@@ -132,20 +132,15 @@ const jsonLd = {
 
       <Bands>
         <BandSteps title="Come fare una ruota con percentuali" steps={STEPS} />
-        <BandFacts
-          title="Come funzionano le percentuali"
-          lede="Cosa fa la ruota con i numeri che scrivi."
-          layout="list"
-          tint="blue"
-          items={FACTS}
-        />
-        <BandFacts title="Esempi di ruote con percentuali" lede="Sei ruote da caricare con un clic e da modificare come vuoi." items={EXAMPLES} />
+        <BandWheels title="Esempi di ruote con percentuali" lede="Sei ruote da caricare con un clic e da modificare come vuoi." tint="blue" cta={LOAD} wheels={WHEELS} />
         <BandOdds
           id="tabella"
-          title={"Quanto è grande lo spicchio per ogni percentuale?"}
-          lede="Moltiplica per 3,6: l'1% di probabilità è uno spicchio di 3,6° sui 360° della ruota."
+          title={"Come funzionano le percentuali"}
+          lede={"Un'opzione al 30% vince in media 30 giri su 100. Sulla ruota, l'1% di probabilità è uno spicchio di 3,6° sui 360°."}
+          caption={"Quanto è grande lo spicchio per ogni percentuale?"}
           head={["Percentuale", "Spicchio", "In media", "Almeno una volta in 10 giri"]}
           oneIn="1 su {n}"
+          more={HOW}
           lang="it"
         />
         <BandText
@@ -153,7 +148,7 @@ const jsonLd = {
           title="Verifica tu stesso che sia equa"
           tint="jade"
           paragraphs={[
-            "Attiva «Mostra le probabilità» sotto la ruota, apri la vista Simulatore e lancia 10.000 estrazioni: il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
+            "Attiva «Mostra le probabilità» sotto la ruota, apri la vista Simulatore e lancia 10.000 estrazioni. Il simulatore confronta, opzione per opzione, quante volte è uscita con il valore atteso e calcola un test del chi quadrato. Se le percentuali fossero truccate, si vedrebbe.",
           ]}
         />
         <BandText
