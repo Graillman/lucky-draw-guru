@@ -74,8 +74,10 @@ import { fairWords } from '@/i18n/fairWords';
 import { shareWords } from '@/i18n/share';
 import { WEIGHTED_WORDS, weightedWords, isWLang, type WLang, type WeightedWords, type ExampleList } from '@/i18n/weightedWords';
 import { ODDS_SHOWN_BY_DEFAULT, MAX_QTY, adjustTo100, asQty, asStock, chances, decodeShared, drawFromStock, drawWinners, encodeShared, equalShares, parseList, simulate, stockLeft, sumsTo100, type SimResult, type Stock } from '@/lib/weightedDraw';
+import { LOOK, LOOKS, isLook, type LookId } from '@/components/weighted/looks';
 import '@/styles/workspace.css';
 import '@/styles/weighted.css';
+import '@/styles/weighted-looks.css';
 
 // ───── Types and constants ──────────────────────────────────────────────────
 interface Item {
@@ -623,7 +625,18 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const config = mounted ? savedConfig : DEFAULT_CONFIG;
-  const palette = WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
+  // The page's own look: its wheel's paint and its colours (a theme chosen in the
+  // settings brings its own colours to the same paint).
+  const [lookId, setLookId] = useState<LookId>(LOOK);
+  useEffect(() => {
+    // On a preview address only: ?da=<look> tries another one on.
+    const asked = new URLSearchParams(window.location.search).get('da');
+    if (!isLook(asked) || !/(^|\.)(pages\.dev|localhost|127\.0\.0\.1)$/.test(window.location.hostname)) return;
+    setLookId(asked);
+    document.querySelector('[data-look]')?.setAttribute('data-look', asked);
+  }, []);
+  const look = LOOKS[lookId];
+  const palette = config.theme === DEFAULT_CONFIG.theme ? look.colors : WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
   const { playTick, playWin, startMusic } = useWheelSound();
   const [soundOn, setSoundOn] = useState(true);
   useEffect(() => {
@@ -1452,6 +1465,28 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     </p>
   );
 
+  // What lies behind the wheel, for the look to paint (styles/weighted-looks.css):
+  // the colours of the slices as the wheel shows them (hidden odds: equal
+  // ones), its angle once it has stopped, and the winner's colour, alone while
+  // the ticket is open.
+  const light = useMemo(() => {
+    const n = onWheel.length;
+    if (n === 0) return null;
+    const sum = onWheel.reduce((s, i) => s + i.weight, 0) || 1;
+    let at = 0;
+    const stops = onWheel.map((i) => {
+      const from = at;
+      at += oddsShown ? (i.weight / sum) * 100 : 100 / n;
+      return `${colorOf.get(i.id) ?? '#888'} ${from.toFixed(2)}% ${at.toFixed(2)}%`;
+    });
+    return (
+      <span
+        className={`wp-light${isSpinning ? ' is-turning' : ''}${ticketOpen ? ' is-won' : ''}`}
+        style={{ '--light': `conic-gradient(${stops.join(', ')})`, '--turn': `${(winStop?.rotation ?? 0).toFixed(3)}rad`, '--won': winColor ?? 'transparent' } as CSSProperties}
+      />
+    );
+  }, [onWheel, oddsShown, colorOf, isSpinning, ticketOpen, winStop, winColor]);
+
   // Hidden odds: what the wheel does not say, said beside the switch.
   const caption = unequal ? L.capWeighted : L.capEqual;
   // Under the winner's name. Odds shown: the chance that slice had (never
@@ -1484,7 +1519,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         />
       )}
       {video.dialog}
-      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} />}
+      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} ownColors={look.colors} />}
       {pasteOpen && <PasteDialog L={L} onClose={() => setPasteOpen(false)} onReplace={pasteList} />}
 
       <div className="ws is-fit has-board">
@@ -1510,6 +1545,8 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               onSpin={handleDraw}
               onTick={soundOn && config.spinSoundEnabled ? () => playTick(config.tickSound, config.spinSoundVolume / 100) : undefined}
               colors={wheelColors}
+              skin={look.skin}
+              frame={light}
               borderStyle={config.borderStyle}
               spinDuration={config.spinDuration}
               wheelShape={config.wheelShape}
@@ -1517,9 +1554,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               clickToSpinLabel={t.clickToSpin}
               clickToSpinSub={t.clickToSpinSub}
               keysHint
-              // (nothing left: a still wheel, no invitation to spin it)
+              // (nothing left: a still wheel)
               idleAnimation={ghost ? false : undefined}
-              invite={ghost ? false : undefined}
+              // The hub says "spin": nothing is written over the names.
+              invite={false}
             />
             {/* Nothing left to win: a calm message on the dimmed wheel, and the way back. No
                 confirm window anywhere: the launch button and a click on the wheel bring the

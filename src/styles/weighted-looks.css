@@ -1,0 +1,503 @@
+/* ============================================================================
+ * The looks of the percentage wheel (Dec 2026): its colours, its borders, its
+ * grounds. Nothing here moves, adds or removes a control: same places, same
+ * sizes, same words in every look (components/weighted/looks draws the wheel).
+ * A look is chosen by data-look on the page's box.
+ * ========================================================================= */
+.scene-lab[data-look] {
+  /* (what the wheel throws on the page may reach past the window's edges) */
+  overflow-x: clip;
+  --lk-title: hsl(var(--foreground));
+  --lk-edge: hsl(var(--border));
+  --lk-edge-w: 1px;
+  --lk-radius: 18px;
+  --lk-small: 12px;
+  --lk-card: hsl(var(--card));
+  --lk-frame: none;
+  --lk-frame-w: 0px;
+  --lk-frame-cut: 0;
+  --lk-frame-rep: round;
+  --lk-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.28);
+  --lk-ground: hsl(var(--background));
+  --lk-print: none;
+  --lk-print-size: auto;
+  /* the ground's pattern stays round the tool: the title stands on a calm spot, the texts under the tool on a plain page */
+  background:
+    linear-gradient(180deg, transparent calc(100vh - 3rem), var(--lk-ground) calc(100vh + 8rem)),
+    radial-gradient(25rem 3.75rem at 50% 5.375rem, var(--lk-ground) 52%, transparent),
+    var(--lk-print) 50% 0 / var(--lk-print-size),
+    var(--lk-ground);
+}
+@media (max-width: 1023.98px) {
+  .scene-lab[data-look] {
+    background:
+      linear-gradient(180deg, var(--lk-ground) 9rem, transparent 15rem, transparent calc(100vh - 3rem), var(--lk-ground) calc(100vh + 8rem)),
+      var(--lk-print) 50% 0 / var(--lk-print-size),
+      var(--lk-ground);
+  }
+}
+.dark .scene-lab[data-look] { --band-tint: rgb(255 255 255 / 0.045); }
+.scene-lab[data-look][data-look] main h1:is(.text-foreground, :not([class])) { text-shadow: none; color: var(--lk-title); }
+
+/* The two cards beside the wheel. Their border is drawn over their padding: it
+   takes no room, so nothing inside moves. (Under the head, whose menu opens
+   over it.) */
+[data-look] .wp :is(.ws-panel, .ws-board-card) {
+  position: relative;
+  border: var(--lk-edge-w) solid var(--lk-edge);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-shadow);
+}
+[data-look] .wp :is(.ws-panel, .ws-board-card)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: var(--lk-frame-w) solid transparent;
+  border-image: var(--lk-frame) var(--lk-frame-cut) / var(--lk-frame-w) var(--lk-frame-rep);
+}
+[data-look] .wp-odds { border: 1.5px solid var(--lk-edge); background: var(--lk-card); }
+[data-look] :is(.wp-row, .wp-add, .ws-act, .wp-off, .wp-note, .wp .stepper button) { border-radius: var(--lk-small); }
+.dark [data-look] .ws-act { background: color-mix(in srgb, var(--lk-card) 93%, #fff); }
+.dark [data-look] .ws-act:hover:not(:disabled) { background: color-mix(in srgb, var(--lk-card) 86%, #fff); }
+[data-look] :is(.wp-title, .ws-board-title) { font-family: var(--wheel-font); font-weight: 800; color: var(--lk-title); }
+
+/* What the wheel throws on the page, or what it stands on (WeightedPickerProIsland, wp-light). */
+.wp-light { display: none; }
+[data-look] .wheel-frame { inset: 0; }
+@supports not (overflow: clip) { .wp-light { inset-inline: 0 !important; } }
+
+/* ── Stained glass ─────────────────────────────────────────────────────────
+   A rose window in a pale wall. The sun comes from the top left, through the
+   glass, and lays the colours of the slices on the wall behind the cards. */
+.scene-lab[data-look="vitrail"] {
+  --background: 220 24% 97%;
+  --foreground: 262 20% 12%;
+  --card-foreground: 262 20% 12%;
+  --muted-foreground: 255 9% 37%;
+  --border: 250 12% 84%;
+  --lk-lead: #25232b;
+  --lk-edge: var(--lk-lead);
+  --lk-radius: 5px;
+  --lk-small: 6px;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M10 0H120V10H10ZM120 230H230V240H120Z' fill='%23cfdcfb'/%3E%3Cpath d='M120 0H230V10H120ZM10 230H120V240H10Z' fill='%23fbe6b4'/%3E%3Cpath d='M0 10H10V120H0ZM230 120H240V230H230Z' fill='%23f9d3dd'/%3E%3Cpath d='M0 120H10V230H0ZM230 10H240V120H230Z' fill='%23cdeadd'/%3E%3Crect width='10' height='10' fill='%23c81e3c'/%3E%3Crect x='230' width='10' height='10' fill='%231c4fc4'/%3E%3Crect x='230' y='230' width='10' height='10' fill='%230c8f5f'/%3E%3Crect y='230' width='10' height='10' fill='%23f3a712'/%3E%3Cg fill='%2325232b'%3E%3Crect x='0' y='0' width='240' height='1.4'/%3E%3Crect x='0' y='238.6' width='240' height='1.4'/%3E%3Crect x='0' y='0' width='1.4' height='240'/%3E%3Crect x='238.6' y='0' width='1.4' height='240'/%3E%3Crect x='0' y='8.4' width='240' height='1.6'/%3E%3Crect x='0' y='230' width='240' height='1.6'/%3E%3Crect x='8.4' y='0' width='1.6' height='240'/%3E%3Crect x='230' y='0' width='1.6' height='240'/%3E%3Crect x='119' y='0' width='2' height='10'/%3E%3Crect x='119' y='230' width='2' height='10'/%3E%3Crect x='0' y='119' width='10' height='2'/%3E%3Crect x='230' y='119' width='10' height='2'/%3E%3Crect x='10' y='0' width='1' height='10'/%3E%3Crect x='229' y='0' width='1' height='10'/%3E%3Crect x='10' y='230' width='1' height='10'/%3E%3Crect x='229' y='230' width='1' height='10'/%3E%3Crect x='0' y='10' width='10' height='1'/%3E%3Crect x='0' y='229' width='10' height='1'/%3E%3Crect x='230' y='10' width='10' height='1'/%3E%3Crect x='230' y='229' width='10' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-frame-w: 9px;
+  --lk-frame-cut: 10;
+  --lk-shadow: 0 18px 40px -26px rgb(30 20 60 / 0.55);
+  --band-tint: #e2e7f2;
+  --rose: #c81e3c; --amber: #f3a712; --sky: #1c4fc4; --emerald: #0b8457;
+  background: radial-gradient(90rem 60rem at 12% -10%, #ffffff, transparent 62%), #eff2f7;
+}
+.dark .scene-lab[data-look="vitrail"] {
+  --background: 254 26% 8%;
+  --foreground: 250 30% 96%;
+  --card: 254 20% 13%;
+  --card-foreground: 250 30% 96%;
+  --popover: 254 20% 15%;
+  --popover-foreground: 250 30% 96%;
+  --muted-foreground: 252 16% 76%;
+  --border: 254 14% 27%;
+  --lk-lead: #07060b;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M10 0H120V10H10ZM120 230H230V240H120Z' fill='%232b3d74'/%3E%3Cpath d='M120 0H230V10H120ZM10 230H120V240H10Z' fill='%236b5320'/%3E%3Cpath d='M0 10H10V120H0ZM230 120H240V230H230Z' fill='%236a2c42'/%3E%3Cpath d='M0 120H10V230H0ZM230 10H240V120H230Z' fill='%231e5443'/%3E%3Crect width='10' height='10' fill='%23e0304f'/%3E%3Crect x='230' width='10' height='10' fill='%233f74f0'/%3E%3Crect x='230' y='230' width='10' height='10' fill='%2316b67c'/%3E%3Crect y='230' width='10' height='10' fill='%23f7b52c'/%3E%3Cg fill='%2307060b'%3E%3Crect x='0' y='0' width='240' height='1.4'/%3E%3Crect x='0' y='238.6' width='240' height='1.4'/%3E%3Crect x='0' y='0' width='1.4' height='240'/%3E%3Crect x='238.6' y='0' width='1.4' height='240'/%3E%3Crect x='0' y='8.4' width='240' height='1.6'/%3E%3Crect x='0' y='230' width='240' height='1.6'/%3E%3Crect x='8.4' y='0' width='1.6' height='240'/%3E%3Crect x='230' y='0' width='1.6' height='240'/%3E%3Crect x='119' y='0' width='2' height='10'/%3E%3Crect x='119' y='230' width='2' height='10'/%3E%3Crect x='0' y='119' width='10' height='2'/%3E%3Crect x='230' y='119' width='10' height='2'/%3E%3Crect x='10' y='0' width='1' height='10'/%3E%3Crect x='229' y='0' width='1' height='10'/%3E%3Crect x='10' y='230' width='1' height='10'/%3E%3Crect x='229' y='230' width='1' height='10'/%3E%3Crect x='0' y='10' width='10' height='1'/%3E%3Crect x='0' y='229' width='10' height='1'/%3E%3Crect x='230' y='10' width='10' height='1'/%3E%3Crect x='230' y='229' width='10' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 22px 44px -22px rgb(0 0 0 / 0.9);
+  background: radial-gradient(80rem 50rem at 50% -8%, #221d35, transparent 66%), #0f0d16;
+}
+[data-look="vitrail"] .wp-light {
+  display: block;
+  position: absolute;
+  inset: -7%;
+  translate: 9% 11%;
+  border-radius: 50%;
+  background: var(--light);
+  filter: blur(54px) saturate(1.35);
+  opacity: 0.66;
+  rotate: var(--turn, 0rad);
+}
+[data-look="vitrail"] .wp-light::after {
+  /* the winner's window alone */
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: var(--won);
+  opacity: 0;
+  transition: opacity 0.6s ease 0.3s;
+}
+[data-look="vitrail"] .wp-light.is-won::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the light turns with the wheel: slowly while it waits, faster during the draw */
+  [data-look="vitrail"] .wheel-box:has(.wheel-face.is-idle) .wp-light { animation: wheel-idle 48s linear infinite; }
+  [data-look="vitrail"] .wp-light.is-turning { animation: wheel-idle 2.4s linear infinite; }
+}
+.dark [data-look="vitrail"] .wp-light { inset: -10%; translate: 0 5%; opacity: 0.72; filter: blur(60px) saturate(1.5); }
+[data-look="vitrail"] .wheel-disc.has-shadow { box-shadow: 0 1px 2px rgb(40 30 60 / 0.35), 0 26px 44px -22px rgb(40 26 80 / 0.6); }
+[data-look="vitrail"] .wheel-disc::after {
+  /* the sky in the glass: it stays in place while the wheel turns under it */
+  content: "";
+  position: absolute;
+  inset: 5.6%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(122deg, rgb(255 255 255 / 0.34) 9%, rgb(255 255 255 / 0.05) 30%, transparent 44%, transparent 66%, rgb(255 255 255 / 0.14) 82%, transparent 93%);
+}
+[data-look="vitrail"] .btn-spin-center {
+  background: radial-gradient(circle at 38% 30%, #ffffff 0 30%, #eef3ff 62%, #d3def6 100%);
+  color: #1a1420;
+  box-shadow:
+    inset 0 0 0 max(2px, 0.5cqi) rgb(255 255 255 / 0.9),
+    inset 0 -1.2cqi 2.4cqi -0.6cqi rgb(28 79 196 / 0.35),
+    0 0 0 max(3px, 0.75cqi) #25232b,
+    0 1.4cqi 3cqi -0.8cqi rgb(20 8 40 / 0.6);
+}
+[data-look="vitrail"] .wheel-flapper { color: #25232b; }
+[data-look="vitrail"] .wheel-flapper circle:nth-of-type(1) { fill: #c81e3c; stroke: #f2b3bf; }
+[data-look="vitrail"] .btn-launch {
+  color: #ffffff;
+  background: linear-gradient(180deg, #3a70e6, #1c4fc4 46%, #173f9f);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 2px var(--lk-lead), inset 0 3px 0 1px rgb(255 255 255 / 0.4), inset 0 0 18px rgb(8 20 80 / 0.5), 0 4px 0 var(--lk-lead), 0 16px 26px -14px rgb(28 79 196 / 0.8);
+}
+[data-look="vitrail"] .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #4a7ff0, #2459d2 46%, #1a47ad); }
+[data-look="vitrail"] .btn-launch:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--lk-lead), inset 0 0 18px rgb(8 20 80 / 0.7), 0 1px 0 var(--lk-lead); }
+[data-look="vitrail"] .wp-odds { border-radius: 9px; }
+[data-look="vitrail"] .wp { --wp-line: hsl(255 10% 50%); }
+[data-look="vitrail"] .wp-examples button { border-radius: 6px; }
+[data-look="vitrail"] .wp-dot { width: 0.5625rem; height: 0.5625rem; border-radius: 1.5px; rotate: 45deg; box-shadow: 0 0 0 1.5px #25232b; }
+[data-look="vitrail"] .ws-act > svg { border-radius: 5px; box-shadow: inset 0 0 0 1.5px #25232b, inset 0 3px 2px rgb(255 255 255 / 0.32); }
+[data-look="vitrail"] .ws-act[data-act="share"] { --act: #1c4fc4; }
+[data-look="vitrail"] .ws-act[data-act="video"] { --act: #c81e3c; }
+[data-look="vitrail"] .ws-act[data-act="customize"] { --act: #0c8f5f; }
+[data-look="vitrail"] .ws-act[data-act="sound"] { --act: #d9560a; }
+[data-look="vitrail"] .ws-act[data-act="fullscreen"] { --act: #6a3bb5; }
+/* the wheels to load, under the tool: small rose windows */
+[data-look="vitrail"] .wheel-tiles { --s1: #c81e3c; --s2: #f3a712; --s3: #1c4fc4; --s4: #ee7f9e; --s5: #0b8457; --s6: #f47a26; --s7: #6a3bb5; --s8: #35b3c4; --wheel-rim: var(--lk-lead); }
+
+/* ── Painted plate ─────────────────────────────────────────────────────────
+   A lemon plate on a table of blue and white tiles. */
+.scene-lab[data-look="faience"] {
+  --background: 214 60% 97%;
+  --foreground: 218 56% 17%;
+  --card: 45 100% 99%;
+  --card-foreground: 218 56% 17%;
+  --muted-foreground: 218 24% 37%;
+  --border: 214 42% 84%;
+  --lk-cobalt: #17458f;
+  --lk-title: var(--lk-cobalt);
+  --lk-edge: var(--lk-cobalt);
+  --lk-edge-w: 2px;
+  --lk-radius: 15px;
+  --lk-small: 11px;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M14.5 5.5H49.5A9 9 0 0 0 58.5 14.5V49.5A9 9 0 0 0 49.5 58.5H14.5A9 9 0 0 0 5.5 49.5V14.5A9 9 0 0 0 14.5 5.5Z' fill='none' stroke='%2317458f' stroke-width='1.2'/%3E%3Cg fill='%2317458f'%3E%3Ccircle cx='7.4' cy='7.4' r='2'/%3E%3Ccircle cx='56.6' cy='7.4' r='2'/%3E%3Ccircle cx='56.6' cy='56.6' r='2'/%3E%3Ccircle cx='7.4' cy='56.6' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-frame-w: 16px;
+  --lk-frame-cut: 16;
+  --lk-frame-rep: stretch;
+  --lk-shadow: 0 14px 30px -20px rgb(23 69 143 / 0.6);
+  --band-tint: #e4edf9;
+  --rose: #cb4325; --amber: #f7c927; --sky: #1d4fa3; --emerald: #37803a;
+  --lk-ground: #f6f9fe;
+  --lk-print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%2317458f'%3E%3Cg stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 .5H72M.5 0V72'/%3E%3C/g%3E%3Cg stroke-opacity='.16' stroke-width='1.3'%3E%3Cpath d='M36 36C22 30 16 20 14 14C20 16 30 22 36 36ZM36 36C50 30 56 20 58 14C52 16 42 22 36 36ZM36 36C50 42 56 52 58 58C52 56 42 50 36 36ZM36 36C22 42 16 52 14 58C20 56 30 50 36 36Z'/%3E%3Cpath d='M0 13L13 0M59 0L72 13M72 59L59 72M13 72L0 59'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%2317458f' fill-opacity='.16'%3E%3Ccircle cx='36' cy='36' r='2.6'/%3E%3Ccircle cx='36' cy='12' r='1.7'/%3E%3Ccircle cx='36' cy='60' r='1.7'/%3E%3Ccircle cx='12' cy='36' r='1.7'/%3E%3Ccircle cx='60' cy='36' r='1.7'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-print-size: 72px 72px;
+}
+.dark .scene-lab[data-look="faience"] {
+  --background: 218 60% 10%;
+  --foreground: 214 70% 96%;
+  --card: 218 50% 15%;
+  --card-foreground: 214 70% 96%;
+  --popover: 218 50% 17%;
+  --popover-foreground: 214 70% 96%;
+  --muted-foreground: 214 34% 78%;
+  --border: 216 36% 30%;
+  --lk-cobalt: #8fb4ea;
+  --lk-title: #f4f8ff;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M14.5 5.5H49.5A9 9 0 0 0 58.5 14.5V49.5A9 9 0 0 0 49.5 58.5H14.5A9 9 0 0 0 5.5 49.5V14.5A9 9 0 0 0 14.5 5.5Z' fill='none' stroke='%238fb4ea' stroke-width='1.2'/%3E%3Cg fill='%23f7c927'%3E%3Ccircle cx='7.4' cy='7.4' r='2'/%3E%3Ccircle cx='56.6' cy='7.4' r='2'/%3E%3Ccircle cx='56.6' cy='56.6' r='2'/%3E%3Ccircle cx='7.4' cy='56.6' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-shadow: 0 18px 36px -20px rgb(0 0 0 / 0.9);
+  --lk-ground: #0c1a35;
+  --lk-print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%238fb4ea'%3E%3Cg stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 .5H72M.5 0V72'/%3E%3C/g%3E%3Cg stroke-opacity='.15' stroke-width='1.3'%3E%3Cpath d='M36 36C22 30 16 20 14 14C20 16 30 22 36 36ZM36 36C50 30 56 20 58 14C52 16 42 22 36 36ZM36 36C50 42 56 52 58 58C52 56 42 50 36 36ZM36 36C22 42 16 52 14 58C20 56 30 50 36 36Z'/%3E%3Cpath d='M0 13L13 0M59 0L72 13M72 59L59 72M13 72L0 59'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%238fb4ea' fill-opacity='.15'%3E%3Ccircle cx='36' cy='36' r='2.6'/%3E%3Ccircle cx='36' cy='12' r='1.7'/%3E%3Ccircle cx='36' cy='60' r='1.7'/%3E%3Ccircle cx='12' cy='36' r='1.7'/%3E%3Ccircle cx='60' cy='36' r='1.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-look="faience"] .wheel-disc.has-shadow { box-shadow: 0 2px 3px rgb(16 40 90 / 0.3), 0 30px 46px -22px rgb(16 40 90 / 0.65); }
+[data-look="faience"] .wheel-disc::after {
+  /* the glaze: a window in the shine, still while the plate turns */
+  content: "";
+  position: absolute;
+  inset: 1.2%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 13% at 32% 9%, rgb(255 255 255 / 0.55), transparent 72%),
+    radial-gradient(closest-side, transparent 84%, rgb(16 40 90 / 0.13) 88%, transparent 91%),
+    linear-gradient(150deg, rgb(255 255 255 / 0.12), transparent 30%);
+}
+[data-look="faience"] .btn-spin-center {
+  background: radial-gradient(circle at 40% 30%, #ffffff 0 45%, #eaf1fb 100%);
+  color: #17458f;
+  box-shadow:
+    inset 0 0 0 max(3px, 0.8cqi) #fffefa,
+    inset 0 0 0 max(4px, 1.05cqi) #17458f,
+    0 0 0 max(3px, 0.8cqi) #17458f,
+    0 0 0 max(4px, 1.3cqi) #fffefa,
+    0 1.8cqi 3cqi -0.6cqi rgb(16 40 90 / 0.6);
+}
+[data-look="faience"] .btn-spin-center .spin-sub { opacity: 0.8; }
+[data-look="faience"] .wheel-flapper { color: #17458f; }
+[data-look="faience"] .wheel-flapper circle:nth-of-type(1) { fill: #f7c927; stroke: #fff3b8; }
+[data-look="faience"] .btn-launch {
+  color: #ffffff;
+  background: #17458f;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 4px #17458f, inset 0 0 0 5.2px rgb(255 255 255 / 0.75), 0 4px 0 #0d2c61, 0 16px 26px -14px rgb(23 69 143 / 0.9);
+}
+[data-look="faience"] .btn-launch:hover:not(:disabled) { background: #1d52a6; box-shadow: inset 0 0 0 4px #1d52a6, inset 0 0 0 5.2px rgb(255 255 255 / 0.9), 0 4px 0 #0d2c61, 0 16px 26px -14px rgb(23 69 143 / 0.9); }
+[data-look="faience"] .btn-launch:active:not(:disabled) { box-shadow: inset 0 0 0 4px #17458f, inset 0 0 0 5.2px rgb(255 255 255 / 0.75), 0 1px 0 #0d2c61; }
+.dark [data-look="faience"] .btn-launch { color: #17458f; background: #fffefa; box-shadow: inset 0 0 0 4px #fffefa, inset 0 0 0 5.2px #17458f, 0 4px 0 #a9c2e6, 0 16px 26px -14px rgb(0 0 0 / 0.9); }
+.dark [data-look="faience"] .btn-launch:hover:not(:disabled) { background: #ffffff; }
+[data-look="faience"] .wp { --wp-line: #5d7db0; }
+.dark [data-look="faience"] .wp { --wp-line: #6d8dbf; }
+[data-look="faience"] .wp-dot { width: 0.75rem; height: 0.75rem; border-radius: 50% 50% 50% 38%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 0 1px rgb(23 69 143 / 0.35); }
+[data-look="faience"] .ws-act[data-act="share"] { --act: #1d4fa3; }
+[data-look="faience"] .ws-act[data-act="video"] { --act: #c93f22; }
+[data-look="faience"] .ws-act[data-act="customize"] { --act: #35793a; }
+[data-look="faience"] .ws-act[data-act="sound"] { --act: #c96510; }
+[data-look="faience"] .ws-act[data-act="fullscreen"] { --act: #6b3a6e; }
+/* the wheels to load, under the tool: small plates */
+[data-look="faience"] .wheel-tiles { --s1: #cb4325; --s2: #f7c927; --s3: #1d4fa3; --s4: #f39a86; --s5: #37803a; --s6: #ee8a23; --s7: #6b3a6e; --s8: #86bfe0; --wheel-rim: #17458f; }
+
+/* ── The record ────────────────────────────────────────────────────────────
+   Coloured vinyl on a turntable: matt white fronts, four small screws, a red
+   lamp on the start button, the stripes of the seventies behind. */
+.scene-lab[data-look="vinyle"] {
+  --background: 220 10% 95%;
+  --foreground: 260 14% 9%;
+  --card-foreground: 260 14% 9%;
+  --muted-foreground: 245 6% 36%;
+  --border: 225 8% 84%;
+  --lk-edge: #17171d;
+  --lk-edge-w: 1.5px;
+  --lk-radius: 10px;
+  --lk-small: 7px;
+  --lk-screw: #aeb4bd;
+  --lk-shadow: 0 2px 0 #17171d, 0 20px 34px -24px rgb(0 0 0 / 0.6);
+  --band-tint: #e3e5ea;
+  --rose: #dc2f38; --amber: #ffc21a; --sky: #2b69dd; --emerald: #12854f;
+  background: linear-gradient(180deg, #f6f7f9, #e9ebef calc(100vh - 6rem), #eff0f3 calc(100vh + 10rem));
+}
+.dark .scene-lab[data-look="vinyle"] {
+  --background: 240 8% 7%;
+  --foreground: 240 12% 96%;
+  --card: 240 7% 12%;
+  --card-foreground: 240 12% 96%;
+  --popover: 240 7% 14%;
+  --popover-foreground: 240 12% 96%;
+  --muted-foreground: 240 6% 73%;
+  --border: 240 6% 24%;
+  --lk-edge: #4b4b57;
+  --lk-screw: #7d828c;
+  --lk-shadow: 0 2px 0 #000, 0 20px 34px -22px #000;
+  background: linear-gradient(180deg, #1b1b20, #111114 60rem);
+}
+[data-look="vinyle"] .wp :is(.ws-panel, .ws-board-card)::after {
+  border: 0;
+  inset: 5px;
+  background:
+    radial-gradient(circle closest-side, var(--lk-screw) 60%, rgb(20 20 28 / 0.75) 64% 90%, transparent 96%) 0 0 / 7px 7px,
+    radial-gradient(circle closest-side, var(--lk-screw) 60%, rgb(20 20 28 / 0.75) 64% 90%, transparent 96%) 100% 0 / 7px 7px,
+    radial-gradient(circle closest-side, var(--lk-screw) 60%, rgb(20 20 28 / 0.75) 64% 90%, transparent 96%) 0 100% / 7px 7px,
+    radial-gradient(circle closest-side, var(--lk-screw) 60%, rgb(20 20 28 / 0.75) 64% 90%, transparent 96%) 100% 100% / 7px 7px;
+  background-repeat: no-repeat;
+}
+[data-look="vinyle"] .wp-light {
+  display: block;
+  position: absolute;
+  inset-block: 36.5% 36.5%;
+  inset-inline: -100vw;
+  /* four bands side by side, a thread of the ground between them */
+  --cut: 1.6%;
+  background: linear-gradient(180deg,
+    #dc2f38 0 calc(25% - var(--cut)), transparent 0 25%,
+    #ff8a1f 0 calc(50% - var(--cut)), transparent 0 50%,
+    #ffc21a 0 calc(75% - var(--cut)), transparent 0 75%,
+    #2b69dd 0 calc(100% - var(--cut)), transparent 0);
+}
+[data-look="vinyle"] .wp-light::after {
+  /* the four bands take the winner's colour while its ticket is open */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--won);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 calc(25% - var(--cut)), transparent 0 25%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 calc(25% - var(--cut)), transparent 0 25%);
+  opacity: 0;
+  transition: opacity 0.5s ease 0.25s;
+}
+[data-look="vinyle"] .wp-light.is-won::after { opacity: 1; }
+[data-look="vinyle"] .wp-light::before {
+  /* the arm that holds the cartridge (the pointer): it comes from behind the panel */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(100% - 100vw + 4cqi);
+  right: 0;
+  height: max(4px, 1.15cqi);
+  translate: 0 -50%;
+  background: linear-gradient(180deg, #8d939d, #ffffff 34%, #d6dade 58%, #757b85);
+  box-shadow: 0 0 0 1px rgb(23 23 29 / 0.75), 0 0.9cqi 1cqi -0.3cqi rgb(0 0 0 / 0.45);
+}
+.dark [data-look="vinyle"] .wp-light { opacity: 0.8; }
+[data-look="vinyle"] .wheel-disc.has-shadow { box-shadow: 0 2px 2px rgb(0 0 0 / 0.45), 0 30px 44px -20px rgb(0 0 0 / 0.75); }
+[data-look="vinyle"] .wheel-disc::after {
+  /* the light on the grooves: two fans that stay where the lamp is */
+  content: "";
+  position: absolute;
+  inset: 6.6%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 18deg, transparent 0deg, rgb(255 255 255 / 0.27) 16deg, rgb(255 255 255 / 0.08) 23deg, rgb(255 255 255 / 0.22) 30deg, transparent 50deg, transparent 180deg, rgb(255 255 255 / 0.24) 198deg, rgb(255 255 255 / 0.07) 206deg, rgb(255 255 255 / 0.19) 213deg, transparent 234deg);
+}
+[data-look="vinyle"] .btn-spin-center {
+  background: radial-gradient(circle, #fffdf6 0 58%, #f3efe2 100%);
+  color: #17121f;
+  box-shadow:
+    inset 0 0 0 max(3px, 0.9cqi) #fffdf6,
+    inset 0 0 0 max(4px, 1.5cqi) #e2383f,
+    0 0 0 max(2px, 0.4cqi) rgb(12 4 24 / 0.55),
+    0 0.8cqi 1.8cqi -0.4cqi rgb(0 0 0 / 0.6);
+}
+[data-look="vinyle"] .wheel-flapper { color: #17171d; }
+[data-look="vinyle"] .wheel-flapper-body { stroke: #ffffff; stroke-width: 1.4px; }
+[data-look="vinyle"] .wheel-flapper circle:nth-of-type(1) { fill: #dfe2e6; stroke: #8b919b; }
+[data-look="vinyle"] .btn-launch {
+  color: #ffffff;
+  background: linear-gradient(180deg, #34343e, #1b1b21 55%, #131318);
+  border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 4px 0 #000000, 0 16px 26px -14px rgb(0 0 0 / 0.8);
+}
+[data-look="vinyle"] .btn-launch::before {
+  /* the lamp */
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd9d6 0 18%, #ff4a43 45%, #d3161b);
+  box-shadow: 0 0 0 1.5px #000, 0 0 10px 2px rgb(255 60 50 / 0.75);
+}
+[data-look="vinyle"] .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #41414d, #25252d 55%, #1a1a20); }
+[data-look="vinyle"] .btn-launch:active:not(:disabled) { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.7), 0 1px 0 #000; }
+.dark [data-look="vinyle"] .btn-launch { color: #17121f; background: linear-gradient(180deg, #ffffff, #e9eaee 60%, #d9dbe0); box-shadow: inset 0 1px 0 #fff, 0 4px 0 #8d8f99, 0 16px 26px -14px #000; }
+.dark [data-look="vinyle"] .btn-launch:hover:not(:disabled) { background: #ffffff; }
+.dark [data-look="vinyle"] .btn-launch::before { box-shadow: 0 0 0 1.5px #55555f, 0 0 10px 2px rgb(255 60 50 / 0.7); }
+[data-look="vinyle"] .wp-odds { border-radius: 9px; }
+[data-look="vinyle"] .wp { --wp-line: hsl(240 5% 48%); }
+.dark [data-look="vinyle"] .wp { --wp-line: hsl(240 5% 52%); }
+[data-look="vinyle"] .wp-examples button { border-radius: 7px; }
+[data-look="vinyle"] .wp-dot { width: 0.875rem; height: 0.875rem; background: radial-gradient(circle, var(--lk-card) 0 16%, #17171d 18% 24%, var(--c) 27%); box-shadow: 0 0 0 1px rgb(23 23 29 / 0.5); }
+[data-look="vinyle"] .ws-act[data-act="share"] { --act: #2f6fe4; }
+[data-look="vinyle"] .ws-act[data-act="video"] { --act: #d32c34; }
+[data-look="vinyle"] .ws-act[data-act="customize"] { --act: #16874f; }
+[data-look="vinyle"] .ws-act[data-act="sound"] { --act: #d2600a; }
+[data-look="vinyle"] .ws-act[data-act="fullscreen"] { --act: #7a3fd0; }
+/* the wheels to load, under the tool: small records, their grooves and their label */
+[data-look="vinyle"] .wheel-tiles { --s1: #dc2f38; --s2: #ffc21a; --s3: #2b69dd; --s4: #ff8fc0; --s5: #12854f; --s6: #ff8a1f; --s7: #7a3fd0; --s8: #5fd0ea; --wheel-rim: #17171d; }
+[data-look="vinyle"] .wheel-tiles .mini-wheel {
+  background:
+    conic-gradient(from 18deg, transparent, rgb(255 255 255 / 0.34) 22deg, transparent 48deg 180deg, rgb(255 255 255 / 0.3) 204deg, transparent 230deg),
+    repeating-radial-gradient(circle, transparent 0 2px, rgb(0 0 0 / 0.17) 2.6px 3px),
+    var(--mw);
+}
+[data-look="vinyle"] .wheel-tiles .mini-wheel::after { inset: 31%; border: 0; background: radial-gradient(circle closest-side, #17171d 0 15%, #fffdf6 21% 68%, #e2383f 74% 88%, #17171d 93%); }
+
+/* ── The cake ──────────────────────────────────────────────────────────────
+   To each their slice: a tart on its paper lace, a checked tablecloth. */
+.scene-lab[data-look="gateau"] {
+  --background: 348 60% 98%;
+  --foreground: 17 54% 15%;
+  --card: 24 100% 99.4%;
+  --card-foreground: 17 54% 15%;
+  --muted-foreground: 17 24% 35%;
+  --border: 16 42% 86%;
+  --lk-choc: #5a2c18;
+  --lk-title: #4a2414;
+  --lk-edge: #ec94a6;
+  --lk-edge-w: 1.5px;
+  --lk-radius: 16px;
+  --lk-small: 12px;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M0 0H60V60H0ZM12 12V48H48V12Z' fill='%23f7b6c3'/%3E%3Cg fill='%23fffdfb'%3E%3Ccircle cx='6.0' cy='10' r='6.1'/%3E%3Ccircle cx='6.0' cy='50' r='6.1'/%3E%3Ccircle cx='10' cy='6.0' r='6.1'/%3E%3Ccircle cx='10' cy='18.0' r='6.1'/%3E%3Ccircle cx='10' cy='30.0' r='6.1'/%3E%3Ccircle cx='10' cy='42.0' r='6.1'/%3E%3Ccircle cx='10' cy='54.0' r='6.1'/%3E%3Ccircle cx='18.0' cy='10' r='6.1'/%3E%3Ccircle cx='18.0' cy='50' r='6.1'/%3E%3Ccircle cx='30.0' cy='10' r='6.1'/%3E%3Ccircle cx='30.0' cy='50' r='6.1'/%3E%3Ccircle cx='42.0' cy='10' r='6.1'/%3E%3Ccircle cx='42.0' cy='50' r='6.1'/%3E%3Ccircle cx='50' cy='6.0' r='6.1'/%3E%3Ccircle cx='50' cy='18.0' r='6.1'/%3E%3Ccircle cx='50' cy='30.0' r='6.1'/%3E%3Ccircle cx='50' cy='42.0' r='6.1'/%3E%3Ccircle cx='50' cy='54.0' r='6.1'/%3E%3Ccircle cx='54.0' cy='10' r='6.1'/%3E%3Ccircle cx='54.0' cy='50' r='6.1'/%3E%3C/g%3E%3Cg fill='%23f7b6c3'%3E%3Ccircle cx='6.0' cy='10' r='1.25'/%3E%3Ccircle cx='6.0' cy='50' r='1.25'/%3E%3Ccircle cx='10' cy='6.0' r='1.25'/%3E%3Ccircle cx='10' cy='18.0' r='1.25'/%3E%3Ccircle cx='10' cy='30.0' r='1.25'/%3E%3Ccircle cx='10' cy='42.0' r='1.25'/%3E%3Ccircle cx='10' cy='54.0' r='1.25'/%3E%3Ccircle cx='18.0' cy='10' r='1.25'/%3E%3Ccircle cx='18.0' cy='50' r='1.25'/%3E%3Ccircle cx='30.0' cy='10' r='1.25'/%3E%3Ccircle cx='30.0' cy='50' r='1.25'/%3E%3Ccircle cx='42.0' cy='10' r='1.25'/%3E%3Ccircle cx='42.0' cy='50' r='1.25'/%3E%3Ccircle cx='50' cy='6.0' r='1.25'/%3E%3Ccircle cx='50' cy='18.0' r='1.25'/%3E%3Ccircle cx='50' cy='30.0' r='1.25'/%3E%3Ccircle cx='50' cy='42.0' r='1.25'/%3E%3Ccircle cx='50' cy='54.0' r='1.25'/%3E%3Ccircle cx='54.0' cy='10' r='1.25'/%3E%3Ccircle cx='54.0' cy='50' r='1.25'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-frame-w: 11px;
+  --lk-frame-cut: 12;
+  --lk-shadow: 0 16px 30px -22px rgb(120 40 50 / 0.6);
+  --lk-check: rgb(210 51 89 / 0.075);
+  --band-tint: #fdecef;
+  --rose: #d23359; --amber: #f9d44a; --sky: #5a4a9e; --emerald: #557f2c;
+  --lk-ground: #fffafa;
+  --lk-print: linear-gradient(90deg, var(--lk-check) 50%, transparent 0) 50% 0 / 44px 44px, linear-gradient(var(--lk-check) 50%, transparent 0);
+  --lk-print-size: 44px 44px;
+}
+.dark .scene-lab[data-look="gateau"] {
+  --background: 14 40% 8%;
+  --foreground: 34 80% 95%;
+  --card: 15 36% 13%;
+  --card-foreground: 34 80% 95%;
+  --popover: 15 36% 15%;
+  --popover-foreground: 34 80% 95%;
+  --muted-foreground: 28 30% 77%;
+  --border: 16 26% 28%;
+  --lk-title: #fff3e2;
+  --lk-edge: #8e2f47;
+  --lk-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M0 0H60V60H0ZM12 12V48H48V12Z' fill='%238e2f47'/%3E%3Cg fill='%232d1b15'%3E%3Ccircle cx='6.0' cy='10' r='6.1'/%3E%3Ccircle cx='6.0' cy='50' r='6.1'/%3E%3Ccircle cx='10' cy='6.0' r='6.1'/%3E%3Ccircle cx='10' cy='18.0' r='6.1'/%3E%3Ccircle cx='10' cy='30.0' r='6.1'/%3E%3Ccircle cx='10' cy='42.0' r='6.1'/%3E%3Ccircle cx='10' cy='54.0' r='6.1'/%3E%3Ccircle cx='18.0' cy='10' r='6.1'/%3E%3Ccircle cx='18.0' cy='50' r='6.1'/%3E%3Ccircle cx='30.0' cy='10' r='6.1'/%3E%3Ccircle cx='30.0' cy='50' r='6.1'/%3E%3Ccircle cx='42.0' cy='10' r='6.1'/%3E%3Ccircle cx='42.0' cy='50' r='6.1'/%3E%3Ccircle cx='50' cy='6.0' r='6.1'/%3E%3Ccircle cx='50' cy='18.0' r='6.1'/%3E%3Ccircle cx='50' cy='30.0' r='6.1'/%3E%3Ccircle cx='50' cy='42.0' r='6.1'/%3E%3Ccircle cx='50' cy='54.0' r='6.1'/%3E%3Ccircle cx='54.0' cy='10' r='6.1'/%3E%3Ccircle cx='54.0' cy='50' r='6.1'/%3E%3C/g%3E%3Cg fill='%238e2f47'%3E%3Ccircle cx='6.0' cy='10' r='1.25'/%3E%3Ccircle cx='6.0' cy='50' r='1.25'/%3E%3Ccircle cx='10' cy='6.0' r='1.25'/%3E%3Ccircle cx='10' cy='18.0' r='1.25'/%3E%3Ccircle cx='10' cy='30.0' r='1.25'/%3E%3Ccircle cx='10' cy='42.0' r='1.25'/%3E%3Ccircle cx='10' cy='54.0' r='1.25'/%3E%3Ccircle cx='18.0' cy='10' r='1.25'/%3E%3Ccircle cx='18.0' cy='50' r='1.25'/%3E%3Ccircle cx='30.0' cy='10' r='1.25'/%3E%3Ccircle cx='30.0' cy='50' r='1.25'/%3E%3Ccircle cx='42.0' cy='10' r='1.25'/%3E%3Ccircle cx='42.0' cy='50' r='1.25'/%3E%3Ccircle cx='50' cy='6.0' r='1.25'/%3E%3Ccircle cx='50' cy='18.0' r='1.25'/%3E%3Ccircle cx='50' cy='30.0' r='1.25'/%3E%3Ccircle cx='50' cy='42.0' r='1.25'/%3E%3Ccircle cx='50' cy='54.0' r='1.25'/%3E%3Ccircle cx='54.0' cy='10' r='1.25'/%3E%3Ccircle cx='54.0' cy='50' r='1.25'/%3E%3C/g%3E%3C/svg%3E");
+  --lk-shadow: 0 18px 34px -20px #000;
+  --lk-check: rgb(255 190 170 / 0.045);
+  --lk-ground: #1d100c;
+}
+[data-look="gateau"] .wp-light {
+  display: block;
+  position: absolute;
+  inset: -2.2%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='191' fill='%23ffffff'/%3E%3Ccircle cx='200' cy='200' r='190' fill='none' stroke='%23ffffff' stroke-width='19.5' stroke-linecap='round' stroke-dasharray='0 19.8968' /%3E%3Ccircle cx='200' cy='200' r='190.5' fill='none' stroke='%23ecd8cf' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 19.9491' /%3E%3C/svg%3E") 50% / 100% 100%;
+  filter: drop-shadow(0 14px 16px rgb(110 40 40 / 0.28));
+}
+.dark [data-look="gateau"] .wp-light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='191' fill='%234a3027'/%3E%3Ccircle cx='200' cy='200' r='190' fill='none' stroke='%234a3027' stroke-width='19.5' stroke-linecap='round' stroke-dasharray='0 19.8968' /%3E%3Ccircle cx='200' cy='200' r='190.5' fill='none' stroke='%2321130f' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 19.9491' /%3E%3C/svg%3E"); filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.6)); }
+[data-look="gateau"] .wheel-disc.has-shadow { box-shadow: none; }
+[data-look="gateau"] .wheel-disc::after {
+  /* the shine on the glaze */
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.36) 6%, rgb(255 255 255 / 0.08) 24%, transparent 38%);
+}
+[data-look="gateau"] .btn-spin-center {
+  background: radial-gradient(circle at 42% 32%, #ffffff 0 40%, #fff3e0 74%, #f1d9b8 100%);
+  color: #4a2414;
+  box-shadow:
+    inset 0 0 0 max(3px, 0.8cqi) #fffaf0,
+    0 0 0 max(3px, 0.9cqi) #6e412b,
+    0 0 0 max(5px, 1.5cqi) #f3dcb8,
+    0 1.6cqi 2.8cqi -0.4cqi rgb(80 24 10 / 0.6);
+}
+[data-look="gateau"] .btn-spin-center .spin-sub { opacity: 0.8; }
+[data-look="gateau"] .wheel-flapper { color: #5a2c18; }
+[data-look="gateau"] .wheel-flapper-body { stroke: #fff3e0; stroke-width: 1.4px; }
+[data-look="gateau"] .wheel-flapper circle:nth-of-type(1) { fill: #d23359; stroke: #ffd3dc; }
+[data-look="gateau"] .btn-launch {
+  color: #fff6e8;
+  background: linear-gradient(180deg, #7d4025, #5a2c18 52%, #4c2413);
+  border-radius: 15px;
+  box-shadow: inset 0 3px 0 rgb(255 226 200 / 0.28), 0 4px 0 #2f150a, 0 16px 26px -14px rgb(90 44 24 / 0.9);
+}
+[data-look="gateau"] .btn-launch:hover:not(:disabled) { background: linear-gradient(180deg, #8d4a2c, #68341d 52%, #582b18); }
+[data-look="gateau"] .btn-launch:active:not(:disabled) { box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4), 0 1px 0 #2f150a; }
+.dark [data-look="gateau"] .btn-launch { color: #4a2414; background: linear-gradient(180deg, #fffaf0, #ffe9cc); box-shadow: 0 4px 0 #c08a58, 0 16px 26px -14px #000; }
+.dark [data-look="gateau"] .btn-launch:hover:not(:disabled) { background: #fffaf0; }
+[data-look="gateau"] .wp { --wp-line: #a3705c; }
+.dark [data-look="gateau"] .wp { --wp-line: #a87a66; }
+[data-look="gateau"] .wp-dot { width: 0.75rem; height: 0.75rem; box-shadow: inset 0 0 0 1px rgb(90 30 20 / 0.22), inset 1.5px 1.5px 1px rgb(255 255 255 / 0.6); }
+[data-look="gateau"] .ws-act[data-act="share"] { --act: #5a4a9e; }
+[data-look="gateau"] .ws-act[data-act="video"] { --act: #c62a50; }
+[data-look="gateau"] .ws-act[data-act="customize"] { --act: #557f2c; }
+[data-look="gateau"] .ws-act[data-act="sound"] { --act: #c4600f; }
+[data-look="gateau"] .ws-act[data-act="fullscreen"] { --act: #6e412b; }
+/* the wheels to load, under the tool: small tarts */
+[data-look="gateau"] .wheel-tiles { --s1: #d23359; --s2: #f9d44a; --s3: #5a4a9e; --s4: #f7a8b8; --s5: #8fbe5c; --s6: #f59a3c; --s7: #6e412b; --s8: #fff0cc; --wheel-rim: #c07a3a; }

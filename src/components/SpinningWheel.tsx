@@ -304,7 +304,7 @@ interface SpinningWheelProps {
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
 export type WheelSlice = Readonly<Segment>;
 /** The wheel's measures a skin draws with, in CSS pixels (`scale` = size / 480). */
-export interface WheelGeometry { sz: number; center: number; radius: number; faceR: number; scale: number }
+export interface WheelGeometry { sz: number; center: number; radius: number; faceR: number; scale: number; rimW: number; percent: boolean }
 /**
  * A skin paints on the wheel's face, in the bitmaps the wheel is drawn from:
  * it turns with the wheel and costs nothing per frame. A wheel without a skin
@@ -319,6 +319,18 @@ export interface WheelSkin {
   divider?: { color: string; width: number };
   /** Ink of the names, on dark and on light slices. */
   ink?: { onDark: string; onLight: string };
+  /** A soft shade (or light) under the letters, on dark and on light slices: `y` and `blur` in px on a 480 px wheel. */
+  halo?: { onDark: string; onLight: string; blur: number; y?: number };
+  /** Width of the rim on a 480 px wheel (12 without it). */
+  rimWidth?: number;
+  /** Room kept between the rim and the names, on a 480 px wheel (12 without it): a border painted along the rim. */
+  labelInset?: number;
+  /**
+   * The rim, its pins and what lies over the lines between slices, in place of
+   * the dark wood and the brass. `pins`: their centres (x, y, x, y…), one per
+   * slice boundary. `g.percent`: the wheel shows its odds.
+   */
+  paintRim?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, slices: readonly WheelSlice[], g: WheelGeometry, pins: readonly number[]) => void;
 }
 
 /** Motifs printed on a slice: polka dots, candy stripes, little stars, snowflakes. */
@@ -564,7 +576,7 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
   const { faceR, scale, sz } = look;
   // Lettering runs from the hub to the rim, so the name under the flapper
   // (3 o'clock) reads level, left to right, as on a real prize wheel.
-  const rOut = faceR - Math.round(12 * scale);
+  const rOut = faceR - Math.round((look.skin?.labelInset ?? 12) * scale);
   const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
   const minFs = Math.max(7, 9 * scale);
   const readable = Math.max(READABLE_PX, minFs);
@@ -741,7 +753,7 @@ function drawWinGlow(ctx: Ctx2D, sg: Segment, look: Look, k: number) {
 
 function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Look) {
   const { center, faceR, scale } = look;
-  const rOut = faceR - Math.round(12 * scale);
+  const rOut = faceR - Math.round((look.skin?.labelInset ?? 12) * scale);
   labels.forEach((label, i) => {
     const segment = segs[i];
     if (!segment || !label.text) return;
@@ -753,6 +765,12 @@ function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Loo
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = label.dark ? (look.skin?.ink?.onLight ?? INK) : (look.skin?.ink?.onDark ?? '#fffdf8');
+    const halo = look.skin?.halo;
+    if (halo) {
+      ctx.shadowColor = label.dark ? halo.onLight : halo.onDark;
+      ctx.shadowBlur = halo.blur * scale * look.dpr;
+      ctx.shadowOffsetY = (halo.y ?? 0) * scale * look.dpr;
+    }
     ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.06);
     if (label.pct && label.pfs) {
       ctx.font = `${LABEL_WEIGHT} ${label.pfs}px ${LABEL_FONT}`;
@@ -762,6 +780,11 @@ function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Loo
     }
     ctx.restore();
   });
+}
+
+/** The rim is the skin's: only while the visitor has not chosen another one in the settings. */
+function ownRim(look: Look): boolean {
+  return !!look.skin?.paintRim && look.border === 'default';
 }
 
 function pegRadius(look: Look): number {
@@ -856,7 +879,11 @@ function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look
   }
 
   // Rim with one pin per slice boundary: the flapper clicks on the pins.
-  if (rimW > 0) {
+  if (rimW > 0 && ownRim(look)) {
+    ctx.save();
+    try { look.skin?.paintRim?.(ctx, segs, look, pins); } catch { /* a skin never stops the wheel */ }
+    ctx.restore();
+  } else if (rimW > 0) {
     const ringR = radius - rimW / 2;
     ctx.beginPath();
     ctx.arc(center, center, ringR, 0, Math.PI * 2);
@@ -1533,7 +1560,7 @@ export function SpinningWheel({
     const useShape = wheelShape !== 'circle';
     // The rim reaches the edge of the round frame; shaped wheels keep a margin for their glow.
     const radius = wheelShape === 'circle' ? sz / 2 - Math.max(2, Math.round(2 * scale)) : sz / 2 - 20;
-    const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(5, Math.round(12 * scale));
+    const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(5, Math.round((borderStyle === 'default' && skin?.paintRim && skin.rimWidth || 12) * scale));
     // Center circle (hub) — themed. Not drawn when `showCenterSpin` is on: the
     // React `.btn-spin-center` overlay sits on a clean wheel center.
     const preset = HUB_PRESETS[hubTheme];
@@ -1643,7 +1670,7 @@ export function SpinningWheel({
           if (layers.faceAlpha !== namesAlpha) composeFace(layers, namesAlpha);
           blit(layers.face, turnBy);
         }
-        if (rimW > 0 && borderStyle !== 'white') {
+        if (rimW > 0 && borderStyle !== 'white' && !ownRim(look)) {
           ctx.save();
           toWheel();
           drawGlints(ctx, layers.pins, look, rotation);
@@ -1722,7 +1749,7 @@ export function SpinningWheel({
           ctx.globalAlpha = 1;
         }
         if (hl && flash) drawWinGlow(ctx, flash, look, hl.k);
-        if (rimW > 0 && borderStyle !== 'white') drawGlints(ctx, pins, look, rotation);
+        if (rimW > 0 && borderStyle !== 'white' && !ownRim(look)) drawGlints(ctx, pins, look, rotation);
         ctx.restore();
         if (img) {
           ctx.save();
