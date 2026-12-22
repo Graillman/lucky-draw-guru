@@ -8,8 +8,10 @@ import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -18,8 +20,8 @@ import '@/styles/weighted-looks.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
-const title = "Glücksrad mit Prozent: Wahrscheinlichkeiten selbst festlegen";
-const description = "Erstelle ein Glücksrad mit einem Prozentsatz pro Feld, dreh es und prüfe die Fairness mit 10.000 simulierten Drehungen. Kostenlos, ohne Anmeldung.";
+const title = "Glücksrad mit Prozent: Wahrscheinlichkeit selbst einstellen";
+const description = "Glücksrad mit verschiedenen Wahrscheinlichkeiten: Prozent pro Feld eintragen (50 %, 30 %, 0,5 % …), drehen, mit 10.000 Drehungen prüfen. Gratis, ohne Anmeldung.";
 
 const STEPS = [
   { title: "Felder eintragen", text: "Jedes Feld steht in einer eigenen Zeile, „+ Feld“ legt eine neue an. Eine ganze Liste aus Excel oder Google Sheets fügst du über „Import / Export“ ein." },
@@ -32,26 +34,28 @@ const FACTS = [
   { title: "Der Zufall kommt aus dem Browser", text: "Der Gewinner wird mit crypto.getRandomValues() bestimmt, dem kryptografischen Zufallsgenerator des Browsers, nicht mit einer vorhersagbaren Formel." },
   { title: "Deine Liste bleibt bei dir", text: "Sie wird in deinem Browser gespeichert und nur geteilt, wenn du den Link verschickst." },
 ];
+// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+const LOAD = "Dieses Rad laden";
 const EXAMPLES = [
-  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %." },
-  { title: "Verlosung mit mehreren Losen", text: "Drei Lose? Trag 3 ein. Ein Los? Trag 1 ein. Dann macht „Auf 100 % anpassen“ aus den Losen Prozente im selben Verhältnis. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit." },
-  { title: "Aufgaben verteilen", text: "Wer die Aufgabe letzte Woche erledigt hat, bekommt einen kleineren Prozentsatz." },
-  { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu." },
-  { title: "Tombola auf der Weihnachtsfeier", text: "Kleine Überraschung: 75 %. Gutschein: 20 %. Präsentkorb: 4 %. Hauptgewinn: 1 %." },
-  { title: "Gewinnspiel auf Instagram mit Extra-Losen", text: "Ein Extra-Los fürs Teilen oder Markieren? Gib allen, die eins haben, einen höheren Prozentsatz." },
+  { title: "Gewinnrad für den Laden", text: "10 % Rabatt: 60 %. Kostenloser Versand: 25 %. Geschenk: 14 %. Hauptgewinn: 1 %.", href: wheelLink([["10 % Rabatt", 60], ["Kostenloser Versand", 25], ["Geschenk", 14], ["Hauptgewinn", 1]]), cta: LOAD },
+  { title: "Verlosung mit mehreren Losen", text: "Drei Lose? Trag 3 ein. Ein Los? Trag 1 ein. Dann macht „Auf 100 % anpassen“ aus den Losen Prozente im selben Verhältnis. Mehr Lose bringen mehr Chancen, aber nie die Gewissheit.", href: wheelLink([["Anna (3 Lose)", 60], ["Lukas (1 Los)", 20], ["Mia (1 Los)", 20]]), cta: LOAD },
+  { title: "Wahrscheinlichkeit im Unterricht", text: "Vier Farben mit 50 %, 25 %, 15 % und 10 %: Die Klasse schätzt, dreht und vergleicht dann im Simulator mit 10.000 Drehungen die relative Häufigkeit mit der Wahrscheinlichkeit.", href: wheelLink([["Rot", 50], ["Gelb", 25], ["Blau", 15], ["Rosa", 10]]), cta: LOAD },
+  { title: "Spiele und Challenges", text: "Leichte Aufgaben oft, schwere Aufgaben ab und zu.", href: wheelLink([["Leichte Aufgabe", 60], ["Mittlere Aufgabe", 30], ["Schwere Aufgabe", 10]]), cta: LOAD },
+  { title: "Tombola auf der Weihnachtsfeier", text: "Kleine Überraschung: 75 %. Gutschein: 20 %. Präsentkorb: 4 %. Hauptgewinn: 1 %.", href: wheelLink([["Kleine Überraschung", 75], ["Gutschein", 20], ["Präsentkorb", 4], ["Hauptgewinn", 1]]), cta: LOAD },
+  { title: "Gewinnspiel auf Instagram mit Extra-Losen", text: "Ein Extra-Los fürs Teilen oder Markieren? Gib allen, die eins haben, einen höheren Prozentsatz.", href: wheelLink([["Anna", 40], ["Lukas", 20], ["Mia", 20], ["Paul", 20]]), cta: LOAD },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
-// people ask most first: can the percentages be hidden, is it fair, a total that
-// is not 100, sharing, several winners, then how to make the wheel.
+// people ask most first: how to make the wheel, can the percentages be hidden, is
+// it fair, a total that is not 100, sharing, several winners.
 const FAQ = [
+  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trag pro Zeile ein Feld ein, setz den Prozentsatz daneben (zum Beispiel 50, 30 und 20) und klick in die Mitte des Rads: Jedes Feld gewinnt mit der Wahrscheinlichkeit, die du eingestellt hast. Ergibt die Summe nicht 100 %, behält jedes Feld seinen Anteil. Das ist kostenlos und ohne Anmeldung, und „Chancen anzeigen“ unter dem Rad zeichnet jedes Feld in seiner Größe mit seiner Prozentzahl." },
   { q: "Kann ich die Prozente auf dem Rad ausblenden?", a: "Ja, und so startet das Rad auch: Alle Felder sind gleich groß gezeichnet, ohne Prozentzahl, damit es spannend bleibt. Gezogen wird trotzdem mit den Chancen aus der Liste, und unter dem Rad steht „Gewichtetes Rad: Chancen ausgeblendet“, damit niemand es für ein Rad mit gleichen Chancen hält. Mit „Chancen anzeigen“ zeichnest du jedes Feld in seiner Größe und öffnest das Kreisdiagramm und den Simulator." },
   { q: "Kann das Ergebnis manipuliert sein?", a: "Nein. Der Gewinner kommt aus dem kryptografischen Zufallsgenerator deines Browsers, und mit dem Simulator kannst du die Verteilung über 10.000 Drehungen prüfen." },
   { q: "Was passiert, wenn die Summe nicht 100 % ergibt?", a: "Das Rad verteilt im Verhältnis: Bei 50 und 25 hat das erste Feld doppelt so große Chancen wie das zweite. Mit „Auf 100 % anpassen“ werden die Zahlen für dich korrigiert." },
   { q: "Kann ich mein Glücksrad teilen?", a: "Ja: „Teilen“ kopiert einen Link mit den Feldern und Prozentsätzen. Wer ihn öffnet, sieht dasselbe Rad." },
   { q: "Kann ich mehrere Gewinner ziehen?", a: "Ja. Wähle die Anzahl der Gewinner: Sie werden ohne Wiederholung gezogen, und jede Ziehung berücksichtigt die Chancen der verbleibenden Felder." },
   { q: "Was ist ein gewichtetes Glücksrad (Glücksrad mit Wahrscheinlichkeiten)?", a: "Ein Glücksrad, bei dem jedes Feld seine eigene Chance hat, statt dass alle gleich große Chancen haben. Hier legst du sie in Prozent fest: Mit Anna bei 75 % und Lukas bei 25 % gewinnt Anna im Schnitt drei von vier Drehungen, während ein normales Glücksrad beiden 50 % gibt. Ideal für Verlosungen, bei denen manche mehr Lose haben, Gewinnräder mit seltenem Hauptgewinn oder Gewinnspiele mit Extra-Losen." },
-  { q: "Wie erstelle ich ein Glücksrad mit Prozent?", a: "Trage die Felder ein, setze neben jedes einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt mit der Chance, die du festgelegt hast. Mit „Chancen anzeigen“ unter dem Rad siehst du die Prozente auf dem Rad, jedes Feld in seiner Größe." },
   { q: "Kann ich die Anzahl der Preise begrenzen?", a: "Ja. Schalte unter „Weitere Optionen“ „Begrenzte Stückzahl“ ein und trag ein, wie viele Stück du von jedem Preis hast (ohne Zahl gibt es keine Grenze). Jeder Gewinn zieht ein Stück ab; bei null verschwindet das Feld vom Rad und bleibt als „Vergriffen“ in der Liste. Die übrigen Felder behalten ihr Verhältnis: Bei 10 %, 45 % und 45 % haben die beiden anderen je 50 %, sobald der 10-%-Preis vergriffen ist. Mehrere Gewinner auf einmal zu ziehen ist wie entsprechend oft zu drehen: Derselbe Preis kann mehrmals kommen, solange noch welche übrig sind. Sind alle Preise vergeben, stellt „Stückzahlen zurücksetzen“ den Anfangsbestand wieder her. Der Bestand bleibt in deinem Browser, und ein geteilter Link enthält die Anfangsstückzahlen – praktisch fürs Glücksrad im Laden, beim Schulfest oder auf dem Weihnachtsmarkt." },
 ];
 
@@ -120,7 +124,7 @@ const jsonLd = {
 
         <section class="page-hero">
           <h1>Glücksrad mit Prozent</h1>
-          <p>Gib jedem Feld einen Prozentsatz und dreh das Rad: Jedes Feld gewinnt genau mit der Wahrscheinlichkeit, die du festgelegt hast. Kostenlos und ohne Anmeldung.</p>
+          <p>Das Glücksrad mit einstellbaren Wahrscheinlichkeiten: Gib jedem Feld einen Prozentsatz und dreh das Rad. Jedes Feld gewinnt genau mit der Wahrscheinlichkeit, die du festgelegt hast. Kostenlos und ohne Anmeldung.</p>
         </section>
 
         <WeightedPickerProIsland client:load lang="de" percent />
@@ -137,7 +141,15 @@ const jsonLd = {
           tint="blue"
           items={FACTS}
         />
-        <BandFacts title="Beispiele für ein Glücksrad mit Prozent" items={EXAMPLES} />
+        <BandFacts title="Beispiele für ein Glücksrad mit Prozent" lede="Sechs Räder mit unterschiedlichen Wahrscheinlichkeiten: mit einem Klick laden, dann anpassen." items={EXAMPLES} />
+        <BandOdds
+          id="tabelle"
+          title={"Wie groß ist das Feld bei welchem Prozentsatz?"}
+          lede="Prozent mal 3,6 ergibt den Winkel: 1 % Wahrscheinlichkeit ist ein Feld von 3,6° auf dem 360°-Rad."
+          head={["Prozent", "Feld", "Im Schnitt", "Mindestens einmal in 10 Drehungen"]}
+          oneIn="1 von {n}"
+          lang="de"
+        />
         <BandText
           id="method"
           title="Prüfe selbst, ob es fair ist"

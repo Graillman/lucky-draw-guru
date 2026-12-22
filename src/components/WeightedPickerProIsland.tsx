@@ -940,6 +940,40 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // (the prizes come with their quantities and turn them on: the feature shows itself; the other examples turn them off)
   const loadExample = useCallback((ex: ExampleList) => replaceList(exampleItems(ex), L.replaced, hasQty(ex)), [replaceList, L]);
 
+  // A wheel the page offers in its text (an example: a link to "#s=…"), or a shared link pasted in
+  // the address of the page already open: it takes the list's place at once, with the way back, and
+  // the page goes back up to the wheel. (On arrival, the same links are read when the page opens.)
+  useEffect(() => {
+    const open = (hash: string): boolean => {
+      const code = new URLSearchParams(hash.replace(/^#/, '')).get('s');
+      const shared = code ? decodeShared(code, MAX_ENTRIES) : null;
+      if (!shared || live.current.isSpinning) return false;
+      const values = asPercentages(shared.entries.map((e) => clampRaw(e.weight)), shared.percent);
+      replaceList(shared.entries.map((e, k) => ({ id: uid(), name: e.name, weight: values[k], ...(e.qty ? { qty: e.qty, left: e.qty } : {}) })), L.replaced, shared.stock === true);
+      // (a wheel that has spun rests on its winner: a fresh one instead)
+      if (hasSpunRef.current) { hasSpunRef.current = false; setWheelKey((k) => k + 1); }
+      setWinners([]);
+      setWinnersCount(Math.max(1, Math.min(shared.stock ? MAX_ENTRIES : shared.entries.length, shared.winners)));
+      if (shared.odds !== undefined) setOddsShown(shared.odds);
+      setView('wheel');
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      return true;
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href^="#s="]');
+      if (link && open(link.getAttribute('href') ?? '')) e.preventDefault();
+    };
+    const onHash = () => {
+      if (!open(window.location.hash)) return;
+      try { window.history.replaceState(window.history.state, '', window.location.pathname); } catch { /* the address stays */ }
+    };
+    document.addEventListener('click', onClick);
+    window.addEventListener('hashchange', onHash);
+    return () => { document.removeEventListener('click', onClick); window.removeEventListener('hashchange', onHash); };
+  }, [replaceList, L]);
+
   /** Names with or without numbers (a pasted list, a file) as slices, with percentages:
    *  names alone share 100 equally; numbers written with "%", or adding up to 100, are
    *  percentages; other numbers are weights, rewritten as percentages with the same chances. */
@@ -1082,18 +1116,30 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setResultsUndo(null);
   }, []);
 
+  const launching = useRef(false);
   const handleDraw = useCallback(() => {
-    if (live.current.isSpinning || live.current.items.length < 2) return;
-    startSpin();
-    // only when the wheel is partly off screen (a spin from the list, on a phone)
-    const stage = stageRef.current;
-    const box = stage?.querySelector('.wheel-box')?.getBoundingClientRect();
-    if (stage && box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
-      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // a stage that fits is shown whole; a taller one from its top (under the header: scroll-margin in weighted.css)
-      const fits = stage.getBoundingClientRect().height <= window.innerHeight - 72;
-      window.setTimeout(() => stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: fits ? 'center' : 'start' }), 50);
-    }
+    if (launching.current || live.current.isSpinning || live.current.items.length < 2) return;
+    launching.current = true;
+    // The click is answered first: the browser paints the button pressed, then the page changes state
+    // and the wheel starts (all at once, a slow phone showed nothing for a third of a second).
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      launching.current = false;
+      startSpin();
+      // only when the wheel is partly off screen (a spin from the list, on a phone)
+      const stage = stageRef.current;
+      const box = stage?.querySelector('.wheel-box')?.getBoundingClientRect();
+      if (stage && box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // a stage that fits is shown whole; a taller one from its top (under the header: scroll-margin in weighted.css)
+        const fits = stage.getBoundingClientRect().height <= window.innerHeight - 72;
+        window.setTimeout(() => stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: fits ? 'center' : 'start' }), 50);
+      }
+    };
+    window.requestAnimationFrame(() => window.setTimeout(start, 0));
+    window.setTimeout(start, 90); // a tab that paints nothing (in the background)
   }, [startSpin]);
 
   const videoDoneRef = useRef<(winner: string, color?: string) => void>(() => {});

@@ -1,0 +1,44 @@
+---
+// What a percentage is worth on the wheel: the slice it takes (a drawing and its
+// angle), how often it comes up on average, and how likely it is to be seen at
+// least once in ten spins. Every number of the table is worked out here.
+import { bandClasses, type Tint } from "./bandClasses";
+interface Props {
+  title: string;
+  lede: string;
+  /** The four columns: percentage, slice, on average, at least once in 10 spins. */
+  head: [string, string, string, string];
+  /** "1 in {n}". */
+  oneIn: string;
+  lang: string;
+  tint?: Tint;
+  id?: string;
+}
+const { title, lede, head, oneIn, lang, tint, id } = Astro.props;
+const ROWS = [50, 25, 10, 5, 1, 0.5];
+const SPINS = 10;
+const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+const pct = (share: number, digits = 1) => new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: digits }).format(share);
+const seen = (p: number) => 1 - (1 - p / 100) ** SPINS;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  <p class="band-lede" set:html={lede} />
+  <div class="odds-box">
+    <table class="odds">
+      <thead>
+        <tr>{head.map((h) => <th scope="col">{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {ROWS.map((p) => (
+          <tr>
+            <th scope="row"><i style={`--p:${p}%`} aria-hidden="true"></i>{pct(p / 100)}</th>
+            <td>{num.format(p * 3.6)}°</td>
+            <td>{oneIn.replace("{n}", num.format(100 / p))}</td>
+            <td>{pct(seen(p), seen(p) > 0.99 ? 1 : 0)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
