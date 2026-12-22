@@ -565,6 +565,11 @@ const isProd = import.meta.env.PROD;
           }
           fold();
           if (narrow.addEventListener) narrow.addEventListener('change', fold);
+          // A tap on the test before its code has come is kept: FairTest answers it when it wakes.
+          document.addEventListener('click', function (e) {
+            var go = e.target.closest && e.target.closest('.ft-go');
+            if (go) go.setAttribute('data-asked', '');
+          }, true);
         })();
       </script>
     )}

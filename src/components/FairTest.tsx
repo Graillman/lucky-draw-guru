@@ -133,6 +133,12 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(tick);
   };
+  // A tap that came before this code (a slow line, a jump down the page) was kept by the
+  // page's script (layouts/Layout.astro): it is answered now.
+  useEffect(() => {
+    if (rootRef.current?.querySelector(".ft-go[data-asked]")) run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div ref={rootRef} className={`fair-test is-${state}${named ? " is-named" : " is-many"}`}>
