@@ -8,10 +8,10 @@ import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
 import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
-import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -91,45 +91,25 @@ const FAQ_ALL = [...FAQ, ...FAQ_MORE];
 const STEPS = [
   {
     title: "Write your slices",
-    text: "One line per slice: names, prizes, rewards, chores. “Add a slice” makes a new line; “Import / export” pastes a list from Excel or Google Sheets.",
+    text: "One line per slice: names, prizes, chores. “Import / export” pastes a list from Excel or Google Sheets.",
   },
   {
     title: "Give each one a percentage",
-    text: "Type the chance of each slice: 50, 30, 20… Decimals are fine (0.5% for a rare prize). If the total is not 100%, “Adjust to 100%” rewrites the numbers in the same proportions.",
+    text: "Type the chance of each slice: 50, 30, 20… Decimals are fine (0.5% for a rare prize). If the total is not 100%, the wheel shares it out in the same proportions, and “Adjust to 100%” rewrites the numbers for you.",
   },
   {
     title: "Spin the wheel",
-    text: "Click the middle of the wheel or “Spin the wheel”: the winner is drawn with your browser's cryptographic generator, following your percentages. The wheel hides them at first; “Show the odds”, under the wheel, draws them.",
+    text: "Click the middle of the wheel or “Spin the wheel”: the winner is drawn following your percentages. The randomness comes from your browser's cryptographic generator. The wheel hides the percentages at first; “Show the odds”, under the wheel, draws them.",
   },
 ];
 
-// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
 const LOAD = "Load this wheel";
-const EXAMPLES = [
-  {
-    title: "Prize wheel",
-    text: "Jackpot 1%, medium prize 9%, small prize 40%, “try again” 50%. You choose whether the wheel shows the odds or keeps the suspense.",
-    href: wheelLink([["Jackpot", 1], ["Medium prize", 9], ["Small prize", 40], ["Try again", 50]]),
-    cta: LOAD,
-  },
-  {
-    title: "Loot table with drop rates",
-    text: "Common 60%, uncommon 25%, rare 10%, epic 4%, legendary 1%. The <a class=\"link-ink\" href=\"/fantasy-wheel-spinner\">fantasy wheel</a> comes with its own, from the common potion to the legendary sword.",
-    href: wheelLink([["Common", 60], ["Uncommon", 25], ["Rare", 10], ["Epic", 4], ["Legendary", 1]]),
-    cta: LOAD,
-  },
-  {
-    title: "Giveaway with bonus entries",
-    text: "One entry counts once, a share counts double: paste “Name, number of entries” and the list turns it into a percentage for each person.",
-    href: wheelLink([["Emma", 50], ["Noah", 25], ["Mia", 25]]),
-    cta: LOAD,
-  },
-  {
-    title: "Random percentage",
-    text: "Ten slices from 10% to 100%, all with the same chance: spin to draw a random percentage for a discount, a dare or a game.",
-    href: wheelLink([10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((n): [string, number] => [`${n}%`, 10])),
-    cta: LOAD,
-  },
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Prize wheel", text: "Jackpot 1%, medium prize 9%, small prize 40%, “try again” 50%.", slices: [["Jackpot", 1], ["Medium prize", 9], ["Small prize", 40], ["Try again", 50]] },
+  { title: "Loot table with drop rates", text: "Common 60%, uncommon 25%, rare 10%, epic 4%, legendary 1%.", slices: [["Common", 60], ["Uncommon", 25], ["Rare", 10], ["Epic", 4], ["Legendary", 1]] },
+  { title: "Giveaway with bonus entries", text: "A share doubles the chances: Emma 50%, Noah 25%, Mia 25%.", slices: [["Emma", 50], ["Noah", 25], ["Mia", 25]] },
+  { title: "Random percentage", text: "Ten equal slices, from 10% to 100%: spin to draw a percentage.", slices: [["10%", 10], ["20%", 10], ["30%", 10], ["40%", 10], ["50%", 10], ["60%", 10], ["70%", 10], ["80%", 10], ["90%", 10], ["100%", 10]] },
 ];
 
 const otherLanguages = [["/tirage-au-sort-pondere", "Français", "fr"], ["/ruleta-con-porcentajes", "Español", "es"], ["/roleta-com-porcentagem", "Português", "pt"], ["/gluecksrad-mit-prozent", "Deutsch", "de"], ["/ruota-con-percentuali", "Italiano", "it"]];
@@ -193,37 +173,25 @@ const jsonLd = {
 
 const USES = [
   {
-    title: "Giveaway with bonus entries",
-    text: "“Like for 1 entry, share for +1, comment for +1.” Type each person's number of entries in the % column and press “Adjust to 100%”: the wheel turns them into percentages with the same proportions, and the simulator checks the math before you go live.",
-  },
-  {
-    title: "Physical raffle tickets",
-    text: "Five tickets? Type 5. One ticket? Type 1. Then “Adjust to 100%” turns the counts into percentages. One line per person — no duplicate names cluttering the wheel — and each slice is proportional to the tickets bought.",
+    title: "Raffle tickets and bonus entries",
+    text: "Five tickets? Type 5. One ticket? Type 1. Then “Adjust to 100%” turns the counts into percentages with the same proportions. A giveaway works the same way: “Like for 1 entry, share for +1, comment for +1.” One line per person, no duplicate names cluttering the wheel, and each slice is proportional to the entries.",
   },
   {
     title: "Loyalty and tier rewards",
-    text: "Under “More options”, “Spread the chances” has a “Gold, silver, bronze” preset: it gives the lines 9, 3 and 1 shares in turn, so a Gold member has nine times a Bronze member's chance. For Patreon, membership clubs or any loyalty program that promises higher odds to long-term members.",
+    text: "Under “More options”, “Spread the chances” has a “Gold, silver, bronze” preset: 9, 3 and 1 shares in turn. A Gold member then has nine times a Bronze member's chance. For Patreon, membership clubs or any loyalty program that promises higher odds to long-term members.",
   },
   {
     title: "Fantasy sports draft order",
-    text: "List the teams from last place to champion and use the “Stairs” preset: with 5 teams, last place gets 5 shares, the next 4, down to 1 for the champion — about 33%, 27%, 20%, 13% and 7%. Run it on a group call, screen-record, post the result.",
-  },
-  {
-    title: "Probability-weighted simulations",
-    text: "Need to draw from a non-uniform distribution? Type your discrete probabilities as percentages and spin — or run 10,000 simulations to validate the empirical distribution.",
-  },
-  {
-    title: "Workload distribution",
-    text: "Someone has half the workload this week? Give them 20% where the others have 10%. Just finished a heavy project? 5%. Spin to hand out extra tasks fairly, without a spreadsheet.",
+    text: "List the teams from last place to champion and use the “Stairs” preset. With 5 teams, last place gets 5 shares, the next 4, down to 1 for the champion: about 33%, 27%, 20%, 13% and 7%. Run it on a group call, screen-record, post the result.",
   },
   {
     title: "Weighted random number generator",
-    text: "Type numbers instead of names (1, 2, 3…) with a percentage each, and the wheel becomes a weighted random number generator: loot tables, uneven dice, or a class game where some numbers should come up more often.",
+    text: "Type numbers instead of names (1, 2, 3…) with a percentage each, and the wheel becomes a weighted random number generator. Use it for uneven dice, a class game where some numbers should come up more often, or a loot table (the <a class=\"link-ink\" href=\"/fantasy-wheel-spinner\">fantasy wheel</a> comes with its own). For a non-uniform distribution, type your discrete probabilities, then run 10,000 draws to check the empirical distribution.",
   },
 ];
 
 const HOW = [
-  "A weighted draw gives each entry its own probability instead of the same one for everyone. With Alice at 60%, Bob at 20% and Carol at 20%, the wheel is divided into segments of 3/5, 1/5 and 1/5 of the circle, and Alice wins three draws out of five on average.",
+  "With Alice at 60%, Bob at 20% and Carol at 20%, the wheel is divided into segments of 3/5, 1/5 and 1/5 of the circle, and Alice wins three draws out of five on average.",
   "The method is inverse cumulative distribution sampling. The picker adds up the chances (<code>total = Σ chance[i]</code>), takes 53 random bits from <code>window.crypto.getRandomValues()</code> as a number <code>u</code> between 0 and 1, scales it (<code>t = u × total</code>), then walks through the entries, adding up their chances, until the running sum exceeds <code>t</code>: that entry wins. It is exact, and one random number is enough for a draw.",
   "The winner is drawn first, by that one function; the wheel is then told which slice to stop on, and the simulator replays the same function. That is why the chances are the same whether the wheel shows the odds or hides them, just like drawing a ticket from a drum where some people hold more tickets.",
   "Three pitfalls it avoids: re-rolling on ties, which works against the last entry; <code>Math.random()</code>, which was never designed to be unpredictable; and the modulo bias of <code>int % total</code>.",
@@ -279,16 +247,17 @@ const HOW = [
 
       <Bands>
         <BandSteps title="How to make a wheel with percentages" steps={STEPS} />
-        <BandFacts title="Percentage wheel examples" lede="Four wheels with adjustable percentages: load one in a click, then make it yours." items={EXAMPLES} />
+        <BandWheels title="Percentage wheel examples" lede="Four wheels with adjustable percentages: load one in a click, then make it yours." cta={LOAD} wheels={WHEELS} />
         <BandOdds
-          id="chart"
-          title="What does each percentage look like on the wheel?"
-          lede="Multiply by 3.6: a 1% chance is a slice of 3.6° out of the wheel's 360°."
+          id="how-it-works"
+          title={"How weighted random selection works"}
+          lede={"A weighted draw gives each entry its own probability instead of the same one for everyone. A 1% chance is a slice of 3.6° out of the wheel's 360°."}
+          caption={"What each percentage looks like on the wheel"}
           head={["Chance", "Slice", "On average", "At least once in 10 spins"]}
           oneIn="1 in {n}"
+          more={HOW}
           lang="en"
         />
-        <BandText id="how-it-works" title="How weighted random selection works" paragraphs={HOW} />
         <BandFacts title="When weighted odds are the right tool" layout="list" tint="jade" items={USES} />
         <BandText
           id="method"

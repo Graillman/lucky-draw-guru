@@ -1,0 +1,33 @@
+---
+// Wheels ready to load, as examples: each tile draws its wheel (every slice at
+// its true size, in the colour it takes on the big one), says its odds in a line,
+// and is one link that puts it on the tool above (lib/wheelLink.ts, answered by
+// WeightedPickerProIsland). The tiles are those of the tools (BandLinks).
+import { bandClasses, type Tint } from "./bandClasses";
+import { wheelLink } from "@/lib/wheelLink";
+interface Wheel { title: string; text: string; slices: [name: string, percent: number][] }
+interface Props { title: string; lede?: string; cta: string; wheels: Wheel[]; tint?: Tint; id?: string }
+const { title, lede, cta, wheels, tint, id } = Astro.props;
+/** The slices from 12 o'clock; --s1 to --s8 are the eight paints of the wheel (weighted.css). */
+function drawn(slices: Wheel["slices"]): string {
+  let at = 0;
+  const parts = slices.map(([, percent], i) => { at += percent; return `var(--s${(i % 8) + 1}) 0 ${at}%`; });
+  return `conic-gradient(${parts.join(", ")})`;
+}
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  {lede && <p class="band-lede">{lede}</p>}
+  <div class="tool-list wheel-tiles">
+    {wheels.map((w) => (
+      <a href={wheelLink(w.slices)} class="tool">
+        <span class="mini-wheel" style={`--mw: ${drawn(w.slices)}`} aria-hidden="true" />
+        <span class="tool-text">
+          <span class="tool-name">{w.title}</span>
+          <span class="tool-desc">{w.text}</span>
+          <span class="tool-go">{cta}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
