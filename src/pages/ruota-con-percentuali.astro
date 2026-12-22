@@ -7,8 +7,10 @@ import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
+import { wheelLink } from '@/lib/wheelLink';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
@@ -16,8 +18,8 @@ import '@/styles/weighted.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
-const title = "Ruota della fortuna con percentuali: estrazione ponderata";
-const description = "Crea una ruota con una percentuale per ogni opzione, girala e verifica l'equità con 10.000 giri simulati. Gratis e senza registrazione.";
+const title = "Ruota della fortuna con percentuale: probabilità su misura";
+const description = "Crea una ruota della fortuna con una percentuale per ogni opzione (50%, 30%, 0,5%…), girala e verificala con 10.000 giri simulati. Gratis, senza registrazione.";
 
 const STEPS = [
   { title: "Scrivi le opzioni", text: "Una per riga dell'elenco: «Aggiungi» ne crea una nuova. Con «Importa / esporta» incolli un elenco da Excel o Google Sheets." },
@@ -30,26 +32,28 @@ const FACTS = [
   { title: "Il caso viene dal browser", text: "Il vincitore è scelto con crypto.getRandomValues(), il generatore crittografico del browser, non con una formula prevedibile." },
   { title: "La tua lista resta tua", text: "È salvata nel tuo browser e viene condivisa solo se invii il link." },
 ];
+// Each example is a wheel ready to load: its link carries the list (lib/wheelLink).
+const LOAD = "Carica questa ruota";
 const EXAMPLES = [
-  { title: "Ruota dei premi per un negozio", text: "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%." },
-  { title: "Estrazione con più biglietti", text: "Tre biglietti? Scrivi 3. Uno solo? Scrivi 1. Poi «Porta a 100%» trasforma i biglietti in percentuali con le stesse proporzioni. Più biglietti danno più probabilità, mai la certezza." },
-  { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa riceve una percentuale minore." },
-  { title: "Giochi e sfide", text: "Sfide facili spesso, sfide difficili ogni tanto." },
-  { title: "Cena aziendale di Natale", text: "Pensierino: 75%. Buono acquisto: 20%. Cesto natalizio: 4%. Primo premio: 1%." },
-  { title: "Giveaway su Instagram con partecipazioni extra", text: "Una partecipazione in più a chi condivide o tagga gli amici? Dai una percentuale più alta a chi ce l'ha." },
+  { title: "Ruota dei premi per un negozio", text: "Sconto del 10%: 60%. Spedizione gratuita: 25%. Omaggio: 14%. Premio speciale: 1%.", href: wheelLink([["Sconto del 10%", 60], ["Spedizione gratuita", 25], ["Omaggio", 14], ["Premio speciale", 1]]), cta: LOAD },
+  { title: "Estrazione con più biglietti", text: "Tre biglietti? Scrivi 3. Uno solo? Scrivi 1. Poi «Porta a 100%» trasforma i biglietti in percentuali con le stesse proporzioni. Più biglietti danno più probabilità, mai la certezza.", href: wheelLink([["Alessia (3 biglietti)", 60], ["Marco (1 biglietto)", 20], ["Giulia (1 biglietto)", 20]]), cta: LOAD },
+  { title: "Turni e faccende", text: "Chi se n'è occupato la settimana scorsa riceve una percentuale minore.", href: wheelLink([["Alessia", 10], ["Marco", 45], ["Giulia", 45]]), cta: LOAD },
+  { title: "Giochi e sfide", text: "Sfide facili spesso, sfide difficili ogni tanto.", href: wheelLink([["Sfida facile", 60], ["Sfida media", 30], ["Sfida difficile", 10]]), cta: LOAD },
+  { title: "Cena aziendale di Natale", text: "Pensierino: 75%. Buono acquisto: 20%. Cesto natalizio: 4%. Primo premio: 1%.", href: wheelLink([["Pensierino", 75], ["Buono acquisto", 20], ["Cesto natalizio", 4], ["Primo premio", 1]]), cta: LOAD },
+  { title: "Giveaway su Instagram con partecipazioni extra", text: "Una partecipazione in più a chi condivide o tagga gli amici? Dai una percentuale più alta a chi ce l'ha.", href: wheelLink([["Alessia", 40], ["Marco", 20], ["Giulia", 20], ["Luca", 20]]), cta: LOAD },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
-// people ask most first: can the percentages be hidden, is it fair, a total that
-// is not 100, sharing, several winners, then how to make the wheel.
+// people ask most first: how to make the wheel, can the percentages be hidden, is
+// it fair, a total that is not 100, sharing, several winners.
 const FAQ = [
+  { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi un'opzione per riga, metti accanto la sua percentuale (per esempio 50, 30 e 20) e clicca al centro della ruota: ogni opzione esce con la probabilità che le hai dato. Se il totale non fa 100%, ognuna mantiene la sua proporzione. È gratis e senza registrazione, e «Mostra le probabilità», sotto la ruota, disegna ogni spicchio alla sua grandezza con la sua percentuale." },
   { q: "Si possono nascondere le percentuali sulla ruota?", a: "Sì, ed è così che la ruota si apre: tutti gli spicchi sono disegnati della stessa grandezza e senza percentuale, per mantenere la suspense. L'estrazione segue comunque le probabilità scritte nell'elenco, e sotto la ruota compare «Ruota ponderata: probabilità nascoste», così nessuno la scambia per una ruota a probabilità uguali. Attiva «Mostra le probabilità» per disegnare ogni spicchio alla sua grandezza e aprire il grafico e il simulatore." },
   { q: "Il risultato può essere truccato?", a: "No. Il vincitore esce dal generatore crittografico del tuo browser, e il simulatore permette di verificare la distribuzione su 10.000 giri." },
   { q: "E se le percentuali non fanno 100%?", a: "La ruota ripartisce in proporzione: con 50 e 25, la prima opzione ha il doppio delle probabilità della seconda. Il pulsante «Porta a 100%» corregge i numeri per te." },
   { q: "Posso condividere la mia ruota?", a: "Sì: il pulsante «Condividi» copia un link con le opzioni e le percentuali. Chi lo apre vedrà la stessa ruota." },
   { q: "Posso estrarre più vincitori?", a: "Sì. Scegli il numero di vincitori: escono senza ripetizioni, e ogni estrazione rispetta le probabilità delle opzioni rimaste." },
   { q: "Che cos'è una ruota ponderata (ruota della fortuna con probabilità diverse)?", a: "È una ruota in cui ogni opzione ha la propria probabilità, invece della stessa per tutte. Qui la scrivi in percentuale: con Alessia al 75% e Marco al 25%, Alessia vince in media tre giri su quattro, mentre in una ruota normale ognuno avrebbe il 50%. Serve per lotterie in cui qualcuno ha più biglietti, ruote dei premi con un premio raro o giveaway con partecipazioni extra." },
-  { q: "Come faccio una ruota della fortuna con percentuali?", a: "Scrivi le opzioni, metti una percentuale accanto a ciascuna e gira: ogni opzione esce con la probabilità che le hai dato. Per vedere le percentuali sulla ruota, con ogni spicchio alla sua grandezza, attiva «Mostra le probabilità» sotto la ruota." },
   { q: "Posso limitare quanti premi di ogni tipo si possono vincere?", a: "Sì. In «Altre impostazioni» attiva «Quantità limitate» e scrivi quanti pezzi hai di ogni premio (un campo vuoto non si esaurisce mai). Ogni vincita ne toglie uno; a zero, lo spicchio esce dalla ruota e resta nell'elenco con la scritta «Esaurito». Gli spicchi rimasti mantengono le loro proporzioni: con 10%, 45% e 45%, quando il premio al 10% è esaurito, gli altri due passano al 50% ciascuno. Estrarre più vincitori in una volta equivale a girare la ruota altrettante volte: lo stesso premio può uscire più volte finché ce ne sono. Quando i premi sono finiti, «Ripristina le quantità» riporta le quantità iniziali. Le scorte restano nel tuo browser e il link condiviso porta le quantità iniziali: comodo per la ruota dei premi di un negozio, di una sagra o di un mercatino di Natale." },
 ];
 
@@ -118,7 +122,7 @@ const jsonLd = {
 
         <section class="page-hero">
           <h1>Ruota della fortuna con percentuali</h1>
-          <p>Dai una percentuale a ogni opzione e gira la ruota: ognuna esce esattamente con la probabilità che le hai dato. Gratis e senza registrazione.</p>
+          <p>Una ruota con probabilità regolabili: dai una percentuale a ogni opzione e gira. Ognuna esce esattamente con la probabilità che le hai dato. Gratis e senza registrazione.</p>
         </section>
 
         <WeightedPickerProIsland client:load lang="it" percent />
@@ -135,7 +139,15 @@ const jsonLd = {
           tint="blue"
           items={FACTS}
         />
-        <BandFacts title="Esempi di ruote con percentuali" items={EXAMPLES} />
+        <BandFacts title="Esempi di ruote con percentuali" lede="Sei ruote da caricare con un clic e da modificare come vuoi." items={EXAMPLES} />
+        <BandOdds
+          id="tabella"
+          title={"Quanto è grande lo spicchio per ogni percentuale?"}
+          lede="Moltiplica per 3,6: l'1% di probabilità è uno spicchio di 3,6° sui 360° della ruota."
+          head={["Percentuale", "Spicchio", "In media", "Almeno una volta in 10 giri"]}
+          oneIn="1 su {n}"
+          lang="it"
+        />
         <BandText
           id="method"
           title="Verifica tu stesso che sia equa"
