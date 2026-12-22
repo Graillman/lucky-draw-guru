@@ -1128,16 +1128,6 @@ main:focus {
 .band .band-prose.has-more { width: 100%; }
 /* A picture or a diagram above a text, on the same axis. */
 .band > .band-art { display: flex; justify-content: center; }
-/* with or without replacement: two panels side by side, one above the other on a phone */
-.replacement-art {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-  color: hsl(var(--foreground));
-}
-.replacement-art > svg { flex: 0 1 19.5rem; min-width: 0; height: auto; }
 .band > .band-art + .band-prose { margin-top: 1.5rem; }
 
 /* Lien dans le texte : encre soulignée, pas de bleu ni de flèche. */

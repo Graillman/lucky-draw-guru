@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { fairWords } from "@/i18n/fairWords";
 import { fairTestLabel } from "@/i18n/fairTestWords";
-import { WORLD_NAMES } from "@/i18n/worldNames";
+import { worldNames } from "@/i18n/worldNames";
 import { LANG_META, type LangMeta } from "@/i18n/langs";
 
 // "Trust me" is not enough: the visitor's own list, drawn ten thousand times
@@ -23,23 +23,23 @@ const PAINTS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a"
 const NAMED_ROWS = 10;
 const MAX_BARS = 200;
 const RUN_MS = 2600;
-const example = (): Entry[] => WORLD_NAMES.map((name) => ({ name, weight: 1 }));
+const example = (lang: string): Entry[] => worldNames(lang).map((name) => ({ name, weight: 1 }));
 
 /** At least a thousand draws per entry: 10,000 up to ten names, then 100,000, then a million. */
 const drawsFor = (n: number) => (n <= 10 ? 10_000 : n <= 100 ? 100_000 : 1_000_000);
 
-function askList(): Entry[] {
+function askList(lang: string): Entry[] {
   let got: Entry[] = [];
   window.dispatchEvent(new CustomEvent<ListRequest>("rwp:list", { detail: { reply: (l) => { got = l; } } }));
   const list = got.filter((e) => e.name.trim() && e.weight > 0).slice(0, MAX_BARS);
-  return list.length >= 2 ? list : example();
+  return list.length >= 2 ? list : example(lang);
 }
 const same = (a: Entry[], b: Entry[]) => a.length === b.length && a.every((e, i) => e.name === b[i].name && e.weight === b[i].weight);
 
 const FairTest = ({ lang = "en" }: { lang?: string }) => {
   // (Arabic without a country: the figures of the rest of the page)
   const locale = lang === "ar" ? "ar" : ((LANG_META as Record<string, LangMeta | undefined>)[lang]?.locale ?? "en_US").replace("_", "-");
-  const [list, setList] = useState<Entry[]>(example);
+  const [list, setList] = useState<Entry[]>(() => example(lang));
   const [state, setState] = useState<"idle" | "run" | "done">("idle");
   const [said, setSaid] = useState(""); // the result, for a screen reader
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,13 +61,13 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
 
   // The list may have changed since the last look at this part of the page.
   const refresh = useCallback(() => {
-    const now = askList();
+    const now = askList(lang);
     if (same(now, listRef.current)) return now;
     cancelAnimationFrame(frame.current);
     setList(now);
     setState("idle");
     return now;
-  }, []);
+  }, [lang]);
   useEffect(() => {
     refresh();
     const el = rootRef.current;
@@ -95,17 +95,21 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
       for (const i of cryptoWeightedPicks(upTo - made, weights)) counts[i]++;
       made = upTo;
     };
-    const show = () => {
+    // (the bars at every frame, their figures ten times a second: nobody reads faster)
+    let written = 0;
+    const show = (t = 0) => {
       const rows = rowsRef.current?.children;
       if (!rows) return;
+      const write = made === goal || t - written > 90;
+      if (write) written = t;
       for (let i = 0; i < rows.length && i < n; i++) {
         const row = rows[i] as HTMLElement;
         const v = counts[i] / made;
         row.style.setProperty("--v", String(Math.min(1, v / full)));
-        const out = row.querySelector(".ft-pct");
+        const out = write ? row.querySelector(".ft-pct") : null;
         if (out) out.textContent = pct.format(v);
       }
-      if (countRef.current) countRef.current.textContent = fmt.format(made);
+      if (write && countRef.current) countRef.current.textContent = fmt.format(made);
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       draw(goal);
@@ -122,7 +126,7 @@ const FairTest = ({ lang = "en" }: { lang?: string }) => {
     const tick = (t: number) => {
       const k = Math.min(1, (t - start) / RUN_MS);
       const upTo = k === 1 ? goal : Math.max(made, Math.min(goal, Math.max(1, Math.floor(10 ** (decades * k)))));
-      if (upTo > made) { draw(upTo); show(); }
+      if (upTo > made) { draw(upTo); show(t); }
       if (k < 1) frame.current = requestAnimationFrame(tick);
       else end();
     };

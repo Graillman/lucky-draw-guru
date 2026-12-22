@@ -576,7 +576,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // Equal chances, or a weight per name (one wheel only).
   const [weightedOn, setWeightedOn] = useState(false);
   useEffect(() => { if (readWeighted()) setWeightedOn(true); }, []);
-  const chooseWeighted = (on: boolean) => { setWeightedOn(on); saveWeighted(on); };
+  // "pasted": the chances came with a pasted or imported list, and go with it (a new
+  // list, or none, is drawn with equal chances again; Undo brings both back). Once
+  // the visitor chooses the mode, it stays as they left it.
+  const chancesFrom = useRef<"visitor" | "pasted" | "just pasted">("visitor");
+  const chooseWeighted = (on: boolean) => { chancesFrom.current = "visitor"; setWeightedOn(on); saveWeighted(on); };
   const weighted = weightedOn && totalWheels === 1;
   const cw = chanceWords(language);
   // A pin of the wheel was pulled: the shares go to the list, which becomes a weighted one.
@@ -587,6 +591,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   };
   const takeChances = useCallback((list: ParticipantEntry[]) => {
     if (busyRef.current) return;
+    chancesFrom.current = "just pasted";
     setParticipants(list);
     setWeightedOn(true);
     saveWeighted(true);
@@ -631,12 +636,22 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const before = beforeRef.current;
     const now = new Set(participants.map((p) => p.pseudo));
     // (nothing in common with the list before it: another list, or none)
-    if (isLoaded && before.list.length >= 2 && !before.list.some((p) => now.has(p.pseudo)) && !examples.some((ex) => sameNames(before.list, ex.list))) keep(before.list, before.title);
+    const another = isLoaded && !before.list.some((p) => now.has(p.pseudo));
+    if (chancesFrom.current === "just pasted") chancesFrom.current = "pasted";
+    else if (another && chancesFrom.current === "pasted") {
+      const uneven = participants.some((p) => p.weight !== participants[0].weight);
+      setWeightedOn(uneven);
+      saveWeighted(uneven);
+    }
+    if (another && before.list.length >= 2 && !examples.some((ex) => sameNames(before.list, ex.list))) keep(before.list, before.title);
     beforeRef.current = { list: participants, title: drawTitle };
   }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
   const isCurrent = (l: SavedList) => sameNames(participants, l.names);
-  // They stand under the list while it is an example, empty, or one of them as it was kept.
-  const offerLists = totalWheels === 1 && lists.some((l) => !isCurrent(l)) && (starterList || lists.some(isCurrent));
+  // They stand under the list on arrival, until the list changes, then while it is
+  // an example, empty, or one of them as it was kept.
+  const arrivedWith = useRef<ParticipantEntry[] | null>(null);
+  if (isLoaded && !arrivedWith.current) arrivedWith.current = participants;
+  const offerLists = totalWheels === 1 && lists.some((l) => !isCurrent(l)) && (arrivedWith.current === participants || starterList || lists.some(isCurrent));
   const openList = (l: SavedList) => {
     if (busyRef.current || isCurrent(l)) return;
     setParticipants(l.names.map((pseudo, i) => ({ pseudo, weight: l.weights?.[i] ?? 1 })));

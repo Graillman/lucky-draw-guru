@@ -1,7 +1,7 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,phone] [--langs=fr,en,de,ru,ar,ja]
+//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,new,phone] [--langs=fr,en,de,ru,ar,ja]
 //        [--sizes=1470x830,1440x900,1366x768,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
@@ -21,6 +21,10 @@
 //         during a spin; the keyboard path through the panel; the first click
 //         in the example list; the results' tab, which comes with the first
 //         result; a pin of the wheel pulled, and the way back to equal chances.
+//  new    chances written in the list ("Alice 30 %"), pasted or typed, which leave
+//         with their list; the last three lists of a returning visitor; the ticket
+//         a beat after the wheel stops; the test of the section on the draw
+//         (FairTest): the visitor's own list, 10,000 draws counted.
 //  links  the link of the line of trust, on the 22 homes and the 6 elimination
 //         pages: the method page in English, the page's own section on the
 //         draw in the other languages (its id exists).
@@ -32,7 +36,7 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'frame,links,flow,phone').split(',');
+const only = flag('only', 'frame,links,flow,new,phone').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
 const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
 
@@ -202,7 +206,7 @@ if (only.includes('flow')) {
       trustHref: panel.querySelector('.pn-trust a')?.getAttribute('href'),
       examples: [...panel.querySelectorAll('.pn-examples button')].map((b) => b.textContent.replace(/[\u2066-\u2069]/g, '').trim()).join(' '),
       left: [...document.querySelectorAll('.home-ws > :not(.ws-stage, .ws-panel)')].filter((e) => e.getClientRects().length).map((e) => `${e.className}:${e.textContent.trim()}`).join(' '),
-      trustOnce: [...document.querySelectorAll('.pn-trust')].filter((t) => t.getClientRects().length).length,
+      trustOnce: [...document.querySelectorAll('.pn-trust, .home-proof')].filter((t) => t.getClientRects().length && getComputedStyle(t).visibility !== 'hidden').length,
       anchor: !!document.getElementById('how-the-draw-works'),
     };
   });
@@ -216,7 +220,7 @@ if (only.includes('flow')) {
   ok(shape.filled === 1, 'one filled button in the panel (the launch button)', String(shape.filled));
   ok(!shape.multiplierMenu, 'the x1 menu is no longer beside the launch button');
   ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust leads to the section on the draw, in French', shape.trustHref);
-  ok(shape.trustOnce === 1, 'the line of trust is said once on the screen', String(shape.trustOnce));
+  ok(shape.trustOnce === 1, 'the line of trust is said once on the screen (under the wheel on a computer)', String(shape.trustOnce));
 
   // The example list gives way to the visitor's: the first click selects it whole
   await p.click('.pn-field', { position: { x: 120, y: 60 } });
@@ -239,6 +243,7 @@ if (only.includes('flow')) {
   ok((await count(p)) === 4, 'pasted with semicolons: four names', String(await count(p)));
   await paste(p, 'Gus\t12\nHal\t7\nIda\t3');
   ok(JSON.stringify(await names(p)) === JSON.stringify(['Gus', 'Hal', 'Ida']), 'pasted spreadsheet cells (tabs): one name per row', JSON.stringify(await names(p)));
+  ok((await summary(p)) === 'Pondérées', 'and their numbers are the chances', await summary(p));
   await paste(p, 'Jo\nKim\nLou\nMax\n\n');
   ok((await count(p)) === 4, 'pasted with new lines: four names, blank lines ignored', String(await count(p)));
 
@@ -432,7 +437,7 @@ if (only.includes('flow')) {
     }));
     await p.keyboard.press('Tab');
   }
-  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'trust', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
+  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
   ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order', path.join(' → '));
   // Clear and Undo with the keyboard: the focus lands on Undo, then back on Clear
   await p.focus('.pn-tools > button.is-clear');
@@ -529,6 +534,61 @@ if (only.includes('flow')) {
     await p.click('#home-more [aria-labelledby="home-anim-label"] [role="radio"]:nth-child(1)');
     await ctx.close();
   }
+}
+
+// ── new: chances in the list, the last lists, the beat, the test ─────────────
+if (only.includes('new')) {
+  console.log(`\n── new: chances in the list, last lists, the ticket's beat, the test, ${base}`);
+  const { ctx, p } = await page();
+  const chances = () => p.evaluate(() => [...document.querySelectorAll('.wheel-box svg text, .wheel-box text')].map((t) => t.textContent.trim()).filter((t) => /%/.test(t)).map((t) => t.replace(/\s/g, ' ')).join(' | '));
+  await paste(p, 'Alice 30 %\nBob 45 %\nChloé 25 %');
+  ok((await names(p)).join() === 'Alice,Bob,Chloé' && (await summary(p)) === 'Pondérées', '"Alice 30 %" pasted: the name in the list, 30 % on the wheel', `${(await names(p)).join()} ${await chances()}`);
+  await p.click('.pn-tools .is-clear'); await p.waitForTimeout(250);
+  ok((await summary(p)) === '', 'Clear: the chances leave with their list');
+  await p.click('.pn-toast button'); await p.waitForTimeout(250);
+  ok((await names(p)).join() === 'Alice,Bob,Chloé' && (await summary(p)) === 'Pondérées', 'Undo brings the list back with its chances', await summary(p));
+  await p.click('.pn-tools .is-clear'); await p.waitForTimeout(200);
+  await p.fill('.pn-field', 'Dana 40 %\nEli\nFlo'); await p.waitForTimeout(350);
+  ok((await p.locator('.pn-link').count()) === 1 && (await names(p))[0] === 'Dana 40 %', 'typed by hand: nothing changes by itself, a link offers it', await p.locator('.pn-link').first().textContent().catch(() => ''));
+  await p.click('.pn-link'); await p.waitForTimeout(300);
+  ok((await names(p)).join() === 'Dana,Eli,Flo' && (await summary(p)) === 'Pondérées', 'one click: 40 % for Dana, the rest shared', `${(await names(p)).join()} ${await chances()}`);
+
+  await setList(p, ['Uma', 'Vic', 'Wes', 'Xia']);
+  await p.click('.ws-launch-desk .btn-launch');
+  // the wheel stops, then the ticket a beat later (never at the same instant, never a second)
+  const beat = await p.evaluate(() => new Promise((res) => {
+    // the wheel is a canvas: a line of its pixels tells when it last moved
+    const c = [...document.querySelectorAll('.wheel-box canvas')].sort((x, y) => y.width - x.width)[0];
+    const g = c?.getContext('2d'); let last = '', still = 0, rest = 0; const t0 = performance.now();
+    const tick = (t) => {
+      const d = g ? g.getImageData(0, Math.round(c.height * 0.3), c.width, 1).data : []; let h = 0;
+      for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) >>> 0;
+      // (the winner's slice changes again as the ticket comes: the rest before that counts)
+      if (String(h) !== last) { last = String(h); rest = t - still; still = t; }
+      if (document.querySelector('.ws-result .ticket-name')) return res(g ? Math.round(Math.max(rest, t - still)) : -1);
+      if (t - t0 > 15000) return res(-1);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
+  ok(beat >= 250 && beat <= 900, 'the ticket comes a beat after the wheel stops', `${beat} ms`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await setList(p, ['Rouge', 'Vert', 'Bleu']);
+  await p.reload({ waitUntil: 'load' }); await p.waitForSelector('.pn-field'); await p.waitForTimeout(900);
+  const lists = await p.evaluate(() => [...document.querySelectorAll('.pn-examples.is-lists .pn-lists button')].map((b) => b.textContent.trim()));
+  ok(lists.length >= 1 && lists.length <= 3 && lists.some((l) => /^Uma/.test(l)), 'back on the page: the last lists, by name', lists.join(' | '));
+  await p.locator('.pn-lists button', { hasText: 'Uma' }).click(); await p.waitForTimeout(300);
+  ok((await names(p)).join() === 'Uma,Vic,Wes,Xia', 'one click brings one back', (await names(p)).join());
+  await p.click('.is-forget'); await p.waitForTimeout(250);
+  ok(!(await visible(p, '.pn-lists')) && !(await p.evaluate(() => localStorage.getItem('rwp:home-lists') ?? '').then((v) => /Uma/.test(v))), 'Forget erases them from the device');
+
+  await p.locator('.fair-test').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+  const before = await p.evaluate(() => [...document.querySelectorAll('.ft-name')].map((e) => e.textContent).join());
+  ok(before === 'Uma,Vic,Wes,Xia', 'the test shows the visitor\'s own list', before);
+  await p.click('.ft-go'); await p.waitForSelector('.fair-test.is-done', { timeout: 8000 }).catch(() => {});
+  const shares = await p.evaluate(() => [...document.querySelectorAll('.ft-pct')].map((e) => parseFloat(e.textContent.replace(',', '.'))));
+  ok(shares.length === 4 && Math.abs(shares.reduce((a, b) => a + b, 0) - 100) < 0.3 && shares.every((x) => x > 22 && x < 28) && new Set(shares).size > 1, '10,000 draws: four shares close to 25 %, none written in advance', shares.join(' '));
+  await ctx.close();
 }
 
 // ── phone ───────────────────────────────────────────────────────────────────

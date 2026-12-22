@@ -1,0 +1,282 @@
+{
+  "/": {
+    "words": 65,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.4,
+    "faint": 0
+  },
+  "/tirage-au-sort": {
+    "words": 67,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 8,
+    "faint": 0
+  },
+  "/sorteo-online": {
+    "words": 66,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 7,
+    "faint": 0
+  },
+  "/sorteio-online": {
+    "words": 65,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.9,
+    "faint": 0
+  },
+  "/zufallsgenerator": {
+    "words": 58,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 7,
+    "faint": 0
+  },
+  "/sorteggio-online": {
+    "words": 65,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.8,
+    "faint": 0
+  },
+  "/ja": {
+    "words": 85,
+    "controls": 28,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6,
+    "faint": 0
+  },
+  "/ko": {
+    "words": 56,
+    "controls": 28,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.9,
+    "faint": 0
+  },
+  "/zh": {
+    "words": 67,
+    "controls": 26,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.4,
+    "faint": 0
+  },
+  "/ru": {
+    "words": 60,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.6,
+    "faint": 0
+  },
+  "/pl": {
+    "words": 60,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.2,
+    "faint": 0
+  },
+  "/tr": {
+    "words": 58,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6,
+    "faint": 0
+  },
+  "/nl": {
+    "words": 64,
+    "controls": 29,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.1,
+    "faint": 0
+  },
+  "/id": {
+    "words": 58,
+    "controls": 28,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.2,
+    "faint": 0
+  },
+  "/vi": {
+    "words": 83,
+    "controls": 28,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.1,
+    "faint": 0
+  },
+  "/ar": {
+    "words": 55,
+    "controls": 26,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.4,
+    "faint": 0
+  },
+  "/th": {
+    "words": 82,
+    "controls": 26,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.5,
+    "faint": 0
+  },
+  "/hi": {
+    "words": 66,
+    "controls": 26,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.3,
+    "faint": 0
+  },
+  "/uk": {
+    "words": 57,
+    "controls": 27,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6,
+    "faint": 0
+  },
+  "/sv": {
+    "words": 57,
+    "controls": 27,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.8,
+    "faint": 0
+  },
+  "/cs": {
+    "words": 57,
+    "controls": 27,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.9,
+    "faint": 0
+  },
+  "/ro": {
+    "words": 59,
+    "controls": 27,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.8,
+    "faint": 0
+  },
+  "/tirage-au-sort-pondere": {
+    "words": 106,
+    "controls": 45,
+    "solid": 1,
+    "small": 81,
+    "long": 4,
+    "sizes": 10,
+    "screens": 11.9,
+    "faint": 0
+  },
+  "/weighted-random-picker": {
+    "words": 101,
+    "controls": 45,
+    "solid": 1,
+    "small": 85,
+    "long": 16,
+    "sizes": 10,
+    "screens": 13.6,
+    "faint": 0
+  },
+  "/yes-no-wheel": {
+    "words": 74,
+    "controls": 19,
+    "solid": 1,
+    "small": 77,
+    "long": 3,
+    "sizes": 10,
+    "screens": 7.3,
+    "faint": 0
+  },
+  "/wheel-of-names": {
+    "words": 95,
+    "controls": 32,
+    "solid": 1,
+    "small": 88,
+    "long": 4,
+    "sizes": 10,
+    "screens": 11.2,
+    "faint": 0
+  },
+  "/instagram-giveaway-picker": {
+    "words": 167,
+    "controls": 37,
+    "solid": 1,
+    "small": 96,
+    "long": 4,
+    "sizes": 11,
+    "screens": 9.8,
+    "faint": 0
+  },
+  "/secret-santa-generator": {
+    "words": 102,
+    "controls": 22,
+    "solid": 1,
+    "small": 81,
+    "long": 5,
+    "sizes": 16,
+    "screens": 24.6,
+    "faint": 0
+  }
+}

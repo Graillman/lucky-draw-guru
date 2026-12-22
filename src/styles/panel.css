@@ -406,6 +406,7 @@
 }
 @container ws-panel (max-width: 280px) {
   .pn-import svg { display: none; }
+  .pn-tabs > button { font-size: 0.875rem; }
   .pn-examples:not(.is-lists) button { padding-inline: 0.625rem; }
 }
 @container ws-panel (max-width: 266px) {
