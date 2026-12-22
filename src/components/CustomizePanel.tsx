@@ -9,6 +9,8 @@ import { lookWords } from "@/i18n/lookWords";
 export interface CustomizeConfig {
   // During spin
   spinDuration: number;       // seconds: 3–15
+  /** The visitor set the length: every spin keeps it (left out: the home shortens the spins of a series). */
+  spinDurationSet?: boolean;
   spinSoundEnabled: boolean;
   spinSoundVolume: number;    // 0–100
   tickSound: string;          // sound style key
@@ -428,7 +430,7 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
                 label={t.customizeSpinDuration}
                 value={config.spinDuration}
                 min={3} max={30}
-                onChange={v => set("spinDuration", v)}
+                onChange={v => onChange({ ...config, spinDuration: v, spinDurationSet: true })}
                 left="3s" right="30s"
               />
             </div>

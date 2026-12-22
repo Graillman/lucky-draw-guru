@@ -12,7 +12,7 @@
 //   controls   links, buttons and fields on that screen
 //   solid      large filled buttons on that screen
 //   small      controls under 44 px on a phone (390 x 844), inline links left out
-//   long       paragraphs of more than three lines on a computer
+//   long       paragraphs of more than three lines on a computer (what is folded is not counted)
 //   sizes      different text sizes on a computer
 //   screens    screens to scroll on a phone
 //   faint      texts under the contrast WCAG asks for, on plain backgrounds
@@ -36,7 +36,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || (f
 
 /** Runs in the page. */
 function measure() {
-  const vis = (e) => { const cs = getComputedStyle(e), q = e.getBoundingClientRect(); return q.width > 1 && q.height > 1 && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && !e.closest('[hidden], .sr-only, [aria-hidden="true"]'); };
+  // (a closed <details> keeps a box for what it hides: only checkVisibility() tells)
+  const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.height > 1 && q.right > 0 && q.bottom + scrollY > 0 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && Number(getComputedStyle(e).opacity) > 0.05 && !e.closest('[hidden], .sr-only, #skip-link, [aria-hidden="true"]'); };
   const first = (e) => { const q = e.getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
   const rgb = (c) => { const m = c?.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
   const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -76,7 +77,8 @@ function measure() {
       return first(e) && c && c.a > 0.9 && e.getBoundingClientRect().height >= 36 && (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 90 || Math.max(c.r, c.g, c.b) < 70) && !e.closest('header, nav');
     }).length,
     small: controls.filter((e) => !(e.tagName === 'A' && getComputedStyle(e).display === 'inline')).filter((e) => { const q = box(e); return Math.min(q.width, q.height) < 43.5; }).length,
-    long: [...main.querySelectorAll('p, li, dd')].filter((e) => vis(e) && e.textContent.trim().length > 80 && !first(e) && lines(e) > 3).length,
+    // (an item that holds a title and a text is not a paragraph: its text is counted)
+    long: [...main.querySelectorAll('p, dd, li:not(:has(p, h2, h3, h4, details, ul, ol, div))')].filter((e) => vis(e) && e.textContent.trim().length > 80 && !first(e) && lines(e) > 3).length,
     sizes: new Set(texts.map(([, e]) => Math.round(parseFloat(getComputedStyle(e).fontSize) * 2) / 2)).size,
     screens: Math.round((document.documentElement.scrollHeight / innerHeight) * 10) / 10,
     faint,

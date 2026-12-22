@@ -324,6 +324,13 @@ interface SpinningWheelProps {
    */
   skipToken?: number;
   /**
+   * How the wheel slows down. "coast" (left out): the curve every wheel of the
+   * site was given first. "friction": a real wheel's brake, with a flapper that
+   * bends on the last pins, so that a second before the end another name can
+   * still come (see frictionSpin).
+   */
+  drive?: "coast" | "friction";
+  /**
    * The brass pins become handles: pulling one along the rim gives one slice
    * what it takes from its neighbour. Called when the pin is let go, with a
    * share per participant (percent, 100 in all). Left out: pins are pins.
@@ -1335,6 +1342,56 @@ function withWindup(ease: (x: number) => number, a: number): (x: number) => numb
   };
 }
 const REDUCED_SPIN_TURNS = 1;
+
+/**
+ * The spin of a real wheel (drive="friction"). Suspense is how much the next
+ * moment can still change what we believe (Ely, Frankel & Kamenica, "Suspense
+ * and Surprise", 2015): it lives in the last pins, not in the length of the
+ * spin. The first curve crept inside the winning slice for its whole last
+ * second: with 8 names, one spin in two was already settled by then.
+ *
+ * Here the speed falls as on an axle, w' = -(a + b w): the air (b) takes the
+ * first turns, the axle (a) stops the wheel for good. `brake` is a, in turns
+ * per second squared: a second before the end the wheel still has a/2 of a turn
+ * to go. It is set from the number of slices so that this is about 0.8 slice
+ * (4 in 5 spins still open), within what looks natural.
+ * Returns the share of the way done at the share x of the time.
+ */
+function frictionSpin(seconds: number, turns: number, slices: number): (x: number) => number {
+  const brake = Math.min(Math.max(1.6 / Math.max(1, slices), 0.14), 0.3, (1.8 * turns) / (seconds * seconds));
+  // the share of the air (r = b w0 / a) that gives this brake: a falls as r grows
+  const shape = (r: number) => {
+    const b = Math.log(1 + r) / seconds;
+    const w0 = turns / (1 / b - seconds / r);
+    return { b, w0, a: (b * w0) / r };
+  };
+  let lo = 0.01;
+  let hi = 400;
+  for (let i = 0; i < 50; i++) {
+    const mid = Math.sqrt(lo * hi);
+    if (shape(mid).a > brake) lo = mid;
+    else hi = mid;
+  }
+  const { a, b, w0 } = shape(Math.sqrt(lo * hi));
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const t = x * seconds;
+    return Math.min(1, (((w0 + a / b) * (1 - Math.exp(-b * t))) / b - (a * t) / b) / turns);
+  };
+}
+
+// The flapper on the last pins, in radians of the wheel. Its arm is 6.4 % of the
+// wheel's diameter and its tip stands on the ring of pins (47 % from the centre):
+// a pin meets it a little before the pointer's line (PIN_MEETS), drags it down to
+// 24 degrees, then slips past (PIN_SLIPS) and the tongue springs back.
+const PIN_MEETS = 0.0157;
+const PIN_SLIPS = 0.0556;
+const ARM_PER_RADIAN = 0.47 / 0.0642;
+/** Slower than this (radians per second), the eye can follow the tongue pin by pin. */
+const FOLLOW_UNDER = 1.92;
+/** What the bent tongue holds the wheel back by, at most: it catches up as the pin slips. */
+const PIN_HOLD = 0.0157;
 const GENTLE_EASE_OUT = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.sin((x * Math.PI) / 2));
 
 export function SpinningWheel({
@@ -1343,7 +1400,7 @@ export function SpinningWheel({
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
   centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin, onWeigh,
-  invite, skipToken,
+  invite, skipToken, drive = 'coast',
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
@@ -1486,6 +1543,27 @@ export function SpinningWheel({
     el.animate(
       [{ transform: 'rotate(-19deg)' }, { transform: 'rotate(4deg)', offset: 0.62 }, { transform: 'rotate(0deg)' }],
       { duration: 180, easing: 'ease-out' },
+    );
+  };
+  /** The tongue resting on a pin: its angle follows the pin's (degrees, 0: at rest). */
+  const armRef = useRef(0);
+  const holdPointer = (degrees: number) => {
+    const el = pointerRef.current;
+    if (!el || armRef.current === degrees) return;
+    if (armRef.current === 0) el.getAnimations?.().forEach((a) => a.cancel());
+    armRef.current = degrees;
+    el.style.transform = degrees ? `rotate(${(-degrees).toFixed(2)}deg)` : '';
+  };
+  /** The pin slips past: the tongue springs back from where it was bent. */
+  const releasePointer = () => {
+    const el = pointerRef.current;
+    const from = armRef.current;
+    holdPointer(0);
+    if (!el || from < 2 || typeof el.animate !== 'function') return;
+    lastKickRef.current = performance.now();
+    el.animate(
+      [{ transform: `rotate(${-from}deg)` }, { transform: `rotate(${from * 0.34}deg)`, offset: 0.36 }, { transform: `rotate(${-from * 0.14}deg)`, offset: 0.68 }, { transform: 'rotate(0deg)' }],
+      { duration: 260, easing: 'ease-out' },
     );
   };
   // Drawn at the size it is shown (the canvas fills the wrapper), in steps of
@@ -2041,7 +2119,9 @@ export function SpinningWheel({
     // Reduced motion: one short, gentle turn instead of the long spin.
     const reduce = reducedMotion();
     const currentRotation = rotationRef.current;
-    const spins = reduce ? REDUCED_SPIN_TURNS : 10 + cryptoRandom() * 5;
+    const real = drive === 'friction' && !reduce && spinDuration > 0;
+    // (a little more than a turn per second: the names stay names, not a blur)
+    const spins = reduce ? REDUCED_SPIN_TURNS : real ? Math.max(3, spinDuration * 1.15 + cryptoRandom() - 0.5) : 10 + cryptoRandom() * 5;
     let randomAngle = cryptoRandom() * Math.PI * 2;
     // A result drawn beforehand: stop somewhere inside its slice (never on an
     // edge), after the same number of turns as any other spin.
@@ -2055,7 +2135,7 @@ export function SpinningWheel({
       const afterTurns = (((currentRotation + spins * TWO_PI) % TWO_PI) + TWO_PI) % TWO_PI;
       randomAngle = (((wantedMod - afterTurns) % TWO_PI) + TWO_PI) % TWO_PI;
     }
-    const totalRotation = spins * Math.PI * 2 + randomAngle;
+    let totalRotation = spins * Math.PI * 2 + randomAngle;
     const finalRotation = currentRotation + totalRotation;
 
     const finalRotMod = ((finalRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -2067,6 +2147,15 @@ export function SpinningWheel({
       if (pointerInWheelSpace >= segs[i].startAngle && pointerInWheelSpace < segs[i].endAngle) {
         winnerIndex = i; break;
       }
+    }
+
+    // The winner is drawn. A real tongue never rests bent under a pin that has just
+    // passed: it slips, and the wheel ends a hair further, in the same slice.
+    if (real && !target) {
+      const won = segs[winnerIndex];
+      const past = won.endAngle - pointerInWheelSpace;
+      const clear = PIN_SLIPS * 1.06;
+      if (past >= 0 && past < clear && won.endAngle - won.startAngle > clear * 2.4) totalRotation += clear - past;
     }
 
     let winners = [segs[winnerIndex].pseudo];
@@ -2100,15 +2189,54 @@ export function SpinningWheel({
     // deceleration as the wheel coasts toward the winning slice. Matches
     // the `transition` declared on the SVG <g> in the zip prototype.
     // About 0.3 s of push before the long coast.
-    const ease = reduce ? GENTLE_EASE_OUT : withWindup(ED_SPIN_EASING, Math.min(0.12, 320 / Math.max(1, duration)));
+    const ease = reduce ? GENTLE_EASE_OUT : withWindup(real ? frictionSpin(spinDuration, totalRotation / (Math.PI * 2), segs.length) : ED_SPIN_EASING, Math.min(0.12, 320 / Math.max(1, duration)));
     const startRotation = currentRotation;
+    // the last frame's angle and time, for the speed; the slice whose pin the tongue is on
+    let seen = { rotation: startRotation, at: startTimeRef.current };
+    let bent = -1;
+    holdPointer(0);
 
     const animate = () => {
       const elapsed = Date.now() - startTimeRef.current;
       const progress = duration > 0 ? Math.min(elapsed / duration, 1) : 1;
       const easeOut = ease(progress);
 
-      const newRotation = startRotation + totalRotation * easeOut;
+      let newRotation = startRotation + totalRotation * easeOut;
+      // The last pins of a real wheel, slow enough to be followed one by one: the
+      // tongue bends under the pin and holds the wheel back a hair, then slips.
+      let onPin = false;
+      if (real) {
+        const now = Date.now();
+        const speed = (newRotation - seen.rotation) / Math.max(1, now - seen.at) * 1000;
+        seen = { rotation: newRotation, at: now };
+        const at = ((Math.PI / 2 - newRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const here = segs.findIndex((sg) => at >= sg.startAngle && at < sg.endAngle);
+        const slice = segs[here];
+        if (slice && progress > 0.4 && progress < 1 && speed < FOLLOW_UNDER && segs.length > 1 && slice.endAngle - slice.startAngle > PIN_SLIPS * 2.4) {
+          onPin = true;
+          // how far the pin that comes, or the one that has just come, is past the pointer's line
+          const passed = slice.endAngle - at;
+          const coming = at - slice.startAngle;
+          const past = coming < PIN_MEETS ? -coming : passed;
+          const slow = Math.min(1, (FOLLOW_UNDER - speed) / (FOLLOW_UNDER * 0.6));
+          const hold = PIN_HOLD * slow;
+          const pin = past < 0 ? here : (here + 1) % segs.length;
+          if (past < PIN_SLIPS + hold) {
+            const share = (past + PIN_MEETS) / (PIN_SLIPS + hold + PIN_MEETS);
+            newRotation -= hold * share * share;
+            bent = pin;
+            holdPointer(Math.atan((past + PIN_MEETS - hold * share * share) * ARM_PER_RADIAN) * (180 / Math.PI));
+          } else {
+            newRotation -= hold * Math.exp(-(past - PIN_SLIPS - hold) / 0.012);
+            if (bent >= 0) {
+              bent = -1;
+              releasePointer();
+              hapticTick();
+              onTickRef.current?.();
+            }
+          }
+        }
+      }
       rotationRef.current = newRotation;
       // Bypass React state during the spin — draw directly to canvas via the ref.
       // This avoids 60fps full component re-renders + 60fps full canvas redraws
@@ -2129,11 +2257,16 @@ export function SpinningWheel({
         if (currentSeg !== lastTickSegmentRef.current) {
           const first = lastTickSegmentRef.current === -1;
           lastTickSegmentRef.current = currentSeg;
-          if (!first && segs.length > 1) {
-            kickPointer();
-            hapticTick(); // a light tap on phones, as each peg hits the flapper
+          // (a pin the tongue is resting on clicks when it slips, above)
+          if (!onPin) {
+            if (!first && segs.length > 1) {
+              bent = -1;
+              holdPointer(0);
+              kickPointer();
+              hapticTick(); // a light tap on phones, as each peg hits the flapper
+            }
+            onTickRef.current?.();
           }
-          onTickRef.current?.();
           onPointerColorRef.current?.(segs[currentSeg]?.color ?? '#ffffff');
         }
       }
@@ -2148,10 +2281,19 @@ export function SpinningWheel({
       // paint the final angle so the wheel rests exactly on the winner.
       animationRef.current = undefined;
       animatingRef.current = false;
+      // The tongue at rest: straight, or leaning on the pin that was about to come.
+      if (bent >= 0) {
+        const at = ((Math.PI / 2 - newRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const coming = at - (segs.find((sg) => at >= sg.startAngle && at < sg.endAngle)?.startAngle ?? 0);
+        if (coming < PIN_MEETS) holdPointer(Math.atan((PIN_MEETS - coming) * ARM_PER_RADIAN) * (180 / Math.PI));
+        else releasePointer();
+      }
       drawRef.current?.(newRotation);
       setRotation(newRotation);
       setIsAnimating(false);
-      hapticWin();
+      // (with the real brake the page brings the ticket a moment later, and the double tap with it)
+      if (drive === 'friction') hapticTick();
+      else hapticWin();
       onCompleteRef.current(winners, winColor, { slices: segs, index: winnerIndex, rotation: newRotation, percent: showPercent });
       celebrate(winnerIndex);
     };
@@ -2173,6 +2315,8 @@ export function SpinningWheel({
 
   // The page has taken the shares it was given: the wheel reads them from it again.
   useEffect(() => { setLive(null); }, [participants]);
+  // Other slices, other pins: the tongue has nothing left to lean on.
+  useEffect(() => { if (!animatingRef.current) holdPointer(0); }, [segments]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (participants.length === 0) return null;
 

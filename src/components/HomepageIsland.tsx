@@ -15,7 +15,7 @@ import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStoragePar
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
-import { useCustomizeConfig, CustomizePanel } from "@/components/CustomizePanel";
+import { useCustomizeConfig, CustomizePanel, DEFAULT_CONFIG } from "@/components/CustomizePanel";
 import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
 import AdRail from "@/components/AdRail";
@@ -26,6 +26,7 @@ import ShareDialog from "@/components/share/ShareDialog";
 import { useWheelVideo } from "@/components/share/VideoAct";
 import { useSpinShortcut } from "@/hooks/useSpinShortcut";
 import { speakName } from "@/lib/speak";
+import { hapticWin } from "@/lib/haptics";
 import { shareWords } from "@/i18n/share";
 import { resultWords, resultsCsv } from "@/i18n/resultWords";
 import { worldNameEntries, WORLD_NAME_LISTS, OLD_EXAMPLE_NAMES } from "@/i18n/worldNames";
@@ -138,6 +139,13 @@ const ELIM_PAGE_LIST = listKey("elimination");
 const ELIM_AUTO_MS = 2600;
 /** "More options" left open on this device. */
 const MORE_KEY = "rwp:home-more";
+/** The first spin of a list takes its time; those that follow it (the next winner, once more) go
+ *  faster. A length chosen in the settings is always kept. Seconds. */
+const NEXT_SPIN_S = 4.5;
+/** A list left alone this long (or changed) is a new draw: it gets the long spin again. */
+const NEW_DRAW_MS = 120_000;
+/** The wheel has stopped: its winner is read on it before the ticket comes over it. */
+const TICKET_BEAT_MS = 480;
 /** A press on Skip this soon after the spin began is the second click of a double click on the launch button: ignored. */
 const SKIP_GUARD_MS = 700;
 /** The section under the tool that explains the draw (an id on the page's band), where the home has no method page in its language. */
@@ -338,7 +346,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   useEffect(() => () => musicStop.current?.(), []);
   // While a wheel turns (or the x10… draws are computed) the lists and the
   // options are locked: a list changed under a spinning wheel would stop it.
-  const busy = anySpinning || isCalculating;
+  // `landing`: the wheel has just stopped, its winner is read on it, the ticket is about to come.
+  const [landing, setLanding] = useState(false);
+  const busy = anySpinning || isCalculating || landing;
   const busyRef = useRef(busy);
   busyRef.current = busy;
 
@@ -655,27 +665,54 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // on the result it drew when it began (SpinningWheel, Roulette: skipToken).
   const spinStartRef = useRef(0);
   const [skipToken, setSkipToken] = useState(0);
+  const skippedRef = useRef(false);
+  const showTicketRef = useRef<(() => void) | null>(null);
   const skipSpin = useCallback(() => {
+    if (showTicketRef.current) { showTicketRef.current(); return; }
     if (Date.now() - spinStartRef.current < SKIP_GUARD_MS) return;
+    skippedRef.current = true;
     setSkipToken((k) => k + 1);
   }, []);
   const entriesRef = useRef<(idx: number) => number>(() => 0);
   entriesRef.current = (idx) => wheelEntries(idx).length;
+  // The length of the spin that starts: the one chosen in the settings; else the
+  // full spin for a new draw, a shorter one for the next of a series (the same
+  // names, or the same without those already drawn, a moment later).
+  const [spinSeconds, setSpinSeconds] = useState(customizeConfig.spinDuration);
+  const lastDrawRef = useRef<{ names: Set<string>; at: number } | null>(null);
+  const spinLengthRef = useRef<(idx: number) => number>(() => DEFAULT_CONFIG.spinDuration);
+  spinLengthRef.current = (idx) => {
+    const own = customizeConfig.spinDurationSet || customizeConfig.spinDuration !== DEFAULT_CONFIG.spinDuration;
+    const last = lastDrawRef.current;
+    if (own || !last || Date.now() - last.at > NEW_DRAW_MS) return customizeConfig.spinDuration;
+    return wheelEntries(idx).every((p) => last.names.has(p.pseudo)) ? NEXT_SPIN_S : customizeConfig.spinDuration;
+  };
   const launchAfterScroll = useCallback((idx: number, wait: number) => {
+    // The press shows at once (an attribute the stylesheet reads, no render), then
+    // the wheel gets ready: under a tenth of a second an answer feels immediate, and
+    // on a slow phone the first turn takes longer than that to prepare.
+    const tool = stageRef.current?.parentElement;
+    tool?.setAttribute("data-launching", "");
     const start = () => {
       pendingLaunchRef.current = false;
+      tool?.removeAttribute("data-launching");
       if (entriesRef.current(idx) < 2) return;
       spinStartRef.current = Date.now();
+      setSpinSeconds(spinLengthRef.current(idx));
       setWheelIsSpinning(prev => { const a = [...prev]; a[idx] = true; return a; });
     };
-    if (!wait) { start(); return; }
     pendingLaunchRef.current = true;
-    window.setTimeout(start, wait);
+    if (wait) { window.setTimeout(start, wait); return; }
+    // after the next paint (or soon, in a tab that paints nothing)
+    let late = 0;
+    const once = () => { window.clearTimeout(late); if (pendingLaunchRef.current) start(); };
+    late = window.setTimeout(once, 90);
+    window.requestAnimationFrame(() => window.setTimeout(once, 0));
   }, []);
 
   // Spin a specific wheel (never one with fewer than 2 entries)
   const handleWheelSpin = useCallback((idx: number) => {
-    if (pendingLaunchRef.current || wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
+    if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
     // (with several wheels the one whose hub was pressed is in view: the page stays put)
     launchAfterScroll(idx, totalWheels === 1 ? scrollToStage() : 0);
   }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels, launchAfterScroll]);
@@ -709,7 +746,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     });
   }, []);
 
-  // Show modal only when ALL spinning wheels have finished
+  // The result, once ALL the wheels have stopped. The wheel first: the slice under
+  // the pointer lights up and its name is read there, for half a second (what is
+  // drawn is seen on the wheel before a ticket says it). Then everything at once:
+  // the ticket in the slice's colour, the sound, the tap in the hand, the confetti.
+  // People keep the strongest moment and the end (Kahneman's peak-end rule), and
+  // what follows the gesture is what counts (arXiv 2610.08681, 2026): the spin
+  // stays sober, the arrival gets the care.
   useEffect(() => {
     if (wheelIsSpinning.some(Boolean)) return;
     if (pendingWinnersRef.current.size === 0) return;
@@ -718,6 +761,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const allWinners = entries.flatMap(([, names]) => names);
     // (read now: the list of results is updated after the ref has been emptied)
     const sliceColor = winColorRef.current;
+    const stop = winStopRef.current;
+    winColorRef.current = undefined;
+    winStopRef.current = undefined;
     const removal = entries.flatMap(([idx, names]) => names.map(name => ({ wheelIdx: idx, name })));
     pendingWinnersRef.current.clear();
 
@@ -726,62 +772,67 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     // not lines: a name written on two lines leaves with both, and a wheel
     // that only repeats one name has nobody to eliminate.)
     const here = new Set(participants.map(p => p.pseudo));
-    if (elimOn && totalWheels === 1 && allWinners.length === 1 && here.size >= 2) {
-      const name = allWinners[0];
-      const { next, taken } = takeOut(participants, [name]);
-      // A name typed back in the list was no longer out (it may be the one that leaves now).
-      const out = [...elimOut.filter(e => !here.has(e.pseudo)), ...taken];
-      const left = here.size - 1;
-      const last = left === 1;
-      setElimOut(out);
-      setParticipants(next);
-      setElimTicket({ out: name, left, ranking: last ? [next[0].pseudo, ...namesOut(next, out).reverse()] : null });
-      setElimHold(false);
-      setElimAt(last ? new Date() : null);
-      // Said in a region that stays in the page: the ticket's own is inserted already filled
-      // and, when the wheel goes on by itself, removed a moment later.
-      setElimSaid(last ? "" : `${el.out}${el.colon}${name}. ${el.left(left)}`);
-      setWinners([last ? next[0].pseudo : name]);
-      setWinnersForRemoval([]);
+    const leaving = elimOn && totalWheels === 1 && allWinners.length === 1 && here.size >= 2;
+    const survivor = leaving && here.size === 2 ? participants.find(p => p.pseudo !== allWinners[0])?.pseudo : undefined;
+    const said = survivor ?? allWinners.join(", ");
+    // (the names of this draw: the next one with the same list is one of a series)
+    const drawnFrom = new Set(entries.flatMap(([idx]) => wheelEntries(idx).map(p => p.pseudo)));
+    const among = entriesCountRef.current;
+    const at = new Date();
+    videoDoneRef.current(said, sliceColor);
+
+    let beat = 0;
+    const arrive = () => {
+      window.clearTimeout(beat);
+      showTicketRef.current = null;
+      setLanding(false);
+      lastDrawRef.current = { names: drawnFrom, at: Date.now() };
+      if (leaving) {
+        const name = allWinners[0];
+        const { next, taken } = takeOut(participants, [name]);
+        // A name typed back in the list was no longer out (it may be the one that leaves now).
+        const out = [...elimOut.filter(e => !here.has(e.pseudo)), ...taken];
+        const left = here.size - 1;
+        setElimOut(out);
+        setParticipants(next);
+        setElimTicket({ out: name, left, ranking: survivor ? [survivor, ...namesOut(next, out).reverse()] : null });
+        setElimHold(false);
+        setElimAt(survivor ? at : null);
+        // Said in a region that stays in the page: the ticket's own is inserted already filled
+        // and, when the wheel goes on by itself, removed a moment later.
+        setElimSaid(survivor ? "" : `${el.out}${el.colon}${name}. ${el.left(left)}`);
+      }
+      setWinners(survivor ? [survivor] : allWinners);
+      setWinnersForRemoval(leaving ? [] : removal);
       setSpinCount(increment());
-      setHistory(prev => [{ names: [name], at: Date.now(), color: sliceColor }, ...prev].slice(0, 20));
+      setHistory(prev => [{ names: allWinners, at: at.getTime(), color: sliceColor }, ...prev].slice(0, 20));
       setDrawCount(n => n + 1);
-      setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
-      videoDoneRef.current(last ? next[0].pseudo : name, winColorRef.current);
-      if (customizeConfig.speakWinner) speakName(last ? next[0].pseudo : name, language);
-      setWinColor(winColorRef.current);
-      winColorRef.current = undefined;
-      setWinStop(winStopRef.current);
-      winStopRef.current = undefined;
+      setDrawStamp({ at, entries: among });
+      if (customizeConfig.speakWinner) speakName(said, language);
+      setWinColor(sliceColor);
+      setWinStop(stop);
       setShowWinnerModal(true);
       // The celebration is for the winner; a name that leaves gets a quiet ticket.
-      if (last) {
-        if (customizeConfig.launchConfetti) setShowConfetti(true);
-        if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
-      }
-      return;
-    }
+      if (leaving && !survivor) return;
+      hapticWin();
+      if (customizeConfig.launchConfetti) setShowConfetti(true);
+      if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
+    };
 
-    setWinners(allWinners);
-    setWinnersForRemoval(removal);
-    setSpinCount(increment());
-    setHistory(prev => [{ names: allWinners, at: Date.now(), color: sliceColor }, ...prev].slice(0, 20));
-    setDrawCount(n => n + 1);
-    setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
-    videoDoneRef.current(allWinners.join(", "), winColorRef.current);
-    if (customizeConfig.speakWinner) speakName(allWinners.join(", "), language);
-    setWinColor(winColorRef.current);
-    winColorRef.current = undefined;
-    setWinStop(winStopRef.current);
-    winStopRef.current = undefined;
-    setShowWinnerModal(true);
-    if (customizeConfig.launchConfetti) setShowConfetti(true);
-    if (soundOn && customizeConfig.resultSoundEnabled) playWin(customizeConfig.winSound, customizeConfig.resultSoundVolume / 100);
+    // (at once when the spin was skipped, or with reduced motion: nothing lights up then)
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = skippedRef.current || calm ? 0 : leaving && elimAuto ? TICKET_BEAT_MS / 2 : TICKET_BEAT_MS;
+    skippedRef.current = false;
+    if (!wait) { arrive(); return; }
+    setLanding(true);
+    showTicketRef.current = arrive;
+    beat = window.setTimeout(arrive, wait);
+    return () => window.clearTimeout(beat);
   }, [wheelIsSpinning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Primary wheel draw (button below wheel)
   const handleDraw = useCallback(() => {
-    if (pendingLaunchRef.current || wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
+    if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
     launchAfterScroll(0, totalWheels === 1 ? scrollToStage() : 0);
   }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels, launchAfterScroll]);
 
@@ -1067,7 +1118,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // While a wheel turns, the launch button is Skip (not while a video of the
   // spin is being filmed: it would end before the wheel stops).
-  const onSkip = anySpinning && !video.recording ? skipSpin : undefined;
+  const onSkip = (anySpinning || landing) && !video.recording ? skipSpin : undefined;
   // The x10… draws count results, which means nothing when each draw removes a
   // name; the roulette has its own number of winners.
   const multiOn = multiplier > 1 && !elim && !roulette;
@@ -1284,7 +1335,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
                   size={wheelSize}
                   displaySize={totalWheels > 1 ? `min(calc((88cqw - ${(totalWheels - 1) * 1.75}rem) / ${totalWheels}), calc(100svh - 260px))` : undefined}
-                  spinDuration={customizeConfig.spinDuration}
+                  spinDuration={spinSeconds}
+                  drive="friction"
                   clickToSpinLabel={t.clickToSpin}
                   clickToSpinSub={t.clickToSpinSub}
                   keysHint
