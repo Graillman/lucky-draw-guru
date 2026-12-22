@@ -1,37 +1,38 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=twin,links,flow,phone] [--langs=fr,en,de,ru,ar,ja]
+//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,phone] [--langs=fr,en,de,ru,ar,ja]
 //        [--sizes=1470x830,1440x900,1366x768,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
 // Needs Playwright and Chrome (set PLAYWRIGHT to the module's path if it is
 // not installed in the project). Three parts:
-//  twin   the board (left of the wheel) and the panel (right of it) are twins
-//         on a computer's first screen: the same top and bottom, heads of the
-//         same height, the lines over their feet at one height, each card the
-//         mirror of the other about the wheel's axis. Measured in every
-//         language and window size asked; prints a table.
+//  frame  the first screen on a computer: the wheel dead centre between the
+//         two columns and between the bar and the bottom of the window; the
+//         panel inside the window; the ad's column (shown with ?pub=demo) at
+//         least 120 px from the wheel, inside the window; nothing wider than
+//         the page. In every language and window size asked; prints a table.
 //  flow   the panel itself, in French at 1470x830: names typed and pasted
 //         (new lines, commas, semicolons, tabs); Shuffle; Sort (A to Z, then
 //         Z to A); Clear, then Undo (no confirm window); the switch "remove
 //         the winner after each draw" over three spins; every option behind
 //         "More options" and the summary on the closed group; a second wheel;
 //         ten draws at once; Import opens the file chooser; the six tiles; Skip
-//         during a spin; the keyboard path through the panel; no tab left.
+//         during a spin; the keyboard path through the panel; the first click
+//         in the example list; the results' tab, which comes with the first
+//         result; a pin of the wheel pulled, and the way back to equal chances.
 //  links  the link of the line of trust, on the 22 homes and the 6 elimination
 //         pages: the method page in English, the page's own section on the
 //         draw in the other languages (its id exists).
-//  phone  390x844 with touch: no tab; the results come under the list after a
-//         draw and stay reachable; the launch button and the tiles under the
-//         wheel; targets of 44 px.
+//  phone  390x844 with touch: the list on the first screen, the tiles under it;
+//         the results in their tab after a draw; targets of 44 px.
 // Exit code 1 when a check fails.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'twin,links,flow,phone').split(',');
+const only = flag('only', 'frame,links,flow,phone').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
 const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
 
@@ -54,63 +55,56 @@ const ok = (cond, label, detail = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'
 const browser = await chromium.launch({ executablePath: exe, ignoreDefaultArgs: ['--hide-scrollbars'] });
 const settle = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-// ── twin ────────────────────────────────────────────────────────────────────
-// Both cards, their head rows and the lines over their feet, in CSS px.
-async function twinOf(p) {
+// ── frame ───────────────────────────────────────────────────────────────────
+async function frameOf(p) {
   return p.evaluate(() => {
-    const q = (s) => document.querySelector(s);
-    const board = q('.home-board .ws-board-card'), panel = q('.home-ws > .ws-panel');
-    const wheel = q('.ws-stage .wheel-box');
-    if (!board || !panel || !wheel || !board.getClientRects().length) return null;
-    const b = board.getBoundingClientRect(), a = panel.getBoundingClientRect(), w = wheel.getBoundingClientRect();
-    const bh = board.querySelector('.ws-board-head').getBoundingClientRect();
-    const ah = panel.querySelector('.ws-panel-head').getBoundingClientRect();
-    const bf = board.querySelector('.ws-board-foot'), af = panel.querySelector('.ws-panel-foot');
-    const axis = w.left + w.width / 2;
-    const r = (v) => Math.round(v * 100) / 100;
+    const box = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
+    const wheel = box('.home-ws .wheel-box'), panel = box('.home-ws > .ws-panel'), ad = box('.ad-rail-box');
+    if (!wheel || !panel) return null;
+    const r = (v) => Math.round(v * 10) / 10;
+    const page = document.documentElement.clientWidth;
+    const cx = wheel.left + wheel.width / 2, cy = wheel.top + wheel.height / 2;
+    let gap = null;
+    if (ad) {
+      const nx = Math.max(ad.left, Math.min(cx, ad.right)), ny = Math.max(ad.top, Math.min(cy, ad.bottom));
+      gap = r(Math.hypot(nx - cx, ny - cy) - wheel.width / 2);
+    }
     return {
-      top: r(b.top - a.top), bottom: r(b.bottom - a.bottom),
-      head: r(bh.height - ah.height), headLine: r(bh.bottom - ah.bottom),
-      foot: bf && af ? r(bf.getBoundingClientRect().top - af.getBoundingClientRect().top) : null,
-      width: r(b.width - a.width),
-      // the board's outer edge as far from the wheel's axis as the panel's
-      mirror: r((axis - b.left) - (a.right - axis)),
-      // the card ends inside the window
-      inside: Math.max(a.bottom, b.bottom) <= innerHeight + 0.5,
-      cardTop: r(a.top), cardBottom: r(a.bottom), headH: r(ah.height), footY: af ? r(af.getBoundingClientRect().top) : null,
+      wheel: r(wheel.width), dx: r(cx - page / 2), dy: r(cy - (panel.top + panel.height / 2)),
+      ad: ad ? `${r(ad.width)}x${r(ad.height)}` : null, gap,
+      inside: panel.bottom <= innerHeight + 0.5 && (!ad || (ad.bottom <= innerHeight && ad.left >= 0 && ad.right <= page + 0.5)),
+      wide: document.documentElement.scrollWidth > page,
+      panel: r(panel.width),
     };
   });
 }
 
-if (only.includes('twin')) {
-  console.log(`\n── twin: board and panel, ${base}`);
+if (only.includes('frame')) {
+  console.log(`\n── frame: the first screen, ${base}`);
   const rows = [];
   for (const lang of langs) {
     const ctx = await browser.newContext({ viewport: { width: sizes[0][0], height: sizes[0][1] } });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => ok(false, `no script error (${lang})`, String(e).slice(0, 160)));
-    await p.goto(`${base}${HOMES[lang]}?idle=1`, { waitUntil: 'load' });
+    await p.goto(`${base}${HOMES[lang]}?idle=1&pub=demo`, { waitUntil: 'load' });
     await p.waitForSelector('.home-ws > .ws-panel', { timeout: 15000 });
     await p.waitForTimeout(900);
     for (const [w, h] of sizes) {
       await p.setViewportSize({ width: w, height: h });
       await settle(p);
       await p.waitForTimeout(350);
-      const m = await twinOf(p);
-      rows.push({ lang, size: `${w}x${h}`, ...m });
-      const good = m && Math.abs(m.top) <= 0.5 && Math.abs(m.bottom) <= 0.5 && Math.abs(m.head) <= 0.5 && Math.abs(m.headLine) <= 0.5
-        && m.foot !== null && Math.abs(m.foot) <= 0.5 && Math.abs(m.width) <= 0.5 && Math.abs(m.mirror) <= 0.5 && m.inside;
-      if (!good) ok(false, `twin ${lang} ${w}x${h}`, JSON.stringify(m));
+      const m = await frameOf(p);
+      const wantsAd = w >= 1180 && h >= 600;
+      const good = !!m && Math.abs(m.dx) <= 0.6 && Math.abs(m.dy) <= 0.6 && m.inside && !m.wide && (wantsAd ? m.gap >= 120 : m.ad === null);
+      rows.push({ lang, size: `${w}x${h}`, good, ...m });
+      if (!good) ok(false, `frame ${lang} ${w}x${h}`, JSON.stringify(m));
     }
     await ctx.close();
   }
-  console.log('lang  size        Δtop   Δbottom  Δhead  Δfoot  Δwidth  Δmirror  card top→bottom   head   foot y');
-  for (const r of rows) {
-    const f = (v) => (v === null || v === undefined ? '  —' : String(v).padStart(6));
-    console.log(`${r.lang.padEnd(5)} ${r.size.padEnd(10)} ${f(r.top)} ${f(r.bottom)}  ${f(r.head)} ${f(r.foot)} ${f(r.width)}  ${f(r.mirror)}   ${String(r.cardTop).padStart(6)}→${String(r.cardBottom).padEnd(8)} ${f(r.headH)} ${f(r.footY)}`);
-  }
-  const bad = rows.filter((r) => !r || [r.top, r.bottom, r.head, r.foot, r.width, r.mirror].some((v) => v === null || Math.abs(v) > 0.5) || !r.inside);
-  ok(bad.length === 0, `twin holds in ${rows.length} cases (±0.5 px: top, bottom, head height, foot line, width, mirror)`, bad.length ? `${bad.length} off` : '');
+  console.log('lang  size        wheel     Δx     Δy  panel  ad         from the wheel');
+  for (const r of rows) console.log(`${r.lang.padEnd(5)} ${r.size.padEnd(10)} ${String(r.wheel).padStart(6)} ${String(r.dx).padStart(6)} ${String(r.dy).padStart(6)} ${String(r.panel).padStart(6)}  ${(r.ad ?? '—').padEnd(9)} ${r.gap ?? ''}`);
+  const bad = rows.filter((r) => !r.good);
+  ok(bad.length === 0, `the frame holds in ${rows.length} cases (wheel centred, panel and ad inside the window, ad 120 px or more from the wheel)`, bad.length ? `${bad.length} off` : '');
 }
 
 // ── links: where the line of trust leads, on every page of the island ─────────
@@ -123,7 +117,7 @@ if (only.includes('links')) {
   const bad = [];
   for (const [lang, route] of pages) {
     await p.goto(`${base}${route}?idle=1`, { waitUntil: 'load' });
-    await p.waitForSelector('.pn-trust a', { timeout: 15000 }).catch(() => {});
+    await p.waitForSelector('.pn-trust a', { state: 'attached', timeout: 15000 }).catch(() => {});
     const r = await p.evaluate(() => {
       const a = document.querySelector('.pn-trust a');
       const href = a?.getAttribute('href') ?? null;
@@ -140,7 +134,7 @@ if (only.includes('links')) {
 const FR = `${base}/tirage-au-sort?idle=1`;
 const EIGHT = ['Maria', 'Muhammad', 'Ying', 'José', 'Anna', 'Wei', 'Fatima', 'John'];
 async function page(opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1470, height: 830 }, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
+  const ctx = await browser.newContext({ viewport: { width: 1470, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => ok(false, 'no script error', String(e).slice(0, 200)));
   // a confirm window would be a failure: Clear acts at once and offers Undo
@@ -189,7 +183,7 @@ async function setMore(p, open) {
 const summary = (p) => p.evaluate(() => (document.querySelector('.pn-more-sum')?.textContent ?? '').replace(/[\u2066-\u2069]/g, '').trim());
 
 if (only.includes('flow')) {
-  console.log(`\n── flow: the panel in French, 1470x830, ${base}`);
+  console.log(`\n── flow: the panel in French, 1470x900, ${base}`);
   const { ctx, p } = await page({ reducedMotion: 'reduce' });
 
   // anatomy
@@ -200,27 +194,41 @@ if (only.includes('flow')) {
       parts: [...panel.children].map((c) => c.className.split(' ')[0]),
       tabs: panel.querySelectorAll('[role="tab"], [role="tablist"]').length,
       title: panel.querySelector('.pn-title')?.textContent.trim(),
-      importText: panel.querySelector('.pn-head .pn-import')?.textContent.trim(),
+      importText: panel.querySelector('.pn-label-row .pn-import')?.textContent.trim(),
       labelText: label?.textContent.trim(),
       labelFor: !!label && document.getElementById(label.htmlFor) === panel.querySelector('.pn-field'),
       filled: [...panel.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && /btn-launch/.test(b.className)).length,
       multiplierMenu: !!panel.querySelector('.ws-panel-foot [title="Nombre de tirages"]'),
-      // (a computer with one wheel: the line of trust stands in the board's foot, hidden in the panel)
-      trustHref: document.querySelector('.home-board .pn-trust a')?.getAttribute('href'),
+      trustHref: panel.querySelector('.pn-trust a')?.getAttribute('href'),
+      examples: [...panel.querySelectorAll('.pn-examples button')].map((b) => b.textContent.replace(/[\u2066-\u2069]/g, '').trim()).join(' '),
+      left: [...document.querySelectorAll('.home-ws > :not(.ws-stage, .ws-panel)')].filter((e) => e.getClientRects().length).map((e) => `${e.className}:${e.textContent.trim()}`).join(' '),
       trustOnce: [...document.querySelectorAll('.pn-trust')].filter((t) => t.getClientRects().length).length,
       anchor: !!document.getElementById('how-the-draw-works'),
     };
   });
   ok(shape.parts.join() === 'ws-panel-head,ws-panel-body,ws-panel-foot', 'the panel keeps three parts: head, body, foot', shape.parts.join());
-  ok(shape.tabs === 0, 'no tab left in the panel');
+  ok(shape.tabs === 0, 'before the first draw: one view, no tab');
+  ok(shape.left === 'ad-rail:', 'left of the wheel: the ad\'s column, and no word in it', shape.left);
+  ok(shape.examples === 'Prénoms Oui / Non 1–10', 'the one-tap examples are under the list', shape.examples);
   ok(/^Entrées\s*8$/.test(shape.title), 'head: "Entrées" and the live count', shape.title);
-  ok(shape.importText === 'Importer', 'head: Import is a word with its icon', shape.importText);
+  ok(shape.importText === 'Importer', 'over the list: Import is a word with its icon', shape.importText);
   ok(shape.labelText === 'Noms — un par ligne' && shape.labelFor, 'the list has a real label above it, tied to the field', shape.labelText);
   ok(shape.filled === 1, 'one filled button in the panel (the launch button)', String(shape.filled));
   ok(!shape.multiplierMenu, 'the x1 menu is no longer beside the launch button');
-  ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust (in the board\'s foot) leads to the section on the draw, in French', shape.trustHref);
-  ok(shape.trustOnce === 1, 'the line of trust is said once on the screen (the board\'s foot, not the panel too)', String(shape.trustOnce));
-  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pn-results') ?? document.body).display === 'none' || !document.querySelector('.pn-results')), 'a computer with one wheel: no results in the panel (they are the board\'s)');
+  ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust leads to the section on the draw, in French', shape.trustHref);
+  ok(shape.trustOnce === 1, 'the line of trust is said once on the screen', String(shape.trustOnce));
+
+  // The example list gives way to the visitor's: the first click selects it whole
+  await p.click('.pn-field', { position: { x: 120, y: 60 } });
+  const sel = await p.evaluate(() => { const t = document.querySelector('.pn-field'); return t.selectionStart === 0 && t.selectionEnd === t.value.length && t.value.length > 0; });
+  ok(sel, 'the first click in the example list selects all of it');
+  await p.evaluate(() => navigator.clipboard.writeText('Alice\nBob\nChloé'));
+  await p.keyboard.press('Control+V');
+  await p.waitForTimeout(200);
+  ok(JSON.stringify(await names(p)) === JSON.stringify(['Alice', 'Bob', 'Chloé']), 'a pasted list takes the place of the example', JSON.stringify(await names(p)));
+  ok(!(await visible(p, '.pn-examples')), 'then the examples step aside');
+  await p.click('.pn-field', { position: { x: 120, y: 20 } });
+  ok(await p.evaluate(() => { const t = document.querySelector('.pn-field'); return t.selectionStart === t.selectionEnd; }), 'a click in one\'s own list places the caret, as anywhere');
 
   // typing and pasting
   await setList(p, ['Alice', 'Bob', 'Chloé']);
@@ -233,6 +241,14 @@ if (only.includes('flow')) {
   ok(JSON.stringify(await names(p)) === JSON.stringify(['Gus', 'Hal', 'Ida']), 'pasted spreadsheet cells (tabs): one name per row', JSON.stringify(await names(p)));
   await paste(p, 'Jo\nKim\nLou\nMax\n\n');
   ok((await count(p)) === 4, 'pasted with new lines: four names, blank lines ignored', String(await count(p)));
+
+  // Names written twice
+  ok(!(await visible(p, '.pn-list > .pn-link')), 'no name twice: nothing offered');
+  await paste(p, 'Léa\nMax\nléa\nNoé\nMax\nMAX');
+  ok((await text(p, '.pn-list > .pn-link')) === 'Supprimer les doublons (2)', 'names written twice: their removal is offered, with their number', await text(p, '.pn-list > .pn-link'));
+  await p.click('.pn-list > .pn-link');
+  await p.waitForTimeout(150);
+  ok(JSON.stringify(await names(p)) === JSON.stringify(['Léa', 'Max', 'Noé']), 'and leaves one of each', JSON.stringify(await names(p)));
 
   // Shuffle, Sort
   await setList(p, EIGHT);
@@ -284,6 +300,23 @@ if (only.includes('flow')) {
     const left = await names(p);
     ok(left.length === 7 - i && !left.includes(n), `spin ${i + 1}: ${n} leaves the list`, `${left.length} left`);
   }
+  const tabs = await p.evaluate(() => [...document.querySelectorAll('.pn-tabs [role="tab"]')].map((t) => `${t.textContent.trim()}${t.getAttribute('aria-selected') === 'true' ? '*' : ''}`).join(' | '));
+  ok(tabs === 'Entrées5* | Résultats3', 'from the first result on: two tabs, the list still on show', tabs);
+  await p.click('#home-tab-results');
+  await p.waitForTimeout(150);
+  const drawn = await p.evaluate(() => [...document.querySelectorAll('.pn-draws .ws-draw')].map((r) => ({ name: r.querySelector('.ws-draw-name').textContent.trim(), dot: getComputedStyle(r.querySelector('i')).backgroundColor })));
+  ok(drawn.map((d) => d.name).join() === [...gone].reverse().join(), 'the results, newest first', drawn.map((d) => d.name).join(' '));
+  // (two draws may share a colour: the slices are painted again when a name leaves; grey is the fallback)
+  const grey = (c) => { const v = c.match(/\d+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) < 30; };
+  ok(drawn.every((d) => !grey(d.dot)), 'each with the colour of its slice', drawn.map((d) => d.dot).join(' '));
+  await p.click('.pn-results-tools button:nth-child(1)');
+  await p.waitForTimeout(150);
+  const clip = await p.evaluate(() => navigator.clipboard.readText());
+  ok(gone.every((n) => clip.includes(n)), 'Copy copies them', JSON.stringify(clip).slice(0, 90));
+  await p.focus('#home-tab-results');
+  await p.keyboard.press('ArrowLeft');
+  await p.waitForTimeout(120);
+  ok(await p.evaluate(() => document.activeElement?.id === 'home-tab-list' && !!document.querySelector('.pn-field')), 'the arrow keys go from one tab to the other');
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('rwp:elim:home') || '{}').on === true), 'the mode is kept on this device, as before');
   ok(await visible(p, '.pn-opts .pn-link'), 'the way back for the names out is offered', await text(p, '.pn-opts .pn-link'));
   await p.click('.pn-opts .pn-link');
@@ -358,7 +391,7 @@ if (only.includes('flow')) {
   await chooser.setFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('nom\nZoé\nYann\nXavier\n') });
   await p.waitForTimeout(400);
   ok(JSON.stringify(await names(p)) === JSON.stringify(['Zoé', 'Yann', 'Xavier']), 'the file\'s names fill the list', JSON.stringify(await names(p)));
-  ok((await text(p, '.pn-head .import-list-note')) === '+3', 'and the head says how many were read', await text(p, '.pn-head .import-list-note'));
+  ok((await text(p, '.pn-label-row .import-list-note')) === '+3', 'and the button says how many were read', await text(p, '.pn-label-row .import-list-note'));
   await setList(p, EIGHT);
 
   // The six tiles
@@ -388,6 +421,7 @@ if (only.includes('flow')) {
 
   // The keyboard path through the panel
   await setMore(p, false);
+  await setList(p, ['Alice', 'Bob', 'Chloé', 'David', 'Eva', 'Farid', 'Gina', 'Hugo']);
   await p.focus('.pn-import');
   const path = [];
   for (let i = 0; i < 16; i++) {
@@ -398,7 +432,7 @@ if (only.includes('flow')) {
     }));
     await p.keyboard.press('Tab');
   }
-  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
+  const want = ['import', 'list', 'tool:Mélanger', 'tool:Trier', 'tool:Vider', 'switch', 'more', 'trust', 'launch', 'tile:share', 'tile:video', 'tile:embed', 'tile:customize', 'tile:sound', 'tile:fullscreen'];
   ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order', path.join(' → '));
   // Clear and Undo with the keyboard: the focus lands on Undo, then back on Clear
   await p.focus('.pn-tools > button.is-clear');
@@ -415,6 +449,52 @@ if (only.includes('flow')) {
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => !!document.activeElement?.closest('#home-more')), 'More options with the keyboard: its first control is next');
   await ctx.close();
+
+  // A pin of the wheel, pulled with the mouse
+  {
+    const { ctx, p } = await page({ reducedMotion: 'reduce' });
+    const w = await p.evaluate(() => { const r = document.querySelector('.home-ws .wheel-box').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; });
+    const at = (a, k = 0.955) => [w.x + Math.cos(a) * w.r * k, w.y + Math.sin(a) * w.r * k];
+    await p.mouse.move(w.x, w.y - w.r * 0.6);
+    await p.waitForTimeout(200);
+    ok(await visible(p, '.wheel-knob'), 'the mouse over the wheel: its pins come forward');
+    let a = null;
+    for (let d = 0; d < 360 && a === null; d += 2) {
+      const t = (d * Math.PI) / 180;
+      await p.mouse.move(...at(t));
+      if (await p.evaluate(() => document.querySelector('.wheel-box')?.dataset.weigh === 'near')) a = t + 0.03;
+    }
+    ok(a !== null, 'near a pin: a handle');
+    ok((await text(p, '.wheel-tip')) === 'Tirez pour changer les chances', 'which says what pulling it does', await text(p, '.wheel-tip'));
+    await p.mouse.move(...at(a));
+    await p.mouse.down();
+    for (let i = 1; i <= 12; i++) { await p.mouse.move(...at(a + (0.32 * i) / 12)); await p.waitForTimeout(16); }
+    await p.mouse.up();
+    await p.waitForTimeout(500);
+    const list = await p.evaluate(() => JSON.parse(localStorage.getItem('realwheelpicker_participants_v3') || '[]'));
+    const sum = list.reduce((n, q) => n + q.weight, 0), odd = list.filter((q) => Math.abs(q.weight - 100 / 8) > 0.01);
+    ok(list.length === 8 && Math.abs(sum - 100) < 0.05 && odd.length === 2, 'pulled: one slice took from its neighbour, the total is still 100 %', odd.map((q) => `${q.pseudo} ${q.weight}`).join(', '));
+    ok(!(await visible(p, '.ws-result')), 'and the wheel did not spin');
+    ok(await visible(p, '.pn-list.is-weighted'), 'the panel shows the same chances');
+    await p.click('.home-even');
+    await p.waitForTimeout(300);
+    ok(!(await visible(p, '.pn-list.is-weighted')) && !(await visible(p, '.home-even')), 'and one button under the wheel makes them equal again');
+    await ctx.close();
+  }
+
+  // On a touch screen a swipe across a bare pin changes nobody's chances
+  {
+    const { ctx, p } = await page({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    const moved = await p.evaluate(async () => {
+      const box = document.querySelector('.home-ws .wheel-box'), face = document.querySelector('.home-ws .wheel-face') ?? box;
+      const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = (r.width / 2) * 0.955;
+      const ev = (type, a) => face.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'touch', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: cx + Math.cos(a) * R, clientY: cy + Math.sin(a) * R }));
+      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; ev('pointerdown', a); for (let i = 1; i <= 6; i++) ev('pointermove', a + i * 0.05); ev('pointerup', a + 0.3); await new Promise((t) => setTimeout(t, 20)); }
+      return localStorage.getItem('realwheelpicker_participants_v3');
+    });
+    ok(!moved && !(await visible(p, '.pn-list.is-weighted')), 'a finger across the bare pins (phone): the chances stay equal', String(moved).slice(0, 80));
+    await ctx.close();
+  }
 
   // Skip, at the spin's real speed
   {
@@ -471,24 +551,30 @@ if (only.includes('phone')) {
       foot: vis(document.querySelector('.ws-panel-foot')),
       field: parseFloat(getComputedStyle(document.querySelector('.pn-field')).fontSize),
       targets: [...h('.pn-tools > button'), ...h('.pn-import'), ...h('.pn-more-btn'), ...h('.pn-switch')],
-      results: vis(document.querySelector('.pn-results')),
-      board: vis(document.querySelector('.home-board')),
+      listY: document.querySelector('.pn-field').getBoundingClientRect().top,
+      tilesY: document.querySelector('.ws-acts-mobile').getBoundingClientRect().top,
+      listEnd: document.querySelector('.home-ws > .ws-panel').getBoundingClientRect().bottom,
+      ad: vis(document.querySelector('.ad-rail')),
     };
   });
-  ok(m.tabs === 0, 'no tab in the panel (phone)');
+  ok(m.tabs === 0, 'before the first draw: no tab in the panel (phone)');
+  ok(m.listY <= 660, 'the list begins on the first screen', `${Math.round(m.listY)} px of 844`);
+  ok(!m.ad, 'no ad column on a phone');
   ok(m.launchUnderWheel && m.launchH >= 48, 'the launch button under the wheel, 48 px or more', String(m.launchH));
-  ok(m.tiles.length === 6 && m.tiles.every((x) => x >= 44), 'the six tiles under the wheel, 44 px or more', m.tiles.join());
+  ok(m.tiles.length === 6 && m.tiles.every((x) => x >= 44), 'the six tiles, 44 px or more', m.tiles.join());
+  ok(m.tilesY >= m.listEnd - 1, 'after the list');
   ok(!m.foot, 'the panel\'s foot is not drawn twice on a phone');
   ok(m.field >= 16, 'the list field at 16 px (no zoom on iOS)', String(m.field));
   ok(m.targets.every((x) => x >= 44), 'the panel\'s buttons 44 px high or more', m.targets.join());
-  ok(!m.results && !m.board, 'before the first draw: no results yet');
   await p.click('.ws-launch-mobile .btn-launch');
   await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
   const winner = await text(p, '.ws-result .ticket-name');
   await p.click('.ws-result-close');
   await p.waitForTimeout(400);
+  await p.click('#home-tab-results');
+  await p.waitForTimeout(200);
   const r = await p.evaluate(() => {
-    const sec = document.querySelector('.pn-results');
+    const sec = document.querySelector('.pn-body');
     const vis = (e) => !!e && e.getClientRects().length > 0;
     return {
       shown: vis(sec), inPanel: !!sec?.closest('.ws-panel'),
@@ -496,7 +582,7 @@ if (only.includes('phone')) {
       tools: [...(sec?.querySelectorAll('.pn-results-tools button') ?? [])].map((b) => `${b.textContent.trim()}:${Math.round(b.getBoundingClientRect().height)}`),
     };
   });
-  ok(r.shown && r.inPanel && r.first === winner, 'after a draw: the results under the list, newest first', JSON.stringify(r));
+  ok(r.shown && r.inPanel && r.first === winner, 'after a draw: the results in their tab, newest first', JSON.stringify(r));
   ok(r.tools.length === 3 && r.tools.every((x) => Number(x.split(':')[1]) >= 44), 'Copy, CSV, Clear for the results, 44 px or more', r.tools.join(' '));
   await ctx.close();
 }

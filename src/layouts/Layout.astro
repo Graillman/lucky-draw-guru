@@ -377,6 +377,8 @@ const isProd = import.meta.env.PROD;
           // set, or null when the tool is not a first screen.
           function plan(box) {
             var list = [[root, 'fs']], title = null;
+            // (a tool with an ad's column left of its wheel: styles/home-stage.css)
+            if (box.querySelector('.has-rail')) list.push([root, 'fs-rail']);
             function titleBand(s) {
               var tag = s.tagName;
               if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || s.id === 'skip-link') return true;

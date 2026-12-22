@@ -5,6 +5,7 @@ import { useOptionalLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
 import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
 import { SPIN_INVITE, type SpinInvite } from "@/i18n/spinInvite";
+import { weighWords } from "@/i18n/weighWords";
 import type { CardWheel } from "@/lib/shareCard";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
@@ -213,9 +214,30 @@ export function inviteLayout(top: string, sub: string, boxPx: number, hubRatio: 
   return { top: topLine, sub: { text: sub, fs: s.size, r: s.r, span: s.span } };
 }
 
+/** Above this many slices the pins are too close to be handles. */
+const WEIGH_MAX = 24;
+
+// ─── The engraved hub (invite="hub") ───
+// The invitation on the hub's own cap, like the legend round a coin: units of
+// the SVG are hundredths of the hub's diameter.
+/** Under this many CSS pixels a hub shows its word alone. */
+const MEDAL_MIN_PX = 104;
+const MEDAL_R = 34.5;
+const MEDAL_FS = 10.6;
+const MEDAL_TOP_SPAN = (196 * Math.PI) / 180;
+const MEDAL_SUB_SPAN = (120 * Math.PI) / 180;
+interface MedalLayout { top: { text: string; fs: number }; sub: { text: string; fs: number; r: number } | null }
+function medalLayout(top: string, sub: string, font: string): MedalLayout {
+  const fs = Math.min(MEDAL_FS, (MEDAL_TOP_SPAN * MEDAL_R) / emWidth(top, INVITE_TOP_TRACK, font));
+  if (!sub) return { top: { text: top, fs }, sub: null };
+  // its capitals hang from the circle the words above stand on
+  const cap = capRatio(font);
+  const small = Math.min(fs * 0.8, (MEDAL_SUB_SPAN * MEDAL_R) / emWidth(sub, INVITE_SUB_TRACK, font));
+  return { top: { text: top, fs }, sub: { text: sub, fs: small, r: MEDAL_R + cap * small } };
+}
+
 /** A whole circle round the centre, from 6 o'clock (`over`: clockwise, its middle at 12) or from 12 (its middle at 6). */
-function inviteCircle(r: number, over: boolean): string {
-  const c = 500;
+function inviteCircle(r: number, over: boolean, c = 500): string {
   return over
     ? `M ${c} ${c + r} A ${r} ${r} 0 1 1 ${c} ${c - r} A ${r} ${r} 0 1 1 ${c} ${c + r}`
     : `M ${c} ${c - r} A ${r} ${r} 0 1 0 ${c} ${c + r} A ${r} ${r} 0 1 0 ${c} ${c - r}`;
@@ -290,8 +312,10 @@ interface SpinningWheelProps {
    * The invitation written round the hub while the wheel waits ("Click to
    * spin" above it, the keys below it). Left out: the words of the interface
    * language (i18n/spinInvite). `false`: none, and the hub keeps its word.
+   * `"hub"`: the same words, engraved on the hub itself round a play sign, so
+   * nothing is written over the names, which stay at full strength.
    */
-  invite?: SpinInvite | false;
+  invite?: SpinInvite | false | "hub";
   /**
    * Each new value skips the spin under way: the wheel lands at once on the
    * angle it drew when the spin began (the winner was already decided), and
@@ -299,6 +323,13 @@ interface SpinningWheelProps {
    * wheel is not turning.
    */
   skipToken?: number;
+  /**
+   * The brass pins become handles: pulling one along the rim gives one slice
+   * what it takes from its neighbour. Called when the pin is let go, with a
+   * share per participant (percent, 100 in all). Left out: pins are pins.
+   * A round wheel with its rim, alone on the stage, of 2 to 24 slices.
+   */
+  onWeigh?: (shares: number[]) => void;
 }
 
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
@@ -548,7 +579,8 @@ const READABLE_PX = 12;
 const shareFormats = new Map<string, Intl.NumberFormat | null>();
 function formatShare(share: number): string {
   const lang = document.documentElement.lang || 'en';
-  const digits = share < 0.1 ? 1 : 0;
+  // One decimal where there is one: eight equal slices say 12.5 %, not 13 % each.
+  const digits = 1;
   const key = `${lang}|${digits}`;
   let format = shareFormats.get(key);
   if (format === undefined) {
@@ -1310,7 +1342,7 @@ export function SpinningWheel({
   onSpin, onTick, colors, borderStyle = 'default', backgroundImage, onPointerColor, showPercent = false,
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
-  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin,
+  centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin, onWeigh,
   invite, skipToken,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
@@ -1331,7 +1363,9 @@ export function SpinningWheel({
   // screen; with a mouse, the keys that spin the wheel where the page has
   // them, and nothing otherwise ("tap" would be wrong).
   const hubSub = pointerFine === null ? hubText[1] : pointerFine ? (keysHint ? spinShortcutLabel() : "") : hubText[1];
-  const inviteWords = invite === false ? null : invite ?? SPIN_INVITE[uiLang] ?? SPIN_INVITE.en;
+  const medal = invite === "hub";
+  const ownInvite = typeof invite === "object" ? invite : undefined;
+  const inviteWords = invite === false || medal ? null : ownInvite ?? SPIN_INVITE[uiLang] ?? SPIN_INVITE.en;
   // Ids of the arcs the invitation follows (useId's own characters are not all safe in a url).
   const inviteId = `wi${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   // Read when a spin starts, like the callbacks below.
@@ -1347,6 +1381,11 @@ export function SpinningWheel({
   const [rotation, setRotation] = useState(0);
   const rotationRef = useRef(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  // The pin under the pointer, or in the hand (onWeigh).
+  const [grip, setGrip] = useState<{ i: number; held: boolean } | null>(null);
+  const [nearWheel, setNearWheel] = useState(false);
+  // While a pin is held every slice says its chance, whatever the page shows at rest.
+  const percentOn = showPercent || !!grip?.held;
   // Read by the spin loop and the gestures, which must not wait for a render.
   const animatingRef = useRef(false);
   const animationRef = useRef<number>();
@@ -1366,6 +1405,11 @@ export function SpinningWheel({
   const onPointerColorRef = useRef(onPointerColor);
   onPointerColorRef.current = onPointerColor;
 
+  // A pin being pulled: the shares it started from, the angle its pair of
+  // slices starts at, the wheel's angle then; and when the last one was let go.
+  const pullRef = useRef<{ i: number; from: number[]; start: number; rotation: number; last: number; next: number[]; moved: boolean } | null>(null);
+  const pulledAtRef = useRef(0);
+
   // Swipe-to-spin: where the finger came down, and where the page and the
   // wheel were then (a finger that scrolled the page must not spin).
   const touchStartRef = useRef<{ x: number; y: number; scrollX: number; scrollY: number; left: number; top: number } | null>(null);
@@ -1375,11 +1419,16 @@ export function SpinningWheel({
   const themeColor = 'hsl(240, 3%, 12%)';
   const themeColorHalf = 'hsla(240, 3%, 12%, 0.5)';
 
+  // While a pin is pulled the wheel follows the hand on its own (`live`: a
+  // share per slice, percent); the page hears of it once, when it is let go.
+  const [live, setLive] = useState<number[] | null>(null);
+  const shares = live && live.length === participants.length ? live : null;
   const segments = useMemo<Segment[]>(() => {
-    const totalWeight = participants.reduce((sum, p) => sum + (mode === "simple" ? 1 : p.weight), 0);
+    const weightOf = (p: Participant, i: number) => (shares ? shares[i] : mode === "simple" ? 1 : p.weight);
+    const totalWeight = participants.reduce((sum, p, i) => sum + weightOf(p, i), 0);
     let currentAngle = 0;
     return participants.map((p, i) => {
-      const weight = mode === "simple" ? 1 : p.weight;
+      const weight = weightOf(p, i);
       const segmentAngle = (weight / totalWeight) * Math.PI * 2;
       const segment = {
         pseudo: p.pseudo,
@@ -1391,7 +1440,7 @@ export function SpinningWheel({
       currentAngle += segmentAngle;
       return segment;
     });
-  }, [participants, mode, colors]);
+  }, [participants, mode, colors, shares]);
 
   const bgImgRef = useRef<HTMLImageElement | null>(null);
   const [bgImgVersion, setBgImgVersion] = useState(0);
@@ -1480,6 +1529,20 @@ export function SpinningWheel({
     }
     return inviteLayout(pointerFine ? inviteWords.click : inviteWords.tap, keys, boxPx, hubRatio, uiSans());
   }, [inviteOn, inviteWords, pointerFine, keysHint, boxPx, hubRatio]);
+  // The engraving of the hub (invite="hub"): the invitation above the play
+  // sign, the keys below it with a mouse. A small wheel (a phone) has no room
+  // for lettering on its hub: it keeps the word alone.
+  const medalOn = medal && showCenterSpin && !compact && (boxPx ?? 0) * hubRatio >= MEDAL_MIN_PX;
+  const engraving = useMemo(() => {
+    if (!medalOn || pointerFine === null) return null;
+    const words = SPIN_INVITE[uiLang] ?? SPIN_INVITE.en;
+    let keys = '';
+    if (pointerFine && keysHint) {
+      const mod = spinShortcutLabel().startsWith('⌘') ? '⌘' : words.ctrl ?? 'Ctrl';
+      keys = `\u2066${mod}\u202f+\u202f${words.enter ?? 'Enter'}\u2069`;
+    }
+    return medalLayout(pointerFine ? words.click : words.tap, keys, uiSans());
+  }, [medalOn, pointerFine, keysHint, uiLang]);
   // From the start of a spin until its win has been shown, the invitation
   // steps aside, and while a result covers the wheel (the island's veil in
   // the same stage: .ws-result, or the truth-or-dare veil).
@@ -1547,12 +1610,12 @@ export function SpinningWheel({
         dot: preset?.dot ?? themeColor,
       },
       patterns: slicePatterns,
-      percent: showPercent,
+      percent: percentOn,
       skin,
     };
     const withPicture: Look = { ...plain, picture: true };
     // What the bitmaps depend on, besides the slices, the picture and the angle.
-    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, showPercent, fontReady, document.documentElement.lang, skin?.id ?? ''].join('|');
+    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, percentOn, fontReady, document.documentElement.lang, skin?.id ?? ''].join('|');
 
     const paint = (rotation: number) => {
       const canvas = canvasRef.current;
@@ -1825,7 +1888,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, showPercent, slicePatterns, skin]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, percentOn, slicePatterns, skin]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself
@@ -2108,7 +2171,122 @@ export function SpinningWheel({
     if (skipToken && animatingRef.current) startTimeRef.current = 0;
   }, [skipToken]);
 
+  // The page has taken the shares it was given: the wheel reads them from it again.
+  useEffect(() => { setLive(null); }, [participants]);
+
   if (participants.length === 0) return null;
+
+  // ── The pins as handles (onWeigh) ─────────────────────────────────────────
+  // A pie whose slices are resized by hand (direct manipulation: the thing and
+  // its control are the same object, and the change shows as it is made). The
+  // pin between two slices moves along the rim; what one gains the other
+  // loses, the rest of the wheel does not move. Half-percent steps, 1 % at
+  // least. The keyboard and screen readers have the list's own sliders.
+  const weighable = !!onWeigh && !compact && !displaySize && wheelShape === 'circle' && borderStyle !== 'none'
+    && participants.length >= 2 && participants.length <= WEIGH_MAX;
+  const canGrip = weighable && !isSpinning && !isAnimating;
+  /** The ring the pins stand on, as a share of the box's width (see pinPoints). */
+  const pinRing = (() => {
+    const sz = canvasDisplaySize, k = sz / 480;
+    return (sz / 2 - Math.max(2, Math.round(2 * k)) - Math.max(5, Math.round(12 * k)) / 2) / sz;
+  })();
+  /** A point of the window seen from the wheel: distance to the centre (1 = the box's half width) and angle in the wheel's own space. */
+  const fromCentre = (x: number, y: number, rotation: number) => {
+    const box = wrapRef.current!.getBoundingClientRect();
+    const dx = x - box.left - box.width / 2, dy = y - box.top - box.height / 2;
+    const turn = Math.PI * 2;
+    return { px: Math.hypot(dx, dy), half: box.width / 2, angle: (((Math.atan2(dy, dx) + Math.PI / 2 - rotation) % turn) + turn) % turn };
+  };
+  /** The pin within reach of a pointer, if there is one. */
+  const pinNear = (x: number, y: number, reach: number): number | null => {
+    const at = fromCentre(x, y, rotationRef.current);
+    const ring = pinRing * 2 * at.half;
+    if (Math.abs(at.px - ring) > reach) return null;
+    let best: number | null = null, bestGap = reach;
+    segments.forEach((sg, i) => {
+      const d = Math.abs(at.angle - sg.startAngle);
+      const gap = Math.min(d, Math.PI * 2 - d) * ring;
+      if (gap <= bestGap) { best = i; bestGap = gap; }
+    });
+    return best;
+  };
+  const enterWheel = (e: React.PointerEvent) => {
+    // a wheel that is being aimed at stands still, and its pins come forward
+    if (!canGrip || e.pointerType !== 'mouse') return;
+    foldIdle();
+    setNearWheel(true);
+  };
+  const leaveWheel = (e: React.PointerEvent) => {
+    if (pullRef.current || e.pointerType !== 'mouse') return;
+    setGrip(null);
+    setNearWheel(false);
+    if (weighable && !hasSpunRef.current && !animatingRef.current) startIdle();
+  };
+  const movePointer = (e: React.PointerEvent) => {
+    const pull = pullRef.current;
+    if (!pull) {
+      if (!canGrip || e.pointerType !== 'mouse' || e.buttons) return;
+      const i = pinNear(e.clientX, e.clientY, 20);
+      if (i !== (grip?.i ?? null)) setGrip(i === null ? null : { i, held: false });
+      return;
+    }
+    const { i, from, start, rotation } = pull;
+    const n = from.length, p = (i - 1 + n) % n;
+    const turn = Math.PI * 2;
+    const pair = from[p] + from[i];
+    // how much of the turn lies between the start of the first of the two and the pointer
+    let part = ((((fromCentre(e.clientX, e.clientY, rotation).angle - start) % turn) + turn) % turn) / turn * 100;
+    // past either end of the pair: held at the end that is closer
+    if (part > pair) part = part - pair < 100 - part ? pair : 0;
+    const mine = Math.min(pair - 1, Math.max(1, Math.round(part * 2) / 2));
+    if (mine === pull.last) return;
+    pull.last = mine;
+    pull.moved = true;
+    const next = [...from];
+    next[p] = mine;
+    next[i] = Math.round((pair - mine) * 100) / 100;
+    // the first slice starts at the wheel's zero: moving that pin turns the zero, not the others
+    if (i === 0) rotationRef.current = rotation + ((mine - from[p]) / 100) * turn;
+    pull.next = next;
+    hapticTick();
+    onTickRef.current?.();
+    setLive(next);
+  };
+  const takePin = (e: React.PointerEvent) => {
+    if (!canGrip || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // a finger takes a handle it can see, never a bare pin: a swipe across the
+    // rim spins the wheel, it does not change anyone's chances
+    if (e.pointerType !== 'mouse' && !(e.target as Element).closest?.('.wheel-grip')) return;
+    const i = pinNear(e.clientX, e.clientY, e.pointerType === 'mouse' ? 20 : 30);
+    if (i === null) return;
+    e.preventDefault();
+    foldIdle();
+    const total = segments.reduce((sum, sg) => sum + sg.weight, 0) || 1;
+    const from = segments.map((sg) => (sg.weight / total) * 100);
+    const p = (i - 1 + from.length) % from.length;
+    pullRef.current = { i, from, start: segments[p].startAngle, rotation: rotationRef.current, last: from[p], next: from, moved: false };
+    try { wrapRef.current?.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    setGrip({ i, held: true });
+  };
+  const dropPin = (e: React.PointerEvent) => {
+    const pull = pullRef.current;
+    if (!pull) return;
+    pullRef.current = null;
+    // (the click that ends the pull must not spin the wheel)
+    pulledAtRef.current = Date.now();
+    setGrip(e.pointerType === 'mouse' ? { i: pull.i, held: false } : null);
+    if (pull.moved) { setRotation(rotationRef.current); onWeigh?.(pull.next); }
+  };
+  // Where the handles are drawn: the pin under the mouse; every pin on a touch
+  // screen once the slices are unequal (there is no hover to find them with).
+  const showAllGrips = canGrip && pointerFine === false && mode === 'advanced';
+  const gripAt = (i: number) => {
+    const a = segments[i].startAngle + (idleRef.current ? 0 : rotationRef.current) - Math.PI / 2;
+    return { left: `${50 + Math.cos(a) * pinRing * 100}%`, top: `${50 + Math.sin(a) * pinRing * 100}%`, '--turn': `${a + Math.PI / 2}rad`, '--cx': Math.cos(a).toFixed(3), '--cy': Math.sin(a).toFixed(3) } as CSSProperties;
+  };
+  const grips = !canGrip ? [] : showAllGrips ? segments.map((_, i) => i) : grip ? [grip.i] : [];
+  // The mouse is over the wheel: every pin shows it can be taken.
+  const knobs = canGrip && nearWheel && pointerFine !== false ? segments.map((_, i) => i).filter((i) => i !== grip?.i) : [];
 
   // A sideways flick on the wheel spins it. A tap is a click (see below); a
   // finger that goes up or down scrolls the page, as anywhere else on it.
@@ -2146,6 +2324,8 @@ export function SpinningWheel({
   // canvas, whose box grows while the idle rotation turns it.
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!onSpin || isSpinning || isAnimating || animatingRef.current) return;
+    // a pin was being moved, or pressed: that is not a launch
+    if (Date.now() - pulledAtRef.current < 350) return;
     const rect = (e.currentTarget.parentElement ?? e.currentTarget).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -2167,6 +2347,11 @@ export function SpinningWheel({
         style={displaySize
           ? { width: displaySize, height: displaySize }
           : compact ? { width: `${canvasDisplaySize}px`, height: `${canvasDisplaySize}px` } : undefined}
+        {...(weighable ? {
+          onPointerEnter: enterWheel, onPointerLeave: leaveWheel, onPointerMove: movePointer,
+          onPointerDown: takePin, onPointerUp: dropPin, onPointerCancel: dropPin,
+          'data-weigh': grip?.held ? 'held' : grip ? 'near' : 'on',
+        } : {})}
       >
         {frame && <div className="wheel-frame" aria-hidden="true">{frame}</div>}
         <div className={compact ? 'wheel-disc' : 'wheel-disc has-shadow'}>
@@ -2216,6 +2401,18 @@ export function SpinningWheel({
           </div>
         </div>
 
+        {/* The pins come forward under the mouse; the one within reach is a
+            handle, and says what pulling it does until it is pulled. */}
+        {knobs.map((i) => <i key={`k${i}`} className="wheel-knob" style={gripAt(i)} aria-hidden="true" />)}
+        {grip && !grip.held && canGrip && !showAllGrips && (
+          <span className="wheel-tip" style={gripAt(grip.i)} aria-hidden="true">{weighWords(uiLang).pull}</span>
+        )}
+        {grips.map((i) => (
+          <span key={i} className={`wheel-grip${grip?.held && grip.i === i ? ' is-held' : ''}`} style={gripAt(i)} aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false"><path d="M12.5 10.5 L7 16 L12.5 21.5 M19.5 10.5 L25 16 L19.5 21.5" /></svg>
+          </span>
+        ))}
+
         {/* The hub is the spin button. Under the invitation it is a plain
             cap (its name, read out, says what it does). */}
         {showCenterSpin && (
@@ -2223,10 +2420,30 @@ export function SpinningWheel({
             type="button"
             onClick={onSpin}
             disabled={isSpinning}
-            className={inviteOn ? 'btn-spin-center is-plain' : 'btn-spin-center'}
+            className={inviteOn ? 'btn-spin-center is-plain' : medalOn ? 'btn-spin-center is-medal' : 'btn-spin-center'}
             aria-label={hubText[2]}
           >
-            {inviteOn ? null : isSpinning ? (
+            {inviteOn ? null : medalOn ? (
+              <svg className="spin-medal" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                {engraving && (
+                  <>
+                    <defs>
+                      <path id={`${inviteId}-m`} d={inviteCircle(MEDAL_R, true, 50)} />
+                      {engraving.sub && <path id={`${inviteId}-n`} d={inviteCircle(engraving.sub.r, false, 50)} />}
+                    </defs>
+                    <text className="spin-medal-top" fontSize={engraving.top.fs.toFixed(2)} textAnchor="middle">
+                      <textPath href={`#${inviteId}-m`} startOffset="50%">{engraving.top.text}</textPath>
+                    </text>
+                    {engraving.sub && (
+                      <text className="spin-medal-sub" fontSize={engraving.sub.fs.toFixed(2)} textAnchor="middle">
+                        <textPath href={`#${inviteId}-n`} startOffset="50%">{engraving.sub.text}</textPath>
+                      </text>
+                    )}
+                  </>
+                )}
+                <path className="spin-medal-play" d="M43.2 36.2 Q43.2 33.4 45.7 34.8 L66.4 47.3 Q68.8 48.8 66.4 50.3 L45.7 62.8 Q43.2 64.2 43.2 61.4 Z" />
+              </svg>
+            ) : isSpinning ? (
               <span className="spin-loading"><span /><span /><span /></span>
             ) : (
               <>

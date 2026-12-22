@@ -1,0 +1,397 @@
+/* ============================================================================
+ * The home's first screen (v42, Dec 2026): one zone, one job.
+ *
+ *   left    the ad, or nothing            (components/AdRail.tsx)
+ *   centre  the wheel, its action on it   (SpinningWheel, invite="hub")
+ *   right   the list and its options      (HomepageIsland, styles/panel.css)
+ *
+ * Why the column of instructions went: people start using a tool at once and
+ * skip what explains it (Carroll & Rosson, "Paradox of the active user", 1987);
+ * in NN/g's test of 70 people, those who read a tutorial did not succeed more
+ * often than those who skipped it, and found the tasks harder. The words that
+ * help are on the thing they are about: "Click to spin" on the hub, "one per
+ * line" over the list, the results in the panel once there are some.
+ *
+ * The frame is first-screen.css's (three columns, the sides equal, the wheel
+ * dead centre). The page says it has an ad column with `.ws.has-rail`; the
+ * layout's script then puts `fs-rail` on <html>, which this file reads.
+ * ========================================================================= */
+
+/* ── The ad's column ───────────────────────────────────────────────────────
+   Google asks for about 150 px between an ad and a game ("Ad placement
+   policies", games pages): the whole wheel is a button, so the same holds here.
+   The format follows from it, with no script: 300 px wide where that leaves the
+   wheel its room, 160 px otherwise. Its height follows the window's. Under
+   1180 px of window (a tablet on its side, held in the hands) there is no ad.
+
+     window        wheel   ad          from the wheel
+     1920 × 950     772    300 × 600   243 px
+     1536 × 730     577    300 × 600   148 px
+     1440 × 900     722    160 × 600   168 px
+     1366 × 641     488    160 × 500   248 px                                  */
+.ad-rail { display: none; }
+@media screen and (min-width: 1024px) {
+  :root.fs-rail {
+    /* The bands above and under the wheel: the title on one line, the cue. What
+       they give back goes to the wheel, twice (above and under). */
+    --fs-band: max(40px, calc(var(--fs-above) + var(--fs-over) + 4px), calc(var(--fs-under) + 4px));
+  }
+}
+@media screen and (min-width: 1180px) {
+  /* first-screen.css's sides, with a list never narrower than 280 px */
+  :root.fs-rail { --fs-side: clamp(17.5rem, min(22.5vw, calc((var(--fs-w) - 2 * var(--fs-gap) + 12px - 1.12 * var(--fs-dh)) / 2)), 26rem); }
+}
+@media screen and (min-width: 1180px) and (min-height: 600px) {
+  :root.fs-rail {
+    /* from the frame's edge to the wheel's rim, the wheel's own room taken off */
+    --rail-room: calc((var(--fs-w) - var(--fs-d)) / 2 - 145px);
+    /* 140 px where a 300 px ad fits in it, 0 where it does not */
+    --rail-wide: clamp(0px, (var(--rail-room) - 300px) * 1000, 140px);
+  }
+  /* (right to left, the flapper is on the ad's side: 6 % of the wheel) */
+  :root.fs-rail[dir="rtl"] { --rail-room: calc((var(--fs-w) - var(--fs-d)) / 2 - 0.06 * var(--fs-d) - 145px); }
+  .home-ws > .ad-rail {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    /* the outer edge, its middle on the wheel's */
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 0;
+    /* nothing in this column can size the frame */
+    contain: size layout;
+  }
+  /* several wheels take this column (home: "+ Wheel") */
+  .home-ws > .ws-stage.is-multi ~ .ad-rail { display: none; }
+  .ad-rail-unit { display: grid; gap: 4px; }
+  /* a short window: 160 × 500, or 300 × 250 */
+  .ad-rail-box { display: block; width: calc(160px + var(--rail-wide)); height: calc(500px - var(--rail-wide) * 25 / 14); }
+}
+@media screen and (min-width: 1180px) and (min-height: 700px) {
+  .ad-rail-box { height: 600px; }
+}
+.ad-rail-word {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+/* (nothing is said over a place that is still empty) */
+.ad-rail:not([data-state="filled"], [data-state="demo"]) .ad-rail-word { visibility: hidden; }
+/* Full screen is for an audience (a class, a meeting): no ad there. */
+:fullscreen .ad-rail { display: none !important; }
+@media print { .ad-rail { display: none !important; } }
+/* the place of the ad, on a preview address with ?pub=demo */
+.ad-rail-box.is-demo {
+  position: relative;
+  border: 1.5px dashed hsl(var(--foreground) / 0.3);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.035) 0 12px, transparent 12px 24px), hsl(var(--card));
+}
+.ad-rail-box.is-demo {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: hsl(var(--muted-foreground));
+}
+
+/* several wheels: the last one's flapper reaches 6 % beyond its rim, inside the
+   row (cut there, it also drew a scrollbar under the wheels) */
+.home-wheels { padding-inline: 1.875rem; }
+
+/* ── The title: one line on the wheel's axis ─────────────────────────────── */
+/* "Free" is a word of the line under the title, not a sticker on it. */
+.stage-band .home-h1 .home-free {
+  margin-inline: 0 0.3125rem;
+  padding: 0;
+  font: 650 0.8125rem / 1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: hsl(var(--foreground) / 0.8);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  vertical-align: baseline;
+  transform: none;
+  animation: none;
+}
+.stage-band .home-h1 .home-free::before { content: none; }
+.stage-band .home-h1 .home-free::after { content: " ·"; white-space: pre; }
+/* (the added languages' subtitle says "free" itself) */
+.stage-band .home-h1 .home-free[aria-hidden="true"] { display: none; }
+.stage-band .home-h1 .home-h1-sub { font-size: 0.8125rem; line-height: 1.3; }
+@media screen and (min-width: 1024px) {
+  .fs-rail .stage-band .home-h1,
+  .fs-rail .stage-band.has-long-title .home-h1 { row-gap: 1px; column-gap: 0; }
+  .fs-rail .stage-band .home-h1-main {
+    font-size: clamp(1.25rem, calc(var(--fs-stage) / 27), 1.75rem);
+    text-shadow: 1.5px 1.5px 0 #f4b72f;
+  }
+  .dark.fs-rail .stage-band .home-h1-main { text-shadow: 1.5px 1.5px 0 #b8861b; }
+}
+/* phones and tablets: two lines, and the wheel */
+@media (max-width: 1023.98px) {
+  .stage-band .stage-title { padding-top: 0.625rem; }
+  .stage-band .home-h1 { column-gap: 0; row-gap: 0.125rem; }
+  .stage-band .home-h1-main { flex-basis: 100%; font-size: clamp(1.375rem, 1rem + 1.7vw, 2rem); text-align: center; text-shadow: 2px 2px 0 #f4b72f; }
+  .dark .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
+  .stage-band .home-h1 .home-h1-sub { flex-basis: auto; }
+  .stage-band.has-long-title .home-h1 .home-h1-sub { display: inline; }
+}
+/* a laptop's window: the height goes to the wheel */
+@media screen and (min-width: 1024px) and (max-height: 819.98px) {
+  .fs-rail .stage-band .home-free,
+  .fs-rail .stage-band .home-h1-sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── The hub: the spin button, its legend engraved round a play sign ─────── */
+.btn-spin-center.is-medal { width: 23.5%; }
+.spin-medal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--sans);
+  font-weight: 700;
+  fill: #1d1b22;
+}
+.spin-medal-sub { fill: #1d1b22; fill-opacity: 0.66; font-weight: 600; letter-spacing: 0.02em; }
+.spin-medal-play {
+  fill: #f4b72f;
+  stroke: #1d1b22;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 40% 50%;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn-spin-center.is-medal:hover:not(:disabled) .spin-medal-play { transform: scale(1.14); }
+/* while the wheel turns the legend rests */
+.btn-spin-center.is-medal:disabled { cursor: default; }
+.btn-spin-center.is-medal:disabled .spin-medal { opacity: 0.28; transition: opacity 0.2s; }
+
+/* ── The launch button: the one marigold thing beside the wheel ───────────── */
+.home-ws .btn-launch:not(.is-skip) {
+  color: #1d1b22;
+  background: #f4b72f;
+  box-shadow: 0 4px 0 #b9851a, 0 14px 24px -14px rgb(120 82 6 / 0.7);
+}
+.home-ws .btn-launch:not(.is-skip):hover:not(:disabled) { background: #f8c44d; }
+.home-ws .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, 0 8px 14px -10px rgb(120 82 6 / 0.7); }
+
+/* ── The panel ───────────────────────────────────────────────────────────── */
+@media screen and (min-width: 1024px) {
+  /* The panel's parts are the containers its narrow-width rules read, as on the
+     other tools (workspace.css, .has-board): their width, padding off. */
+  .home-ws.has-rail > .ws-panel { container-type: normal; }
+  .home-ws.has-rail > .ws-panel > * { container: ws-panel / inline-size; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-foot { padding-inline: 0; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-foot > * { margin-inline: 1rem; }
+}
+@container ws-panel (max-width: 262px) {
+  .pn-label-row { gap: 0.25rem; }
+  .pn-label-row .pn-label,
+  .pn-label-row .pn-import { font-size: 0.75rem; }
+  .pn-label-row .pn-import { gap: 0.25rem; padding-inline: 0.25rem 0.5rem; }
+}
+/* the narrowest (a window of 1024 to 1179 px): the list before the examples */
+@container ws-panel (max-width: 240px) {
+  .home-ws .pn-examples { display: none; }
+  .home-ws .pn-tabs { gap: 0; }
+  .home-ws .pn-tab { gap: 0.25rem; padding-inline: 0.375rem; font-size: 0.8125rem; }
+  .pn-tab .pn-count { padding-inline: 0.3125rem; min-width: 1.25rem; font-size: 0.75rem; }
+}
+/* The label and Import share a line: the button is beside what it fills. */
+.pn-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2rem; }
+.pn-label-row .pn-import { min-height: 2rem; }
+@media (pointer: coarse), (max-width: 1023.98px) { .pn-label-row, .pn-label-row .pn-import { min-height: 2.75rem; } }
+.pn-label-row .pn-import { margin-inline-end: -0.5rem; }
+.pn-label-row .import-list { position: relative; flex: none; }
+.pn-label-row .import-list-note { position: absolute; top: -0.25rem; inset-inline-end: -0.25rem; z-index: 1; }
+
+/* the list | the results, from the first result on */
+.pn-tabs { display: flex; flex: 1 1 auto; gap: 0.25rem; min-width: 0; margin-inline-start: -0.5rem; }
+.pn-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.pn-tab:hover { color: hsl(var(--foreground)); }
+.pn-tab.is-on { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.pn-tab.is-on .pn-count { background: hsl(var(--card)); }
+.pn-tab:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+@media (pointer: coarse) { .pn-tab { min-height: 2.75rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* a result comes in: its count beats once */
+  #home-tab-results .pn-count { animation: pn-beat 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+}
+@keyframes pn-beat { 0% { transform: scale(1.7); background: #f4b72f; color: #1d1b22; } 60% { background: #f4b72f; color: #1d1b22; } 100% { transform: none; } }
+
+/* the results take the list's room, and scroll in it: their tools stay in sight */
+.home-ws .pn-body > .pn-draws { flex: 1 1 0; min-height: 6rem; max-height: none; }
+@media screen and (min-width: 1024px) {
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-panel > .ws-panel-body > .pn-draws { flex-shrink: 1; }
+}
+@media (max-width: 1023.98px) { .home-ws .pn-body > .pn-draws { flex: none; max-height: 22.5rem; } }
+
+/* one tap fills the wheel, while its list is an example */
+.pn-examples { display: flex; flex-wrap: wrap; gap: 0.375rem; padding-block-end: 0.25rem; }
+.pn-examples button {
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.pn-examples button:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.pn-examples button[aria-pressed="true"] { border-color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.08); }
+.pn-examples button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.pn-examples button:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) { .pn-examples button { min-height: 2.75rem; } }
+
+/* the title of the draw */
+.pn-name .pn-opt-label { flex: none; }
+.pn-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: calc(var(--pn-hit) - 0.25rem);
+  padding-inline: 0.625rem;
+  border: 1px solid var(--pn-line);
+  border-radius: 10px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+}
+.pn-input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+@media (max-width: 1023.98px) { .pn-input { font-size: 1rem; } }
+
+/* The line of trust: in a short window the list comes first, and the section
+   under the tool ("A draw you can explain") says it in full. */
+@media (min-width: 1024px) and (max-height: 859.98px) {
+  .home-ws > .ws-panel .pn-trust { display: none; }
+}
+.pn > .pn-body { padding-block-start: 0.375rem; }
+
+/* ── Phones and tablets: the wheel, the launch button, the list, the tiles ─ */
+@media (max-width: 1023.98px) {
+  .home-ws .ws-under:empty { display: none; }
+}
+
+/* ── The pins as handles ──────────────────────────────────────────────────
+   Near a pin, a brass knob with two chevrons, turned along the rim: pull it
+   and one slice takes from its neighbour (SpinningWheel, onWeigh). */
+.wheel-box[data-weigh="near"] .wheel-face { cursor: grab !important; }
+.wheel-box[data-weigh="held"],
+.wheel-box[data-weigh="held"] .wheel-face { cursor: grabbing !important; }
+.wheel-grip {
+  position: absolute;
+  z-index: 6;
+  width: max(28px, 4.6cqi);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: var(--turn, 0rad);
+  border: 2.5px solid #1d1b22;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 30%, #ffe9ae 0 12%, #f4c04a 46%, #d99a1f 100%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.wheel-grip svg { display: block; width: 100%; height: 100%; fill: none; stroke: #1d1b22; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* the other pins, while the mouse is over the wheel */
+.wheel-knob {
+  position: absolute;
+  z-index: 5;
+  width: max(12px, 2.1cqi);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1.5px solid #1d1b22;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 30%, #ffe9ae 0 14%, #f0bb45 52%, #d99a1f 100%);
+  pointer-events: none;
+}
+/* what the handle does: on the wheel's side of it, whatever the pin's place */
+.wheel-tip {
+  position: absolute;
+  z-index: 7;
+  width: max-content;
+  max-width: 15rem;
+  translate: calc(-50% - var(--cx, 0) * (50% + 28px)) calc(-50% - var(--cy, 0) * (50% + 28px));
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  background: #1d1b22;
+  color: #fffdf8;
+  font: 600 0.8125rem / 1.3 var(--sans);
+  text-align: center;
+  pointer-events: none;
+}
+.wheel-grip.is-held { scale: 1.16; box-shadow: 0 5px 14px rgb(0 0 0 / 0.45); }
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-knob { animation: grip-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+  .wheel-tip { animation: tip-in 0.16s 0.12s ease-out both; }
+  .wheel-grip { animation: grip-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; transition: scale 0.12s ease; }
+}
+@keyframes tip-in { from { opacity: 0; } }
+@keyframes grip-in { from { scale: 0.3; opacity: 0; } }
+@media (pointer: coarse) {
+  /* a finger on a handle moves the pin, not the page */
+  .wheel-grip { pointer-events: auto; touch-action: none; width: max(34px, 7cqi); }
+}
+
+/* back to equal chances */
+.home-even {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding-inline: 0.625rem 0.75rem;
+  border: 1px solid hsl(var(--foreground) / 0.22);
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.home-even svg { width: 0.875rem; height: 0.875rem; }
+.home-even:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.home-even:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.home-even:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) { .home-even { min-height: 2.75rem; } }
+
+/* Under the wheel: one line at a time. The draw's title or the way back to equal
+   chances takes the cue's place, so the wheel keeps its size when they come. */
+@media screen and (min-width: 1024px) {
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .ws-under { margin-block: 0; }
+  html.fs-rail:has(.home-ws .ws-under > *) .fs-more { visibility: hidden; }
+  .fs-rail .home-ws .ws-under :is(.home-title.has-title, .home-title-input) { padding-block: 0; font-size: 1.25rem; line-height: 1.5rem; }
+  /* (the consent card opens again from the footer: its chip would lie on the ad) */
+  .fs-rail .consent-chip { display: none; }
+}

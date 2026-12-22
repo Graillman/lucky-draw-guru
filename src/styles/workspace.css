@@ -207,17 +207,6 @@
   .ws-board-tools button { min-height: 2.75rem; }
 }
 
-/* The home's board (HomepageIsland): on a computer only; a phone keeps the
-   results in the panel's tab, in today's order. Outside the first screen it
-   takes the column's width and the row's height and gives nothing back (size
-   containment): it can never move the wheel. */
-.home-board { display: none; }
-@media (min-width: 1024px) {
-  .home-ws > .home-board { display: block; grid-column: 1; grid-row: 1; align-self: stretch; contain: size; }
-  .home-ws > .home-board > .ws-board-card { height: 100%; }
-  .home-ws > .ws-stage.is-multi ~ .home-board { display: none; }
-}
-
 /* The home's options in a narrow panel (a window of about 1024 px; the body's
    width, its padding off): a choice that does not fit beside its label goes
    under it, at the end, instead of pushing the panel sideways. */
@@ -295,10 +284,6 @@
   /* "Add a title" under the wheel: its words on the axis, the pencil hanging
      after them (its room and its gap, 22 px, mirrored before the words) */
   .fs .ws-under .home-title { padding-inline-start: calc(0.75rem + 22px); }
-  /* One place per thing: on a computer the results and the note on where the
-     list is kept are the board's (one wheel); the panel keeps its entries. */
-  .fs .home-ws.has-board .panel-tab.is-board-twin,
-  .fs .home-ws.has-board .ws-panel .home-notice { display: none; }
 
   /* The cue at the bottom of the first screen (first-screen.css, .fs-more):
      its words on the wheel's axis, the chevron hanging after them (the room

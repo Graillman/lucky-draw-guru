@@ -18,6 +18,7 @@ import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig, CustomizePanel } from "@/components/CustomizePanel";
 import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock } from "lucide-react";
 import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
+import AdRail from "@/components/AdRail";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
 import { supabaseEnabled } from "@/lib/supabase";
@@ -33,8 +34,10 @@ import { panelWords } from "@/i18n/panelWords";
 import { localPath } from "@/i18n/nav";
 import "@/styles/workspace.css";
 import "@/styles/panel.css";
+import "@/styles/home-stage.css";
 import { fairWords } from "@/i18n/fairWords";
 import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
+import { weighWords } from "@/i18n/weighWords";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
@@ -169,7 +172,9 @@ const SOUND_PREF_KEY = "rwp:sound-on";
 // example names the home showed before it) was never edited: it is replaced
 // by the names of the page's language.
 const EXAMPLE_KEYS = new Set<string>([...WORLD_NAME_LISTS, ...OLD_EXAMPLE_NAMES].map((l) => l.join('|')));
-const isUntouchedExample = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((p) => p.pseudo).join('|'));
+const isExampleNames = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((p) => p.pseudo).join('|'));
+/** (the same names with chances of their own are someone's work: kept) */
+const isUntouchedExample = (list: ParticipantEntry[]) => isExampleNames(list) && list.every((p) => p.weight === list[0].weight);
 /** The list is these names, in this order. */
 const sameNames = (list: ParticipantEntry[], names: readonly string[]) => list.length === names.length && list.every((p, k) => p.pseudo === names[k]);
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
@@ -508,6 +513,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   const clearResults = () => { setHistory([]); setDrawCount(0); };
+  // The panel's two views, once there is a result to show: the list, or the
+  // results. (Before the first spin there is one view and no tab: an empty
+  // "Results" tab would be one more thing to read.)
+  const [panelView, setPanelView] = useState<"list" | "results">("list");
+  const showResults = panelView === "results" && history.length > 0;
   const [shareOpen, setShareOpen] = useState(false);
   const handleShare = () => setShareOpen(true);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -554,6 +564,17 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const chooseWeighted = (on: boolean) => { setWeightedOn(on); saveWeighted(on); };
   const weighted = weightedOn && totalWheels === 1;
   const cw = chanceWords(language);
+  // A pin of the wheel was pulled: the shares go to the list, which becomes a weighted one.
+  const weighSlices = (shares: number[]) => {
+    if (busyRef.current) return;
+    setParticipants((participants.length > 0 ? participants : defaultNames).map((p, i) => ({ ...p, weight: shares[i] ?? p.weight })));
+    if (!weightedOn) chooseWeighted(true);
+  };
+  const evenChances = () => {
+    if (busyRef.current) return;
+    setParticipants(participants.map((p) => ({ ...p, weight: 1 })));
+    chooseWeighted(false);
+  };
   const chooseAnim = (v: AnimChoice) => { setAnim(v); saveAnimChoice(v); };
   const roulette = anim === "roulette" && totalWheels === 1;
   const [rouletteWinners, setRouletteWinners] = useState(1);
@@ -695,6 +716,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
     const entries = Array.from(pendingWinnersRef.current.entries());
     const allWinners = entries.flatMap(([, names]) => names);
+    // (read now: the list of results is updated after the ref has been emptied)
+    const sliceColor = winColorRef.current;
     const removal = entries.flatMap(([idx, names]) => names.map(name => ({ wheelIdx: idx, name })));
     pendingWinnersRef.current.clear();
 
@@ -721,7 +744,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setWinners([last ? next[0].pseudo : name]);
       setWinnersForRemoval([]);
       setSpinCount(increment());
-      setHistory(prev => [{ names: [name], at: Date.now(), color: winColorRef.current }, ...prev].slice(0, 20));
+      setHistory(prev => [{ names: [name], at: Date.now(), color: sliceColor }, ...prev].slice(0, 20));
       setDrawCount(n => n + 1);
       setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
       videoDoneRef.current(last ? next[0].pseudo : name, winColorRef.current);
@@ -742,7 +765,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setWinners(allWinners);
     setWinnersForRemoval(removal);
     setSpinCount(increment());
-    setHistory(prev => [{ names: allWinners, at: Date.now(), color: winColorRef.current }, ...prev].slice(0, 20));
+    setHistory(prev => [{ names: allWinners, at: Date.now(), color: sliceColor }, ...prev].slice(0, 20));
     setDrawCount(n => n + 1);
     setDrawStamp({ at: new Date(), entries: entriesCountRef.current });
     videoDoneRef.current(allWinners.join(", "), winColorRef.current);
@@ -1226,13 +1249,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
 
       <div className="ws-bleed">
-        <div className="ws home-ws is-fit has-board">
+        <div className="ws home-ws is-fit has-rail">
 
           {/* The wheel (or the wheels, side by side) */}
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
-            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "gap-7 overflow-x-auto" : "gap-2"}`}>
+            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "home-wheels gap-7 overflow-x-auto" : "gap-2"}`}>
               {roulette ? (
                 <Roulette
                   participants={getWheelParticipants(0)}
@@ -1265,6 +1288,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   clickToSpinLabel={t.clickToSpin}
                   clickToSpinSub={t.clickToSpinSub}
                   keysHint
+                  invite="hub"
+                  // Unequal chances are always said on the slices, never left to be guessed.
+                  showPercent={weighted && idx === 0}
+                  onWeigh={totalWheels === 1 && !elim ? weighSlices : undefined}
                   compact={totalWheels > 1}
                   wheelShape={customizeConfig.wheelShape}
                   hubTheme={customizeConfig.hubTheme}
@@ -1274,7 +1301,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             </div>
 
             <div ref={launchMobileRef} className="ws-launch-mobile">{totalWheels === 1 ? launchRow : spinAllRow}</div>
-            <div className="ws-acts-mobile">{actionBar}</div>
             <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
 
             {/* The winning ticket lies on the wheel */}
@@ -1348,9 +1374,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               )
             )}
 
-            {/* The band under the wheel (see styles/first-screen.css): the title
-                of the draw, a quiet button until there is one. On a computer the
-                page's own title is above the wheel; this one balances it. */}
+            {/* The band under the wheel (styles/first-screen.css): the title of the
+                draw, when it has one (it is written under "More options"). */}
             <div className="ws-under">
               {editingTitle ? (
                 <input
@@ -1364,49 +1389,105 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   aria-label={ui.addTitle}
                   className="home-title-input"
                 />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setEditingTitle(true)}
-                  className={`home-title group ${drawTitle ? "has-title" : ""}`}
-                >
-                  <span>{drawTitle || ui.addTitle}</span>
+              ) : drawTitle ? (
+                <button type="button" onClick={() => setEditingTitle(true)} className="home-title group has-title">
+                  <span>{drawTitle}</span>
                   <Pencil className="home-title-pen" aria-hidden="true" />
+                </button>
+              ) : null}
+              {/* Unequal chances: the way back, beside the wheel they were set on. */}
+              {weighted && (
+                <button type="button" className="home-even" onClick={evenChances} disabled={busy}>
+                  <RotateCcw aria-hidden="true" />
+                  {weighWords(language).even}
                 </button>
               )}
             </div>
           </section>
 
           {/* The panel: the list and its options, as tall as the stage (styles/panel.css).
-              Head: the list's title and count, Import. Body: the list, labelled above,
-              which takes the room the panel has; its tools; the one option people use
-              often; "More options", closed until opened (then as the visitor left it),
-              which says what is on inside while it is closed; one line on where the draw
-              is made. Foot: the launch button, then the six tiles. No tabs: on a computer
-              the results are the board's (left of the wheel); on a phone, and while
-              several wheels take the board's column, they follow the list. */}
-          <aside className="ws-panel pn" aria-labelledby="home-list-title">
+              Head: the list's title and count; from the first result on, the results
+              beside it, as a second tab. Body: the list, labelled above with Import at the
+              end of the label's line, which takes the room the panel has; its tools; the
+              one-tap examples while the list is one; the one option people use often;
+              "More options", closed until opened (then as the visitor left it), which
+              says what is on inside while it is closed; one line on where the draw is
+              made. Foot (a computer): the launch button, then the six tiles. */}
+          <aside className="ws-panel pn" aria-label={entriesTab}>
             <div className="ws-panel-head pn-head">
-              <h2 className="pn-title" id="home-list-title">
-                {entriesTab}
-                <span className="pn-count">{fmtCount(activePanelParticipants.length)}</span>
-              </h2>
-              {/* The same file choice as before (CSV, TXT, Excel), for the list on show. */}
-              <ImportListButton
-                onImport={(entries) => {
-                  if (busyRef.current) return;
-                  const list = listFromImport(entries, activePanelParticipants);
-                  if (list.length > 0) setActivePanelParticipants(list);
-                }}
-                label={t.navImport}
-                title={lw.importFile}
-                disabled={busy}
-                className="pn-import"
-                iconClassName=""
-              />
+              {history.length === 0 ? (
+                <h2 className="pn-title" id="home-list-title">
+                  {entriesTab}
+                  <span className="pn-count">{fmtCount(activePanelParticipants.length)}</span>
+                </h2>
+              ) : (
+                <div className="pn-tabs" role="tablist" aria-label={entriesTab}>
+                  {(["list", "results"] as const).map((v) => {
+                    const on = showResults === (v === "results");
+                    return (
+                      <button
+                        key={v}
+                        type="button"
+                        role="tab"
+                        id={`home-tab-${v}`}
+                        aria-selected={on}
+                        aria-controls="home-panel-body"
+                        tabIndex={on ? 0 : -1}
+                        className={`pn-tab${on ? " is-on" : ""}`}
+                        onClick={() => setPanelView(v)}
+                        onKeyDown={(e) => {
+                          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                          const other = v === "list" ? "results" : "list";
+                          setPanelView(other);
+                          document.getElementById(`home-tab-${other}`)?.focus();
+                        }}
+                      >
+                        {v === "list" ? entriesTab : t.indexResultsTab}
+                        {/* (the key starts the count's small beat again at each result) */}
+                        <span className="pn-count" key={v === "list" ? "n" : drawCount}>{v === "list" ? fmtCount(activePanelParticipants.length) : history.length}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div className="ws-panel-body pn-body">
+            <div
+              className="ws-panel-body pn-body"
+              id="home-panel-body"
+              {...(history.length > 0 ? { role: "tabpanel", "aria-labelledby": showResults ? "home-tab-results" : "home-tab-list" } : {})}
+            >
+              {showResults ? (
+                <>
+                  <ol className="ws-draws pn-draws" role="list" aria-label={t.indexResultsTab}>
+                    {history.map((h, i) => (
+                      <li key={drawCount - i} className="ws-draw">
+                        <span className="ws-draw-n">{drawCount - i}</span>
+                        <span className="ws-draw-name">
+                          <i style={{ background: h.color ?? "hsl(var(--muted-foreground))" }} aria-hidden="true" />
+                          {h.names.join(", ")}
+                        </span>
+                        <time className="ws-draw-meta" dateTime={new Date(h.at).toISOString()}>{timeOf(h.at)}</time>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="ws-board-tools pn-results-tools" role="group" aria-label={t.indexResultsTab}>
+                    <button type="button" onClick={copyResults}>
+                      {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                      <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
+                    </button>
+                    <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
+                      <Download aria-hidden="true" />
+                      <span>CSV</span>
+                    </button>
+                    <button type="button" onClick={() => { clearResults(); setPanelView("list"); }} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
+                      <Trash2 aria-hidden="true" />
+                      <span>{bw.clear}</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+              <>
               {/* Several wheels: whose list the panel shows (a choice of views, not tabs). */}
               {totalWheels > 1 && (
                 <div className="pn-wheels">
@@ -1443,8 +1524,36 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 mode={weighted && activeWheel === 0 ? "advanced" : "simple"}
                 participants={activePanelParticipants}
                 onParticipantsChange={setActivePanelParticipants}
+                // The names of a new wheel are an example: the first click selects them, and a
+                // pasted list takes their place instead of joining them.
+                exampleList={isExampleNames(activePanelParticipants)}
                 disabled={busy}
+                labelEnd={
+                  // The same file choice as before (CSV, TXT, Excel), for the list on show.
+                  <ImportListButton
+                    onImport={(entries) => {
+                      if (busyRef.current) return;
+                      const list = listFromImport(entries, activePanelParticipants);
+                      if (list.length > 0) setActivePanelParticipants(list);
+                    }}
+                    label={t.navImport}
+                    title={lw.importFile}
+                    disabled={busy}
+                    className="pn-import"
+                    iconClassName=""
+                  />
+                }
               />
+              {/* One tap fills the wheel, while its list is still an example. */}
+              {starterList && totalWheels === 1 && (
+                <div className="pn-examples" role="group" aria-label={bw.examples}>
+                  {examples.map((ex) => (
+                    <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
+                      {ex.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {/* With several wheels there is no launch button to say it. */}
               {totalWheels > 1 && activePanelParticipants.length < 2 && (
                 <p className="pn-note" role="status">{t.addAtLeast2}</p>
@@ -1578,6 +1687,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                           )}
                         </>
                       )}
+                      {/* What is drawn, in the visitor's words: written under the wheel, on the
+                          ticket, the shared link and the picture of the result. */}
+                      <label className="pn-opt pn-name">
+                        <span className="pn-opt-label">{ui.titlePh}</span>
+                        <input type="text" className="pn-input" value={drawTitle} maxLength={80} onChange={(e) => setDrawTitle(e.target.value)} />
+                      </label>
                       {/* One more wheel on the stage (not on the page of the elimination
                           wheel: the mode needs a single wheel). */}
                       {canAddWheel && (
@@ -1600,41 +1715,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 <span>{pw.trust} <a href={methodHref}>{pw.trustLink}</a></span>
               </p>
 
-              {/* The results where no board stands beside the wheel: on a phone or a tablet,
-                  and on a computer while several wheels take the board's column. */}
-              {history.length > 0 && (
-                <section className={`pn-results${totalWheels > 1 ? " is-multi" : ""}`} aria-labelledby="home-results-title">
-                  <h3 className="pn-sub" id="home-results-title">
-                    {t.indexResultsTab}
-                    <span className="pn-count">{history.length}</span>
-                  </h3>
-                  <ol className="ws-draws pn-draws" role="list" aria-labelledby="home-results-title">
-                    {history.map((h, i) => (
-                      <li key={drawCount - i} className="ws-draw">
-                        <span className="ws-draw-n">{drawCount - i}</span>
-                        <span className="ws-draw-name">
-                          <i style={{ background: h.color ?? "hsl(var(--muted-foreground))" }} aria-hidden="true" />
-                          {h.names.join(", ")}
-                        </span>
-                        <time className="ws-draw-meta" dateTime={new Date(h.at).toISOString()}>{timeOf(h.at)}</time>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="ws-board-tools pn-results-tools" role="group" aria-labelledby="home-results-title">
-                    <button type="button" onClick={copyResults}>
-                      {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                      <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
-                    </button>
-                    <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
-                      <Download aria-hidden="true" />
-                      <span>CSV</span>
-                    </button>
-                    <button type="button" onClick={clearResults} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
-                      <Trash2 aria-hidden="true" />
-                      <span>{bw.clear}</span>
-                    </button>
-                  </div>
-                </section>
+              </>
               )}
             </div>
 
@@ -1644,87 +1725,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             </div>
           </aside>
 
-          {/* The board: the column left of the wheel on a computer, the panel's twin (the
-              same card, the same top and bottom, a head, a body and a foot on the panel's
-              rows: styles/workspace.css). Before the first spin: how it works in three steps,
-              and one quiet line where the results will come; from the first spin on: the
-              results, newest first, with Copy, CSV and Clear (the panel's "Results" tab steps
-              aside on a computer: one place per thing). Its foot: the one-tap examples while
-              the list is one, and where the list is kept. Several wheels take its column; a
-              phone keeps the results in the panel's tab (the board is not drawn there). */}
-          <aside className="ws-board home-board" aria-labelledby="home-board-title">
-            <div className="ws-board-card">
-              <div className="ws-board-head">
-                <h2 className="ws-board-title" id="home-board-title">
-                  {history.length > 0 ? t.indexResultsTab : bw.howTitle}
-                  {history.length > 0 && <span className="ws-count">{history.length}</span>}
-                </h2>
-              </div>
-              <div className="ws-board-body">
-                {history.length === 0 ? (
-                  <>
-                    <ol className="ws-steps" role="list">
-                      {bw.steps.map((step) => <li key={step}><p>{step}</p></li>)}
-                    </ol>
-                    <div className="ws-board-wait">
-                      <b>{t.indexResultsTab}</b>
-                      <i aria-hidden="true" />
-                      <small>{t.indexNoResults}</small>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <ol className="ws-draws" role="list" aria-labelledby="home-board-title">
-                      {history.map((h, i) => (
-                        <li key={drawCount - i} className="ws-draw">
-                          <span className="ws-draw-n">{drawCount - i}</span>
-                          <span className="ws-draw-name">
-                            <i style={{ background: h.color ?? "hsl(var(--muted-foreground))" }} aria-hidden="true" />
-                            {h.names.join(", ")}
-                          </span>
-                          <time className="ws-draw-meta" dateTime={new Date(h.at).toISOString()}>{timeOf(h.at)}</time>
-                        </li>
-                      ))}
-                    </ol>
-                    <div className="ws-board-tools" role="group" aria-labelledby="home-board-title">
-                      <button type="button" onClick={copyResults}>
-                        {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                        <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
-                      </button>
-                      <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
-                        <Download aria-hidden="true" />
-                        <span>CSV</span>
-                      </button>
-                      <button type="button" onClick={clearResults} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
-                        <Trash2 aria-hidden="true" />
-                        <span>{bw.clear}</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-              <div className="ws-board-foot">
-                {starterList && (
-                  <div className="ws-examples">
-                    <span id="home-examples">{bw.examples}</span>
-                    <div role="group" aria-labelledby="home-examples">
-                      {examples.map((ex) => (
-                        <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
-                          {ex.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {/* The line of trust, in the board's foot on a computer as on every other tool page
-                    (the panel keeps it where no board is drawn: phones, several wheels). */}
-                <p className="pn-trust is-board">
-                  <Lock aria-hidden="true" />
-                  <span>{pw.trust} <a href={methodHref}>{pw.trustLink}</a></span>
-                </p>
-              </div>
-            </div>
-          </aside>
+          {/* A phone's tiles: after the list, so that the names can be written without
+              scrolling past them (they were between the wheel and the list). */}
+          <div className="ws-acts-mobile">{actionBar}</div>
+
+          {/* Left of the wheel, on a computer: the ad's column, nothing else. */}
+          <AdRail lang={language} />
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { type ClipboardEvent, type MouseEvent, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { type ClipboardEvent, type FocusEvent, type MouseEvent, type ReactNode, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { parseListText, type ImportedEntry } from "@/lib/importList";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
@@ -124,9 +124,11 @@ interface ParticipantInputProps {
    * seconds). The count and Import are in the panel's head (HomepageIsland).
    */
   panel?: boolean;
+  /** In the panel: what stands at the end of the label's line (Import). */
+  labelEnd?: ReactNode;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
@@ -427,6 +429,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     setTextareaValue(unique.map(p => p.pseudo).join('\n'));
   }, [participants, emit, disabled]);
 
+  // How many names of the list repeat another, capitals aside (the panel offers to take them off).
+  const repeats = useMemo(() => {
+    if (!panel) return 0;
+    return participants.length - new Set(participants.map((p) => p.pseudo.toLowerCase())).size;
+  }, [panel, participants]);
+
   const handleWeightChange = useCallback((index: number, weight: number) => {
     if (disabled) return;
     const updated = [...participants];
@@ -613,19 +621,50 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
         )}
       </div>
       <p className="sr-only" role="status">{undoList ? ux.cleared : ""}</p>
+      {/* (The same line twice counts once already.) Names that differ by their
+          capitals alone, "Léa" and "léa": offered then, and only then. */}
+      {repeats > 0 && (
+        <button type="button" className="pn-link" onClick={handleRemoveDuplicates} disabled={disabled}>
+          {t.removeDuplicates} ({repeats})
+        </button>
+      )}
     </>
   );
 
   // The panel's field: its label above it (a placeholder is no label: NN/g).
+  // Example names are there to be replaced. The click (or the Tab) that enters
+  // the box selects them all, so the first letter typed or the list pasted takes
+  // their place; without this, a list pasted under "John" gave "JohnAlice" and
+  // left seven strangers in the draw. A second click places the caret as usual.
+  const entering = useRef(false);
+  const selectAll = (box: HTMLTextAreaElement) => { box.setSelectionRange(0, box.value.length); };
+  const enterExample = (e: FocusEvent<HTMLTextAreaElement>) => {
+    if (!exampleList || disabled) return;
+    entering.current = true;
+    selectAll(e.currentTarget);
+  };
+  // (the browser puts the caret where the click landed, after the focus)
+  const clickExample = (e: MouseEvent<HTMLTextAreaElement>) => {
+    if (!entering.current) return;
+    entering.current = false;
+    const box = e.currentTarget;
+    if (exampleList && !disabled && box.selectionStart === box.selectionEnd) selectAll(box);
+  };
   const panelField = (
     <>
-      <label htmlFor={fieldId} className="pn-label">{pw.listLabel}</label>
+      <div className="pn-label-row">
+        <label htmlFor={fieldId} className="pn-label">{pw.listLabel}</label>
+        {labelEnd}
+      </div>
       <Textarea
         id={fieldId}
         placeholder={isAdvanced ? t.bulkAddPlaceholder : placeholder}
         value={textareaValue}
         onChange={handleTextareaChange}
         onPaste={handlePaste}
+        onFocus={enterExample}
+        onClick={clickExample}
+        onBlur={() => { entering.current = false; }}
         readOnly={disabled}
         aria-disabled={disabled || undefined}
         spellCheck={false}
@@ -689,11 +728,14 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       {capLine}
       {panel ? panelTools : toolsRow}
       {sheetLine}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
-        <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
-        <button type="button" onClick={handleRemoveDuplicates} disabled={disabled || participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
-      </div>
+      {/* (the panel reads names separated by lines, commas or semicolons alike: no button to reformat them) */}
+      {!panel && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
+          <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
+          <button type="button" onClick={handleRemoveDuplicates} disabled={disabled || participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
+        </div>
+      )}
 
       <div>
         <p className="mb-1 text-sm font-medium text-foreground">{t.adjustProbabilities}</p>
