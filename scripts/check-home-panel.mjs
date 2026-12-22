@@ -554,25 +554,7 @@ if (only.includes('new')) {
   ok((await names(p)).join() === 'Dana,Eli,Flo' && (await summary(p)) === 'Pondérées', 'one click: 40 % for Dana, the rest shared', `${(await names(p)).join()} ${await chances()}`);
 
   await setList(p, ['Uma', 'Vic', 'Wes', 'Xia']);
-  await p.click('.ws-launch-desk .btn-launch');
-  // the wheel stops, then the ticket a beat later (never at the same instant, never a second)
-  const beat = await p.evaluate(() => new Promise((res) => {
-    // the wheel is a canvas: a line of its pixels tells when it last moved
-    const c = [...document.querySelectorAll('.wheel-box canvas')].sort((x, y) => y.width - x.width)[0];
-    const g = c?.getContext('2d'); let last = '', still = 0, rest = 0; const t0 = performance.now();
-    const tick = (t) => {
-      const d = g ? g.getImageData(0, Math.round(c.height * 0.3), c.width, 1).data : []; let h = 0;
-      for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) >>> 0;
-      // (the winner's slice changes again as the ticket comes: the rest before that counts)
-      if (String(h) !== last) { last = String(h); rest = t - still; still = t; }
-      if (document.querySelector('.ws-result .ticket-name')) return res(g ? Math.round(Math.max(rest, t - still)) : -1);
-      if (t - t0 > 15000) return res(-1);
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }));
-  ok(beat >= 250 && beat <= 900, 'the ticket comes a beat after the wheel stops', `${beat} ms`);
-  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await spin(p);
   await setList(p, ['Rouge', 'Vert', 'Bleu']);
   await p.reload({ waitUntil: 'load' }); await p.waitForSelector('.pn-field'); await p.waitForTimeout(900);
   const lists = await p.evaluate(() => [...document.querySelectorAll('.pn-examples.is-lists .pn-lists button')].map((b) => b.textContent.trim()));
@@ -589,6 +571,18 @@ if (only.includes('new')) {
   const shares = await p.evaluate(() => [...document.querySelectorAll('.ft-pct')].map((e) => parseFloat(e.textContent.replace(',', '.'))));
   ok(shares.length === 4 && Math.abs(shares.reduce((a, b) => a + b, 0) - 100) < 0.3 && shares.every((x) => x > 22 && x < 28) && new Set(shares).size > 1, '10,000 draws: four shares close to 25 %, none written in advance', shares.join(' '));
   await ctx.close();
+
+  // The wheel stops, then the ticket a beat later. On a phone each is felt: a tap
+  // when it stops, a pattern with the ticket (lib/haptics.ts).
+  const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const q = await ph.newPage();
+  await q.addInitScript(() => { window.__taps = []; navigator.vibrate = (v) => { window.__taps.push([performance.now(), Array.isArray(v)]); return true; }; });
+  await q.goto(FR, { waitUntil: 'load' }); await q.waitForSelector('.pn-field'); await q.waitForTimeout(900);
+  await q.click('.ws-launch-mobile .btn-launch');
+  await q.waitForSelector('.ws-result .ticket-name', { timeout: 20000 }); await q.waitForTimeout(200);
+  const beat = await q.evaluate(() => { const win = window.__taps.findIndex((t) => t[1]); return win > 0 ? Math.round(window.__taps[win][0] - window.__taps[win - 1][0]) : -1; });
+  ok(beat >= 350 && beat <= 700, 'the ticket comes a beat after the wheel stops', `${beat} ms`);
+  await ph.close();
 }
 
 // ── phone ───────────────────────────────────────────────────────────────────
