@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo, type ChangeEvent, type MouseEvent } from "react";
+import { startTransition, useState, useCallback, useDeferredValue, useRef, useEffect, useMemo, type ChangeEvent, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -7,17 +7,18 @@ import ParticipantInput, { ParticipantEntry, listFromImport, listWords } from "@
 import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
-import { SpinningWheel, WheelPoster, DEFAULT_COLORS } from "@/components/SpinningWheel";
+import { SpinningWheel, WheelPoster, DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
 import type { CardWheel } from "@/lib/shareCard";
-import { Roulette } from "@/components/Roulette";
+import { Roulette, rouletteMs } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
 import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStorageParticipants";
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
 import { useCustomizeConfig, CustomizePanel, DEFAULT_CONFIG } from "@/components/CustomizePanel";
-import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock } from "lucide-react";
-import { ActBar, FullscreenAct, actWords } from "@/components/WheelActions";
+import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, ChevronRight, Pencil, PenLine, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock, SlidersHorizontal, UserRoundMinus, LoaderPinwheel, Percent, Repeat, Shuffle, ArrowDownAZ, ArrowDownZA, History, Images, Video } from "lucide-react";
+import { FullscreenAct, actWords } from "@/components/WheelActions";
+import { Choice, Strong, useGlide } from "@/components/LeanBits";
 import AdRail from "@/components/AdRail";
 import { buildShareURL, readShareURLConfig } from "@/hooks/useShareableURL";
 import { saveWheel, getWheelById } from "@/lib/wheelGallery";
@@ -36,14 +37,17 @@ import { localPath } from "@/i18n/nav";
 import "@/styles/workspace.css";
 import "@/styles/panel.css";
 import "@/styles/home-stage.css";
+import "@/styles/result-share.css";
 import { fairWords } from "@/i18n/fairWords";
 import type { ListRequest } from "@/components/FairTest";
-import { chanceWords, readWeighted, saveWeighted } from "@/i18n/chanceWords";
+import { readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { weighWords } from "@/i18n/weighWords";
 import { recentWords } from "@/i18n/recentWords";
+import { leanWords } from "@/i18n/leanWords";
+import { videoWords } from "@/i18n/video";
 import { type SavedList, keepList, listName, readLists, writeLists } from "@/lib/recentLists";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
-import { cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
+import { cryptoRandom, cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
@@ -140,8 +144,6 @@ const ELIM_PAGE_KEY = "rwp:elim:page";
 const ELIM_PAGE_LIST = listKey("elimination");
 /** Chained eliminations: how long the ticket of a name that leaves stays before the next spin starts by itself. */
 const ELIM_AUTO_MS = 2600;
-/** "More options" left open on this device. */
-const MORE_KEY = "rwp:home-more";
 /** The first spin of a list takes its time; those that follow it (the next winner, once more) go
  *  faster. A length chosen in the settings is always kept. Seconds. */
 const NEXT_SPIN_S = 4.5;
@@ -303,26 +305,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [multiplierIdx, setMultiplierIdx] = useState(0);
   const multiplier = MULTIPLIERS[multiplierIdx];
   const [isCalculating, setIsCalculating] = useState(false);
-  const [calcProgress, setCalcProgress] = useState(0);
   // pct: share drawn; exp: share expected by chance (a name written twice has twice the chance)
   const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number; exp: number}[] | null>(null);
   // The wheel whose list the panel shows (0 = the first; several wheels: a choice above the list).
   const [activeWheel, setActiveWheel] = useState(0);
-  // "More options" (animation, chances, number of draws, another wheel): closed
-  // until the visitor opens it, then as they left it (on this device).
-  const [moreOpen, setMoreOpen] = useState(false);
-  // (it unfolds when the visitor opens it, not when the page opens it as they left it)
-  const [moreMoves, setMoreMoves] = useState(false);
-  useEffect(() => {
-    try { if (localStorage.getItem(MORE_KEY) === "1") setMoreOpen(true); } catch { /* private mode */ }
-  }, []);
-  const toggleMore = useCallback(() => {
-    setMoreMoves(true);
-    setMoreOpen((open) => {
-      try { localStorage.setItem(MORE_KEY, open ? "0" : "1"); } catch { /* private mode */ }
-      return !open;
-    });
-  }, []);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   // When and among how many the draw was made: printed on the winner's ticket.
   const [drawStamp, setDrawStamp] = useState<{ at: Date; entries: number } | null>(null);
@@ -506,6 +492,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const pw = panelWords(language);
   const lw = listWords(language);
   const rw = recentWords(language);
+  const ow = leanWords(language);
+  const vw = videoWords(language);
   const examples = useMemo(() => [
     { id: "names", label: bw.exNames, list: worldNameEntries(language).map((p) => p.pseudo) },
     { id: "yesno", label: `${bw.yes} / ${bw.no}`, list: [bw.yes, bw.no] },
@@ -542,13 +530,17 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   const clearResults = () => { setHistory([]); setDrawCount(0); };
-  // The panel's two views, once there is a result to show: the list, or the
-  // results. (Before the first spin there is one view and no tab: an empty
-  // "Results" tab would be one more thing to read.)
-  const [panelView, setPanelView] = useState<"list" | "results">("list");
-  const showResults = panelView === "results" && history.length > 0;
+  // The panel's views: the list; the results, from the first one on (an empty
+  // "Results" tab would be one more thing to read); the options.
+  const [panelView, setPanelView] = useState<"list" | "results" | "options">("list");
+  const view = panelView === "results" && history.length === 0 ? "list" : panelView;
+  // (the tab answers the finger at once; the view under it is built just after, so that a
+  // slow phone paints in between: same for the windows below and the shares on the wheel)
+  const viewShown = useDeferredValue(view);
+  const views = history.length > 0 ? (["list", "results", "options"] as const) : (["list", "options"] as const);
+  const tabsRef = useGlide(`${view}/${views.length}`);
   const [shareOpen, setShareOpen] = useState(false);
-  const handleShare = () => setShareOpen(true);
+  const handleShare = () => startTransition(() => setShareOpen(true));
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const [isSaving, setIsSaving] = useState(false);
@@ -596,7 +588,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const chancesFrom = useRef<"visitor" | "pasted" | "just pasted">("visitor");
   const chooseWeighted = (on: boolean) => { chancesFrom.current = "visitor"; setWeightedOn(on); saveWeighted(on); };
   const weighted = weightedOn && totalWheels === 1;
-  const cw = chanceWords(language);
+  const sharesShown = useDeferredValue(weighted);
   // A pin of the wheel was pulled: the shares go to the list, which becomes a weighted one.
   const weighSlices = (shares: number[]) => {
     if (busyRef.current) return;
@@ -781,7 +773,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (own || !last || Date.now() - last.at > NEW_DRAW_MS) return customizeConfig.spinDuration;
     return wheelEntries(idx).every((p) => last.names.has(p.pseudo)) ? NEXT_SPIN_S : customizeConfig.spinDuration;
   };
-  const launchAfterScroll = useCallback((idx: number, wait: number) => {
+  // (`which`: the wheels that leave together, one, or all of them with "Spin all the wheels")
+  const launchAfterScroll = useCallback((which: number[], wait: number) => {
     // The press shows at once (an attribute the stylesheet reads, no render), then
     // the wheel gets ready: under a tenth of a second an answer feels immediate, and
     // on a slow phone the first turn takes longer than that to prepare.
@@ -790,11 +783,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const start = () => {
       pendingLaunchRef.current = false;
       tool?.removeAttribute("data-launching");
-      if (entriesRef.current(idx) < 2) return;
+      const ready = which.filter((idx) => entriesRef.current(idx) >= 2);
+      if (ready.length === 0) return;
       spinStartRef.current = Date.now();
-      setSpinSeconds(spinLengthRef.current(idx));
-      if (idx === 0) keepRef.current();
-      setWheelIsSpinning(prev => { const a = [...prev]; a[idx] = true; return a; });
+      setSpinSeconds(spinLengthRef.current(ready[0]));
+      if (ready.includes(0)) keepRef.current();
+      setWheelIsSpinning(prev => { const a = [...prev]; for (const idx of ready) a[idx] = true; return a; });
     };
     pendingLaunchRef.current = true;
     if (wait) { window.setTimeout(start, wait); return; }
@@ -809,7 +803,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const handleWheelSpin = useCallback((idx: number) => {
     if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
     // (with several wheels the one whose hub was pressed is in view: the page stays put)
-    launchAfterScroll(idx, totalWheels === 1 ? scrollToStage() : 0);
+    launchAfterScroll([idx], totalWheels === 1 ? scrollToStage() : 0);
   }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels, launchAfterScroll]);
 
   // Wheel complete handler — just records the winner, doesn't show modal yet
@@ -928,14 +922,16 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // Primary wheel draw (button below wheel)
   const handleDraw = useCallback(() => {
     if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[0] || isCalculating || participants.length < 2) return;
-    launchAfterScroll(0, totalWheels === 1 ? scrollToStage() : 0);
+    launchAfterScroll([0], totalWheels === 1 ? scrollToStage() : 0);
   }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels, launchAfterScroll]);
 
   // Spin again from the ticket: every wheel on the stage.
   const spinAgainRef = useRef<() => void>(() => {});
   spinAgainRef.current = () => {
     if (totalWheels === 1) { handleDraw(); return; }
-    for (let i = 0; i < totalWheels; i++) handleWheelSpin(i);
+    if (pendingLaunchRef.current || showTicketRef.current || isCalculating) return;
+    const still = Array.from({ length: totalWheels }, (_, i) => i).filter((i) => !wheelIsSpinning[i] && wheelEntries(i).length >= 2);
+    if (still.length > 0) launchAfterScroll(still, 0);
   };
   const spinAgain = useCallback(() => spinAgainRef.current(), []);
 
@@ -963,10 +959,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // The results of the x10… draws close with Escape too, as the ticket does.
   useEffect(() => {
     if (!multiResults) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMultiResults(null); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeMany.current(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [multiResults]);
+  const closeMany = useRef(() => {});
 
   const closeTicket = useCallback(() => {
     setShowWinnerModal(false);
@@ -991,6 +988,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       target?.focus({ preventScroll: true });
     });
   }, []);
+
+  closeMany.current = () => { setMultiResults(null); focusLaunch(); };
 
   const handleCloseModal = useCallback(() => {
     closeTicket();
@@ -1079,77 +1078,50 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
   // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
   // it is disabled and says to add at least 2.
-  // The action bar: under the launch button in the panel on a computer, under
-  // the wheel's own launch button on a phone (the same element twice, one of
-  // them hidden, as the launch row itself).
-  const actionBar = (
-    <>
-      {/* Every action is a button with its word, on a symmetric grid
-          (sharing first, then what the wheel shows). */}
-      <ActBar label={act.group}>
-        <button type="button" onClick={handleShare} className="ws-act" data-act="share" title={t.shareWheelHint}>
-          <Share2 aria-hidden="true" />
-          <span>{act.share}</span>
-        </button>
-        {/* The vertical video of the next spin (Publish is in the Share window). */}
-        {video.tile}
-        <a
-          href={`/spin-wheel-widget?${embedQuery(
-            displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
-            (drawTitle || "").trim().slice(0, 60),
-            isEmbedLang(language) ? language : "en",
-            false,
-          )}`}
-          target="_blank"
-          rel="noopener"
-          className="ws-act"
-          data-act="embed"
-          title={ui.embedTitle}
-        >
-          <Code aria-hidden="true" />
-          <span>{act.embed}</span>
-        </a>
-        {/* Look, sounds, spin time and the wheel's picture: one window. */}
-        <button type="button" onClick={() => setCustomizeOpen(true)} disabled={busy} className="ws-act" data-act="customize" title={t.customizeTitle}>
-          <Palette aria-hidden="true" />
-          <span>{act.customize}</span>
-        </button>
-        {/* Same sound switch as every other wheel of the site. */}
-        <button
-          type="button"
-          onClick={toggleSound}
-          className="ws-act"
-          data-act="sound"
-          aria-pressed={soundOn}
-          title={soundOn ? t.soundOn : t.soundOff}
-        >
-          {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-          <span>{act.sound}</span>
-        </button>
-        <FullscreenAct label={act.fullscreen} onLabel={a11y.fsOn} offLabel={a11y.fsOff} />
-      </ActBar>
-    </>
+  // The sound and the full screen stand at the wheel's lower corners, where a video player
+  // has them: they are about the show, not about the list. (Their word is beside the icon
+  // where the corner has the room, and always read.)
+  const corners = (
+    <div className="ws-corners">
+      <button
+        type="button"
+        onClick={toggleSound}
+        className="ws-corner"
+        data-act="sound"
+        aria-pressed={soundOn}
+        aria-label={act.sound}
+        title={soundOn ? t.soundOn : t.soundOff}
+      >
+        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        <span>{act.sound}</span>
+      </button>
+      <FullscreenAct label={act.fullscreen} onLabel={a11y.fsOn} offLabel={a11y.fsOff} className="ws-corner" />
+    </div>
   );
+  // One way to send the wheel: its link, its video, its code for a site are in one window.
+  const shareButton = (
+    <button type="button" onClick={handleShare} className="pn-share" title={t.shareWheelHint}>
+      <Share2 aria-hidden="true" />
+      <span>{sw.title}</span>
+    </button>
+  );
+  const embedHref = `/spin-wheel-widget?${embedQuery(
+    displayParticipants.map(p => p.pseudo.trim().slice(0, 60)).filter(Boolean).slice(0, EMBED_MAX_ENTRIES),
+    (drawTitle || "").trim().slice(0, 60),
+    isEmbedLang(language) ? language : "en",
+    false,
+  )}`;
 
   // The launch button: one spin, or the x10… draws counted at once.
   const launchMain = () => {
     if (busy) return;
     if (multiplier === 1 || elim || roulette) { handleDraw(); return; }
-    // Multi-spin: show calculating animation then results
+    // Several draws: made at once and counted. The launch button says so for a beat, then
+    // the counts come (they used to come after up to three seconds of "Calculating",
+    // a wait that was made up).
     const parts = participants;
     if (parts.length < 2) return;
     setIsCalculating(true);
-    setCalcProgress(0);
-    // Animate progress bar
-    const startTime = Date.now();
-    const duration = Math.min(1200 + multiplier * 0.02, 3000);
-    const tick = () => {
-      const p = Math.min((Date.now() - startTime) / duration * 100, 99);
-      setCalcProgress(p);
-      if (p < 99) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    // Calculate results
     // Each line's weight (1 with equal chances); a name on two lines adds both.
     const counts: Record<string, number> = {};
     const slots: Record<string, number> = {};
@@ -1161,16 +1133,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const results = Object.entries(counts)
       .map(([name, count]) => ({ name, count, pct: (count / multiplier) * 100, exp: (slots[name] / totalSlots) * 100 }))
       .sort((a, b) => b.count - a.count);
-    setTimeout(() => {
-      setCalcProgress(100);
-      setTimeout(() => {
-        setIsCalculating(false);
-        setMultiResults(results);
-        setSpinCount(prev => prev + multiplier);
-        increment();
-        if (customizeConfig.launchConfetti) setShowConfetti(true);
-      }, 200);
-    }, duration);
+    window.setTimeout(() => {
+      setIsCalculating(false);
+      setMultiResults(results);
+      setSpinCount(prev => prev + multiplier);
+      increment();
+      if (customizeConfig.launchConfetti) setShowConfetti(true);
+    }, 500);
   };
 
   shortcutRef.current = () => {
@@ -1188,17 +1157,47 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     shortcutRef.current?.();
   }, [waiting]);
 
-  // What "More options" holds, and what it says while it is closed: each of its
-  // choices that is not at its default, so nothing that changes the draw is out of sight.
   const canAddWheel = totalWheels < 5 && !elimination;
-  const moreHasContent = totalWheels === 1 || canAddWheel;
-  const moreSummary = (totalWheels > 1
+  // What the options change in the draw: said on their tab while it is closed, so that
+  // nothing that changes the draw is out of sight.
+  const optionsOn = (totalWheels > 1
     ? [pw.wheels(totalWheels)]
     : [
         roulette ? (rouletteCount > 1 ? `${mw.roulette} · ${pw.winners(rouletteCount)}` : mw.roulette) : "",
-        weightedOn ? cw.weighted : "",
+        weightedOn ? ow.uneven : "",
         multiplier > 1 && !elim && !roulette ? times(multiplier) : "",
-      ]).filter(Boolean).join(" · ");
+      ]).filter(Boolean);
+  // The order of the list on show (the names are drawn at random whatever it is: it only changes the wheel's look).
+  const collator = useMemo(() => {
+    try { return new Intl.Collator(language); } catch { return new Intl.Collator(); }
+  }, [language]);
+  const sortedAZ = activePanelParticipants.length > 1 && activePanelParticipants.every((p, i, all) => i === 0 || collator.compare(all[i - 1].pseudo, p.pseudo) <= 0);
+  const sortList = () => {
+    if (busyRef.current) return;
+    const dir = sortedAZ ? -1 : 1;
+    setActivePanelParticipants([...activePanelParticipants].sort((a, b) => dir * collator.compare(a.pseudo, b.pseudo)));
+  };
+  const shuffleList = () => {
+    if (busyRef.current) return;
+    const next = [...activePanelParticipants];
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(cryptoRandom() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    setActivePanelParticipants(next);
+  };
+  // The paint of each slice, for the ticks of the list.
+  const palette = WHEEL_THEMES[customizeConfig.theme]?.colors ?? DEFAULT_COLORS;
+  const paint = useCallback((i: number, n: number) => sliceColor(palette, i, n), [palette]);
+  const forgottenLine = (
+    <p className="pn-toast" role="status">
+      <span>{rw.forgotten}</span>
+      <button type="button" onClick={bringBackLists}>
+        <RotateCcw aria-hidden="true" />
+        {lw.undo}
+      </button>
+    </p>
+  );
   // The line of trust leads to the method: its page in the language when there is
   // one (nav.ts), else the section of this page that explains the draw (the
   // English page is not sent to a visitor who reads another language).
@@ -1221,9 +1220,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const multiOn = multiplier > 1 && !elim && !roulette;
 
   // Several wheels: one button spins them all (each hub still spins its own).
+  const spinMs = roulette ? rouletteMs(rouletteCount) : spinSeconds * 1000;
   const spinAllRow = (
     <div className="flex items-stretch gap-2 justify-center w-full">
-      <DrawButton onDraw={spinAgain} isSpinning={busy} disabled={busy} participantCount={2} mode="simple" label={mw.spinAll} hint={null} onSkip={onSkip} skipLabel={pw.skip} />
+      <DrawButton onDraw={spinAgain} isSpinning={busy} disabled={busy} participantCount={2} mode="simple" label={mw.spinAll} hint={null} onSkip={onSkip} skipLabel={pw.skip} fillMs={spinMs} busyLabel={video.recording ? vw.rec : undefined} />
     </div>
   );
 
@@ -1249,6 +1249,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       label={roulette ? mw.launch : multiOn ? `${t.launchDraw} ${times(multiplier)}` : undefined}
                       onSkip={onSkip}
                       skipLabel={pw.skip}
+                      fillMs={spinMs}
+                      busyLabel={video.recording ? vw.rec : isCalculating ? ui.running(fmtCount(multiplier)) : undefined}
                     />
                   </div>
   );
@@ -1297,7 +1299,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             ...(roulette ? { an: "roulette", rw: rouletteCount } : {}),
           }}
           fallbackUrl={buildShareURL(displayParticipants, drawTitle || undefined)}
-          onPublish={supabaseEnabled && participants.length >= 2 ? () => { setShareOpen(false); setPubTitle(drawTitle); setConfirmPublish(true); } : undefined}
+          // The other ways to send a wheel, each a row that says what it does: they were tiles
+          // under the launch button.
+          doors={[
+            { id: "video", icon: <Video />, label: vw.act, hint: vw.hint, disabled: !video.ready, onClick: () => { setShareOpen(false); video.start(); } },
+            { id: "embed", icon: <Code />, label: act.embed, hint: ui.embedTitle, href: embedHref },
+            ...(supabaseEnabled && participants.length >= 2 ? [{ id: "publish", icon: <Images />, label: sw.gallery, hint: sw.galleryHint, onClick: () => { setShareOpen(false); setPubTitle(drawTitle); setConfirmPublish(true); } }] : []),
+          ]}
         />
       )}
       {video.dialog}
@@ -1335,66 +1343,36 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         />
       )}
 
-      {/* Multi-spin results modal */}
+      {/* The counts of several draws made at once: a bar per name in the paint of its slice,
+          and the line of its expected share. */}
       {multiResults && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setMultiResults(null)}>
-          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="bg-primary px-6 py-3 flex items-center justify-between shrink-0">
-              <p className="text-primary-foreground font-bold text-base">
-                {ui.results(fmtCount(multiplier))}
-              </p>
-              <button onClick={() => setMultiResults(null)} aria-label={t.winnerModalClose} title={t.winnerModalClose} className="text-primary-foreground/70 hover:text-primary-foreground text-xl font-bold"><span aria-hidden="true">✕</span></button>
+        <div className="many" onClick={() => closeMany.current()}>
+          <div className="many-sheet" role="dialog" aria-modal="true" aria-labelledby="many-title" onClick={(e) => e.stopPropagation()}>
+            <div className="many-head">
+              <h2 id="many-title">{ui.results(fmtCount(multiplier))}</h2>
+              <button type="button" autoFocus onClick={() => closeMany.current()} aria-label={t.winnerModalClose}>
+                <X aria-hidden="true" />
+              </button>
             </div>
-            <div className="overflow-y-auto p-4 space-y-1.5">
+            <ol className="many-rows">
               {(() => {
                 // Bars on one scale, with room for the expected line of every name.
-                const top = Math.max(...multiResults.map(r => Math.max(r.pct, r.exp))) * 1.12 || 1;
-                const fw = fairWords(language);
+                const top = Math.max(...multiResults.map((r) => Math.max(r.pct, r.exp))) * 1.12 || 1;
+                const place = new Map(participants.map((p, i) => [p.pseudo, i]));
                 return multiResults.map((r, i) => (
-                  <div key={r.name} className={`px-3 py-2 rounded-lg ${i === 0 ? 'bg-primary/15 border border-primary/30' : i < 3 ? 'bg-muted/50' : 'bg-muted/20'}`}>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs font-bold w-5 shrink-0 ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}.</span>
-                      <span className={`flex-1 font-semibold truncate ${i === 0 ? 'text-foreground text-base' : i < 3 ? 'text-foreground text-sm' : 'text-muted-foreground text-xs'}`}>{r.name}</span>
-                      <span className={`font-mono font-bold shrink-0 ${i === 0 ? 'text-primary text-base' : 'text-muted-foreground text-xs'}`}>{fmtCount(r.count)}×</span>
-                      <span className={`font-mono shrink-0 ${i === 0 ? 'text-primary text-sm' : 'text-muted-foreground text-xs'}`}>({fmtPct.format(r.pct / 100)})</span>
-                    </div>
-                    <div className="fair-bar" aria-hidden="true">
-                      <span className="fair-fill" style={{ width: `${(r.pct / top) * 100}%` }} />
-                      <span className="fair-exp" style={{ left: `${(r.exp / top) * 100}%` }} title={`${fw.expected} ${fmtPct.format(r.exp / 100)}`} />
-                    </div>
-                  </div>
+                  <li key={r.name} style={{ "--paint": paint(place.get(r.name) ?? i, participants.length), "--v": `${(r.pct / top) * 100}%`, "--x": `${(r.exp / top) * 100}%` } as CSSProperties}>
+                    <span className="many-n">{i + 1}</span>
+                    <span className="many-name">{r.name}</span>
+                    <span className="many-count"><b>{fmtCount(r.count)}×</b> {fmtPct.format(r.pct / 100)}</span>
+                    <span className="many-bar" aria-hidden="true" title={`${fairWords(language).expected} ${fmtPct.format(r.exp / 100)}`} />
+                  </li>
                 ));
               })()}
-              <p className="fair-note">{fairWords(language).note}</p>
-            </div>
+            </ol>
+            <p className="many-note">{fairWords(language).note}</p>
           </div>
         </div>
       )}
-
-      {/* Calculating overlay for multi-spin */}
-      {isCalculating && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="bg-card rounded-2xl shadow-2xl p-8 text-center space-y-5 max-w-sm w-full mx-4">
-            <div className="mx-auto w-10 h-10 rounded-full border-4 border-muted border-t-primary animate-spin" aria-hidden="true" />
-            <div>
-              <p className="text-xl font-bold text-foreground">{ui.running(fmtCount(multiplier))}</p>
-              <p className="text-sm text-muted-foreground mt-1">{ui.computing}</p>
-            </div>
-            <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full bg-primary rounded-full transition-all duration-100"
-                style={{ width: `${calcProgress}%` }}
-              />
-            </div>
-            <div className="flex justify-center gap-1">
-              {[0,1,2,3,4].map(i => (
-                <span key={i} className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
 
       <div className="ws-bleed">
         <div className="ws home-ws is-fit has-rail" data-waiting={waiting ? (written ? "example" : "list") : undefined}>
@@ -1403,7 +1381,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
-            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "home-wheels gap-7 overflow-x-auto" : "gap-2"}`}>
+            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "home-wheels gap-7 overflow-x-auto" : "home-wheel gap-2"}`}>
               {waiting ? <WheelPoster /> : roulette ? (
                 <Roulette
                   participants={getWheelParticipants(0)}
@@ -1439,7 +1417,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   keysHint
                   invite="hub"
                   // Unequal chances are always said on the slices, never left to be guessed.
-                  showPercent={weighted && idx === 0}
+                  showPercent={sharesShown && idx === 0}
                   onWeigh={totalWheels === 1 && !elim ? weighSlices : undefined}
                   compact={totalWheels > 1}
                   wheelShape={customizeConfig.wheelShape}
@@ -1447,7 +1425,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   skipToken={skipToken}
                 />
               ))}
+              {totalWheels === 1 && corners}
             </div>
+            {totalWheels > 1 && corners}
 
             <div ref={launchMobileRef} className="ws-launch-mobile">{totalWheels === 1 ? launchRow : spinAllRow}</div>
             <input ref={imgInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
@@ -1458,6 +1438,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 elimTicket.ranking ? (
                   // Elimination over: the winner, the ranking under the name, and the way to start again.
                   <WinnerResult
+                    lean
                     overlay
                     onClose={handleCloseModal}
                     winners={winners}
@@ -1477,6 +1458,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   // A name leaves: a quiet ticket, and the next spin one key away.
                   <WinnerResult
                     key={drawCount}
+                    lean
                     overlay
                     quiet
                     onClose={handleCloseModal}
@@ -1505,6 +1487,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 )
               ) : (
               <WinnerResult
+                lean
                 overlay
                 onClose={handleCloseModal}
                 winners={winners}
@@ -1565,59 +1548,52 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             </p>
           </section>
 
-          {/* The panel: the list and its options, as tall as the stage (styles/panel.css).
-              Head: the list's title and count; from the first result on, the results
-              beside it, as a second tab. Body: the list, labelled above with Import at the
-              end of the label's line, which takes the room the panel has; its tools; the
-              one-tap examples while the list is one; the one option people use often;
-              "More options", closed until opened (then as the visitor left it), which
-              says what is on inside while it is closed; one line on where the draw is
-              made. Foot (a computer): the launch button, then the six tiles. */}
+          {/* The panel: three views under one row of tabs (styles/panel.css).
+              The list: its count, its label and Import on a line, then the names, each with the
+              paint of its slice; the last lists of this device, for who has several; the one
+              option people use often. The results, from the first one on. The options: every
+              rarer choice, a row each, its icon on a paint of the wheel, in three groups.
+              Foot (a computer): the launch button, then Share. */}
           <aside className="ws-panel pn" aria-label={entriesTab}>
             <div className="ws-panel-head pn-head">
-              {history.length === 0 ? (
-                <h2 className="pn-title" id="home-list-title">
-                  {entriesTab}
-                  <span className="pn-count">{fmtCount((written ?? activePanelParticipants).length)}</span>
-                </h2>
-              ) : (
-                <div className="pn-tabs" role="tablist" aria-label={entriesTab}>
-                  {(["list", "results"] as const).map((v) => {
-                    const on = showResults === (v === "results");
-                    return (
-                      <button
-                        key={v}
-                        type="button"
-                        role="tab"
-                        id={`home-tab-${v}`}
-                        aria-selected={on}
-                        aria-controls="home-panel-body"
-                        tabIndex={on ? 0 : -1}
-                        className={`pn-tab${on ? " is-on" : ""}`}
-                        onClick={() => setPanelView(v)}
-                        onKeyDown={(e) => {
-                          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-                          const other = v === "list" ? "results" : "list";
-                          setPanelView(other);
-                          document.getElementById(`home-tab-${other}`)?.focus();
-                        }}
-                      >
-                        {v === "list" ? entriesTab : t.indexResultsTab}
-                        {/* (the key starts the count's small beat again at each result) */}
-                        <span className="pn-count" key={v === "list" ? "n" : drawCount}>{v === "list" ? fmtCount(activePanelParticipants.length) : history.length}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div ref={tabsRef} className="pn-tabs pn-glide" role="tablist" aria-label={entriesTab} data-tabs={views.length}>
+                {views.map((v, i) => {
+                  const on = view === v;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      role="tab"
+                      id={`home-tab-${v}`}
+                      aria-selected={on}
+                      aria-controls="home-panel-body"
+                      aria-label={v === "options" && optionsOn.length > 0 ? `${ow.options} (${optionsOn.join(", ")})` : undefined}
+                      title={v === "options" && optionsOn.length > 0 ? optionsOn.join(" · ") : undefined}
+                      tabIndex={on ? 0 : -1}
+                      className={`pn-tab${on ? " is-on" : ""}`}
+                      onClick={() => setPanelView(v)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                        const other = views[(i + (e.key === "ArrowRight" ? 1 : -1) + views.length) % views.length];
+                        setPanelView(other);
+                        document.getElementById(`home-tab-${other}`)?.focus();
+                      }}
+                    >
+                      {v === "options" && <SlidersHorizontal aria-hidden="true" />}
+                      {/* (in place of the word where three do not fit: a window of 1024 px) */}
+                      {v === "results" && <Trophy className="pn-tab-sign" aria-hidden="true" />}
+                      <span className="pn-tab-word">{v === "list" ? entriesTab : v === "results" ? t.indexResultsTab : ow.options}</span>
+                      {/* (the key starts the count's small beat again at each result) */}
+                      {v === "results" && <span className="pn-tab-n" key={drawCount}>{history.length}</span>}
+                      {v === "options" && optionsOn.length > 0 && <span className="pn-tab-n is-set">{optionsOn.length}</span>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div
-              className="ws-panel-body pn-body"
-              id="home-panel-body"
-              {...(history.length > 0 ? { role: "tabpanel", "aria-labelledby": showResults ? "home-tab-results" : "home-tab-list" } : {})}
-            >
-              {showResults ? (
+            <div className="ws-panel-body pn-body" id="home-panel-body" role="tabpanel" aria-labelledby={`home-tab-${viewShown}`}>
+              {viewShown === "results" ? (
                 <>
                   <ol className="ws-draws pn-draws" role="list" aria-label={t.indexResultsTab}>
                     {history.map((h, i) => (
@@ -1631,44 +1607,119 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       </li>
                     ))}
                   </ol>
-                  <div className="ws-board-tools pn-results-tools" role="group" aria-label={t.indexResultsTab}>
-                    <button type="button" onClick={copyResults}>
+                  <div className="pn-results-tools" role="group" aria-label={t.indexResultsTab}>
+                    <button type="button" className="pn-tool" data-tone="violet" onClick={copyResults}>
                       {resultsCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
                       <span aria-live="polite">{resultsCopied ? sw.copied : sw.copy}</span>
                     </button>
-                    <button type="button" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
+                    <button type="button" className="pn-tool" data-tone="jade" onClick={downloadResults} aria-label={resultWords(language).csv} title={resultWords(language).csv}>
                       <Download aria-hidden="true" />
                       <span>CSV</span>
                     </button>
-                    <button type="button" onClick={() => { clearResults(); setPanelView("list"); }} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
+                    <button type="button" className="pn-tool is-danger" onClick={() => { clearResults(); setPanelView("list"); }} disabled={busy} aria-label={t.indexClearResults} title={t.indexClearResults}>
                       <Trash2 aria-hidden="true" />
                       <span>{bw.clear}</span>
                     </button>
                   </div>
                 </>
+              ) : viewShown === "options" ? (
+                <div className="pn-options">
+                  {totalWheels === 1 && (
+                    <div className="pn-group">
+                      {/* Wheel or roulette: the same choice as on the tool pages. */}
+                      <OptionRow icon={<LoaderPinwheel />} tone="cobalt" label={mw.label} id="home-anim-label">
+                        <Choice
+                          value={anim}
+                          options={[{ value: "wheel", label: mw.wheel }, { value: "roulette", label: mw.roulette, title: mw.hint }]}
+                          onChange={chooseAnim}
+                          labelledBy="home-anim-label"
+                          disabled={busy}
+                        />
+                      </OptionRow>
+                      {roulette && !elimOn && (
+                        <OptionRow sub label={mw.winners} id="home-winners-label">
+                          <div className="stepper" role="group" aria-labelledby="home-winners-label">
+                            <button type="button" onClick={() => setRouletteWinners(Math.max(1, rouletteCount - 1))} disabled={busy || rouletteCount <= 1} aria-label={mw.fewer}>
+                              <Minus className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                            <output className="stepper-value" aria-live="polite">{rouletteCount}</output>
+                            <button type="button" onClick={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))} disabled={busy || rouletteCount >= maxRouletteWinners} aria-label={mw.more}>
+                              <Plus className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </OptionRow>
+                      )}
+                      {/* Equal chances, or a weight per name (set beside each name, in the list). */}
+                      <label className="pn-row pn-switch">
+                        <span className="pn-chip" data-tone="violet" aria-hidden="true"><Percent /></span>
+                        <span className="pn-opt-label">{ow.uneven}</span>
+                        <input type="checkbox" role="switch" className="switch" checked={weightedOn} disabled={busy} onChange={(e) => chooseWeighted(e.target.checked)} />
+                      </label>
+                      {weightedOn && (
+                        <OptionDoor sub label={t.adjustProbabilities} onClick={() => { setPanelView("list"); document.getElementById("home-tab-list")?.focus(); }} />
+                      )}
+                      {/* The number of draws the launch button makes at once (x10…: counted, not spun). */}
+                      {!elim && !roulette && (
+                        <OptionRow icon={<Repeat />} tone="jade" label={ui.drawsCount} htmlFor="home-draws">
+                          <select id="home-draws" className="pn-select" value={multiplierIdx} disabled={busy} onChange={(e) => setMultiplierIdx(Number(e.target.value))}>
+                            {MULTIPLIERS.map((m, i) => <option key={m} value={i}>{times(m)}</option>)}
+                          </select>
+                        </OptionRow>
+                      )}
+                    </div>
+                  )}
+                  <div className="pn-group">
+                    {/* What is drawn, in the visitor's words: written under the wheel, on the
+                        ticket, the shared link and the picture of the result. */}
+                    <OptionRow icon={<PenLine />} tone="tangerine" label={ui.titlePh} htmlFor="home-title">
+                      <input id="home-title" type="text" className="pn-input" value={drawTitle} maxLength={80} onChange={(e) => setDrawTitle(e.target.value)} />
+                    </OptionRow>
+                    <OptionDoor icon={<Palette />} tone="vermilion" label={t.customizeTitle} onClick={() => startTransition(() => setCustomizeOpen(true))} disabled={busy} />
+                    {/* One more wheel on the stage (not on the page of the elimination
+                        wheel: the mode needs a single wheel). */}
+                    {canAddWheel && <OptionDoor icon={<Plus />} tone="ink" label={t.addWheel} onClick={addWheel} disabled={busy} plain />}
+                  </div>
+                  <div className="pn-group is-tools" role="group" aria-label={pw.toolsAria}>
+                    <button type="button" className="pn-tool" data-tone="cobalt" onClick={shuffleList} disabled={busy || activePanelParticipants.length < 2}>
+                      <Shuffle aria-hidden="true" />
+                      <span>{t.shuffle}</span>
+                    </button>
+                    <button type="button" className="pn-tool" data-tone="cobalt" onClick={sortList} disabled={busy || activePanelParticipants.length < 2} title={sortedAZ ? t.sortZA : t.sortAZ} aria-label={sortedAZ ? t.sortZA : t.sortAZ}>
+                      {sortedAZ ? <ArrowDownZA aria-hidden="true" /> : <ArrowDownAZ aria-hidden="true" />}
+                      <span>{pw.sort}</span>
+                    </button>
+                    {totalWheels === 1 && (
+                      <div className="pn-examples" role="group" aria-label={bw.examples}>
+                        <span className="pn-lists-word" aria-hidden="true">{bw.examples}</span>
+                        {examples.map((ex) => (
+                          <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
+                            {ex.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {lists.length > 0 && totalWheels === 1 && (
+                      <button type="button" className="pn-tool is-danger" disabled={busy} onClick={forgetLists}>
+                        <History aria-hidden="true" />
+                        <span>{rw.forget} ({rw.yours})</span>
+                      </button>
+                    )}
+                    {forgotten && forgottenLine}
+                  </div>
+                </div>
               ) : (
               <>
               {/* Several wheels: whose list the panel shows (a choice of views, not tabs). */}
               {totalWheels > 1 && (
                 <div className="pn-wheels">
-                  <div className="pn-opt is-static">
-                    <span className="pn-opt-label" id="home-wheel-label">{t.wheelPrefix}</span>
-                    <div className="seg is-inline pn-seg" role="radiogroup" aria-labelledby="home-wheel-label">
-                      {Array.from({ length: totalWheels }, (_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          role="radio"
-                          aria-checked={activeWheel === idx}
-                          aria-label={`${t.wheelPrefix} ${idx + 1}`}
-                          className={`seg-item${activeWheel === idx ? " is-active" : ""}`}
-                          onClick={() => setActiveWheel(idx)}
-                        >
-                          {idx + 1}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <OptionRow label={t.wheelPrefix} id="home-wheel-label">
+                    <Choice
+                      value={String(activeWheel)}
+                      options={Array.from({ length: totalWheels }, (_, idx) => ({ value: String(idx), label: String(idx + 1), title: `${t.wheelPrefix} ${idx + 1}` }))}
+                      onChange={(v) => setActiveWheel(Number(v))}
+                      labelledBy="home-wheel-label"
+                    />
+                  </OptionRow>
                   {activeWheel > 0 && (
                     <button type="button" className="pn-link is-danger" onClick={() => removeWheel(activeWheel)} disabled={busy}>
                       <X aria-hidden="true" />
@@ -1690,6 +1741,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 disabled={busy}
                 // "Alice 30 %": her slice takes 30 % of the wheel (one wheel).
                 onChances={totalWheels === 1 ? takeChances : undefined}
+                paint={paint}
+                count={fmtCount((written ?? activePanelParticipants).length)}
                 labelEnd={
                   // The same file choice as before (CSV, TXT, Excel), for the list on show.
                   <ImportListButton
@@ -1709,33 +1762,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   />
                 }
               />
-              {/* One tap fills the wheel, while its list is still an example: with the last
-                  lists of this device for someone who comes back, else with an example. */}
-              {offerLists ? (
-                <div className="pn-examples is-lists" role="group" aria-label={rw.yours}>
-                  <span className="pn-examples-word" aria-hidden="true">{rw.yours}</span>
-                  <button type="button" className="is-forget" disabled={busy} onClick={forgetLists}>{rw.forget}</button>
-                  <div className="pn-lists">
-                    {lists.map((l) => (
-                      <button key={l.born} type="button" aria-pressed={isCurrent(l)} disabled={busy} title={l.names.slice(0, 12).join(", ")} onClick={() => openList(l)}>
-                        <bdi>{listName(l)}</bdi>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : forgotten ? (
-                <p className="pn-toast" role="status">
-                  <span>{rw.forgotten}</span>
-                  <button type="button" onClick={bringBackLists}>
-                    <RotateCcw aria-hidden="true" />
-                    {lw.undo}
-                  </button>
-                </p>
-              ) : starterList && totalWheels === 1 && (
-                <div className="pn-examples" role="group" aria-label={bw.examples}>
-                  {examples.map((ex) => (
-                    <button key={ex.id} type="button" aria-pressed={sameNames(written ?? participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
-                      {ex.label}
+              {/* The last lists of this device, one tap each: only for someone who has others. */}
+              {offerLists && (
+                <div className="pn-lists" role="group" aria-label={rw.yours}>
+                  <span className="pn-lists-word" aria-hidden="true">{rw.yours}</span>
+                  {lists.map((l) => (
+                    <button key={l.born} type="button" aria-pressed={isCurrent(l)} disabled={busy} title={l.names.slice(0, 12).join(", ")} onClick={() => openList(l)}>
+                      <bdi>{listName(l)}</bdi>
                     </button>
                   ))}
                 </div>
@@ -1749,10 +1782,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   wheel (the elimination mode, one wheel). While it is on, its hint, its
                   second switch and the way back for the names out hang from it. */}
               {totalWheels === 1 && (
-                <div className="pn-opts">
-                  <label className={`pn-opt pn-switch${elimOn ? " is-on" : ""}`}>
-                    <span className="pn-opt-text">
-                      <span className="pn-opt-label">{pw.removeWinner}</span>
+                <div className={`pn-group is-often${elimOn ? " is-on" : ""}`}>
+                  <label className="pn-row pn-switch">
+                    <span className="pn-chip" data-tone="jade" aria-hidden="true"><UserRoundMinus /></span>
+                    <span className="pn-row-text">
+                      <span className="pn-opt-label"><Strong text={pw.removeWinner} bold={ow.bold.out} /></span>
                       {elimOn && <span className="pn-opt-hint">{el.hint}</span>}
                     </span>
                     <input
@@ -1765,8 +1799,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     />
                   </label>
                   {elimOn && (
-                    <label className={`pn-opt pn-switch is-sub${elimAuto ? " is-on" : ""}`}>
-                      <span className="pn-opt-text">
+                    <label className="pn-row pn-switch is-sub">
+                      <span className="pn-row-text">
                         <span className="pn-opt-label">{el.auto}</span>
                       </span>
                       <input
@@ -1787,113 +1821,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 </div>
               )}
 
-              {/* More options: the rarer choices, one click away (the same group as on the
-                  percentage wheel). Closed, it names what is on inside, so nothing that
-                  changes the draw is out of sight. */}
-              {moreHasContent && (
-                <div className={`pn-more${moreOpen ? " is-open" : ""}${moreMoves ? " is-moving" : ""}`}>
-                  <button type="button" className="pn-more-btn" aria-expanded={moreOpen} aria-controls="home-more" onClick={toggleMore}>
-                    <span className="pn-more-label">{pw.more}</span>
-                    {!moreOpen && moreSummary && <span className="pn-more-sum">{moreSummary}</span>}
-                    <ChevronDown aria-hidden="true" />
-                  </button>
-                  <div id="home-more" className="pn-more-body">
-                    <div className="pn-more-inner">
-                      {totalWheels === 1 && (
-                        <>
-                          {/* Wheel or roulette: the same choice as on the tool pages. */}
-                          <div className="pn-opt is-static">
-                            <span className="pn-opt-label" id="home-anim-label">{mw.label}</span>
-                            <div className="seg is-inline" role="radiogroup" aria-labelledby="home-anim-label">
-                              {(["wheel", "roulette"] as const).map((v) => (
-                                <button
-                                  key={v}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={anim === v}
-                                  className={`seg-item${anim === v ? " is-active" : ""}`}
-                                  title={v === "roulette" ? mw.hint : undefined}
-                                  disabled={busy}
-                                  onClick={() => chooseAnim(v)}
-                                >
-                                  {mw[v]}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                          {roulette && !elimOn && (
-                            <div className="pn-opt is-sub is-static">
-                              <span className="pn-opt-label" id="home-winners-label">{mw.winners}</span>
-                              <div className="stepper" role="group" aria-labelledby="home-winners-label">
-                                <button type="button" onClick={() => setRouletteWinners(Math.max(1, rouletteCount - 1))} disabled={busy || rouletteCount <= 1} aria-label={mw.fewer}>
-                                  <Minus className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                                <output className="stepper-value" aria-live="polite">{rouletteCount}</output>
-                                <button type="button" onClick={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))} disabled={busy || rouletteCount >= maxRouletteWinners} aria-label={mw.more}>
-                                  <Plus className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                          {/* Equal chances, or a weight per name (the list then shows them). */}
-                          <div className="pn-opt is-static">
-                            <span className="pn-opt-label" id="home-chance-label">{cw.label}</span>
-                            <div className="seg is-inline" role="radiogroup" aria-labelledby="home-chance-label">
-                              {([false, true] as const).map((on) => (
-                                <button
-                                  key={String(on)}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={weightedOn === on}
-                                  className={`seg-item${weightedOn === on ? " is-active" : ""}`}
-                                  disabled={busy}
-                                  onClick={() => chooseWeighted(on)}
-                                >
-                                  {on ? cw.weighted : cw.equal}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                          {/* The number of draws the launch button makes at once (x10…: counted, not spun). */}
-                          {!elim && !roulette && (
-                            <div className="pn-opt is-static">
-                              <label className="pn-opt-label" htmlFor="home-draws">{ui.drawsCount}</label>
-                              <select
-                                id="home-draws"
-                                className="pn-select"
-                                value={multiplierIdx}
-                                disabled={busy}
-                                onChange={(e) => setMultiplierIdx(Number(e.target.value))}
-                              >
-                                {MULTIPLIERS.map((m, i) => (
-                                  <option key={m} value={i}>{times(m)}</option>
-                                ))}
-                              </select>
-                            </div>
-                          )}
-                        </>
-                      )}
-                      {/* What is drawn, in the visitor's words: written under the wheel, on the
-                          ticket, the shared link and the picture of the result. */}
-                      <label className="pn-opt pn-name">
-                        <span className="pn-opt-label">{ui.titlePh}</span>
-                        <input type="text" className="pn-input" value={drawTitle} maxLength={80} onChange={(e) => setDrawTitle(e.target.value)} />
-                      </label>
-                      {/* One more wheel on the stage (not on the page of the elimination
-                          wheel: the mode needs a single wheel). */}
-                      {canAddWheel && (
-                        <div className="pn-opt">
-                          <button type="button" className="pn-btn" onClick={addWheel} disabled={busy}>
-                            <Plus aria-hidden="true" />
-                            {t.addWheel}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* Trust, beside the tool (charter, rule 17): where the draw is made, where the
                   list stays, and the way to the method. */}
               <p className="pn-trust">
@@ -1907,13 +1834,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
             <div className="ws-panel-foot is-desk-only">
               <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
-              <div className="ws-acts-desk">{actionBar}</div>
+              {shareButton}
             </div>
           </aside>
 
-          {/* A phone's tiles: after the list, so that the names can be written without
-              scrolling past them (they were between the wheel and the list). */}
-          <div className="ws-acts-mobile">{actionBar}</div>
+          {/* A phone: after the list, the way to send it. */}
+          <div className="ws-acts-mobile">{shareButton}</div>
 
           {/* Left of the wheel, on a computer: the ad's column, nothing else. */}
           <AdRail lang={language} />
@@ -1922,6 +1848,28 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     </div>
   );
 };
+
+/** A row of the options: its icon on a paint of the wheel, its name, its control at the end. */
+function OptionRow({ icon, tone, label, id, htmlFor, sub = false, children }: { icon?: ReactNode; tone?: string; label: string; id?: string; htmlFor?: string; sub?: boolean; children: ReactNode }) {
+  return (
+    <div className={`pn-row${sub ? " is-sub" : ""}`}>
+      {icon && <span className="pn-chip" data-tone={tone} aria-hidden="true">{icon}</span>}
+      {htmlFor ? <label className="pn-opt-label" htmlFor={htmlFor}>{label}</label> : <span className="pn-opt-label" id={id}>{label}</span>}
+      <span className="pn-row-end">{children}</span>
+    </div>
+  );
+}
+
+/** A row that leads somewhere (a window, another view), or acts at once (`plain`: no arrow). */
+function OptionDoor({ icon, tone, label, onClick, disabled, sub = false, plain = false }: { icon?: ReactNode; tone?: string; label: string; onClick: () => void; disabled?: boolean; sub?: boolean; plain?: boolean }) {
+  return (
+    <button type="button" className={`pn-row is-door${sub ? " is-sub" : ""}`} onClick={onClick} disabled={disabled}>
+      {icon && <span className="pn-chip" data-tone={tone} aria-hidden="true">{icon}</span>}
+      <span className="pn-opt-label">{label}</span>
+      {!plain && <ChevronRight className="pn-row-go" aria-hidden="true" />}
+    </button>
+  );
+}
 
 /** `elimination`: the page is about the elimination mode, which is on when it opens (/elimination-wheel). */
 const HomepageIsland = ({ lang, elimination = false }: { lang?: string; elimination?: boolean }) => (

@@ -1,57 +1,27 @@
 {
   "/": {
-    "words": 65,
-    "controls": 29,
+    "words": 53,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
     "sizes": 6,
-    "screens": 6.4,
+    "screens": 6.2,
     "faint": 0
   },
   "/tirage-au-sort": {
-    "words": 67,
-    "controls": 29,
+    "words": 56,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
     "sizes": 6,
-    "screens": 8,
+    "screens": 7.7,
     "faint": 0
   },
   "/sorteo-online": {
-    "words": 66,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 7,
-    "faint": 0
-  },
-  "/sorteio-online": {
-    "words": 65,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6.9,
-    "faint": 0
-  },
-  "/zufallsgenerator": {
-    "words": 58,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 7,
-    "faint": 0
-  },
-  "/sorteggio-online": {
-    "words": 65,
-    "controls": 29,
+    "words": 55,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
@@ -59,39 +29,9 @@
     "screens": 6.8,
     "faint": 0
   },
-  "/ja": {
-    "words": 85,
-    "controls": 28,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6,
-    "faint": 0
-  },
-  "/ko": {
-    "words": 56,
-    "controls": 28,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.9,
-    "faint": 0
-  },
-  "/zh": {
-    "words": 67,
-    "controls": 26,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.4,
-    "faint": 0
-  },
-  "/ru": {
-    "words": 60,
-    "controls": 29,
+  "/sorteio-online": {
+    "words": 54,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
@@ -99,109 +39,69 @@
     "screens": 6.6,
     "faint": 0
   },
+  "/zufallsgenerator": {
+    "words": 46,
+    "controls": 21,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.8,
+    "faint": 0
+  },
+  "/sorteggio-online": {
+    "words": 54,
+    "controls": 21,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.6,
+    "faint": 0
+  },
+  "/ja": {
+    "words": 69,
+    "controls": 20,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.7,
+    "faint": 0
+  },
+  "/ko": {
+    "words": 43,
+    "controls": 20,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.6,
+    "faint": 0
+  },
+  "/zh": {
+    "words": 52,
+    "controls": 18,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.1,
+    "faint": 0
+  },
+  "/ru": {
+    "words": 48,
+    "controls": 21,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 6.3,
+    "faint": 0
+  },
   "/pl": {
-    "words": 60,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6.2,
-    "faint": 0
-  },
-  "/tr": {
-    "words": 58,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6,
-    "faint": 0
-  },
-  "/nl": {
-    "words": 64,
-    "controls": 29,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6.1,
-    "faint": 0
-  },
-  "/id": {
-    "words": 58,
-    "controls": 28,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6.2,
-    "faint": 0
-  },
-  "/vi": {
-    "words": 83,
-    "controls": 28,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6.1,
-    "faint": 0
-  },
-  "/ar": {
-    "words": 55,
-    "controls": 26,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.4,
-    "faint": 0
-  },
-  "/th": {
-    "words": 82,
-    "controls": 26,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.5,
-    "faint": 0
-  },
-  "/hi": {
-    "words": 66,
-    "controls": 26,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.3,
-    "faint": 0
-  },
-  "/uk": {
-    "words": 57,
-    "controls": 27,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 6,
-    "faint": 0
-  },
-  "/sv": {
-    "words": 57,
-    "controls": 27,
-    "solid": 1,
-    "small": 0,
-    "long": 0,
-    "sizes": 6,
-    "screens": 5.8,
-    "faint": 0
-  },
-  "/cs": {
-    "words": 57,
-    "controls": 27,
+    "words": 48,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
@@ -209,14 +109,114 @@
     "screens": 5.9,
     "faint": 0
   },
-  "/ro": {
-    "words": 59,
-    "controls": 27,
+  "/tr": {
+    "words": 46,
+    "controls": 21,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.7,
+    "faint": 0
+  },
+  "/nl": {
+    "words": 52,
+    "controls": 21,
     "solid": 1,
     "small": 0,
     "long": 0,
     "sizes": 6,
     "screens": 5.8,
+    "faint": 0
+  },
+  "/id": {
+    "words": 46,
+    "controls": 20,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.9,
+    "faint": 0
+  },
+  "/vi": {
+    "words": 68,
+    "controls": 20,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.8,
+    "faint": 0
+  },
+  "/ar": {
+    "words": 43,
+    "controls": 18,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.1,
+    "faint": 0
+  },
+  "/th": {
+    "words": 67,
+    "controls": 18,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.3,
+    "faint": 0
+  },
+  "/hi": {
+    "words": 49,
+    "controls": 18,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.1,
+    "faint": 0
+  },
+  "/uk": {
+    "words": 45,
+    "controls": 19,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.7,
+    "faint": 0
+  },
+  "/sv": {
+    "words": 44,
+    "controls": 19,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.6,
+    "faint": 0
+  },
+  "/cs": {
+    "words": 45,
+    "controls": 19,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.6,
+    "faint": 0
+  },
+  "/ro": {
+    "words": 46,
+    "controls": 19,
+    "solid": 1,
+    "small": 0,
+    "long": 0,
+    "sizes": 6,
+    "screens": 5.5,
     "faint": 0
   },
   "/tirage-au-sort-pondere": {

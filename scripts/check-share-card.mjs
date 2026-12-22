@@ -10,9 +10,10 @@
 // (with quantities), the name wheel, a tool page (SEOPageIsland), the roulette
 // with three winners, long names, the elimination run, a giveaway page.
 // Each case spins the wheel (reduced motion: a short spin), presses "Image" on
-// the winner's ticket and takes the picture where it goes: the download on a
-// computer, the share sheet on a touch phone (navigator.share is replaced by
-// a stand-in that keeps the file). Then:
+// the winner's ticket (the home and the elimination pages: "Share", and on a
+// computer "Save the image" in its menu) and takes the picture where it goes:
+// the download on a computer, the share sheet on a touch phone (navigator.share
+// is replaced by a stand-in that keeps the file). Then:
 //  1. the file is a PNG of 1080 x 1350, named <word>-YYYY-MM-DD.png, image/png;
 //  2. the pixel just inside the flapper's tip, on the card, has the paint of
 //     the winning slice (with the shade the face has near its rim), and that
@@ -26,8 +27,11 @@
 //  5. a phone: the share sheet gets the file, the ticket's share text (with
 //     the winner and the site) and the page's address;
 //     a computer: the file is saved, the ticket says so, and "Copy image"
-//     puts a 1080 x 1350 PNG on the clipboard;
-//  6. nothing is sent: no request other than a GET while the picture is made;
+//     puts a 1080 x 1350 PNG on the clipboard (the home's ticket says it on its
+//     one button, and has no second offer);
+//  6. nothing is sent: no request other than a GET while the picture is made
+//     (the count of the spins, which leaves with each spin and holds a number
+//     alone, may still be on its way);
 //  7. the elimination run: a name that leaves gets no image (a quiet ticket),
 //     the last ticket does, its wheel holds the winner alone, its card the ranking;
 //  8. a giveaway page (another agent's): its ticket has no "Image".
@@ -148,7 +152,8 @@ const readTicket = (p) => p.evaluate(() => {
     note: tx('.ticket-note'),
     facts: [...t.querySelectorAll('.ticket-facts dd')].map((d) => d.textContent.trim()),
     win: getComputedStyle(t.closest('[style*="--win"]') ?? t).getPropertyValue('--win').trim(),
-    hasImage: !!t.querySelector('.ticket-links .ticket-img'),
+    hasImage: !!t.querySelector('.ticket-links .ticket-img, .tkshare'),
+    lean: t.classList.contains('is-lean'),
   };
 });
 
@@ -271,7 +276,7 @@ async function commonChecks(p, c, tag, got, requests, offerSel) {
       ok(`${tag} "Copy image" puts the 1080 x 1350 PNG on the clipboard`, clip.w === 1080 && clip.h === 1350, JSON.stringify(clip));
     }
   }
-  const sent = requests.filter((r) => r.t >= clickedAt && r.t <= madeAt + 300 && (r.method !== 'GET' || r.body > 0));
+  const sent = requests.filter((r) => r.t >= clickedAt && r.t <= madeAt + 300 && (r.method !== 'GET' || r.body > 0) && !/\/rpc\/increment/.test(r.url));
   ok(`${tag} nothing is sent while the picture is made`, sent.length === 0, sent.map((r) => `${r.method} ${r.url.slice(0, 60)}`).join('; ') || `${requests.filter((r) => r.t >= clickedAt && r.t <= madeAt).length} GET`);
 }
 
@@ -422,16 +427,16 @@ async function runCase(c) {
       await p.waitForTimeout(300);
     }
     if (c.title) {
-      await visibleClick(p, '.home-title');
-      await p.fill('.home-title-input', c.title);
-      await p.keyboard.press('Enter');
+      await p.click('#home-tab-options');
+      await p.fill('#home-title', c.title);
+      await p.click('#home-tab-list');
       await p.waitForTimeout(200);
     }
     if (c.roulette) {
-      if (await p.evaluate(() => document.querySelector('.pn-more-btn')?.getAttribute('aria-expanded') !== 'true')) await p.click('.pn-more-btn');
+      await p.click('#home-tab-options');
       await p.waitForTimeout(300);
-      await p.click('#home-more [aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
-      for (let k = 1; k < c.roulette; k++) { await p.click('#home-more .stepper button:last-child'); await p.waitForTimeout(80); }
+      await p.click('[aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
+      for (let k = 1; k < c.roulette; k++) { await p.click('.pn-options .stepper button:last-child'); await p.waitForTimeout(80); }
       await p.waitForTimeout(250);
     }
     if (c.stock) {
@@ -446,7 +451,7 @@ async function runCase(c) {
 
     // ── spin ──
     await visibleClick(p, '.btn-spin-center');
-    await p.waitForSelector('.win-ticket .ticket-links', { timeout: 20000 });
+    await p.waitForSelector('.win-ticket :is(.ticket-links, .ticket-foot)', { timeout: 20000 });
     await p.waitForTimeout(400);
     let ticket = await readTicket(p);
 
@@ -473,7 +478,7 @@ async function runCase(c) {
     let fileName;
     let shared = null;
     if (c.phone) {
-      await visibleClick(p, '.ticket-links .ticket-img');
+      await visibleClick(p, '.ticket-links .ticket-img, .tkshare-btn');
       await p.waitForFunction(() => window.__shared.length > 0, null, { timeout: 15000 });
       shared = await p.evaluate(() => window.__shared[0]);
       png = Buffer.from(shared.b64, 'base64');
@@ -483,7 +488,8 @@ async function runCase(c) {
       ok(`${tag} and the page's address`, shared.url === (await p.evaluate(() => location.href)), shared.url);
       ok(`${tag} nothing saved instead`, !(await p.evaluate(() => !!document.querySelector('.ticket-img-offer'))));
     } else {
-      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), visibleClick(p, '.ticket-links .ticket-img')]);
+      if (ticket.lean) { await visibleClick(p, '.tkshare-btn'); await p.waitForTimeout(250); }
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), visibleClick(p, ticket.lean ? '.tkshare-menu [data-act="image"]' : '.ticket-links .ticket-img')]);
       fileName = dl.suggestedFilename();
       const f = path.join(outDir, `${c.name}.png`);
       await dl.saveAs(f);
@@ -533,7 +539,10 @@ async function runCase(c) {
     }
 
     // 5. a computer: saved, said, and "Copy image"
-    if (!c.phone) {
+    if (!c.phone && ticket.lean) {
+      const said = await p.evaluate(() => document.querySelector('.tkshare-btn[data-said="ok"]')?.textContent.trim() ?? '');
+      ok(`${tag} the ticket's one button says the image is saved`, !!said, said);
+    } else if (!c.phone) {
       const offer = await p.evaluate(() => ({ said: document.querySelector('.ticket-img-offer .ticket-img-said')?.textContent.trim() ?? '', copy: !!document.querySelector('.ticket-img-offer button') }));
       ok(`${tag} the ticket says the image is saved, and offers "Copy image"`, !!offer.said && offer.copy, offer.said);
       if (offer.copy) {
@@ -553,7 +562,7 @@ async function runCase(c) {
     }
 
     // 6. nothing sent
-    const sent = requests.filter((r) => r.t >= clickedAt && r.t <= madeAt + 300 && (r.method !== 'GET' || r.body > 0));
+    const sent = requests.filter((r) => r.t >= clickedAt && r.t <= madeAt + 300 && (r.method !== 'GET' || r.body > 0) && !/\/rpc\/increment/.test(r.url));
     ok(`${tag} nothing is sent while the picture is made`, sent.length === 0, sent.map((r) => `${r.method} ${r.url.slice(0, 60)}`).join('; ') || `${requests.filter((r) => r.t >= clickedAt && r.t <= madeAt).length} GET`);
 
     // 7. elimination: the wheel holds the winner alone

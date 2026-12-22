@@ -1,11 +1,11 @@
-import { type ClipboardEvent, type FocusEvent, type MouseEvent, type ReactNode, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { type CSSProperties, type ClipboardEvent, type FocusEvent, type MouseEvent, type ReactNode, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { parseListText, type ImportedEntry } from "@/lib/importList";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import {
   Trash2, ChevronDown, ChevronUp, X,
-  ArrowUpAZ, ArrowDownAZ, ArrowDownZA, Shuffle, RotateCcw
+  ArrowUpAZ, ArrowDownAZ, Shuffle, RotateCcw
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
@@ -14,6 +14,10 @@ import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@
 import { worldNames } from "@/i18n/worldNames";
 import { panelWords } from "@/i18n/panelWords";
 import { recentWords } from "@/i18n/recentWords";
+import { leanWords } from "@/i18n/leanWords";
+import { listTicks, wrappedRows } from "@/lib/listTicks";
+import { Choice, Strong } from "@/components/LeanBits";
+import { chanceWords } from "@/i18n/chanceWords";
 import { hasPercent, readChances, type ChanceEntry } from "@/lib/chanceText";
 
 export interface ParticipantEntry {
@@ -70,6 +74,15 @@ const SHEET_TEXT: Record<string, SheetUi> = {
 /** Where the link of the sheet behind this page's list is kept, so "Refresh" is still there after a reload. */
 const sheetKey = () => `rwp:sheet:${typeof location === "undefined" ? "" : location.pathname}`;
 
+// The sliders of the panel's weighted list. The middle is the average chance, where every
+// name stands while all are equal; the ends are 20 times less and 20 times more. On this
+// scale a small move is a small change of the share, and a name is made rarer as easily as
+// likelier (weights from 1 to 100 put all of them at the far left, unable to go down).
+const REACH = 20;
+const sliderAt = (weight: number, middle: number) =>
+  weight > 0 ? Math.min(100, Math.max(0, Math.round(50 + (50 * Math.log(weight / middle)) / Math.log(REACH)))) : 0;
+const weightAt = (at: number, middle: number) => Number((middle * REACH ** ((at - 50) / 50)).toPrecision(3));
+
 /** The words after "clear all" and of the Import button, in a language (English when it has none). */
 export const listWords = (lang: string) => UNDO_TEXT[lang] ?? EXTRA_UI[lang]?.undo ?? UNDO_TEXT.en;
 
@@ -120,12 +133,18 @@ interface ParticipantInputProps {
   /** What an empty box suggests, when the page's own examples are not names (the options of a decision wheel). */
   examples?: string[];
   /**
-   * The home tool's panel: the field's label above it ("Names — one per
-   * line"), the list's tools under it as small buttons that carry their word
-   * (Shuffle · Sort · Clear; after Clear, "Undo" in their place for a few
-   * seconds). The count and Import are in the panel's head (HomepageIsland).
+   * The home tool's panel: on a line, the count of the names, the field's label
+   * ("Names — one per line") and what the panel puts at its end (Import); then the
+   * field, with a tick of its slice's paint beside each name and, in its corner,
+   * the cross that empties it ("Undo" is offered there for a few seconds). The
+   * order of the list is with the panel's options (HomepageIsland). A weighted list is
+   * seen as its names, or as a slider per name: one list on the screen, not two.
    */
   panel?: boolean;
+  /** In the panel: how many names there are, as the language writes it. */
+  count?: string;
+  /** In the panel: the paint of slice i of n. */
+  paint?: (i: number, n: number) => string;
   /** In the panel: what stands at the end of the label's line (Import). */
   labelEnd?: ReactNode;
   /**
@@ -136,12 +155,11 @@ interface ParticipantInputProps {
   onChances?: (entries: ParticipantEntry[]) => void;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, onChances }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, count, paint, onChances }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
   const fieldId = useId();
-  const sortHintId = useId();
   const capText = CAP_TEXT[language] ?? CAP_TEXT.en;
   const sx = SHEET_TEXT[language] ?? SHEET_TEXT.en;
   const placeholder = [...(examples?.slice(0, 3) ?? worldNames(language).slice(0, 3)), "..."].join("\n");
@@ -354,21 +372,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     // the list cleared before it is no longer the one to bring back.
     setUndoList(null);
   }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The panel's one Sort button: A to Z, or Z to A when the list is in that
-  // order already (the next press turns it back). Alphabetical order is the
-  // language's own (Swedish puts Å, Ä, Ö after Z).
-  const collator = useMemo(() => {
-    try { return new Intl.Collator(language); } catch { return new Intl.Collator(); }
-  }, [language]);
-  const sortedAZ = participants.length > 1 && participants.every((p, i) => i === 0 || collator.compare(participants[i - 1].pseudo, p.pseudo) <= 0);
-  const handleSort = useCallback(() => {
-    if (disabled || participants.length < 2) return;
-    const dir = sortedAZ ? -1 : 1;
-    const sorted = [...participants].sort((a, b) => dir * collator.compare(a.pseudo, b.pseudo));
-    emit(sorted);
-    setTextareaValue(sorted.map(p => p.pseudo).join('\n'));
-  }, [participants, emit, disabled, sortedAZ, collator]);
 
   // Sort A-Z - works on participants prop (works even if textarea was never typed in)
   const handleSortAZ = useCallback(() => {
@@ -617,40 +620,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     </div>
   );
 
-  // The panel: the list's tools under the field, each a small button with its
-  // word. Clear acts at once; for a few seconds its row then says so and
-  // offers Undo instead (NN/g: undo beats a confirm window). What is said
-  // there is also said in a region that stays in the page.
+  // The panel: what the list may need, under the field, only when it does. (The cross in
+  // the field's corner empties it at once; for a few seconds the field then says so and
+  // offers Undo: undo beats a confirm window, NN/g. What is said there is also said in a
+  // region that stays in the page.)
   const panelTools = (
     <>
-      <div className="pn-tools" role="group" aria-label={pw.toolsAria}>
-        {undoList ? (
-          <p ref={pillRef} className="pn-toast" onFocus={holdUndo} onBlur={releaseUndo}>
-            <span>{ux.cleared}</span>
-            <button ref={undoBtnRef} type="button" onClick={undoFromPanel} disabled={disabled}>
-              <RotateCcw aria-hidden="true" />
-              {ux.undo}
-            </button>
-          </p>
-        ) : (
-          <>
-            <button type="button" onClick={handleShuffle} disabled={disabled || participants.length < 2}>
-              <Shuffle aria-hidden="true" />
-              <span>{t.shuffle}</span>
-            </button>
-            {/* (the order it will apply, said with its word and shown on hover) */}
-            <button type="button" onClick={handleSort} disabled={disabled || participants.length < 2} title={sortedAZ ? t.sortZA : t.sortAZ} aria-describedby={sortHintId}>
-              {sortedAZ ? <ArrowDownZA aria-hidden="true" /> : <ArrowDownAZ aria-hidden="true" />}
-              <span>{pw.sort}</span>
-              <span id={sortHintId} hidden>{sortedAZ ? t.sortZA : t.sortAZ}</span>
-            </button>
-            <button ref={clearBtnRef} type="button" className="is-clear" onClick={clearFromPanel} disabled={disabled || participants.length === 0}>
-              <Trash2 aria-hidden="true" />
-              <span>{pw.clear}</span>
-            </button>
-          </>
-        )}
-      </div>
       <p className="sr-only" role="status">{undoList ? ux.cleared : ""}</p>
       {/* (The same line twice counts once already.) Names that differ by their
           capitals alone, "Léa" and "léa": offered then, and only then. */}
@@ -686,32 +661,129 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     const box = e.currentTarget;
     if (exampleList && !disabled && box.selectionStart === box.selectionEnd) selectAll(box);
   };
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const [rows, setRows] = useState<number[] | undefined>(undefined);
+  // (a long name takes two lines: the ticks under it move down with the names)
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!panel || !field) return;
+    const read = () => {
+      const next = wrappedRows(field);
+      setRows((was) => (was?.join() === next?.join() ? was : next));
+      field.parentElement?.toggleAttribute("data-scrolls", field.scrollHeight > field.clientHeight + 1);
+    };
+    read();
+    if (typeof ResizeObserver !== "function") return;
+    const watch = new ResizeObserver(read);
+    watch.observe(field);
+    return () => watch.disconnect();
+  }, [panel, textareaValue]);
+  const ticks = useMemo(() => (panel && paint ? listTicks(textareaValue, paint, rows) : undefined), [panel, paint, textareaValue, rows]);
+  const [seen, setSeen] = useState<"names" | "odds">("odds");
+  const seenId = useId();
+  // (the middle of the sliders does not move while they are used: the finger keeps its knob)
+  const weightsKey = panel && isAdvanced ? participants.map((p) => p.weight).join() : "";
+  const held = useRef<{ key: string; middle: number } | null>(null);
+  const middle = held.current && held.current.key === weightsKey ? held.current.middle : totalWeight / Math.max(1, participants.length) || 1;
+  const slide = (index: number, at: number) => {
+    const weight = weightAt(at, middle);
+    held.current = { key: participants.map((p, i) => (i === index ? weight : p.weight)).join(), middle };
+    handleWeightChange(index, weight);
+  };
+  const oddsShown = isAdvanced && seen === "odds" && participants.length > 0;
+  const labelRow = (
+    <div className="pn-label-row">
+      {count !== undefined && <span className="pn-count" aria-hidden="true">{count}</span>}
+      {isAdvanced ? (
+        <>
+          <span id={seenId} className="sr-only">{t.participantList}</span>
+          <Choice
+            value={seen}
+            options={[{ value: "names", label: leanWords(language).names }, { value: "odds", label: chanceWords(language).label }]}
+            onChange={setSeen}
+            labelledBy={seenId}
+          />
+        </>
+      ) : (
+        <label htmlFor={fieldId} className="pn-label"><Strong text={pw.listLabel} bold={leanWords(language).bold.list} /></label>
+      )}
+      {!oddsShown && labelEnd}
+    </div>
+  );
   const panelField = (
     <>
-      <div className="pn-label-row">
-        <label htmlFor={fieldId} className="pn-label">{pw.listLabel}</label>
-        {labelEnd}
+      <div className="pn-paper">
+        <Textarea
+          ref={fieldRef}
+          id={fieldId}
+          aria-label={isAdvanced ? pw.listLabel : undefined}
+          placeholder={isAdvanced ? t.bulkAddPlaceholder : placeholder}
+          value={textareaValue}
+          onChange={handleTextareaChange}
+          onPaste={handlePaste}
+          onFocus={enterExample}
+          onClick={clickExample}
+          onBlur={() => { entering.current = false; }}
+          readOnly={disabled}
+          aria-disabled={disabled || undefined}
+          spellCheck={false}
+          className="pn-field resize-none text-foreground"
+          style={ticks ? { backgroundImage: ticks } : undefined}
+        />
+        {undoList ? (
+          <p ref={pillRef} className="pn-toast" onFocus={holdUndo} onBlur={releaseUndo}>
+            <span>{ux.cleared}</span>
+            <button ref={undoBtnRef} type="button" onClick={undoFromPanel} disabled={disabled}>
+              <RotateCcw aria-hidden="true" />
+              {ux.undo}
+            </button>
+          </p>
+        ) : textareaValue.length > 0 && (
+          <button ref={clearBtnRef} type="button" className="pn-clear" onClick={clearFromPanel} disabled={disabled} aria-label={t.clearAll} title={pw.clear}>
+            <X aria-hidden="true" />
+          </button>
+        )}
       </div>
-      <Textarea
-        id={fieldId}
-        placeholder={isAdvanced ? t.bulkAddPlaceholder : placeholder}
-        value={textareaValue}
-        onChange={handleTextareaChange}
-        onPaste={handlePaste}
-        onFocus={enterExample}
-        onClick={clickExample}
-        onBlur={() => { entering.current = false; }}
-        readOnly={disabled}
-        aria-disabled={disabled || undefined}
-        spellCheck={false}
-        className="pn-field resize-none text-foreground"
-      />
     </>
   );
 
-  if (panel && !isAdvanced) {
+  // The panel's weighted list: a line per name, its paint, its share, and the slider that
+  // sets it, filled with the same paint (the longest bar is the likeliest name).
+  if (panel && oddsShown) {
     return (
       <section className="ws-fill pn-list">
+        {labelRow}
+        <ul className="pn-odds" aria-label={t.adjustProbabilities}>
+          {participants.slice(0, 200).map((p, i) => {
+            const at = sliderAt(p.weight, middle);
+            return (
+              <li key={`${p.pseudo}-${i}`} style={{ "--paint": paint?.(i, participants.length) } as CSSProperties}>
+                <span className="pn-odds-name">{p.pseudo}</span>
+                <span className="pn-odds-share">{percent.row.format(share(p.weight))}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={at}
+                  disabled={disabled}
+                  aria-label={`${p.pseudo}, ${t.probability}`}
+                  aria-valuetext={percent.detail.format(share(p.weight))}
+                  style={{ "--at": `${at}%` } as CSSProperties}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => slide(i, Number(e.target.value))}
+                />
+              </li>
+            );
+          })}
+          {participants.length > 200 && <li className="pn-odds-more">+{participants.length - 200} {t.moreParticipants}</li>}
+        </ul>
+      </section>
+    );
+  }
+  if (panel) {
+    return (
+      <section className="ws-fill pn-list">
+        {labelRow}
         {panelField}
         {capLine}
         {panelTools}
@@ -745,33 +817,28 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     );
   }
 
-  // Weighted editor: the list, then one row per entry with its share. It sits
-  // in a narrow panel, so everything is in one column.
+  // Weighted editor of the other tools: the list, then one row per entry with its share.
+  // It sits in a narrow panel, so everything is in one column.
   return (
-    <section className={panel ? "pn-list is-weighted" : "space-y-3"}>
-      {panel ? panelField : (
-        <Textarea
-          aria-label={t.participantList}
-          placeholder={t.bulkAddPlaceholder}
-          value={textareaValue}
-          onChange={handleTextareaChange}
-          onPaste={handlePaste}
-          readOnly={disabled}
-          aria-disabled={disabled || undefined}
-          className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
-        />
-      )}
+    <section className="space-y-3">
+      <Textarea
+        aria-label={t.participantList}
+        placeholder={t.bulkAddPlaceholder}
+        value={textareaValue}
+        onChange={handleTextareaChange}
+        onPaste={handlePaste}
+        readOnly={disabled}
+        aria-disabled={disabled || undefined}
+        className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
+      />
       {capLine}
-      {panel ? panelTools : toolsRow}
+      {toolsRow}
       {sheetLine}
-      {/* (the panel reads names separated by lines, commas or semicolons alike: no button to reformat them) */}
-      {!panel && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
-          <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
-          <button type="button" onClick={handleRemoveDuplicates} disabled={disabled || participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
-        </div>
-      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>
+        <button type="button" onClick={handleCommaSeparated} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.commaSeparated}</button>
+        <button type="button" onClick={handleRemoveDuplicates} disabled={disabled || participants.length < 2} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.removeDuplicates}</button>
+      </div>
 
       <div>
         <p className="mb-1 text-sm font-medium text-foreground">{t.adjustProbabilities}</p>

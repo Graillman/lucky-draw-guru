@@ -4,7 +4,7 @@ import { WHEEL_THEMES, themeLabel } from "@/components/WheelThemePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useWheelSound, WIN_SOUNDS, SPIN_MUSIC } from "@/hooks/useWheelSound";
 import { soundWords } from "@/i18n/soundWords";
-import { lookWords } from "@/i18n/lookWords";
+import { lookTitles, lookWords } from "@/i18n/lookWords";
 
 export interface CustomizeConfig {
   // During spin
@@ -161,6 +161,7 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
   useEffect(() => () => previewStop.current?.(), []);
   const sw = soundWords(language);
   const lw = lookWords(language);
+  const titles = lookTitles(language);
   const [speakLabel, speakDesc] = SPEAK_WORDS[language] ?? SPEAK_WORDS.en;
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -288,7 +289,7 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
 
               {/* Wheel shape */}
               <div>
-                <p className="text-sm font-medium text-foreground mb-3">Forme de la roue</p>
+                <p className="text-sm font-medium text-foreground mb-3">{titles.shape}</p>
                 <div className="grid grid-cols-5 gap-2">
                   {[
                     { key: "circle",  label: lw.shapes.circle,   svg: <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2"/> },
@@ -315,7 +316,7 @@ export function CustomizePanel({ config, onChange, onClose, extra }: Props) {
 
               {/* Hub theme */}
               <div>
-                <p className="text-sm font-medium text-foreground mb-3">Centre de la roue</p>
+                <p className="text-sm font-medium text-foreground mb-3">{titles.hub}</p>
                 <div className="grid grid-cols-4 gap-2">
                   {[
                     { key: "default", label: lw.hubs.default,   color: "#3b82f6" },

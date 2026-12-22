@@ -1,4 +1,4 @@
-import { useId, type Ref } from "react";
+import { useId, type CSSProperties, type Ref } from "react";
 import { FastForward, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -19,9 +19,14 @@ interface DrawButtonProps {
    *  and goes straight to the result. Left out: it waits, disabled. */
   onSkip?: () => void;
   skipLabel?: string;
+  /** While it is "Skip": how long the spin lasts. The button is then its bar, empty when
+   *  the wheel starts, full (so itself again) when it stops. */
+  fillMs?: number;
+  /** While the wheel turns and cannot be skipped: what is going on (a video being filmed). */
+  busyLabel?: string;
 }
 
-const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple", label, hint, buttonRef, onSkip, skipLabel }: DrawButtonProps) => {
+const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "simple", label, hint, buttonRef, onSkip, skipLabel, fillMs, busyLabel }: DrawButtonProps) => {
   const { t } = useLanguage();
   const hintId = useId();
   const note = hint !== undefined ? hint : participantCount === 0 ? t.addAtLeast2 : null;
@@ -35,7 +40,8 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
         onClick={skipping ? onSkip : onDraw}
         disabled={skipping ? false : disabled || isSpinning}
         aria-describedby={note && !skipping ? hintId : undefined}
-        className={skipping ? "btn-launch is-skip w-full sm:w-auto" : "btn-launch w-full sm:w-auto"}
+        className={skipping ? `btn-launch is-skip${fillMs ? " is-filling" : ""} w-full sm:w-auto` : "btn-launch w-full sm:w-auto"}
+        style={skipping && fillMs ? ({ "--fill-ms": `${Math.round(fillMs)}ms` } as CSSProperties) : undefined}
       >
         {skipping ? (
           <>
@@ -45,7 +51,7 @@ const DrawButton = ({ onDraw, isSpinning, disabled, participantCount, mode = "si
         ) : isSpinning ? (
           <>
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-            {t.drawing}
+            {busyLabel ?? t.drawing}
           </>
         ) : (
           label ?? t.launchDraw

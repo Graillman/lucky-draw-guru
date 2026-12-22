@@ -205,8 +205,8 @@
 .bar-icon:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .bar-icon > svg { width: 16px; height: 16px; }
 .lang-trigger { min-height: 36px; }
-:root:has(.ws-act[data-act="share"]) .bar-share,
-:root:has(.ws-act[data-act="fullscreen"]) .bar-fs { visibility: hidden; }
+:root:has(:is(.ws-act[data-act="share"], .pn-share)) .bar-share,
+:root:has(:is(.ws-act, .ws-corner)[data-act="fullscreen"]) .bar-fs { visibility: hidden; }
 
 /* ----------------------------------------------------------------------------
  * "More tools": every tool as a tile, by family. A panel under the bar,
