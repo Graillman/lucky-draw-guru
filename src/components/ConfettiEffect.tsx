@@ -24,6 +24,8 @@ interface ConfettiEffectProps {
   onComplete?: () => void;
   /** "snow": a gentler fall of snowflakes, gold stars and white dots (Secret Santa). */
   variant?: 'party' | 'snow';
+  /** The paper's colours (#rrggbb), the wheel's paints without it: a page whose wheel has its own colours. */
+  colors?: readonly string[];
 }
 
 // ─── Party: paper confetti from the top ──────────────────────────────────────
@@ -53,7 +55,7 @@ interface Paper {
 const PARTY_SECONDS = 4.2;
 const PARTY_FADE_FROM = 3.4;
 
-function partyFall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, done: () => void): () => void {
+function partyFall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, paper: readonly string[], done: () => void): () => void {
   const n = Math.round(Math.min(170, Math.max(70, (W * H) / 9000)));
   // Paper falls at a steady speed: about 3 s from top to bottom of the window.
   const terminal = Math.max(260, H * 0.36);
@@ -61,7 +63,7 @@ function partyFall(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, W: 
   const drag = gravity / terminal;
   const pieces: Paper[] = [];
   for (let i = 0; i < n; i++) {
-    const paint = PAPER[Math.floor(Math.random() * PAPER.length)];
+    const paint = paper[Math.floor(Math.random() * paper.length)];
     const w = 6 + Math.random() * 5;
     const h = w * (1.35 + Math.random() * 0.7);
     pieces.push({
@@ -260,12 +262,14 @@ function snowFall(ctx: CanvasRenderingContext2D, W: number, H: number, done: () 
 
 // ─── The layer ───────────────────────────────────────────────────────────────
 
-export function ConfettiEffect({ active, onComplete, variant = 'party' }: ConfettiEffectProps) {
+export function ConfettiEffect({ active, onComplete, variant = 'party', colors }: ConfettiEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // The latest callback, read when the fall ends: parents pass a new inline
   // function on every render, which must not start the confetti again.
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const colorsRef = useRef(colors);
+  colorsRef.current = colors;
 
   useEffect(() => {
     if (!active) return;
@@ -295,7 +299,7 @@ export function ConfettiEffect({ active, onComplete, variant = 'party' }: Confet
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    return partyFall(canvas, ctx, W, H, dpr, finish);
+    return partyFall(canvas, ctx, W, H, dpr, colorsRef.current?.length ? colorsRef.current : PAPER, finish);
   }, [active, variant]); // the callback is read from its ref: a new one never restarts the fall
 
   // Nothing at all with reduced motion (the effect above tells the page at once).

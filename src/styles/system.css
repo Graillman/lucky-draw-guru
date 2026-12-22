@@ -21,7 +21,7 @@
   --bg: #ffffff;
   --bg-2: #f5f5f7;
   --bg-3: #ececef;
-  --ink: #1e1e20;
+  --ink: #16161d;
   --ink-2: #47474c;
   --ink-3: #636369;
   --line: #d9d9dd;
@@ -205,7 +205,6 @@ main:focus {
   /* Encre fixe des objets de la roue (moyeu, bouton, ticket) : ils restent
      blancs en mode sombre, leur encre ne doit donc pas s'inverser comme --ink. */
   --wheel-ink: #16161d;
-  --ink: #16161d;
 }
 
 /* ============================================================================
