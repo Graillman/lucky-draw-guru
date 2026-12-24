@@ -1992,6 +1992,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       {gw.reset}
                     </button>
                   )}
+                  {/* (what a setting has just done, for whoever listens to the page: the list says its own) */}
+                  <p className="sr-only" role="status">{noticeShown?.say ?? ""}</p>
                 </div>
               ) : (
               <>

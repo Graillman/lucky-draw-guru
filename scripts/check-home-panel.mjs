@@ -2,7 +2,7 @@
 // and the elimination pages), in a real browser.
 //
 //   node scripts/check-home-panel.mjs <base url> [--only=frame,links,guide,flow,new,phone,wake,words] [--langs=fr,en,de,ru,ar,ja]
-//        [--sizes=1470x830,1440x900,1366x768,1024x700]
+//        [--sizes=1470x830,1440x900,1366x768,1366x650,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
 // Needs Playwright and Chrome (set PLAYWRIGHT to the module's path if it is
@@ -12,7 +12,7 @@
 //         panel inside the window; the ad's column (shown with ?pub=demo) at
 //         least 120 px from the wheel, inside the window; nothing wider than
 //         the page. In every language and window size asked; prints a table.
-//  guide  "even a grandmother must manage each thing with ease" (Noé, Dec 2026), each
+//  guide  "even a grandmother must manage each thing with ease" (Dec 2026), each
 //         manip as she would do it, in French: a name changed with one click, one added,
 //         one taken off, and each time what was done is said with the way back beside it;
 //         the title written above the wheel; one wheel, two, three, and whose list is on
@@ -35,10 +35,12 @@
 //         (FairTest): the visitor's own list, 10,000 draws counted.
 //  links  the link of the line of trust, on the 22 homes and the 6 elimination
 //         pages: the method page in English, the page's own section on the
-//         draw in the other languages (its id exists).
+//         draw in the other languages (its id exists); no home that links to itself
+//         in the bar.
 //  phone  390x844 with touch: the list on the first screen, one Share under it; the
 //         launch button follows down to the list; the pencil on the title's line in the
 //         28 pages from 320 px; a name taken off with a finger; the look over half the screen;
+//         on its side, nothing over the wheel;
 //         the ticket hands the result to the phone's own share sheet; the results in
 //         their tab after a draw; targets of 44 px.
 //  wake   the page before its code has come: the tool already in place, nothing that
@@ -55,7 +57,7 @@ const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
 const only = flag('only', 'frame,links,guide,flow,new,phone,wake,words').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
-const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
+const sizes = flag('sizes', '1470x830,1440x900,1366x768,1366x650,1024x700').split(',').map((s) => s.split('x').map(Number));
 
 let chromium;
 for (const mod of [process.env.PLAYWRIGHT, 'playwright', '/opt/npm-tools/node_modules/playwright/index.mjs'].filter(Boolean)) {
@@ -92,7 +94,17 @@ async function frameOf(p) {
       const nx = Math.max(ad.left, Math.min(cx, ad.right)), ny = Math.max(ad.top, Math.min(cy, ad.bottom));
       gap = r(Math.hypot(nx - cx, ny - cy) - wheel.width / 2);
     }
+    // the two buttons at the wheel's lower corners: how far the nearest one goes over the disc, how near it comes to the ad
+    let over = null, near = null;
+    for (const e of document.querySelectorAll('.ws-corner')) {
+      const c = e.getBoundingClientRect(), k = c.height / 2, x = Math.max(c.left + k, Math.min(cx, c.right - k));
+      over = Math.max(over ?? -Infinity, wheel.width / 2 - (Math.hypot(x - cx, c.top + k - cy) - k));
+      if (ad) near = Math.min(near ?? Infinity, Math.max(c.left - ad.right, ad.left - c.right));
+    }
     return {
+      over: r(over), near: near === null ? null : r(near),
+      // the foot of the panel: Share on the two lines of the launch button
+      foot: (() => { const a = box('.ws-panel-foot .btn-launch'), b = box('.ws-panel-foot .pn-share'); return a && b ? r(Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right))) : 0; })(),
       wheel: r(wheel.width), dx: r(cx - page / 2), dy: r(cy - (panel.top + panel.height / 2)),
       ad: ad ? `${r(ad.width)}x${r(ad.height)}` : null, gap,
       inside: panel.bottom <= innerHeight + 0.5 && (!ad || (ad.bottom <= innerHeight && ad.left >= 0 && ad.right <= page + 0.5)),
@@ -118,16 +130,16 @@ if (only.includes('frame')) {
       await p.waitForTimeout(350);
       const m = await frameOf(p);
       const wantsAd = w >= 1180 && h >= 600;
-      const good = !!m && Math.abs(m.dx) <= 0.6 && Math.abs(m.dy) <= 0.6 && m.inside && !m.wide && (wantsAd ? m.gap >= 120 : m.ad === null);
+      const good = !!m && Math.abs(m.dx) <= 0.6 && Math.abs(m.dy) <= 0.6 && m.inside && !m.wide && (wantsAd ? m.gap >= 120 && m.near >= 120 : m.ad === null) && m.over <= 16 && m.foot <= 1;
       rows.push({ lang, size: `${w}x${h}`, good, ...m });
       if (!good) ok(false, `frame ${lang} ${w}x${h}`, JSON.stringify(m));
     }
     await ctx.close();
   }
-  console.log('lang  size        wheel     Δx     Δy  panel  ad         from the wheel');
-  for (const r of rows) console.log(`${r.lang.padEnd(5)} ${r.size.padEnd(10)} ${String(r.wheel).padStart(6)} ${String(r.dx).padStart(6)} ${String(r.dy).padStart(6)} ${String(r.panel).padStart(6)}  ${(r.ad ?? '—').padEnd(9)} ${r.gap ?? ''}`);
+  console.log('lang  size        wheel     Δx     Δy  panel  ad         from the wheel, from a corner button');
+  for (const r of rows) console.log(`${r.lang.padEnd(5)} ${r.size.padEnd(10)} ${String(r.wheel).padStart(6)} ${String(r.dx).padStart(6)} ${String(r.dy).padStart(6)} ${String(r.panel).padStart(6)}  ${(r.ad ?? '—').padEnd(9)} ${r.gap ?? ''}${r.near === null ? '' : `, ${r.near}`}`);
   const bad = rows.filter((r) => !r.good);
-  ok(bad.length === 0, `the frame holds in ${rows.length} cases (wheel centred, panel and ad inside the window, ad 120 px or more from the wheel)`, bad.length ? `${bad.length} off` : '');
+  ok(bad.length === 0, `the frame holds in ${rows.length} cases (wheel centred, panel and ad inside the window, ad 120 px or more from the wheel and its two corner buttons, these on the rim at most)`, bad.length ? `${bad.length} off` : '');
 }
 
 // ── links: where the line of trust leads, on every page of the island ─────────
@@ -136,19 +148,22 @@ if (only.includes('links')) {
   const pages = [...Object.entries(HOMES), ...Object.entries(ELIM).map(([l, r]) => [`${l} (elim.)`, r])];
   const ctx = await browser.newContext({ viewport: { width: 1470, height: 830 } });
   const p = await ctx.newPage();
-  const bad = [];
+  const bad = [], loops = [];
   for (const [lang, route] of pages) {
     await p.goto(`${base}${route}?idle=1`, { waitUntil: 'load' });
     await p.waitForSelector('.pn-trust a', { state: 'attached', timeout: 15000 }).catch(() => {});
     const r = await p.evaluate(() => {
       const a = document.querySelector('.pn-trust a');
       const href = a?.getAttribute('href') ?? null;
-      return { href, text: a?.textContent.trim(), target: href?.startsWith('#') ? !!document.getElementById(href.slice(1)) : null };
+      return { href, text: a?.textContent.trim(), target: href?.startsWith('#') ? !!document.getElementById(href.slice(1)) : null, home: document.querySelector('.bar-home')?.getAttribute('href') ?? null };
     });
+    // (the bar's "home" says where one is on a home, and leads there from the other pages)
+    if (lang.endsWith('(elim.)') ? r.home === null : r.home !== null) loops.push(`${lang} ${route}: ${r.home}`);
     const good = lang === 'en' || lang === 'en (elim.)' ? r.href === '/how-the-wheel-works' : r.href === '#how-the-draw-works' && r.target === true;
     if (!good) bad.push(`${lang} ${route}: ${JSON.stringify(r)}`);
   }
   ok(bad.length === 0, `the line of trust leads to the method on ${pages.length} pages (English: its page; other languages: the section of the page on the draw)`, bad.join('; '));
+  ok(loops.length === 0, 'no home links to itself in the bar; the other pages lead to it', loops.join('; '));
   await ctx.close();
 }
 
@@ -685,7 +700,7 @@ if (only.includes('flow')) {
   await setList(p, EIGHT);
 
   // One way to send the wheel, its other ways inside
-  ok((await p.locator('.ws-panel .pn-share').count()) === 1 && (await text(p, '.ws-panel .pn-share')) === 'Partager la roue', 'one Share under the launch button', await text(p, '.ws-panel .pn-share'));
+  ok((await p.locator('.ws-panel .pn-share').count()) === 1 && (await text(p, '.ws-panel .pn-share')) === 'Partager', 'one Share under the launch button, in one word', await text(p, '.ws-panel .pn-share'));
   await p.click('.ws-panel .pn-share');
   await p.waitForTimeout(500);
   const dlg = await p.evaluate(() => {
@@ -1051,6 +1066,22 @@ if (only.includes('phone')) {
     await ctx.close();
   }
   ok(!bad.length, 'the pencil stands after the title, on its line, inside the screen (28 pages, 320 and 390 px)', bad.slice(0, 6).join(' | '));
+
+  // On its side, the wheel is small: the two buttons of the show stand beside it, not over its names
+  const onIt = [];
+  {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    for (const [lang, route] of Object.entries(HOMES)) {
+      await p.goto(`${base}${route}?idle=1`, { waitUntil: 'load' });
+      await p.waitForSelector('.ws-corner', { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(200);
+      const m = await frameOf(p);
+      if (!m || m.over > 0 || m.wide) onIt.push(`${lang}: ${m ? `${m.over} px over${m.wide ? ', the page scrolls sideways' : ''}` : 'no wheel'}`);
+    }
+    await ctx.close();
+  }
+  ok(!onIt.length, 'a phone on its side: Sound and Full screen beside the wheel, not over it (22 homes)', onIt.join(' | '));
 }
 
 // ── wake: the page before its code has come ─────────────────────────────────

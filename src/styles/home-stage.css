@@ -538,6 +538,15 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
   .ws-corner { padding-inline: 0.75rem 1rem; }
   .ws-corner > span { position: static; width: auto; height: auto; clip-path: none; }
 }
+/* A low window, a phone on its side: the wheel's square is smaller than the two pills need,
+   they would lie on the names. They step out of it by what they lack, as far as the stage
+   goes (on a computer, the ad's column keeps its 150 px). */
+@media (max-height: 700px) {
+  @container (min-width: 560px) {
+    .home-wheel > .ws-corners { inset-inline: calc(-1 * clamp(0px, 672px - 120%, min(var(--corners-out, 8.5rem), (100cqi - 100%) / 2))); }
+  }
+}
+@media (max-height: 700px) and (min-width: 1180px) { .home-wheel { --corners-out: 5.25rem; } }
 /* several wheels: the corners of the stage */
 .ws-stage.is-multi > .ws-corners { position: static; width: 100%; }
 @media screen and (min-width: 1024px) {

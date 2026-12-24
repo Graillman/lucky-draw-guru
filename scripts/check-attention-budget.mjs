@@ -2,7 +2,7 @@
 // what the rest of it asks of a reader. A ratchet: a page may get lighter,
 // never heavier (scripts/attention-budget.json keeps the best score of each).
 //
-//   node scripts/check-attention-budget.mjs <base url> [--routes=/a,/b] [--save]
+//   node scripts/check-attention-budget.mjs <base url> [--routes=/a,/b] [--save] [--accept="why"]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-attention-budget.mjs http://127.0.0.1:8790
 //
 // Needs Playwright and Chrome (PLAYWRIGHT=/path/to/playwright/index.mjs). The
@@ -17,6 +17,8 @@
 //   screens    screens to scroll on a phone
 //   faint      texts under the contrast WCAG asks for, on plain backgrounds
 // Exit code 1 when a page got heavier. --save writes the scores that improved.
+// The only way up is a choice, in writing: --accept="why" keeps the score as it is
+// now, with the day, what rose and the reason beside it ("why" in the file).
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -108,9 +110,12 @@ for (const route of routes) {
   const was = kept[route] ?? {};
   console.log(`${route.padEnd(30)}${keys.map((k) => `${now[k]}${was[k] !== undefined && now[k] > was[k] + (k === 'screens' ? 0.3 : 0) ? '!' : now[k] <= GOAL[k] ? ' ' : '-'}`.padStart(10)).join('')}`);
   for (const k of keys) if (was[k] !== undefined && now[k] > was[k] + (k === 'screens' ? 0.3 : 0)) { heavier++; console.log(`  heavier: ${k} ${was[k]} -> ${now[k]}`); }
-  if (args.includes('--save')) kept[route] = Object.fromEntries(keys.map((k) => [k, Math.min(now[k], was[k] ?? Infinity)]));
+  const reason = flag('accept', '');
+  const rose = keys.filter((k) => was[k] !== undefined && now[k] > was[k]).map((k) => `${k} ${was[k]} -> ${now[k]}`);
+  const why = reason && rose.length > 0 ? `${new Date().toISOString().slice(0, 10)}, ${rose.join(', ')}: ${reason}` : was.why;
+  if (args.includes('--save') || reason) kept[route] = { ...Object.fromEntries(keys.map((k) => [k, reason ? now[k] : Math.min(now[k], was[k] ?? Infinity)])), ...(why ? { why } : {}) };
 }
-if (args.includes('--save')) fs.writeFileSync(KEPT, `${JSON.stringify(kept, null, 2)}\n`);
+if (args.includes('--save') || flag('accept', '')) fs.writeFileSync(KEPT, `${JSON.stringify(kept, null, 2)}\n`);
 await browser.close();
 console.log(heavier ? `\n${heavier} score(s) got worse ("!")` : '\nno page got heavier ("-": over the goal)');
 process.exit(heavier ? 1 : 0);
