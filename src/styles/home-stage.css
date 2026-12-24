@@ -97,9 +97,150 @@
   color: hsl(var(--muted-foreground));
 }
 
-/* several wheels: the last one's flapper reaches 6 % beyond its rim, inside the
-   row (cut there, it also drew a scrollbar under the wheels) */
-.home-wheels { padding-inline: 1.875rem; }
+/* ── Several wheels ──────────────────────────────────────────────────────────
+   Side by side on a computer, two by two on a phone, each over its plate: its number,
+   which is the one the panel names. The wheel whose list is open has the dark plate. */
+.home-wheels {
+  --gap: 2.25rem;
+  --row: var(--n);
+  /* (a flapper reaches 6 % beyond its rim: the last one stays inside) */
+  --wheel-w: min(calc((100cqw - 2.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.96), calc(100svh - 20rem), 34rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem var(--gap);
+  width: 100%;
+}
+/* four and five take two lines where the window is tall enough: they are larger so */
+@media screen and (min-width: 1024px) and (min-height: 720px) {
+  .home-wheels[data-lines="2"] {
+    --row: var(--half);
+    --wheel-w: min(calc((100cqw - 2.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.96), calc((100svh - 18.5rem) / 2), 34rem);
+    max-width: calc(var(--row) * var(--wheel-w) + (var(--row) - 1) * var(--gap) + 1.5rem);
+  }
+}
+/* (they take the ad's column too: the title comes over their middle) */
+@media screen and (min-width: 1024px) {
+  .fs .stage-band:has(.ws-stage.is-multi) > .stage-title.fs-title.fs-title { translate: calc((var(--fs-side) + var(--fs-gap)) / -2) var(--fs-shift); }
+  .fs[dir="rtl"] .stage-band:has(.ws-stage.is-multi) > .stage-title.fs-title.fs-title { translate: calc((var(--fs-side) + var(--fs-gap)) / 2) var(--fs-shift); }
+}
+.home-wheel-n { display: grid; justify-items: center; gap: 0.75rem; }
+.home-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding-inline: 0.875rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--foreground));
+  box-shadow: 0 2px 0 hsl(var(--foreground) / 0.16), var(--lift-button);
+  cursor: pointer;
+  transition: translate 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.home-plate svg { flex: none; width: 1rem; height: 1rem; }
+.home-plate:hover { border-color: hsl(var(--foreground) / 0.4); }
+.home-plate:active { translate: 0 2px; box-shadow: none; }
+.home-plate[aria-pressed="true"] { border-color: #24212b; background: #24212b; color: #fff; }
+.dark .home-plate[aria-pressed="true"] { border-color: #f4f4f5; background: #f4f4f5; color: #17171f; }
+.home-plate:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+/* the same dark pill over the list, for the same wheel */
+.pn-wheels .pn-glide[data-glide]::before { background: #24212b; box-shadow: none; }
+.dark .pn-wheels .pn-glide[data-glide]::before { background: #f4f4f5; }
+.pn .pn-wheels .seg.is-inline .seg-item.is-active { color: #fff; }
+.dark .pn .pn-wheels .seg.is-inline .seg-item.is-active { color: #17171f; }
+.pn-wheels .pn-glide:not([data-glide]) > .is-active { background: #24212b; }
+@media (max-width: 1023.98px) {
+  .home-wheels { --gap: 1rem; --row: min(var(--n), 2); --wheel-w: calc((100cqw - 1.5rem - var(--gap)) / 2 * 0.95); gap: 1rem var(--gap); }
+  .home-wheel-n { gap: 0.5rem; }
+}
+@media (pointer: coarse) { .home-plate { min-height: 2.75rem; } }
+/* a small wheel has no room for a word on its hub: the sign of "play" says it */
+@container (max-width: 15rem) {
+  .home-wheels .btn-spin-center .spin-label { font-size: 0; }
+  .home-wheels .btn-spin-center .spin-label::before {
+    content: "";
+    display: block;
+    width: 8.5cqi;
+    height: 9.5cqi;
+    margin-inline-start: 2cqi;
+    background: #1d1b22;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+/* ── The look of the wheel, chosen beside it (CustomizePanel, docked) ────────
+   In the panel's place on a computer; on a phone over the lower half of the screen, the
+   wheel above it. Each choice shows on the wheel at once, so nothing has to be imagined. */
+.home-ws > .cz {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.28);
+}
+.home-ws > .cz > * { flex: none; }
+.home-ws > .cz > .cz-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cz-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.5rem 0.5rem 1rem; padding-inline: 1rem 0.5rem; }
+.cz-title { margin: 0; font-family: var(--wheel-font); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
+.cz-head > button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 12px; color: hsl(var(--foreground) / 0.72); cursor: pointer; }
+.cz-head > button:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.cz-head > button svg { width: 1.25rem; height: 1.25rem; }
+/* the three subjects, as the panel's own views */
+.cz-tabs { display: flex; margin-inline: 0.75rem; padding: 4px; border-radius: 14px; background: hsl(var(--foreground) / 0.055); }
+.cz-tabs > button { flex: 1 1 0; min-width: min-content; min-height: 2.25rem; padding: 0.25rem 0.375rem; border-radius: 10px; font-size: 0.875rem; font-weight: 600; line-height: 1.15; text-wrap: balance; color: hsl(var(--foreground) / 0.66); cursor: pointer; }
+.cz-tabs > button:hover { color: hsl(var(--foreground)); }
+.cz-tabs > button[aria-pressed="true"] { font-weight: 700; color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
+.dark .cz-tabs > button[aria-pressed="true"] { background: hsl(var(--foreground) / 0.17); box-shadow: none; }
+.cz .cz-ends { font-size: 0.75rem; line-height: 1rem; color: hsl(var(--muted-foreground)); }
+.cz-swatches { grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); }
+.cz-words { grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); }
+.cz-body .grid > button { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.cz-body .cz-words > button { min-height: 2.75rem; }
+.cz-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid hsl(var(--border)); background: hsl(var(--foreground) / 0.025); }
+.cz-foot > button { min-height: 2.75rem; border-radius: 12px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.cz-reset { margin-inline-start: -0.5rem; padding-inline: 0.5rem; color: hsl(var(--foreground) / 0.76); }
+.cz-reset:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.cz-done { padding-inline: 1.25rem; background: #2450b5; color: #fff; }
+.cz-done:hover { background: #1d429a; }
+.dark .cz-done { background: #a9c0f7; color: #17171f; }
+.cz :is(button, input):focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+@media (min-width: 1024px) {
+  .home-ws > .cz { grid-column: 3; grid-row: 1; contain: size; }
+  .home-ws:has(> .cz) > .ws-panel { grid-row: 1; visibility: hidden; }
+}
+@media (max-width: 1023.98px) {
+  .home-ws > .cz {
+    position: fixed;
+    z-index: 45;
+    inset-inline: 0;
+    bottom: 0;
+    width: min(100%, 40rem);
+    height: min(46vh, 30rem);
+    height: min(46svh, 30rem);
+    margin-inline: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 34px -12px rgb(0 0 0 / 0.4);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-ws > .cz { animation: cz-in 0.22s var(--ease-out) both; }
+}
+@keyframes cz-in { from { opacity: 0; translate: 0 12px; } }
 
 /* ── The title: one line on the wheel's axis ─────────────────────────────── */
 /* "Free" is a word of the line under the title, not a sticker on it. */
@@ -136,11 +277,120 @@
 @media screen and (min-width: 1180px) {
   .fs-rail .stage-band .home-h1-main { font-size: 1.75rem; }
 }
+/* ── The visitor's title, in the place of the page's (components/StageTitle.tsx) ─
+   At rest, the page's title and, after its last word, a pencil: what can be written over.
+   The whole title is the button. */
+.stage-band > .stage-title { position: relative; }
+.stage-band > .stage-title { --st-hit: 2.75rem; --st-pen: 1.75rem; }
+.stage-band > .stage-title > .st-title:not(.is-own) {
+  position: absolute;
+  z-index: 1;
+  /* over the words of the title, from the first letter to the end of the pencil */
+  --out: calc((var(--st-hit) - min(var(--st-hit), var(--h1-high, 2rem))) / 2);
+  top: calc(var(--h1-top, 0px) - var(--out));
+  inset-inline-start: calc(var(--h1-from, 0px) - 0.75rem);
+  width: calc(max(var(--h1-to, 100%), var(--h1-end, 100%) + var(--st-pen)) - var(--h1-from, 0px) + 0.75rem);
+  height: calc(var(--h1-high, 2rem) + 2 * var(--out));
+}
+.st-title:not(.is-own) > .st-pen {
+  position: absolute;
+  top: calc(var(--out) + var(--h1-last, 1rem) - 0.75rem);
+  inset-inline-start: calc(var(--h1-end, 100%) - var(--h1-from, 0px) + 0.75rem);
+  height: 1.5rem;
+}
+.st-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st-pen {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: var(--st-pen);
+  font: 650 0.875rem / 1.25rem var(--sans);
+  color: #2450b5;
+}
+.dark .st-pen { color: #a9c0f7; }
+.st-pen svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.st-pen > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-title:disabled { cursor: default; }
+.st-title:disabled .st-pen { visibility: hidden; }
+@media (hover: hover) { .st-title:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / 0.22); } }
+.st-title:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 0; }
+/* the visitor's own: the page's title leaves the screen (it stays in the page) */
+.stage-title[data-titled] > h1 { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%); white-space: nowrap; }
+/* (before the tool wakes, whoever has one is not shown the page's: its place is kept) */
+html[data-own-title] .stage-title > h1 { visibility: hidden; }
+.st-title.is-own,
+.st-form {
+  /* as large as one line allows (--st-em: the width of its words, lib/titleWidth.ts) */
+  --st-font: clamp(0.875rem, calc(var(--st-room, 22rem) / var(--st-em, 10)), 1.75rem);
+  max-width: 100%;
+  min-height: var(--h1-tall, 3.25rem);
+  font-family: var(--wheel-font);
+  font-size: var(--st-font);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.st-title.is-own { justify-content: center; padding-inline-start: var(--st-pen); }
+.st-words { min-width: 0; color: hsl(var(--foreground)); text-shadow: 0.07em 0.07em 0 #f4b72f; overflow-wrap: anywhere; text-wrap: balance; }
+.dark .st-words { text-shadow: 0.07em 0.07em 0 #b8861b; }
+.st-form { display: inline-flex; align-items: center; gap: 0.5rem; width: min(100%, 34rem); }
+.st-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  font: inherit;
+  text-align: center;
+  color: hsl(var(--foreground));
+  outline: 0;
+}
+.st-field::placeholder { color: hsl(var(--muted-foreground) / 0.7); }
+.st-ok { flex: none; min-width: 3.25rem; height: 2.75rem; border-radius: 12px; background: #2450b5; font: 700 1rem / 1 var(--sans); color: #fff; cursor: pointer; }
+.st-ok:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.dark .st-ok { background: #a9c0f7; color: #17171f; }
+@media screen and (min-width: 1024px) {
+  .stage-band > .stage-title { --st-hit: 2.25rem; --st-pen: 2.25rem; --st-room: calc(var(--fs-stage) - 2 * var(--st-pen) - 1.75rem); }
+  /* (first-screen.css shows only the h1 of a title block) */
+  .fs .stage-band > .stage-title.fs-title.fs-title > .st-title { display: inline-flex !important; }
+  .fs .stage-band > .stage-title.fs-title.fs-title > .st-form { display: inline-flex !important; }
+  /* one line, of the height of the page's title: the wheel does not move */
+  .st-title.is-own { min-height: 0; height: var(--h1-tall, 2rem); }
+  .st-words { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-form { height: var(--h1-tall, 2rem); min-height: 0; }
+  .st-field { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
+  .st-ok { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
+}
+/* the word beside the pencil, where the stage has the room */
+@media screen and (min-width: 1280px) {
+  .stage-band > .stage-title { --st-pen: 6.75rem; }
+  .st-pen > span { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; }
+}
+@media (max-width: 1023.98px) {
+  /* one line down to 22 px, else two */
+  .stage-band > .stage-title { --st-room: calc(100vw - 5.75rem); }
+  .st-title.is-own { --st-font: clamp(1rem, max(calc(var(--st-room) / var(--st-em, 10)), min(1.375rem, calc(var(--st-room) * 1.8 / var(--st-em, 10)))), 1.75rem); }
+  .st-form { --st-font: 1.125rem; }
+}
+
 /* phones and tablets: two lines, and the wheel */
 @media (max-width: 1023.98px) {
   .stage-band .stage-title { padding-top: 0.625rem; }
+  /* (the pencil's place is measured: while the phone is turned it is still the old one) */
+  .stage-band > .stage-title { overflow: hidden; overflow: clip; }
   .stage-band .home-h1 { column-gap: 0; row-gap: 0.125rem; }
-  .stage-band .home-h1-main { flex-basis: 100%; font-size: 1.75rem; line-height: 1.1; text-align: center; text-shadow: 2px 2px 0 #f4b72f; }
+  /* (a long one is a little smaller on a narrow phone: the pencil stays on its line) */
+  .stage-band .home-h1-main { flex-basis: 100%; font-size: clamp(1rem, calc((100vw - 4.75rem) / var(--h1-em, 8.5)), 1.75rem); line-height: 1.1; text-align: center; text-shadow: 2px 2px 0 #f4b72f; }
   .dark .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
   .stage-band .home-h1 .home-h1-sub { flex-basis: auto; }
   /* a title of two lines (the elimination wheel): the subtitle takes the next one */
@@ -192,7 +442,7 @@
    a button (its lower edge, then this shadow: the launch button, Share, the two at
    the wheel's corners), the panel, and what stands above the page (the wheel, the ticket).
    Everything else is flat. */
-.home-ws { --lift-button: 0 8px 14px -10px rgb(0 0 0 / 0.35); }
+.home-ws { --lift-button: 0 8px 14px -10px rgb(0 0 0 / 0.35); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
 
 /* ── The launch button: the one marigold thing beside the wheel ───────────── */
 .home-ws .btn-launch { font-size: 1.125rem; letter-spacing: 0.01em; }
@@ -217,10 +467,7 @@
    layouts/Layout.astro), no name is shown before it. */
 .home-ws[data-waiting="list"] .pn-count,
 html[data-own] .home-ws[data-waiting] .pn-count { visibility: hidden; }
-html[data-own] .home-ws[data-waiting] .pn-field,
-.home-ws[data-waiting] .pn-field::placeholder { color: transparent; }
-html[data-own] .home-ws[data-waiting] .pn-field { background-image: none !important; }
-html[data-own] .home-ws[data-waiting] .pn-clear { visibility: hidden; }
+html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background-image: none !important; }
 .home-ws[data-waiting] :disabled { opacity: 1; }
 .home-ws[data-waiting] .ws-panel-body { pointer-events: none; }
 /* (the hub of a large wheel is larger: .is-medal) */
@@ -353,6 +600,34 @@ html[data-own] .home-ws[data-waiting] .pn-clear { visibility: hidden; }
   /* (its two lines stay between the lock and the link) */
   .home-proof > span { max-width: 15.5rem; }
 }
+/* ── A phone, at the foot of the screen while the panel is used ───────────────
+   The launch button, once its own place is out of sight; under it, what was just done and
+   the way back, where phones say it (over the keyboard while a name is written: --kb).
+   (Never with an ad that holds on to the same edge: its place is its own.) */
+.home-float { display: none; }
+@media (max-width: 1023.98px) {
+  .home-float {
+    position: fixed;
+    z-index: 40;
+    inset-inline: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom) + var(--kb, 0px));
+    display: grid;
+    gap: 0.625rem;
+    pointer-events: none;
+  }
+  .home-float > * { pointer-events: auto; }
+  .home-float > .pn-toast { --pn-hit: 2.75rem; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  .home-float .btn-launch { width: 100%; font-size: 1.125rem; letter-spacing: 0.01em; }
+  .home-float .btn-launch:not(.is-skip) { color: #1d1b22; background: #f4b72f; box-shadow: 0 4px 0 #b9851a, 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  .home-float .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  /* (while something is written, the keyboard has the room of the button) */
+  .home-float[data-writing] > .home-float-go { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-float { animation: cz-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+@media print { .home-float { display: none !important; } }
+
 /* ── Phones and tablets: the wheel, the launch button, the list, the tiles ─ */
 @media (max-width: 1023.98px) {
   .home-ws .ws-under:empty { display: none; }
@@ -442,11 +717,10 @@ html[data-own] .home-ws[data-waiting] .pn-clear { visibility: hidden; }
 .home-even:disabled { opacity: 0.5; cursor: default; }
 @media (pointer: coarse) { .home-even { min-height: 2.75rem; } }
 
-/* Under the wheel: one line at a time. The draw's title or the way back to equal
-   chances takes the cue's place, so the wheel keeps its size when they come. */
+/* Under the wheel: one line at a time. The way back to equal chances takes the
+   place of the line of proof, so the wheel keeps its size when it comes. */
 @media screen and (min-width: 1024px) {
   .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .ws-under { margin-block: 0; }
-  .fs-rail .home-ws .ws-under :is(.home-title.has-title, .home-title-input) { padding-block: 0; font-size: 1.25rem; line-height: 1.5rem; }
   /* (the consent card opens again from the footer: its chip would lie on the ad) */
   .fs-rail .consent-chip { display: none; }
 }

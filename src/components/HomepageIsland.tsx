@@ -1,9 +1,12 @@
 import { startTransition, useState, useCallback, useDeferredValue, useRef, useEffect, useMemo, type ChangeEvent, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useSpinCounter } from "@/hooks/useSpinCounter";
 import { useWheelSound } from "@/hooks/useWheelSound";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import ParticipantInput, { ParticipantEntry, listFromImport, listWords } from "@/components/ParticipantInput";
+import ParticipantInput, { type Done, ParticipantEntry, listFromImport, listWords } from "@/components/ParticipantInput";
+import { type Notice, NoticeLine } from "@/components/NamePaper";
+import { StageTitle } from "@/components/StageTitle";
 import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
@@ -15,8 +18,8 @@ import { useLocalStorageParticipants, listKey } from "@/hooks/useLocalStoragePar
 import { useHeaderImport } from "@/hooks/useHeaderImport";
 import { ConfettiEffect } from "@/components/ConfettiEffect";
 import { WHEEL_THEMES } from "@/components/WheelThemePicker";
-import { useCustomizeConfig, CustomizePanel, DEFAULT_CONFIG } from "@/components/CustomizePanel";
-import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, ChevronRight, Pencil, PenLine, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock, SlidersHorizontal, UserRoundMinus, LoaderPinwheel, Percent, Repeat, Shuffle, ArrowDownAZ, ArrowDownZA, History, Images, Video } from "lucide-react";
+import { type CustomizeConfig, useCustomizeConfig, CustomizePanel, DEFAULT_CONFIG } from "@/components/CustomizePanel";
+import { Share2, ImagePlus, Plus, Minus, X, ChevronDown, ChevronRight, Pencil, Code, Volume2, VolumeX, RotateCcw, Trophy, Palette, Copy, Check, Download, Trash2, Lock, SlidersHorizontal, UserRoundMinus, LoaderPinwheel, Dices, Percent, Repeat, Shuffle, ArrowDownAZ, ArrowDownZA, History, Images, Video } from "lucide-react";
 import { FullscreenAct, actWords } from "@/components/WheelActions";
 import { Choice, Strong, useGlide } from "@/components/LeanBits";
 import AdRail from "@/components/AdRail";
@@ -44,6 +47,7 @@ import { readWeighted, saveWeighted } from "@/i18n/chanceWords";
 import { weighWords } from "@/i18n/weighWords";
 import { recentWords } from "@/i18n/recentWords";
 import { leanWords } from "@/i18n/leanWords";
+import { guideWords } from "@/i18n/guideWords";
 import { videoWords } from "@/i18n/video";
 import { type SavedList, keepList, listName, readLists, writeLists } from "@/lib/recentLists";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
@@ -174,12 +178,6 @@ const REMOVE_WHEEL_EXTRA: Record<string, (n: number) => string> = {
   ko: n => `돌림판 ${n} 삭제`,
   zh: n => `删除转盘 ${n}`,
 };
-// Title of the list tab where the ticket's word (home.tEntries) means
-// "number of entries" and would read wrong on a tab.
-const ENTRIES_TAB_EXTRA: Record<string, string> = {
-  ru: "Участники", uk: "Учасники", ja: "参加者", ko: "참가자", zh: "参与者", vi: "Người tham gia",
-};
-
 // Sound on/off: one preference for every wheel of the site.
 const SOUND_PREF_KEY = "rwp:sound-on";
 
@@ -234,9 +232,49 @@ function OdometerNumber({ value, size = '2rem' }: { value: number; size?: string
   );
 }
 
-// Extra wheel data (wheels 2-5)
+/** A wheel beside the first one (the second to the fifth): its list, and the names it was given to start with. */
 interface ExtraWheel {
   participants: ParticipantEntry[];
+  given?: Given;
+}
+/** The example names a list was given, while some of them may still be there (null: every name is the visitor's). */
+type Given = readonly string[] | null;
+const MOST_WHEELS = 5;
+/** A new wheel holds the numbers 1 to 10: another copy of the first names looked like a mistake. */
+const NUMBERS = Array.from({ length: 10 }, (_, k) => String(k + 1));
+/** What a wheel shows while its list is empty: eight slices, no name. */
+const NO_ONE: ParticipantEntry[] = Array.from({ length: 8 }, () => ({ pseudo: "", weight: 1 }));
+const entriesOf = (names: readonly string[]): ParticipantEntry[] => names.map((pseudo) => ({ pseudo, weight: 1 }));
+
+/** What the visitor made besides the first list, kept on this device as that list is: the title, the other wheels. */
+const TITLE_KEY = "rwp:title:home";
+const WHEELS_KEY = "rwp:wheels:home";
+const keepOnDevice = (key: string, value: string | null) => {
+  try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private mode, storage full */ }
+};
+/** The wheels after the first, from what was written down: a list of names each. */
+const wheelsOf = (saved: unknown): ExtraWheel[] => {
+  if (!Array.isArray(saved)) return [];
+  return saved.filter(Array.isArray).slice(0, MOST_WHEELS - 1).map((list: unknown[]) => {
+    const names = list.filter((n): n is string => typeof n === "string").slice(0, 1000).map((n) => n.slice(0, 200));
+    // (the numbers a new wheel starts with are still an example)
+    return { participants: entriesOf(names), given: names.join() === NUMBERS.join() ? NUMBERS : undefined };
+  });
+};
+const readWheels = (): ExtraWheel[] => {
+  try { return wheelsOf(JSON.parse(localStorage.getItem(WHEELS_KEY) ?? "null")); } catch { return []; }
+};
+/** The same, for the link of a shared wheel (a link holds a small object: 4,000 bytes; past that, the first wheel alone goes). */
+const sharedWheels = (extra: ExtraWheel[]): Record<string, unknown> => {
+  if (extra.length === 0) return {};
+  const x = extra.map((w) => w.participants.map((p) => p.pseudo.slice(0, 200)));
+  return new TextEncoder().encode(JSON.stringify(x)).length <= 3000 ? { x } : {};
+};
+
+/** The lists as they stood before a change: what "Undo" puts back. `rest`: the other settings, when they all changed at once. */
+interface Kept {
+  participants: ParticipantEntry[]; given: Given; extraWheels: ExtraWheel[]; activeWheel: number; weightedOn: boolean;
+  rest?: { title: string; anim: AnimChoice; multiplierIdx: number; balls: number; look: CustomizeConfig; image: string | null; elimOn: boolean; elimOut: DrawnOut[] };
 }
 
 const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean }) => {
@@ -245,6 +283,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const { participants, setParticipants, isLoaded } = useLocalStorageParticipants(elimination ? ELIM_PAGE_LIST : undefined, { isExample: isUntouchedExample });
   const elimKey = elimination ? ELIM_PAGE_KEY : ELIM_KEY;
   const { t, language } = useLanguage();
+  const gw = guideWords(language);
   const ui = HOME_UI[language] ?? (EXTRA_UI[language]?.home as HomeUI | undefined) ?? HOME_UI.en;
   const extraA11y = EXTRA_UI[language]?.a11y;
   const a11y: HomeA11y = HOME_A11Y[language] ?? {
@@ -252,7 +291,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     ...(extraA11y ? { fsOn: extraA11y.fsOn, fsOff: extraA11y.fsOff } : {}),
     removeWheel: REMOVE_WHEEL_EXTRA[language] ?? ((n: number) => `${t.removeWheel} ${t.wheelPrefix} ${n}`),
   };
-  const entriesTab = ENTRIES_TAB_EXTRA[language] ?? ui.tEntries;
   const act = actWords(language);
   const fmtCount = (n: number) => n.toLocaleString(ui.locale);
   // "×10", as one left-to-right piece (in Arabic the sign stays before the number).
@@ -284,7 +322,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [showConfetti, setShowConfetti] = useState(false);
   const [winners, setWinners] = useState<string[]>([]);
   const [drawTitle, setDrawTitle] = useState("");
-  const [editingTitle, setEditingTitle] = useState(false);
   // The draws of the visit, newest first (the last 20): who won, when, the paint of the slice.
   const [history, setHistory] = useState<{ names: string[]; at: number; color?: string }[]>([]);
   const winnerHistory = useMemo(() => history.map((h) => h.names), [history]);
@@ -292,7 +329,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // Number of draws since the visit began (or since the results were
   // cleared): the history keeps only the last 20, the count goes on.
   const [drawCount, setDrawCount] = useState(0);
-  const titleInputRef = useRef<HTMLInputElement>(null);
   const [hasInitialized, setHasInitialized] = useState(false);
   // A shared wheel is on its way (its list, its title, its look).
   const [fetching, setFetching] = useState(false);
@@ -311,6 +347,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [multiResults, setMultiResults] = useState<{name: string; count: number; pct: number; exp: number}[] | null>(null);
   // The wheel whose list the panel shows (0 = the first; several wheels: a choice above the list).
   const [activeWheel, setActiveWheel] = useState(0);
+  // The example names of the first list, until the visitor has theirs.
+  const [given, setGiven] = useState<Given>(null);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
   // When and among how many the draw was made: printed on the winner's ticket.
   const [drawStamp, setDrawStamp] = useState<{ at: Date; entries: number } | null>(null);
@@ -350,10 +388,18 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const busy = anySpinning || isCalculating || landing;
   const busyRef = useRef(busy);
   busyRef.current = busy;
+  // (written further down, read by what comes before: what was done, the way back)
+  const rememberRef = useRef<(did: Done) => void>(() => {});
+  const forgetRef = useRef<() => void>(() => {});
+  const settledRef = useRef<() => void>(() => {});
+  const missingRef = useRef<(wheel: number) => void>(() => {});
+  const givenRef = useRef<Given>(null);
 
   // The header's Import (CSV/TXT) fills the first wheel's list (not during a spin).
   useHeaderImport((list) => {
     if (busyRef.current) return;
+    if (given) forgetRef.current(); else rememberRef.current({ say: gw.replaced });
+    setGiven(null);
     setParticipants(list);
     if (list.some((p) => p.weight !== list[0].weight)) { setWeightedOn(true); saveWeighted(true); }
     setActiveWheel(0);
@@ -414,6 +460,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (!isLoaded || hasInitialized) return;
     setHasInitialized(true);
 
+    // The page's own example names, for whoever has no list yet.
+    const giveExample = () => { setParticipants(defaultNames); setGiven(defaultNames.map((p) => p.pseudo)); };
     // /w/<id> — a wheel someone shared (Share window): its list, title and look.
     // (four seconds at most: past that the tool opens, and the list comes when it comes)
     const arrives = () => setFetching(false);
@@ -436,6 +484,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             ...(bs && bs.length <= 20 ? { borderStyle: bs } : {}),
             ...(sd && sd >= 1 && sd <= 60 ? { spinDuration: sd } : {}),
           });
+          const others = wheelsOf(w.settings.x);
+          if (others.length > 0) {
+            setExtraWheels(others);
+            setWheelIsSpinning([false, ...others.map(() => false)]);
+          }
           if (settingOf<string>(w.settings, "an", "string") === "roulette") {
             setAnim("roulette");
             const rw = settingOf<number>(w.settings, "rw", "number");
@@ -443,7 +496,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           }
         } else {
           toast.error(sw.missing);
-          if (participants.length === 0) setParticipants(defaultNames);
+          if (participants.length === 0) giveExample();
         }
         leaveSharedAddress();
       }).finally(arrives);
@@ -465,7 +518,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             setCustomizeConfig({ ...customizeConfig, theme: w.theme });
           }
         } else if (participants.length === 0) {
-          setParticipants(defaultNames);
+          giveExample();
         }
       }).finally(arrives);
       return;
@@ -477,14 +530,31 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setParticipants(shared.items);
       setElimOut([]);
       if (shared.title) setDrawTitle(shared.title);
-    } else if (participants.length === 0 || isUntouchedExample(participants)) {
+      return;
+    }
+    // The title and the other wheels of the last visit come back with the list.
+    if (!elimination) {
+      try { setDrawTitle(localStorage.getItem(TITLE_KEY) ?? ""); } catch { /* private mode */ }
+      const others = readWheels();
+      if (others.length > 0) {
+        setExtraWheels(others);
+        setWheelIsSpinning([false, ...others.map(() => false)]);
+      }
+    }
+    if (participants.length === 0 || isUntouchedExample(participants)) {
       // Nothing saved: the page's own examples. (An example list can only
       // come from storage if it was saved before examples stopped being
       // saved: it is shown in the page's language, and the hook drops it.)
-      setParticipants(defaultNames);
+      giveExample();
       setElimOut([]);
     }
   }, [isLoaded, hasInitialized]);
+  // Kept on this device, as the first list is (hooks/useLocalStorageParticipants).
+  useEffect(() => { if (hasInitialized && !elimination) keepOnDevice(TITLE_KEY, drawTitle.trim() || null); }, [drawTitle, hasInitialized, elimination]);
+  useEffect(() => {
+    if (!hasInitialized || elimination) return;
+    keepOnDevice(WHEELS_KEY, extraWheels.length > 0 ? JSON.stringify(extraWheels.map((w) => w.participants.map((p) => p.pseudo))) : null);
+  }, [extraWheels, hasInitialized, elimination]);
 
   // Share: a window with a short link and the apps to send it to.
   const sw = shareWords(language);
@@ -500,13 +570,16 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     { id: "names", label: bw.exNames, list: worldNameEntries(language).map((p) => p.pseudo) },
     { id: "yesno", label: `${bw.yes} / ${bw.no}`, list: [bw.yes, bw.no] },
     // (isolated left to right: in Arabic the range would read "10–1")
-    { id: "numbers", label: "\u20661–10\u2069", list: Array.from({ length: 10 }, (_, k) => String(k + 1)) },
+    { id: "numbers", label: "\u20661–10\u2069", list: NUMBERS },
   ], [bw, language]);
   // (the examples stay offered while the list is still one of them, or the names a new wheel shows)
   const starterList = participants.length === 0 || isUntouchedExample(participants) || examples.some((ex) => sameNames(participants, ex.list));
+  /** An example chosen by the visitor is theirs: a name added to it joins it. */
   const loadExample = (list: string[]) => {
     if (busyRef.current) return;
-    setParticipants(list.map((pseudo) => ({ pseudo, weight: 1 })));
+    const mine = activePanelParticipants.length > 0 && !untouched;
+    giveTo(activeWheel, null);
+    changeList(entriesOf(list), mine ? { say: gw.replaced } : undefined);
   };
   /** The hour of a draw, as the language writes it (14:02, 2:02 PM). */
   const timeOf = (at: number) => {
@@ -544,6 +617,18 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [shareOpen, setShareOpen] = useState(false);
   const handleShare = () => startTransition(() => setShareOpen(true));
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  // The look is chosen beside the wheel, in the panel's place, so each choice shows on it. On
+  // a phone the page goes up to the wheel, and the choices come over the bottom of the screen.
+  const openLook = () => {
+    startTransition(() => setCustomizeOpen(true));
+    if (window.innerWidth >= 1024) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  };
+  const closeLook = useCallback(() => {
+    setCustomizeOpen(false);
+    window.requestAnimationFrame(() => document.getElementById("home-look")?.focus());
+  }, []);
 
   const [isSaving, setIsSaving] = useState(false);
   const handleSaveWheel = async (titleGiven?: string) => {
@@ -565,9 +650,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     else toast.error(t.toastSaveFailed);
   };
 
-  // What the first wheel shows: the list as typed. An empty list shows the
-  // examples so the wheel keeps its place, but nothing is ever drawn from
-  // fewer than 2 entries (the launch says to add at least 2).
+  // What a link, a video or a code for a site is made of: the first list (its examples
+  // while it is empty). Nothing is ever drawn from fewer than 2 entries.
   const displayParticipants = participants.length > 0 ? participants : defaultNames;
   const canDrawMain = participants.length >= 2;
   const entriesCountRef = useRef(participants.length);
@@ -594,18 +678,22 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // A pin of the wheel was pulled: the shares go to the list, which becomes a weighted one.
   const weighSlices = (shares: number[]) => {
     if (busyRef.current) return;
-    setParticipants((participants.length > 0 ? participants : defaultNames).map((p, i) => ({ ...p, weight: shares[i] ?? p.weight })));
+    forget();
+    setParticipants(participants.map((p, i) => ({ ...p, weight: shares[i] ?? p.weight })));
     if (!weightedOn) chooseWeighted(true);
   };
   const takeChances = useCallback((list: ParticipantEntry[]) => {
     if (busyRef.current) return;
+    if (!givenRef.current) rememberRef.current({ say: gw.replaced }); else forgetRef.current();
+    setGiven(null);
     chancesFrom.current = "just pasted";
     setParticipants(list);
     setWeightedOn(true);
     saveWeighted(true);
-  }, [setParticipants]);
+  }, [setParticipants, gw]);
   const evenChances = () => {
     if (busyRef.current) return;
+    remember({ say: gw.evened });
     setParticipants(participants.map((p) => ({ ...p, weight: 1 })));
     chooseWeighted(false);
   };
@@ -662,6 +750,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const offerLists = totalWheels === 1 && lists.some((l) => !isCurrent(l)) && (arrivedWith.current === participants || starterList || lists.some(isCurrent));
   const openList = (l: SavedList) => {
     if (busyRef.current || isCurrent(l)) return;
+    forget();
+    setGiven(null);
     setParticipants(l.names.map((pseudo, i) => ({ pseudo, weight: l.weights?.[i] ?? 1 })));
     chooseWeighted(!!l.weights);
     setDrawTitle(l.title ?? "");
@@ -703,10 +793,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     idx === 0 ? participants : extraWheels[idx - 1]?.participants ?? [], [participants, extraWheels]);
 
   // Participants shown by each wheel
+  // (a list the visitor has emptied: slices without a name, not the example names again)
   const getWheelParticipants = useCallback((idx: number): ParticipantEntry[] => {
     const own = wheelEntries(idx);
-    return own.length > 0 ? own : defaultNames;
-  }, [wheelEntries, defaultNames]);
+    return own.length > 0 ? own : NO_ONE;
+  }, [wheelEntries]);
 
   // BUG FIX: was 7495 — almost certainly a typo. With devicePixelRatio=2 it
   // produced a 14990x14990 canvas (~900MB GPU memory) and froze the browser.
@@ -789,6 +880,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       if (ready.length === 0) return;
       spinStartRef.current = Date.now();
       setSpinSeconds(spinLengthRef.current(ready[0]));
+      settledRef.current();
       if (ready.includes(0)) keepRef.current();
       setWheelIsSpinning(prev => { const a = [...prev]; for (const idx of ready) a[idx] = true; return a; });
     };
@@ -803,7 +895,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Spin a specific wheel (never one with fewer than 2 entries)
   const handleWheelSpin = useCallback((idx: number) => {
-    if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[idx] || isCalculating || wheelEntries(idx).length < 2) return;
+    if (pendingLaunchRef.current || showTicketRef.current || wheelIsSpinning[idx] || isCalculating) return;
+    // (nothing to draw yet: the press leads to the line where a name is written)
+    if (wheelEntries(idx).length < 2) { missingRef.current(idx); return; }
     // (with several wheels the one whose hub was pressed is in view: the page stays put)
     launchAfterScroll([idx], totalWheels === 1 ? scrollToStage() : 0);
   }, [wheelIsSpinning, isCalculating, wheelEntries, scrollToStage, totalWheels, launchAfterScroll]);
@@ -928,12 +1022,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   }, [wheelIsSpinning, isCalculating, participants.length, scrollToStage, totalWheels, launchAfterScroll]);
 
   // Spin again from the ticket: every wheel on the stage.
+  const launchFarRef = useRef(false);
   const spinAgainRef = useRef<() => void>(() => {});
   spinAgainRef.current = () => {
     if (totalWheels === 1) { handleDraw(); return; }
     if (pendingLaunchRef.current || showTicketRef.current || isCalculating) return;
     const still = Array.from({ length: totalWheels }, (_, i) => i).filter((i) => !wheelIsSpinning[i] && wheelEntries(i).length >= 2);
-    if (still.length > 0) launchAfterScroll(still, 0);
+    if (still.length > 0) launchAfterScroll(still, launchFarRef.current ? scrollToStage() : 0);
   };
   const spinAgain = useCallback(() => spinAgainRef.current(), []);
 
@@ -956,7 +1051,21 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // result or a window is open over the wheel. Called before the loading
   // return below, like every hook.
   const shortcutRef = useRef<() => void>(() => {});
-  useSpinShortcut(() => shortcutRef.current(), !showWinnerModal && !multiResults && !shareOpen && !confirmPublish && !customizeOpen);
+  useSpinShortcut(() => shortcutRef.current(), !showWinnerModal && !multiResults && !shareOpen && !confirmPublish);
+
+  // Ctrl+Z (Cmd+Z), anywhere on the tool: the way back that the panel offers, when it offers
+  // one. While a name is being written the key keeps its everyday job, on the letters.
+  const undoRef = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      const at = e.target instanceof HTMLElement ? e.target : null;
+      if (at?.closest('[role="dialog"]') || (at?.closest("input[type=text], textarea") && !at.closest(".pn"))) return;
+      if (undoRef.current()) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // The results of the x10… draws close with Escape too, as the ticket does.
   useEffect(() => {
@@ -979,6 +1088,33 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // the first wheel's hub when several wheels are on the stage.
   const launchMobileRef = useRef<HTMLDivElement>(null);
   const launchDeskRef = useRef<HTMLDivElement>(null);
+  // On a phone the launch button is under the wheel: once the names are written, further
+  // down, nothing on the screen said what comes next. It follows there: at the foot of the
+  // screen while the panel is being read and the button itself is out of sight.
+  const [launchFar, setLaunchFar] = useState(false);
+  const [reading, setReading] = useState(false);
+  launchFarRef.current = launchFar;
+  useEffect(() => {
+    const own = launchMobileRef.current;
+    const panel = own?.closest(".ws")?.querySelector(".ws-panel");
+    if (!own || !panel || typeof IntersectionObserver !== "function") return;
+    let near = true, here = false;
+    // (a computer has the button in the panel: this one is not laid out there. An ad that
+    // holds on to the foot of the screen has that place to itself: the panel says things
+    // where a computer's does.)
+    const say = () => {
+      const taken = !!document.querySelector('ins.adsbygoogle[data-anchor-status="displayed"]');
+      own.closest(".ws")?.toggleAttribute("data-ad-foot", taken);
+      const phone = own.getClientRects().length > 0 && !taken;
+      setLaunchFar(phone && !near && here);
+      setReading(phone && here);
+    };
+    const button = new IntersectionObserver(([e]) => { near = e.isIntersecting; say(); }, { rootMargin: "-56px 0px 0px" });
+    const list = new IntersectionObserver(([e]) => { here = e.isIntersecting; say(); }, { rootMargin: "-45% 0px 0px" });
+    button.observe(own);
+    list.observe(panel);
+    return () => { button.disconnect(); list.disconnect(); };
+  }, []);
   const focusLaunch = useCallback(() => {
     window.requestAnimationFrame(() => {
       const candidates = [
@@ -1043,22 +1179,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setShowWinnerModal(true);
   }, [elimDone, elimNames, participants]);
 
-  // Add wheel (max 5 total)
-  const addWheel = useCallback(() => {
-    if (totalWheels >= 5 || busyRef.current) return;
-    setExtraWheels(prev => [...prev, { participants: [...defaultNames] }]);
-    setWheelIsSpinning(prev => [...prev, false]);
-    setActiveWheel(totalWheels); // the panel shows the new wheel's list
-  }, [totalWheels]);
-
-  // Remove wheel N (N >= 1)
-  const removeWheel = useCallback((idx: number) => {
-    if (idx < 1 || busyRef.current) return;
-    setExtraWheels(prev => prev.filter((_, i) => i !== idx - 1));
-    setWheelIsSpinning(prev => prev.filter((_, i) => i !== idx));
-    setActiveWheel(idx > 1 ? idx - 1 : 0);
-  }, []);
-
   // The list the panel shows, and how it changes (the first wheel's, or the one chosen above it).
   const activePanelParticipants: ParticipantEntry[] =
     activeWheel === 0 ? participants :
@@ -1068,14 +1188,198 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     if (activeWheel === 0) {
       setParticipants(ps);
     } else {
-      const eIdx = activeWheel - 1;
-      setExtraWheels(prev => {
-        const next = [...prev];
-        next[eIdx] = { participants: ps };
-        return next;
-      });
+      setExtraWheels(prev => prev.map((w, i) => (i === activeWheel - 1 ? { ...w, participants: ps } : w)));
     }
   }, [activeWheel, setParticipants]);
+
+  // ── The examples a list was given ──
+  // They are there to show what a wheel is, and to leave: the first name added takes their
+  // place, all at once; those that stay among the visitor's names go with one press.
+  const givenHere: Given = activeWheel === 0 ? given : extraWheels[activeWheel - 1]?.given ?? null;
+  const givenNames = useMemo(() => new Set<string>(givenHere ?? []), [givenHere]);
+  const giveTo = (wheel: number, names: Given) => {
+    if (wheel === 0) setGiven(names);
+    else setExtraWheels((prev) => prev.map((w, i) => (i === wheel - 1 ? { ...w, given: names } : w)));
+  };
+  const untouched = !!givenHere && activePanelParticipants.length === givenHere.length
+    && activePanelParticipants.every((p) => givenNames.has(p.pseudo) && p.weight === activePanelParticipants[0].weight);
+  const examplesLeft = givenHere ? activePanelParticipants.filter((p) => givenNames.has(p.pseudo)).length : 0;
+
+  // ── The way back ──
+  // Whatever is changed by mistake comes back with one press, always at the same place, beside
+  // the words that say what was done ("Never use a warning when you mean undo", A. Raskin).
+  // It waits there, with no countdown, until the next change or the next spin: someone who is
+  // not sure of themselves reads slowly, and tries more when nothing can be lost.
+  const [past, setPast] = useState<(Done & { was: Kept })[]>([]);
+  const [remark, setRemark] = useState<string | null>(null);
+  // (once pressed, the line goes: it does not offer to undo what came before. Ctrl+Z does, step by step.)
+  const [undone, setUndone] = useState(false);
+  const remember = (did: Done, everything = false) => {
+    // (a name taken off, then a title written: Undo brings the name back and leaves the title)
+    const was: Kept = {
+      participants, given, extraWheels, activeWheel, weightedOn,
+      ...(everything ? { rest: { title: drawTitle, anim, multiplierIdx, balls: rouletteWinners, look: customizeConfig, image: wheelBgImage, elimOn, elimOut } } : {}),
+    };
+    setRemark(null);
+    setUndone(false);
+    setPast((p) => [...p.slice(-19), { ...did, was }]);
+  };
+  const forget = () => { setRemark(null); setPast((p) => (p.length > 0 ? [] : p)); };
+  rememberRef.current = remember;
+  forgetRef.current = forget;
+  givenRef.current = given;
+  const undo = () => {
+    const last = past[past.length - 1];
+    if (!last || busyRef.current) return;
+    const { was } = last;
+    // (the examples asked back are wanted: the next name joins them)
+    const wanted = last.say === gw.exOut;
+    setRemark(null);
+    setUndone(true);
+    setPast(past.slice(0, -1));
+    chancesFrom.current = "visitor";
+    setParticipants(was.participants);
+    setGiven(wanted && was.activeWheel === 0 ? null : was.given);
+    setExtraWheels(wanted ? was.extraWheels.map((w, i) => (i === was.activeWheel - 1 ? { ...w, given: null } : w)) : was.extraWheels);
+    setWheelIsSpinning([false, ...was.extraWheels.map(() => false)]);
+    setActiveWheel(was.activeWheel);
+    chooseWeighted(was.weightedOn);
+    const { rest } = was;
+    if (!rest) return;
+    setDrawTitle(rest.title);
+    if (rest.anim !== anim) chooseAnim(rest.anim);
+    setMultiplierIdx(rest.multiplierIdx);
+    setRouletteWinners(rest.balls);
+    if (rest.look !== customizeConfig) setCustomizeConfig(rest.look);
+    setWheelBgImage(rest.image);
+    setElimOn(rest.elimOn);
+    setElimOut(rest.elimOut);
+  };
+  undoRef.current = () => {
+    if (past.length === 0 || busyRef.current) return false;
+    undo();
+    return true;
+  };
+  /** The list on show changes: by itself, or with a word on what was done and the way back. */
+  const changeList = (list: ParticipantEntry[], did?: Done) => {
+    if (did) remember(did);
+    // (a list lost while typing can still come back at the first letters of the next one)
+    else if (!(past[past.length - 1]?.typing && list.length < 2)) forget();
+    setActivePanelParticipants(list);
+    if (givenHere && (did?.say === gw.exOut || did?.say === gw.replaced || !list.some((p) => givenNames.has(p.pseudo)))) giveTo(activeWheel, null);
+  };
+  const dropExamples = () => {
+    if (busyRef.current) return;
+    changeList(activePanelParticipants.filter((p) => !givenNames.has(p.pseudo)), { say: gw.exOut });
+  };
+  const lastDone = past[past.length - 1];
+  const notice: Notice | null = remark ? { say: remark }
+    : forgotten ? { say: rw.forgotten, act: lw.undo, undo: true, onAct: bringBackLists }
+    : lastDone && !undone ? { say: lastDone.say, act: lw.undo, undo: true, onAct: undo }
+    : examplesLeft > 0 && examplesLeft < activePanelParticipants.length ? { say: gw.exLeft(examplesLeft), act: gw.remove, onAct: dropExamples }
+    : null;
+  // (in the settings, only what can be taken back; nothing beside the results)
+  const noticeShown = viewShown === "list" ? notice : viewShown === "options" && notice?.undo ? notice : null;
+  // The foot of the screen, on a phone, is over the keyboard while a name is written; the
+  // launch button leaves it its room.
+  const floatRef = useRef<HTMLDivElement>(null);
+  const floating = reading && !customizeOpen && !showWinnerModal && (launchFar || !!noticeShown);
+  useEffect(() => {
+    const foot = floatRef.current;
+    if (!floating || !foot) return;
+    const seen = window.visualViewport;
+    const fit = () => {
+      const under = seen ? window.innerHeight - seen.height - seen.offsetTop : 0;
+      // (a page zoomed with two fingers has no keyboard)
+      foot.style.setProperty("--kb", under > 80 && seen!.scale < 1.05 ? `${Math.round(under)}px` : "0px");
+    };
+    const write = () => foot.toggleAttribute("data-writing", !!document.activeElement?.matches(".home-ws .ws-panel :is(textarea, input[type=text])"));
+    const left = () => window.setTimeout(write, 0);
+    write();
+    // (reading the window's height lays the page out: not in the middle of a keystroke)
+    const soon = window.requestAnimationFrame(fit);
+    seen?.addEventListener("resize", fit);
+    seen?.addEventListener("scroll", fit);
+    document.addEventListener("focusin", write);
+    document.addEventListener("focusout", left);
+    return () => {
+      window.cancelAnimationFrame(soon);
+      seen?.removeEventListener("resize", fit);
+      seen?.removeEventListener("scroll", fit);
+      document.removeEventListener("focusin", write);
+      document.removeEventListener("focusout", left);
+    };
+  }, [floating]);
+  // A spin starts: the list is as the visitor wants it.
+  settledRef.current = () => {
+    forget();
+    if (given && participants.some((p) => !given.includes(p.pseudo))) setGiven(null);
+    if (extraWheels.some((w) => w.given && w.participants.some((p) => !w.given!.includes(p.pseudo)))) {
+      setExtraWheels(extraWheels.map((w) => (w.given && w.participants.some((p) => !w.given!.includes(p.pseudo)) ? { ...w, given: null } : w)));
+    }
+  };
+
+  // ── How many wheels ──
+  // One more: it holds the numbers 1 to 10 (its list is the one the panel shows).
+  const addWheel = () => {
+    if (totalWheels >= MOST_WHEELS || busyRef.current) return;
+    forget();
+    setExtraWheels([...extraWheels, { participants: entriesOf(NUMBERS), given: NUMBERS }]);
+    setWheelIsSpinning(prev => [...prev, false]);
+    setActiveWheel(totalWheels);
+  };
+  // One less, any of them (0: the first, whose place the second takes).
+  const removeWheel = (idx: number) => {
+    if (totalWheels < 2 || busyRef.current) return;
+    remember({ say: gw.wheelOut(idx + 1) });
+    if (idx === 0) {
+      setParticipants(extraWheels[0].participants);
+      setGiven(extraWheels[0].given ?? null);
+      setExtraWheels(extraWheels.slice(1));
+    } else {
+      setExtraWheels(extraWheels.filter((_, i) => i !== idx - 1));
+    }
+    setWheelIsSpinning(prev => prev.filter((_, i) => i !== idx));
+    setActiveWheel(activeWheel > idx || activeWheel === totalWheels - 1 ? activeWheel - 1 : activeWheel);
+  };
+  missingRef.current = (wheel) => {
+    showList(wheel, true);
+    window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".home-ws .pn-add input")?.focus({ preventScroll: true }));
+  };
+  /** The list of a wheel, in the panel (from the stage, on a phone, the page goes down to it). */
+  const showList = (wheel: number, scroll = false) => {
+    setActiveWheel(wheel);
+    setPanelView("list");
+    if (scroll) window.requestAnimationFrame(() => {
+      const panel = stageRef.current?.parentElement?.querySelector<HTMLElement>(".ws-panel");
+      if (!panel || panel.getBoundingClientRect().top < window.innerHeight * 0.55) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: panel.getBoundingClientRect().top + window.scrollY - 64, behavior: calm ? "auto" : "smooth" });
+    });
+  };
+
+  // ── The way home, for whoever is lost: everything as a new visitor finds it ──
+  const lookChanged = (Object.keys(DEFAULT_CONFIG) as (keyof CustomizeConfig)[]).some((k) => customizeConfig[k] !== DEFAULT_CONFIG[k]);
+  const changed = !(activeWheel === 0 && untouched) || totalWheels > 1 || drawTitle !== "" || weightedOn || anim !== "wheel" || multiplierIdx > 0 || lookChanged || !!wheelBgImage || elimOn !== elimination || elimOut.length > 0;
+  const resetAll = () => {
+    if (busyRef.current) return;
+    remember({ say: gw.resetDone }, true);
+    chooseWeighted(false);
+    setParticipants(defaultNames);
+    setGiven(defaultNames.map((p) => p.pseudo));
+    setExtraWheels([]);
+    setWheelIsSpinning([false]);
+    setActiveWheel(0);
+    setDrawTitle("");
+    chooseAnim("wheel");
+    setMultiplierIdx(0);
+    setRouletteWinners(1);
+    setCustomizeConfig(DEFAULT_CONFIG);
+    setWheelBgImage(null);
+    setElimOn(elimination);
+    setElimAuto(false);
+    setElimOut([]);
+  };
 
   // The launch button and the number of draws: under the wheel on a phone, under the list on a computer.
   // It stays in place during the spin (disabled, "Spinning…"); under 2 entries
@@ -1101,10 +1405,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     </div>
   );
   // One way to send the wheel: its link, its video, its code for a site are in one window.
+  // (one word, the same as on the winner's ticket)
   const shareButton = (
-    <button type="button" onClick={handleShare} className="pn-share" title={t.shareWheelHint}>
+    <button type="button" onClick={handleShare} className="pn-share" title={t.shareWheelHint} aria-label={sw.title}>
       <Share2 aria-hidden="true" />
-      <span>{sw.title}</span>
+      <span>{act.share}</span>
     </button>
   );
   const embedHref = `/spin-wheel-widget?${embedQuery(
@@ -1159,7 +1464,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     shortcutRef.current?.();
   }, [waiting]);
 
-  const canAddWheel = totalWheels < 5 && !elimination;
   // What the options change in the draw: said on their tab while it is closed, so that
   // nothing that changes the draw is out of sight.
   const optionsOn = (totalWheels > 1
@@ -1177,7 +1481,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const sortList = () => {
     if (busyRef.current) return;
     const dir = sortedAZ ? -1 : 1;
-    setActivePanelParticipants([...activePanelParticipants].sort((a, b) => dir * collator.compare(a.pseudo, b.pseudo)));
+    changeList([...activePanelParticipants].sort((a, b) => dir * collator.compare(a.pseudo, b.pseudo)), { say: gw.sorted });
   };
   const shuffleList = () => {
     if (busyRef.current) return;
@@ -1186,19 +1490,20 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       const j = Math.floor(cryptoRandom() * (i + 1));
       [next[i], next[j]] = [next[j], next[i]];
     }
-    setActivePanelParticipants(next);
+    changeList(next, { say: gw.shuffled });
   };
   // The paint of each slice, for the ticks of the list.
   const palette = WHEEL_THEMES[customizeConfig.theme]?.colors ?? DEFAULT_COLORS;
   const paint = useCallback((i: number, n: number) => sliceColor(palette, i, n), [palette]);
-  const forgottenLine = (
-    <p className="pn-toast" role="status">
-      <span>{rw.forgotten}</span>
-      <button type="button" onClick={bringBackLists}>
-        <RotateCcw aria-hidden="true" />
-        {lw.undo}
-      </button>
-    </p>
+  const exampleChips = (
+    <div className="pn-examples" role="group" aria-label={bw.examples}>
+      <span className="pn-lists-word" aria-hidden="true">{bw.examples}</span>
+      {examples.map((ex) => (
+        <button key={ex.id} type="button" aria-pressed={sameNames(activePanelParticipants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
+          {ex.label}
+        </button>
+      ))}
+    </div>
   );
   // The line of trust leads to the method: its page in the language when there is
   // one (nav.ts), else the section of this page that explains the draw (the
@@ -1260,6 +1565,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   return (
     <div className="relative">
       <Toaster position="top-center" richColors />
+      <StageTitle title={drawTitle} onChange={setDrawTitle} words={gw} disabled={busy || waiting} />
       <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
 
       {/* Publish confirmation: the gallery is public */}
@@ -1299,6 +1605,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
             bs: customizeConfig.borderStyle,
             sd: customizeConfig.spinDuration,
             ...(roulette ? { an: "roulette", rw: rouletteCount } : {}),
+            ...sharedWheels(extraWheels),
           }}
           fallbackUrl={buildShareURL(displayParticipants, drawTitle || undefined)}
           // The other ways to send a wheel, each a row that says what it does: they were tiles
@@ -1311,40 +1618,6 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
         />
       )}
       {video.dialog}
-      {customizeOpen && (
-        <CustomizePanel
-          config={customizeConfig}
-          onChange={setCustomizeConfig}
-          onClose={() => setCustomizeOpen(false)}
-          extra={
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium text-foreground">{act.image}</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => imgInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                >
-                  <ImagePlus className="w-4 h-4" aria-hidden="true" />
-                  {wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
-                </button>
-                {wheelBgImage && (
-                  <button
-                    type="button"
-                    onClick={() => setWheelBgImage(null)}
-                    className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    title={a11y.removeImage}
-                    aria-label={a11y.removeImage}
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          }
-        />
-      )}
-
       {/* The counts of several draws made at once: a bar per name in the paint of its slice,
           and the line of its expected share. */}
       {multiResults && (
@@ -1383,7 +1656,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
           <section ref={stageRef} tabIndex={-1} className={`ws-stage on-stage${totalWheels > 1 ? " is-multi" : ""}`}>
             {/* What the elimination mode has to say, whatever tab of the panel is open. */}
             <p className="sr-only elim-said" role="status">{elimSaid}</p>
-            <div className={`flex flex-row flex-nowrap justify-center items-center max-w-full ${totalWheels > 1 ? "home-wheels gap-7 overflow-x-auto" : "home-wheel gap-2"}`}>
+            <div className={totalWheels > 1 ? "home-wheels" : "home-wheel flex flex-row flex-nowrap justify-center items-center max-w-full gap-2"} style={totalWheels > 1 ? { "--n": totalWheels, "--half": Math.ceil(totalWheels / 2) } as CSSProperties : undefined} data-lines={totalWheels > 3 ? 2 : undefined}>
               {waiting ? <WheelPoster /> : roulette ? (
                 <Roulette
                   participants={getWheelParticipants(0)}
@@ -1395,38 +1668,54 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
                   skipToken={skipToken}
                 />
-              ) : Array.from({ length: totalWheels }, (_, idx) => (
-                <SpinningWheel
-                  key={idx}
-                  participants={getWheelParticipants(idx)}
-                  isSpinning={wheelIsSpinning[idx] ?? false}
-                  onComplete={handleWheelComplete(idx)}
-                  mode={weighted && idx === 0 ? "advanced" : "simple"}
-                  winnersCount={1}
-                  onSpin={() => handleWheelSpin(idx)}
-                  onTick={soundOn && customizeConfig.spinSoundEnabled
-                    ? () => playTick(customizeConfig.tickSound, customizeConfig.spinSoundVolume / 100)
-                    : undefined}
-                  colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
-                  borderStyle={customizeConfig.borderStyle}
-                  backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
-                  size={wheelSize}
-                  displaySize={totalWheels > 1 ? `min(calc((88cqw - ${(totalWheels - 1) * 1.75}rem) / ${totalWheels}), calc(100svh - 260px))` : undefined}
-                  spinDuration={spinSeconds}
-                  drive="friction"
-                  clickToSpinLabel={t.clickToSpin}
-                  clickToSpinSub={t.clickToSpinSub}
-                  keysHint
-                  invite="hub"
-                  // Unequal chances are always said on the slices, never left to be guessed.
-                  showPercent={sharesShown && idx === 0}
-                  onWeigh={totalWheels === 1 && !elim ? weighSlices : undefined}
-                  compact={totalWheels > 1}
-                  wheelShape={customizeConfig.wheelShape}
-                  hubTheme={customizeConfig.hubTheme}
-                  skipToken={skipToken}
-                />
-              ))}
+              ) : Array.from({ length: totalWheels }, (_, idx) => {
+                const wheel = (
+                  <SpinningWheel
+                    key={idx}
+                    participants={getWheelParticipants(idx)}
+                    isSpinning={wheelIsSpinning[idx] ?? false}
+                    onComplete={handleWheelComplete(idx)}
+                    mode={weighted && idx === 0 ? "advanced" : "simple"}
+                    winnersCount={1}
+                    onSpin={() => handleWheelSpin(idx)}
+                    onTick={soundOn && customizeConfig.spinSoundEnabled
+                      ? () => playTick(customizeConfig.tickSound, customizeConfig.spinSoundVolume / 100)
+                      : undefined}
+                    colors={WHEEL_THEMES[customizeConfig.theme]?.colors}
+                    borderStyle={customizeConfig.borderStyle}
+                    backgroundImage={idx === 0 ? (wheelBgImage ?? undefined) : undefined}
+                    size={wheelSize}
+                    // (the room of each wheel: styles/home-stage.css, .home-wheels)
+                    displaySize={totalWheels > 1 ? "var(--wheel-w)" : undefined}
+                    spinDuration={spinSeconds}
+                    drive="friction"
+                    clickToSpinLabel={t.clickToSpin}
+                    clickToSpinSub={t.clickToSpinSub}
+                    // (the keys spin every wheel: said on none of them when there are several)
+                    keysHint={totalWheels === 1}
+                    invite="hub"
+                    // Unequal chances are always said on the slices, never left to be guessed.
+                    showPercent={sharesShown && idx === 0}
+                    onWeigh={totalWheels === 1 && !elim && participants.length > 1 ? weighSlices : undefined}
+                    compact={totalWheels > 1}
+                    wheelShape={customizeConfig.wheelShape}
+                    hubTheme={customizeConfig.hubTheme}
+                    skipToken={skipToken}
+                  />
+                );
+                if (totalWheels === 1) return wheel;
+                // Several wheels: each has its number under it, the one the panel names. The plate
+                // is a button, with the pencil of what can be changed: it opens that wheel's list.
+                return (
+                  <div key={idx} className={`home-wheel-n${activeWheel === idx ? " is-on" : ""}`}>
+                    {wheel}
+                    <button type="button" className="home-plate" aria-pressed={activeWheel === idx} title={gw.namesOf(idx + 1)} aria-label={gw.namesOf(idx + 1)} onClick={() => showList(idx, true)}>
+                      <Pencil aria-hidden="true" />
+                      <span>{t.wheelPrefix} {idx + 1}</span>
+                    </button>
+                  </div>
+                );
+              })}
               {totalWheels === 1 && corners}
             </div>
             {totalWheels > 1 && corners}
@@ -1508,27 +1797,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               )
             )}
 
-            {/* The band under the wheel (styles/first-screen.css): the title of the
-                draw, when it has one (it is written under "More options"). */}
+            {/* The band under the wheel (styles/first-screen.css). */}
             <div className="ws-under">
-              {editingTitle ? (
-                <input
-                  ref={titleInputRef}
-                  autoFocus
-                  value={drawTitle}
-                  onChange={e => setDrawTitle(e.target.value)}
-                  onBlur={() => setEditingTitle(false)}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setEditingTitle(false); }}
-                  placeholder={ui.titlePh}
-                  aria-label={ui.addTitle}
-                  className="home-title-input"
-                />
-              ) : drawTitle ? (
-                <button type="button" onClick={() => setEditingTitle(true)} className="home-title group has-title">
-                  <span>{drawTitle}</span>
-                  <Pencil className="home-title-pen" aria-hidden="true" />
-                </button>
-              ) : null}
               {/* Unequal chances: the way back, beside the wheel they were set on. */}
               {weighted && (
                 <button type="button" className="home-even" onClick={evenChances} disabled={busy}>
@@ -1556,9 +1826,9 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               option people use often. The results, from the first one on. The options: every
               rarer choice, a row each, its icon on a paint of the wheel, in three groups.
               Foot (a computer): the launch button, then Share. */}
-          <aside className="ws-panel pn" aria-label={entriesTab}>
+          <aside className="ws-panel pn" aria-label={`${ow.names}, ${gw.settings}`} {...(customizeOpen ? { inert: "" } : {})}>
             <div className="ws-panel-head pn-head">
-              <div ref={tabsRef} className="pn-tabs pn-glide" role="tablist" aria-label={entriesTab} data-tabs={views.length}>
+              <div ref={tabsRef} className="pn-tabs pn-glide" role="tablist" aria-label={`${ow.names}, ${gw.settings}`} data-tabs={views.length}>
                 {views.map((v, i) => {
                   const on = view === v;
                   return (
@@ -1569,7 +1839,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       id={`home-tab-${v}`}
                       aria-selected={on}
                       aria-controls="home-panel-body"
-                      aria-label={v === "options" && optionsOn.length > 0 ? `${ow.options} (${optionsOn.join(", ")})` : undefined}
+                      aria-label={v === "options" && optionsOn.length > 0 ? `${gw.settings} (${optionsOn.join(", ")})` : undefined}
                       title={v === "options" && optionsOn.length > 0 ? optionsOn.join(" · ") : undefined}
                       tabIndex={on ? 0 : -1}
                       className={`pn-tab${on ? " is-on" : ""}`}
@@ -1584,7 +1854,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       {v === "options" && <SlidersHorizontal aria-hidden="true" />}
                       {/* (in place of the word where three do not fit: a window of 1024 px) */}
                       {v === "results" && <Trophy className="pn-tab-sign" aria-hidden="true" />}
-                      <span className="pn-tab-word">{v === "list" ? entriesTab : v === "results" ? t.indexResultsTab : ow.options}</span>
+                      <span className="pn-tab-word">{v === "list" ? ow.names : v === "results" ? t.indexResultsTab : gw.settings}</span>
                       {/* (the key starts the count's small beat again at each result) */}
                       {v === "results" && <span className="pn-tab-n" key={drawCount}>{history.length}</span>}
                       {v === "options" && optionsOn.length > 0 && <span className="pn-tab-n is-set">{optionsOn.length}</span>}
@@ -1625,11 +1895,32 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   </div>
                 </>
               ) : viewShown === "options" ? (
+                // Three groups, named after what they change: the wheel, the draw, the list. A choice
+                // that needs a next step has it on the line under it ("Names on wheel 2").
                 <div className="pn-options">
-                  {totalWheels === 1 && (
-                    <div className="pn-group">
-                      {/* Wheel or roulette: the same choice as on the tool pages. */}
-                      <OptionRow icon={<LoaderPinwheel />} tone="cobalt" label={mw.label} id="home-anim-label">
+                  <div className="pn-group" role="group" aria-labelledby="home-g-wheel">
+                    <h2 className="pn-group-name" id="home-g-wheel">{gw.gWheel}</h2>
+                    {/* (not on the page of the elimination wheel: the mode needs a single one) */}
+                    {!elimination && (
+                      <OptionRow icon={<LoaderPinwheel />} tone="ink" label={gw.wheels} id="home-wheels-label">
+                        <Stepper
+                          value={totalWheels}
+                          min={1}
+                          max={MOST_WHEELS}
+                          onLess={() => removeWheel(totalWheels - 1)}
+                          onMore={addWheel}
+                          less={a11y.removeWheel(totalWheels)}
+                          more={t.addWheel}
+                          labelledBy="home-wheels-label"
+                          disabled={busy}
+                        />
+                      </OptionRow>
+                    )}
+                    {totalWheels > 1 && <OptionDoor sub label={gw.namesOf(activeWheel + 1)} onClick={() => { showList(activeWheel); document.getElementById("home-tab-list")?.focus({ preventScroll: true }); }} />}
+                    <OptionDoor icon={<Palette />} tone="vermilion" id="home-look" label={t.customizeTitle} onClick={openLook} disabled={busy} />
+                    {/* Wheel or roulette: the same choice as on the tool pages. */}
+                    {totalWheels === 1 && (
+                      <OptionRow icon={<Dices />} tone="cobalt" label={mw.label} id="home-anim-label">
                         <Choice
                           value={anim}
                           options={[{ value: "wheel", label: mw.wheel }, { value: "roulette", label: mw.roulette, title: mw.hint }]}
@@ -1638,27 +1929,34 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                           disabled={busy}
                         />
                       </OptionRow>
-                      {roulette && !elimOn && (
-                        <OptionRow sub label={mw.winners} id="home-winners-label">
-                          <div className="stepper" role="group" aria-labelledby="home-winners-label">
-                            <button type="button" onClick={() => setRouletteWinners(Math.max(1, rouletteCount - 1))} disabled={busy || rouletteCount <= 1} aria-label={mw.fewer}>
-                              <Minus className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                            <output className="stepper-value" aria-live="polite">{rouletteCount}</output>
-                            <button type="button" onClick={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))} disabled={busy || rouletteCount >= maxRouletteWinners} aria-label={mw.more}>
-                              <Plus className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </OptionRow>
-                      )}
+                    )}
+                    {roulette && !elimOn && (
+                      <OptionRow sub label={mw.winners} id="home-winners-label">
+                        <Stepper
+                          value={rouletteCount}
+                          min={1}
+                          max={maxRouletteWinners}
+                          onLess={() => setRouletteWinners(Math.max(1, rouletteCount - 1))}
+                          onMore={() => setRouletteWinners(Math.min(maxRouletteWinners, rouletteCount + 1))}
+                          less={mw.fewer}
+                          more={mw.more}
+                          labelledBy="home-winners-label"
+                          disabled={busy}
+                        />
+                      </OptionRow>
+                    )}
+                  </div>
+                  {totalWheels === 1 && (
+                    <div className="pn-group" role="group" aria-labelledby="home-g-draw">
+                      <h2 className="pn-group-name" id="home-g-draw">{gw.gDraw}</h2>
                       {/* Equal chances, or a weight per name (set beside each name, in the list). */}
                       <label className="pn-row pn-switch">
                         <span className="pn-chip" data-tone="violet" aria-hidden="true"><Percent /></span>
                         <span className="pn-opt-label">{ow.uneven}</span>
-                        <input type="checkbox" role="switch" className="switch" checked={weightedOn} disabled={busy} onChange={(e) => chooseWeighted(e.target.checked)} />
+                        <input type="checkbox" role="switch" className="switch" checked={weightedOn} disabled={busy} onChange={(e) => { forget(); chooseWeighted(e.target.checked); }} />
                       </label>
                       {weightedOn && (
-                        <OptionDoor sub label={t.adjustProbabilities} onClick={() => { setPanelView("list"); document.getElementById("home-tab-list")?.focus(); }} />
+                        <OptionDoor sub label={t.adjustProbabilities} onClick={() => { setPanelView("list"); document.getElementById("home-tab-list")?.focus({ preventScroll: true }); }} />
                       )}
                       {/* The number of draws the launch button makes at once (x10…: counted, not spun). */}
                       {!elim && !roulette && (
@@ -1670,18 +1968,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       )}
                     </div>
                   )}
-                  <div className="pn-group">
-                    {/* What is drawn, in the visitor's words: written under the wheel, on the
-                        ticket, the shared link and the picture of the result. */}
-                    <OptionRow icon={<PenLine />} tone="tangerine" label={ui.titlePh} htmlFor="home-title">
-                      <input id="home-title" type="text" className="pn-input" value={drawTitle} maxLength={80} onChange={(e) => setDrawTitle(e.target.value)} />
-                    </OptionRow>
-                    <OptionDoor icon={<Palette />} tone="vermilion" label={t.customizeTitle} onClick={() => startTransition(() => setCustomizeOpen(true))} disabled={busy} />
-                    {/* One more wheel on the stage (not on the page of the elimination
-                        wheel: the mode needs a single wheel). */}
-                    {canAddWheel && <OptionDoor icon={<Plus />} tone="ink" label={t.addWheel} onClick={addWheel} disabled={busy} plain />}
-                  </div>
-                  <div className="pn-group is-tools" role="group" aria-label={pw.toolsAria}>
+                  <div className="pn-group is-tools" role="group" aria-labelledby="home-g-list">
+                    <h2 className="pn-group-name" id="home-g-list">{gw.gList}</h2>
                     <button type="button" className="pn-tool" data-tone="cobalt" onClick={shuffleList} disabled={busy || activePanelParticipants.length < 2}>
                       <Shuffle aria-hidden="true" />
                       <span>{t.shuffle}</span>
@@ -1690,44 +1978,34 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       {sortedAZ ? <ArrowDownZA aria-hidden="true" /> : <ArrowDownAZ aria-hidden="true" />}
                       <span>{pw.sort}</span>
                     </button>
-                    {totalWheels === 1 && (
-                      <div className="pn-examples" role="group" aria-label={bw.examples}>
-                        <span className="pn-lists-word" aria-hidden="true">{bw.examples}</span>
-                        {examples.map((ex) => (
-                          <button key={ex.id} type="button" aria-pressed={sameNames(participants, ex.list)} disabled={busy} onClick={() => loadExample(ex.list)}>
-                            {ex.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    {exampleChips}
                     {lists.length > 0 && totalWheels === 1 && (
                       <button type="button" className="pn-tool is-danger" disabled={busy} onClick={forgetLists}>
                         <History aria-hidden="true" />
                         <span>{rw.forget} ({rw.yours})</span>
                       </button>
                     )}
-                    {forgotten && forgottenLine}
                   </div>
+                  {changed && (
+                    <button type="button" className="pn-link pn-home" onClick={resetAll} disabled={busy}>
+                      <RotateCcw aria-hidden="true" />
+                      {gw.reset}
+                    </button>
+                  )}
                 </div>
               ) : (
               <>
-              {/* Several wheels: whose list the panel shows (a choice of views, not tabs). */}
+              {/* Several wheels: whose list the panel shows, by the number under each wheel. */}
               {totalWheels > 1 && (
                 <div className="pn-wheels">
-                  <OptionRow label={t.wheelPrefix} id="home-wheel-label">
-                    <Choice
-                      value={String(activeWheel)}
-                      options={Array.from({ length: totalWheels }, (_, idx) => ({ value: String(idx), label: String(idx + 1), title: `${t.wheelPrefix} ${idx + 1}` }))}
-                      onChange={(v) => setActiveWheel(Number(v))}
-                      labelledBy="home-wheel-label"
-                    />
-                  </OptionRow>
-                  {activeWheel > 0 && (
-                    <button type="button" className="pn-link is-danger" onClick={() => removeWheel(activeWheel)} disabled={busy}>
-                      <X aria-hidden="true" />
-                      {a11y.removeWheel(activeWheel + 1)}
-                    </button>
-                  )}
+                  <span className="sr-only" id="home-wheel-label">{t.wheelPrefix}</span>
+                  <Choice
+                    value={String(activeWheel)}
+                    // (the word with each number where it fits: two or three wheels)
+                    options={Array.from({ length: totalWheels }, (_, idx) => ({ value: String(idx), label: totalWheels <= 3 ? `${t.wheelPrefix} ${idx + 1}` : String(idx + 1), title: gw.namesOf(idx + 1) }))}
+                    onChange={(v) => setActiveWheel(Number(v))}
+                    labelledBy="home-wheel-label"
+                  />
                 </div>
               )}
 
@@ -1736,10 +2014,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 panel
                 mode={weighted && activeWheel === 0 ? "advanced" : "simple"}
                 participants={written ?? activePanelParticipants}
-                onParticipantsChange={setActivePanelParticipants}
-                // The names of a new wheel are an example: the first click selects them, and a
-                // pasted list takes their place instead of joining them.
-                exampleList={isExampleNames(activePanelParticipants)}
+                onParticipantsChange={changeList}
+                // The names of a new wheel are an example: the first one added, or a pasted
+                // list, takes their place instead of joining them.
+                exampleList={untouched || waiting}
+                examplesLeft={givenNames}
+                notice={waiting ? null : notice}
+                onSay={(say) => { setPast((p) => (p.length > 0 ? [] : p)); setRemark(say); }}
                 disabled={busy}
                 // "Alice 30 %": her slice takes 30 % of the wheel (one wheel).
                 onChances={totalWheels === 1 ? takeChances : undefined}
@@ -1754,7 +2035,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       if (list.length === 0) return;
                       // (a file with a column of tickets or percentages: they are the chances)
                       if (totalWheels === 1 && list.some((p) => p.weight !== list[0].weight)) takeChances(list);
-                      else setActivePanelParticipants(list);
+                      else changeList(list, { say: gw.replaced });
                     }}
                     label={t.navImport}
                     title={lw.importFile}
@@ -1778,6 +2059,14 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               {/* With several wheels there is no launch button to say it. */}
               {totalWheels > 1 && activePanelParticipants.length < 2 && (
                 <p className="pn-note" role="status">{t.addAtLeast2}</p>
+              )}
+              {/* A new wheel: what else it could start with, and the way to take it off. */}
+              {totalWheels > 1 && untouched && exampleChips}
+              {totalWheels > 1 && (
+                <button type="button" className="pn-link is-danger" onClick={() => removeWheel(activeWheel)} disabled={busy}>
+                  <X aria-hidden="true" />
+                  {a11y.removeWheel(activeWheel + 1)}
+                </button>
               )}
 
               {/* The option people use often, in their words: each name drawn leaves the
@@ -1834,17 +2123,70 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
               )}
             </div>
 
+            {/* What a setting has just done, and the way back: over the launch button, whatever
+                part of the view is on show. (For the names, it is on their paper; on a phone,
+                at the foot of the screen for both.) */}
+            {viewShown === "options" && noticeShown && <div className="pn-notice"><NoticeLine notice={noticeShown} disabled={busy} /></div>}
+
             <div className="ws-panel-foot is-desk-only">
               <div ref={launchDeskRef} className="ws-launch-desk">{totalWheels === 1 ? launchRow : spinAllRow}</div>
               {shareButton}
             </div>
           </aside>
 
+          {/* The look of the wheel, chosen in the panel's place. */}
+          {customizeOpen && (
+            <CustomizePanel
+              config={customizeConfig}
+              onChange={setCustomizeConfig}
+              onClose={closeLook}
+              docked
+              extra={
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-foreground">{act.image}</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => imgInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                    >
+                      <ImagePlus className="w-4 h-4" aria-hidden="true" />
+                      {wheelBgImage ? t.toolbarChangeImage : t.toolbarAddImage}
+                    </button>
+                    {wheelBgImage && (
+                      <button
+                        type="button"
+                        onClick={() => setWheelBgImage(null)}
+                        className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        title={a11y.removeImage}
+                        aria-label={a11y.removeImage}
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              }
+            />
+          )}
+
+          {/* A phone, while the panel is being used: at the foot of the screen, the launch button
+              once its own place is out of sight, and what was just done with the way back (over
+              the whole page, so out of the tool's own layers). */}
+          {floating && createPortal(
+            // (the line is the lower of the two: it stays where it is when the button comes back)
+            <div ref={floatRef} className="home-float">
+              {launchFar && <div className="home-float-go">{totalWheels === 1 ? launchRow : spinAllRow}</div>}
+              {noticeShown && <NoticeLine notice={noticeShown} disabled={busy} />}
+            </div>,
+            document.body,
+          )}
+
           {/* A phone: after the list, the way to send it. */}
           <div className="ws-acts-mobile">{shareButton}</div>
 
           {/* Left of the wheel, on a computer: the ad's column, nothing else. */}
-          <AdRail lang={language} />
+          <AdRail lang={language} ready={!waiting && totalWheels === 1} />
         </div>
       </div>
     </div>
@@ -1862,13 +2204,28 @@ function OptionRow({ icon, tone, label, id, htmlFor, sub = false, children }: { 
   );
 }
 
-/** A row that leads somewhere (a window, another view), or acts at once (`plain`: no arrow). */
-function OptionDoor({ icon, tone, label, onClick, disabled, sub = false, plain = false }: { icon?: ReactNode; tone?: string; label: string; onClick: () => void; disabled?: boolean; sub?: boolean; plain?: boolean }) {
+/** Minus, the number, plus: understood at once, at any age (Baymard's tests of quantities), and each press undoes the other. */
+function Stepper({ value, min, max, onLess, onMore, less, more, labelledBy, disabled }: { value: number; min: number; max: number; onLess: () => void; onMore: () => void; less: string; more: string; labelledBy: string; disabled: boolean }) {
   return (
-    <button type="button" className={`pn-row is-door${sub ? " is-sub" : ""}`} onClick={onClick} disabled={disabled}>
+    <div className="stepper" role="group" aria-labelledby={labelledBy}>
+      <button type="button" onClick={onLess} disabled={disabled || value <= min} aria-label={less} title={less}>
+        <Minus className="w-4 h-4" aria-hidden="true" />
+      </button>
+      <output className="stepper-value" aria-live="polite">{value}</output>
+      <button type="button" onClick={onMore} disabled={disabled || value >= max} aria-label={more} title={more}>
+        <Plus className="w-4 h-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+/** A row that leads somewhere (another view, the choice of the look). */
+function OptionDoor({ id, icon, tone, label, onClick, disabled, sub = false }: { id?: string; icon?: ReactNode; tone?: string; label: string; onClick: () => void; disabled?: boolean; sub?: boolean }) {
+  return (
+    <button id={id} type="button" className={`pn-row is-door${sub ? " is-sub" : ""}`} onClick={onClick} disabled={disabled}>
       {icon && <span className="pn-chip" data-tone={tone} aria-hidden="true">{icon}</span>}
       <span className="pn-opt-label">{label}</span>
-      {!plain && <ChevronRight className="pn-row-go" aria-hidden="true" />}
+      <ChevronRight className="pn-row-go" aria-hidden="true" />
     </button>
   );
 }

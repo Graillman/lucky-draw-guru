@@ -9,6 +9,7 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
 import FairTest from '@/components/FairTest';
+import { titleEm } from '@/lib/titleWidth';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
@@ -143,7 +144,7 @@ const jsonLd = {
   <div class="stage-band">
   <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
     <h1 class="home-h1">
-      <span class="home-h1-main">Tirage au sort en ligne</span>
+      <span class="home-h1-main" style={`--h1-em:${titleEm("Tirage au sort en ligne")}`}>Tirage au sort en ligne</span>
       <span class="home-free">Gratuit</span>
       <span class="home-h1-sub">Roue aléatoire, sans inscription</span>
     </h1>

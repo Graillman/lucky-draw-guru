@@ -427,16 +427,16 @@ async function runCase(c) {
       await p.waitForTimeout(300);
     }
     if (c.title) {
-      await p.click('#home-tab-options');
-      await p.fill('#home-title', c.title);
-      await p.click('#home-tab-list');
+      await p.click('.st-title');
+      await p.keyboard.type(c.title);
+      await p.keyboard.press('Enter');
       await p.waitForTimeout(200);
     }
     if (c.roulette) {
       await p.click('#home-tab-options');
       await p.waitForTimeout(300);
       await p.click('[aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
-      for (let k = 1; k < c.roulette; k++) { await p.click('.pn-options .stepper button:last-child'); await p.waitForTimeout(80); }
+      for (let k = 1; k < c.roulette; k++) { await p.click('[aria-labelledby="home-winners-label"] button:last-child'); await p.waitForTimeout(80); }
       await p.waitForTimeout(250);
     }
     if (c.stock) {

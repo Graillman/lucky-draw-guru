@@ -1,23 +1,29 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,flow,new,phone,wake,words] [--langs=fr,en,de,ru,ar,ja]
+//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,guide,flow,new,phone,wake,words] [--langs=fr,en,de,ru,ar,ja]
 //        [--sizes=1470x830,1440x900,1366x768,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
 // Needs Playwright and Chrome (set PLAYWRIGHT to the module's path if it is
-// not installed in the project). Three parts:
+// not installed in the project). The parts:
 //  frame  the first screen on a computer: the wheel dead centre between the
 //         two columns and between the bar and the bottom of the window; the
 //         panel inside the window; the ad's column (shown with ?pub=demo) at
 //         least 120 px from the wheel, inside the window; nothing wider than
 //         the page. In every language and window size asked; prints a table.
-//  flow   the panel itself, in French at 1470x830: at rest, two views (the list, the
-//         options), at most eight controls, one filled button; names typed and pasted
+//  guide  "even a grandmother must manage each thing with ease" (Noé, Dec 2026), each
+//         manip as she would do it, in French: a name changed with one click, one added,
+//         one taken off, and each time what was done is said with the way back beside it;
+//         the title written above the wheel; one wheel, two, three, and whose list is on
+//         show; the look chosen beside the wheel, which wears it at once; everything back
+//         to the start; Ctrl+Z; all of it still there after a reload.
+//  flow   the panel itself, in French at 1470x830: at rest, two views (the names, the
+//         settings), at most eight controls, one filled button; names typed and pasted
 //         (new lines, commas, semicolons, tabs), a tick of its slice's paint beside
 //         each; Clear, then Undo (no confirm window); the switch "remove the winner
 //         after each draw" over three spins; the results' tab, which comes with the
-//         first result; every option, and what is changed said on the closed tab;
+//         first result; every setting, and what is changed said on the closed tab;
 //         a slider per name for unequal chances; a second wheel; ten draws at once;
 //         Import opens the file chooser; the ticket: four controls, one Share, whose
 //         menu saves, copies, closes with Escape; the share window and its other ways;
@@ -30,7 +36,9 @@
 //  links  the link of the line of trust, on the 22 homes and the 6 elimination
 //         pages: the method page in English, the page's own section on the
 //         draw in the other languages (its id exists).
-//  phone  390x844 with touch: the list on the first screen, one Share under it;
+//  phone  390x844 with touch: the list on the first screen, one Share under it; the
+//         launch button follows down to the list; the pencil on the title's line in the
+//         28 pages from 320 px; a name taken off with a finger; the look over half the screen;
 //         the ticket hands the result to the phone's own share sheet; the results in
 //         their tab after a draw; targets of 44 px.
 //  wake   the page before its code has come: the tool already in place, nothing that
@@ -45,7 +53,7 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'frame,links,flow,new,phone,wake,words').split(',');
+const only = flag('only', 'frame,links,guide,flow,new,phone,wake,words').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
 const sizes = flag('sizes', '1470x830,1440x900,1366x768,1024x700').split(',').map((s) => s.split('x').map(Number));
 
@@ -62,6 +70,8 @@ const HOMES = {
   ja: '/ja', ko: '/ko', zh: '/zh', ru: '/ru', pl: '/pl', tr: '/tr', nl: '/nl', id: '/id', vi: '/vi', ar: '/ar', th: '/th', hi: '/hi',
   uk: '/uk', sv: '/sv', cs: '/cs', ro: '/ro',
 };
+/** The six pages of the elimination wheel (the same tool, its mode on). */
+const ELIM = { en: '/elimination-wheel', fr: '/tirage-au-sort-par-elimination', es: '/ruleta-de-eliminacion', pt: '/roleta-de-eliminacao', de: '/gluecksrad-mit-ausscheiden', it: '/ruota-a-eliminazione' };
 
 let failed = 0;
 const ok = (cond, label, detail = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); if (!cond) failed++; };
@@ -123,7 +133,6 @@ if (only.includes('frame')) {
 // ── links: where the line of trust leads, on every page of the island ─────────
 if (only.includes('links')) {
   console.log(`\n── links: the line of trust on the 22 homes and the 6 elimination pages, ${base}`);
-  const ELIM = { en: '/elimination-wheel', fr: '/tirage-au-sort-par-elimination', es: '/ruleta-de-eliminacion', pt: '/roleta-de-eliminacao', de: '/gluecksrad-mit-ausscheiden', it: '/ruota-a-eliminazione' };
   const pages = [...Object.entries(HOMES), ...Object.entries(ELIM).map(([l, r]) => [`${l} (elim.)`, r])];
   const ctx = await browser.newContext({ viewport: { width: 1470, height: 830 } });
   const p = await ctx.newPage();
@@ -161,6 +170,26 @@ async function page(opts = {}) {
 const names = (p) => p.evaluate(() => {
   const field = document.querySelector('.pn-field');
   return (field ? field.value.split('\n') : [...document.querySelectorAll('.pn-odds-name')].map((e) => e.textContent)).map((s) => s.trim()).filter(Boolean);
+});
+/** What the panel says at its foot, and the button that goes with it. */
+const foot = (p) => p.evaluate(() => { const t = [...document.querySelectorAll('.pn-toast')].find((e) => e.getClientRects().length); return t ? t.innerText.replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim() : ''; });
+/** Where line `n` (from 1) of the list is, to click it as a visitor does. */
+const line = (p, n) => p.evaluate((i) => {
+  const f = document.querySelector('.pn-field'), r = f.getBoundingClientRect(), h = parseFloat(getComputedStyle(f).lineHeight);
+  return { x: r.left + 50, y: r.top + h * (i - 0.5), right: r.right - 20 };
+}, n);
+const clickLine = async (p, n) => { const l = await line(p, n); await p.mouse.click(l.x, l.y); await p.waitForTimeout(120); };
+/** The wheels on the stage, their plates, and the wheels the panel names (*: whose list is on show). */
+const stage = (p) => p.evaluate(() => ({
+  wheels: document.querySelectorAll('.ws-stage .wheel-box').length,
+  plates: [...document.querySelectorAll('.home-plate')].map((b) => `${b.textContent.trim()}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`).join(' | '),
+  tabs: [...document.querySelectorAll('.pn-wheels [role="radio"]')].map((b) => `${b.textContent.trim()}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}`).join(' | '),
+}));
+/** The page's one h1, and the title that is read above the wheel. */
+const title = (p) => p.evaluate(() => {
+  const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; };
+  const h1 = document.querySelector('.home-h1-main'), own = document.querySelector('.st-words');
+  return { h1: document.querySelectorAll('h1').length === 1 ? h1.textContent.trim() : 'not one h1', shown: seen(own) ? own.textContent : seen(h1.closest('h1')) ? h1.textContent.trim() : null };
 });
 /** Opens a view of the panel: list, options, results. */
 async function view(p, v) {
@@ -205,6 +234,216 @@ async function spin(p) {
   await p.waitForTimeout(200);
   return n;
 }
+// ── guide: each manip, as someone who has never seen the page would do it ────
+if (only.includes('guide')) {
+  console.log(`\n── guide: names, title, wheels, look, the way back, 1440x790, ${base}`);
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 790 }, reducedMotion: 'reduce' });
+  const list = async () => (await names(p)).join();
+
+  // Change a name
+  await clickLine(p, 2);
+  const picked = await p.evaluate(() => { const f = document.querySelector('.pn-field'); return f.value.slice(f.selectionStart, f.selectionEnd); });
+  ok(picked === 'Muhammad', 'a click on an example name selects that name, and that one only', picked);
+  ok((await visible(p, '.pn-band')) && (await p.getAttribute('.pn-off', 'aria-label')) === 'Retirer: Muhammad', 'its line lights up, with the button that takes it off', await p.getAttribute('.pn-off', 'aria-label'));
+  await p.keyboard.type('Jeanne');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Maria,Jeanne,Ying,José,Anna,Wei,Fatima,John', 'what is written takes its place, the others stay', await list());
+  ok((await foot(p)) === 'Exemples restants : 7 Retirer', 'the examples that stay are counted, one button takes them off', await foot(p));
+  // Add one
+  await p.click('.pn-add input');
+  await p.keyboard.type('Paul');
+  await p.waitForTimeout(100);
+  ok((await text(p, '.pn-add-go')) === 'Ajouter', 'a name on the last line: a button says Ajouter');
+  await p.click('.pn-add-go');
+  await p.waitForTimeout(150);
+  await p.keyboard.type('Zoé');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok(/John,Paul,Zoé$/.test(await list()) && (await count(p)) === 10, 'the button or Enter adds it, and the line is ready for the next one', await list());
+  await p.keyboard.type('paul');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok((await count(p)) === 10 && (await foot(p)) === 'Déjà dans la liste : paul', 'a name that is there already: said, nothing added', await foot(p));
+  await p.keyboard.type('Léo');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  await p.click('.pn-toast:visible button');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Jeanne,Paul,Zoé,Léo' && (await foot(p)) === 'Exemples retirés. Annuler', 'one press: the examples leave, the visitor\'s names stay', `${await list()} — ${await foot(p)}`);
+  // Take one off, change one's mind
+  const l = await line(p, 2);
+  await p.mouse.move(l.x, l.y);
+  await p.waitForTimeout(80);
+  await p.mouse.click(l.right, l.y);
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Jeanne,Zoé,Léo' && (await foot(p)) === 'Retiré : Paul Annuler', 'the cross at the end of a line takes that name off, and says which', await foot(p));
+  await p.click('.pn-toast:visible button');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Jeanne,Paul,Zoé,Léo' && (await foot(p)) === '', 'Annuler: it is back, in its place', await list());
+  // The accident of every text field: all selected, one key
+  await p.focus('.pn-field');
+  await p.keyboard.press('Control+A');
+  await p.keyboard.type('X');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'X' && (await foot(p)) === 'Noms retirés : 3 Annuler', 'all the names lost with one key: said', await foot(p));
+  await p.click('.pn-toast:visible button');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Jeanne,Paul,Zoé,Léo', 'and one press brings them back', await list());
+  // Holes close by themselves
+  await clickLine(p, 2);
+  await p.keyboard.press('End');
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Enter');
+  await p.focus('#home-tab-list');
+  await p.waitForTimeout(150);
+  ok((await p.evaluate(() => document.querySelector('.pn-field').value)) === 'Jeanne\nPaul\nZoé\nLéo', 'Enter pressed twice too often leaves no hole in the list');
+
+  // The title
+  const wheelBox = () => p.evaluate(() => { const r = document.querySelector('.wheel-box').getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); });
+  const at0 = await wheelBox();
+  const t0 = await title(p);
+  ok(t0.shown === 'Tirage au sort en ligne' && (await text(p, '.st-pen')) === 'Modifier' && (await visible(p, '.st-pen')), 'the title above the wheel has its pencil, and its word', JSON.stringify(t0));
+  await p.click('.st-title');
+  await p.waitForTimeout(150);
+  ok(await p.evaluate(() => { const f = document.activeElement; return f?.matches('.st-field') && f.value === 'Tirage au sort en ligne' && f.selectionStart === 0 && f.selectionEnd === f.value.length; }), 'a click on it: a field in its place, its words selected');
+  await p.keyboard.type('Tombola de Noël');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  let t = await title(p);
+  ok(t.shown === 'Tombola de Noël' && t.h1 === t0.h1, 'written, then Enter: it stands there; the page keeps its one h1', JSON.stringify(t));
+  ok((await wheelBox()) === at0, 'and the wheel has not moved', await wheelBox());
+  await p.click('.st-title');
+  await p.keyboard.type('zzz');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(150);
+  ok((await title(p)).shown === 'Tombola de Noël', 'Escape gives up what was being written');
+  await p.click(launch);
+  await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
+  await p.waitForTimeout(250);
+  ok((await text(p, '.ws-result')).includes('Tombola de Noël'), 'the ticket carries it');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+  await p.click('.st-title');
+  await p.keyboard.press('Delete');
+  await p.click('.st-ok');
+  await p.waitForTimeout(150);
+  ok((await title(p)).shown === t0.h1, 'emptied, the page\'s own title comes back', JSON.stringify(await title(p)));
+  // (a name taken off, then the title written: Undo brings the name back and leaves the title)
+  await clickLine(p, 1);
+  await p.click('.pn-off');
+  await p.waitForTimeout(120);
+  await p.click('.st-title');
+  await p.keyboard.type('Tombola de Noël');
+  await p.mouse.click(300, 760);
+  await p.waitForTimeout(150);
+  ok((await title(p)).shown === 'Tombola de Noël', 'a click elsewhere keeps it too');
+  await p.click('.pn-toast:visible button');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Jeanne,Paul,Zoé,Léo' && (await title(p)).shown === 'Tombola de Noël', 'Annuler gives back the name taken off before it, and leaves the title', `${await list()} — ${(await title(p)).shown}`);
+
+  // Several wheels
+  const more = '[aria-labelledby="home-wheels-label"] button:last-child', less = '[aria-labelledby="home-wheels-label"] button:first-child';
+  await view(p, 'options');
+  ok((await text(p, '#home-wheels-label')) === 'Nombre de roues' && (await p.isDisabled(less)), 'the first setting: how many wheels, one at least');
+  await p.click(more);
+  await p.waitForTimeout(500);
+  let s = await stage(p);
+  ok(s.wheels === 2 && s.plates === 'Roue 1 | Roue 2*', 'plus: a second wheel beside the first, each with its number', s.plates);
+  ok((await text(p, '.pn-row.is-door.is-sub')) === 'Noms de la roue 2', 'and what to do next is on the line under it', await text(p, '.pn-row.is-door.is-sub'));
+  await p.click('.pn-row.is-door.is-sub');
+  await p.waitForTimeout(300);
+  s = await stage(p);
+  ok(s.tabs === 'Roue 1 | Roue 2*' && (await list()) === '1,2,3,4,5,6,7,8,9,10', 'it opens the names of that wheel (not a copy of the first one\'s)', `${s.tabs}: ${await list()}`);
+  await p.click('.pn-add input');
+  await p.keyboard.type('Gâteau');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok((await list()) === 'Gâteau' && (await foot(p)) === 'Exemples retirés. Annuler', 'the first name added takes the place of the example', `${await list()} — ${await foot(p)}`);
+  await p.click('.home-wheel-n:nth-child(2) .btn-spin-center');
+  await p.waitForTimeout(300);
+  ok(!(await visible(p, '.ws-result')) && (await p.evaluate(() => document.activeElement?.matches('.pn-add input'))), 'a wheel with one name cannot turn: the press leads to the line where the second is written');
+  await p.keyboard.type('Bougie');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  await p.click('.home-wheel-n:nth-child(1) .home-plate');
+  await p.waitForTimeout(200);
+  s = await stage(p);
+  ok(s.plates === 'Roue 1* | Roue 2' && s.tabs === 'Roue 1* | Roue 2' && (await list()) === 'Jeanne,Paul,Zoé,Léo', 'the plate under a wheel opens its names', `${s.plates}: ${await list()}`);
+  await p.click('.pn-body > .pn-link.is-danger');
+  await p.waitForTimeout(300);
+  ok((await stage(p)).wheels === 1 && (await list()) === 'Gâteau,Bougie' && (await foot(p)) === 'Roue 1 supprimée. Annuler', 'any wheel can be taken off, the first too', `${await list()} — ${await foot(p)}`);
+  await p.click('.pn-toast:visible button');
+  await p.waitForTimeout(400);
+  s = await stage(p);
+  ok(s.wheels === 2 && s.plates === 'Roue 1* | Roue 2' && (await list()) === 'Jeanne,Paul,Zoé,Léo', 'Annuler: it is back with its names', `${s.plates}: ${await list()}`);
+  await view(p, 'options');
+  for (let i = 0; i < 3; i++) { await p.click(more); await p.waitForTimeout(350); }
+  ok((await stage(p)).wheels === 5 && (await p.isDisabled(more)), 'five wheels at most');
+  const inside = await p.evaluate(() => { const page = document.documentElement; const panel = document.querySelector('.home-ws > .ws-panel').getBoundingClientRect(); return page.scrollWidth <= page.clientWidth && [...document.querySelectorAll('.home-wheel-n')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= panel.left && r.top >= 0 && r.bottom <= innerHeight; }); });
+  ok(inside, 'the five of them whole in the window, beside the panel');
+  for (let i = 0; i < 3; i++) { await p.click(less); await p.waitForTimeout(250); }
+  ok((await stage(p)).wheels === 2 && (await foot(p)) === 'Roue 3 supprimée. Annuler', 'minus takes the last one off, the way back beside it', await foot(p));
+
+  // The look
+  const face = () => p.evaluate(() => document.querySelector('canvas.wheel-face').toDataURL().length + document.querySelector('canvas.wheel-face').toDataURL().slice(-400));
+  const f0 = await face();
+  await p.click('#home-look');
+  await p.waitForTimeout(400);
+  const clear = await p.evaluate(() => { const z = document.querySelector('.cz')?.getBoundingClientRect(); return !!z && [...document.querySelectorAll('.wheel-box')].every((w) => w.getBoundingClientRect().right <= z.left + 6); });
+  ok(clear, 'the look is chosen in the panel\'s place: every wheel stays in sight');
+  await p.click('.cz-body .grid button:nth-child(5)');
+  await p.waitForTimeout(500);
+  ok((await face()) !== f0, 'and wears each choice at once');
+  await p.click('.cz-done');
+  await p.waitForTimeout(300);
+  ok(!(await visible(p, '.cz')) && (await visible(p, '.pn-options')) && (await p.evaluate(() => document.activeElement?.id === 'home-look')), 'Terminé: the settings again, where they were');
+
+  // Everything is kept
+  const kept = async () => JSON.stringify({ ...(await stage(p)), names: await list(), title: (await title(p)).shown });
+  await view(p, 'list');
+  await p.click('.pn-wheels [role="radio"]:nth-child(1)');
+  await p.waitForTimeout(150);
+  const before = await kept();
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForSelector('.pn-field');
+  await p.waitForTimeout(1000);
+  ok((await kept()) === before, 'after a reload: the names, the title, the wheels are still there', await kept());
+
+  // Lost? Everything back to the start, and back again
+  await view(p, 'options');
+  ok((await text(p, '.pn-home')) === 'Tout remettre comme au début', 'the last line of the settings: the way home', await text(p, '.pn-home'));
+  await p.click('.pn-home');
+  await p.waitForTimeout(500);
+  s = await stage(p);
+  ok(s.wheels === 1 && (await title(p)).shown === t0.h1 && (await foot(p)) === 'Tout est comme au début. Annuler' && !(await visible(p, '.pn-home')), 'one press: one wheel, the page\'s title, no change left', await foot(p));
+  await view(p, 'list');
+  ok((await list()) === EIGHT.join(), 'the example names', await list());
+  await p.focus('#home-tab-list');
+  await p.keyboard.press('Control+z');
+  await p.waitForTimeout(500);
+  ok((await kept()) === before, 'Ctrl+Z (or Annuler): all that was made is back', await kept());
+  await ctx.close();
+
+  // Someone who starts with the last line
+  {
+    const { ctx, p } = await page({ viewport: { width: 1440, height: 790 }, reducedMotion: 'reduce' });
+    await p.click('.pn-add input');
+    await p.keyboard.type('Mamie');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(150);
+    ok((await names(p)).join() === 'Mamie' && (await foot(p)) === 'Exemples retirés. Annuler', 'the first name added on an untouched page: the examples leave, and it is said', await foot(p));
+    await p.click('.pn-toast:visible button');
+    await p.waitForTimeout(150);
+    await p.keyboard.press('Escape');
+    await p.click('.pn-add input');
+    await p.keyboard.type('Mamie');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(150);
+    ok((await names(p)).length === 9, 'asked back, they stay: the next name joins them', (await names(p)).join());
+    await ctx.close();
+  }
+}
+
 if (only.includes('flow')) {
   console.log(`\n── flow: the panel in French, 1470x900, ${base}`);
   const { ctx, p } = await page({ reducedMotion: 'reduce' });
@@ -221,7 +460,6 @@ if (only.includes('flow')) {
       controls: [...panel.querySelectorAll('button, a, input, select, summary')].filter(seen).map((e) => e.getAttribute('aria-label') || e.textContent.trim() || e.closest('label')?.textContent.trim()),
       importText: panel.querySelector('.pn-label-row .pn-import')?.textContent.trim(),
       labelText: label?.textContent.trim(),
-      labelBold: label?.querySelector('b')?.textContent,
       labelFor: !!label && document.getElementById(label.htmlFor) === field,
       count: panel.querySelector('.pn-count')?.textContent,
       ticks: (decodeURIComponent(getComputedStyle(field).backgroundImage).match(/<rect /g) ?? []).length,
@@ -235,27 +473,26 @@ if (only.includes('flow')) {
     };
   });
   ok(shape.parts.join() === 'ws-panel-head,ws-panel-body,ws-panel-foot', 'the panel keeps three parts: head, body, foot', shape.parts.join());
-  ok(shape.tabs === 'Entrées* | Options', 'before the first draw: two views, the list on show', shape.tabs);
+  ok(shape.tabs === 'Noms* | Réglages', 'before the first draw: two views, the names on show', shape.tabs);
   ok(shape.controls.length <= 8, 'at rest, eight controls in the panel or fewer', `${shape.controls.length}: ${shape.controls.join(' | ')}`);
   ok(shape.voices.length <= 4, 'four sizes of writing or fewer in the panel (12, 14, 16, and the launch button)', shape.voices.join(' '));
   ok(shape.left === 'ad-rail:', 'left of the wheel: the ad\'s column, and no word in it', shape.left);
   ok(shape.count === '8' && shape.ticks === 8, 'the live count, and a tick of its slice\'s paint beside each name', `${shape.count}, ${shape.ticks} ticks`);
   ok(shape.importText === 'Importer', 'over the list: Import is a word with its icon', shape.importText);
-  ok(shape.labelText === 'Noms — un par ligne' && shape.labelBold === 'Noms' && shape.labelFor, 'the list has a real label above it, its key word in bold, tied to the field', shape.labelText);
+  ok(shape.labelText === 'Cliquez sur un nom pour le changer' && shape.labelFor, 'the list has a real label above it, which says how a name is changed, tied to the field', shape.labelText);
   ok(shape.filled === 1, 'one filled button in the panel (the launch button)', String(shape.filled));
   ok(shape.trustHref === '#how-the-draw-works' && shape.anchor, 'the line of trust leads to the section on the draw, in French', shape.trustHref);
   ok(shape.trustOnce === 1, 'the line of trust is said once on the screen (under the wheel on a computer)', String(shape.trustOnce));
   ok(shape.corners.length === 2 && shape.corners.every((c) => Number(c.split(':')[1]) >= 40), 'Sound and Full screen at the wheel\'s corners', shape.corners.join(' '));
 
-  // The example list gives way to the visitor's: the first click selects it whole
-  await p.click('.pn-field', { position: { x: 120, y: 60 } });
-  const sel = await p.evaluate(() => { const t = document.querySelector('.pn-field'); return t.selectionStart === 0 && t.selectionEnd === t.value.length && t.value.length > 0; });
-  ok(sel, 'the first click in the example list selects all of it');
+  // The example list gives way to a pasted one
+  await clickLine(p, 2);
   await p.evaluate(() => navigator.clipboard.writeText('Alice\nBob\nChloé'));
   await p.keyboard.press('Control+V');
   await p.waitForTimeout(200);
   ok(JSON.stringify(await names(p)) === JSON.stringify(['Alice', 'Bob', 'Chloé']), 'a pasted list takes the place of the example', JSON.stringify(await names(p)));
-  await p.click('.pn-field', { position: { x: 120, y: 20 } });
+  ok((await foot(p)) === 'Exemples retirés. Annuler', 'and says so, the way back beside it', await foot(p));
+  await clickLine(p, 1);
   ok(await p.evaluate(() => { const t = document.querySelector('.pn-field'); return t.selectionStart === t.selectionEnd; }), 'a click in one\'s own list places the caret, as anywhere');
 
   // typing and pasting
@@ -283,7 +520,7 @@ if (only.includes('flow')) {
 
   // Shuffle, Sort (in the options)
   const listed = async () => { await view(p, 'list'); const l = await names(p); await view(p, 'options'); return l; };
-  const tool = (n) => p.click(`.pn-group.is-tools > .pn-tool:nth-child(${n})`);
+  const tool = (n) => p.click(`.pn-group.is-tools > .pn-tool:nth-of-type(${n})`);
   await setList(p, EIGHT);
   const before = await names(p);
   await view(p, 'options');
@@ -295,24 +532,25 @@ if (only.includes('flow')) {
   await tool(2); await p.waitForTimeout(80);
   const az = await listed();
   ok(JSON.stringify(az) === JSON.stringify([...EIGHT].sort(coll.compare)), 'Sort: A to Z', az.join(' '));
-  ok((await p.getAttribute('.pn-group.is-tools > .pn-tool:nth-child(2)', 'title')) === 'Trier Z → A', 'Sort says the order it will apply next');
+  ok((await p.getAttribute('.pn-group.is-tools > .pn-tool:nth-of-type(2)', 'title')) === 'Trier Z → A', 'Sort says the order it will apply next');
   await tool(2); await p.waitForTimeout(80);
   const za = await listed();
   ok(JSON.stringify(za) === JSON.stringify([...EIGHT].sort(coll.compare).reverse()), 'Sort again: Z to A', za.join(' '));
 
-  // The cross empties the list, then Undo
+  // "Vider" empties the list, then Undo: it waits, with no countdown
   await setList(p, EIGHT);
+  ok((await text(p, '.pn-clear')) === 'Vider', 'Clear is a word, on the last line', await text(p, '.pn-clear'));
   await p.click('.pn-clear');
   await p.waitForTimeout(150);
-  ok((await count(p)) === 0 && (await names(p)).length === 0, 'the cross empties the list at once');
-  ok(await visible(p, '.pn-toast'), 'then Undo is offered in the field', await text(p, '.pn-toast'));
-  await p.click('.pn-toast button');
+  ok((await count(p)) === 0 && (await names(p)).length === 0, 'it empties the list at once');
+  ok((await foot(p)) === 'Liste effacée. Annuler', 'then Undo is offered on the paper', await foot(p));
+  ok((await text(p, '.pn-label')) === 'Noms — un par ligne' && !(await visible(p, '.pn-clear')), 'an empty list says what to write, and has nothing to clear', await text(p, '.pn-label'));
+  await p.waitForTimeout(8600);
+  ok((await foot(p)) === 'Liste effacée. Annuler', 'nine seconds later it is still offered: nobody has to hurry');
+  await p.click('.pn-toast:visible button');
   await p.waitForTimeout(150);
   ok(JSON.stringify(await names(p)) === JSON.stringify(EIGHT), 'Undo brings the list back, in its order');
-  ok(!(await visible(p, '.pn-toast')) && (await visible(p, '.pn-clear')), 'and the cross comes back');
-  await p.click('.pn-clear');
-  await p.waitForTimeout(8600);
-  ok(!(await visible(p, '.pn-toast')) && !(await visible(p, '.pn-clear')), 'Undo goes away by itself after a few seconds; an empty list has no cross');
+  ok((await foot(p)) === '' && (await visible(p, '.pn-clear')), 'and the line goes with it');
   await setList(p, EIGHT);
 
   // "Remove the winner after each draw": three spins
@@ -330,7 +568,7 @@ if (only.includes('flow')) {
     ok(left.length === 7 - i && !left.includes(n), `spin ${i + 1}: ${n} leaves the list`, `${left.length} left`);
   }
   const tabs = await p.evaluate(() => [...document.querySelectorAll('.pn-tabs [role="tab"]')].map((t) => `${t.textContent.trim()}${t.getAttribute('aria-selected') === 'true' ? '*' : ''}`).join(' | '));
-  ok(tabs === 'Entrées* | Résultats3 | Options', 'from the first result on: a third view, the list still on show', tabs);
+  ok(tabs === 'Noms* | Résultats3 | Réglages', 'from the first result on: a third view, the names still on show', tabs);
   await view(p, 'results');
   const drawn = await p.evaluate(() => [...document.querySelectorAll('.pn-draws .ws-draw')].map((r) => ({ name: r.querySelector('.ws-draw-name').textContent.trim(), dot: getComputedStyle(r.querySelector('i')).backgroundColor, size: parseFloat(getComputedStyle(r.querySelector('.ws-draw-name')).fontSize) })));
   ok(drawn.map((d) => d.name).join() === [...gone].reverse().join(), 'the results, newest first', drawn.map((d) => d.name).join(' '));
@@ -359,14 +597,16 @@ if (only.includes('flow')) {
   ok((await summary(p)) === '', 'everything at its default: the Options tab says nothing more', await summary(p));
   await view(p, 'options');
   const rows = await p.evaluate(() => [...document.querySelectorAll('.pn-options .pn-row')].map((r) => ({ word: r.querySelector('.pn-opt-label').textContent.trim(), icon: !!r.querySelector('.pn-chip svg'), h: Math.round(r.getBoundingClientRect().height) })));
-  ok(rows.map((r) => r.word).join(' | ') === "Animation | Chances inégales | Nombre de tirages | Titre du tirage | Personnaliser la roue | Ajouter une roue", 'the options: six rows, a word and an icon each', rows.map((r) => r.word).join(' | '));
+  ok(rows.map((r) => r.word).join(' | ') === 'Nombre de roues | Personnaliser la roue | Animation | Chances inégales | Nombre de tirages', 'the settings: five rows, a word and an icon each', rows.map((r) => r.word).join(' | '));
+  const groups = await p.evaluate(() => [...document.querySelectorAll('.pn-options .pn-group')].map((g) => document.getElementById(g.getAttribute('aria-labelledby'))?.textContent.trim()).join(' | '));
+  ok(groups === 'La roue | Le tirage | La liste', 'in three groups, named after what they change', groups);
   ok(rows.every((r) => r.icon && r.h >= 44), 'each 44 px high or more', rows.map((r) => r.h).join());
   // Animation
   const animation = (n) => p.click(`[aria-labelledby="home-anim-label"] [role="radio"]:nth-child(${n})`);
   await animation(2);
   await p.waitForTimeout(300);
   ok(/roulette/i.test(await text(p, launch)), 'Animation: Roulette, and the launch button says so', await text(p, launch));
-  await p.click('.pn-options .stepper button:last-child');
+  await p.click('[aria-labelledby="home-winners-label"] button:last-child');
   await p.waitForTimeout(120);
   await view(p, 'list');
   ok((await summary(p)) === 'Roulette · 2 gagnants', 'back on the list: the Options tab says Roulette and two winners', await summary(p));
@@ -413,39 +653,23 @@ if (only.includes('flow')) {
   await view(p, 'options');
   await p.selectOption('#home-draws', '0');
   await p.waitForTimeout(150);
-  // A title
-  await p.fill('#home-title', 'Tombola de Noël');
-  await p.waitForTimeout(150);
-  ok((await text(p, '.home-title span')) === 'Tombola de Noël', 'the title is written under the wheel', await text(p, '.home-title span'));
-  await p.fill('#home-title', '');
-  // Personalize
-  await p.click('.pn-options .pn-group:nth-child(2) .is-door:nth-of-type(1)');
-  await p.waitForTimeout(400);
-  ok(await visible(p, '[role="dialog"][aria-labelledby="customize-title"]'), 'Personalize opens its window');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  // Add a wheel
-  await p.click('.pn-options .pn-group:nth-child(2) .is-door:nth-of-type(2)');
+  // One press spins every wheel (the wheels themselves: part "guide")
+  await p.click('[aria-labelledby="home-wheels-label"] button:last-child');
   await p.waitForTimeout(500);
-  await view(p, 'list');
-  const multi = await p.evaluate(() => ({
-    wheels: document.querySelectorAll('.ws-stage .wheel-box').length,
-    choice: [...document.querySelectorAll('.pn-wheels [role="radio"]')].map((b) => `${b.textContent.trim()}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}`).join(' '),
-  }));
-  ok(multi.wheels === 2 && multi.choice === '1 2*', 'Add a wheel: two wheels on the stage, the panel shows the new one\'s list', JSON.stringify(multi));
-  ok((await summary(p)) === '2 roues', 'the Options tab says two wheels', await summary(p));
+  ok((await summary(p)) === '2 roues', 'a second wheel: the tab of the settings says it', await summary(p));
   await p.click(launch);
   await p.waitForSelector('.win-ticket', { timeout: 20000 });
   await p.waitForTimeout(400);
   const both = await p.evaluate(() => [...document.querySelectorAll('.win-ticket .ticket-names li')].map((l) => l.textContent.trim()));
   ok(both.length === 2, 'one press spins both: a ticket with two names', both.join(', ') || (await text(p, '.win-ticket .ticket-name')));
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-  await p.click('.pn-wheels .pn-link');
+  await p.click('[aria-labelledby="home-wheels-label"] button:first-child');
   await p.waitForTimeout(400);
-  ok((await p.evaluate(() => document.querySelectorAll('.ws-stage .wheel-box').length)) === 1 && (await summary(p)) === '', 'the second wheel can be taken off again');
+  ok((await stage(p)).wheels === 1 && (await summary(p)) === '', 'the second wheel can be taken off again');
   // The examples
   await view(p, 'options');
   const examples = await p.evaluate(() => [...document.querySelectorAll('.pn-examples button')].map((b) => b.textContent.replace(/[\u2066-\u2069]/g, '').trim()).join(' | '));
-  ok(examples === 'Prénoms | Oui / Non | 1–10', 'the examples are with the options', examples);
+  ok(examples === 'Prénoms | Oui / Non | 1–10', 'the examples are with the settings', examples);
   await p.click('.pn-examples button:nth-of-type(3)');
   await p.waitForTimeout(250);
   await view(p, 'list');
@@ -520,29 +744,39 @@ if (only.includes('flow')) {
   await setList(p, ['Alice', 'Bob', 'Chloé', 'David', 'Eva', 'Farid', 'Gina', 'Hugo']);
   await p.focus('#home-tab-list');
   const path = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     path.push(await p.evaluate(() => {
       const e = document.activeElement;
-      return e.id?.startsWith('home-tab') ? 'tabs' : e.matches('.pn-field') ? 'list' : e.matches('.pn-import') ? 'import' : e.matches('.pn-clear') ? 'clear' : e.matches('.pn-switch input') ? 'switch'
+      return e.id?.startsWith('home-tab') ? 'tabs' : e.matches('.pn-field') ? 'names' : e.matches('.pn-off') ? 'remove' : e.matches('.pn-add input') ? 'add' : e.matches('.pn-import') ? 'import' : e.matches('.pn-clear') ? 'clear' : e.matches('.pn-switch input') ? 'switch'
         : e.closest('.pn-trust') ? 'trust' : e.matches('.btn-launch') ? 'launch' : e.matches('.pn-share') ? 'share' : (e.className || e.tagName);
     }));
     await p.keyboard.press('Tab');
   }
-  const want = ['tabs', 'import', 'list', 'clear', 'switch', 'launch', 'share'];
-  ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order, in seven stops', path.join(' → '));
-  // The cross and Undo with the keyboard: the focus lands on Undo, then back on the cross
+  const want = ['tabs', 'import', 'names', 'remove', 'add', 'clear', 'switch', 'launch', 'share'];
+  ok(want.every((w, i) => path[i] === w), 'Tab goes through the panel in reading order, in nine stops', path.join(' → '));
+  // A name taken off, the list emptied, with the keys alone: the focus stays in the list
+  await p.focus('.pn-field');
+  await p.keyboard.press('Control+Home');
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  ok((await names(p))[0] === 'Bob' && (await foot(p)) === 'Retiré : Alice Annuler' && (await p.evaluate(() => document.activeElement?.matches('.pn-field'))), 'Tab then Enter on a line takes its name off, the focus stays in the list', await foot(p));
+  await p.keyboard.press('Control+z');
+  await p.waitForTimeout(150);
+  ok((await names(p)).length === 8, 'Ctrl+Z brings it back');
   await p.focus('.pn-clear');
   await p.keyboard.press('Enter');
   await p.waitForTimeout(150);
-  ok(await p.evaluate(() => document.activeElement?.closest('.pn-toast') !== null), 'the cross with the keyboard: the focus goes to Undo');
+  ok(await p.evaluate(() => document.activeElement?.matches('.pn-add input')), 'Clear with the keyboard: the focus is on the line where a name is written');
+  await p.keyboard.press('Tab');
   await p.keyboard.press('Enter');
   await p.waitForTimeout(150);
-  ok((await names(p)).length === 8 && (await p.evaluate(() => document.activeElement?.matches('.pn-clear'))), 'Undo with the keyboard: the list is back, the focus on the cross');
+  ok((await names(p)).length === 8, 'and Undo is the next stop');
   // The options with the keyboard: an arrow opens them, their first control is next
   await p.focus('#home-tab-list');
   await p.keyboard.press('ArrowLeft');
   await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.activeElement?.id === 'home-tab-options' && !!document.querySelector('.pn-options')), 'the options open with an arrow key');
+  ok(await p.evaluate(() => document.activeElement?.id === 'home-tab-options' && !!document.querySelector('.pn-options')), 'the settings open with an arrow key');
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => !!document.activeElement?.closest('.pn-options')), 'and their first control is next');
   await ctx.close();
@@ -640,7 +874,7 @@ if (only.includes('new')) {
   ok((await names(p)).join() === 'Alice,Bob,Chloé' && (await summary(p)) === 'Chances inégales', '"Alice 30 %" pasted: the name in the list, 30 % on the wheel', `${(await names(p)).join()} ${await chances()}`);
   await field(p); await p.click('.pn-clear'); await p.waitForTimeout(250);
   ok((await summary(p)) === '', 'emptied: the chances leave with their list');
-  await p.click('.pn-toast button'); await p.waitForTimeout(250);
+  await p.click('.pn-toast:visible button'); await p.waitForTimeout(250);
   ok((await names(p)).join() === 'Alice,Bob,Chloé' && (await summary(p)) === 'Chances inégales', 'Undo brings the list back with its chances', await summary(p));
   await field(p); await p.click('.pn-clear'); await p.waitForTimeout(200);
   await p.fill('.pn-field', 'Dana 40 %\nEli\nFlo'); await p.waitForTimeout(350);
@@ -657,7 +891,7 @@ if (only.includes('new')) {
   await p.locator('.pn-lists button', { hasText: 'Uma' }).click(); await p.waitForTimeout(300);
   ok((await names(p)).join() === 'Uma,Vic,Wes,Xia', 'one click brings one back', (await names(p)).join());
   await view(p, 'options'); await p.click('.pn-group.is-tools > .pn-tool.is-danger'); await p.waitForTimeout(250);
-  ok(await visible(p, '.pn-options .pn-toast'), 'Forget offers Undo', await text(p, '.pn-options .pn-toast'));
+  ok(/Annuler$/.test(await foot(p)), 'Forget offers Undo', await foot(p));
   await view(p, 'list');
   ok(!(await visible(p, '.pn-lists')) && !(await p.evaluate(() => localStorage.getItem('rwp:home-lists') ?? '').then((v) => /Uma/.test(v))), 'Forget erases them from the device');
 
@@ -749,7 +983,74 @@ if (only.includes('phone')) {
   });
   ok(r.shown && r.inPanel && r.first === winner, 'after a draw: the results in their tab, newest first', JSON.stringify(r));
   ok(r.tools.length === 3 && r.tools.every((x) => Number(x.split(':')[1]) >= 44), 'Copy, CSV, Clear for the results, 44 px or more', r.tools.join(' '));
+
+  // Down in the list: a name taken off with a finger, then the launch button at hand
+  await p.click('#home-tab-list');
+  ok(!(await visible(p, '.home-float')), 'the launch button in sight: one, not two');
+  await p.evaluate(() => { document.querySelector('.ws-panel').scrollIntoView(); scrollBy(0, -64); });
+  await p.waitForTimeout(400);
+  const f = await p.evaluate(() => { const b = document.querySelector('.home-float .btn-launch'), r = b?.getBoundingClientRect(); return r ? { word: b.textContent.trim(), in: r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, h: Math.round(r.height), top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b } : null; });
+  ok(!!f && f.in && f.top && f.h >= 48 && f.word === 'Lancer la roue', 'further down, it follows at the foot of the screen', JSON.stringify(f));
+  const l = await line(p, 2);
+  await p.touchscreen.tap(l.x, l.y);
+  await p.waitForTimeout(250);
+  const off = await p.evaluate(() => { const b = document.querySelector('.pn-off'); if (!b) return null; const q = b.getBoundingClientRect(); const grow = parseFloat(getComputedStyle(b, '::after').insetBlockStart) || 0; return { word: b.innerText.trim(), h: Math.round(q.height - 2 * grow), w: Math.round(q.width) }; });
+  ok(!!off && off.word === 'Retirer' && off.h >= 44 && off.w >= 44, 'a finger on a name: "Retirer" at the end of its line, 44 px or more', JSON.stringify(off));
+  ok(!(await visible(p, '.home-float-go')), 'while a name is being written, the launch button leaves the room to the keyboard');
+  const had = await names(p);
+  await p.tap('.pn-off');
+  await p.waitForTimeout(250);
+  ok((await names(p)).length === had.length - 1 && (await foot(p)) === `Retiré : ${had[1]} Annuler`, 'it takes the name off, and says which', await foot(p));
+  await p.tap('.pn-toast:visible button');
+  await p.waitForTimeout(250);
+  ok((await names(p)).join() === had.join(), 'Annuler brings it back');
+  await p.evaluate(() => document.activeElement?.blur());
+  await p.waitForTimeout(250);
+  await p.tap('.home-float .btn-launch');
+  await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
+  await p.waitForTimeout(300);
+  const seen = await p.evaluate(() => { const q = document.querySelector('.ws-result .ticket').getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight; });
+  ok(seen && !(await visible(p, '.home-float')), 'pressed there: the page goes back to the wheel, the ticket is in sight');
+  await p.click('.ws-result-close');
+  await p.waitForTimeout(300);
+  // The look, over the lower half of the screen
+  await p.click('#home-tab-options');
+  await p.waitForTimeout(200);
+  await p.tap('#home-look');
+  await p.waitForTimeout(500);
+  const small = [];
+  for (const n of [1, 2, 3]) {
+    await p.tap(`.cz-tabs button:nth-child(${n})`);
+    await p.waitForTimeout(150);
+    small.push(...await p.evaluate(() => [...document.querySelectorAll('.cz *')].filter((e) => [...e.childNodes].some((k) => k.nodeType === 3 && k.data.trim()) && e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.trim())));
+  }
+  const half = await p.evaluate(() => { const z = document.querySelector('.cz').getBoundingClientRect(), w = document.querySelector('.wheel-box').getBoundingClientRect(); return { sheet: Math.round((z.height / innerHeight) * 100), wheel: w.top >= 0 && w.bottom <= z.top + 4 }; });
+  ok(half.sheet <= 50 && half.wheel && !small.length, 'the look: a sheet over the lower half, the whole wheel above it, no word under 12 px', `${JSON.stringify(half)} ${small.join()}`);
+  await p.tap('.cz-done');
   await ctx.close();
+
+  // The pencil: after the last word of the title, on its line, inside the screen
+  const bad = [];
+  for (const [w, h] of [[320, 640], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    for (const [lang, route] of [...Object.entries(HOMES), ...Object.entries(ELIM).map(([l, r]) => [`${l} (elim.)`, r])]) {
+      await p.goto(`${base}${route}?idle=1`, { waitUntil: 'load' });
+      await p.waitForSelector('.st-pen', { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(250);
+      const m = await p.evaluate(() => {
+        const icon = document.querySelector('.st-pen svg')?.getBoundingClientRect(), h1 = document.querySelector('.home-h1-main');
+        if (!icon) return null;
+        const range = document.createRange(); range.selectNodeContents(h1);
+        const words = [...range.getClientRects()].filter((r) => r.width > 1), last = words[words.length - 1], rtl = getComputedStyle(h1).direction === 'rtl';
+        const page = document.documentElement;
+        return { edge: Math.round(rtl ? icon.left : page.clientWidth - icon.right), gap: Math.round(rtl ? last.left - icon.right : icon.left - last.right), off: Math.round(Math.abs(icon.top + icon.height / 2 - last.top - last.height / 2)), wide: page.scrollWidth > page.clientWidth };
+      });
+      if (!m || m.edge < 4 || m.gap < 3 || m.off > 3 || m.wide) bad.push(`${lang} ${w}: ${JSON.stringify(m)}`);
+    }
+    await ctx.close();
+  }
+  ok(!bad.length, 'the pencil stands after the title, on its line, inside the screen (28 pages, 320 and 390 px)', bad.slice(0, 6).join(' | '));
 }
 
 // ── wake: the page before its code has come ─────────────────────────────────
@@ -757,9 +1058,10 @@ if (only.includes('phone')) {
 // measured, then the code comes and nothing may move.
 if (only.includes('wake')) {
   console.log(`\n── wake: the page before its code, and when it comes, ${base}`);
-  const open = async (path, w, h, touch, stored) => {
+  const open = async (path, w, h, touch, stored, own) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
+    if (own) await ctx.addInitScript((v) => { try { localStorage.setItem('rwp:title:home', v); } catch { /* private mode */ } }, own);
     if (stored) await ctx.addInitScript((v) => { try { localStorage.setItem('realwheelpicker_participants_v3', v); } catch { /* private mode */ } }, JSON.stringify(stored.map((pseudo) => ({ pseudo, weight: 1 }))));
     let come;
     const held = new Promise((r) => { come = r; });
@@ -805,6 +1107,17 @@ if (only.includes('wake')) {
     await t.p.waitForTimeout(400);
     const a2 = await look();
     ok(!a1.seen && a2.seen && a2.names === mine.join(), 'someone who has a list of their own never sees the example', `${a1.seen ? a1.names : 'nothing'}, then ${a2.names}`);
+    await t.ctx.close();
+  }
+  for (const [w, h, touch] of [[1440, 790, false], [390, 844, true]]) {
+    const t = await open(HOMES.fr, w, h, touch, null, 'Ma tombola');
+    const wheel = () => t.p.evaluate(() => { const r = document.querySelector('.wheel-disc').getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); });
+    const a1 = (await title(t.p)).shown, w1 = await wheel();
+    t.come();
+    await t.awake();
+    await t.p.waitForTimeout(600);
+    const a2 = await title(t.p), w2 = await wheel();
+    ok(a1 === null && a2.shown === 'Ma tombola' && a2.h1 === 'Tirage au sort en ligne' && w1 === w2, `nor the page's title in the place of theirs, and the wheel stays where it is (${w} px)`, `${a1 ?? 'nothing'}, then ${a2.shown}; wheel ${w1} -> ${w2}`);
     await t.ctx.close();
   }
 }
@@ -872,9 +1185,40 @@ if (only.includes('words')) {
         for (const m of await misfits(p, root)) bad.push(`${lang} ${w} ${what}: ${m}`);
       }
     };
-    const PANEL = '.home-ws > .ws-panel, .ws-corners, .ws-acts-mobile, .ws-launch-mobile';
+    const PANEL = '.home-ws > .ws-panel, .ws-corners, .ws-acts-mobile, .ws-launch-mobile, .stage-title, .home-wheels';
     await look('list', PANEL);
+    // a name changed, one taken off, a title written: what the panel says then
+    await clickLine(p, 1);
+    await p.keyboard.type('Zoé');
+    await p.waitForTimeout(150);
+    await look('names and examples', PANEL);
+    await p.click('.pn-off');
+    await p.waitForTimeout(150);
+    await look('a name taken off', PANEL);
+    await p.click('.pn-toast:visible button');
+    await p.waitForTimeout(150);
+    await p.click('.st-title');
+    await p.waitForTimeout(150);
+    await look('the title being written', '.stage-title');
+    await p.keyboard.type('Tombola 2026');
+    await p.keyboard.press('Enter');
     await view(p, 'options');
+    // two wheels, then the look
+    await p.click('[aria-labelledby="home-wheels-label"] button:last-child');
+    await p.waitForTimeout(400);
+    await look('options, two wheels', PANEL);
+    await view(p, 'list');
+    await look('list, two wheels', PANEL);
+    await view(p, 'options');
+    await p.click('[aria-labelledby="home-wheels-label"] button:first-child');
+    await p.waitForTimeout(300);
+    await p.click('#home-look');
+    await p.waitForTimeout(350);
+    for (const n of [1, 2, 3]) { await p.click(`.cz-tabs button:nth-child(${n})`); await p.waitForTimeout(120); await look(`the look, ${n}`, '.cz'); }
+    await p.click('.cz-done');
+    await p.waitForTimeout(250);
+    await p.click('.pn-home');
+    await p.waitForTimeout(300);
     await look('options', PANEL);
     await p.click('[aria-labelledby="home-anim-label"] [role="radio"]:nth-child(2)');
     await p.click('.pn-options .pn-switch');

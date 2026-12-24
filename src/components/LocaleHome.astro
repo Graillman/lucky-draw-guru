@@ -7,6 +7,7 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
 import FairTest from '@/components/FairTest';
+import { titleEm } from '@/lib/titleWidth';
 import { LANG_META, HOME_ALTERNATES, type ExtraLang } from '@/i18n/langs';
 import { LOCALE_PAGES } from '@/i18n/pages';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -67,7 +68,7 @@ const FREE_TAG: Record<string, string> = {
   <div class="stage-band">
     <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
       <h1 class="home-h1">
-        <span class="home-h1-main">{p.h1}</span>
+        <span class="home-h1-main" style={`--h1-em:${titleEm(p.h1)}`}>{p.h1}</span>
         <span class="home-free" aria-hidden="true">{FREE_TAG[lang] ?? 'Free'}</span>
         <span class="home-h1-sub">{p.sub}</span>
       </h1>

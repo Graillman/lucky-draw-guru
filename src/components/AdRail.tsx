@@ -29,18 +29,21 @@ const GIVE_UP_MS = 9000;
 
 type State = "off" | "asked" | "filled" | "demo";
 
-export default function AdRail({ lang }: { lang: string }) {
+/** `ready`: the column is there to be filled (false: the tool has not woken yet, or several wheels stand in its place). */
+export default function AdRail({ lang, ready = true }: { lang: string; ready?: boolean }) {
   const [state, setState] = useState<State>("off");
+  const asked = useRef(false);
   const insRef = useRef<HTMLModElement>(null);
   const demoRef = useRef<HTMLDivElement>(null);
   const word = AD_WORD[lang] ?? AD_WORD.en;
 
   // Asked for once, and only where the column is drawn.
   useEffect(() => {
-    if (!window.matchMedia?.("(min-width: 1180px) and (min-height: 600px)").matches) return;
+    if (!ready || asked.current || !window.matchMedia?.("(min-width: 1180px) and (min-height: 600px)").matches) return;
+    asked.current = true;
     if (isDemo()) { setState("demo"); return; }
     if (AD_SLOTS.rail) setState("asked");
-  }, []);
+  }, [ready]);
 
   // The preview says which format this window gets.
   useEffect(() => {

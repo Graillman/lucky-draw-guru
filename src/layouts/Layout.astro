@@ -268,13 +268,15 @@ const isProd = import.meta.env.PROD;
       <!-- The home is written with the example list in its tool, so that the page is whole at
            once. Whoever has a list of their own on this device, or opens a shared wheel, is not
            shown those names: they stay hidden (styles/home-stage.css) until the tool has read
-           the right list (components/HomepageIsland.tsx). -->
+           the right list (components/HomepageIsland.tsx). The same for the title they gave
+           their wheel: the page's own does not flash in its place (components/StageTitle.tsx). -->
       <script is:inline>
         try {
           if (localStorage.getItem('realwheelpicker_participants_v3') ||
             /^\/w\/|[?&#](w|wheel|entries)=/.test(location.pathname + location.search + location.hash)) {
             document.documentElement.setAttribute('data-own', '');
           }
+          if (localStorage.getItem('rwp:title:home')) document.documentElement.setAttribute('data-own-title', '');
         } catch (e) {}
       </script>
     )}
@@ -288,12 +290,14 @@ const isProd = import.meta.env.PROD;
            scrollbars of a Mac or a phone), so that full-width blocks span the
            visible width and the wheel sits exactly on the window's centre line
            (see .ws-bleed). The gutter is kept from the first layout
-           (scrollbar-gutter), so the value is right before the first paint. -->
+           (scrollbar-gutter), so the value is right before the first paint.
+           (While a phone is being turned, something is too wide for a moment and
+           the window says it is wider than the page: no scrollbar is 40 px wide.) -->
       <script is:inline>
         (function () {
           var root = document.documentElement;
           root.style.scrollbarGutter = 'stable';
-          function set() { root.style.setProperty('--sbw', Math.max(0, window.innerWidth - root.clientWidth) + 'px'); }
+          function set() { var w = window.innerWidth - root.clientWidth; root.style.setProperty('--sbw', (w > 0 && w < 40 ? w : 0) + 'px'); }
           set();
           window.addEventListener('resize', set);
         })();

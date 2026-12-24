@@ -122,6 +122,7 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 .bar-link { border-radius: 999px; }
+.bar-link:not([href]) { cursor: default; }
 .bar-more { flex: none; padding-inline: 12px 8px; color: hsl(var(--foreground)); }
 .bar-link:hover,
 .bar-more:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
