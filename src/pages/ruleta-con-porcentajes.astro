@@ -3,53 +3,59 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import WeightedPickerProIsland from '@/components/WeightedPickerProIsland';
+import { LOOK } from '@/components/weighted/looks';
 import Bands from '@/components/bands/Bands.astro';
 import BandSteps from '@/components/bands/BandSteps.astro';
-import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
+import BandWheels from '@/components/bands/BandWheels.astro';
+import BandOdds from '@/components/bands/BandOdds.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 // The tool's own stylesheet (the island imports it too): named here so that it
 // comes after the layout's stylesheets.
 import '@/styles/workspace.css';
 import '@/styles/weighted.css';
+import '@/styles/weighted-looks.css';
 
 // Same tool and same cluster as /tirage-au-sort-pondere (FR) and
 // /weighted-random-picker (EN), written for this language.
-const title = "Ruleta con porcentajes: sorteo ponderado online gratis";
-const description = "Crea una ruleta con un porcentaje para cada opción, gírala y comprueba la equidad con 10.000 tiradas simuladas. Gratis y sin registro.";
+const title = "Ruleta aleatoria con porcentajes y probabilidades ajustables";
+const description = "Crea tu ruleta personalizada con porcentajes: pon la probabilidad de cada opción (50 %, 30 %, 0,5 %…), gira y compruébala con 10.000 tiradas. Gratis y online.";
 
 const STEPS = [
   { title: "Escribe las opciones", text: "Una por fila: «Añadir» crea una nueva. Con «Importar / exportar» pegas una lista desde Excel o Google Sheets." },
   { title: "Pon un porcentaje a cada una", text: "Si el total no suma 100 %, la ruleta reparte en proporción. También puedes pulsar «Ajustar a 100 %»." },
-  { title: "Gira la ruleta", text: "Elige cuántos ganadores quieres y haz clic en el centro de la ruleta o en «Girar la ruleta». Con varios ganadores, nadie sale dos veces. La ruleta oculta las probabilidades al principio: «Mostrar probabilidades», debajo de la ruleta, las dibuja." },
+  { title: "Gira la ruleta", text: "Elige cuántos ganadores quieres y haz clic en el centro de la ruleta o en «Girar la ruleta». Con varios ganadores nadie sale dos veces, y la ruleta oculta las probabilidades al principio: «Mostrar probabilidades», debajo de la ruleta, las dibuja." },
 ];
-const FACTS = [
-  { title: "Un 30 % es un 30 %", text: "Una opción con un 30 % gana, de media, 30 tiradas de cada 100. Cada tirada es independiente: la misma opción puede salir dos veces seguidas." },
-  { title: "Porcentajes, también desde papeletas", text: "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y la lista lo convierte en porcentajes con las mismas probabilidades." },
-  { title: "El azar viene de tu navegador", text: "El ganador se elige con crypto.getRandomValues(), el generador criptográfico del navegador, y no con una fórmula previsible." },
-  { title: "Tu lista no sale de tu equipo", text: "Se guarda en tu navegador. Solo se comparte si envías el enlace." },
+// Under the table, folded.
+const HOW = [
+  "Cada tirada es independiente: la misma opción puede salir dos veces seguidas.",
+  "¿Cuentas papeletas (1, 2, 5…)? Pega «Ana, 2», o escribe 2 y pulsa «Ajustar a 100 %»: quien tiene 2 tiene el doble de probabilidad que quien tiene 1, y las papeletas se convierten en porcentajes con las mismas proporciones. Más papeletas dan más probabilidad, nunca la certeza.",
+  "El ganador se elige con <code>crypto.getRandomValues()</code>, el generador criptográfico del navegador, y no con una fórmula previsible.",
+  "Tu lista se guarda en tu navegador y solo se comparte si envías el enlace.",
 ];
-const EXAMPLES = [
-  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %." },
-  { title: "Sorteo con varias papeletas", text: "¿Tres papeletas? Escribe 3. ¿Una? Escribe 1. Luego «Ajustar a 100 %» convierte las papeletas en porcentajes con las mismas proporciones. Más papeletas dan más probabilidad, nunca la certeza." },
-  { title: "Reparto de tareas", text: "Quien hizo la tarea la semana pasada recibe un porcentaje menor." },
-  { title: "Juegos y retos", text: "Retos fáciles a menudo, retos difíciles de vez en cuando." },
-  { title: "Cena de Navidad de la empresa", text: "Detalle sorpresa: 75 %. Vale de compra: 20 %. Cesta de Navidad: 4 %. Premio gordo: 1 %." },
-  { title: "Sorteo en Instagram con participaciones extra", text: "¿Una participación extra por compartir o etiquetar? Dale un porcentaje mayor a quien la tenga." },
+// Each example is a wheel ready to load: BandWheels draws it and links to it.
+const LOAD = "Cargar esta ruleta";
+const WHEELS: { title: string; text: string; slices: [string, number][] }[] = [
+  { title: "Ruleta de premios para una tienda", text: "Descuento del 10 %: 60 %. Envío gratis: 25 %. Regalo: 14 %. Premio especial: 1 %.", slices: [["10 % de descuento", 60], ["Envío gratis", 25], ["Regalo", 14], ["Premio especial", 1]] },
+  { title: "Sorteo con varias papeletas", text: "Ana tiene tres papeletas (60 %); Luis y Marta, una cada uno (20 %).", slices: [["Ana (3 papeletas)", 60], ["Luis (1 papeleta)", 20], ["Marta (1 papeleta)", 20]] },
+  { title: "Reparto de tareas", text: "Quien la hizo la semana pasada tiene un 10 %; los demás, un 45 %.", slices: [["Ana", 10], ["Luis", 45], ["Marta", 45]] },
+  { title: "Juegos y retos", text: "Reto fácil: 60 %. Reto medio: 30 %. Reto difícil: 10 %.", slices: [["Reto fácil", 60], ["Reto medio", 30], ["Reto difícil", 10]] },
+  { title: "Cena de Navidad de la empresa", text: "Detalle sorpresa: 75 %. Vale de compra: 20 %. Cesta de Navidad: 4 %. Premio gordo: 1 %.", slices: [["Detalle sorpresa", 75], ["Vale de compra", 20], ["Cesta de Navidad", 4], ["Premio gordo", 1]] },
+  { title: "Sorteo en Instagram con participaciones extra", text: "Ana comparte y duplica su probabilidad: 40 %. Los demás: 20 %.", slices: [["Ana", 40], ["Luis", 20], ["Marta", 20], ["Pablo", 20]] },
 ];
 
 // Shown on the page and given to search engines: the same questions, the ones
-// people ask most first: can the percentages be hidden, is it fair, a total that
-// is not 100, sharing, several winners, then how to make the wheel.
+// people ask most first: how to make the wheel, can the percentages be hidden, is
+// it fair, a total that is not 100, sharing, several winners.
 const FAQ = [
+  { q: "¿Cómo hago una ruleta con porcentajes?", a: "Escribe una opción por fila, pon al lado su porcentaje (por ejemplo, 50, 30 y 20) y haz clic en el centro de la ruleta: cada opción sale con la probabilidad que le has dado. Si el total no suma 100 %, cada una conserva su proporción. Es gratis y sin registro, y «Mostrar probabilidades», debajo de la ruleta, dibuja cada porción a su tamaño con su porcentaje." },
   { q: "¿Se pueden ocultar los porcentajes en la ruleta?", a: "Sí, y así se abre la ruleta: todas las porciones se dibujan del mismo tamaño y sin porcentaje, para mantener el suspense. El sorteo sigue respetando las probabilidades escritas en la lista, y debajo de la ruleta se indica «Ruleta ponderada: probabilidades ocultas», para que nadie la tome por una ruleta con probabilidades iguales. Activa «Mostrar probabilidades» para dibujar cada porción a su tamaño y abrir el gráfico y el simulador." },
   { q: "¿El resultado puede estar trucado?", a: "No. El ganador sale del generador criptográfico de tu navegador, y el simulador permite comprobar la distribución con 10.000 tiradas." },
   { q: "¿Qué pasa si los porcentajes no suman 100 %?", a: "La ruleta reparte en proporción: con 50 y 25, la primera opción tiene el doble de probabilidad que la segunda. El botón «Ajustar a 100 %» corrige los números por ti." },
   { q: "¿Puedo compartir mi ruleta?", a: "Sí: el botón «Compartir» copia un enlace con las opciones y los porcentajes. Quien lo abra verá la misma ruleta." },
   { q: "¿Puedo sortear varios ganadores?", a: "Sí. Elige el número de ganadores: salen sin repetir, y cada tirada respeta las probabilidades de las opciones que quedan." },
   { q: "¿Qué es una ruleta ponderada o ruleta de probabilidades?", a: "Es una ruleta en la que cada opción tiene su propia probabilidad, en lugar de la misma para todas. Aquí la escribes como porcentaje: con Ana al 75 % y Luis al 25 %, Ana gana de media tres tiradas de cada cuatro, mientras que en una ruleta normal cada uno tendría un 50 %. Sirve para rifas en las que alguien tiene más papeletas, ruletas de premios con un premio gordo poco probable o sorteos con participaciones extra." },
-  { q: "¿Cómo hago una ruleta con porcentajes?", a: "Escribe las opciones, pon un porcentaje al lado de cada una y gira: cada opción sale con la probabilidad que le has dado. Para ver los porcentajes en la ruleta, con cada porción a su tamaño, activa «Mostrar probabilidades» debajo de la ruleta." },
   { q: "¿Puedo limitar cuántas unidades hay de cada premio?", a: "Sí. En «Más opciones», activa «Cantidades limitadas» y escribe cuántas unidades tienes de cada premio (una casilla vacía no se agota nunca). Cada vez que sale un premio, se descuenta una unidad; al llegar a cero, la porción desaparece de la ruleta y se queda en la lista marcada como «Agotado». Las porciones restantes mantienen sus proporciones: con 10 %, 45 % y 45 %, cuando se agota el premio del 10 %, los otros dos pasan al 50 % cada uno. Sortear varios ganadores a la vez equivale a girar la ruleta otras tantas veces: un mismo premio puede salir más de una vez mientras queden unidades. Cuando se acaban todos, «Reponer las cantidades» devuelve las cantidades iniciales. Las existencias se guardan en tu navegador y el enlace para compartir lleva las cantidades iniciales: ideal para la ruleta de premios de una tienda, una feria o un mercadillo navideño." },
 ];
 
@@ -105,7 +111,7 @@ const jsonLd = {
     { hreflang: 'x-default', href: 'https://realwheelpicker.com/weighted-random-picker' },
   ]}
 >
-  <div class="min-h-screen scene-lab">
+  <div class="min-h-screen scene-lab" data-look={LOOK.id}>
     <HeaderIsland client:load lang="es" />
 
     <main class="max-w-6xl mx-auto px-4 pt-3 md:pt-4 pb-6">
@@ -118,30 +124,33 @@ const jsonLd = {
 
         <section class="page-hero">
           <h1>Ruleta con porcentajes</h1>
-          <p>Da a cada opción su porcentaje y gira la ruleta: cada una sale exactamente con la probabilidad que le has dado. Gratis y sin registro.</p>
+          <p>Una ruleta aleatoria con probabilidades ajustables: da a cada opción su porcentaje y gira. Cada una sale exactamente con la probabilidad que le has dado. Gratis y sin registro.</p>
         </section>
 
         <WeightedPickerProIsland client:load lang="es" percent />
 
-        <p class="text-center text-xs text-muted-foreground max-w-2xl mx-auto">El sorteo respeta las probabilidades escritas en la lista, las muestre o no la ruleta. Se hace en tu navegador, con su generador criptográfico; activa «Mostrar probabilidades» para verlas en la ruleta y repetir 10.000 sorteos.</p>
+        <p class="text-center text-xs text-muted-foreground max-w-lg mx-auto text-balance">El sorteo respeta las probabilidades escritas en la lista, las muestre o no la ruleta. Se hace en tu navegador, con su generador criptográfico; activa «Mostrar probabilidades» para verlas en la ruleta y repetir 10.000 sorteos.</p>
       </div>
 
       <Bands>
         <BandSteps title="Cómo hacer una ruleta con porcentajes" steps={STEPS} />
-        <BandFacts
-          title="Cómo funcionan los porcentajes"
-          lede="Lo que hace la ruleta con los números que escribes."
-          layout="list"
-          tint="blue"
-          items={FACTS}
+        <BandWheels title="Ejemplos de ruletas con porcentajes" lede="Seis ruletas personalizables: cárgalas con un clic y cámbialas a tu gusto." tint="blue" cta={LOAD} wheels={WHEELS} />
+        <BandOdds
+          id="tabla"
+          title={"Cómo funcionan los porcentajes"}
+          lede={"Una opción con un 30 % gana, de media, 30 tiradas de cada 100. En la ruleta, un 1 % de probabilidad es una porción de 3,6° de los 360°."}
+          caption={"¿Qué porción corresponde a cada porcentaje?"}
+          head={["Porcentaje", "Porción", "De media", "Al menos una vez en 10 tiradas"]}
+          oneIn="1 de cada {n}"
+          more={HOW}
+          lang="es"
         />
-        <BandFacts title="Ejemplos de ruletas con porcentajes" items={EXAMPLES} />
         <BandText
           id="method"
           title="Comprueba tú mismo que es justa"
           tint="jade"
           paragraphs={[
-            "Activa «Mostrar probabilidades» debajo de la ruleta, abre la vista Simulador y lanza 10.000 sorteos: el simulador compara, opción por opción, cuántas veces ha salido con lo esperado y calcula una prueba de chi cuadrado. Si los porcentajes estuvieran trucados, se vería.",
+            "Activa «Mostrar probabilidades» debajo de la ruleta, abre la vista Simulador y lanza 10.000 sorteos. El simulador compara, opción por opción, cuántas veces ha salido con lo esperado y calcula una prueba de chi cuadrado. Si los porcentajes estuvieran trucados, se vería.",
           ]}
         />
         <BandText

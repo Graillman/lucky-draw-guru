@@ -1,0 +1,61 @@
+---
+// How percentages work, with the table that shows it: what each one is worth on
+// the wheel (the slice it takes, drawn, and its angle), how often it comes up on
+// average, and how likely it is to be seen at least once in ten spins. Every
+// number of the table is worked out here. The rest of the text (`more`) folds
+// under it, behind "Read more".
+import { bandClasses, type Tint } from "./bandClasses";
+import { bandWords } from "./bandWords";
+interface Props {
+  title: string;
+  lede: string;
+  /** What the table answers, for those who do not see it. */
+  caption: string;
+  /** The four columns: percentage, slice, on average, at least once in 10 spins. */
+  head: [string, string, string, string];
+  /** "1 in {n}". */
+  oneIn: string;
+  /** Paragraphs under the table, folded (simple inline HTML). */
+  more?: string[];
+  lang: string;
+  tint?: Tint;
+  id?: string;
+}
+const { title, lede, caption, head, oneIn, more = [], lang, tint, id } = Astro.props;
+const words = bandWords(lang, Astro.url);
+const ROWS = [50, 25, 10, 5, 1, 0.5];
+const SPINS = 10;
+const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+const pct = (share: number, digits = 1) => new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: digits }).format(share);
+const seen = (p: number) => 1 - (1 - p / 100) ** SPINS;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  <p class="band-lede" set:html={lede} />
+  <div class="odds-box">
+    <table class="odds">
+      <caption class="sr-only">{caption}</caption>
+      <thead>
+        <tr>{head.map((h) => <th scope="col">{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {ROWS.map((p) => (
+          <tr>
+            <th scope="row"><i style={`--p:${p}%`} aria-hidden="true"></i>{pct(p / 100)}</th>
+            <td>{num.format(p * 3.6)}°</td>
+            <td>{oneIn.replace("{n}", num.format(100 / p))}</td>
+            <td>{pct(seen(p), seen(p) > 0.99 ? 1 : 0)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {more.length > 0 && (
+    <div class="band-prose has-more">
+      <details class="band-more">
+        <summary>{words.more}</summary>
+        {more.map((p) => <p set:html={p} />)}
+      </details>
+    </div>
+  )}
+</section>

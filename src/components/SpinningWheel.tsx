@@ -7,6 +7,7 @@ import { spinShortcutLabel } from "@/hooks/useSpinShortcut";
 import { SPIN_INVITE, type SpinInvite } from "@/i18n/spinInvite";
 import { weighWords } from "@/i18n/weighWords";
 import type { CardWheel } from "@/lib/shareCard";
+import { onTwoLines, type Rows } from "@/lib/twoLines";
 
 // Label of the hub button, per interface language (kept short: the hub is small).
 const HUB_TEXT: Record<string, [string, string, string]> = {
@@ -342,7 +343,7 @@ interface SpinningWheelProps {
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
 export type WheelSlice = Readonly<Segment>;
 /** The wheel's measures a skin draws with, in CSS pixels (`scale` = size / 480). */
-export interface WheelGeometry { sz: number; center: number; radius: number; faceR: number; scale: number }
+export interface WheelGeometry { sz: number; center: number; radius: number; faceR: number; scale: number; rimW: number; percent: boolean }
 /**
  * A skin paints on the wheel's face, in the bitmaps the wheel is drawn from:
  * it turns with the wheel and costs nothing per frame. A wheel without a skin
@@ -357,6 +358,24 @@ export interface WheelSkin {
   divider?: { color: string; width: number };
   /** Ink of the names, on dark and on light slices. */
   ink?: { onDark: string; onLight: string };
+  /** A soft shade (or light) under the letters, on dark and on light slices: `y` and `blur` in px on a 480 px wheel. */
+  halo?: { onDark: string; onLight: string; blur: number; y?: number };
+  /** The face of the names, in place of the wheel's own (the device's fonts need no download); `chance`: the weight of the odds. With a face of its own, a wheel that shows its odds letters its slices on two lines when they gain by it (lib/twoLines.ts). */
+  font?: { family: string; weight: number; chance?: number };
+  /** The largest a name is written, as a share of the face's radius (0.19 without it). */
+  labelMax?: number;
+  /** The face is flush with its rim: no shade along the edge. */
+  flat?: boolean;
+  /** Width of the rim on a 480 px wheel (12 without it). */
+  rimWidth?: number;
+  /** Room kept between the rim and the names, on a 480 px wheel (12 without it): a border painted along the rim. */
+  labelInset?: number;
+  /**
+   * The rim, its pins and what lies over the lines between slices, in place of
+   * the dark wood and the brass. `pins`: their centres (x, y, x, y…), one per
+   * slice boundary. `g.percent`: the wheel shows its odds.
+   */
+  paintRim?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, slices: readonly WheelSlice[], g: WheelGeometry, pins: readonly number[]) => void;
 }
 
 /** Motifs printed on a slice: polka dots, candy stripes, little stars, snowflakes. */
@@ -607,7 +626,7 @@ interface Look {
 }
 
 /** The lettering of one slice (an empty text: none). */
-interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number }
+interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve?: number; rows?: Rows }
 
 /**
  * Past this many slices, a slice too thin to hold readable lettering stays
@@ -620,6 +639,8 @@ const CROWDED = 300;
 /** The smallest lettering of a name too long for its slice, in CSS px: below
  *  it the name is cut and ends with "…" instead of shrinking to dust. */
 const READABLE_PX = 12;
+/** In a skin's own face, a name is written whole down to this size rather than cut. */
+const LEAST_PX = 11;
 
 // The chance of a slice in the page's language ("25 %", "2,5 %"), one
 // formatter per language and precision.
@@ -638,20 +659,25 @@ function formatShare(share: number): string {
   return format ? format.format(share) : `${Math.round(share * 1000) / 10}%`;
 }
 
+/** The face of the names at a size: the skin's, or the wheel's own. */
+function labelFace(skin: WheelSkin | undefined, px: number, weight = skin?.font?.weight ?? LABEL_WEIGHT): string {
+  return `${weight} ${px}px ${skin?.font?.family ?? LABEL_FONT}`;
+}
+
 /** Words, size and ink of every slice's name (and chance), measured once per list. */
 function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
   const { faceR, scale, sz } = look;
   // Lettering runs from the hub to the rim, so the name under the flapper
   // (3 o'clock) reads level, left to right, as on a real prize wheel.
-  const rOut = faceR - Math.round(12 * scale);
+  const rOut = faceR - Math.round((look.skin?.labelInset ?? 12) * scale);
   const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
   const minFs = Math.max(7, 9 * scale);
   const readable = Math.max(READABLE_PX, minFs);
   const crowded = segs.length > CROWDED;
   // The shortest a name is ever cut to: a wide letter and "…".
-  ctx.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
+  ctx.font = labelFace(look.skin, 100);
   const cutUnit = Math.max(1, ctx.measureText('W…').width) / 100;
-  return segs.map((segment) => {
+  const labels = segs.map((segment): SliceLabel => {
     const segAngle = segment.endAngle - segment.startAngle;
     const dark = needsDarkText(segment.color);
     // Weighted wheels: the chance sits at the rim, the name just inside it.
@@ -662,7 +688,7 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
       pfs = Math.floor(Math.min(faceR * 0.085, 2 * rOut * Math.tan(Math.min(segAngle, 1.2) / 2) * 0.62));
       if (pfs >= minFs) {
         pct = formatShare(segAngle / (Math.PI * 2));
-        ctx.font = `${LABEL_WEIGHT} ${pfs}px ${LABEL_FONT}`;
+        ctx.font = labelFace(look.skin, pfs);
         reserve = ctx.measureText(pct).width + pfs * 0.55;
       }
     }
@@ -673,9 +699,14 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
     }
     let unit = 1;
     const fit = (t: string) => {
-      ctx.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
+      ctx.font = labelFace(look.skin, 100);
       unit = Math.max(1, ctx.measureText(t).width) / 100; // text width per px of font size
-      let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
+      let fs = Math.min(faceR * (look.skin?.labelMax ?? 0.19), (rOut - reserve - rMin) / unit);
+      if (look.skin?.font && segAngle < Math.PI) {
+        // (the size at which the test below is just met, without its steps)
+        const k = 1.72 * Math.tan(segAngle / 2);
+        return Math.min(fs, (k * (rOut - reserve)) / (0.92 + k * unit));
+      }
       for (let k = 0; k < 10; k++) {
         const rIn = rOut - reserve - unit * fs;
         const room = segAngle >= Math.PI ? Infinity : 2 * rIn * Math.tan(segAngle / 2) * 0.86;
@@ -687,7 +718,15 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
     const base = segment.pseudo.trim();
     let text = base;
     let fs = fit(text);
-    if (fs < readable && (rOut - reserve - rMin) / unit < readable) {
+    // A name is never lettered smaller than its own chance while the chance
+    // can give it room: the two end close to one size.
+    for (let k = 0; pct && k < 4 && fs < pfs && pfs > readable; k++) {
+      pfs = Math.max(readable, Math.floor((fs + pfs) / 2));
+      ctx.font = labelFace(look.skin, pfs);
+      reserve = ctx.measureText(pct).width + pfs * 0.55;
+      fs = fit(text);
+    }
+    if (fs < readable && (rOut - reserve - rMin) / unit < (look.skin?.font ? LEAST_PX : readable)) {
       // Too long to be read whole, on a slice wide enough for readable
       // lettering: as many characters as fit at that size, then "…".
       const chars = graphemes(base);
@@ -715,6 +754,18 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
       }
     }
     return { text, fs: Math.max(6, Math.floor(fs)), dark, pct, pfs, reserve };
+  });
+  if (!look.percent || !look.skin?.font || crowded) return labels;
+  // The odds shown, in a skin's own face: the chance goes under the name.
+  ctx.font = labelFace(look.skin, 100);
+  return onTwoLines(labels, segs.map((seg) => seg.pseudo.trim()), segs.map((seg) => seg.endAngle - seg.startAngle), {
+    rOut, rMin, readable,
+    largest: faceR * (look.skin.labelMax ?? 0.19),
+    chanceMax: faceR * 0.085,
+    chanceFair: faceR * 0.058,
+    least: LEAST_PX,
+    measure: (t) => Math.max(1, ctx.measureText(t).width) / 100,
+    characters: graphemes,
   });
 }
 
@@ -820,7 +871,7 @@ function drawWinGlow(ctx: Ctx2D, sg: Segment, look: Look, k: number) {
 
 function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Look) {
   const { center, faceR, scale } = look;
-  const rOut = faceR - Math.round(12 * scale);
+  const rOut = faceR - Math.round((look.skin?.labelInset ?? 12) * scale);
   labels.forEach((label, i) => {
     const segment = segs[i];
     if (!segment || !label.text) return;
@@ -828,19 +879,32 @@ function drawLabels(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[], look: Loo
     ctx.save();
     ctx.translate(center, center);
     ctx.rotate(mid);
-    ctx.font = `${LABEL_WEIGHT} ${label.fs}px ${LABEL_FONT}`;
+    ctx.font = labelFace(look.skin, label.fs);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = label.dark ? (look.skin?.ink?.onLight ?? INK) : (look.skin?.ink?.onDark ?? '#fffdf8');
-    ctx.fillText(label.text, rOut - (label.reserve ?? 0), label.fs * 0.06);
+    const halo = look.skin?.halo;
+    if (halo) {
+      ctx.shadowColor = label.dark ? halo.onLight : halo.onDark;
+      ctx.shadowBlur = halo.blur * scale * look.dpr;
+      ctx.shadowOffsetY = (halo.y ?? 0) * scale * look.dpr;
+    }
+    const [up, down] = label.rows ?? [0, 0];
+    ctx.fillText(label.text, rOut - (label.reserve ?? 0), up + label.fs * 0.06);
     if (label.pct && label.pfs) {
-      ctx.font = `${LABEL_WEIGHT} ${label.pfs}px ${LABEL_FONT}`;
-      ctx.globalAlpha = 0.85;
-      ctx.fillText(label.pct, rOut, label.pfs * 0.04);
-      ctx.globalAlpha = 1;
+      // quieter than the name: a lighter weight of the skin's face, or a paler ink
+      const light = look.skin?.font?.chance;
+      ctx.font = labelFace(look.skin, label.pfs, light);
+      if (!light) ctx.globalAlpha = 0.85;
+      ctx.fillText(label.pct, rOut, down + label.pfs * 0.04);
     }
     ctx.restore();
   });
+}
+
+/** The rim is the skin's: only while the visitor has not chosen another one in the settings. */
+function ownRim(look: Look): boolean {
+  return !!look.skin?.paintRim && look.border === 'default';
 }
 
 function pegRadius(look: Look): number {
@@ -903,7 +967,7 @@ function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look
   if (!look.picture) {
     // The face sits a little below the rim: a narrow shade along its edge.
     // (Round, so it looks the same at every angle of the wheel.)
-    if (rimW > 0) {
+    if (rimW > 0 && !look.skin?.flat) {
       const shade = ctx.createRadialGradient(center, center, faceR * 0.9, center, center, faceR);
       shade.addColorStop(0, 'rgba(20,14,6,0)');
       shade.addColorStop(1, 'rgba(20,14,6,0.2)');
@@ -935,7 +999,11 @@ function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look
   }
 
   // Rim with one pin per slice boundary: the flapper clicks on the pins.
-  if (rimW > 0) {
+  if (rimW > 0 && ownRim(look)) {
+    ctx.save();
+    try { look.skin?.paintRim?.(ctx, segs, look, pins); } catch { /* a skin never stops the wheel */ }
+    ctx.restore();
+  } else if (rimW > 0) {
     const ringR = radius - rimW / 2;
     ctx.beginPath();
     ctx.arc(center, center, ringR, 0, Math.PI * 2);
@@ -1096,24 +1164,26 @@ function drawOutline(ctx: Ctx2D, look: Look) {
 interface Surface { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }
 
 // The bitmaps are OffscreenCanvas where the browser has one that letters with
-// the page's fonts (checked once the wheel's typeface has loaded), canvases
-// kept off the page otherwise.
-let offscreenOk: boolean | undefined;
-function offscreenUsable(fontReady: boolean): boolean {
-  if (offscreenOk !== undefined) return offscreenOk;
-  if (typeof OffscreenCanvas === 'undefined') return (offscreenOk = false);
+// the page's fonts (checked once per face, when it has loaded), canvases kept
+// off the page otherwise.
+const offscreenOk = new Map<string, boolean>();
+function offscreenUsable(fontReady: boolean, face: string): boolean {
+  const known = offscreenOk.get(face);
+  if (known !== undefined) return known;
+  if (typeof OffscreenCanvas === 'undefined') return false;
   if (!fontReady) return true; // both draw the fallback face until it has loaded
+  let ok = false;
   try {
     const off = new OffscreenCanvas(4, 4).getContext('2d');
     const page = document.createElement('canvas').getContext('2d');
-    if (!off || !page) return (offscreenOk = false);
-    off.font = page.font = `${LABEL_WEIGHT} 100px ${LABEL_FONT}`;
-    const sample = 'Wheel 2026 Agé';
-    offscreenOk = Math.abs(off.measureText(sample).width - page.measureText(sample).width) < 0.05;
-  } catch {
-    offscreenOk = false;
-  }
-  return offscreenOk;
+    if (off && page) {
+      off.font = page.font = face;
+      const sample = 'Wheel 2026 Agé';
+      ok = Math.abs(off.measureText(sample).width - page.measureText(sample).width) < 0.05;
+    }
+  } catch { /* canvases, then */ }
+  offscreenOk.set(face, ok);
+  return ok;
 }
 
 function isOffscreen(s: Surface): boolean {
@@ -1557,14 +1627,17 @@ export function SpinningWheel({
   }, [participants.length]);
   const dpr = pixelRatio;
   // Redraw once the wheel typeface has loaded: the fallback has other widths.
-  const [fontReady, setFontReady] = useState(false);
+  // (A skin lettered with the device's fonts has nothing to wait for.)
+  const ownFace = !!skin?.font;
+  const [fontReady, setFontReady] = useState(ownFace);
   useEffect(() => {
+    if (ownFace) return;
     let alive = true;
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
     if (!fonts || typeof fonts.load !== 'function') return;
     fonts.load(`${LABEL_WEIGHT} 24px 'RWP Bitter'`).then(() => { if (alive) setFontReady(true); }).catch(() => { /* fallback face */ });
     return () => { alive = false; };
-  }, []);
+  }, [ownFace]);
   // The bitmaps the wheel is drawn from (see buildLayers), made again only
   // when what they show changes, or at rest for the angle.
   const layersRef = useRef<Layers | null>(null);
@@ -1714,7 +1787,7 @@ export function SpinningWheel({
     const useShape = wheelShape !== 'circle';
     // The rim reaches the edge of the round frame; shaped wheels keep a margin for their glow.
     const radius = wheelShape === 'circle' ? sz / 2 - Math.max(2, Math.round(2 * scale)) : sz / 2 - 20;
-    const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(5, Math.round(12 * scale));
+    const rimW = (borderStyle === 'none' || useShape) ? 0 : Math.max(5, Math.round((borderStyle === 'default' && skin?.paintRim && skin.rimWidth || 12) * scale));
     // Center circle (hub) — themed. Not drawn when `showCenterSpin` is on: the
     // React `.btn-spin-center` overlay sits on a clean wheel center.
     const preset = HUB_PRESETS[hubTheme];
@@ -1759,7 +1832,7 @@ export function SpinningWheel({
         const attempt = `${layerKey}|${canvas.width}x${canvas.height}`;
         layers = refusedRef.current === attempt ? null : buildLayers(layers, {
           w: canvas.width, h: canvas.height, key: layerKey, segs, look, img, angle: rotation,
-          keepLabels: sameList, offscreen: offscreenUsable(fontReady), motifs: motifsFor,
+          keepLabels: sameList, offscreen: offscreenUsable(fontReady, labelFace(skin, 100)), motifs: motifsFor,
           namesAlpha: namesAlphaRef.current,
         });
         if (!layers) refusedRef.current = attempt;
@@ -1824,7 +1897,7 @@ export function SpinningWheel({
           if (layers.faceAlpha !== namesAlpha) composeFace(layers, namesAlpha);
           blit(layers.face, turnBy);
         }
-        if (rimW > 0 && borderStyle !== 'white') {
+        if (rimW > 0 && borderStyle !== 'white' && !ownRim(look)) {
           ctx.save();
           toWheel();
           drawGlints(ctx, layers.pins, look, rotation);
@@ -1903,7 +1976,7 @@ export function SpinningWheel({
           ctx.globalAlpha = 1;
         }
         if (hl && flash) drawWinGlow(ctx, flash, look, hl.k);
-        if (rimW > 0 && borderStyle !== 'white') drawGlints(ctx, pins, look, rotation);
+        if (rimW > 0 && borderStyle !== 'white' && !ownRim(look)) drawGlints(ctx, pins, look, rotation);
         ctx.restore();
         if (img) {
           ctx.save();

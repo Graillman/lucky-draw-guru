@@ -113,6 +113,8 @@ interface Props {
    * it is made (styles/home-stage.css, .cz).
    */
   docked?: boolean;
+  /** The colours the first theme stands for on a page that has its own (the percentage wheel). */
+  ownColors?: string[];
 }
 
 function Slider({ label, value, min, max, step = 1, onChange, left, right }: {
@@ -158,7 +160,7 @@ function Toggle({ label, desc, checked, onChange }: {
   );
 }
 
-export function CustomizePanel({ config, onChange, onClose, extra, docked = false }: Props) {
+export function CustomizePanel({ config, onChange, onClose, extra, docked = false, ownColors }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
   const { t, language } = useLanguage();
   const { playTick, playWin, startMusic } = useWheelSound();
@@ -245,8 +247,9 @@ export function CustomizePanel({ config, onChange, onClose, extra, docked = fals
                   {Object.entries(WHEEL_THEMES).map(([key, theme]) => {
                     const selected = config.theme === key;
                     // Mini conic gradient preview
-                    const stops = theme.colors.map((c, i) =>
-                      `${c} ${(i / theme.colors.length * 100).toFixed(1)}% ${((i + 1) / theme.colors.length * 100).toFixed(1)}%`
+                    const colors = (key === DEFAULT_CONFIG.theme && ownColors) || theme.colors;
+                    const stops = colors.map((c, i) =>
+                      `${c} ${(i / colors.length * 100).toFixed(1)}% ${((i + 1) / colors.length * 100).toFixed(1)}%`
                     ).join(", ");
                     return (
                       <button

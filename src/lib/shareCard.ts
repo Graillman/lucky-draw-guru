@@ -14,6 +14,7 @@
 // line, facts and site) are exported: the other cards of the site are drawn
 // with them, in the same house style (lib/yesNoCard.ts, the yes or no
 // verdict; lib/coinCard.ts, the coin).
+import { onTwoLines, type Rows } from "@/lib/twoLines";
 
 export const CARD_W = 1080;
 export const CARD_H = 1350;
@@ -30,6 +31,8 @@ export interface CardWheel {
   rotation?: number;
   /** Each slice also shows its chance at the rim ("25 %"): a weighted wheel with its odds shown. */
   percent?: boolean;
+  /** The sober look (the percentage wheel's: components/weighted/looks): a flat white dial, the device's sans, a plain wall and a plain ticket. */
+  sober?: boolean;
 }
 
 /** One fact of the stub: "Date" and "14 Dec 2026". */
@@ -74,6 +77,8 @@ export interface CardLayout {
   probe: { x: number; y: number };
   /** The colour of the slice under the pointer, and every paint of the wheel. */
   winColor: string;
+  /** The wheel's face has no shade along its rim. */
+  flat?: boolean;
   paints: string[];
   ticket: { x: number; y: number; w: number; h: number };
   texts: CardText[];
@@ -248,20 +253,20 @@ export function star(ctx: Ctx, x: number, y: number, r: number) {
 }
 
 /** The ticket's outline: rounded corners, and a notch on each side where the stub is torn off. */
-export function ticketPath(ctx: Ctx, x: number, y: number, w: number, h: number, cutY: number) {
+export function ticketPath(ctx: Ctx, x: number, y: number, w: number, h: number, cutY: number, notch = NOTCH) {
   const r = RADIUS;
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
   ctx.arcTo(x + w, y, x + w, y + r, r);
-  ctx.lineTo(x + w, cutY - NOTCH);
-  ctx.arc(x + w, cutY, NOTCH, -Math.PI / 2, Math.PI / 2, true);
+  ctx.lineTo(x + w, cutY - notch);
+  ctx.arc(x + w, cutY, notch, -Math.PI / 2, Math.PI / 2, true);
   ctx.lineTo(x + w, y + h - r);
   ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
   ctx.lineTo(x + r, y + h);
   ctx.arcTo(x, y + h, x, y + h - r, r);
-  ctx.lineTo(x, cutY + NOTCH);
-  ctx.arc(x, cutY, NOTCH, Math.PI / 2, -Math.PI / 2, true);
+  ctx.lineTo(x, cutY + notch);
+  ctx.arc(x, cutY, notch, Math.PI / 2, -Math.PI / 2, true);
   ctx.lineTo(x, y + r);
   ctx.arcTo(x, y, x + r, y, r);
   ctx.closePath();
@@ -284,12 +289,18 @@ export function restingAngle(w: CardWheel): number {
   return Math.PI / 2 - kept;
 }
 
-interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve: number }
+interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pfs?: number; reserve: number; rows?: Rows }
+
+/** The face of the names on the slices, the room kept between them and the rim (on a 480 px wheel) and their largest size (a share of the face's radius): the page's (SpinningWheel, WheelSkin). */
+const lettering = (w: CardWheel) => (w.sober
+  ? { face: SANS, weight: 600, inset: 16, largest: 0.15 }
+  : { face: SERIF, weight: 700, inset: 12, largest: 0.19 });
 
 /** Names (and chances) on the slices, fitted as the page's wheel fits them (SpinningWheel's sliceLabels), at the card's size. */
 function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: number, lang: string): SliceLabel[] {
   const scale = D / 480;
-  const rOut = faceR - Math.round(12 * scale);
+  const { face, weight, inset, largest } = lettering(w);
+  const rOut = faceR - Math.round(inset * scale);
   const rMin = Math.max(D * 0.1222 + 12 * scale, faceR * 0.27);
   const minFs = Math.max(7, 9 * scale);
   const readable = Math.max(12, minFs);
@@ -300,9 +311,9 @@ function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: numb
     pctFormat = new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: 0 });
     pctFormat1 = new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: 1 });
   } catch { /* plain numbers below */ }
-  font(ctx, 700, 100, SERIF);
+  font(ctx, weight, 100, face);
   const cutUnit = Math.max(1, width(ctx, "W…")) / 100;
-  return w.slices.map((slice, i) => {
+  const labels = w.slices.map((slice, i): SliceLabel => {
     const seg = slice.endAngle - slice.startAngle;
     const dark = darkText(rgbs[i]);
     let pct: string | undefined;
@@ -314,7 +325,7 @@ function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: numb
         const share = seg / TAU;
         const f = share < 0.1 ? pctFormat1 : pctFormat;
         pct = f ? f.format(share) : `${Math.round(share * 1000) / 10}%`;
-        font(ctx, 700, pfs, SERIF);
+        font(ctx, weight, pfs, face);
         reserve = width(ctx, pct) + pfs * 0.55;
       }
     }
@@ -323,9 +334,13 @@ function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: numb
     }
     let unit = 1;
     const fit = (t: string) => {
-      font(ctx, 700, 100, SERIF);
+      font(ctx, weight, 100, face);
       unit = Math.max(1, width(ctx, t)) / 100;
-      let fs = Math.min(faceR * 0.19, (rOut - reserve - rMin) / unit);
+      let fs = Math.min(faceR * largest, (rOut - reserve - rMin) / unit);
+      if (w.sober && seg < Math.PI) {
+        const k = 1.72 * Math.tan(seg / 2);
+        return Math.min(fs, (k * (rOut - reserve)) / (0.92 + k * unit));
+      }
       for (let k = 0; k < 10; k++) {
         const rIn = rOut - reserve - unit * fs;
         const room = seg >= Math.PI ? Infinity : 2 * rIn * Math.tan(seg / 2) * 0.86;
@@ -361,6 +376,18 @@ function sliceLabels(ctx: Ctx, w: CardWheel, rgbs: RGB[], faceR: number, D: numb
       }
     }
     return { text, fs: Math.max(6, Math.floor(fs)), dark, pct, pfs, reserve };
+  });
+  if (!w.sober || !w.percent || crowded) return labels;
+  // the chance under the name, as on the page (SpinningWheel's sliceLabels)
+  font(ctx, weight, 100, face);
+  return onTwoLines(labels, w.slices.map((s) => s.pseudo.trim()), w.slices.map((s) => s.endAngle - s.startAngle), {
+    rOut, rMin, readable,
+    largest: faceR * largest,
+    chanceMax: faceR * 0.085,
+    chanceFair: faceR * 0.058,
+    least: minFs,
+    measure: (t) => Math.max(1, width(ctx, t)) / 100,
+    characters: (t) => graphemes(t, lang),
   });
 }
 
@@ -568,19 +595,19 @@ export function drawWheel(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: n
 interface Line { text: string; size: number; weight: number; family: string; color: string; lead: number; role: string }
 
 /** The winner's name: as large as it fits on one line, else on two or three. */
-function nameLines(ctx: Ctx, name: string, max: number, budget: number, lang: string): Line[] {
-  const make = (text: string, size: number): Line => ({ text, size, weight: 800, family: SERIF, color: INK, lead: size * 1.1, role: "name" });
-  font(ctx, 800, 100, SERIF);
+function nameLines(ctx: Ctx, name: string, max: number, budget: number, lang: string, face = SERIF, weight = 800): Line[] {
+  const make = (text: string, size: number): Line => ({ text, size, weight, family: face, color: INK, lead: size * 1.1, role: "name" });
+  font(ctx, weight, 100, face);
   const one = (max / Math.max(1, width(ctx, name))) * 100;
   const big = Math.min(176, one, budget / 1.1);
   if (big >= 92) return [make(name, big)];
   for (let size = Math.min(124, budget / 2.2); size >= 52; size *= 0.94) {
-    font(ctx, 800, size, SERIF);
+    font(ctx, weight, size, face);
     const lines = wrap(ctx, name, max, lang);
     if (lines.length <= 3 && lines.length * size * 1.1 <= budget) return lines.map((l) => make(l, size));
   }
   const size = 52;
-  font(ctx, 800, size, SERIF);
+  font(ctx, weight, size, face);
   const lines = clampLines(ctx, wrap(ctx, name, max, lang), Math.max(1, Math.min(3, Math.floor(budget / (size * 1.1)))), max, lang);
   return lines.map((l) => make(l, size));
 }
@@ -588,7 +615,7 @@ function nameLines(ctx: Ctx, name: string, max: number, budget: number, lang: st
 /** Numbered names (winners, backups, a ranking), in one or two columns, as large as the room allows. */
 interface ListBlock { label?: string; start: number; names: string[] }
 interface ListLayout { size: number; cols: number; rows: { label?: string; items: { num: string; name: string }[] }[]; height: number }
-function listLayout(ctx: Ctx, blocks: ListBlock[], max: number, budget: number, lang: string): ListLayout {
+function listLayout(ctx: Ctx, blocks: ListBlock[], max: number, budget: number, lang: string, face = SERIF): ListLayout {
   const total = blocks.reduce((n, b) => n + b.names.length, 0);
   const tryLayout = (size: number, cols: number, keep: number): ListLayout | null => {
     const gap = 40;
@@ -602,7 +629,7 @@ function listLayout(ctx: Ctx, blocks: ListBlock[], max: number, budget: number, 
       if (left <= 0) break;
       const names = b.names.slice(0, left);
       left -= names.length;
-      font(ctx, 700, size, SERIF);
+      font(ctx, 700, size, face);
       const items = names.map((name, k) => {
         const num = `${b.start + k}.`;
         const numW = width(ctx, `${num} `);
@@ -832,6 +859,150 @@ export function drawSite(ctx: Ctx, site: string, t: TicketBox, cx: number, put: 
   put(site, markX + mr + 14, siteY + 1, 28, "site");
 }
 
+// ── The sober card (the percentage wheel) ───────────────────────────────────
+const SOBER_WALL = "#f4f4f7";
+const SOBER_INK = "#1d1d1f";
+const SOBER_LINE = "#dcdce2";
+const SOBER_BANNER_H = 88;
+
+/** The dial at (cx, cy), radius R: the wheel of the percentage page (components/weighted/looks/sobre.ts), at the card's size. */
+function drawDial(ctx: Ctx, w: CardWheel, rgbs: RGB[], cx: number, cy: number, R: number, rotation: number, lang: string, rtl: boolean, texts: CardText[]) {
+  const D = R * 2;
+  const scale = D / 480;
+  const rimW = Math.round(17 * scale);
+  const faceR = R - rimW;
+  const n = w.slices.length;
+  const { face, weight, inset } = lettering(w);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.strokeStyle = SOBER_LINE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  w.slices.forEach((s) => {
+    ctx.beginPath();
+    if (s.endAngle - s.startAngle >= TAU - 1e-9) ctx.arc(0, 0, faceR, 0, TAU);
+    else {
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, faceR, s.startAngle - Math.PI / 2, s.endAngle - Math.PI / 2);
+      ctx.closePath();
+    }
+    ctx.fillStyle = s.color;
+    ctx.fill();
+  });
+  // the line of air between two slices
+  if (n > 1) {
+    ctx.beginPath();
+    w.slices.forEach((s) => {
+      const a = s.startAngle - Math.PI / 2;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * (faceR + 2), Math.sin(a) * (faceR + 2));
+    });
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = Math.max(1, (n > 40 ? 1 : 3) * scale);
+    ctx.stroke();
+  }
+  // odds shown: a hundred marks, one per percent
+  if (w.percent) {
+    for (let k = 0; k < 100; k++) {
+      const ten = k % 10 === 0;
+      const a = (k / 100) * TAU - Math.PI / 2;
+      const r1 = faceR + rimW * (ten ? 0.82 : k % 5 === 0 ? 0.68 : 0.55);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (faceR + rimW * 0.26), Math.sin(a) * (faceR + rimW * 0.26));
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.strokeStyle = ten ? "#73737d" : "#85858f";
+      ctx.lineWidth = (ten ? 2.1 : 1.25) * scale;
+      ctx.stroke();
+    }
+  }
+  const labels = sliceLabels(ctx, w, rgbs, faceR, D, lang);
+  const rOut = faceR - Math.round(inset * scale);
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.direction = rtl ? "rtl" : "ltr";
+  labels.forEach((label, i) => {
+    const s = w.slices[i];
+    if (!label.text) return;
+    const mid = (s.startAngle + s.endAngle) / 2 - Math.PI / 2;
+    ctx.save();
+    ctx.rotate(mid);
+    font(ctx, weight, label.fs, face);
+    ctx.fillStyle = label.dark ? SOBER_INK : PAPER;
+    const [up, down] = label.rows ?? [0, 0];
+    ctx.fillText(label.text, rOut - label.reserve, up + label.fs * 0.06);
+    if (i === w.index) {
+      const a = mid + rotation;
+      const x = cx + Math.cos(a) * (rOut - label.reserve);
+      const y = cy + Math.sin(a) * (rOut - label.reserve);
+      texts.push({ text: label.text, x, y, size: label.fs, role: "slice", box: [x, y, x, y], color: String(ctx.fillStyle) });
+    }
+    if (label.pct && label.pfs) {
+      font(ctx, 500, label.pfs, face);
+      ctx.fillText(label.pct, rOut, down + label.pfs * 0.04);
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // the hub, and the pointer: a drop of ink whose tip reaches the slices
+  // (SpinningWheel's SVG, viewBox 64 x 40, 9.6 % of the wheel wide, 4.5 % past its edge)
+  ctx.beginPath();
+  ctx.arc(cx, cy, D * 0.112, 0, TAU);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  const u = (D * 0.096) / 64;
+  const fx = cx + R + D * 0.045 - 64 * u;
+  ctx.save();
+  ctx.translate(fx, cy - 20 * u);
+  ctx.scale(u, u);
+  ctx.beginPath();
+  ctx.moveTo(2, 20);
+  ctx.lineTo(42, 6.5);
+  ctx.quadraticCurveTo(60, 6, 60, 20);
+  ctx.quadraticCurveTo(60, 34, 42, 33.5);
+  ctx.closePath();
+  ctx.fillStyle = SOBER_INK;
+  ctx.fill();
+  ctx.restore();
+
+  const tipX = fx + 2 * u;
+  return { faceR, tip: { x: tipX, y: cy }, probe: { x: cx + rOut + 0.45 * (tipX - cx - rOut), y: cy } };
+}
+
+/** The ticket, plain: white, a hairline round it, the winner's colour along the top with its word, a hairline over the facts. */
+function drawSoberTicket(ctx: Ctx, t: TicketBox, bar: string, ink: string, banner: string, cx: number, put: Put) {
+  ctx.save();
+  ctx.shadowColor = "rgba(20,20,30,0.16)";
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 18;
+  ticketPath(ctx, t.x, t.y, t.w, t.h, t.cutY, 0);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ticketPath(ctx, t.x, t.y, t.w, t.h, t.cutY, 0);
+  ctx.clip();
+  ctx.fillStyle = bar;
+  ctx.fillRect(t.x, t.y, t.w, SOBER_BANNER_H);
+  ctx.fillStyle = "#e3e3e8";
+  ctx.fillRect(t.x + PAD, t.cutY - 1, t.w - 2 * PAD, 2);
+  ctx.restore();
+  let size = 40;
+  font(ctx, 600, size, SANS);
+  while (width(ctx, banner) > t.w - 2 * PAD && size > 24) font(ctx, 600, (size -= 2), SANS);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = ink;
+  put(banner, cx, t.y + SOBER_BANNER_H / 2 + 2, size, "banner");
+}
+
 // ── The card ────────────────────────────────────────────────────────────────
 /** Draws the card on `canvas` (resized to 1080 x 1350). The fonts must be loaded first (CARD_FONTS). */
 export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardLayout | null {
@@ -841,6 +1012,10 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   if (!ctx) return null;
   const { lang } = card;
   const rtl = !!card.rtl;
+  // (the percentage wheel's card: the same measures, its own look)
+  const sober = !!card.wheel.sober;
+  const face = sober ? SANS : SERIF;
+  const bannerH = sober ? SOBER_BANNER_H : BANNER_H;
   const texts: CardText[] = [];
   const put = textRecorder(ctx, texts);
 
@@ -849,7 +1024,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   const inner = TICKET_W - 2 * PAD;
   const maxTicket = CARD_H - BOTTOM - (TOP + R_MIN * (1 + CLEAR) + 30);
   const stubH = STUB_H;
-  const fixed = BANNER_H + 34 + 38 + stubH;
+  const fixed = bannerH + 34 + 38 + stubH;
   let room = maxTicket - fixed;
 
   ctx.direction = rtl ? "rtl" : "ltr";
@@ -882,17 +1057,17 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   let rankLayout: ListLayout | null = null;
   if (card.ranking?.names.length) {
     // a ranking takes two fifths of the room at most, under the winner
-    rankLayout = listLayout(ctx, [{ label: card.ranking.title, start: 2, names: card.ranking.names }], inner, Math.min(room * 0.42, 330), lang);
+    rankLayout = listLayout(ctx, [{ label: card.ranking.title, start: 2, names: card.ranking.names }], inner, Math.min(room * 0.42, 330), lang, face);
     room -= rankLayout.height + 18;
   }
-  const name = single ? nameLines(ctx, card.winners[0] ?? "", inner, Math.max(60, room), lang) : null;
-  const list = single ? null : listLayout(ctx, listBlocks, inner, Math.max(60, room), lang);
+  const name = single ? nameLines(ctx, card.winners[0] ?? "", inner, Math.max(60, room), lang, face, sober ? 700 : 800) : null;
+  const list = single ? null : listLayout(ctx, listBlocks, inner, Math.max(60, room), lang, face);
   const nameH = name ? name.reduce((h, l) => h + l.lead, 0) : list ? list.height : 0;
 
   const titleH = blocks.length ? blocks[0].length * 46 + 10 : 0;
   const noteH = noteLines.length ? noteLines.length * 42 + 16 : 0;
   const rankH = rankLayout ? rankLayout.height + 18 : 0;
-  const mainH = BANNER_H + 34 + titleH + nameH + noteH + rankH + 38;
+  const mainH = bannerH + 34 + titleH + nameH + noteH + rankH + 38;
   const ticketH = mainH + stubH;
   const ty = CARD_H - BOTTOM - ticketH;
   const cutY = ty + mainH;
@@ -908,19 +1083,28 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   // (the colours are read before anything is painted: an unusual syntax is read from a pixel)
   const sliceRgbs = card.wheel.slices.map((sl) => rgbOf(ctx, sl.color));
   const glowRgb = rgbOf(ctx, card.glow || card.bar);
-  paintWall(ctx, cx, cy, R, glowRgb);
+  if (sober) {
+    ctx.fillStyle = SOBER_WALL;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+  } else {
+    paintWall(ctx, cx, cy, R, glowRgb);
+  }
 
-  const wheel = drawWheel(ctx, card.wheel, sliceRgbs, cx, cy, R, rotation, lang, rtl, texts);
+  const wheel = (sober ? drawDial : drawWheel)(ctx, card.wheel, sliceRgbs, cx, cy, R, rotation, lang, rtl, texts);
 
   // ── The ticket ──
   const ticket: TicketBox = { x: tx, y: ty, w: TICKET_W, h: ticketH, cutY };
-  drawPaper(ctx, ticket);
-  // the banner, in the winning slice's colour, striped, along the top of the ticket
-  drawBanner(ctx, ticket, card.bar, card.stripe);
-  drawBannerText(ctx, card.banner, lang, card.ink, cx, ticket, put);
+  if (sober) {
+    drawSoberTicket(ctx, ticket, card.bar, card.ink, card.banner, cx, put);
+  } else {
+    drawPaper(ctx, ticket);
+    // the banner, in the winning slice's colour, striped, along the top of the ticket
+    drawBanner(ctx, ticket, card.bar, card.stripe);
+    drawBannerText(ctx, card.banner, lang, card.ink, cx, ticket, put);
+  }
 
   // the title, the name(s), the note, the ranking: centred, one under the other
-  let y = ty + BANNER_H + 34;
+  let y = ty + bannerH + 34;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const drawLine = (l: Line) => {
@@ -948,7 +1132,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
         y += labelSize * 1.5;
       }
       const perCol = Math.ceil(row.items.length / layout.cols);
-      font(ctx, 700, layout.size, SERIF);
+      font(ctx, 700, layout.size, face);
       // one column: each line centred, as on the ticket; two: each column's lines start on one
       // axis, and the two columns together are centred
       const lineWidth = (it: { num: string; name: string }) => width(ctx, `${it.num} `) + width(ctx, it.name);
@@ -987,7 +1171,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
     ctx.textAlign = "center";
   };
   if (name) {
-    const track2 = -0.01;
+    const track2 = sober ? -0.025 : -0.01;
     for (const l of name) {
       font(ctx, l.weight, l.size, l.family);
       setSpacing(ctx, spaced(lang) ? track2 : 0, l.size);
@@ -1009,7 +1193,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
   }
 
   // the tear line, then the stub: the facts of the draw, the site's name
-  drawTear(ctx, ticket);
+  if (!sober) drawTear(ctx, ticket);
   drawFacts(ctx, card.facts, ticket, cx, rtl, put);
   drawSite(ctx, card.site, ticket, cx, put);
 
@@ -1019,6 +1203,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): CardL
     tip: wheel.tip,
     probe: wheel.probe,
     winColor: s?.color ?? "",
+    flat: sober,
     paints: [...new Set(card.wheel.slices.map((sl) => sl.color))],
     ticket: { x: tx, y: ty, w: TICKET_W, h: ticketH },
     texts,

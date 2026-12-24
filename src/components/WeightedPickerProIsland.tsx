@@ -74,8 +74,10 @@ import { fairWords } from '@/i18n/fairWords';
 import { shareWords } from '@/i18n/share';
 import { WEIGHTED_WORDS, weightedWords, isWLang, type WLang, type WeightedWords, type ExampleList } from '@/i18n/weightedWords';
 import { ODDS_SHOWN_BY_DEFAULT, MAX_QTY, adjustTo100, asQty, asStock, chances, decodeShared, drawFromStock, drawWinners, encodeShared, equalShares, parseList, simulate, stockLeft, sumsTo100, type SimResult, type Stock } from '@/lib/weightedDraw';
+import { LOOK } from '@/components/weighted/looks';
 import '@/styles/workspace.css';
 import '@/styles/weighted.css';
+import '@/styles/weighted-looks.css';
 
 // ───── Types and constants ──────────────────────────────────────────────────
 interface Item {
@@ -258,9 +260,6 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
       ctx.closePath();
       ctx.fillStyle = s.color;
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
       // Inside the slice: its name and its chance when it is wide enough for
       // both, its chance alone when it is thin (the list names every slice).
@@ -285,14 +284,23 @@ function PieChartCanvas({ slices, label, pctSign, locale }: { slices: { name: st
       angle += sweep;
     });
 
-    // The hub, cream like the wheel's
+    // The slices apart, and the hub: cut out of the paint, so that the page shows through, light or dark
+    ctx.globalCompositeOperation = 'destination-out';
+    if (slices.length > 1) {
+      angle = -Math.PI / 2;
+      ctx.beginPath();
+      for (const s of slices) {
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * (r + 2), cy + Math.sin(angle) * (r + 2));
+        angle += s.share * Math.PI * 2;
+      }
+      ctx.lineWidth = slices.length > 40 ? 1 : 3;
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.13, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffdf8';
+    ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#24212b';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
   }, [slices, pctSign, locale]);
 
   return <canvas ref={canvasRef} className="wp-pie" role="img" aria-label={label} />;
@@ -623,7 +631,9 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const config = mounted ? savedConfig : DEFAULT_CONFIG;
-  const palette = WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
+  // The page's own look (components/weighted/looks): its colours, until the
+  // visitor picks a theme in the settings, which then paints the same dial.
+  const palette = config.theme === DEFAULT_CONFIG.theme ? LOOK.colors : WHEEL_THEMES[config.theme]?.colors ?? DEFAULT_COLORS;
   const { playTick, playWin, startMusic } = useWheelSound();
   const [soundOn, setSoundOn] = useState(true);
   useEffect(() => {
@@ -927,6 +937,40 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
   // (the prizes come with their quantities and turn them on: the feature shows itself; the other examples turn them off)
   const loadExample = useCallback((ex: ExampleList) => replaceList(exampleItems(ex), L.replaced, hasQty(ex)), [replaceList, L]);
 
+  // A wheel the page offers in its text (an example: a link to "#s=…"), or a shared link pasted in
+  // the address of the page already open: it takes the list's place at once, with the way back, and
+  // the page goes back up to the wheel. (On arrival, the same links are read when the page opens.)
+  useEffect(() => {
+    const open = (hash: string): boolean => {
+      const code = new URLSearchParams(hash.replace(/^#/, '')).get('s');
+      const shared = code ? decodeShared(code, MAX_ENTRIES) : null;
+      if (!shared || live.current.isSpinning) return false;
+      const values = asPercentages(shared.entries.map((e) => clampRaw(e.weight)), shared.percent);
+      replaceList(shared.entries.map((e, k) => ({ id: uid(), name: e.name, weight: values[k], ...(e.qty ? { qty: e.qty, left: e.qty } : {}) })), L.replaced, shared.stock === true);
+      // (a wheel that has spun rests on its winner: a fresh one instead)
+      if (hasSpunRef.current) { hasSpunRef.current = false; setWheelKey((k) => k + 1); }
+      setWinners([]);
+      setWinnersCount(Math.max(1, Math.min(shared.stock ? MAX_ENTRIES : shared.entries.length, shared.winners)));
+      if (shared.odds !== undefined) setOddsShown(shared.odds);
+      setView('wheel');
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      return true;
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href^="#s="]');
+      if (link && open(link.getAttribute('href') ?? '')) e.preventDefault();
+    };
+    const onHash = () => {
+      if (!open(window.location.hash)) return;
+      try { window.history.replaceState(window.history.state, '', window.location.pathname); } catch { /* the address stays */ }
+    };
+    document.addEventListener('click', onClick);
+    window.addEventListener('hashchange', onHash);
+    return () => { document.removeEventListener('click', onClick); window.removeEventListener('hashchange', onHash); };
+  }, [replaceList, L]);
+
   /** Names with or without numbers (a pasted list, a file) as slices, with percentages:
    *  names alone share 100 equally; numbers written with "%", or adding up to 100, are
    *  percentages; other numbers are weights, rewritten as percentages with the same chances. */
@@ -1069,18 +1113,30 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
     setResultsUndo(null);
   }, []);
 
+  const launching = useRef(false);
   const handleDraw = useCallback(() => {
-    if (live.current.isSpinning || live.current.items.length < 2) return;
-    startSpin();
-    // only when the wheel is partly off screen (a spin from the list, on a phone)
-    const stage = stageRef.current;
-    const box = stage?.querySelector('.wheel-box')?.getBoundingClientRect();
-    if (stage && box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
-      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // a stage that fits is shown whole; a taller one from its top (under the header: scroll-margin in weighted.css)
-      const fits = stage.getBoundingClientRect().height <= window.innerHeight - 72;
-      window.setTimeout(() => stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: fits ? 'center' : 'start' }), 50);
-    }
+    if (launching.current || live.current.isSpinning || live.current.items.length < 2) return;
+    launching.current = true;
+    // The click is answered first: the browser paints the button pressed, then the page changes state
+    // and the wheel starts (all at once, a slow phone showed nothing for a third of a second).
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      launching.current = false;
+      startSpin();
+      // only when the wheel is partly off screen (a spin from the list, on a phone)
+      const stage = stageRef.current;
+      const box = stage?.querySelector('.wheel-box')?.getBoundingClientRect();
+      if (stage && box && (box.top < 0 || box.bottom > window.innerHeight + 40)) {
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // a stage that fits is shown whole; a taller one from its top (under the header: scroll-margin in weighted.css)
+        const fits = stage.getBoundingClientRect().height <= window.innerHeight - 72;
+        window.setTimeout(() => stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: fits ? 'center' : 'start' }), 50);
+      }
+    };
+    window.requestAnimationFrame(() => window.setTimeout(start, 0));
+    window.setTimeout(start, 90); // a tab that paints nothing (in the background)
   }, [startSpin]);
 
   const videoDoneRef = useRef<(winner: string, color?: string) => void>(() => {});
@@ -1423,7 +1479,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
 
   return (
     <div className="ws-bleed wp">
-      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} />
+      <ConfettiEffect active={showConfetti} onComplete={() => setShowConfetti(false)} colors={palette} />
       {shareOpen && (
         <ShareDialog
           open
@@ -1438,7 +1494,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
         />
       )}
       {video.dialog}
-      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} />}
+      {customizeOpen && <CustomizePanel config={config} onChange={setSavedConfig} onClose={() => setCustomizeOpen(false)} ownColors={LOOK.colors} />}
       {pasteOpen && <PasteDialog L={L} onClose={() => setPasteOpen(false)} onReplace={pasteList} />}
 
       <div className="ws is-fit has-board">
@@ -1464,6 +1520,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               onSpin={handleDraw}
               onTick={soundOn && config.spinSoundEnabled ? () => playTick(config.tickSound, config.spinSoundVolume / 100) : undefined}
               colors={wheelColors}
+              skin={LOOK.skin}
               borderStyle={config.borderStyle}
               spinDuration={config.spinDuration}
               wheelShape={config.wheelShape}
@@ -1471,9 +1528,10 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               clickToSpinLabel={t.clickToSpin}
               clickToSpinSub={t.clickToSpinSub}
               keysHint
-              // (nothing left: a still wheel, no invitation to spin it)
+              // (nothing left: a still wheel)
               idleAnimation={ghost ? false : undefined}
-              invite={ghost ? false : undefined}
+              // The hub says "spin": nothing is written over the names.
+              invite={false}
             />
             {/* Nothing left to win: a calm message on the dimmed wheel, and the way back. No
                 confirm window anywhere: the launch button and a click on the wheel bring the
@@ -1554,7 +1612,7 @@ const WeightedPickerProInner = ({ lang }: { lang?: WLang }) => {
               accent={winColor}
               drawNumber={drawCount}
               note={ticketNote}
-              wheel={winStop}
+              wheel={winStop && { ...winStop, sober: true }}
             />
           )}
 
