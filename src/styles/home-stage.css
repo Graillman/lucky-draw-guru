@@ -159,6 +159,10 @@
   .home-wheels { --gap: 1rem; --row: min(var(--n), 2); --wheel-w: calc((100cqw - 1.5rem - var(--gap)) / 2 * 0.95); gap: 1rem var(--gap); }
   .home-wheel-n { gap: 0.5rem; }
 }
+/* (a phone on its side is wide and low: up to three on a line, whole, with their plates) */
+@media (max-width: 1023.98px) and (max-height: 500px) {
+  .home-wheels { --row: min(var(--n), 3); --wheel-w: min(calc((100cqw - 1.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.95), calc(100svh - 11.75rem)); }
+}
 @media (pointer: coarse) { .home-plate { min-height: 2.75rem; } }
 /* a small wheel has no room for a word on its hub: the sign of "play" says it */
 @container (max-width: 15rem) {
@@ -237,6 +241,30 @@
     box-shadow: 0 -10px 34px -12px rgb(0 0 0 / 0.4);
   }
 }
+/* a phone on its side: under the bar, down the far side of the screen; the wheel moves over to
+   the middle of what is left (over the bottom of so low a screen, there was no room to choose) */
+@media (max-width: 1023.98px) and (max-height: 500px) {
+  .stage-band { --cz-wide: min(54vw, 30rem); }
+  .home-ws > .cz {
+    top: 3.0625rem;
+    inset-inline: auto 0;
+    width: var(--cz-wide);
+    height: auto;
+    margin-inline: 0;
+    padding-inline-end: env(safe-area-inset-right);
+    border-width: 0;
+    border-inline-start-width: 1px;
+    border-radius: 0;
+    border-start-start-radius: 20px;
+  }
+  .cz-head { padding-block: 0.25rem; }
+  .cz-foot { padding-block: 0.375rem; }
+  .home-ws:has(> .cz) .ws-corners { visibility: hidden; }
+  .stage-band:has(.cz) > .stage-title,
+  .home-ws:has(> .cz) > .ws-stage { translate: calc(var(--cz-wide) / -2) 0; }
+  [dir="rtl"] .stage-band:has(.cz) > .stage-title,
+  [dir="rtl"] .home-ws:has(> .cz) > .ws-stage { translate: calc(var(--cz-wide) / 2) 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .home-ws > .cz { animation: cz-in 0.22s var(--ease-out) both; }
 }
@@ -280,7 +308,10 @@
 /* ── The visitor's title, in the place of the page's (components/StageTitle.tsx) ─
    At rest, the page's title and, after its last word, a pencil: what can be written over.
    The whole title is the button. */
-.stage-band > .stage-title { position: relative; }
+/* (over the tool's own box, which begins as high in a window of 1024 to 1279 px and took the clicks;
+   only the button and the field take them, the rest of the line lets them through) */
+.stage-band > .stage-title { position: relative; z-index: 1; pointer-events: none; }
+.stage-band > .stage-title > :is(.st-title, .st-form) { pointer-events: auto; }
 .stage-band > .stage-title { --st-hit: 2.75rem; --st-pen: 1.75rem; }
 .stage-band > .stage-title > .st-title:not(.is-own) {
   position: absolute;
@@ -294,9 +325,8 @@
 }
 .st-title:not(.is-own) > .st-pen {
   position: absolute;
-  top: calc(var(--out) + var(--h1-last, 1rem) - 0.75rem);
+  top: calc(var(--out) + var(--h1-last, 1rem) - 0.875rem);
   inset-inline-start: calc(var(--h1-end, 100%) - var(--h1-from, 0px) + 0.75rem);
-  height: 1.5rem;
 }
 .st-title {
   display: inline-flex;
@@ -313,6 +343,7 @@
   justify-content: center;
   gap: 0.375rem;
   width: var(--st-pen);
+  height: 1.75rem;
   font: 650 0.875rem / 1.25rem var(--sans);
   color: #2450b5;
 }
@@ -321,8 +352,15 @@
 .st-pen > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .st-title:disabled { cursor: default; }
 .st-title:disabled .st-pen { visibility: hidden; }
-@media (hover: hover) { .st-title:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / 0.22); } }
-.st-title:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 0; }
+/* (the mouse and the keyboard are shown on the pencil and its word, not by a box around the title:
+   once Enter has kept it, that would look like a field still open) */
+@media (hover: hover) {
+  .st-title:hover:not(:disabled) .st-pen { color: #16357d; }
+  .dark .st-title:hover:not(:disabled) .st-pen { color: #dbe4ff; }
+  .st-title:hover:not(:disabled) .st-pen > span { text-decoration: underline; text-underline-offset: 3px; }
+}
+.st-title:focus-visible { outline: none; }
+.st-title:focus-visible .st-pen { outline: 2px solid hsl(var(--foreground)); outline-offset: -2px; border-radius: 12px; }
 /* the visitor's own: the page's title leaves the screen (it stays in the page) */
 .stage-title[data-titled] > h1 { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%); white-space: nowrap; }
 /* (before the tool wakes, whoever has one is not shown the page's: its place is kept) */
@@ -338,8 +376,10 @@ html[data-own-title] .stage-title > h1 { visibility: hidden; }
   font-weight: 800;
   line-height: 1.15;
 }
-.st-title.is-own { justify-content: center; padding-inline-start: var(--st-pen); }
-.st-words { min-width: 0; color: hsl(var(--foreground)); text-shadow: 0.07em 0.07em 0 #f4b72f; overflow-wrap: anywhere; text-wrap: balance; }
+.st-title.is-own { justify-content: center; padding-inline-start: calc(var(--st-pen) + 0.25rem); vertical-align: top; }
+.st-title.is-own > .st-pen { margin-inline-start: 0.25rem; }
+/* (--st-one: a width without limit while the title holds on one line, nothing once it takes two) */
+.st-words { min-width: 0; max-width: max(calc(var(--st-half, 10) * 1.05em), var(--st-one, 100vw)); color: hsl(var(--foreground)); text-shadow: 0.07em 0.07em 0 #f4b72f; overflow-wrap: anywhere; text-wrap: balance; }
 .dark .st-words { text-shadow: 0.07em 0.07em 0 #b8861b; }
 .st-form { display: inline-flex; align-items: center; gap: 0.5rem; width: min(100%, 34rem); }
 .st-field {
@@ -360,13 +400,19 @@ html[data-own-title] .stage-title > h1 { visibility: hidden; }
 .st-ok:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .dark .st-ok { background: #a9c0f7; color: #17171f; }
 @media screen and (min-width: 1024px) {
-  .stage-band > .stage-title { --st-hit: 2.25rem; --st-pen: 2.25rem; --st-room: calc(var(--fs-stage) - 2 * var(--st-pen) - 1.75rem); }
+  .stage-band > .stage-title { --st-hit: 2.25rem; --st-pen: 2.25rem; --st-room: calc(var(--fs-stage) - 2 * var(--st-pen) - 2.25rem); }
   /* (first-screen.css shows only the h1 of a title block) */
   .fs .stage-band > .stage-title.fs-title.fs-title > .st-title { display: inline-flex !important; }
   .fs .stage-band > .stage-title.fs-title.fs-title > .st-form { display: inline-flex !important; }
-  /* one line, of the height of the page's title: the wheel does not move */
-  .st-title.is-own { min-height: 0; height: var(--h1-tall, 2rem); }
-  .st-words { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* one line, of the height of the page's title: the wheel does not move (a very long title takes
+     two small ones, in the same height, rather than being cut) */
+  .st-title.is-own {
+    --st-font: clamp(0.875rem, calc(var(--st-room) / var(--st-em, 10) / 1.03), 1.75rem);
+    --st-one: calc((var(--st-room) / var(--st-em, 10) / 1.03 - 0.874rem) * 9999);
+    min-height: 0;
+    height: var(--h1-tall, 2rem);
+  }
+  .st-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-block: -0.15em; padding-block: 0.15em; overflow: hidden; line-height: 1.1; }
   .st-form { height: var(--h1-tall, 2rem); min-height: 0; }
   .st-field { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
   .st-ok { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
@@ -378,8 +424,11 @@ html[data-own-title] .stage-title > h1 { visibility: hidden; }
 }
 @media (max-width: 1023.98px) {
   /* one line down to 22 px, else two */
-  .stage-band > .stage-title { --st-room: calc(100vw - 5.75rem); }
-  .st-title.is-own { --st-font: clamp(1rem, max(calc(var(--st-room) / var(--st-em, 10)), min(1.375rem, calc(var(--st-room) * 1.8 / var(--st-em, 10)))), 1.75rem); }
+  .stage-band > .stage-title { --st-room: calc(100vw - 6.25rem); }
+  .st-title.is-own {
+    --st-font: clamp(1rem, max(calc(var(--st-room) / var(--st-em, 10)), min(1.375rem, calc(var(--st-room) * 1.8 / var(--st-em, 10)))), 1.75rem);
+    --st-one: calc((var(--st-room) / var(--st-em, 10) - 1.374rem) * 9999);
+  }
   .st-form { --st-font: 1.125rem; }
 }
 
@@ -550,7 +599,8 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
 /* several wheels: the corners of the stage */
 .ws-stage.is-multi > .ws-corners { position: static; width: 100%; }
 @media screen and (min-width: 1024px) {
-  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage.is-multi > .ws-corners { position: absolute; grid-area: 3 / 1; inset-inline: 0; bottom: 0; }
+  /* (between the two buttons, the line lets the clicks through to the link of the proof) */
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage.is-multi > .ws-corners { position: absolute; grid-area: 3 / 1; inset-inline: 0; bottom: 0; pointer-events: none; }
 }
 @media (pointer: coarse) { .home-wheels ~ .ws-corners { padding-block-start: 0.5rem; } }
 
@@ -605,9 +655,20 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
   .home-ws .ws-stage:has(> .ws-under > *) > .home-proof { visibility: hidden; }
 }
 @media screen and (min-width: 1024px) and (max-width: 1279.98px) {
-  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .home-proof { font-size: 0.75rem; line-height: 1rem; }
-  /* (its two lines stay between the lock and the link) */
-  .home-proof > span { max-width: 15.5rem; }
+  /* (two centred lines, as in any text: the lock at the head of the first, the link at the end of the last) */
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .home-proof {
+    display: block;
+    width: fit-content;
+    max-width: 21rem;
+    margin-inline: auto;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .home-proof > svg { display: inline-block; vertical-align: -0.125rem; margin-inline-end: 0.25rem; }
+  .home-proof > a { display: inline; margin-inline-start: 0.375rem; white-space: nowrap; }
+  .home-proof > a > svg { display: inline-block; vertical-align: -0.25rem; margin-inline-start: 0.125rem; }
 }
 /* ── A phone, at the foot of the screen while the panel is used ───────────────
    The launch button, once its own place is out of sight; under it, what was just done and

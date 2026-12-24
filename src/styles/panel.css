@@ -185,6 +185,7 @@
 .pn-list { display: flex; flex-direction: column; gap: 0.375rem; }
 /* (beside the wheel it takes the room there is, four names at least; the names scroll in their paper) */
 @media (min-width: 1024px) { .pn.pn > .pn-body > .pn-list { flex: 1 0 0; min-height: 12.5rem; } }
+@media (min-width: 1024px) and (max-height: 640px) { .pn.pn > .pn-body > .pn-list { min-height: 10.5rem; } }
 .pn-label-row { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; min-height: var(--pn-hit); }
 .pn-count {
   flex: none;
@@ -541,6 +542,8 @@
 .pn-tool:disabled { opacity: 0.5; cursor: default; }
 .pn-examples { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .pn-body > .pn-examples { flex: none; }
+/* (a low window, several wheels: the room goes to the names; the examples are among the settings too) */
+@media (min-width: 1024px) and (max-height: 740px) { .pn-body > .pn-examples { display: none; } }
 .pn-examples > .pn-lists-word { flex-basis: 100%; }
 
 /* ── The controls ────────────────────────────────────────────────────────── */

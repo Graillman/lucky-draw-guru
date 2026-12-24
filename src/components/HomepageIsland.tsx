@@ -831,7 +831,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     // not worth a move). One that does not fit (a phone held sideways) only needs its wheel
     // in view: moving the page each time would push away the button just pressed.
     const wheel = stage.querySelector(".wheel-box")?.getBoundingClientRect() ?? box;
-    if (fits ? box.top >= top - 24 && box.bottom <= height + 40 : wheel.top >= top - 8 && wheel.bottom <= height + 8) return 0;
+    if (fits ? box.top >= top - 24 && box.bottom <= height + 40 : wheel.top >= top - 8 && wheel.bottom <= height - 4) return 0;
     const by = fits ? box.top - top - (room - box.height) / 2 : box.top - top - 8;
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });

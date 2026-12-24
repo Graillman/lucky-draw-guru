@@ -1,7 +1,7 @@
 import { type CSSProperties, type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil } from "lucide-react";
-import { titleEm } from "@/lib/titleWidth";
+import { titleEm, titleHalfEm } from "@/lib/titleWidth";
 import type { GuideWords } from "@/i18n/guideWords";
 
 /** Before the first paint in the browser; a plain effect where the page is written. */
@@ -80,8 +80,10 @@ export function StageTitle({ title, onChange, words, disabled }: { title: string
     setDraft(null);
     window.requestAnimationFrame(() => { if (document.activeElement === document.body) button.current?.focus({ preventScroll: true }); });
   };
-  // (a long title is written smaller, on its one line; two on a phone)
-  const size = { "--st-em": Math.max(4, titleEm(writing ? draft : title)) } as CSSProperties;
+  // (a long title is written smaller, on its one line; a very long one, or one on a phone, on
+  // two, no wider than they need: the pencil stays beside them)
+  const text = writing ? draft : title;
+  const size = { "--st-em": Math.max(4, titleEm(text)), "--st-half": Math.max(4, titleHalfEm(text)) } as CSSProperties;
 
   return createPortal(
     writing ? (

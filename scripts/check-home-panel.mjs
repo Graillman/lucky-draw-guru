@@ -1,8 +1,8 @@
 // Proof of the home tool's panel (HomepageIsland: the home in 22 languages
 // and the elimination pages), in a real browser.
 //
-//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,guide,flow,new,phone,wake,words] [--langs=fr,en,de,ru,ar,ja]
-//        [--sizes=1470x830,1440x900,1366x768,1366x650,1024x700]
+//   node scripts/check-home-panel.mjs <base url> [--only=frame,links,guide,flow,new,phone,reach,wake,words] [--langs=fr,en,de,ru,ar,ja]
+//        [--sizes=1470x830,1440x900,1366x768,1366x650,1180x820,1024x700]
 //   e.g. PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node scripts/check-home-panel.mjs http://127.0.0.1:8833
 //
 // Needs Playwright and Chrome (set PLAYWRIGHT to the module's path if it is
@@ -43,6 +43,11 @@
 //         on its side, nothing over the wheel;
 //         the ticket hands the result to the phone's own share sheet; the results in
 //         their tab after a draw; targets of 44 px.
+//  reach  every control of the tool, at 21 sizes of screen from 320 to 2560 px, a phone on
+//         its side and low windows included, at rest, a name added, the title being
+//         written, the settings, the look, two, three and five wheels: a click on its
+//         middle lands on it (on a phone, what waits at the foot of the screen may cover
+//         it until the page is moved a little).
 //  wake   the page before its code has come: the tool already in place, nothing that
 //         moves when the code wakes, a launch tapped too early kept, and no example
 //         shown to someone who has a list of their own.
@@ -55,9 +60,9 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8833').replace(/\/$/, '');
 const flag = (n, d) => { const f = args.find((x) => x.startsWith(`--${n}=`)); return f ? f.slice(n.length + 3) : d; };
-const only = flag('only', 'frame,links,guide,flow,new,phone,wake,words').split(',');
+const only = flag('only', 'frame,links,guide,flow,new,phone,reach,wake,words').split(',');
 const langs = flag('langs', 'fr,en,de,ru,ar,ja').split(',');
-const sizes = flag('sizes', '1470x830,1440x900,1366x768,1366x650,1024x700').split(',').map((s) => s.split('x').map(Number));
+const sizes = flag('sizes', '1470x830,1440x900,1366x768,1366x650,1180x820,1024x700').split(',').map((s) => s.split('x').map(Number));
 
 let chromium;
 for (const mod of [process.env.PLAYWRIGHT, 'playwright', '/opt/npm-tools/node_modules/playwright/index.mjs'].filter(Boolean)) {
@@ -103,6 +108,11 @@ async function frameOf(p) {
     }
     return {
       over: r(over), near: near === null ? null : r(near),
+      // the title takes a click on its words and on its pencil (nothing lies over it)
+      title: (() => {
+        const t = box('.st-title'), pen = box('.st-pen');
+        return !!t && !!pen && [[t.left + t.width / 2, t.top + 4], [t.left + t.width / 2, t.bottom - 4], [pen.left + pen.width / 2, pen.top + pen.height / 2]].every(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.st-title'));
+      })(),
       // the foot of the panel: Share on the two lines of the launch button
       foot: (() => { const a = box('.ws-panel-foot .btn-launch'), b = box('.ws-panel-foot .pn-share'); return a && b ? r(Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right))) : 0; })(),
       wheel: r(wheel.width), dx: r(cx - page / 2), dy: r(cy - (panel.top + panel.height / 2)),
@@ -130,7 +140,7 @@ if (only.includes('frame')) {
       await p.waitForTimeout(350);
       const m = await frameOf(p);
       const wantsAd = w >= 1180 && h >= 600;
-      const good = !!m && Math.abs(m.dx) <= 0.6 && Math.abs(m.dy) <= 0.6 && m.inside && !m.wide && (wantsAd ? m.gap >= 120 && m.near >= 120 : m.ad === null) && m.over <= 16 && m.foot <= 1;
+      const good = !!m && Math.abs(m.dx) <= 0.6 && Math.abs(m.dy) <= 0.6 && m.inside && !m.wide && (wantsAd ? m.gap >= 120 && m.near >= 120 : m.ad === null) && m.over <= 16 && m.foot <= 1 && m.title;
       rows.push({ lang, size: `${w}x${h}`, good, ...m });
       if (!good) ok(false, `frame ${lang} ${w}x${h}`, JSON.stringify(m));
     }
@@ -139,7 +149,7 @@ if (only.includes('frame')) {
   console.log('lang  size        wheel     Δx     Δy  panel  ad         from the wheel, from a corner button');
   for (const r of rows) console.log(`${r.lang.padEnd(5)} ${r.size.padEnd(10)} ${String(r.wheel).padStart(6)} ${String(r.dx).padStart(6)} ${String(r.dy).padStart(6)} ${String(r.panel).padStart(6)}  ${(r.ad ?? '—').padEnd(9)} ${r.gap ?? ''}${r.near === null ? '' : `, ${r.near}`}`);
   const bad = rows.filter((r) => !r.good);
-  ok(bad.length === 0, `the frame holds in ${rows.length} cases (wheel centred, panel and ad inside the window, ad 120 px or more from the wheel and its two corner buttons, these on the rim at most)`, bad.length ? `${bad.length} off` : '');
+  ok(bad.length === 0, `the frame holds in ${rows.length} cases (wheel centred, panel and ad inside the window, ad 120 px or more from the wheel and its two corner buttons, these on the rim at most, the title free to click)`, bad.length ? `${bad.length} off` : '');
 }
 
 // ── links: where the line of trust leads, on every page of the island ─────────
@@ -327,6 +337,16 @@ if (only.includes('guide')) {
   let t = await title(p);
   ok(t.shown === 'Tombola de Noël' && t.h1 === t0.h1, 'written, then Enter: it stands there; the page keeps its one h1', JSON.stringify(t));
   ok((await wheelBox()) === at0, 'and the wheel has not moved', await wheelBox());
+  await p.click('.st-title');
+  await p.keyboard.type('Grand tirage au sort annuel des adhérents du club de pétanque de Saint-Pierre');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  const long = await p.evaluate(() => { const w = document.querySelector('.st-words'), q = w.getBoundingClientRect(), pen = document.querySelector('.st-pen').getBoundingClientRect(); return { cut: Math.max(w.scrollWidth - w.clientWidth, w.scrollHeight - w.clientHeight), size: parseFloat(getComputedStyle(w).fontSize), pen: Math.round(pen.left - q.right) }; });
+  ok(long.cut <= 1 && long.size >= 14 && long.pen <= 12 && (await wheelBox()) === at0, 'a title of 77 letters: whole, the pencil beside it, the wheel where it was', JSON.stringify(long));
+  await p.click('.st-title');
+  await p.keyboard.type('Tombola de Noël');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
   await p.click('.st-title');
   await p.keyboard.type('zzz');
   await p.keyboard.press('Escape');
@@ -1082,6 +1102,113 @@ if (only.includes('phone')) {
     await ctx.close();
   }
   ok(!onIt.length, 'a phone on its side: Sound and Full screen beside the wheel, not over it (22 homes)', onIt.join(' | '));
+  {
+    const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    await p.goto(FR, { waitUntil: 'load' });
+    await p.waitForSelector('.pn-field', { timeout: 15000 });
+    await p.waitForTimeout(700);
+    const inside = (s) => p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return q.top >= 48 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth; }), s);
+    await p.click('#home-tab-options');
+    await p.click('#home-look');
+    await p.waitForTimeout(400);
+    const look = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); return { choices: Math.round(q('.cz-body').height), free: Math.round(q('.cz').left - q('.wheel-box').right) }; });
+    ok(look.choices >= 120 && look.free >= 0 && (await inside('.cz-done')).join() === 'true', 'its look is chosen beside the wheel: room for the choices, the whole wheel in sight, Done on the screen', JSON.stringify(look));
+    await p.click('.cz-done');
+    await p.waitForTimeout(300);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('.btn-spin-center');
+    await p.waitForSelector('.ws-result .ticket-name', { timeout: 20000 });
+    await p.waitForTimeout(400);
+    ok((await inside('.ws-result .ticket')).join() === 'true', 'the ticket whole on the screen');
+    await p.keyboard.press('Escape');
+    await p.click('#home-tab-options');
+    await p.click('[aria-labelledby="home-wheels-label"] button:last-child');
+    await p.waitForTimeout(300);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(200);
+    ok((await inside('.ws-stage .wheel-box, .home-plate')).join() === 'true,true,true,true', 'two wheels, whole, each with its plate', (await inside('.ws-stage .wheel-box, .home-plate')).join());
+    await ctx.close();
+  }
+}
+
+// ── reach: every control, at every size ─────────────────────────────────────
+if (only.includes('reach')) {
+  console.log(`\n── reach: every control under a click, 21 sizes of screen, ${base}`);
+  const probe = (p) => p.evaluate(async () => {
+    const lost = [];
+    let seen = 0;
+    const look = !!document.querySelector('.cz');
+    const said = (e) => (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).toString().trim().slice(0, 28);
+    for (const e of document.querySelectorAll('.stage-band :is(a[href], button, input), .home-ws :is(select, textarea), .home-float button')) {
+      if (look && !e.closest('.cz')) continue;
+      if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('[inert]') || e.disabled) continue;
+      const whole = e.getBoundingClientRect();
+      if (whole.width < 3 || whole.height < 3) continue;
+      // (what scrolls inside the panel is brought into its view, then into the window's)
+      const inner = e.closest('.pn-body, .cz-body, .pn-scroll');
+      if (inner) e.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const now = e.getBoundingClientRect();
+      if (!e.closest('.home-float') && (now.top < 48 || now.bottom > innerHeight)) window.scrollBy({ top: now.top - innerHeight / 2, behavior: 'instant' });
+      // the middle of what is seen of it (a link on two lines: its first)
+      const r = e.matches('a') ? e.getClientRects()[0] : e.getBoundingClientRect(), box = inner?.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = (Math.max(r.top, box?.top ?? r.top) + Math.min(r.bottom, box?.bottom ?? r.bottom, innerHeight)) / 2;
+      seen++;
+      let top = document.elementFromPoint(x, y);
+      if (top?.closest('.home-float') && !e.closest('.home-float')) {
+        window.scrollBy({ top: 180, behavior: 'instant' });
+        await new Promise((done) => setTimeout(done, 60));
+        const q = e.getBoundingClientRect();
+        top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      }
+      if (!top || !(e.contains(top) || (top.contains(e) && top.matches('label, .pn-row')) || e.closest('label')?.contains(top))) lost.push(`"${said(e)}" under ${(top?.className?.baseVal ?? top?.className ?? '').toString().slice(0, 30) || top?.tagName || 'nothing'}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return { lost: [...new Set(lost)], seen };
+  });
+  let seen = 0;
+  const lost = [];
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [667, 375], [844, 390], [600, 960], [768, 1024], [900, 700], [1023, 700], [1024, 600], [1024, 768], [1100, 700], [1180, 700], [1180, 820], [1279, 800], [1280, 600], [1280, 720], [1366, 650], [1440, 790], [1920, 970], [2560, 1300]]) {
+    const touch = w < 1000;
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('cookie_consent', 'declined'); } catch { /* private mode */ } });
+    const p = await ctx.newPage();
+    const at = async (state) => { const m = await probe(p); seen += m.seen; if (m.lost.length) lost.push(`${w}x${h}, ${state}: ${m.lost.slice(0, 3).join(', ')}`); };
+    await p.goto(`${FR}&pub=demo`, { waitUntil: 'load' });
+    await p.waitForSelector('.pn-field', { timeout: 15000 });
+    await p.waitForTimeout(700);
+    await at('at rest');
+    await p.click('.pn-add input');
+    await p.keyboard.type('Zoé');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(150);
+    await at('a name added');
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('.st-title');
+    await p.keyboard.type('Fête');
+    await p.waitForTimeout(100);
+    await at('the title being written');
+    await p.keyboard.press('Enter');
+    await p.click('#home-tab-options');
+    await p.waitForTimeout(250);
+    await at('settings');
+    await p.click('#home-look');
+    await p.waitForTimeout(400);
+    await at('the look');
+    await p.click('.cz-done');
+    await p.waitForTimeout(300);
+    for (const n of [2, 3, 5]) {
+      while ((await p.locator('.ws-stage .wheel-box').count()) < n) { await p.click('[aria-labelledby="home-wheels-label"] button:last-child'); await p.waitForTimeout(200); }
+      await at(`${n} wheels, settings`);
+      await p.click('#home-tab-list');
+      await p.waitForTimeout(200);
+      await at(`${n} wheels, names`);
+      await p.click('#home-tab-options');
+      await p.waitForTimeout(150);
+    }
+    await ctx.close();
+  }
+  ok(!lost.length, `every control takes its click (${seen} looked at)`, lost.slice(0, 8).join(' | '));
 }
 
 // ── wake: the page before its code has come ─────────────────────────────────

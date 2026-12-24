@@ -31,3 +31,13 @@ export function titleEm(text: string): number {
   }
   return Math.round(sum) / 100;
 }
+
+/** The same on two lines, as even as its words allow (the longer of the two). */
+export function titleHalfEm(text: string): number {
+  const words = text.trim().split(/\s+/);
+  let best = titleEm(text);
+  for (let i = 1; i < words.length; i++) {
+    best = Math.min(best, Math.max(titleEm(words.slice(0, i).join(" ")), titleEm(words.slice(i).join(" "))));
+  }
+  return best;
+}
