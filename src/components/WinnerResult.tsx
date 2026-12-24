@@ -4,7 +4,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
 import { LANG_META } from "@/i18n/langs";
 import type { CardWheel } from "@/lib/shareCard";
-import { useShareImage } from "@/components/ShareImageButton";
+import { useShareImage, type ShareImageInput } from "@/components/ShareImageButton";
+import ResultShare from "@/components/share/ResultShare";
 import { COPY_FAIL, TICKET_TEXT, stampText } from "@/i18n/ticketWords";
 
 // Words and date format printed on the result ticket: i18n/ticketWords.ts.
@@ -305,6 +306,11 @@ interface WinnerResultProps {
    * then offers the result as an image (ShareImageButton). Left out: no image.
    */
   wheel?: CardWheel;
+  /**
+   * One way out ("Share", components/share/ResultShare.tsx) in place of the row Copy, Share,
+   * Image, X, and the date and the time without their labels: the home's ticket.
+   */
+  lean?: boolean;
 }
 
 type Feedback = { on: "copy" | "share"; ok: boolean };
@@ -342,6 +348,7 @@ const WinnerResult = ({
   onHold,
   held = false,
   wheel,
+  lean = false,
 }: WinnerResultProps) => {
   const { t, language } = useLanguage();
   // What the last Copy or Share did, written on that button for a moment.
@@ -382,31 +389,32 @@ const WinnerResult = ({
   // The facts of the stub, as the ticket prints them (and the image card).
   const { date: dateText, time: timeText } = stampText(stamp, facts.locale);
   // The result as an image: the ticket's words, the wheel as it stopped, the share text.
+  const picture: (() => ShareImageInput) | null = wheel ? () => ({
+    card: {
+      lang: language,
+      rtl: (LANG_META as Record<string, { dir?: string }>)[language]?.dir === "rtl",
+      banner: banner ?? (isMultipleWinners ? win.many : win.one),
+      bar, ink, stripe, glow: paint,
+      title: drawTitle,
+      winners: main,
+      backups: alts.length ? { label: facts.backups, names: alts } : undefined,
+      note,
+      ranking: ranking && ranking.names.length > 0 ? ranking : undefined,
+      facts: [
+        { label: facts.date, value: dateText },
+        { label: facts.time, value: timeText },
+        ...(entries !== undefined ? [{ label: facts.entries, value: String(entries) }] : []),
+        ...(drawNumber !== undefined && drawNumber > 0 ? [{ label: win.draw, value: drawNo(drawNumber) }] : []),
+      ],
+      site: "realwheelpicker.com",
+      wheel,
+    },
+    text: resultText(),
+    at: stamp,
+  }) : null;
   const image = useShareImage({
     lang: language,
-    build: wheel ? () => ({
-      card: {
-        lang: language,
-        rtl: (LANG_META as Record<string, { dir?: string }>)[language]?.dir === "rtl",
-        banner: banner ?? (isMultipleWinners ? win.many : win.one),
-        bar, ink, stripe, glow: paint,
-        title: drawTitle,
-        winners: main,
-        backups: alts.length ? { label: facts.backups, names: alts } : undefined,
-        note,
-        ranking: ranking && ranking.names.length > 0 ? ranking : undefined,
-        facts: [
-          { label: facts.date, value: dateText },
-          { label: facts.time, value: timeText },
-          ...(entries !== undefined ? [{ label: facts.entries, value: String(entries) }] : []),
-          ...(drawNumber !== undefined && drawNumber > 0 ? [{ label: win.draw, value: drawNo(drawNumber) }] : []),
-        ],
-        site: "realwheelpicker.com",
-        wheel,
-      },
-      text: resultText(),
-      at: stamp,
-    }) : null,
+    build: lean ? null : picture,
     copied: t.copied,
     copyFailed: copyFail.label,
     share: t.share,
@@ -489,7 +497,7 @@ const WinnerResult = ({
   return (
     <div className={overlay ? `ws-result ws-result-ticket${quiet ? " is-quiet" : ""}` : "w-full flex justify-center"} style={winStyle} onClick={overlay ? onClose : undefined}>
       {overlay && !quiet && <div className="win-rays" aria-hidden="true" />}
-      <div className={`ticket win-ticket ${quiet ? "is-quiet" : ""}`} onClick={overlay ? (e) => e.stopPropagation() : undefined}>
+      <div className={`ticket win-ticket ${quiet ? "is-quiet" : ""}${lean ? " is-lean" : ""}`} onClick={overlay ? (e) => e.stopPropagation() : undefined}>
         {overlay && onClose && (
           <button type="button" className="ws-result-close" onClick={onClose} aria-label={t.winnerModalClose}>
             <X className="w-4 h-4" aria-hidden="true" />
@@ -538,8 +546,9 @@ const WinnerResult = ({
         </div>
         <div className="ticket-stub">
           <dl className="ticket-facts">
-            <div><dt>{facts.date}</dt><dd>{dateText}</dd></div>
-            <div><dt>{facts.time}</dt><dd>{timeText}</dd></div>
+            {/* (a date and an hour say what they are: on the lean ticket their labels are read, not shown) */}
+            <div><dt className={lean ? "sr-only" : undefined}>{facts.date}</dt><dd>{dateText}</dd></div>
+            <div><dt className={lean ? "sr-only" : undefined}>{facts.time}</dt><dd>{timeText}</dd></div>
             {entries !== undefined && <div><dt>{facts.entries}</dt><dd>{entries}</dd></div>}
             {drawNumber !== undefined && drawNumber > 0 && <div><dt>{win.draw}</dt><dd>{drawNo(drawNumber)}</dd></div>}
           </dl>
@@ -575,27 +584,49 @@ const WinnerResult = ({
               </button>
             )}
           </div>
-          <div className={image.rowClass} ref={image.rowRef}>
-            <button type="button" onClick={() => copyResult("copy")} data-feedback={feedback?.on === "copy" ? (feedback.ok ? "ok" : "error") : undefined} title={feedback?.on === "copy" && !feedback.ok ? copyFail.hint : undefined}>
-              {linkIcon("copy", Copy)}
-              {linkLabel("copy", t.copy)}
-            </button>
-            <button type="button" onClick={handleShare} data-feedback={feedback?.on === "share" ? (feedback.ok ? "ok" : "error") : undefined} title={feedback?.on === "share" && !feedback.ok ? copyFail.hint : undefined}>
-              {linkIcon("share", Share2)}
-              {linkLabel("share", t.share)}
-            </button>
-            {image.button}
-            <button type="button" onClick={handleTweet}>
-              <Twitter className="w-3.5 h-3.5" aria-hidden="true" />
-              X
-            </button>
-          </div>
-          {image.offer}
-          {/* Read out once per click; the buttons' own labels change without being read twice. */}
-          <p className="sr-only" aria-live="polite" aria-atomic="true">
-            {feedback ? (feedback.ok ? t.copySuccessDesc : copyFail.hint) : ""}
-          </p>
-          <p className="ticket-issuer">realwheelpicker.com</p>
+          {lean ? (
+            // The ticket's last line: who issued it, and the one way to send it. (A name that
+            // only leaves the wheel is not a result to send.)
+            <div className="ticket-foot">
+              <p className="ticket-issuer">realwheelpicker.com</p>
+              {!quiet && (
+                <ResultShare
+                  lang={language}
+                  label={t.share}
+                  title={drawTitle || "Real Wheel Picker"}
+                  text={resultText}
+                  build={picture}
+                  copy={writeClipboard}
+                  copied={t.copied}
+                  copyFailed={copyFail}
+                />
+              )}
+            </div>
+          ) : (
+            <>
+              <div className={image.rowClass} ref={image.rowRef}>
+                <button type="button" onClick={() => copyResult("copy")} data-feedback={feedback?.on === "copy" ? (feedback.ok ? "ok" : "error") : undefined} title={feedback?.on === "copy" && !feedback.ok ? copyFail.hint : undefined}>
+                  {linkIcon("copy", Copy)}
+                  {linkLabel("copy", t.copy)}
+                </button>
+                <button type="button" onClick={handleShare} data-feedback={feedback?.on === "share" ? (feedback.ok ? "ok" : "error") : undefined} title={feedback?.on === "share" && !feedback.ok ? copyFail.hint : undefined}>
+                  {linkIcon("share", Share2)}
+                  {linkLabel("share", t.share)}
+                </button>
+                {image.button}
+                <button type="button" onClick={handleTweet}>
+                  <Twitter className="w-3.5 h-3.5" aria-hidden="true" />
+                  X
+                </button>
+              </div>
+              {image.offer}
+              {/* Read out once per click; the buttons' own labels change without being read twice. */}
+              <p className="sr-only" aria-live="polite" aria-atomic="true">
+                {feedback ? (feedback.ok ? t.copySuccessDesc : copyFail.hint) : ""}
+              </p>
+              <p className="ticket-issuer">realwheelpicker.com</p>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -1,0 +1,796 @@
+/* ============================================================================
+ * The home's first screen (v42, Dec 2026): one zone, one job.
+ *
+ *   left    the ad, or nothing            (components/AdRail.tsx)
+ *   centre  the wheel, its action on it   (SpinningWheel, invite="hub")
+ *   right   the list and its options      (HomepageIsland, styles/panel.css)
+ *
+ * Why the column of instructions went: people start using a tool at once and
+ * skip what explains it (Carroll & Rosson, "Paradox of the active user", 1987);
+ * in NN/g's test of 70 people, those who read a tutorial did not succeed more
+ * often than those who skipped it, and found the tasks harder. The words that
+ * help are on the thing they are about: "Click to spin" on the hub, "one per
+ * line" over the list, the results in the panel once there are some.
+ *
+ * The frame is first-screen.css's (three columns, the sides equal, the wheel
+ * dead centre). The page says it has an ad column with `.ws.has-rail`; the
+ * layout's script then puts `fs-rail` on <html>, which this file reads.
+ * ========================================================================= */
+
+/* ── The ad's column ───────────────────────────────────────────────────────
+   Google asks for about 150 px between an ad and a game ("Ad placement
+   policies", games pages): the whole wheel is a button, so the same holds here.
+   The format follows from it, with no script: 300 px wide where that leaves the
+   wheel its room, 160 px otherwise. Its height follows the window's. Under
+   1180 px of window (a tablet on its side, held in the hands) there is no ad.
+
+     window        wheel   ad          from the wheel
+     1920 × 950     772    300 × 600   243 px
+     1536 × 730     577    300 × 600   148 px
+     1440 × 900     722    160 × 600   168 px
+     1366 × 641     488    160 × 500   248 px                                  */
+.ad-rail { display: none; }
+@media screen and (min-width: 1024px) {
+  :root.fs-rail {
+    /* The bands above and under the wheel: the title on one line, the cue. What
+       they give back goes to the wheel, twice (above and under). */
+    --fs-band: max(40px, calc(var(--fs-above) + var(--fs-over) + 4px), calc(var(--fs-under) + 4px));
+  }
+}
+@media screen and (min-width: 1180px) {
+  /* first-screen.css's sides, with a list never narrower than 280 px */
+  :root.fs-rail { --fs-side: clamp(17.5rem, min(22.5vw, calc((var(--fs-w) - 2 * var(--fs-gap) + 12px - 1.12 * var(--fs-dh)) / 2)), 26rem); }
+}
+@media screen and (min-width: 1180px) and (min-height: 600px) {
+  :root.fs-rail {
+    /* from the frame's edge to the wheel's rim, the wheel's own room taken off */
+    --rail-room: calc((var(--fs-w) - var(--fs-d)) / 2 - 145px);
+    /* 140 px where a 300 px ad fits in it, 0 where it does not */
+    --rail-wide: clamp(0px, (var(--rail-room) - 300px) * 1000, 140px);
+  }
+  /* (right to left, the flapper is on the ad's side: 6 % of the wheel) */
+  :root.fs-rail[dir="rtl"] { --rail-room: calc((var(--fs-w) - var(--fs-d)) / 2 - 0.06 * var(--fs-d) - 145px); }
+  .home-ws > .ad-rail {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    /* the outer edge, its middle on the wheel's */
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 0;
+    /* nothing in this column can size the frame */
+    contain: size layout;
+  }
+  /* several wheels take this column (home: "+ Wheel") */
+  .home-ws > .ws-stage.is-multi ~ .ad-rail { display: none; }
+  .ad-rail-unit { display: grid; gap: 4px; }
+  /* a short window: 160 × 500, or 300 × 250 */
+  .ad-rail-box { display: block; width: calc(160px + var(--rail-wide)); height: calc(500px - var(--rail-wide) * 25 / 14); }
+}
+@media screen and (min-width: 1180px) and (min-height: 700px) {
+  .ad-rail-box { height: 600px; }
+}
+.ad-rail-word {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+/* (nothing is said over a place that is still empty) */
+.ad-rail:not([data-state="filled"], [data-state="demo"]) .ad-rail-word { visibility: hidden; }
+/* Full screen is for an audience (a class, a meeting): no ad there. */
+:fullscreen .ad-rail { display: none !important; }
+@media print { .ad-rail { display: none !important; } }
+/* the place of the ad, on a preview address with ?pub=demo */
+.ad-rail-box.is-demo {
+  position: relative;
+  border: 1.5px dashed hsl(var(--foreground) / 0.3);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.035) 0 12px, transparent 12px 24px), hsl(var(--card));
+}
+.ad-rail-box.is-demo {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ── Several wheels ──────────────────────────────────────────────────────────
+   Side by side on a computer, two by two on a phone, each over its plate: its number,
+   which is the one the panel names. The wheel whose list is open has the dark plate. */
+.home-wheels {
+  --gap: 2.25rem;
+  --row: var(--n);
+  /* (a flapper reaches 6 % beyond its rim: the last one stays inside) */
+  --wheel-w: min(calc((100cqw - 2.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.96), calc(100svh - 20rem), 34rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem var(--gap);
+  width: 100%;
+}
+/* four and five take two lines where the window is tall enough: they are larger so */
+@media screen and (min-width: 1024px) and (min-height: 720px) {
+  .home-wheels[data-lines="2"] {
+    --row: var(--half);
+    --wheel-w: min(calc((100cqw - 2.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.96), calc((100svh - 18.5rem) / 2), 34rem);
+    max-width: calc(var(--row) * var(--wheel-w) + (var(--row) - 1) * var(--gap) + 1.5rem);
+  }
+}
+/* (they take the ad's column too: the title comes over their middle) */
+@media screen and (min-width: 1024px) {
+  .fs .stage-band:has(.ws-stage.is-multi) > .stage-title.fs-title.fs-title { translate: calc((var(--fs-side) + var(--fs-gap)) / -2) var(--fs-shift); }
+  .fs[dir="rtl"] .stage-band:has(.ws-stage.is-multi) > .stage-title.fs-title.fs-title { translate: calc((var(--fs-side) + var(--fs-gap)) / 2) var(--fs-shift); }
+}
+.home-wheel-n { display: grid; justify-items: center; gap: 0.75rem; }
+.home-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding-inline: 0.875rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--foreground));
+  box-shadow: 0 2px 0 hsl(var(--foreground) / 0.16), var(--lift-button);
+  cursor: pointer;
+  transition: translate 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.home-plate svg { flex: none; width: 1rem; height: 1rem; }
+.home-plate:hover { border-color: hsl(var(--foreground) / 0.4); }
+.home-plate:active { translate: 0 2px; box-shadow: none; }
+.home-plate[aria-pressed="true"] { border-color: #24212b; background: #24212b; color: #fff; }
+.dark .home-plate[aria-pressed="true"] { border-color: #f4f4f5; background: #f4f4f5; color: #17171f; }
+.home-plate:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+/* the same dark pill over the list, for the same wheel */
+.pn-wheels .pn-glide[data-glide]::before { background: #24212b; box-shadow: none; }
+.dark .pn-wheels .pn-glide[data-glide]::before { background: #f4f4f5; }
+.pn .pn-wheels .seg.is-inline .seg-item.is-active { color: #fff; }
+.dark .pn .pn-wheels .seg.is-inline .seg-item.is-active { color: #17171f; }
+.pn-wheels .pn-glide:not([data-glide]) > .is-active { background: #24212b; }
+@media (max-width: 1023.98px) {
+  .home-wheels { --gap: 1rem; --row: min(var(--n), 2); --wheel-w: calc((100cqw - 1.5rem - var(--gap)) / 2 * 0.95); gap: 1rem var(--gap); }
+  .home-wheel-n { gap: 0.5rem; }
+}
+/* (a phone on its side is wide and low: up to three on a line, whole, with their plates) */
+@media (max-width: 1023.98px) and (max-height: 500px) {
+  .home-wheels { --row: min(var(--n), 3); --wheel-w: min(calc((100cqw - 1.5rem - (var(--row) - 1) * var(--gap)) / var(--row) * 0.95), calc(100svh - 11.75rem)); }
+}
+@media (pointer: coarse) { .home-plate { min-height: 2.75rem; } }
+/* a small wheel has no room for a word on its hub: the sign of "play" says it */
+@container (max-width: 15rem) {
+  .home-wheels .btn-spin-center .spin-label { font-size: 0; }
+  .home-wheels .btn-spin-center .spin-label::before {
+    content: "";
+    display: block;
+    width: 8.5cqi;
+    height: 9.5cqi;
+    margin-inline-start: 2cqi;
+    background: #1d1b22;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+/* ── The look of the wheel, chosen beside it (CustomizePanel, docked) ────────
+   In the panel's place on a computer; on a phone over the lower half of the screen, the
+   wheel above it. Each choice shows on the wheel at once, so nothing has to be imagined. */
+.home-ws > .cz {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.28);
+}
+.home-ws > .cz > * { flex: none; }
+.home-ws > .cz > .cz-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cz-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.5rem 0.5rem 1rem; padding-inline: 1rem 0.5rem; }
+.cz-title { margin: 0; font-family: var(--wheel-font); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
+.cz-head > button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 12px; color: hsl(var(--foreground) / 0.72); cursor: pointer; }
+.cz-head > button:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.cz-head > button svg { width: 1.25rem; height: 1.25rem; }
+/* the three subjects, as the panel's own views */
+.cz-tabs { display: flex; margin-inline: 0.75rem; padding: 4px; border-radius: 14px; background: hsl(var(--foreground) / 0.055); }
+.cz-tabs > button { flex: 1 1 0; min-width: min-content; min-height: 2.25rem; padding: 0.25rem 0.375rem; border-radius: 10px; font-size: 0.875rem; font-weight: 600; line-height: 1.15; text-wrap: balance; color: hsl(var(--foreground) / 0.66); cursor: pointer; }
+.cz-tabs > button:hover { color: hsl(var(--foreground)); }
+.cz-tabs > button[aria-pressed="true"] { font-weight: 700; color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
+.dark .cz-tabs > button[aria-pressed="true"] { background: hsl(var(--foreground) / 0.17); box-shadow: none; }
+.cz .cz-ends { font-size: 0.75rem; line-height: 1rem; color: hsl(var(--muted-foreground)); }
+.cz-swatches { grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); }
+.cz-words { grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); }
+.cz-body .grid > button { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.cz-body .cz-words > button { min-height: 2.75rem; }
+.cz-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid hsl(var(--border)); background: hsl(var(--foreground) / 0.025); }
+.cz-foot > button { min-height: 2.75rem; border-radius: 12px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.cz-reset { margin-inline-start: -0.5rem; padding-inline: 0.5rem; color: hsl(var(--foreground) / 0.76); }
+.cz-reset:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
+.cz-done { padding-inline: 1.25rem; background: #2450b5; color: #fff; }
+.cz-done:hover { background: #1d429a; }
+.dark .cz-done { background: #a9c0f7; color: #17171f; }
+.cz :is(button, input):focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+@media (min-width: 1024px) {
+  .home-ws > .cz { grid-column: 3; grid-row: 1; contain: size; }
+  .home-ws:has(> .cz) > .ws-panel { grid-row: 1; visibility: hidden; }
+}
+@media (max-width: 1023.98px) {
+  .home-ws > .cz {
+    position: fixed;
+    z-index: 45;
+    inset-inline: 0;
+    bottom: 0;
+    width: min(100%, 40rem);
+    height: min(46vh, 30rem);
+    height: min(46svh, 30rem);
+    margin-inline: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 34px -12px rgb(0 0 0 / 0.4);
+  }
+}
+/* a phone on its side: under the bar, down the far side of the screen; the wheel moves over to
+   the middle of what is left (over the bottom of so low a screen, there was no room to choose) */
+@media (max-width: 1023.98px) and (max-height: 500px) {
+  .stage-band { --cz-wide: min(54vw, 30rem); }
+  .home-ws > .cz {
+    top: 3.0625rem;
+    inset-inline: auto 0;
+    width: var(--cz-wide);
+    height: auto;
+    margin-inline: 0;
+    padding-inline-end: env(safe-area-inset-right);
+    border-width: 0;
+    border-inline-start-width: 1px;
+    border-radius: 0;
+    border-start-start-radius: 20px;
+  }
+  .cz-head { padding-block: 0.25rem; }
+  .cz-foot { padding-block: 0.375rem; }
+  .home-ws:has(> .cz) .ws-corners { visibility: hidden; }
+  .stage-band:has(.cz) > .stage-title,
+  .home-ws:has(> .cz) > .ws-stage { translate: calc(var(--cz-wide) / -2) 0; }
+  [dir="rtl"] .stage-band:has(.cz) > .stage-title,
+  [dir="rtl"] .home-ws:has(> .cz) > .ws-stage { translate: calc(var(--cz-wide) / 2) 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-ws > .cz { animation: cz-in 0.22s var(--ease-out) both; }
+}
+@keyframes cz-in { from { opacity: 0; translate: 0 12px; } }
+
+/* ── The title: one line on the wheel's axis ─────────────────────────────── */
+/* "Free" is a word of the line under the title, not a sticker on it. */
+.stage-band .home-h1 .home-free {
+  margin-inline: 0 0.3125rem;
+  padding: 0;
+  font: 650 0.875rem / 1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: hsl(var(--foreground) / 0.8);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  vertical-align: baseline;
+  transform: none;
+  animation: none;
+}
+.stage-band .home-h1 .home-free::before { content: none; }
+/* (the dot stands as far from the word before it as from the word after it) */
+.stage-band .home-h1 .home-free { gap: 0.3125rem; }
+.stage-band .home-h1 .home-free::after { content: "·"; }
+/* (the added languages' subtitle says "free" itself) */
+.stage-band .home-h1 .home-free[aria-hidden="true"] { display: none; }
+.stage-band .home-h1 .home-h1-sub { font-size: 0.875rem; line-height: 1.3; }
+@media screen and (min-width: 1024px) {
+  .fs-rail .stage-band .home-h1,
+  .fs-rail .stage-band.has-long-title .home-h1 { row-gap: 1px; column-gap: 0; }
+  .fs-rail .stage-band .home-h1-main {
+    font-size: 1.25rem;
+    text-shadow: 1.5px 1.5px 0 #f4b72f;
+  }
+  .dark.fs-rail .stage-band .home-h1-main { text-shadow: 1.5px 1.5px 0 #b8861b; }
+}
+@media screen and (min-width: 1180px) {
+  .fs-rail .stage-band .home-h1-main { font-size: 1.75rem; }
+}
+/* ── The visitor's title, in the place of the page's (components/StageTitle.tsx) ─
+   At rest, the page's title and, after its last word, a pencil: what can be written over.
+   The whole title is the button. */
+/* (over the tool's own box, which begins as high in a window of 1024 to 1279 px and took the clicks;
+   only the button and the field take them, the rest of the line lets them through) */
+.stage-band > .stage-title { position: relative; z-index: 1; pointer-events: none; }
+.stage-band > .stage-title > :is(.st-title, .st-form) { pointer-events: auto; }
+.stage-band > .stage-title { --st-hit: 2.75rem; --st-pen: 1.75rem; }
+.stage-band > .stage-title > .st-title:not(.is-own) {
+  position: absolute;
+  z-index: 1;
+  /* over the words of the title, from the first letter to the end of the pencil */
+  --out: calc((var(--st-hit) - min(var(--st-hit), var(--h1-high, 2rem))) / 2);
+  top: calc(var(--h1-top, 0px) - var(--out));
+  inset-inline-start: calc(var(--h1-from, 0px) - 0.75rem);
+  width: calc(max(var(--h1-to, 100%), var(--h1-end, 100%) + var(--st-pen)) - var(--h1-from, 0px) + 0.75rem);
+  height: calc(var(--h1-high, 2rem) + 2 * var(--out));
+}
+.st-title:not(.is-own) > .st-pen {
+  position: absolute;
+  top: calc(var(--out) + var(--h1-last, 1rem) - 0.875rem);
+  inset-inline-start: calc(var(--h1-end, 100%) - var(--h1-from, 0px) + 0.75rem);
+}
+.st-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st-pen {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: var(--st-pen);
+  height: 1.75rem;
+  font: 650 0.875rem / 1.25rem var(--sans);
+  color: #2450b5;
+}
+.dark .st-pen { color: #a9c0f7; }
+.st-pen svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.st-pen > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-title:disabled { cursor: default; }
+.st-title:disabled .st-pen { visibility: hidden; }
+/* (the mouse and the keyboard are shown on the pencil and its word, not by a box around the title:
+   once Enter has kept it, that would look like a field still open) */
+@media (hover: hover) {
+  .st-title:hover:not(:disabled) .st-pen { color: #16357d; }
+  .dark .st-title:hover:not(:disabled) .st-pen { color: #dbe4ff; }
+  .st-title:hover:not(:disabled) .st-pen > span { text-decoration: underline; text-underline-offset: 3px; }
+}
+.st-title:focus-visible { outline: none; }
+.st-title:focus-visible .st-pen { outline: 2px solid hsl(var(--foreground)); outline-offset: -2px; border-radius: 12px; }
+/* the visitor's own: the page's title leaves the screen (it stays in the page) */
+.stage-title[data-titled] > h1 { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%); white-space: nowrap; }
+/* (before the tool wakes, whoever has one is not shown the page's: its place is kept) */
+html[data-own-title] .stage-title > h1 { visibility: hidden; }
+.st-title.is-own,
+.st-form {
+  /* as large as one line allows (--st-em: the width of its words, lib/titleWidth.ts) */
+  --st-font: clamp(0.875rem, calc(var(--st-room, 22rem) / var(--st-em, 10)), 1.75rem);
+  max-width: 100%;
+  min-height: var(--h1-tall, 3.25rem);
+  font-family: var(--wheel-font);
+  font-size: var(--st-font);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.st-title.is-own { justify-content: center; padding-inline-start: calc(var(--st-pen) + 0.25rem); vertical-align: top; }
+.st-title.is-own > .st-pen { margin-inline-start: 0.25rem; }
+/* (--st-one: a width without limit while the title holds on one line, nothing once it takes two) */
+.st-words { min-width: 0; max-width: max(calc(var(--st-half, 10) * 1.05em), var(--st-one, 100vw)); color: hsl(var(--foreground)); text-shadow: 0.07em 0.07em 0 #f4b72f; overflow-wrap: anywhere; text-wrap: balance; }
+.dark .st-words { text-shadow: 0.07em 0.07em 0 #b8861b; }
+.st-form { display: inline-flex; align-items: center; gap: 0.5rem; width: min(100%, 34rem); }
+.st-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  font: inherit;
+  text-align: center;
+  color: hsl(var(--foreground));
+  outline: 0;
+}
+.st-field::placeholder { color: hsl(var(--muted-foreground) / 0.7); }
+.st-ok { flex: none; min-width: 3.25rem; height: 2.75rem; border-radius: 12px; background: #2450b5; font: 700 1rem / 1 var(--sans); color: #fff; cursor: pointer; }
+.st-ok:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.dark .st-ok { background: #a9c0f7; color: #17171f; }
+@media screen and (min-width: 1024px) {
+  .stage-band > .stage-title { --st-hit: 2.25rem; --st-pen: 2.25rem; --st-room: calc(var(--fs-stage) - 2 * var(--st-pen) - 2.25rem); }
+  /* (first-screen.css shows only the h1 of a title block) */
+  .fs .stage-band > .stage-title.fs-title.fs-title > .st-title { display: inline-flex !important; }
+  .fs .stage-band > .stage-title.fs-title.fs-title > .st-form { display: inline-flex !important; }
+  /* one line, of the height of the page's title: the wheel does not move (a very long title takes
+     two small ones, in the same height, rather than being cut) */
+  .st-title.is-own {
+    --st-font: clamp(0.875rem, calc(var(--st-room) / var(--st-em, 10) / 1.03), 1.75rem);
+    --st-one: calc((var(--st-room) / var(--st-em, 10) / 1.03 - 0.874rem) * 9999);
+    min-height: 0;
+    height: var(--h1-tall, 2rem);
+  }
+  .st-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-block: -0.15em; padding-block: 0.15em; overflow: hidden; line-height: 1.1; }
+  .st-form { height: var(--h1-tall, 2rem); min-height: 0; }
+  .st-field { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
+  .st-ok { height: 2.5rem; margin-block: -0.375rem; border-radius: 10px; }
+}
+/* the word beside the pencil, where the stage has the room */
+@media screen and (min-width: 1280px) {
+  .stage-band > .stage-title { --st-pen: 6.75rem; }
+  .st-pen > span { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; }
+}
+@media (max-width: 1023.98px) {
+  /* one line down to 22 px, else two */
+  .stage-band > .stage-title { --st-room: calc(100vw - 6.25rem); }
+  .st-title.is-own {
+    --st-font: clamp(1rem, max(calc(var(--st-room) / var(--st-em, 10)), min(1.375rem, calc(var(--st-room) * 1.8 / var(--st-em, 10)))), 1.75rem);
+    --st-one: calc((var(--st-room) / var(--st-em, 10) - 1.374rem) * 9999);
+  }
+  .st-form { --st-font: 1.125rem; }
+}
+
+/* phones and tablets: two lines, and the wheel */
+@media (max-width: 1023.98px) {
+  .stage-band .stage-title { padding-top: 0.625rem; }
+  /* (the pencil's place is measured: while the phone is turned it is still the old one) */
+  .stage-band > .stage-title { overflow: hidden; overflow: clip; }
+  .stage-band .home-h1 { column-gap: 0; row-gap: 0.125rem; }
+  /* (a long one is a little smaller on a narrow phone: the pencil stays on its line) */
+  .stage-band .home-h1-main { flex-basis: 100%; font-size: clamp(1rem, calc((100vw - 4.75rem) / var(--h1-em, 8.5)), 1.75rem); line-height: 1.1; text-align: center; text-shadow: 2px 2px 0 #f4b72f; }
+  .dark .stage-band .home-h1-main { text-shadow: 2px 2px 0 #b8861b; }
+  .stage-band .home-h1 .home-h1-sub { flex-basis: auto; }
+  /* a title of two lines (the elimination wheel): the subtitle takes the next one */
+  .stage-band.has-long-title .home-h1 { font-size: 0.875rem; line-height: 1.3; }
+  .stage-band.has-long-title .home-h1 .home-h1-main { display: block; margin-bottom: 0.125rem; }
+  .stage-band.has-long-title .home-h1 .home-h1-sub { display: inline; }
+}
+/* a laptop's window: the height goes to the wheel */
+@media screen and (min-width: 1024px) and (max-height: 819.98px) {
+  .fs-rail .stage-band .home-free,
+  .fs-rail .stage-band .home-h1-sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── The hub: the spin button, its legend engraved round a play sign ─────── */
+.btn-spin-center.is-medal { width: 23.5%; }
+.spin-medal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--sans);
+  font-weight: 700;
+  fill: #1d1b22;
+}
+.spin-medal-sub { fill: #1d1b22; fill-opacity: 0.66; font-weight: 600; letter-spacing: 0.02em; }
+.spin-medal-play {
+  fill: #f4b72f;
+  stroke: #1d1b22;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 40% 50%;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn-spin-center.is-medal:hover:not(:disabled) .spin-medal-play { transform: scale(1.14); }
+/* while the wheel turns the legend rests */
+.btn-spin-center.is-medal:disabled { cursor: default; }
+.btn-spin-center.is-medal:disabled .spin-medal { opacity: 0.28; transition: opacity 0.2s; }
+
+/* ── Three heights, and no more ───────────────────────────────────────────────
+   a button (its lower edge, then this shadow: the launch button, Share, the two at
+   the wheel's corners), the panel, and what stands above the page (the wheel, the ticket).
+   Everything else is flat. */
+.home-ws { --lift-button: 0 8px 14px -10px rgb(0 0 0 / 0.35); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* ── The launch button: the one marigold thing beside the wheel ───────────── */
+.home-ws .btn-launch { font-size: 1.125rem; letter-spacing: 0.01em; }
+/* (the sign of "Skip" as tall as the letters: the button, and the panel above it, keep their height) */
+.home-ws .btn-launch > svg { width: 1.125rem; height: 1.125rem; }
+.home-ws .btn-launch:not(.is-skip) {
+  color: #1d1b22;
+  background: #f4b72f;
+  box-shadow: 0 4px 0 #b9851a, var(--lift-button);
+}
+.home-ws .btn-launch:not(.is-skip):hover:not(:disabled) { background: #f8c44d; }
+.home-ws .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
+
+/* the press shows before anything else is worked out (HomepageIsland, launchAfterScroll) */
+.home-ws:is([data-launching], [data-asked]) .btn-launch:not(.is-skip) { translate: 0 3px; box-shadow: 0 1px 0 #b9851a, var(--lift-button); }
+.home-ws[data-launching] .btn-spin-center.is-medal .spin-medal { scale: 0.95; }
+
+/* ── Before the tool's code has come ─────────────────────────────────────────
+   The page is written with the tool in place (HomepageIsland, `waiting`), its
+   wheel without names and the example in its list. Nothing is greyed; and where
+   another list is about to come (html[data-own], set by the page's first script,
+   layouts/Layout.astro), no name is shown before it. */
+.home-ws[data-waiting="list"] .pn-count,
+html[data-own] .home-ws[data-waiting] .pn-count { visibility: hidden; }
+html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background-image: none !important; }
+.home-ws[data-waiting] :disabled { opacity: 1; }
+.home-ws[data-waiting] .ws-panel-body { pointer-events: none; }
+/* (the hub of a large wheel is larger: .is-medal) */
+@container (min-width: 443px) { .home-ws .wheel-poster .btn-spin-center { width: 23.5%; } }
+
+/* ── The panel ───────────────────────────────────────────────────────────── */
+@media screen and (min-width: 1024px) {
+  /* The panel's parts are the containers its narrow-width rules read, as on the
+     other tools (workspace.css, .has-board): their width, padding off. */
+  .home-ws.has-rail > .ws-panel { container-type: normal; }
+  .home-ws.has-rail > .ws-panel > * { container: ws-panel / inline-size; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-foot { padding-inline: 0; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-foot > * { margin-inline: 1rem; }
+}
+/* The panel of 248 px (windows of 1024 to 1179 px, a tablet on its side): 12 px at its
+   sides, all its parts on the same two lines. */
+@media screen and (min-width: 1024px) and (max-width: 1179.98px) {
+  .home-ws.has-rail > .ws-panel > .ws-panel-head { padding-inline: 0.5rem; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-body { padding-inline: 0.75rem; }
+  .home-ws.has-rail > .ws-panel > .ws-panel-foot > * { margin-inline: 0.75rem; }
+}
+
+/* ── The two switches of the show, at the wheel's lower corners ─────────────
+   Where a video player has them. The corners of the wheel's square are empty: a
+   pill with its word fits there on a computer, a round button on a phone. */
+.home-wheel { position: relative; }
+.ws-corners {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.ws-corner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 2px 0 hsl(var(--foreground) / 0.16), var(--lift-button);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: translate 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+}
+.ws-corner:hover { border-color: hsl(var(--foreground) / 0.4); }
+.ws-corner:active { translate: 0 2px; box-shadow: none; }
+.ws-corner:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.ws-corner svg { flex: none; width: 1.25rem; height: 1.25rem; color: #d13a25; }
+.ws-corner[data-act="fullscreen"] svg { color: #2d5cc8; }
+.ws-corner[data-act="fullscreen"] { margin-inline-start: auto; }
+.ws-corner[aria-pressed="false"][data-act="sound"] svg { color: hsl(var(--muted-foreground)); }
+.dark .ws-corner svg { color: #ff8a78; }
+.dark .ws-corner[data-act="fullscreen"] svg { color: #a9c0f7; }
+.ws-corner > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container (min-width: 560px) {
+  .ws-corner { padding-inline: 0.75rem 1rem; }
+  .ws-corner > span { position: static; width: auto; height: auto; clip-path: none; }
+}
+/* A low window, a phone on its side: the wheel's square is smaller than the two pills need,
+   they would lie on the names. They step out of it by what they lack, as far as the stage
+   goes (on a computer, the ad's column keeps its 150 px). */
+@media (max-height: 700px) {
+  @container (min-width: 560px) {
+    .home-wheel > .ws-corners { inset-inline: calc(-1 * clamp(0px, 672px - 120%, min(var(--corners-out, 8.5rem), (100cqi - 100%) / 2))); }
+  }
+}
+@media (max-height: 700px) and (min-width: 1180px) { .home-wheel { --corners-out: 5.25rem; } }
+/* several wheels: the corners of the stage */
+.ws-stage.is-multi > .ws-corners { position: static; width: 100%; }
+@media screen and (min-width: 1024px) {
+  /* (between the two buttons, the line lets the clicks through to the link of the proof) */
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage.is-multi > .ws-corners { position: absolute; grid-area: 3 / 1; inset-inline: 0; bottom: 0; pointer-events: none; }
+}
+@media (pointer: coarse) { .home-wheels ~ .ws-corners { padding-block-start: 0.5rem; } }
+
+/* the results take the list's room, and scroll in it: their tools stay in sight */
+.home-ws .pn-body > .pn-draws { flex: 1 1 0; min-height: 6rem; max-height: none; }
+@media screen and (min-width: 1024px) {
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-panel > .ws-panel-body > .pn-draws { flex-shrink: 1; }
+}
+@media (max-width: 1023.98px) { .home-ws .pn-body > .pn-draws { flex: none; max-height: 22.5rem; } }
+
+/* The line of proof (where the draw is made, and the way to the method). On a
+   computer it stands under the wheel, beside the draw it is about, at every size
+   of window; its link leads down the page, so it does the cue's work too
+   (first-screen.css, .fs-more) and there is one line there, not two. On a phone
+   it closes the list's card. */
+.home-proof { display: none; }
+@media screen and (min-width: 1024px) {
+  .home-ws > .ws-panel .pn-trust { display: none; }
+  .fs-rail .fs-more.fs-more { display: none; }
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .home-proof {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 1.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .home-proof > svg { flex: none; width: 0.875rem; height: 0.875rem; }
+  /* (a narrow window has room under its wheel: the sentence takes two lines, whole) */
+  .home-proof > span { min-width: 0; text-align: center; text-wrap: balance; }
+  .home-proof > a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    border-radius: 4px;
+  }
+  .home-proof > a:hover { text-decoration-thickness: 2px; }
+  .home-proof > a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+  .home-proof > a > svg { width: 1rem; height: 1rem; }
+  /* one line at a time under the wheel */
+  .home-ws .ws-stage:has(> .ws-under > *) > .home-proof { visibility: hidden; }
+}
+@media screen and (min-width: 1024px) and (max-width: 1279.98px) {
+  /* (two centred lines, as in any text: the lock at the head of the first, the link at the end of the last) */
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .home-proof {
+    display: block;
+    width: fit-content;
+    max-width: 21rem;
+    margin-inline: auto;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .home-proof > svg { display: inline-block; vertical-align: -0.125rem; margin-inline-end: 0.25rem; }
+  .home-proof > a { display: inline; margin-inline-start: 0.375rem; white-space: nowrap; }
+  .home-proof > a > svg { display: inline-block; vertical-align: -0.25rem; margin-inline-start: 0.125rem; }
+}
+/* ── A phone, at the foot of the screen while the panel is used ───────────────
+   The launch button, once its own place is out of sight; under it, what was just done and
+   the way back, where phones say it (over the keyboard while a name is written: --kb).
+   (Never with an ad that holds on to the same edge: its place is its own.) */
+.home-float { display: none; }
+@media (max-width: 1023.98px) {
+  .home-float {
+    position: fixed;
+    z-index: 40;
+    inset-inline: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom) + var(--kb, 0px));
+    display: grid;
+    gap: 0.625rem;
+    pointer-events: none;
+  }
+  .home-float > * { pointer-events: auto; }
+  .home-float > .pn-toast { --pn-hit: 2.75rem; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  .home-float .btn-launch { width: 100%; font-size: 1.125rem; letter-spacing: 0.01em; }
+  .home-float .btn-launch:not(.is-skip) { color: #1d1b22; background: #f4b72f; box-shadow: 0 4px 0 #b9851a, 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  .home-float .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, 0 10px 24px -6px rgb(0 0 0 / 0.5); }
+  /* (while something is written, the keyboard has the room of the button) */
+  .home-float[data-writing] > .home-float-go { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-float { animation: cz-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+@media print { .home-float { display: none !important; } }
+
+/* ── Phones and tablets: the wheel, the launch button, the list, the tiles ─ */
+@media (max-width: 1023.98px) {
+  .home-ws .ws-under:empty { display: none; }
+  /* half the wheel, half its shadow: it ends before the button, which it dirtied */
+  .home-ws .wheel-disc.has-shadow { box-shadow: 0 1px 2px rgb(0 0 0 / 0.22), 0 12px 23px -13px rgb(0 0 0 / 0.55); }
+}
+
+/* ── The pins as handles ──────────────────────────────────────────────────
+   Near a pin, a brass knob with two chevrons, turned along the rim: pull it
+   and one slice takes from its neighbour (SpinningWheel, onWeigh). */
+.wheel-box[data-weigh="near"] .wheel-face { cursor: grab !important; }
+.wheel-box[data-weigh="held"],
+.wheel-box[data-weigh="held"] .wheel-face { cursor: grabbing !important; }
+.wheel-grip {
+  position: absolute;
+  z-index: 6;
+  width: max(28px, 4.6cqi);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: var(--turn, 0rad);
+  border: 2.5px solid #1d1b22;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 30%, #ffe9ae 0 12%, #f4c04a 46%, #d99a1f 100%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.wheel-grip svg { display: block; width: 100%; height: 100%; fill: none; stroke: #1d1b22; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* the other pins, while the mouse is over the wheel */
+.wheel-knob {
+  position: absolute;
+  z-index: 5;
+  width: max(12px, 2.1cqi);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1.5px solid #1d1b22;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 30%, #ffe9ae 0 14%, #f0bb45 52%, #d99a1f 100%);
+  pointer-events: none;
+}
+/* what the handle does: on the wheel's side of it, whatever the pin's place */
+.wheel-tip {
+  position: absolute;
+  z-index: 7;
+  width: max-content;
+  max-width: 15rem;
+  translate: calc(-50% - var(--cx, 0) * (50% + 28px)) calc(-50% - var(--cy, 0) * (50% + 28px));
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  background: #1d1b22;
+  color: #fffdf8;
+  font: 600 0.875rem / 1.3 var(--sans);
+  text-align: center;
+  pointer-events: none;
+}
+.wheel-grip.is-held { scale: 1.16; box-shadow: 0 5px 14px rgb(0 0 0 / 0.45); }
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-knob { animation: grip-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+  .wheel-tip { animation: tip-in 0.16s 0.12s ease-out both; }
+  .wheel-grip { animation: grip-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; transition: scale 0.12s ease; }
+}
+@keyframes tip-in { from { opacity: 0; } }
+@keyframes grip-in { from { scale: 0.3; opacity: 0; } }
+@media (pointer: coarse) {
+  /* a finger on a handle moves the pin, not the page */
+  .wheel-grip { pointer-events: auto; touch-action: none; width: max(34px, 7cqi); }
+}
+
+/* back to equal chances */
+.home-even {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding-inline: 0.625rem 0.75rem;
+  border: 1px solid hsl(var(--foreground) / 0.22);
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.home-even svg { width: 0.875rem; height: 0.875rem; }
+.home-even:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.home-even:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.home-even:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) { .home-even { min-height: 2.75rem; } }
+
+/* Under the wheel: one line at a time. The way back to equal chances takes the
+   place of the line of proof, so the wheel keeps its size when it comes. */
+@media screen and (min-width: 1024px) {
+  .fs.fs-rail .fs-island .ws-bleed > .ws > .ws-stage > .ws-under { margin-block: 0; }
+  /* (the consent card opens again from the footer: its chip would lie on the ad) */
+  .fs-rail .consent-chip { display: none; }
+}

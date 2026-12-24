@@ -290,6 +290,11 @@ export function ConfettiEffect({ active, onComplete, variant = 'party', colors }
 
     const W = window.innerWidth;
     const H = window.innerHeight;
+    // Nothing falls over an ad: AdSense does not allow one to be covered.
+    const ad = document.querySelector('.ad-rail:is([data-state="filled"], [data-state="demo"]) .ad-rail-box')?.getBoundingClientRect();
+    canvas.style.clipPath = ad && ad.width > 0
+      ? `path(evenodd, "M0 0H${W}V${H}H0Z M${ad.left} ${ad.top}H${ad.right}V${ad.bottom}H${ad.left}Z")`
+      : '';
     if (variant === 'snow') {
       canvas.width = W;
       canvas.height = H;

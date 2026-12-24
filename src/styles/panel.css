@@ -3,170 +3,414 @@
  * languages and the elimination pages), right of the wheel on a computer,
  * under it on a phone.
  *
- * Top to bottom (UI charter, panel anatomy):
- *  - head: the list's title and its count, Import (a word with its icon);
- *  - body: the list, its label above it, the tallest part (it takes the room
- *    the panel has); the list's tools, small buttons with their words
- *    (Shuffle · Sort · Clear, and Undo in their place after Clear); the one
- *    option people use often (a switch); "More options", closed by default,
- *    which names what is on inside while it is closed; one line of trust;
- *    on a phone, and while several wheels take the board's column, the
- *    results;
- *  - foot (a computer): the launch button, full width, the only filled
- *    button; the six tiles (system.css, .ws-act).
- * The head, the body and the foot stay the three children of the panel: on a
- * computer's first screen they lie on the rows the board shares
- * (workspace.css), so both cards keep one top, one bottom, one head line and
- * one foot line. Nothing here changes the frame, the stage or the board.
+ * Three views under one row of tabs (head), the launch button and Share (foot):
+ *  - the names: how many, how to change one, Import; then their paper (NamePaper.tsx),
+ *    a line per name with the paint of its slice, the line that adds one, and what was
+ *    just done with the way back; the one option people use often;
+ *  - the results, from the first one on;
+ *  - the settings: every rarer choice, a row each, in three groups (wheel, draw, list).
  *
- * Rules kept here (UI charter): one filled button (the launch button); a
- * field, a switch and a select keep a boundary of 3:1 (--pn-line); 44 px
- * targets where fingers are used (--pn-hit); sizes from the 12 / 14 / 16
- * scale, spaces from the 4 / 8 / 12 / 16 scale; logical properties only (the
- * panel mirrors itself in Arabic). The look of "More options", of the tools
- * and of the toast is the percentage wheel's (weighted.css, .wp-more…), so the
- * two panels read as one product.
+ * How it guides (Dec 2026: "even a grandmother must manage each thing with ease"):
+ *  - each thing is changed where it is read: a name on its line, the title above the
+ *    wheel, a wheel by the plate under it;
+ *  - a tool comes with the thing one is on (the button that takes a name off is on the
+ *    line of the caret or of the mouse), so the panel at rest stays bare;
+ *  - what was done is said, in the same place each time, with Undo beside it, and waits
+ *    there. In NN/g's tests, people over 65 are twice as likely to give up, and nine times
+ *    in ten blame themselves: nothing here can be lost by one press.
+ *
+ * How it is told apart at a glance (Dec 2026: "the same writing everywhere, one
+ * gets lost in it"):
+ *  - three voices, no more (NN/g, "Visual hierarchy in UX": at most three sizes and
+ *    three contrasts). The view's name in the wheel's serif; the word that matters in
+ *    bold ink; the rest regular and lighter;
+ *  - colour, shape and containers find a control up to four times faster (Google,
+ *    Material 3 Expressive, 46 studies): each option has its icon on a paint of the
+ *    wheel, always beside its word; related rows share a card;
+ *  - one colour, one meaning: marigold is the launch (and the number of names), green
+ *    is "on", blue is what sends or opens, red empties.
+ *
+ * Rules kept here (UI charter): one filled button (the launch button); a field, a
+ * switch and a select keep a boundary of 3:1 (--pn-line); 44 px targets where fingers
+ * are used (--pn-hit); sizes from the 12 / 14 / 16 scale, spaces from the 4 / 8 / 12 /
+ * 16 scale; logical properties (the panel mirrors itself in Arabic).
  * ========================================================================= */
 .pn {
   /* the boundary of a field, the track of a switch that is off: 3.6:1 on the card (WCAG 1.4.11) */
   --pn-line: hsl(240 4% 54%);
+  --pn-soft: hsl(var(--foreground) / 0.055);
+  --pn-hair: hsl(var(--foreground) / 0.09);
+  /* blue: what opens or sends */
+  --pn-link: #2450b5;
+  --pn-on: #178f66;
   /* a small button */
   --pn-hit: 2.25rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
-.dark .pn { --pn-line: hsl(240 4% 50%); }
+.dark .pn { --pn-line: hsl(240 4% 50%); --pn-link: #a9c0f7; --pn-on: #22a777; }
 /* fingers: 44 px and more */
 @media (pointer: coarse), (max-width: 1023.98px) {
   .pn { --pn-hit: 2.75rem; }
 }
 
-/* ── The head: the list's title, its count, Import ───────────────────────── */
-.pn > .pn-head {
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 3rem;
-  padding-block: 0.375rem;
-  padding-inline: 1rem 0.5rem;
-  overflow: visible;
+/* ── The paints: an icon on its chip (the word is always beside it) ─────────
+   (--act: the chip, white on it at 3:1 or more; --act-ink: the same paint for words) */
+[data-tone="cobalt"], [data-act="share"] { --act: #2d5cc8; --act-ink: #2450b5; }
+[data-tone="violet"], [data-act="embed"] { --act: #5b47a8; --act-ink: #5b47a8; }
+[data-tone="jade"], [data-act="publish"] { --act: #178f66; --act-ink: #0f7450; }
+[data-tone="tangerine"] { --act: #cf5f14; --act-ink: #a84a0c; }
+[data-tone="vermilion"], [data-act="video"] { --act: #d13a25; --act-ink: #b32e1b; }
+[data-tone="ink"] { --act: #24212b; --act-ink: #24212b; }
+.dark :is([data-tone="cobalt"]) { --act-ink: #a9c0f7; }
+.dark :is([data-tone="violet"]) { --act-ink: #c8bcf6; }
+.dark :is([data-tone="jade"]) { --act-ink: #84dcb9; }
+.dark :is([data-tone="ink"]) { --act: #4b4658; }
+.pn-chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: var(--act, #24212b);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.16);
 }
-.pn-title {
+.pn-chip svg { width: 1.125rem; height: 1.125rem; }
+
+/* ── The pill that glides (components/LeanBits.tsx, useGlide) ────────────────
+   Under the chosen item of a row. Its front edge leaves first, its back edge
+   follows: it stretches on the way and lands at its size. */
+.pn-glide { position: relative; isolation: isolate; }
+.pn-glide[data-glide]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--glide-in, 3px);
+  bottom: var(--glide-in, 3px);
+  left: var(--gl);
+  right: var(--gr);
+  border-radius: var(--glide-r, 8px);
+  background: hsl(var(--card));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+.dark .pn-glide[data-glide]::before { background: hsl(var(--foreground) / 0.17); box-shadow: none; }
+.pn-glide[data-glide] > :is(.is-on, .is-active) { background: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pn-glide[data-glide="right"]::before { transition: right 0.17s var(--ease-out), left 0.32s var(--ease-out); }
+  .pn-glide[data-glide="left"]::before { transition: left 0.17s var(--ease-out), right 0.32s var(--ease-out); }
+}
+
+/* ── The head: the views ─────────────────────────────────────────────────── */
+.pn > .pn-head { padding: 0.75rem 0.75rem 0; border-bottom: 0; overflow: visible; }
+.pn-tabs {
+  --glide-in: 4px;
+  --glide-r: 10px;
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--pn-soft);
+}
+.pn-tab {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.375rem;
   min-width: 0;
-  margin: 0;
+  min-height: var(--pn-hit);
+  padding-inline: 0.5rem;
+  border-radius: 10px;
+  font-family: var(--wheel-font);
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1.25;
-  color: hsl(var(--foreground));
+  line-height: 1.2;
+  white-space: nowrap;
+  color: hsl(var(--foreground) / 0.66);
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
-.pn-count {
-  min-width: 1.5rem;
-  padding: 0.125rem 0.4375rem;
+.pn-tab:hover { color: hsl(var(--foreground)); }
+.pn-tab.is-on { color: hsl(var(--foreground)); font-weight: 800; background: hsl(var(--card)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
+.dark .pn-tab.is-on { background: hsl(var(--foreground) / 0.17); box-shadow: none; }
+.pn-tab:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.pn-tab > svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.pn-tab > .pn-tab-sign { display: none; }
+.pn-tab-n {
+  min-width: 1.25rem;
+  padding-inline: 0.3125rem;
   border-radius: 999px;
-  background: hsl(var(--foreground) / 0.08);
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: hsl(var(--foreground) / 0.1);
+  font: 700 0.75rem / 1.25rem var(--sans);
   font-variant-numeric: tabular-nums;
-  line-height: 1.25rem;
   text-align: center;
 }
-.pn-head .import-list { position: relative; flex: none; }
+/* what the options change in the draw */
+.pn-tab-n.is-set { background: #5b47a8; color: #fff; }
+/* (three views in a narrow panel: the icon of the options keeps its place, their word is read) */
+@container ws-panel (max-width: 372px) {
+  .pn-tabs[data-tabs="3"] .pn-tab:last-child { flex-grow: 0; padding-inline: 0.75rem; }
+  .pn-tabs[data-tabs="3"] .pn-tab:last-child .pn-tab-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* a result comes in: its count beats once */
+  #home-tab-results .pn-tab-n { animation: pn-beat 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+}
+@keyframes pn-beat { 0% { transform: scale(1.7); background: #f4b72f; color: #1d1b22; } 60% { background: #f4b72f; color: #1d1b22; } 100% { transform: none; } }
+
+/* ── The body ────────────────────────────────────────────────────────────── */
+/* (when it holds more than it shows, a soft shadow at the edge says that it goes on: two
+   covers that scroll with the content hide the shadows at each end; the shadows start 1 px
+   inside, so that no hairline is left on a screen that rounds) */
+.pn > .pn-body {
+  gap: 0.75rem;
+  padding: 0.625rem 1rem 0.875rem;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(hsl(var(--card)) 45%, transparent) 0 -2px / 100% 2.125rem no-repeat local,
+    linear-gradient(transparent, hsl(var(--card)) 55%) 0 calc(100% + 2px) / 100% 2.125rem no-repeat local,
+    linear-gradient(hsl(var(--foreground) / 0.16), transparent) 0 1px / 100% 0.625rem no-repeat scroll,
+    linear-gradient(transparent, hsl(var(--foreground) / 0.16)) 0 calc(100% - 1px) / 100% 0.625rem no-repeat scroll;
+}
+
+/* the list: how many, what to write, where from */
+.pn-list { display: flex; flex-direction: column; gap: 0.375rem; }
+/* (beside the wheel it takes the room there is, four names at least; the names scroll in their paper) */
+@media (min-width: 1024px) { .pn.pn > .pn-body > .pn-list { flex: 1 0 0; min-height: 12.5rem; } }
+@media (min-width: 1024px) and (max-height: 640px) { .pn.pn > .pn-body > .pn-list { min-height: 10.5rem; } }
+.pn-label-row { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; min-height: var(--pn-hit); }
+.pn-count {
+  flex: none;
+  min-width: 1.75rem;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  background: #f4b72f;
+  color: #1d1b22;
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75rem;
+  text-align: center;
+}
+.pn-label { flex: 1 1 0; min-width: 0; font-size: 0.875rem; font-weight: 400; line-height: 1.125rem; text-wrap: balance; color: hsl(var(--muted-foreground)); }
+.pn-label b { font-weight: 700; color: hsl(var(--foreground)); }
+.pn-label-row .import-list { position: relative; flex: none; margin-inline: auto -0.5rem; }
 .pn-import {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   min-height: var(--pn-hit);
-  padding-inline: 0.5rem 0.625rem;
+  padding-inline: 0.5rem;
   border-radius: 10px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--pn-link);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
 .pn-import svg { flex: none; width: 1rem; height: 1rem; }
-.pn-import:hover:not(:disabled) { background: hsl(var(--foreground) / 0.07); }
+.pn-import:hover:not(:disabled) { background: color-mix(in srgb, var(--pn-link) 10%, transparent); }
 .pn-import:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .pn-import:disabled { opacity: 0.45; cursor: default; }
 /* "+12" after a file: on the button's corner, so nothing moves */
-.pn-head .import-list-note { position: absolute; top: -0.25rem; inset-inline-end: -0.25rem; z-index: 1; }
+.pn-label-row .import-list-note { position: absolute; top: -0.25rem; inset-inline-end: -0.25rem; z-index: 1; }
 
-/* ── The body ────────────────────────────────────────────────────────────── */
-.pn > .pn-body { gap: 0.5rem; padding-block: 0.625rem; scrollbar-width: thin; }
-
-/* The list: its label above it, then the field, which grows into the room
-   the panel has (.ws-fill, system.css: four lines at least on a computer). */
-.pn-list { display: flex; flex-direction: column; gap: 0.3125rem; }
-.pn-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.125rem;
-  color: hsl(var(--foreground));
-}
-.pn .pn-field {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--pn-line);
-  border-radius: 12px;
-  background: hsl(var(--card));
-  font-size: 0.9375rem;
-  line-height: 1.5rem;
-}
-.pn .pn-field::placeholder { color: hsl(var(--muted-foreground) / 0.75); }
-.pn .pn-field:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; box-shadow: none; }
-.pn .pn-field[aria-disabled="true"] { background: hsl(var(--foreground) / 0.03); }
-/* the weighted list: the field, then a line per name with its chance */
-.pn-list.is-weighted { gap: 0.5rem; }
-.pn-list.is-weighted .pn-field { height: 7rem; min-height: 7rem; }
-
-/* The list's tools: small buttons, each with its word. Clear stands apart, at
-   the end of the row (low-emphasis, away from the others and from the launch
-   button). After Clear, the row says so and offers Undo for a few seconds. */
-.pn-tools {
+/* ── The paper of the names (components/NamePaper.tsx) ───────────────────────
+   The names scroll; the line that adds one follows the last, then stays at the foot when
+   the paper is full; under it, what was just done. */
+.pn { --pn-lh: 1.75rem; }
+@media (pointer: coarse) { .pn { --pn-lh: 2.25rem; } }
+.pn-paper {
+  flex: 1 1 auto;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: var(--pn-hit);
-  margin-inline: -0.375rem;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: hsl(var(--card));
+  cursor: text;
 }
-.pn-tools > button {
+.pn-paper:has(.pn-field:focus-visible, .pn-add input:focus-visible) { outline: 2px solid hsl(var(--foreground)); outline-offset: -1px; }
+.pn-scroll { flex: 0 1 auto; min-height: 0; padding-block-start: 0.375rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.pn-sheet { position: relative; isolation: isolate; height: calc(var(--tall, 1) * var(--pn-lh)); overflow: hidden; overflow: clip; }
+.pn .pn-list .pn-sheet > .pn-field {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  padding-inline: 1.75rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  /* the ticks, stretched to the height of the lines */
+  background: none 0.75rem 0 / 4px 100% no-repeat;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: var(--pn-lh);
+  color: hsl(var(--foreground));
+  resize: none;
+  overflow: hidden;
+  outline: 0;
+}
+[dir="rtl"] .pn .pn-list .pn-sheet > .pn-field { background-position: right 0.75rem top 0; }
+.pn .pn-field[aria-disabled="true"] { cursor: default; }
+/* (no name yet: the line that adds one is the first; the field comes back to whoever goes there by the keys) */
+.pn-scroll[data-empty]:not(:focus-within) { height: 0; padding: 0; }
+.pn-scroll[data-empty]:not(:focus-within) + .pn-add { border-top-color: transparent; }
+
+/* the line one is on, in the paint of its slice; the same light passes over a new name */
+.pn-band {
+  position: absolute;
+  z-index: 0;
+  inset-inline: 0;
+  top: calc(var(--top) * var(--pn-lh));
+  height: calc(var(--rows) * var(--pn-lh));
+  background: color-mix(in srgb, var(--paint) 17%, transparent);
+  pointer-events: none;
+}
+.pn-band.is-new { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pn-band.is-new { background: color-mix(in srgb, var(--paint) 42%, transparent); animation: pn-new 1.4s ease-out both; }
+}
+@keyframes pn-new { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* takes the name off: at the end of that line, and only there */
+.pn-off {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--top) * var(--pn-lh));
+  inset-inline-end: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.3125rem;
-  min-height: var(--pn-hit);
-  padding-inline: 0.375rem;
-  border-radius: 10px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: hsl(var(--foreground) / 0.78);
+  gap: 0.25rem;
+  height: var(--pn-lh);
+  padding-inline: 0.625rem 0.75rem;
+  /* (over the end of a long name) */
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--paint) 17%, hsl(var(--card))) 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--foreground) / 0.8);
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
 }
-.pn-tools > button svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
-.pn-tools > button:hover:not(:disabled) { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.07); }
-.pn-tools > button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
-.pn-tools > button:disabled { opacity: 0.45; cursor: default; }
-.pn-tools > button.is-clear { margin-inline-start: auto; }
-.pn-tools > button.is-clear:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.08); }
-.pn-toast {
+[dir="rtl"] .pn-off { background: linear-gradient(to left, transparent, color-mix(in srgb, var(--paint) 17%, hsl(var(--card))) 0.75rem); }
+.pn-off svg { flex: none; width: 1rem; height: 1rem; }
+.pn-off:hover { color: hsl(var(--destructive)); }
+.dark .pn-off:hover { color: #ff9d8f; }
+.pn-off:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -2px; border-radius: 6px; }
+/* (the mouse passes over many lines: the cross alone; its word comes when it is meant) */
+.pn-off[data-by="mouse"] { min-width: 2.25rem; justify-content: center; }
+.pn-off[data-by="mouse"]:not(:hover, :focus-visible) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* a finger's target is taller than the line */
+.pn-off::after { content: ""; position: absolute; inset-inline: 0; inset-block: -0.25rem; }
+
+/* the line that adds a name */
+.pn-add {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem 0.25rem;
+  border-top: 1px solid var(--pn-hair);
+}
+.pn-add > svg { flex: none; width: 1.125rem; height: 1.125rem; margin-inline-end: 0.125rem; color: var(--pn-link); }
+.pn-add > input {
   flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding-inline: 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  outline: 0;
+}
+.pn-add > input::placeholder { font-weight: 600; color: var(--pn-link); opacity: 1; }
+.pn-add > input:focus::placeholder { font-weight: 500; color: hsl(var(--muted-foreground)); }
+.pn-add > button {
+  flex: none;
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pn-add-go { background: var(--pn-link); color: #fff; }
+.dark .pn-add-go { color: #17171f; }
+.pn-clear { color: hsl(var(--foreground) / 0.72); }
+.pn-clear:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.1); }
+.dark .pn-clear:hover:not(:disabled) { color: #ff9d8f; }
+.pn-add > button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -1px; }
+.pn-add > button:disabled { opacity: 0.45; cursor: default; }
+@media (pointer: coarse) { .pn-add { min-height: 3rem; } .pn-add > button { min-height: 2.75rem; } }
+
+/* the weighted list: a line per name, its share, its slider in the paint of its slice */
+.pn-label-row .seg { margin-inline-start: 0.125rem; }
+.pn-odds { margin: 0; padding: 0 0.75rem 0.25rem; list-style: none; cursor: default; }
+.pn-odds > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 0.75rem; padding-block: 0.375rem 0.25rem; }
+.pn-odds > li + li { border-top: 1px solid var(--pn-hair); }
+.pn-odds-name { overflow: hidden; font-size: 1rem; font-weight: 500; line-height: 1.375rem; white-space: nowrap; text-overflow: ellipsis; }
+.pn-odds-share { font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pn-odds input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: pointer;
+}
+@media (pointer: coarse) { .pn-odds input[type="range"] { height: 2.75rem; margin-block: -0.375rem; } }
+/* (the notch in the middle: the average chance, where all the knobs are while the chances are equal) */
+.pn-odds input::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 999px; background: linear-gradient(hsl(var(--foreground) / 0.45), hsl(var(--foreground) / 0.45)) center / 2px 100% no-repeat, linear-gradient(to right, var(--paint) var(--at), hsl(var(--foreground) / 0.13) var(--at)); }
+[dir="rtl"] .pn-odds input::-webkit-slider-runnable-track { background: linear-gradient(hsl(var(--foreground) / 0.45), hsl(var(--foreground) / 0.45)) center / 2px 100% no-repeat, linear-gradient(to left, var(--paint) var(--at), hsl(var(--foreground) / 0.13) var(--at)); }
+.pn-odds input::-moz-range-track { height: 0.5rem; border-radius: 999px; background: linear-gradient(hsl(var(--foreground) / 0.45), hsl(var(--foreground) / 0.45)) center / 2px 100% no-repeat, hsl(var(--foreground) / 0.13); }
+.pn-odds input::-moz-range-progress { height: 0.5rem; border-radius: 999px; background: var(--paint); }
+.pn-odds input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.375rem; border: 2px solid #1d1b22; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.pn-odds input::-moz-range-thumb { width: 1rem; height: 1rem; border: 2px solid #1d1b22; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.pn-odds input:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 0; border-radius: 6px; }
+.pn-odds input:disabled { opacity: 0.6; cursor: default; }
+.pn-odds-more { font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
+
+/* what was just done, and the way back; or what is left to do. One dark bar, one place. */
+.pn-toast {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   min-height: var(--pn-hit);
-  margin: 0 0.375rem;
+  margin: 0;
   padding-block: 0.125rem;
   padding-inline: 0.75rem 0.25rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #24212b;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.3;
 }
+.pn-paper > .pn-toast { flex: none; margin: auto 0.375rem 0.375rem; border-radius: 10px; cursor: default; }
+/* (in the settings: over the launch button; on a phone, for both views: .home-float) */
+.pn-notice { flex: none; padding: 0 1rem 0.75rem; }
+@media (max-width: 1023.98px) { .home-ws:not([data-ad-foot]) :is(.pn-paper > .pn-toast, .pn-notice) { display: none; } }
 .dark .pn-toast { background: #f4f4f5; color: #17171f; }
 .pn-toast > span { min-width: 0; }
 .pn-toast button {
@@ -187,44 +431,151 @@
 .pn-toast button:hover:not(:disabled) { background: rgb(127 127 127 / 0.28); }
 .pn-toast button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
-  .pn-toast { animation: pn-in 0.16s ease-out both; }
+  .pn-toast { animation: pn-in 0.2s var(--ease-out) both; }
 }
-@keyframes pn-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes pn-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* ── The options: a label on the start side, its control on the end side ── */
-.pn-opts { display: grid; gap: 0.125rem; border-top: 1px solid hsl(var(--border)); }
-/* the option and "More options" read as one group of rows */
-.pn-opts + .pn-more { margin-top: -0.5rem; }
-.pn-opt {
+/* the last lists of this device, for someone who has several */
+.pn-lists { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.pn-lists-word { flex: none; font-size: 0.75rem; line-height: 1rem; color: hsl(var(--muted-foreground)); }
+.pn-lists > button,
+.pn-examples > button {
+  flex: 0 1 auto;
+  min-width: 3rem;
+  min-height: calc(var(--pn-hit) - 0.25rem);
+  padding-inline: 0.75rem;
+  border: 1px solid hsl(var(--foreground) / 0.16);
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+:is(.pn-lists, .pn-examples) > button:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+:is(.pn-lists, .pn-examples) > button[aria-pressed="true"] { border-color: var(--pn-link); color: var(--pn-link); background: color-mix(in srgb, var(--pn-link) 9%, hsl(var(--card))); }
+:is(.pn-lists, .pn-examples) > button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+:is(.pn-lists, .pn-examples) > button:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) { :is(.pn-lists, .pn-examples) > button { min-height: 2.75rem; } }
+
+/* ── Rows of options, in cards ───────────────────────────────────────────── */
+.pn-options { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.75rem; }
+/* (a control that does not fit beside its name goes under it, at the end of the row) */
+.pn-options .pn-row:not(.is-door, .pn-switch) { flex-wrap: wrap; row-gap: 0; padding-block: 0.25rem; }
+/* (its words take two lines before the control goes under them) */
+.pn-options .pn-row:not(.is-door, .pn-switch) > .pn-opt-label { flex-basis: 0; min-width: min-content; }
+.pn-group { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0.25rem 0.75rem; border-radius: 16px; background: var(--pn-soft); }
+/* what a group is about: the wheel's letters, a size under the tabs' */
+.pn-group-name {
+  margin: 0;
+  padding-block: 0.5rem 0.125rem;
+  font-family: var(--wheel-font);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.25rem;
+  color: hsl(var(--foreground));
+}
+.pn-group.is-tools > .pn-group-name { flex: 1 1 100%; padding-block: 0; }
+.pn-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  min-height: calc(var(--pn-hit) + 0.5rem);
+  width: 100%;
+  min-height: 3rem;
+  text-align: start;
 }
-/* a control that does not fit beside its label goes under it, at the end */
-.pn-opt.is-static { flex-wrap: wrap; row-gap: 0.25rem; }
-.pn-opt.is-static > :last-child { margin-inline-start: auto; }
+.pn-row + .pn-row:not(.is-sub) { border-top: 1px solid var(--pn-hair); }
+/* everything back to the start: the last thing of the view */
+.pn-home { justify-self: center; font-weight: 600; color: hsl(var(--foreground) / 0.76); }
+.pn-home:hover:not(:disabled) { color: hsl(var(--foreground)); }
+/* an option of an option hangs from it */
+.pn-row.is-sub { min-height: 2.5rem; padding-inline-start: 2.75rem; }
+.pn-opt-label { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; color: hsl(var(--foreground)); }
+.pn-opt-label b { font-weight: 750; }
+.pn-row-text { flex: 1 1 auto; display: grid; gap: 0.125rem; min-width: 0; padding-block: 0.375rem; }
+.pn-row-text .pn-opt-label { font-weight: 400; color: hsl(var(--foreground) / 0.78); }
+.pn-row-text .pn-opt-label b { color: hsl(var(--foreground)); }
+.pn-opt-hint { font-size: 0.75rem; line-height: 1.4; color: hsl(var(--foreground) / 0.72); text-wrap: pretty; }
+.pn-row-end { flex: none; display: inline-flex; max-width: 100%; margin-inline-start: auto; }
 .pn-switch { cursor: pointer; }
-.pn-opt-text { display: grid; gap: 0.125rem; min-width: 0; padding-block: 0.125rem; }
-.pn-opt-label { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; color: hsl(var(--foreground)); }
-.pn-opt-hint { font-size: 0.75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
-/* an option of an option hangs from it (a rule on the start side, a lighter label) */
-.pn-opt.is-sub {
+/* a row that opens something */
+.pn-row.is-door { cursor: pointer; border-radius: 0; transition: color 0.12s ease; }
+.pn-row.is-door:hover:not(:disabled) .pn-opt-label { text-decoration: underline; text-underline-offset: 3px; }
+.pn-row.is-door:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; border-radius: 10px; }
+.pn-row.is-door:disabled { opacity: 0.5; cursor: default; }
+.pn-row.is-door.is-sub .pn-opt-label { font-weight: 700; color: var(--pn-link); }
+.pn-row-go { flex: none; width: 1.125rem; height: 1.125rem; color: hsl(var(--muted-foreground)); }
+[dir="rtl"] .pn-row-go { scale: -1 1; }
+
+/* the option people use often, under the list: green, the colour of "on" */
+.pn-group.is-often { background: color-mix(in srgb, var(--pn-on) 9%, hsl(var(--card))); transition: background-color 0.2s ease; }
+.pn-group.is-often.is-on { --pn-line: hsl(240 4% 50%); background: color-mix(in srgb, var(--pn-on) 17%, hsl(var(--card))); }
+
+/* the tools of the order of the list, the examples */
+.pn-group.is-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem; }
+.pn-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   min-height: var(--pn-hit);
-  padding-inline-start: 0.75rem;
-  border-inline-start: 2px solid hsl(var(--foreground) / 0.14);
+  padding-inline: 0.75rem;
+  border: 1px solid hsl(var(--foreground) / 0.16);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
-.pn-opt.is-sub .pn-opt-label { font-size: 0.8125rem; font-weight: 500; }
-.pn-opt.is-sub .pn-opt-text { padding-block: 0.25rem; }
+.pn-group.is-tools > .pn-tool:not(.is-danger) { flex: 1 1 7rem; }
+.pn-tool svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--act-ink, currentColor); }
+.pn-tool:hover:not(:disabled) { border-color: hsl(var(--foreground)); }
+.pn-tool.is-danger { border-color: transparent; background: none; color: hsl(var(--foreground) / 0.76); }
+.pn-tool.is-danger:hover:not(:disabled) { color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.1); }
+.pn-tool:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.pn-tool:disabled { opacity: 0.5; cursor: default; }
+.pn-examples { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.pn-body > .pn-examples { flex: none; }
+/* (a low window, several wheels: the room goes to the names; the examples are among the settings too) */
+@media (min-width: 1024px) and (max-height: 740px) { .pn-body > .pn-examples { display: none; } }
+.pn-examples > .pn-lists-word { flex-basis: 100%; }
+
+/* ── The controls ────────────────────────────────────────────────────────── */
+/* The switch: its knob stretches on the way (its front edge first), lands round. */
 .pn .switch { background: var(--pn-line); }
-.pn .switch:checked { background: hsl(var(--foreground)); }
+.pn .switch:checked { background: var(--pn-on); }
+.pn .switch::after {
+  left: auto;
+  width: auto;
+  inset-inline: 3px calc(100% - 3px - 1.125rem);
+  border-radius: 999px;
+  background: #fff;
+  transform: none;
+}
+.pn .switch:checked::after { inset-inline: calc(100% - 3px - 1.125rem) 3px; background: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .pn .switch::after { transition: inset-inline-start 0.14s var(--ease-out), inset-inline-end 0.3s var(--ease-out); }
+  .pn .switch:checked::after { transition: inset-inline-end 0.14s var(--ease-out), inset-inline-start 0.3s var(--ease-out); }
+}
+.pn .seg.is-inline { background: hsl(var(--foreground) / 0.08); }
+.pn .seg.is-inline .seg-item { min-height: calc(var(--pn-hit) - 0.375rem); padding: 0.25rem 0.625rem; font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground) / 0.72); }
+.pn .seg-item:hover:not(:disabled) { color: hsl(var(--foreground)); }
+.pn .seg.is-inline .seg-item.is-active { font-weight: 700; color: var(--act-ink, hsl(var(--foreground))); }
 .pn .seg-item:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
-.pn .stepper button { width: calc(var(--pn-hit) - 0.25rem); height: calc(var(--pn-hit) - 0.25rem); border-color: var(--pn-line); border-radius: 10px; cursor: pointer; }
+.pn .stepper button { width: calc(var(--pn-hit) - 0.25rem); height: calc(var(--pn-hit) - 0.25rem); border-color: var(--pn-line); border-radius: 10px; background: hsl(var(--card)); cursor: pointer; }
 .pn .stepper button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .pn .stepper-value { min-width: 1.75rem; }
+@media (pointer: coarse) { .pn .stepper button { width: 2.75rem; height: 2.75rem; } }
 /* the number of draws: a native list, with the panel's boundary and arrow */
 .pn-select {
+  /* (as wide as the number it shows, where the browser can) */
+  field-sizing: content;
   min-height: calc(var(--pn-hit) - 0.25rem);
   padding-block: 0;
   padding-inline: 0.625rem 1.75rem;
@@ -234,9 +585,9 @@
   background-size: 1rem;
   background-position: right 0.5rem center;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
+  color: var(--act-ink, hsl(var(--foreground)));
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
@@ -245,159 +596,84 @@
 [dir="rtl"] .pn-select { background-position: left 0.5rem center; }
 .pn-select:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
 .pn-select:disabled { opacity: 0.5; cursor: default; }
-
 /* Links of the panel: the way back for the names out, taking a wheel off. */
 .pn-link {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   justify-self: start;
-  min-height: 2rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  min-height: var(--pn-hit);
+  font-size: 0.875rem;
+  font-weight: 700;
   text-align: start;
-  color: hsl(var(--foreground));
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  color: var(--pn-link);
   cursor: pointer;
 }
-.pn-link svg { flex: none; width: 0.875rem; height: 0.875rem; }
-.pn-link:hover:not(:disabled) { text-decoration-thickness: 2.5px; }
+.pn-link svg { flex: none; width: 1rem; height: 1rem; }
+.pn-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
 .pn-link.is-danger:hover:not(:disabled) { color: hsl(var(--destructive)); }
 .pn-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
 .pn-link:disabled { opacity: 0.5; cursor: default; }
-/* a quiet button with its word (another wheel) */
-.pn-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: calc(var(--pn-hit) - 0.25rem);
-  padding-inline: 0.625rem 0.75rem;
-  border: 1px solid var(--pn-line);
-  border-radius: 10px;
-  background: hsl(var(--card));
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-.pn-btn svg { flex: none; width: 0.9375rem; height: 0.9375rem; }
-.pn-btn:hover:not(:disabled) { border-color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.04); }
-.pn-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
-.pn-btn:disabled { opacity: 0.5; cursor: default; }
-
-/* Several wheels: whose list the panel shows (the numbers of the wheels) */
-.pn-wheels { display: grid; gap: 0.125rem; }
-.pn-seg .seg-item { min-width: 2.25rem; font-variant-numeric: tabular-nums; }
+.pn-group > .pn-link { padding-inline-start: 2.75rem; }
+.pn-wheels { display: grid; }
+.pn .pn-wheels .seg.is-inline { display: flex; width: 100%; }
+.pn .pn-wheels .seg-item { flex: 1 1 0; }
 .pn-note { margin: 0; font-size: 0.75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
 
-/* ── More options (the percentage wheel's group: weighted.css, .wp-more) ─── */
-.pn-more { display: grid; }
-.pn-more-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: var(--pn-hit);
-  border-top: 1px solid hsl(var(--border));
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
-  text-align: start;
-  cursor: pointer;
-}
-.pn-more-label { flex: none; }
-/* while closed: what is on inside ("Roulette · ×10") */
-.pn-more-sum {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-block: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.125rem;
-  text-align: end;
-  color: hsl(var(--muted-foreground));
-}
-.pn-more-btn svg { flex: none; width: 1.125rem; height: 1.125rem; margin-inline-start: auto; color: hsl(var(--muted-foreground)); }
-.pn-more-btn:hover svg { color: hsl(var(--foreground)); }
-.pn-more-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 8px; }
-.pn-more.is-open .pn-more-btn svg { transform: rotate(180deg); }
-/* The group unfolds under its button: its rows are always written, folded to
-   no height and hidden (no focus, nothing read) while it is closed. */
-.pn-more-body { display: grid; grid-template-rows: 0fr; }
-.pn-more.is-open > .pn-more-body { grid-template-rows: 1fr; }
-.pn-more-inner {
-  display: grid;
-  align-content: start;
-  min-height: 0;
-  /* (room for the focus rings at the edges of the rows) */
-  margin-inline: -0.25rem;
-  padding-inline: 0.25rem;
-  overflow: hidden;
-  visibility: hidden;
-}
-.pn-more.is-open .pn-more-inner { visibility: visible; }
-/* (it moves when the visitor opens or closes it; restored open, it is simply open) */
-@media (prefers-reduced-motion: no-preference) {
-  .pn-more.is-moving .pn-more-btn svg { transition: transform 0.15s ease; }
-  .pn-more.is-moving > .pn-more-body { transition: grid-template-rows 0.2s ease; }
-  .pn-more.is-moving .pn-more-inner { transition: visibility 0s linear 0.2s; }
-  .pn-more.is-moving.is-open .pn-more-inner { transition: visibility 0s linear 0s; }
-}
-
-/* ── Trust: where the draw is made, where the list stays ─────────────────── */
-.pn-trust {
-  /* (a little more air above it than between the rows of options) */
-  margin: 0.25rem 0 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: hsl(var(--muted-foreground));
-  text-wrap: pretty;
-}
+/* ── Trust: where the draw is made, where the list stays (a phone) ───────── */
+.pn-trust { margin: 0; font-size: 0.75rem; line-height: 1.5; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
 /* the lock in the line, so that the lines after the first take the whole width */
 .pn-trust svg { display: inline-block; width: 0.875rem; height: 0.875rem; margin-inline-end: 0.375rem; vertical-align: -0.125rem; }
-.pn-trust a { font-weight: 600; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; }
-.pn-trust a:hover { text-decoration-thickness: 2px; }
+.pn-trust a { font-weight: 700; color: var(--pn-link); }
+.pn-trust a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .pn-trust a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 4px; }
-/* Said once: on a computer with one wheel the board stands beside the wheel and
-   the line sits in its foot, as on the other tool pages; the panel keeps it where
-   no board is drawn (phones, tablets, several wheels). */
-@media (min-width: 1024px) {
-  .home-ws:not(:has(> .ws-stage.is-multi)) > .ws-panel .pn-trust { display: none; }
-}
-.ws-board-foot > .pn-trust.is-board { margin: 0; }
 /* the section the line leads to, under the top bar when it is reached */
 #how-the-draw-works { scroll-margin-top: 4.5rem; }
 
-/* ── The results, where no board stands beside the wheel ─────────────────── */
-.pn-results {
-  display: grid;
-  gap: 0.375rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid hsl(var(--border));
-}
-.pn-sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: hsl(var(--foreground));
-}
-.pn-draws { max-height: 22.5rem; }
-.pn-results-tools { margin-top: 0; }
-@media (min-width: 1024px) {
-  /* one wheel on a computer: the results are the board's (left of the wheel) */
-  .pn-results:not(.is-multi) { display: none; }
-}
+/* ── The results: the last winner first, large; the others under it ──────── */
+.pn-draws { max-height: 22.5rem; gap: 0.125rem; margin: 0; }
+.pn-draws .ws-draw { align-items: center; min-height: 2.5rem; }
+.pn-draws .ws-draw-n { color: hsl(var(--foreground) / 0.72); }
+.pn-draws .ws-draw-name { display: flex; align-items: center; gap: 0.625rem; }
+.pn-draws .ws-draw-name > i { flex: none; width: 0.25rem; height: 1.25rem; margin: 0; }
+.pn-draws .ws-draw:first-child { min-height: 3.5rem; margin-block-end: 0.25rem; background: var(--pn-soft); }
+.pn-draws .ws-draw:first-child .ws-draw-name { font-family: var(--wheel-font); font-size: 1.25rem; font-weight: 800; line-height: 1.5rem; }
+.pn-draws .ws-draw:first-child .ws-draw-name > i { height: 1.75rem; }
+.pn-results-tools { flex: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+.pn-results-tools > .pn-tool:not(.is-danger) { flex: 1 1 auto; }
+.pn-results-tools > .pn-tool { gap: 0.375rem; padding-inline: 0.625rem; }
 
-/* ── Skip: the launch button while the wheel turns ───────────────────────────
-   Outlined, not filled: the spin is the moment; Skip is there for whoever
-   wants the result now (charter, rule 15). */
+/* ── The foot: the launch button, then the one way to send the wheel ─────── */
+.pn-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  align-self: stretch;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pn-link, #2450b5);
+  box-shadow: 0 2px 0 hsl(var(--foreground) / 0.16), var(--lift-button, none);
+  cursor: pointer;
+  transition: translate 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+}
+/* (on a phone, after the list: as wide as the launch button) */
+.ws-acts-mobile > .pn-share { width: 100%; }
+.dark .pn-share { color: #a9c0f7; }
+.pn-share svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.pn-share:hover { border-color: currentColor; }
+.pn-share:active { translate: 0 2px; box-shadow: none; }
+.pn-share:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+
+/* ── The launch button while the wheel turns: its own bar ────────────────────
+   Empty when the wheel starts, full, so itself again, when it stops. It says
+   Skip, for whoever wants the result now (charter, rule 15). */
 .btn-launch.is-skip,
 .dark .btn-launch.is-skip {
   background: transparent;
@@ -407,37 +683,66 @@
 .btn-launch.is-skip:hover:not(:disabled),
 .dark .btn-launch.is-skip:hover:not(:disabled) { background: hsl(var(--foreground) / 0.06); }
 .btn-launch.is-skip:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 2px hsl(var(--foreground)); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-ws .btn-launch.is-skip.is-filling,
+  .dark .home-ws .btn-launch.is-skip.is-filling {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #1d1b22;
+    background: #fbe9bd;
+    box-shadow: inset 0 0 0 1.5px #b9851a, 0 4px 0 #e2c684;
+  }
+  .home-ws .btn-launch.is-skip.is-filling::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #f4b72f;
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: pn-fill var(--fill-ms, 7000ms) linear forwards;
+  }
+  [dir="rtl"] .home-ws .btn-launch.is-skip.is-filling::before { transform-origin: right center; }
+}
+@keyframes pn-fill { to { transform: scaleX(1); } }
 
 /* ── Phones and tablets ──────────────────────────────────────────────────── */
-/* Under the wheel: the launch button as wide as the row of tiles under it (it
-   stood beside the x1 menu, which is now under "More options"). */
+/* Under the wheel: the launch button as wide as the list's card. */
 .home-ws .ws-launch-mobile > div { width: 100%; max-width: 26rem; margin-inline: auto; }
 .home-ws .ws-launch-mobile div:has(> .btn-launch) { flex: 1 1 auto; align-self: stretch; min-width: 0; }
 .home-ws .ws-launch-mobile .btn-launch { width: 100%; min-width: 0; }
 @media (max-width: 1023.98px) {
-  /* fields at 16 px (iOS zooms into smaller ones); the list shows nine lines */
-  .pn .pn-field { font-size: 1rem; }
-  .pn .pn-list:not(.is-weighted) .pn-field { min-height: 15rem; }
+  /* the first names above the fold of a phone, its browser's bars counted */
+  .pn > .pn-head { padding-top: 0.5rem; }
+  .pn > .pn-body { padding-top: 0.25rem; }
+  /* a dozen names, then they scroll in their paper (the page stays short) */
+  .pn-scroll { max-height: 27.5rem; }
+  /* 16 px (iOS zooms into smaller fields) */
   .pn-select { font-size: 1rem; }
 }
 
 /* ── A narrow panel (a window of 1024 to about 1250 px) ──────────────────────
    (The width of the head or the body, their padding off: a panel of about
-   330 px and less; workspace.css names the panel's parts ws-panel.) The tools
-   keep their words and drop their icons, so that the three stay on one row
-   in every language; the segmented choices take less room. */
+   330 px and less; workspace.css names the panel's parts ws-panel.) */
 @container ws-panel (max-width: 300px) {
-  .pn-tools { gap: 0.125rem; }
-  .pn-tools > button svg { display: none; }
   .pn .seg.is-inline .seg-item { padding-inline: 0.5rem; }
+  .pn-group { padding-inline: 0.625rem; }
+  .pn-row { gap: 0.5rem; }
 }
-@container ws-panel (max-width: 266px) {
-  .pn-opt { gap: 0.5rem; }
-  .pn-import { padding-inline: 0.375rem 0.5rem; }
-}
-/* the narrowest panel (a window of about 1024 px): the tools at 12 px, close
-   together, so that the three words stay on one row in long languages too */
-@container ws-panel (max-width: 240px) {
-  .pn-tools { gap: 0; }
-  .pn-tools > button { padding-inline: 0.25rem; font-size: 0.75rem; }
+/* no room for three words on the tabs: the results show their sign and their number */
+@container ws-panel (max-width: 262px) {
+  .pn-label-row .pn-import svg { display: none; }
+  .pn-tabs[data-tabs="2"] .pn-tab:has(> .is-set) > svg { display: none; }
+  .pn-row.is-sub { padding-inline-start: 1.5rem; }
+  .pn-options .pn-row:not(.is-door, .pn-switch) > .pn-opt-label { flex-basis: auto; }
+  .pn-tabs[data-tabs="3"] .pn-tab[id$="results"] { flex-grow: 0; padding-inline: 0.625rem; }
+  .pn-tabs[data-tabs="3"] .pn-tab[id$="results"] > .pn-tab-sign { display: block; }
+  .pn-tabs[data-tabs="3"] .pn-tab[id$="results"] .pn-tab-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

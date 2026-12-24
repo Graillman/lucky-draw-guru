@@ -63,7 +63,7 @@ export function ActBar({ label, children }: { label: string; children: ReactNode
 
 /** Full screen, as a tile. Browsers without full screen for a page (iPhone)
  *  never show it: the bar then keeps its symmetry with one tile less. */
-export function FullscreenAct({ label, onLabel, offLabel }: { label: string; onLabel: string; offLabel: string }) {
+export function FullscreenAct({ label, onLabel, offLabel, className = "ws-act" }: { label: string; onLabel: string; offLabel: string; className?: string }) {
   const [isFs, setIsFs] = useState(false);
   const [can, setCan] = useState(true);
   useEffect(() => {
@@ -78,7 +78,7 @@ export function FullscreenAct({ label, onLabel, offLabel }: { label: string; onL
     else document.documentElement.requestFullscreen().catch(() => {});
   };
   return (
-    <button type="button" onClick={toggle} title={isFs ? offLabel : onLabel} aria-pressed={isFs} className="ws-act" data-act="fullscreen">
+    <button type="button" onClick={toggle} title={isFs ? offLabel : onLabel} aria-pressed={isFs} aria-label={label} className={className} data-act="fullscreen">
       {isFs ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
       <span>{label}</span>
     </button>

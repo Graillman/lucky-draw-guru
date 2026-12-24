@@ -3,7 +3,7 @@
 
 const W: Record<string, [string, string]> = {
   en: ["Expected", "The line on each bar marks the share expected by chance. Small gaps are normal: a perfectly even result would be the suspicious one."],
-  fr: ["Attendu", "Le trait sur chaque barre marque la part attendue par le hasard. De petits écarts sont normaux : un résultat parfaitement égal serait suspect."],
+  fr: ["Attendu", "Le trait sur chaque barre marque la part attendue par le hasard. De petits écarts sont normaux : un résultat parfaitement égal serait suspect."],
   es: ["Esperado", "La línea de cada barra marca la parte esperada por azar. Las pequeñas diferencias son normales: lo sospechoso sería un resultado perfectamente igualado."],
   pt: ["Esperado", "A linha em cada barra marca a parte esperada pelo acaso. Pequenas diferenças são normais: suspeito seria um resultado perfeitamente igual."],
   de: ["Erwartet", "Der Strich auf jedem Balken zeigt den Anteil, den der Zufall erwarten lässt. Kleine Abweichungen sind normal: Verdächtig wäre ein vollkommen gleichmäßiges Ergebnis."],

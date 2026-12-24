@@ -122,6 +122,7 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 .bar-link { border-radius: 999px; }
+.bar-link:not([href]) { cursor: default; }
 .bar-more { flex: none; padding-inline: 12px 8px; color: hsl(var(--foreground)); }
 .bar-link:hover,
 .bar-more:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
@@ -205,8 +206,8 @@
 .bar-icon:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .bar-icon > svg { width: 16px; height: 16px; }
 .lang-trigger { min-height: 36px; }
-:root:has(.ws-act[data-act="share"]) .bar-share,
-:root:has(.ws-act[data-act="fullscreen"]) .bar-fs { visibility: hidden; }
+:root:has(:is(.ws-act[data-act="share"], .pn-share)) .bar-share,
+:root:has(:is(.ws-act, .ws-corner)[data-act="fullscreen"]) .bar-fs { visibility: hidden; }
 
 /* ----------------------------------------------------------------------------
  * "More tools": every tool as a tile, by family. A panel under the bar,
@@ -334,7 +335,8 @@
 @media (max-width: 767.98px) {
   .bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; padding-inline: 12px 6px; }
   .bar-wordmark { display: none; }
-  .bar-logo { min-height: 44px; padding-inline-end: 6px; }
+  /* 44 px under the finger, the wheel where it was (the margins take the padding back) */
+  .bar-logo { min-width: 44px; min-height: 44px; padding-inline: 8px 14px; margin-inline: -8px; }
   .bar-nav { gap: 4px; }
   .bar-fit { flex-direction: row; flex-wrap: nowrap; }
   .bar-group { flex: 1 1 auto; gap: 4px; }

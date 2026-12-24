@@ -523,6 +523,9 @@ function cssAngle(el: Element): number {
   return Number.isFinite(a) && Number.isFinite(b) ? Math.atan2(b, a) : 0;
 }
 
+/** How long the balls run, by their number (milliseconds). */
+export const rouletteMs = (balls: number) => 6000 + Math.min(balls * 25, 2500);
+
 export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, winnersCount, colors, skipToken }: RouletteProps) {
   const { t, language } = useLanguage();
   const words = WORDS[language] ?? WORDS.en;
@@ -677,7 +680,7 @@ export function Roulette({ participants, isSpinning, onComplete, onSpin, mode, w
       };
     });
     let vel = 0.08 + Math.random() * 0.03;
-    const duration = 6000 + Math.min(k * 25, 2500);
+    const duration = rouletteMs(k);
     const LAP = 1800;
     const reduce = reducedMotion();
     const t0 = performance.now();

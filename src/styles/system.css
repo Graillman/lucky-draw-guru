@@ -1127,16 +1127,6 @@ main:focus {
 .band .band-prose.has-more { width: 100%; }
 /* A picture or a diagram above a text, on the same axis. */
 .band > .band-art { display: flex; justify-content: center; }
-/* with or without replacement: two panels side by side, one above the other on a phone */
-.replacement-art {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-  color: hsl(var(--foreground));
-}
-.replacement-art > svg { flex: 0 1 19.5rem; min-width: 0; height: auto; }
 .band > .band-art + .band-prose { margin-top: 1.5rem; }
 
 /* Lien dans le texte : encre soulignée, pas de bleu ni de flèche. */
@@ -2974,50 +2964,6 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
   .elim-run li:not(.is-last)::before { left: calc(min(3.5rem, 100%) / 2); }
 }
 
-/* Title of the draw, above the wheel: a quiet button until there is a title. */
-.home-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  padding: 0.25rem 0.75rem;
-  border: 0;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: hsl(var(--muted-foreground));
-  background: transparent;
-  cursor: pointer;
-  transition: color 0.15s, background-color 0.15s;
-}
-.home-title:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.06); }
-.home-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-title.has-title {
-  font-family: var(--wheel-font);
-  font-size: clamp(1.25rem, 0.95rem + 1vw, 1.875rem);
-  font-weight: 800;
-  color: hsl(var(--foreground));
-}
-.home-title-pen { width: 14px; height: 14px; flex: none; opacity: 0.55; }
-.home-title.has-title .home-title-pen { opacity: 0; }
-.home-title.has-title:hover .home-title-pen { opacity: 0.5; }
-.home-title-input {
-  width: min(30rem, 92%);
-  padding: 0.125rem 0.25rem;
-  text-align: center;
-  font-family: var(--wheel-font);
-  font-size: clamp(1.25rem, 0.95rem + 1vw, 1.875rem);
-  font-weight: 800;
-  color: hsl(var(--foreground));
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid hsl(var(--foreground) / 0.35);
-  border-radius: 0;
-  outline: none;
-}
-.home-title-input:focus { border-bottom-color: hsl(var(--foreground)); }
-.home-title-input::placeholder { color: hsl(var(--muted-foreground)); font-weight: 600; }
-
 /* — Les noms — */
 .scene-names {
   background:
@@ -3250,9 +3196,13 @@ astro-island + .ig-grab { margin-top: 2.25rem; }
 }
 .ws-acts > * { grid-column: span 2; min-width: 0; }
 .ws-acts > :only-child { grid-column: 1 / -1; }
-.ws-acts:has(> :nth-child(2):last-child) > *,
-.ws-acts:has(> :nth-child(4):last-child) > * { grid-column: span 3; }
-.ws-acts:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+/* (how many there are is read on the first of them, not with :has(> :nth-child(n)): that one
+   matches any element, so each letter typed anywhere restyled the whole page) */
+.ws-acts > :first-child:nth-last-child(2),
+.ws-acts > :first-child:nth-last-child(2) ~ *,
+.ws-acts > :first-child:nth-last-child(4),
+.ws-acts > :first-child:nth-last-child(4) ~ * { grid-column: span 3; }
+.ws-acts > :first-child:nth-last-child(5) ~ :nth-child(n + 4) { grid-column: span 3; }
 
 .ws-act {
   --act: #24212b;

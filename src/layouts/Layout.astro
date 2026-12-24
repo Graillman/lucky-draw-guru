@@ -34,6 +34,8 @@ interface Props {
   bare?: boolean;
   /** Reading direction of the page (Arabic: rtl). */
   dir?: 'ltr' | 'rtl';
+  /** The home page, in any language: its sections and its foot follow styles/home-page.css. */
+  home?: boolean;
 }
 
 const BASE_URL = 'https://realwheelpicker.com';
@@ -54,6 +56,7 @@ const {
   robots = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
   bare = false,
   dir,
+  home = false,
 } = Astro.props;
 
 // One spelling per URL: no trailing slash (the home page is "/"), no ".html", no "/index".
@@ -261,22 +264,40 @@ const isProd = import.meta.env.PROD;
         })();
       </script>
     )}
+    {home && (
+      <!-- The home is written with the example list in its tool, so that the page is whole at
+           once. Whoever has a list of their own on this device, or opens a shared wheel, is not
+           shown those names: they stay hidden (styles/home-stage.css) until the tool has read
+           the right list (components/HomepageIsland.tsx). The same for the title they gave
+           their wheel: the page's own does not flash in its place (components/StageTitle.tsx). -->
+      <script is:inline>
+        try {
+          if (localStorage.getItem('realwheelpicker_participants_v3') ||
+            /^\/w\/|[?&#](w|wheel|entries)=/.test(location.pathname + location.search + location.hash)) {
+            document.documentElement.setAttribute('data-own', '');
+          }
+          if (localStorage.getItem('rwp:title:home')) document.documentElement.setAttribute('data-own-title', '');
+        } catch (e) {}
+      </script>
+    )}
     <meta name="indexnow-key" content="a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5" />
     <!-- Head elements a page or component needs (stylesheets, preloads): <Fragment slot="head">…</Fragment> -->
     <slot name="head" />
   </head>
-  <body>
+  <body class={home ? 'is-home' : undefined}>
     {!bare && (
       <!-- The width of a classic scrollbar (Windows; 0 with the overlay
            scrollbars of a Mac or a phone), so that full-width blocks span the
            visible width and the wheel sits exactly on the window's centre line
            (see .ws-bleed). The gutter is kept from the first layout
-           (scrollbar-gutter), so the value is right before the first paint. -->
+           (scrollbar-gutter), so the value is right before the first paint.
+           (While a phone is being turned, something is too wide for a moment and
+           the window says it is wider than the page: no scrollbar is 40 px wide.) -->
       <script is:inline>
         (function () {
           var root = document.documentElement;
           root.style.scrollbarGutter = 'stable';
-          function set() { root.style.setProperty('--sbw', Math.max(0, window.innerWidth - root.clientWidth) + 'px'); }
+          function set() { var w = window.innerWidth - root.clientWidth; root.style.setProperty('--sbw', (w > 0 && w < 40 ? w : 0) + 'px'); }
           set();
           window.addEventListener('resize', set);
         })();
@@ -377,6 +398,8 @@ const isProd = import.meta.env.PROD;
           // set, or null when the tool is not a first screen.
           function plan(box) {
             var list = [[root, 'fs']], title = null;
+            // (a tool with an ad's column left of its wheel: styles/home-stage.css)
+            if (box.querySelector('.has-rail')) list.push([root, 'fs-rail']);
             function titleBand(s) {
               var tag = s.tagName;
               if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || s.id === 'skip-link') return true;
@@ -526,7 +549,52 @@ const isProd = import.meta.env.PROD;
       </script>
     )}
     <slot />
-    {!bare && (
+    {/* On the home, the families of tools of the footer and the languages fold on a phone,
+        each under its name (data-fold: open in the page, closed by the script below before
+        the first paint, so that nothing is hidden without JavaScript). */}
+    {!bare && home && (
+      <nav class="lang-band" aria-label={langBandTitle}>
+        <details open data-fold>
+          <summary class="lang-band-title">{langBandTitle}</summary>
+          <ul>
+            {langBand.map((l) => (
+              <li>
+                {l.current ? (
+                  <span aria-current="page" lang={l.tag} dir={l.rtl ? 'rtl' : undefined}>{l.name}</span>
+                ) : (
+                  <a href={l.href} hreflang={l.tag} lang={l.tag} dir={l.rtl ? 'rtl' : undefined}>{l.name}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+    )}
+    {!bare && home && (
+      <script is:inline>
+        (function () {
+          if (!window.matchMedia) return;
+          var narrow = window.matchMedia('(max-width: 767.98px)');
+          function fold() {
+            document.querySelectorAll('details[data-fold]').forEach(function (d) {
+              d.open = !narrow.matches;
+              d.firstElementChild.tabIndex = narrow.matches ? 0 : -1; // a title, on a computer
+            });
+          }
+          fold();
+          if (narrow.addEventListener) narrow.addEventListener('change', fold);
+          // A tap that comes before the code is kept, and answered when it wakes: the launch
+          // (HomepageIsland) and the test of the section on the draw (FairTest).
+          document.addEventListener('click', function (e) {
+            if (!e.target.closest) return;
+            var go = e.target.closest('.ft-go') ||
+              (e.target.closest('.btn-launch, .btn-spin-center') && e.target.closest('.home-ws[data-waiting]'));
+            if (go) go.setAttribute('data-asked', '');
+          }, true);
+        })();
+      </script>
+    )}
+    {!bare && !home && (
       <nav class="lang-band" aria-label={langBandTitle}>
         <span class="lang-band-title" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9M12 3c-2.6 2.6-3.9 5.6-3.9 9s1.3 6.4 3.9 9" /></svg>

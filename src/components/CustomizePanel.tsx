@@ -4,11 +4,13 @@ import { WHEEL_THEMES, themeLabel } from "@/components/WheelThemePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useWheelSound, WIN_SOUNDS, SPIN_MUSIC } from "@/hooks/useWheelSound";
 import { soundWords } from "@/i18n/soundWords";
-import { lookWords } from "@/i18n/lookWords";
+import { lookTitles, lookWords } from "@/i18n/lookWords";
 
 export interface CustomizeConfig {
   // During spin
   spinDuration: number;       // seconds: 3–15
+  /** The visitor set the length: every spin keeps it (left out: the home shortens the spins of a series). */
+  spinDurationSet?: boolean;
   spinSoundEnabled: boolean;
   spinSoundVolume: number;    // 0–100
   tickSound: string;          // sound style key
@@ -105,6 +107,12 @@ interface Props {
   onClose: () => void;
   /** Rows the page adds at the top of the Appearance tab (the wheel's picture on the home page). */
   extra?: ReactNode;
+  /**
+   * In the place of the tool's panel (on a phone, a sheet over the bottom of the screen)
+   * rather than a window over the page: the wheel stays in sight, and wears each choice as
+   * it is made (styles/home-stage.css, .cz).
+   */
+  docked?: boolean;
   /** The colours the first theme stands for on a page that has its own (the percentage wheel). */
   ownColors?: string[];
 }
@@ -125,7 +133,7 @@ function Slider({ label, value, min, max, step = 1, onChange, left, right }: {
         className="w-full accent-primary"
       />
       {(left || right) && (
-        <div className="flex justify-between text-[10px] text-muted-foreground/60">
+        <div className="cz-ends flex justify-between text-[10px] text-muted-foreground/60">
           <span>{left ?? min}</span>
           <span>{right ?? max}</span>
         </div>
@@ -152,7 +160,7 @@ function Toggle({ label, desc, checked, onChange }: {
   );
 }
 
-export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: Props) {
+export function CustomizePanel({ config, onChange, onClose, extra, docked = false, ownColors }: Props) {
   const [tab, setTab] = useState<Tab>("appearance");
   const { t, language } = useLanguage();
   const { playTick, playWin, startMusic } = useWheelSound();
@@ -161,6 +169,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
   useEffect(() => () => previewStop.current?.(), []);
   const sw = soundWords(language);
   const lw = lookWords(language);
+  const titles = lookTitles(language);
   const [speakLabel, speakDesc] = SPEAK_WORDS[language] ?? SPEAK_WORDS.en;
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -181,20 +190,22 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
     { id: "after",      label: t.customizeTabAfterSpin,  icon: <Sparkles className="w-3.5 h-3.5" /> },
   ];
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+  // (docked, the panel is narrow: as many to a row as their words allow, none under 12 px)
+  const three = docked ? "cz-swatches" : "grid-cols-3";
+  const five = docked ? "cz-swatches" : "grid-cols-5";
+  const four = docked ? "cz-swatches" : "grid-cols-4";
+  const words = (columns: string) => (docked ? "cz-words" : columns);
+  const small = (size: string) => (docked ? "text-xs" : size);
+  const firstRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (docked) firstRef.current?.focus({ preventScroll: true }); }, [docked]);
 
-      {/* Panel */}
-      <div role="dialog" aria-modal="true" aria-labelledby="customize-title" className="relative z-10 w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+  const sheet = (
+      <div role="dialog" aria-modal={docked ? undefined : true} aria-labelledby="customize-title" className={docked ? "cz" : "relative z-10 w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden"}>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 id="customize-title" className="font-bold text-lg text-foreground">{t.customizeTitle}</h2>
+        <div className={docked ? "cz-head" : "flex items-center justify-between px-5 py-4 border-b border-border"}>
+          <h2 id="customize-title" className={docked ? "cz-title" : "font-bold text-lg text-foreground"}>{t.customizeTitle}</h2>
           <button
+            ref={firstRef}
             type="button"
             aria-label={t.winnerModalClose}
             onClick={onClose}
@@ -205,32 +216,34 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-border">
+        <div className={docked ? "cz-tabs" : "flex border-b border-border"}>
           {tabs.map(t => (
             <button
               key={t.id}
+              type="button"
+              aria-pressed={docked ? tab === t.id : undefined}
               onClick={() => setTab(t.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
+              className={docked ? undefined : `flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
                 tab === t.id
                   ? "text-primary border-b-2 border-primary -mb-px bg-primary/5"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.icon}{t.label}
+              {!docked && t.icon}{t.label}
             </button>
           ))}
         </div>
 
         {/* Content */}
-        <div className="p-5 space-y-5 max-h-[60vh] overflow-y-auto">
+        <div className={docked ? "cz-body p-4 space-y-5" : "p-5 space-y-5 max-h-[60vh] overflow-y-auto"}>
 
           {/* ── Appearance ── */}
           {tab === "appearance" && (
             <div className="space-y-5">
-              {extra}
+              {!docked && extra}
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeColorTheme}</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className={`grid ${three} gap-2`}>
                   {Object.entries(WHEEL_THEMES).map(([key, theme]) => {
                     const selected = config.theme === key;
                     // Mini conic gradient preview
@@ -252,7 +265,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                           className="w-10 h-10 mx-auto rounded-full mb-1.5"
                           style={{ background: `conic-gradient(${stops})` }}
                         />
-                        <span className={`text-[11px] font-medium ${selected ? "text-primary" : "text-muted-foreground"}`}>
+                        <span className={`${small("text-[11px]")} font-medium ${selected ? "text-primary" : "text-muted-foreground"}`}>
                           {themeLabel(key, language)}
                         </span>
                       </button>
@@ -261,9 +274,10 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                 </div>
               </div>
 
+              {docked && extra}
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeBorder}</p>
-                <div className="grid grid-cols-5 gap-2">
+                <div className={`grid ${five} gap-2`}>
                   {[
                     { key: "default", label: lw.borders.default, color: "hsl(45,93%,58%)" },
                     { key: "white",   label: lw.borders.white,   color: "#ffffff" },
@@ -281,7 +295,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                       }`}
                     >
                       <div className="w-8 h-8 mx-auto rounded-full mb-1 border border-muted" style={{ background: b.color }} />
-                      <span className={`text-[10px] font-medium ${config.borderStyle === b.key ? "text-primary" : "text-muted-foreground"}`}>{b.label}</span>
+                      <span className={`${small("text-[10px]")} font-medium ${config.borderStyle === b.key ? "text-primary" : "text-muted-foreground"}`}>{b.label}</span>
                     </button>
                   ))}
                 </div>
@@ -289,8 +303,8 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
 
               {/* Wheel shape */}
               <div>
-                <p className="text-sm font-medium text-foreground mb-3">Forme de la roue</p>
-                <div className="grid grid-cols-5 gap-2">
+                <p className="text-sm font-medium text-foreground mb-3">{titles.shape}</p>
+                <div className={`grid ${five} gap-2`}>
                   {[
                     { key: "circle",  label: lw.shapes.circle,   svg: <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2"/> },
                     { key: "star6",   label: lw.shapes.star6, svg: <polygon points="16,4 19,12 28,12 21,18 24,27 16,22 8,27 11,18 4,12 13,12" fill="none" stroke="currentColor" strokeWidth="2"/> },
@@ -308,7 +322,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                       }`}
                     >
                       <svg viewBox="0 0 32 32" className="w-8 h-8 mx-auto mb-1">{s.svg}</svg>
-                      <span className="text-[10px] font-medium">{s.label}</span>
+                      <span className={`${small("text-[10px]")} font-medium`}>{s.label}</span>
                     </button>
                   ))}
                 </div>
@@ -316,8 +330,8 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
 
               {/* Hub theme */}
               <div>
-                <p className="text-sm font-medium text-foreground mb-3">Centre de la roue</p>
-                <div className="grid grid-cols-4 gap-2">
+                <p className="text-sm font-medium text-foreground mb-3">{titles.hub}</p>
+                <div className={`grid ${four} gap-2`}>
                   {[
                     { key: "default", label: lw.hubs.default,   color: "#3b82f6" },
                     { key: "gold",    label: lw.hubs.gold,       color: "#ffd700" },
@@ -343,7 +357,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                       }`}
                     >
                       <div className="w-7 h-7 mx-auto rounded-full mb-1 border-2 border-black/20" style={{ background: `radial-gradient(circle at 35% 35%, ${h.color}cc, #000)` }} />
-                      <span className={`text-[9px] font-medium ${config.hubTheme === h.key ? "text-primary" : "text-muted-foreground"}`}>{h.label}</span>
+                      <span className={`${small("text-[9px]")} font-medium ${config.hubTheme === h.key ? "text-primary" : "text-muted-foreground"}`}>{h.label}</span>
                     </button>
                   ))}
                 </div>
@@ -372,7 +386,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
               )}
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{t.customizeTickStyle}</p>
-                <div className="grid grid-cols-4 gap-2">
+                <div className={`grid ${words("grid-cols-4")} gap-2`}>
                   {(["click", "tick", "wood", "ping", "casino", "deep", "soft", "spring"] as const).map(key => (
                     <button
                       key={key}
@@ -398,7 +412,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
               </div>
               <div>
                 <p className="text-sm font-medium text-foreground mb-3">{sw.musicStyle}</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className={`grid ${words("grid-cols-3")} gap-2`}>
                   {SPIN_MUSIC.map(key => (
                     <button
                       key={key}
@@ -431,7 +445,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
                 label={t.customizeSpinDuration}
                 value={config.spinDuration}
                 min={3} max={30}
-                onChange={v => set("spinDuration", v)}
+                onChange={v => onChange({ ...config, spinDuration: v, spinDurationSet: true })}
                 left="3s" right="30s"
               />
             </div>
@@ -449,7 +463,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
               {config.resultSoundEnabled && (
                 <div>
                   <p className="text-sm font-medium text-foreground mb-3">{sw.winStyle}</p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className={`grid ${words("grid-cols-3")} gap-2`}>
                     {WIN_SOUNDS.map(key => (
                       <button
                         key={key}
@@ -505,21 +519,34 @@ export function CustomizePanel({ config, onChange, onClose, extra, ownColors }: 
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-border bg-muted/20 flex justify-between items-center">
+        <div className={docked ? "cz-foot" : "px-5 py-3 border-t border-border bg-muted/20 flex justify-between items-center"}>
           <button
+            type="button"
             onClick={() => onChange(DEFAULT_CONFIG)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className={docked ? "cz-reset" : "text-xs text-muted-foreground hover:text-foreground transition-colors"}
           >
             {t.customizeReset}
           </button>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
+            className={docked ? "cz-done" : "px-4 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"}
           >
             {t.customizeDone}
           </button>
         </div>
       </div>
+  );
+
+  if (docked) return sheet;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+      {sheet}
     </div>
   );
 }

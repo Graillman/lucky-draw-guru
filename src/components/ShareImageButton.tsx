@@ -36,11 +36,20 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
 export type ImageStatus = "idle" | "busy" | "saved" | "retry" | "failed";
 
 /** A phone or a tablet: the share sheet is the way out. A computer saves the file. */
-const onPhone = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+export const onPhone = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
 function canShareFile(file: File): boolean {
   try {
     return typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+/** The device's share sheet takes a picture (asked before one is made). */
+export function sharesPictures(): boolean {
+  try {
+    return canShareFile(new File([new Uint8Array(8)], "result.png", { type: "image/png" }));
   } catch {
     return false;
   }

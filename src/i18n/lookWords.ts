@@ -68,3 +68,34 @@ export const LOOK_WORDS: Record<string, LookWords> = {
 };
 
 export const lookWords = (lang: string): LookWords => LOOK_WORDS[lang] ?? LOOK_WORDS.en;
+
+// The titles of two groups of the settings: the wheel's shape, its centre. (They were
+// written in French in every language until December 2026.)
+const LOOK_TITLES: Record<string, [string, string]> = {
+  en: ["Wheel shape", "Wheel center"],
+  fr: ["Forme de la roue", "Centre de la roue"],
+  es: ["Forma de la ruleta", "Centro de la ruleta"],
+  pt: ["Formato da roleta", "Centro da roleta"],
+  de: ["Form des Rads", "Mitte des Rads"],
+  it: ["Forma della ruota", "Centro della ruota"],
+  ja: ["ルーレットの形", "ルーレットの中心"],
+  ko: ["돌림판 모양", "돌림판 가운데"],
+  zh: ["转盘形状", "转盘中心"],
+  ru: ["Форма колеса", "Центр колеса"],
+  uk: ["Форма колеса", "Центр колеса"],
+  pl: ["Kształt koła", "Środek koła"],
+  cs: ["Tvar kola", "Střed kola"],
+  ro: ["Forma roții", "Centrul roții"],
+  tr: ["Çark şekli", "Çark merkezi"],
+  nl: ["Vorm van het rad", "Midden van het rad"],
+  sv: ["Hjulets form", "Hjulets mitt"],
+  id: ["Bentuk roda", "Tengah roda"],
+  vi: ["Hình dạng vòng quay", "Tâm vòng quay"],
+  th: ["รูปทรงวงล้อ", "ตรงกลางวงล้อ"],
+  hi: ["पहिये का आकार", "पहिये का केंद्र"],
+  ar: ["شكل العجلة", "مركز العجلة"],
+};
+export const lookTitles = (lang: string): { shape: string; hub: string } => {
+  const [shape, hub] = LOOK_TITLES[lang] ?? LOOK_TITLES.en;
+  return { shape, hub };
+};

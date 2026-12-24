@@ -3,35 +3,25 @@
 // the top bar and its menu, components/ToolIcon.tsx), its name and one line.
 // The tool is found from the address of the link (or given as `icon`); a link
 // that is not one of the tools (a guide, a template) shows a small wheel.
+// `visible`: how many stay in view; the others fold under "All tools (n)", in
+// the page all the same (one more than that is shown: a fold would save nothing).
 import { bandClasses, type Tint } from "./bandClasses";
-import { toolIconFor } from "./bandWords";
-import { ToolChip, TOOL_COLOR, TOOL_COLOR_ON_DARK, type ToolIconName } from "@/components/ToolIcon";
-interface Link { href: string; title: string; desc?: string; icon?: ToolIconName }
-interface Props { title: string; lede?: string; links: Link[]; tint?: Tint; id?: string }
-const { title, lede, links, tint, id } = Astro.props;
-// paints of the wheel, turned a little for each link so they differ
-const PAINTS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"];
-function conic(i: number): string {
-  const cols = [0, 1, 2, 3, 4, 5].map((k) => PAINTS[(i * 3 + k) % PAINTS.length]);
-  return `conic-gradient(from ${-90 + i * 17}deg, ${cols.map((c, k) => `${c} ${k * 60}deg ${(k + 1) * 60}deg`).join(", ")})`;
-}
-const paint = (icon: ToolIconName) => `--tool: ${TOOL_COLOR[icon]}; --tool-hi: ${TOOL_COLOR_ON_DARK[icon]}`;
+import { bandWords, type ToolLink } from "./bandWords";
+import ToolTiles from "./ToolTiles.astro";
+interface Props { title: string; lede?: string; links: ToolLink[]; tint?: Tint; id?: string; visible?: number; lang?: string }
+const { title, lede, links, tint, id, visible = Infinity, lang } = Astro.props;
+const words = bandWords(lang, Astro.url);
+const shown = links.length <= visible + 1 ? links : links.slice(0, visible);
+const folded = links.slice(shown.length);
 ---
 <section class:list={bandClasses({ tint })} id={id}>
   <h2 class="band-title">{title}</h2>
   {lede && <p class="band-lede">{lede}</p>}
-  <div class="tool-list">
-    {links.map((l, i) => {
-      const icon = l.icon ?? toolIconFor(l.href);
-      return (
-        <a href={l.href} class="tool" style={icon ? paint(icon) : undefined}>
-          {icon ? <ToolChip name={icon} /> : <span class="mini-wheel" style={`--mw: ${conic(i)}`} aria-hidden="true" />}
-          <span class="tool-text">
-            <span class="tool-name">{l.title}</span>
-            {l.desc && <span class="tool-desc">{l.desc}</span>}
-          </span>
-        </a>
-      );
-    })}
-  </div>
+  <ToolTiles links={shown} />
+  {folded.length > 0 && (
+    <details class="band-more tools-more">
+      <summary>{words.tools} ({links.length})</summary>
+      <ToolTiles links={folded} from={shown.length} />
+    </details>
+  )}
 </section>

@@ -1,11 +1,11 @@
-import { type ClipboardEvent, type MouseEvent, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
+import { type CSSProperties, type ClipboardEvent, type ReactNode, useState, useCallback, useEffect, useId, useMemo, useRef, ChangeEvent, KeyboardEvent } from "react";
 import { parseListText, type ImportedEntry } from "@/lib/importList";
 import { cryptoRandom } from "@/lib/cryptoRandom";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import {
   Trash2, ChevronDown, ChevronUp, X,
-  ArrowUpAZ, ArrowDownAZ, ArrowDownZA, Shuffle, RotateCcw
+  ArrowUpAZ, ArrowDownAZ, Shuffle
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EXTRA_UI } from "@/i18n/extra";
@@ -13,6 +13,13 @@ import ImportListButton from "@/components/ImportListButton";
 import { isPublishedSheetLink, isSheetLink, readSheet, type SheetError } from "@/lib/sheetLink";
 import { worldNames } from "@/i18n/worldNames";
 import { panelWords } from "@/i18n/panelWords";
+import { recentWords } from "@/i18n/recentWords";
+import { leanWords } from "@/i18n/leanWords";
+import { guideWords } from "@/i18n/guideWords";
+import { NamePaper, type Notice } from "@/components/NamePaper";
+import { Choice } from "@/components/LeanBits";
+import { chanceWords } from "@/i18n/chanceWords";
+import { hasPercent, readChances, type ChanceEntry } from "@/lib/chanceText";
 
 export interface ParticipantEntry {
   pseudo: string;
@@ -68,6 +75,15 @@ const SHEET_TEXT: Record<string, SheetUi> = {
 /** Where the link of the sheet behind this page's list is kept, so "Refresh" is still there after a reload. */
 const sheetKey = () => `rwp:sheet:${typeof location === "undefined" ? "" : location.pathname}`;
 
+// The sliders of the panel's weighted list. The middle is the average chance, where every
+// name stands while all are equal; the ends are 20 times less and 20 times more. On this
+// scale a small move is a small change of the share, and a name is made rarer as easily as
+// likelier (weights from 1 to 100 put all of them at the far left, unable to go down).
+const REACH = 20;
+const sliderAt = (weight: number, middle: number) =>
+  weight > 0 ? Math.min(100, Math.max(0, Math.round(50 + (50 * Math.log(weight / middle)) / Math.log(REACH)))) : 0;
+const weightAt = (at: number, middle: number) => Number((middle * REACH ** ((at - 50) / 50)).toPrecision(3));
+
 /** The words after "clear all" and of the Import button, in a language (English when it has none). */
 export const listWords = (lang: string) => UNDO_TEXT[lang] ?? EXTRA_UI[lang]?.undo ?? UNDO_TEXT.en;
 
@@ -77,6 +93,15 @@ export const listWords = (lang: string) => UNDO_TEXT[lang] ?? EXTRA_UI[lang]?.un
 // (Postel: the lists people paste come in all three; cells copied from a
 // spreadsheet, separated by tabs, are read row by row in handlePaste).
 const SEPARATORS = /[\n,;]+/;
+
+/** The chance a name starts with: the average of the others. */
+const startWeight = (list: ParticipantEntry[]) => {
+  const mean = list.reduce((sum, p) => sum + (Number(p.weight) || 0), 0) / (list.length || 1);
+  return mean > 0 ? Number(mean.toPrecision(3)) : 1;
+};
+
+/** Two names at least, whatever separates them. */
+const IS_LIST = /\S\s*[\n,;]\s*\S/;
 
 // The names in the box, in order, each once.
 const namesIn = (text: string): string[] => [...new Set(text.split(SEPARATORS).map(l => l.trim()).filter(l => l.length > 0))];
@@ -99,10 +124,16 @@ export function listFromImport(entries: ImportedEntry[], current: ParticipantEnt
   return list;
 }
 
+/** A change of the list worth a word and a way back. `typing`: it came from the keyboard, and the visitor goes on writing. */
+export interface Done { say: string; typing?: boolean }
+
+const NO_NAMES: ReadonlySet<string> = new Set();
+
 interface ParticipantInputProps {
   mode: "simple" | "advanced";
   participants: ParticipantEntry[];
-  onParticipantsChange: (participants: ParticipantEntry[]) => void;
+  /** `did`: what was done, when it can be taken back (the panel offers Undo beside it). */
+  onParticipantsChange: (participants: ParticipantEntry[], did?: Done) => void;
   /**
    * Giveaway pages: a paste goes to the page first (lib/giveawayEntries reads
    * comments, page copies, a post's link); it answers true when it took it,
@@ -118,20 +149,39 @@ interface ParticipantInputProps {
   /** What an empty box suggests, when the page's own examples are not names (the options of a decision wheel). */
   examples?: string[];
   /**
-   * The home tool's panel: the field's label above it ("Names — one per
-   * line"), the list's tools under it as small buttons that carry their word
-   * (Shuffle · Sort · Clear; after Clear, "Undo" in their place for a few
-   * seconds). The count and Import are in the panel's head (HomepageIsland).
+   * The home tool's panel: on a line, the count of the names, how to change one and what
+   * the panel puts at its end (Import); then the names on their paper (NamePaper): a line
+   * each, the line that adds one, and what was just done with the way back. The order of
+   * the list is with the panel's settings (HomepageIsland). A weighted list is seen as its
+   * names, or as a slider per name: one list on the screen, not two.
    */
   panel?: boolean;
+  /** In the panel: the example names the visitor has not touched yet (empty: every name is theirs). */
+  examplesLeft?: ReadonlySet<string>;
+  /** In the panel: said at the foot of the list (what was just done, what is left to do). */
+  notice?: Notice | null;
+  /** In the panel: something to say that changed nothing ("Already in the list: Paul"). */
+  onSay?: (say: string) => void;
+  /** In the panel: how many names there are, as the language writes it. */
+  count?: string;
+  /** In the panel: the paint of slice i of n. */
+  paint?: (i: number, n: number) => string;
+  /** In the panel: what stands at the end of the label's line (Import). */
+  labelEnd?: ReactNode;
+  /**
+   * In the panel: a list written with its percentages ("Alice 30 %"), as names
+   * and chances. Pasted, it is taken at once when nothing else can be meant;
+   * otherwise a line under the list offers it. Left out: names are names.
+   */
+  onChances?: (entries: ParticipantEntry[]) => void;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, count, paint, onChances, examplesLeft, notice = null, onSay }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
+  const gw = guideWords(language);
   const fieldId = useId();
-  const sortHintId = useId();
   const capText = CAP_TEXT[language] ?? CAP_TEXT.en;
   const sx = SHEET_TEXT[language] ?? SHEET_TEXT.en;
   const placeholder = [...(examples?.slice(0, 3) ?? worldNames(language).slice(0, 3)), "..."].join("\n");
@@ -153,7 +203,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     }
     return n !== 1 ? t.participants : t.participant;
   };
-  const [textareaValue, setTextareaValue] = useState("");
+  // (the list it is given at first is in the field from the first moment, in the page's own HTML too)
+  const [textareaValue, setTextareaValue] = useState(() => participants.map((p) => p.pseudo).join("\n"));
   const [undoList, setUndoList] = useState<ParticipantEntry[] | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [singleInput, setSingleInput] = useState("");
@@ -164,9 +215,9 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
   const sentRef = useRef<{ names: string[]; at: number } | null>(null);
   // The page uses only the first `usedCount` names of the box.
   const [usedCount, setUsedCount] = useState<number | null>(null);
-  const emit = useCallback((list: ParticipantEntry[]) => {
+  const emit = useCallback((list: ParticipantEntry[], did?: Done) => {
     sentRef.current = { names: list.map(p => p.pseudo), at: Date.now() };
-    onParticipantsChange(list);
+    onParticipantsChange(list, did);
   }, [onParticipantsChange]);
 
   const isAdvanced = mode === "advanced";
@@ -177,11 +228,14 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     const lines = text.split(SEPARATORS).map(line => line.trim()).filter(line => line.length > 0);
     // Remove duplicates while preserving order
     const unique = [...new Set(lines)];
-    return unique.map(pseudo => {
-      const existing = participants.find(p => p.pseudo === pseudo);
-      return { pseudo, weight: existing?.weight ?? 1 };
-    });
-  }, [participants]);
+    const known = new Map(participants.map(p => [p.pseudo, p.weight]));
+    // In the panel, a name being rewritten keeps its chance (as many names as before, one of
+    // them new: its place is the same), and a new one starts at the average, the middle of
+    // its slider. Elsewhere a name that was not there weighs 1.
+    const rewritten = unique.length === participants.length && unique.filter(n => !known.has(n)).length === 1;
+    const start = panel ? startWeight(participants) : 1;
+    return unique.map((pseudo, i) => ({ pseudo, weight: known.get(pseudo) ?? (panel && rewritten ? participants[i].weight : start) }));
+  }, [participants, panel]);
 
   // Handle textarea changes
   const handleTextareaChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -190,15 +244,22 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     setTextareaValue(text);
     setUndoList(null); // typing again means the cleared list is no longer wanted
     const parsed = parseParticipants(text);
-    emit(parsed);
-  }, [parseParticipants, emit, disabled]);
+    // (all the names selected, then one key: they are gone. The panel says so, with the way back.)
+    const lost = participants.length - parsed.length;
+    emit(parsed, panel && !exampleList && lost > 1 ? { say: gw.removedN(lost), typing: true } : undefined);
+  }, [parseParticipants, emit, disabled, panel, exampleList, participants.length, gw]);
 
-  const applyText = useCallback((text: string) => {
+  const applyText = useCallback((text: string, did?: Done) => {
     if (disabled) return;
     setTextareaValue(text);
     setUndoList(null);
-    emit(parseParticipants(text));
+    emit(parseParticipants(text), did);
   }, [parseParticipants, emit, disabled]);
+  // In the panel, a list that takes the place of the one there: said, with the way back.
+  const swapped = useMemo<Done | undefined>(
+    () => (panel && participants.length > 0 ? { say: exampleList ? gw.exOut : gw.replaced } : undefined),
+    [panel, participants.length === 0, exampleList, gw], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   // ── A list kept in Google Sheets ──
   // "idle": a link remembered from an earlier visit, or a reply that came
@@ -234,46 +295,73 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     try { localStorage.removeItem(sheetKey()); } catch { /* private mode */ }
   }, []);
 
-  // A list pasted over the example names replaces them. On a giveaway page the
-  // page reads the paste first (comments, a page copy, a post's link).
-  const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
-    if (disabled) return;
-    const raw = e.clipboardData.getData("text/plain");
-    if (!raw) return;
+  // The percentages of a list become chances, and leave the names.
+  const takeChances = useCallback((entries: ChanceEntry[]) => {
+    if (!onChances || disabledRef.current) return;
+    setUndoList(null);
+    setTextareaValue(entries.map((e) => e.pseudo).join("\n"));
+    onChances(entries.map((e) => ({ pseudo: e.pseudo, weight: e.weight })));
+  }, [onChances]);
+  // (asked at each letter: a list without the sign is not read at all)
+  const chancesInText = useMemo(
+    () => (onChances && hasPercent(textareaValue) ? readChances(textareaValue) : null),
+    [onChances, textareaValue],
+  );
+
+  /**
+   * A list that is pasted, `base` being the names that stay. True when it was read here (a
+   * sheet's address, comments, percentages, cells); otherwise it is the text it looks like.
+   */
+  const takePaste = useCallback((raw: string, base: string[]): boolean => {
     // The address of a Google Sheets file: its names, not the address, go in the list.
     if (isSheetLink(raw)) {
-      e.preventDefault();
       void loadSheet(raw.trim());
-      return;
+      return true;
     }
-    const box = e.currentTarget;
-    const before = box.value;
-    const asPasted = exampleList ? raw.trim() : before.slice(0, box.selectionStart) + raw + before.slice(box.selectionEnd);
-    // What stays in the box: the names outside the selection the paste replaces.
-    const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
-    const base = exampleList ? [] : kept.split(SEPARATORS).map(l => l.trim()).filter(Boolean);
     if (onSmartPaste?.(raw, base)) {
-      e.preventDefault();
       setUndoList(null);
-      return;
+      return true;
+    }
+    // "Alice 30 %", or a table of names and numbers, on its own in the box
+    if (onChances && base.length === 0) {
+      const read = readChances(raw, true);
+      if (read?.sure) {
+        takeChances(read.entries);
+        return true;
+      }
     }
     // Cells copied from Excel or Google Sheets arrive separated by tabs: one
     // entry per row (the name column), not one per cell.
     if (raw.includes("\t")) {
       const rows = parseListText(raw).map(r => r.pseudo.replace(/\s*[,;]\s*/g, ' ')).filter(Boolean);
       if (rows.length > 0) {
-        e.preventDefault();
         const seen = new Set(base.map(l => l.toLowerCase()));
         const added = rows.filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
-        applyText([...base, ...added].join("\n"));
-        return;
+        applyText([...base, ...added].join("\n"), base.length === 0 ? swapped : undefined);
+        return true;
       }
     }
-    if (exampleList && /\S\s*[\n,;]\s*\S/.test(raw)) {
+    return false;
+  }, [applyText, onSmartPaste, loadSheet, onChances, takeChances, swapped]);
+
+  // A list pasted over the example names replaces them. On a giveaway page the
+  // page reads the paste first (comments, a page copy, a post's link).
+  const handlePaste = useCallback((e: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (disabled) return;
+    const raw = e.clipboardData.getData("text/plain");
+    if (!raw) return;
+    const box = e.currentTarget;
+    const before = box.value;
+    // What stays in the box: the names outside the selection the paste replaces.
+    const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
+    const base = exampleList ? [] : kept.split(SEPARATORS).map(l => l.trim()).filter(Boolean);
+    if (takePaste(raw, base)) { e.preventDefault(); return; }
+    // (over the examples; in the panel, over the whole of one's own list too)
+    if ((exampleList || (panel && base.length === 0)) && IS_LIST.test(raw)) {
       e.preventDefault();
-      applyText(asPasted);
+      applyText(raw.trim(), swapped);
     }
-  }, [exampleList, applyText, onSmartPaste, disabled, loadSheet]);
+  }, [exampleList, applyText, takePaste, disabled, panel, swapped]);
 
   const sheetLine = sheet && (
     <div className="sheet-line" role="status">
@@ -321,21 +409,6 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     // the list cleared before it is no longer the one to bring back.
     setUndoList(null);
   }, [participants]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The panel's one Sort button: A to Z, or Z to A when the list is in that
-  // order already (the next press turns it back). Alphabetical order is the
-  // language's own (Swedish puts Å, Ä, Ö after Z).
-  const collator = useMemo(() => {
-    try { return new Intl.Collator(language); } catch { return new Intl.Collator(); }
-  }, [language]);
-  const sortedAZ = participants.length > 1 && participants.every((p, i) => i === 0 || collator.compare(participants[i - 1].pseudo, p.pseudo) <= 0);
-  const handleSort = useCallback(() => {
-    if (disabled || participants.length < 2) return;
-    const dir = sortedAZ ? -1 : 1;
-    const sorted = [...participants].sort((a, b) => dir * collator.compare(a.pseudo, b.pseudo));
-    emit(sorted);
-    setTextareaValue(sorted.map(p => p.pseudo).join('\n'));
-  }, [participants, emit, disabled, sortedAZ, collator]);
 
   // Sort A-Z - works on participants prop (works even if textarea was never typed in)
   const handleSortAZ = useCallback(() => {
@@ -423,9 +496,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
       seen.add(lower);
       return true;
     });
-    emit(unique);
+    emit(unique, panel ? { say: gw.removedN(participants.length - unique.length) } : undefined);
     setTextareaValue(unique.map(p => p.pseudo).join('\n'));
-  }, [participants, emit, disabled]);
+  }, [participants, emit, disabled, panel, gw]);
+
+  // How many names of the list repeat another, capitals aside (the panel offers to take them off).
+  const repeats = useMemo(() => {
+    if (!panel) return 0;
+    return participants.length - new Set(participants.map((p) => p.pseudo.toLowerCase())).size;
+  }, [panel, participants]);
 
   const handleWeightChange = useCallback((index: number, weight: number) => {
     if (disabled) return;
@@ -465,38 +544,49 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   }, []);
 
-  // The panel: "Undo" takes the place of the tools while it is offered. A
-  // keyboard on Clear lands on Undo, and back on Clear after Undo (the button
-  // it was on is gone); the offer waits while the focus is on it.
-  const undoBtnRef = useRef<HTMLButtonElement>(null);
-  const clearBtnRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef<"undo" | "clear" | null>(null);
-  useEffect(() => {
-    if (focusNext.current === "undo" && undoList) undoBtnRef.current?.focus();
-    else if (focusNext.current === "clear" && !undoList) clearBtnRef.current?.focus();
-    focusNext.current = null;
-  }, [undoList]);
-  const pillRef = useRef<HTMLParagraphElement>(null);
-  const holdUndo = useCallback(() => {
-    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-  }, []);
-  const releaseUndo = useCallback(() => {
-    // (after the focus has moved: the offer stays while it is still focused)
-    window.setTimeout(() => {
-      const pill = pillRef.current;
-      if (!pill || pill.contains(document.activeElement)) return;
-      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = window.setTimeout(() => setUndoList(null), 4000);
-    }, 0);
-  }, []);
-  // (a click made with a key has no pointer: detail 0)
-  const clearFromPanel = (e: MouseEvent<HTMLButtonElement>) => {
-    if (e.detail === 0) focusNext.current = "undo";
-    handleClearAll();
+  // ── The panel's list (NamePaper): a line off, a name more, all of them off ──
+  const closeHoles = () => {
+    if (disabled) return;
+    const full = textareaValue.split("\n").filter((line) => line.trim());
+    if (full.length < textareaValue.split("\n").length) setTextareaValue(full.join("\n"));
   };
-  const undoFromPanel = (e: MouseEvent<HTMLButtonElement>) => {
-    if (e.detail === 0) focusNext.current = "clear";
-    handleUndoClear();
+  const removeLine = (i: number) => {
+    if (disabled) return;
+    const lines = textareaValue.split("\n");
+    const [gone] = lines.splice(i, 1);
+    const next = lines.join("\n");
+    setTextareaValue(next);
+    emit(parseParticipants(next), { say: gw.removed((gone ?? "").trim()) });
+  };
+  /** The names written on the last line join the list (or take the place of the examples). */
+  const addNames = (typed: string): boolean => {
+    if (disabled) return false;
+    const base = exampleList ? [] : participants;
+    const had = new Set(base.map((p) => p.pseudo.toLowerCase()));
+    const written = typed.split(SEPARATORS).map((n) => n.trim()).filter(Boolean);
+    const more = written.filter((n) => !had.has(n.toLowerCase()) && had.add(n.toLowerCase()));
+    if (more.length === 0) {
+      if (written[0]) onSay?.(gw.already(written[0]));
+      return false;
+    }
+    const weight = startWeight(base);
+    setTextareaValue([...(exampleList ? [] : [textareaValue.trimEnd()]), ...more].filter(Boolean).join("\n"));
+    emit([...base, ...more.map((pseudo) => ({ pseudo, weight }))], exampleList ? { say: gw.exOut } : undefined);
+    return true;
+  };
+  /** A list pasted on the last line: read as it is in the field. One name alone is left to the line. */
+  const addPaste = (raw: string): boolean => {
+    if (disabled || !raw.trim()) return false;
+    const base = exampleList ? [] : participants.map((p) => p.pseudo);
+    if (takePaste(raw, base)) return true;
+    if (!IS_LIST.test(raw)) return false;
+    applyText([...base, raw.trim()].join("\n"), base.length === 0 ? swapped : undefined);
+    return true;
+  };
+  const emptyList = () => {
+    if (disabled || participants.length === 0) return;
+    setTextareaValue("");
+    emit([], { say: ux.cleared });
   };
 
   // A list from a file (the Import button reads it: lib/importList.ts). A
@@ -506,11 +596,11 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     if (disabled) return 0;
     const parsed = listFromImport(entries, participants);
     if (parsed.length > 0) {
-      emit(parsed);
+      emit(parsed, swapped);
       setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
     }
     return parsed.length;
-  }, [participants, emit, disabled]);
+  }, [participants, emit, disabled, swapped]);
 
   importRef.current = handleFileImport;
 
@@ -578,66 +668,108 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     </div>
   );
 
-  // The panel: the list's tools under the field, each a small button with its
-  // word. Clear acts at once; for a few seconds its row then says so and
-  // offers Undo instead (NN/g: undo beats a confirm window). What is said
-  // there is also said in a region that stays in the page.
+  // The panel: what the list may need, under the names, only when it does. (What was done
+  // is said on the paper; and here, in a region that stays in the page, for a screen reader.)
   const panelTools = (
     <>
-      <div className="pn-tools" role="group" aria-label={pw.toolsAria}>
-        {undoList ? (
-          <p ref={pillRef} className="pn-toast" onFocus={holdUndo} onBlur={releaseUndo}>
-            <span>{ux.cleared}</span>
-            <button ref={undoBtnRef} type="button" onClick={undoFromPanel} disabled={disabled}>
-              <RotateCcw aria-hidden="true" />
-              {ux.undo}
-            </button>
-          </p>
-        ) : (
-          <>
-            <button type="button" onClick={handleShuffle} disabled={disabled || participants.length < 2}>
-              <Shuffle aria-hidden="true" />
-              <span>{t.shuffle}</span>
-            </button>
-            {/* (the order it will apply, said with its word and shown on hover) */}
-            <button type="button" onClick={handleSort} disabled={disabled || participants.length < 2} title={sortedAZ ? t.sortZA : t.sortAZ} aria-describedby={sortHintId}>
-              {sortedAZ ? <ArrowDownZA aria-hidden="true" /> : <ArrowDownAZ aria-hidden="true" />}
-              <span>{pw.sort}</span>
-              <span id={sortHintId} hidden>{sortedAZ ? t.sortZA : t.sortAZ}</span>
-            </button>
-            <button ref={clearBtnRef} type="button" className="is-clear" onClick={clearFromPanel} disabled={disabled || participants.length === 0}>
-              <Trash2 aria-hidden="true" />
-              <span>{pw.clear}</span>
-            </button>
-          </>
-        )}
-      </div>
-      <p className="sr-only" role="status">{undoList ? ux.cleared : ""}</p>
+      <p className="sr-only" role="status">{notice?.say ?? ""}</p>
+      {/* (The same line twice counts once already.) Names that differ by their
+          capitals alone, "Léa" and "léa": offered then, and only then. */}
+      {repeats > 0 && (
+        <button type="button" className="pn-link" onClick={handleRemoveDuplicates} disabled={disabled}>
+          {t.removeDuplicates} ({repeats})
+        </button>
+      )}
+      {chancesInText && (
+        <button type="button" className="pn-link" onClick={() => takeChances(chancesInText.entries)} disabled={disabled}>
+          {recentWords(language).asChances}
+        </button>
+      )}
     </>
   );
 
-  // The panel's field: its label above it (a placeholder is no label: NN/g).
-  const panelField = (
-    <>
-      <label htmlFor={fieldId} className="pn-label">{pw.listLabel}</label>
-      <Textarea
-        id={fieldId}
-        placeholder={isAdvanced ? t.bulkAddPlaceholder : placeholder}
-        value={textareaValue}
-        onChange={handleTextareaChange}
-        onPaste={handlePaste}
-        readOnly={disabled}
-        aria-disabled={disabled || undefined}
-        spellCheck={false}
-        className="pn-field resize-none text-foreground"
-      />
-    </>
+  const [seen, setSeen] = useState<"names" | "odds">("odds");
+  const seenId = useId();
+  // (the middle of the sliders does not move while they are used: the finger keeps its knob)
+  const weightsKey = panel && isAdvanced ? participants.map((p) => p.weight).join() : "";
+  const held = useRef<{ key: string; middle: number } | null>(null);
+  const middle = held.current && held.current.key === weightsKey ? held.current.middle : totalWeight / Math.max(1, participants.length) || 1;
+  const slide = (index: number, at: number) => {
+    const weight = weightAt(at, middle);
+    held.current = { key: participants.map((p, i) => (i === index ? weight : p.weight)).join(), middle };
+    handleWeightChange(index, weight);
+  };
+  const oddsShown = isAdvanced && seen === "odds" && participants.length > 0;
+  const labelRow = (
+    <div className="pn-label-row">
+      {count !== undefined && <span className="pn-count" aria-hidden="true">{count}</span>}
+      {isAdvanced ? (
+        <>
+          <span id={seenId} className="sr-only">{t.participantList}</span>
+          <Choice<"names" | "odds">
+            value={seen}
+            options={[{ value: "names", label: leanWords(language).names }, { value: "odds", label: chanceWords(language).label }]}
+            onChange={setSeen}
+            labelledBy={seenId}
+          />
+        </>
+      ) : (
+        <label htmlFor={fieldId} className="pn-label">{participants.length > 0 ? gw.change : pw.listLabel}</label>
+      )}
+      {!oddsShown && labelEnd}
+    </div>
   );
-
-  if (panel && !isAdvanced) {
+  if (panel) {
     return (
       <section className="ws-fill pn-list">
-        {panelField}
+        {labelRow}
+        <NamePaper
+          words={gw}
+          text={textareaValue}
+          onType={handleTextareaChange}
+          onPaste={handlePaste}
+          onLeave={closeHoles}
+          onRemoveLine={removeLine}
+          onAdd={addNames}
+          onAddPaste={addPaste}
+          examples={examplesLeft ?? NO_NAMES}
+          fieldId={fieldId}
+          fieldLabel={isAdvanced ? pw.listLabel : undefined}
+          disabled={disabled}
+          paint={paint}
+          notice={notice}
+          // (offered once the names are the visitor's: the examples leave by themselves)
+          clear={participants.length > 0 && !exampleList ? { word: pw.clear, label: t.clearAll, onClear: emptyList } : undefined}
+        >
+          {/* The weighted list: a line per name, its paint, its share, and the slider that sets
+              it, filled with the same paint (the longest bar is the likeliest name). */}
+          {oddsShown && (
+            <ul className="pn-odds" aria-label={t.adjustProbabilities}>
+              {participants.slice(0, 200).map((p, i) => {
+                const at = sliderAt(p.weight, middle);
+                return (
+                  <li key={`${p.pseudo}-${i}`} style={{ "--paint": paint?.(i, participants.length) } as CSSProperties}>
+                    <span className="pn-odds-name">{p.pseudo}</span>
+                    <span className="pn-odds-share">{percent.row.format(share(p.weight))}</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={at}
+                      disabled={disabled}
+                      aria-label={`${p.pseudo}, ${t.probability}`}
+                      aria-valuetext={percent.detail.format(share(p.weight))}
+                      style={{ "--at": `${at}%` } as CSSProperties}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => slide(i, Number(e.target.value))}
+                    />
+                  </li>
+                );
+              })}
+              {participants.length > 200 && <li className="pn-odds-more">+{participants.length - 200} {t.moreParticipants}</li>}
+            </ul>
+          )}
+        </NamePaper>
         {capLine}
         {panelTools}
         {sheetLine}
@@ -670,24 +802,22 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     );
   }
 
-  // Weighted editor: the list, then one row per entry with its share. It sits
-  // in a narrow panel, so everything is in one column.
+  // Weighted editor of the other tools: the list, then one row per entry with its share.
+  // It sits in a narrow panel, so everything is in one column.
   return (
-    <section className={panel ? "pn-list is-weighted" : "space-y-3"}>
-      {panel ? panelField : (
-        <Textarea
-          aria-label={t.participantList}
-          placeholder={t.bulkAddPlaceholder}
-          value={textareaValue}
-          onChange={handleTextareaChange}
-          onPaste={handlePaste}
-          readOnly={disabled}
-          aria-disabled={disabled || undefined}
-          className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
-        />
-      )}
+    <section className="space-y-3">
+      <Textarea
+        aria-label={t.participantList}
+        placeholder={t.bulkAddPlaceholder}
+        value={textareaValue}
+        onChange={handleTextareaChange}
+        onPaste={handlePaste}
+        readOnly={disabled}
+        aria-disabled={disabled || undefined}
+        className="min-h-[130px] text-[15px] leading-6 bg-card border-border resize-none placeholder:text-muted-foreground/50"
+      />
       {capLine}
-      {panel ? panelTools : toolsRow}
+      {toolsRow}
       {sheetLine}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <button type="button" onClick={handleOnePerLine} disabled={disabled || participants.length === 0} className="text-muted-foreground hover:text-foreground underline underline-offset-2 disabled:opacity-40 disabled:no-underline">{t.onePerLine}</button>

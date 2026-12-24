@@ -9,6 +9,7 @@ import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
 import DrawNav from '@/components/DrawNav.astro';
+import { titleEm } from '@/lib/titleWidth';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
 import BandText from '@/components/bands/BandText.astro';
@@ -18,6 +19,8 @@ import { ELIMINATION_PAGES, ELIMINATION_HREFLANG, type ElimLang } from '@/data/e
 import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
+import '@/styles/home-stage.css';
+import '@/styles/result-share.css';
 
 interface Props { lang: ElimLang }
 const { lang } = Astro.props;
@@ -92,7 +95,7 @@ const run = PAINTS.map((_, spins) => {
   <div class="stage-band has-long-title">
     <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
       <h1 class="home-h1">
-        <span class="home-h1-main">{page.h1}</span>
+        <span class="home-h1-main" style={`--h1-em:${titleEm(page.h1)}`}>{page.h1}</span>
         <span class="home-free" aria-hidden="true">{page.free}</span>
         <span class="home-h1-sub">{page.sub}</span>
       </h1>
