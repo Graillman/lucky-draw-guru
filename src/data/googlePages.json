@@ -1,0 +1,94 @@
+{
+  "why": [
+    "The pages Google may list. Every other page stays online, in the menus and for the other search engines, but tells Google not to list it (layouts/Layout.astro writes <meta name=\"googlebot\" content=\"noindex, follow\">, scripts/generate-sitemap.mjs leaves it out of the sitemap).",
+    "A small, strong set first. In the list: each page that has already brought a visitor from Google, the main tool of each need in English and in French, and the pages that say who we are.",
+    "To add a page: a few at a time, never a whole language or a whole family at once, and only a page that gives something its nearest neighbour does not. A new page is outside the list until its address is written here. The build stops when an address of this list is not a page Google can list."
+  ],
+  "pages": {
+    "tools in English": [
+      "/",
+      "/weighted-random-picker",
+      "/wheel-of-names",
+      "/yes-no-wheel",
+      "/coin-flip",
+      "/random-number-generator",
+      "/random-team-generator",
+      "/decision-wheel",
+      "/elimination-wheel",
+      "/random-picker-no-repeat",
+      "/list-randomizer",
+      "/classroom-picker",
+      "/truth-or-dare-wheel",
+      "/spin-the-bottle",
+      "/fantasy-wheel-spinner",
+      "/magical-creature-wheel",
+      "/secret-santa-generator",
+      "/spin-wheel-widget"
+    ],
+    "giveaways": [
+      "/giveaway-picker",
+      "/instagram-giveaway-picker",
+      "/facebook-giveaway-picker",
+      "/tiktok-giveaway-picker",
+      "/twitter-giveaway-picker",
+      "/youtube-giveaway-picker",
+      "/twitch-giveaway-picker",
+      "/discord-giveaway-picker",
+      "/linkedin-giveaway-picker",
+      "/snapchat-giveaway-picker",
+      "/sweepstakes-picker",
+      "/giveaway-rules-template"
+    ],
+    "tools in French": [
+      "/tirage-au-sort",
+      "/tirage-au-sort-pondere",
+      "/roue-des-noms",
+      "/roue-oui-ou-non",
+      "/pile-ou-face",
+      "/tirage-au-sort-nombres",
+      "/tirage-au-sort-equipes",
+      "/roue-de-decision",
+      "/tirage-au-sort-par-elimination",
+      "/ordre-de-passage-aleatoire",
+      "/action-ou-verite",
+      "/jeu-de-la-bouteille",
+      "/roue-fantasy",
+      "/secret-santa-tirage-au-sort",
+      "/tirage-au-sort-instagram",
+      "/modele-reglement-jeu-concours"
+    ],
+    "guides": [
+      "/blog",
+      "/blog/random-book-picker",
+      "/blog/truth-or-dare-wheel",
+      "/blog/workplace-giveaway-guide",
+      "/blog/game-night-wheel",
+      "/blog/is-wheel-of-names-really-random",
+      "/blog/spin-wheel-ideas",
+      "/blog/chore-wheel",
+      "/blog/giveaway-legal-guide",
+      "/blog/weighted-random-picker"
+    ],
+    "ready-made wheels": [
+      "/templates",
+      "/templates/minecraft-challenge-wheel",
+      "/templates/restaurant-picker"
+    ],
+    "other languages": [
+      "/ja-oder-nein",
+      "/ro",
+      "/ching-rue-kla",
+      "/tajny-santa",
+      "/ruleta-de-eliminacion"
+    ],
+    "who we are": [
+      "/about",
+      "/how-the-wheel-works",
+      "/faq",
+      "/contact",
+      "/privacy-policy",
+      "/terms-of-service",
+      "/mentions-legales"
+    ]
+  }
+}

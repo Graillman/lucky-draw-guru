@@ -1,9 +1,10 @@
 // Postbuild: publishes /sitemap.xml, the sitemap declared in robots.txt and
 // submitted to Search Console, from the pages @astrojs/sitemap found (dist/sitemap-N.xml).
 //
-// - Only indexable pages: no redirect stub, no page canonicalised to another URL,
-//   no noindex page. Each built page is read, so the sitemap always agrees with the
-//   pages themselves.
+// - Only the pages Google may list (src/data/googlePages.json): no redirect stub, no
+//   page canonicalised to another URL, no noindex page. Each built page is read, so the
+//   sitemap always agrees with the pages themselves. The build stops when an address of
+//   that list is not such a page (mistyped, renamed, redirected, noindex).
 // - hreflang alternates (xhtml:link) copied from each page's <link rel="alternate">,
 //   with a warning in the build log when a cluster is not reciprocal.
 // - lastmod: the date the page's visible content last changed. The live site's
@@ -13,8 +14,8 @@
 // - Then sitemap-index.xml points to /sitemap.xml and the integration's own
 //   sitemap-N.xml files are removed, so no second, unfiltered sitemap is served.
 //
-// Also writes page-hashes.json, read by scripts/indexnow.mjs (`pages`) and by the
-// next build (`lastmod`).
+// Also writes page-hashes.json, read by scripts/indexnow.mjs (`pages`: also the pages
+// kept out of Google alone, for Bing and the others) and by the next build (`lastmod`).
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
@@ -73,6 +74,9 @@ function shouldList(urlPath, html) {
   return true;
 }
 
+/** Kept out of Google alone: online, and listed by the other search engines. */
+const hiddenFromGoogle = (html) => /<meta name="googlebot" content="[^"]*noindex/i.test(html || '');
+
 /** hreflang alternates declared in the page's head: [{ hreflang, href }]. */
 function alternates(html) {
   const head = html.split(/<\/head>/i)[0];
@@ -122,11 +126,16 @@ async function previousManifest() {
 }
 
 const pages = [];
+const elsewhere = {}; // the pages kept out of Google alone: their fingerprints, for IndexNow
 for (const loc of locs) {
   const urlPath = normalize(new URL(loc).pathname);
   const html = readPage(urlPath);
   if (!shouldList(urlPath, html)) continue;
   const url = toUrl(urlPath);
+  if (hiddenFromGoogle(html)) {
+    elsewhere[url] = fingerprint(html);
+    continue;
+  }
   pages.push({
     url,
     hash: html ? fingerprint(html) : null,
@@ -135,6 +144,17 @@ for (const loc of locs) {
 }
 pages.sort((a, b) => a.url.localeCompare(b.url));
 const listed = new Map(pages.map((p) => [p.url, p]));
+
+// The list and the pages agree, in both directions.
+const googlePages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'googlePages.json'), 'utf8')).pages;
+const wanted = new Set(Object.values(googlePages).flat().map(toUrl));
+const missing = [...wanted].filter((u) => !listed.has(u));
+const extra = [...listed.keys()].filter((u) => !wanted.has(u));
+if (missing.length || extra.length) {
+  if (missing.length) console.error(`googlePages.json names ${missing.length} address(es) Google cannot list: ${missing.join(', ')}`);
+  if (extra.length) console.error(`${extra.length} page(s) open to Google but not in googlePages.json: ${extra.join(', ')}`);
+  process.exit(1);
+}
 
 // hreflang: keep real clusters (at least one other URL), check that they are reciprocal.
 let warnings = 0;
@@ -208,7 +228,7 @@ for (const file of parts) fs.unlinkSync(path.join(distDir, file));
 const dated = Object.keys(lastmod).length;
 const changedToday = Object.values(lastmod).filter((d) => d === today).length;
 console.log(
-  `sitemap.xml: ${pages.length} URLs (from ${parts.join(', ')}), ` +
+  `sitemap.xml: ${pages.length} URLs (from ${parts.join(', ')}), ${Object.keys(elsewhere).length} pages kept out of Google alone, ` +
     `${pages.filter((p) => p.alts.length).length} with hreflang alternates, ` +
     (dated ? `lastmod on ${dated} (${changedToday} changed today)` : 'no lastmod') +
     (warnings ? `, ${warnings} hreflang warning(s)` : ''),
@@ -216,6 +236,7 @@ console.log(
 
 const manifest = { commit: process.env.CF_PAGES_COMMIT_SHA || null, pages: {} };
 for (const p of pages) if (p.hash) manifest.pages[p.url] = p.hash;
+Object.assign(manifest.pages, elsewhere);
 if (dated) manifest.lastmod = lastmod;
 fs.writeFileSync(path.join(distDir, 'page-hashes.json'), JSON.stringify(manifest));
 console.log(`page-hashes.json: ${Object.keys(manifest.pages).length} pages`);

@@ -9,6 +9,8 @@ import CookieConsentBanner from '@/components/CookieConsentBanner';
 import { BASE_LANGS, EXTRA_LANGS, LANG_META } from '@/i18n/langs';
 // The link preview drawn of each tool page's own wheel (scripts/og-images.mjs): page → /og/<file>.
 import OG_IMAGES from '@/data/ogImages.json';
+// The pages Google may list; the others stay online and in the other search engines.
+import GOOGLE from '@/data/googlePages.json';
 
 interface HreflangLink {
   hreflang: string;
@@ -73,6 +75,12 @@ const noindex = /noindex/i.test(robots);
 const showCanonical = !noindex || canonicalUrl === selfUrl;
 const pageUrl = showCanonical ? canonicalUrl : selfUrl;
 
+// Kept out of Google alone (data/googlePages.json: why, and how to add a page).
+const GOOGLE_PAGES = new Set(Object.values(GOOGLE.pages).flat());
+const pathOf = (u: string) => normalizePath(new URL(absolute(u)).pathname);
+const inGoogle = GOOGLE_PAGES.has(pathOf(canonicalUrl));
+const hiddenFromGoogle = !noindex && !inGoogle;
+
 const langCode = locale.split('_')[0];
 // hreflang code of this language as used in the clusters (zh → zh-Hans).
 const hreflangCode = (LANG_META as Record<string, { hreflang?: string }>)[langCode]?.hreflang ?? langCode;
@@ -107,6 +115,14 @@ const LANG_BAND_TITLE: Record<string, string> = {
   sv: 'Språk', cs: 'Jazyky', ro: 'Limbi',
 };
 const langBandTitle = LANG_BAND_TITLE[langCode] ?? LANG_BAND_TITLE.en;
+// What Google reads: only versions it may list, as a cluster that names a page it
+// is told not to list says two opposite things. Visitors keep every version: the
+// band below, and `versions` for the language menu and the card that offers a page
+// in the visitor's language.
+const googleHreflang = hiddenFromGoogle ? [] : resolvedHreflang.filter(({ href }) => GOOGLE_PAGES.has(pathOf(href)) || pathOf(href) === pathOf(canonicalUrl));
+const versions = Object.fromEntries(
+  resolvedHreflang.filter(({ hreflang }) => hreflang !== 'x-default').map(({ hreflang, href }) => [hreflang.toLowerCase(), pathOf(href)]),
+);
 const alternatePath = new Map(
   resolvedHreflang.map(({ hreflang, href }) => [hreflang.toLowerCase(), new URL(absolute(href)).pathname]),
 );
@@ -205,6 +221,7 @@ const isProd = import.meta.env.PROD;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
+    {hiddenFromGoogle && <meta name="googlebot" content="noindex, follow" />}
     {showCanonical && <link rel="canonical" href={canonicalUrl} />}
 
     <!-- Open Graph -->
@@ -229,9 +246,12 @@ const isProd = import.meta.env.PROD;
     <meta name="twitter:image:alt" content={ogImageAlt ?? title} />
 
     <!-- Hreflang -->
-    {resolvedHreflang.map(({ hreflang, href }) => (
+    {googleHreflang.map(({ hreflang, href }) => (
       <link rel="alternate" hreflang={hreflang} href={absolute(href)} />
     ))}
+    {Object.keys(versions).length > 1 && (
+      <script is:inline type="application/json" id="page-versions" set:html={JSON.stringify(versions)} />
+    )}
 
     <!-- JSON-LD -->
     {ldJson && <script type="application/ld+json" set:html={ldJson} />}
@@ -668,7 +688,6 @@ const isProd = import.meta.env.PROD;
               if (/^\/w\//.test(location.pathname)) return;
               var root = document.documentElement;
               if (root.classList.contains('santa-reveal')) return;
-              if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;
               var ls = window.localStorage, ss = window.sessionStorage;
               if (ls.getItem('rwp:lang-hint') === 'off' || ss.getItem('rwp:lang-hint')) return;
               if (!ls.getItem('cookie_consent')) return;
@@ -682,27 +701,26 @@ const isProd = import.meta.env.PROD;
                 }
               }
               if (!want || want === here || !T[want]) return;
-              var link = null;
-              document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(function (l) {
-                var h = (l.getAttribute('hreflang') || '').toLowerCase();
-                if (!link && h !== 'x-default' && h.split('-')[0] === want) link = l;
+              var list = document.getElementById('page-versions');
+              if (!list) return;
+              var versions = JSON.parse(list.textContent), code = null;
+              Object.keys(versions).forEach(function (h) {
+                if (!code && h.split('-')[0] === want) code = h;
               });
-              if (!link) return;
-              var url = new URL(link.href, location.href);
-              if (url.pathname === location.pathname) return;
+              if (!code || versions[code] === location.pathname) return;
               ss.setItem('rwp:lang-hint', '1');
               var t = T[want];
               var box = document.createElement('div');
               box.className = 'lang-hint';
               box.setAttribute('role', 'region');
               box.setAttribute('aria-label', t[0]);
-              box.lang = link.getAttribute('hreflang');
+              box.lang = code;
               if (want === 'ar') box.dir = 'rtl';
               var p = document.createElement('p');
               p.textContent = t[0];
               var go = document.createElement('a');
               go.className = 'lang-hint-go';
-              go.href = url.pathname;
+              go.href = versions[code];
               go.textContent = t[1];
               go.addEventListener('click', function () { try { ls.setItem('rwp:lang', want); } catch (e) {} });
               var x = document.createElement('button');

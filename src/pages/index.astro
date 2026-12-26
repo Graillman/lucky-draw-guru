@@ -148,14 +148,15 @@ const jsonLd = {
       first language that the site speaks, or the language they picked in the
       menu (kept on this device). Only this page, the x-default of the homes
       (as Google asks of a home that redirects), only on arrival from outside
-      (not while browsing the site), never with a shared wheel in the address,
-      and never for robots, which index the English home as it is. */}
+      (not while browsing the site), and never with a shared wheel in the address.
+      The same rule for everyone: Google's robot browses in English, so it stays
+      here like any English browser. No exception written for robots: a page that
+      moves people but not robots looks like cloaking. */}
   <Fragment slot="head">
     <script is:inline define:vars={{ homes: Object.fromEntries(Object.entries(LANG_META).map(([code, m]) => [code, m.home])) }}>
       (function () {
         try {
           if (location.search || location.hash) return;
-          if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return;
           var pick = null;
           var saved = null;
           try { saved = localStorage.getItem('rwp:lang'); } catch (e) {}

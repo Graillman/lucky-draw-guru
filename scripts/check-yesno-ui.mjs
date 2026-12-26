@@ -155,7 +155,7 @@ for (const lang of langsArg.split(',')) {
           links: [...document.querySelectorAll('main section a[href^="/"]')].map((a) => a.getAttribute('href')),
           fair: !!document.querySelector('#fair'),
           canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
-          hreflang: document.querySelectorAll('link[rel="alternate"][hreflang]').length,
+          versions: Object.keys(JSON.parse(document.getElementById('page-versions')?.textContent || '{}')).length,
         };
       });
       ok(!text.bad && text.shown.length >= 4 && text.shown.length <= 6, 'four to six questions in the accordion', `${text.shown.length}`);
@@ -164,7 +164,7 @@ for (const lang of langsArg.split(',')) {
       ok(dead.length === 0 && text.links.length >= 6, 'every link under the tool leads to a page of the site', dead.join(', ') || `${text.links.length} links`);
       ok(text.links.includes(DECISION[lang]), 'the decision wheel is linked for more than two options', DECISION[lang]);
       ok(text.fair, '"How it works", beside the wheel, has its section (#fair)');
-      ok(text.canonical.endsWith(ROUTES[lang]) && text.hreflang === 7, 'canonical and the seven hreflang links are in place', text.canonical);
+      ok(text.canonical.endsWith(ROUTES[lang]) && text.versions === 6, 'the canonical and the six versions of the page are in place', text.canonical);
     }
     if (light) { await ctx.close(); continue; }
 
