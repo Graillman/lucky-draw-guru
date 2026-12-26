@@ -159,10 +159,11 @@
 /* the class's name, typed: a label, the field, Save and Cancel */
 .cl-form { display: grid; gap: 0.25rem; min-width: 0; }
 .cl-form-label { font-size: 0.75rem; font-weight: 600; line-height: 1rem; color: hsl(var(--muted-foreground)); }
-.cl-form-row { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+/* (in a narrow panel the two buttons go under the field: the name typed stays in view) */
+.cl-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; min-width: 0; }
 .cl-input {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 9rem;
+  min-width: min(9rem, 100%);
   height: var(--cl-hit);
   padding-inline: 0.625rem;
   border: 1px solid hsl(var(--foreground) / 0.45);
