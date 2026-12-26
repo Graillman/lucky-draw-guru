@@ -13,6 +13,10 @@
 //   cannot be read, lastmod is left out rather than guessed.
 // - Then sitemap-index.xml points to /sitemap.xml and the integration's own
 //   sitemap-N.xml files are removed, so no second, unfiltered sitemap is served.
+// - While googlePages.json has a "recheck" date: also /sitemap-recheck.xml, a temporary
+//   sitemap of the pages kept out of Google, dated from the day they were taken out, so
+//   that Google reads them again sooner and sees it. Sent by hand in Search Console,
+//   named neither in robots.txt nor in sitemap-index.xml.
 //
 // Also writes page-hashes.json, read by scripts/indexnow.mjs (`pages`: also the pages
 // kept out of Google alone, for Bing and the others) and by the next build (`lastmod`).
@@ -146,7 +150,7 @@ pages.sort((a, b) => a.url.localeCompare(b.url));
 const listed = new Map(pages.map((p) => [p.url, p]));
 
 // The list and the pages agree, in both directions.
-const googlePages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'googlePages.json'), 'utf8')).pages;
+const { pages: googlePages, recheck } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'googlePages.json'), 'utf8'));
 const wanted = new Set(Object.values(googlePages).flat().map(toUrl));
 const missing = [...wanted].filter((u) => !listed.has(u));
 const extra = [...listed.keys()].filter((u) => !wanted.has(u));
@@ -224,6 +228,24 @@ fs.writeFileSync(
 `,
 );
 for (const file of parts) fs.unlinkSync(path.join(distDir, file));
+
+// The temporary sitemap of the pages taken out of Google.
+if (recheck !== undefined) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(recheck) || Number.isNaN(Date.parse(recheck))) {
+    console.error(`googlePages.json: "recheck" is "${recheck}", a date such as 2026-12-26 is expected`);
+    process.exit(1);
+  }
+  const out = Object.keys(elsewhere).sort((a, b) => a.localeCompare(b));
+  fs.writeFileSync(
+    path.join(distDir, 'sitemap-recheck.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${out.map((u) => `  <url>\n    <loc>${esc(u)}</loc>\n    <lastmod>${recheck}</lastmod>\n  </url>`).join('\n')}
+</urlset>
+`,
+  );
+  console.log(`sitemap-recheck.xml: ${out.length} pages for Google to read again, dated ${recheck}`);
+}
 
 const dated = Object.keys(lastmod).length;
 const changedToday = Object.values(lastmod).filter((d) => d === today).length;
