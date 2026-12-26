@@ -130,6 +130,8 @@ const ADVANCED_ALLOWED_SLUGS = new Set([
 const NO_REPEAT_SLUGS = new Set(['random-picker-no-repeat', 'classroom-picker']);
 // The page whose wheel can be filled with a range of whole numbers.
 const NUMBER_RANGE_SLUG = 'random-number-picker';
+// The classroom page (in English only) speaks of students, where the shared texts speak of giveaways.
+const CLASSROOM_TEXT = { hint: 'Every student has the same chance.', title: 'e.g. Oral questions' };
 const MAX_RANGE = 1000;
 // What the board explains, by page (the giveaway wheels: the social pages and the sweepstakes).
 const BOARD_KIND: Record<string, BoardKind> = {
@@ -1237,7 +1239,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
             <div className="ws-panel-body">
           {allowAdvanced && (
             <fieldset disabled={busy} style={LOCK}>
-              <DrawModes mode={mode} onModeChange={setMode} />
+              <DrawModes mode={mode} onModeChange={setMode} simpleHint={slug === 'classroom-picker' ? CLASSROOM_TEXT.hint : undefined} />
             </fieldset>
           )}
           {mode === "advanced" && <AdvancedModeExplainer participants={editableList} mode={mode} />}
@@ -1318,7 +1320,7 @@ const SEOPageIslandInner = ({ slug, h1, subtitle, microText, howItWorksTitle, ho
                 )}
               </>
             )}
-            <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} />
+            <DrawTitleInput title={drawTitle} onTitleChange={setDrawTitle} placeholder={slug === 'classroom-picker' ? CLASSROOM_TEXT.title : undefined} />
             <WinnersCountInput
               count={winnersCount}
               onCountChange={setWinnersCount}
