@@ -55,7 +55,7 @@ const ui: ExtraUI = {
   hub: ['TOČIT', 'klepněte', 'Zatočit kolem'],
   names: ['Tereza', 'Jakub', 'Eliška', 'Tomáš', 'Anna', 'Matyáš', 'Natálie', 'Adam'],
   elim: {
-    mode: 'Vyřazovací režim', hint: 'Každé vylosované jméno z kola vypadne. Vyhrává to, které zůstane poslední.', out: 'Vypadává', colon: ': ',
+    hint: 'Každé vylosované jméno z kola vypadne. Vyhrává to, které zůstane poslední.', out: 'Vypadává', colon: ': ',
     left: (n) => `Zbývá: ${n}`, next: 'Pokračovat', lastOut: (name) => `Poslední vyřazení: ${name}`, ranking: 'Konečné pořadí',
     restart: 'Začít znovu', restore: (n) => `Vrátit vyřazená jména (${n})`, restored: 'Všichni jsou zpět na kole.', auto: 'Točit dál automaticky', hold: 'Pozastavit',
   },

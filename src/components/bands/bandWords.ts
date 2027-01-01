@@ -11,31 +11,36 @@ export interface BandWords {
   more: string;
   /** Opens the questions folded under the first six; followed by their total, "(13)". */
   all: string;
+  /** Opens the tools folded under the first ones; followed by their total, "(16)". */
+  tools: string;
 }
 
+/** A tile of a section of tools (BandLinks, ToolTiles). */
+export interface ToolLink { href: string; title: string; desc?: string; icon?: ToolIconName }
+
 export const BAND_WORDS: Record<string, BandWords> = {
-  en: { more: 'Read more', all: 'All questions' },
-  fr: { more: 'En savoir plus', all: 'Toutes les questions' },
-  es: { more: 'Leer más', all: 'Todas las preguntas' },
-  pt: { more: 'Ler mais', all: 'Todas as perguntas' },
-  de: { more: 'Weiterlesen', all: 'Alle Fragen' },
-  it: { more: 'Continua a leggere', all: 'Tutte le domande' },
-  ja: { more: '続きを読む', all: 'すべての質問' },
-  ko: { more: '더 보기', all: '모든 질문' },
-  zh: { more: '阅读更多', all: '全部问题' },
-  ru: { more: 'Подробнее', all: 'Все вопросы' },
-  pl: { more: 'Czytaj dalej', all: 'Wszystkie pytania' },
-  tr: { more: 'Devamını oku', all: 'Tüm sorular' },
-  nl: { more: 'Lees meer', all: 'Alle vragen' },
-  id: { more: 'Selengkapnya', all: 'Semua pertanyaan' },
-  vi: { more: 'Xem thêm', all: 'Tất cả câu hỏi' },
-  ar: { more: 'اقرأ المزيد', all: 'جميع الأسئلة' },
-  th: { more: 'อ่านต่อ', all: 'คำถามทั้งหมด' },
-  hi: { more: 'और पढ़ें', all: 'सभी प्रश्न' },
-  uk: { more: 'Докладніше', all: 'Усі запитання' },
-  sv: { more: 'Läs mer', all: 'Alla frågor' },
-  cs: { more: 'Číst dál', all: 'Všechny otázky' },
-  ro: { more: 'Citește mai mult', all: 'Toate întrebările' },
+  en: { more: 'Read more', all: 'All questions', tools: 'All tools' },
+  fr: { more: 'En savoir plus', all: 'Toutes les questions', tools: 'Tous les outils' },
+  es: { more: 'Leer más', all: 'Todas las preguntas', tools: 'Todas las herramientas' },
+  pt: { more: 'Ler mais', all: 'Todas as perguntas', tools: 'Todas as ferramentas' },
+  de: { more: 'Weiterlesen', all: 'Alle Fragen', tools: 'Alle Tools' },
+  it: { more: 'Continua a leggere', all: 'Tutte le domande', tools: 'Tutti gli strumenti' },
+  ja: { more: '続きを読む', all: 'すべての質問', tools: 'すべてのツール' },
+  ko: { more: '더 보기', all: '모든 질문', tools: '모든 도구' },
+  zh: { more: '阅读更多', all: '全部问题', tools: '全部工具' },
+  ru: { more: 'Подробнее', all: 'Все вопросы', tools: 'Все инструменты' },
+  pl: { more: 'Czytaj dalej', all: 'Wszystkie pytania', tools: 'Wszystkie narzędzia' },
+  tr: { more: 'Devamını oku', all: 'Tüm sorular', tools: 'Tüm araçlar' },
+  nl: { more: 'Lees meer', all: 'Alle vragen', tools: 'Alle tools' },
+  id: { more: 'Selengkapnya', all: 'Semua pertanyaan', tools: 'Semua alat' },
+  vi: { more: 'Xem thêm', all: 'Tất cả câu hỏi', tools: 'Tất cả công cụ' },
+  ar: { more: 'اقرأ المزيد', all: 'جميع الأسئلة', tools: 'جميع الأدوات' },
+  th: { more: 'อ่านต่อ', all: 'คำถามทั้งหมด', tools: 'เครื่องมือทั้งหมด' },
+  hi: { more: 'और पढ़ें', all: 'सभी प्रश्न', tools: 'सभी टूल' },
+  uk: { more: 'Докладніше', all: 'Усі запитання', tools: 'Усі інструменти' },
+  sv: { more: 'Läs mer', all: 'Alla frågor', tools: 'Alla verktyg' },
+  cs: { more: 'Číst dál', all: 'Všechny otázky', tools: 'Všechny nástroje' },
+  ro: { more: 'Citește mai mult', all: 'Toate întrebările', tools: 'Toate instrumentele' },
 };
 
 /** The questions shown before "All questions": the six people ask most (the page lists them first). */

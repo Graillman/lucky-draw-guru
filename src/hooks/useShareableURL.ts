@@ -6,7 +6,11 @@ interface Participant {
 export const buildShareURL = (participants: Participant[], drawTitle?: string): string => {
   try {
     const params = new URLSearchParams();
-    params.set("entries", participants.map((p) => p.pseudo).join(","));
+    // Commas between the names, which keeps the link short; one name per line
+    // instead when a name holds a comma ("Dupont, Marie": the home keeps every
+    // line whole), so that it stays one name on arrival.
+    const names = participants.map((p) => p.pseudo);
+    params.set("entries", names.join(names.some((n) => n.includes(",")) ? "\n" : ","));
     if (drawTitle) params.set("title", drawTitle);
     // Fragment, not query string: what follows "#" is never sent to a server
     // (no access logs, no Referer header), so the names stay in the link.
@@ -24,8 +28,7 @@ export const readShareURLConfig = (): { items: Participant[]; title?: string } |
     const params = hashParams.get("entries") ? hashParams : new URLSearchParams(window.location.search);
     const entries = params.get("entries");
     if (!entries) return null;
-    const items = entries
-      .split(",")
+    const items = (entries.includes("\n") ? entries.split(/\r?\n/) : entries.split(","))
       .map((s) => s.trim())
       .filter(Boolean)
       .map((pseudo) => ({ pseudo, weight: 1 }));

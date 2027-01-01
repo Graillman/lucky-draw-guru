@@ -1,0 +1,29 @@
+---
+// The tiles of a section of tools (BandLinks): each in the tool's own colour and
+// glyph, or as a small wheel when the link is not one of the site's tools.
+import { toolIconFor, type ToolLink } from "./bandWords";
+import { ToolChip, TOOL_COLOR, TOOL_COLOR_ON_DARK, type ToolIconName } from "@/components/ToolIcon";
+interface Props { links: ToolLink[]; from?: number }
+const { links, from = 0 } = Astro.props;
+// paints of the wheel, turned a little for each link so they differ
+const PAINTS = ["#e0452f", "#f4b72f", "#2d5cc8", "#f28c9b", "#178f66", "#f08a2a", "#5b47a8", "#7cc4d6"];
+function conic(i: number): string {
+  const cols = [0, 1, 2, 3, 4, 5].map((k) => PAINTS[(i * 3 + k) % PAINTS.length]);
+  return `conic-gradient(from ${-90 + i * 17}deg, ${cols.map((c, k) => `${c} ${k * 60}deg ${(k + 1) * 60}deg`).join(", ")})`;
+}
+const paint = (icon: ToolIconName) => `--tool: ${TOOL_COLOR[icon]}; --tool-hi: ${TOOL_COLOR_ON_DARK[icon]}`;
+---
+<div class="tool-list">
+  {links.map((l, i) => {
+    const icon = l.icon ?? toolIconFor(l.href);
+    return (
+      <a href={l.href} class="tool" style={icon ? paint(icon) : undefined}>
+        {icon ? <ToolChip name={icon} /> : <span class="mini-wheel" style={`--mw: ${conic(from + i)}`} aria-hidden="true" />}
+        <span class="tool-text">
+          <span class="tool-name">{l.title}</span>
+          {l.desc && <span class="tool-desc">{l.desc}</span>}
+        </span>
+      </a>
+    );
+  })}
+</div>

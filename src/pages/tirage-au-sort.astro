@@ -8,16 +8,19 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
-import DrawNav from '@/components/DrawNav.astro';
+import FairTest from '@/components/FairTest';
+import { titleEm } from '@/lib/titleWidth';
 import BandSteps from '@/components/bands/BandSteps.astro';
 import BandLinks from '@/components/bands/BandLinks.astro';
 import BandFacts from '@/components/bands/BandFacts.astro';
-import BandText from '@/components/bands/BandText.astro';
+import BandDuo from '@/components/bands/BandDuo.astro';
 import BandFaq from '@/components/bands/BandFaq.astro';
-import ReplacementArt from '@/components/bands/ReplacementArt.astro';
 import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
+import '@/styles/home-stage.css';
+import '@/styles/result-share.css';
+import '@/styles/home-page.css';
 
 const title = "Tirage au sort en ligne gratuit : roue, équipes, nombres";
 const description = "Tirage au sort en ligne gratuit, sans inscription : un gagnant à la roue, des équipes, un ordre de passage ou des nombres. Hasard cryptographique, vérifiable.";
@@ -25,31 +28,32 @@ const canonical = "/tirage-au-sort";
 const locale = "fr_FR";
 
 const steps = [
-  { t: "Écrivez vos entrées", d: "Un nom ou une option par ligne dans la liste. La roue se redessine à chaque modification." },
-  { t: "Lancez la roue", d: "Cliquez au centre de la roue ou sur le bouton. Elle tourne, ralentit, puis s'arrête sur une entrée." },
-  { t: "Annoncez le résultat", d: "Le gagnant s'affiche en grand. « Retirer le gagnant et relancer » le sort de la liste et relance la roue ; « Partager » crée un lien vers la roue, pour l'envoyer ou la rouvrir plus tard." },
+  { t: "Écrivez vos entrées", d: "Un nom ou une option par ligne. La roue se redessine à chaque modification." },
+  { t: "Lancez la roue", d: "Cliquez au centre ou sur le bouton. Elle tourne, ralentit, puis s'arrête sur une entrée." },
+  { t: "Annoncez le résultat", d: "Il s'affiche en grand. « Retirer le gagnant et relancer » tire le suivant." },
 ];
 
 const principles = [
-  { t: "Un hasard de qualité cryptographique", d: "Chaque tirage utilise crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur. Le résultat n'existe pas avant le lancer." },
-  { t: "Vos noms restent chez vous", d: "La liste est enregistrée dans votre navigateur. Elle n'arrive sur nos serveurs que si vous partagez la roue, par un lien court qui en garde une copie pour vos destinataires, ou si vous la publiez dans la galerie. « Partager » propose aussi un lien qui n'enregistre rien." },
-  { t: "Un résultat que l'on peut vérifier", d: "Un doute ? La roue avec pourcentage rejoue 10 000 tirages et compare les résultats aux chances annoncées.", href: "/tirage-au-sort-pondere", cta: "Ouvrir le simulateur" },
+  { t: "Un hasard cryptographique", d: "Le résultat n'existe pas avant le lancer : il est tiré par le générateur cryptographique de votre navigateur." },
+  { t: "Vos noms restent chez vous", d: "La liste reste dans votre navigateur, sauf si vous choisissez de partager ou de publier la roue." },
+  { t: "Un résultat que l'on peut vérifier", d: "Le tirage professionnel affiche l'empreinte du résultat avant le lancer et donne un certificat.", href: "/tirage-au-sort-professionnel", cta: "Faire un tirage certifié" },
 ];
 
 // Chaque outil est montré par sa tuile : sa couleur et son signe, les mêmes que
-// dans la barre du haut et son menu (components/ToolIcon.tsx).
+// dans la barre du haut et son menu (components/ToolIcon.tsx). Les six premiers,
+// les plus demandés, restent en vue ; les autres se replient sous « Tous les outils ».
 const tools = [
-  { href: "/tirage-au-sort-equipes", t: "Tirage au sort d'équipes", d: "Répartissez une liste en équipes de taille égale, par nombre d'équipes ou par nombre de personnes." },
-  { href: "/ordre-de-passage-aleatoire", t: "Ordre de passage aléatoire", d: "Mélangez une liste et obtenez un ordre numéroté, à afficher, copier ou imprimer." },
-  { href: "/tirage-au-sort-nombres", t: "Tirage au sort de nombres", d: "Un ou plusieurs nombres entre deux bornes, avec ou sans doublon : tombola, numéro gagnant, dé." },
-  { href: "/tirage-au-sort-pondere", t: "Roue de la chance avec pourcentage", d: "Donnez à chaque part sa propre chance en pourcentage, et tirez plusieurs gagnants sans doublon." },
+  { href: "/tirage-au-sort-pondere", t: "Roue de la chance avec pourcentage", d: "Chaque part a sa propre chance." },
+  { href: "/tirage-au-sort-equipes", t: "Tirage au sort d'équipes", d: "Une liste répartie en équipes de taille égale." },
+  { href: "/roue-oui-ou-non", t: "Roue oui ou non", d: "Une question, un lancer : oui, non ou peut-être." },
+  { href: "/tirage-au-sort-instagram", t: "Tirage au sort Instagram", d: "Tous les commentaires en un clic, doublons retirés." },
+  { href: "/tirage-au-sort-nombres", t: "Tirage au sort de nombres", d: "Un ou plusieurs nombres, avec ou sans doublon." },
+  { href: "/ordre-de-passage-aleatoire", t: "Ordre de passage aléatoire", d: "Une liste mélangée et numérotée, à copier ou imprimer." },
   { href: "/tirage-au-sort-par-elimination", t: "Tirage au sort par élimination", d: "Un nom quitte la roue à chaque lancer et le dernier qui reste gagne, avec le classement complet." },
   { href: "/roue-des-noms", t: "Roue des noms", d: "Collez une liste de prénoms et tirez un nom au hasard : interrogation en classe, ordre de passage, volontaire à désigner." },
   { href: "/secret-santa-tirage-au-sort", t: "Tirage au sort Secret Santa", d: "Personne ne tire son propre prénom, et chacun reçoit un lien privé : sans e-mail ni inscription." },
   { href: "/tirage-au-sort-professionnel", t: "Tirage au sort professionnel", d: "Plein écran et tirage vérifiable, pour une réunion, un salon ou un événement." },
-  { href: "/tirage-au-sort-instagram", t: "Tirage au sort Instagram", d: "Tous les commentaires d'une publication en un clic, doublons retirés, vos règles appliquées." },
   { href: "/roue-fantasy", t: "Roue fantasy", d: "Des roues à thème pour les soirées jeux et les jeux de rôle : butin, rencontres, coups du sort." },
-  { href: "/roue-oui-ou-non", t: "Roue oui ou non", d: "Posez une question et lancez : oui ou non à chances égales, avec « peut-être » si vous voulez." },
   { href: "/pile-ou-face", t: "Pile ou face", d: "Un lancer de pièce en ligne pour trancher à deux." },
   { href: "/jeu-de-la-bouteille", t: "Jeu de la bouteille", d: "Faites tourner la bouteille pour désigner quelqu'un." },
   { href: "/action-ou-verite", t: "Action ou vérité", d: "La roue désigne qui joue : 480 questions et actions, des enfants aux soirées entre amis." },
@@ -58,28 +62,29 @@ const tools = [
 ];
 
 // Avec ou sans remise : la question derrière « peut-on être tiré deux fois ? ».
-const replacement = [
-  "Un tirage sans remise retire chaque gagnant de la liste : personne ne peut être tiré deux fois. C'est la règle de la plupart des tirages au sort, d'un concours à l'ordre de passage d'une classe. Sur la roue, « Retirer le gagnant et relancer » l'applique après chaque tirage.",
-  "Un tirage avec remise laisse le gagnant dans la liste : il peut sortir à nouveau, avec exactement la même chance qu'au tour précédent. C'est le bon choix quand chaque tirage est indépendant, par exemple pour désigner chaque matin qui ouvre la séance. Le hasard n'a pas de mémoire : avoir été tiré hier ne rend ni plus ni moins probable de l'être aujourd'hui.",
+const replacement: [{ title: string; text: string }, { title: string; text: string }] = [
+  { title: "Sans remise", text: "Chaque gagnant quitte la liste : personne n'est tiré deux fois." },
+  { title: "Avec remise", text: "Le gagnant reste dans la liste : il peut sortir à nouveau, avec la même chance qu'avant." },
 ];
 
 // Tirer le gagnant d'un jeu-concours : quatre gestes, puis ce que dit la loi
 // française (fiche de la DGCCRF, article L. 121-20 du Code de la consommation).
 const contest = [
-  { t: "Annoncez la règle avant", d: "La date du tirage, les conditions de participation, le nombre de gagnants et la méthode : écrivez-les dans la publication ou dans un règlement, avant de recevoir la première participation." },
-  { t: "Arrêtez la liste", d: "À l'heure dite, relevez les participants qui remplissent les conditions, retirez les doublons et gardez cette liste telle qu'elle était au moment du tirage. Pour un concours Instagram, le <a href=\"/tirage-au-sort-instagram\">tirage au sort Instagram</a> relève les commentaires et retire les doublons pour vous." },
-  { t: "Tirez devant témoins", d: "En direct, en vidéo ou devant quelques participants. Le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a> affiche l'empreinte du résultat avant le lancer, puis donne un certificat que chacun peut vérifier." },
-  { t: "Prévoyez des suppléants", d: "Un gagnant qui ne répond pas ou qui ne remplit pas les conditions doit pouvoir être remplacé : tirez un ou deux suppléants en même temps, et annoncez le délai de réponse." },
+  { t: "Annoncez la règle avant", d: "Date, conditions, nombre de gagnants, méthode : tout est écrit avant la première participation." },
+  { t: "Arrêtez la liste", d: "À l'heure dite, relevez les participants et retirez les doublons. Le <a href=\"/tirage-au-sort-instagram\">tirage au sort Instagram</a> le fait pour vous." },
+  { t: "Tirez devant témoins", d: "En direct ou en vidéo. Le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a> y ajoute un certificat que chacun peut vérifier." },
+  { t: "Prévoyez des suppléants", d: "Tirez-en un ou deux en même temps, et annoncez le délai de réponse." },
 ];
 const DGCCRF = "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/loterie-des-pratiques-commerciales-reglementees";
 
 const faq = [
   { q: "Qu'est-ce qu'un tirage au sort ?", a: "C'est une façon de désigner un ou plusieurs éléments d'une liste en laissant le hasard choisir, de sorte que chacun ait la même chance. On s'en sert pour attribuer un lot, former des équipes, fixer un ordre de passage ou trancher une décision sans favoriser personne." },
   { q: "Comment faire un tirage au sort en ligne ?", a: "Écrivez un nom par ligne dans la liste, puis cliquez au centre de la roue. Elle s'arrête sur une entrée tirée au hasard. C'est gratuit et sans inscription." },
-  { q: "Le tirage est-il vraiment aléatoire ?", a: "Oui. Le gagnant est choisi par crypto.getRandomValues(), le générateur cryptographique de votre navigateur, et non par une formule prévisible. Chaque entrée a la même chance. Pour donner des chances différentes, utilisez la <a href=\"/tirage-au-sort-pondere\">roue avec pourcentage</a>." },
+  { q: "Le tirage est-il vraiment aléatoire ?", a: "Oui. Le gagnant est choisi par crypto.getRandomValues(), le générateur cryptographique de votre navigateur, et non par une formule prévisible. Chaque entrée a la même chance, sauf si vous changez les chances vous-même : la taille des parts le montre. Pour les régler en détail, utilisez la <a href=\"/tirage-au-sort-pondere\">roue avec pourcentage</a>." },
   { q: "Peut-on tirer plusieurs gagnants ?", a: "Oui. Après chaque tirage, « Retirer le gagnant et relancer » sort le gagnant de la liste et relance la roue : personne n'est tiré deux fois. Pour tirer plusieurs gagnants d'un coup, la <a href=\"/tirage-au-sort-pondere\">roue avec pourcentage</a> propose un réglage « Gagnants à tirer »." },
-  { q: "Comment faire un tirage au sort par élimination ?", a: "Activez « Mode élimination », sous la liste : chaque nom tiré quitte la roue et le dernier qui reste gagne, avec le classement complet. Un second interrupteur, « Enchaîner les lancers automatiquement », déroule toute l'élimination à partir d'un seul lancer. La page <a href=\"/tirage-au-sort-par-elimination\">tirage au sort par élimination</a> s'ouvre avec ce mode déjà activé." },
+  { q: "Comment faire un tirage au sort par élimination ?", a: "Activez « Retirer le gagnant après chaque tirage », sous la liste : chaque nom tiré quitte la roue et le dernier qui reste gagne, avec le classement complet. Un second interrupteur, « Enchaîner les lancers automatiquement », déroule toute l'élimination à partir d'un seul lancer. La page <a href=\"/tirage-au-sort-par-elimination\">tirage au sort par élimination</a> s'ouvre avec ce mode déjà activé." },
   { q: "Comment tirer au sort des équipes ou un ordre de passage ?", a: "Avec les outils faits pour cela : le <a href=\"/tirage-au-sort-equipes\">tirage au sort d'équipes</a> répartit une liste en équipes de taille égale, et l'<a href=\"/ordre-de-passage-aleatoire\">ordre de passage aléatoire</a> mélange la liste et la numérote. Votre liste vous suit de l'un à l'autre." },
+  { q: "Quelle différence entre un tirage avec remise et sans remise ?", a: "Un tirage sans remise retire chaque gagnant de la liste : personne ne peut être tiré deux fois. C'est la règle de la plupart des tirages au sort, d'un concours à l'ordre de passage d'une classe ; sur la roue, « Retirer le gagnant et relancer » l'applique après chaque tirage. Un tirage avec remise laisse le gagnant dans la liste : il peut sortir à nouveau, avec exactement la même chance qu'au tour précédent. C'est le bon choix quand chaque tirage est indépendant, par exemple pour désigner chaque matin qui ouvre la séance. Le hasard n'a pas de mémoire : avoir été tiré hier ne rend ni plus ni moins probable de l'être aujourd'hui." },
   { q: "Comment tirer un nombre au hasard ?", a: "Le <a href=\"/tirage-au-sort-nombres\">tirage au sort de nombres</a> tire un ou plusieurs nombres entre deux bornes, avec ou sans doublon : numéro de tombola, numéro gagnant, dé." },
   { q: "Comment prouver qu'un tirage au sort est honnête ?", a: "Annoncez la méthode à l'avance et tirez devant témoins, en direct ou en vidéo. Pour un tirage à enjeu, le <a href=\"/tirage-au-sort-professionnel\">tirage au sort professionnel</a> affiche l'empreinte du résultat avant le lancer et donne un certificat que chacun peut vérifier." },
   { q: "Qu'est-ce qu'une roue aléatoire, ou roue du hasard ?", a: "C'est une roue divisée en parts, une par entrée, qui tourne puis s'arrête sur l'une d'elles. Elle sert à tirer au sort un nom, un lot, une question ou une décision, à la vue de tous." },
@@ -131,26 +136,27 @@ const jsonLd = {
   locale={locale}
   jsonLd={jsonLd}
   hreflangLinks={HOME_ALTERNATES}
+  home
 >
   <HeaderIsland client:load lang="fr" />
 
+  <main id="main">
   <div class="stage-band">
   <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
     <h1 class="home-h1">
-      <span class="home-h1-main">Tirage au sort en ligne</span>
+      <span class="home-h1-main" style={`--h1-em:${titleEm("Tirage au sort en ligne")}`}>Tirage au sort en ligne</span>
       <span class="home-free">Gratuit</span>
       <span class="home-h1-sub">Roue aléatoire, sans inscription</span>
     </h1>
   </div>
 
   <HomepageIsland client:load lang="fr" />
-  <div class="max-w-7xl mx-auto px-4 pt-4"><DrawNav lang="fr" current="/tirage-au-sort" /></div>
   </div>
 
   <!-- Explications, usages, questions : HTML simple, lisible sans JavaScript.
-       Les mêmes sections que sur toutes les pages (components/bands) : une
-       colonne sur l'axe de la roue, des cartes, le reste replié sous
-       « En savoir plus ». -->
+       Les mêmes sections que sur toutes les pages (components/bands), dans la
+       mise en page de l'accueil (styles/home-page.css) : une colonne sur l'axe
+       de la roue, une idée par bloc, le reste replié. -->
   <div style="background: var(--gradient-bg)">
     <div class="page-body">
 
@@ -162,6 +168,8 @@ const jsonLd = {
       />
 
       <BandLinks
+        lang="fr"
+        visible={6}
         title="Un tirage au sort pour chaque situation"
         links={tools.map(({ href, t, d, ...o }) => ({ href, title: t, desc: d, icon: "icon" in o ? o.icon : undefined }))}
       />
@@ -170,21 +178,24 @@ const jsonLd = {
         lang="fr"
         id="how-the-draw-works"
         title="Un tirage que vous pouvez expliquer"
-        lede="Quand un lot, une note ou une décision dépend du résultat, « faites-moi confiance » ne suffit pas. Voici ce qui se passe quand la roue tourne."
+        lede="Quand un lot ou une décision dépend du résultat, « faites-moi confiance » ne suffit pas."
+        art={["chance", "device", "check"]}
         items={principles.map(({ t, d, href, cta }) => ({ title: t, text: d, href, cta }))}
-      />
+      >
+        <FairTest client:visible={{ rootMargin: "800px" }} lang="fr" slot="before" />
+      </BandFacts>
 
-      <BandText lang="fr" title="Avec ou sans remise : peut‑on être tiré deux fois ?" paragraphs={replacement}>
-        <ReplacementArt slot="art" without="Sans remise" withR="Avec remise" />
-      </BandText>
+      <BandDuo title="Avec ou sans remise : peut‑on être tiré deux fois ?" sides={replacement} />
 
       <BandSteps
         lang="fr"
         title="Tirer au sort le gagnant d'un jeu‑concours"
         steps={contest.map(({ t, d }) => ({ title: t, text: d }))}
       >
-        <p><a href="/comment-faire-un-tirage-au-sort" class="link-ink">Comment faire un tirage au sort équitable : la méthode complète</a></p>
-        <p><a href="/alternative-wheel-of-names" class="link-ink">Alternative à Wheel of Names : le comparatif honnête</a></p>
+        <p class="band-links">
+          <a href="/comment-faire-un-tirage-au-sort" class="link-ink">Tirage au sort équitable : la méthode</a>
+          <a href="/alternative-wheel-of-names" class="link-ink">Alternative à Wheel of Names</a>
+        </p>
         <details class="band-more band-note">
           <summary>Ce que dit la loi française</summary>
           <p>
@@ -198,6 +209,7 @@ const jsonLd = {
 
     </div>
   </div>
+  </main>
 
-  <GlobalFooterIsland client:idle lang="fr" />
+  <GlobalFooterIsland client:idle lang="fr" home />
 </Layout>

@@ -311,7 +311,8 @@ const HeaderIsland = () => {
         <nav className="bar-nav" aria-label={words.tools} ref={navRef}>
           {/* The home link shows only when every pill fits beside it; then the last pills give way (nav.css). */}
           <div className="bar-fit" ref={fitRef}>
-            <a href={homeHref} className="bar-link bar-home" aria-current={current(homeHref)} {...fold(0)}>
+            {/* (on the home itself it says where one is, and leads nowhere: a page does not link to itself) */}
+            <a href={current(homeHref) ? undefined : homeHref} className="bar-link bar-home" aria-current={current(homeHref)} {...fold(0)}>
               {t.navHome}
             </a>
             <div className="bar-group">

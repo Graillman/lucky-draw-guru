@@ -2,9 +2,10 @@
 // "With or without replacement" in one picture: four names, B is drawn. Without
 // replacement B leaves the list before the next draw; with replacement B goes
 // back and can come out again. Drawn in SVG in the page's ink and the wheel's
-// paints; the two labels come from the page, in its language.
-interface Props { without: string; withR: string }
-const { without, withR } = Astro.props;
+// paints. One drawing per side (`back`: B goes back into the list); its heading
+// and its text stand under it, in the page's language (BandDuo).
+interface Props { back?: boolean }
+const { back = false } = Astro.props;
 const NAMES = [
   { l: "A", c: "--rose" },
   { l: "B", c: "--sky" },
@@ -13,49 +14,40 @@ const NAMES = [
 ];
 const X = [34, 74, 114, 154];
 ---
-<div class="replacement-art">
-  {[0, 1].map((side) => {
-    const back = side === 1;
+<svg class="duo-art" viewBox="0 0 270 136" aria-hidden="true" focusable="false">
+  {[0, 1].map((row) => {
+    const y = row === 0 ? 34 : 102;
     return (
-      <svg viewBox="0 0 270 176" role="img" aria-label={back ? withR : without}>
-        <rect x="1.5" y="1.5" width="267" height="173" rx="16" style="fill: hsl(var(--card))" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5" />
-        <text x="135" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">{back ? withR : without}</text>
-        {[0, 1].map((row) => {
-          const y = row === 0 ? 72 : 136;
-          return (
+      <g>
+        {NAMES.map((n, i) => {
+          const gone = row === 1 && i === 1 && !back;
+          return gone ? (
+            <circle cx={X[i]} cy={y} r="14" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 3" />
+          ) : (
             <g>
-              {NAMES.map((n, i) => {
-                const gone = row === 1 && i === 1 && !back;
-                return gone ? (
-                  <circle cx={X[i]} cy={y} r="14" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3" />
-                ) : (
-                  <g>
-                    <circle cx={X[i]} cy={y} r="14" style={`fill: var(${n.c})`} />
-                    <text x={X[i]} y={y + 5} text-anchor="middle" font-size="14" font-weight="800" fill={n.c === "--amber" ? "#1d1b22" : "#fffdf8"}>{n.l}</text>
-                  </g>
-                );
-              })}
-              <path d={`M178 ${y}h26`} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-              <path d={`M198 ${y - 5}l7 5-7 5`} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              {row === 0 ? (
-                <g>
-                  <circle cx="232" cy={y} r="17" style="fill: var(--sky)" stroke="currentColor" stroke-width="2.5" />
-                  <text x="232" y={y + 5} text-anchor="middle" font-size="15" font-weight="800" fill="#fffdf8">B</text>
-                </g>
-              ) : (
-                <g>
-                  <circle cx="232" cy={y} r="17" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" />
-                  <text x="232" y={y + 5} text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">?</text>
-                </g>
-              )}
+              <circle cx={X[i]} cy={y} r="14" style={`fill: var(${n.c})`} />
+              <text x={X[i]} y={y + 5} text-anchor="middle" font-size="14" font-weight="800" fill={n.c === "--amber" ? "#1d1b22" : "#fffdf8"}>{n.l}</text>
             </g>
           );
         })}
-        {back && (
-          /* B goes back into the list */
-          <path d="M226 92C214 112 120 100 80 118" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" />
+        <path d={`M178 ${y}h26`} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d={`M198 ${y - 5}l7 5-7 5`} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        {row === 0 ? (
+          <g>
+            <circle cx="232" cy={y} r="17" style="fill: var(--sky)" stroke="currentColor" stroke-width="2.5" />
+            <text x="232" y={y + 5} text-anchor="middle" font-size="15" font-weight="800" fill="#fffdf8">B</text>
+          </g>
+        ) : (
+          <g>
+            <circle cx="232" cy={y} r="17" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="232" y={y + 5} text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">?</text>
+          </g>
         )}
-      </svg>
+      </g>
     );
   })}
-</div>
+  {back && (
+    /* B goes back into the list */
+    <path d="M226 56C214 78 120 64 80 82" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" />
+  )}
+</svg>

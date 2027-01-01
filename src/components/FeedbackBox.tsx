@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { supabaseEnabled, insertRow } from "@/lib/supabase";
 
-// Visitor comments, shown in the footer of every page.
+// Visitor comments, shown in the footer of every page (on the home, `fold`: one
+// line that opens, with fields of 16 px, their outline at 3:1 and targets of 44 px).
 // Insert-only: rows go to public.wheel_feedback (see supabase/migrations), which the
 // public key can write to but never read. Nothing is displayed publicly from here.
 
@@ -340,7 +341,7 @@ const TEXT = {
 
 type Status = "idle" | "sending" | "done" | "error" | "short";
 
-const FeedbackBox = ({ lang }: { lang: string }) => {
+const FeedbackBox = ({ lang, fold = false }: { lang: string; fold?: boolean }) => {
   const s = TEXT[lang as keyof typeof TEXT] ?? TEXT.en;
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
@@ -370,11 +371,10 @@ const FeedbackBox = ({ lang }: { lang: string }) => {
     setMessage(""); setName(""); setRating(0); setConsent(false); setStatus("done");
   };
 
-  const field = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground";
+  const field = fold ? "fb-field" : "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground";
 
-  return (
-    <section aria-labelledby="feedback-title" className="mb-10 rounded-xl border border-border bg-card p-5">
-      <h4 id="feedback-title" className="font-semibold text-foreground">{s.title}</h4>
+  const body = (
+    <>
       <p className="mt-1 text-sm text-muted-foreground">{s.sub}</p>
 
       {status === "done" ? (
@@ -397,20 +397,20 @@ const FeedbackBox = ({ lang }: { lang: string }) => {
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor="feedback-name" className="sr-only">{s.name}</label>
             <input id="feedback-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={s.name} maxLength={60} autoComplete="given-name" className={`${field} max-w-xs`} />
-            <div className="flex items-center gap-1" role="group" aria-label={s.rating}>
-              <span className="mr-1 text-xs text-muted-foreground">{s.rating}</span>
+            <div className={`flex items-center ${fold ? "fb-stars" : "gap-1"}`} role="group" aria-label={s.rating}>
+              <span className={`mr-1 ${fold ? "text-sm" : "text-xs"} text-muted-foreground`}>{s.rating}</span>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" aria-label={s.stars(n)} aria-pressed={rating === n} onClick={() => setRating(rating === n ? 0 : n)} className={`text-xl leading-none ${n <= rating ? "text-yellow-500" : "text-muted-foreground"}`}>★</button>
               ))}
             </div>
           </div>
           <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-          <label className="flex items-start gap-2 text-xs text-muted-foreground">
-            <input id="feedback-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+          <label className={`flex gap-2 text-muted-foreground ${fold ? "fb-consent items-center text-sm" : "items-start text-xs"}`}>
+            <input id="feedback-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className={fold ? undefined : "mt-0.5"} />
             <span>{s.consent}</span>
           </label>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={status === "sending"} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+            <button type="submit" disabled={status === "sending"} className={`rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60${fold ? " fb-send" : ""}`}>
               {status === "sending" ? s.sending : s.send}
             </button>
             {status === "error" && <p className="text-sm text-red-600" role="alert">{s.error}</p>}
@@ -418,6 +418,18 @@ const FeedbackBox = ({ lang }: { lang: string }) => {
           </div>
         </form>
       )}
+    </>
+  );
+
+  return fold ? (
+    <details className="fb-fold">
+      <summary><span id="feedback-title">{s.title}</span></summary>
+      <div className="fb-body">{body}</div>
+    </details>
+  ) : (
+    <section aria-labelledby="feedback-title" className="mb-10 rounded-xl border border-border bg-card p-5">
+      <h4 id="feedback-title" className="font-semibold text-foreground">{s.title}</h4>
+      {body}
     </section>
   );
 };

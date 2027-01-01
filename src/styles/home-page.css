@@ -1,0 +1,311 @@
+/* ============================================================================
+ * The home page under its tool, down to the languages (body.is-home, set by
+ * layouts/Layout.astro on the home of each language). It holds the rules of
+ * the design manual that the sections shared by every page (system.css) do not
+ * follow yet; the day another page takes them, it only needs the class.
+ *
+ *   text    12, 14, 16, 18, 20, 28, 34 px, nothing between
+ *   space   4, 8, 12, 16, 24, 32, 48, 64 px; more around a group than inside it
+ *   height  flat (a hairline) for what lies on the page; the shadows are for the
+ *           buttons, the panel and the wheel
+ *   text blocks have no box: the title, the space and the drawing group them
+ *   targets 44 px under a finger; one symmetric column on the wheel's axis
+ *   length  a text keeps three lines in view and folds the rest
+ * ========================================================================= */
+
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* (the skip link moves the focus here: the page is at its place, no ring round all of it) */
+.is-home > #main:focus { outline: none; }
+.is-home .page-body { padding-inline: 1rem; }
+.is-home .band { --page: var(--gradient-bg); padding-block: 4rem; }
+.is-home .page-body > .band:nth-child(even of .band) { --page: var(--band-tint); }
+.is-home .band > * + * { margin-top: 2rem; }
+/* the letters of the wheel and of its button; the other alphabets take the system's */
+.is-home .band-title { font-family: var(--wheel-font); font-weight: 700; font-size: 2.125rem; line-height: 1.15; letter-spacing: 0; }
+.is-home .band-title + .band-lede { max-width: 38rem; margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; }
+@media (max-width: 767.98px) {
+  .is-home .band { padding-block: 3rem; }
+  .is-home .band > * + * { margin-top: 1.5rem; }
+  .is-home .band-title { font-size: 1.75rem; }
+}
+
+/* titles and texts of the blocks: 18 over 16 */
+.is-home .band :is(.steps, .facts, .duo) h3 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; color: hsl(var(--foreground)); text-wrap: balance; }
+.is-home .band :is(.steps, .facts, .duo) p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.5rem; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
+.is-home .band :is(.steps, .facts, .duo) code { font-size: 0.875rem; }
+/* (a centred text of two or three lines: lines of equal length, no word alone on the last) */
+.is-home .band .duo p { text-wrap: balance; }
+@media (min-width: 640px) { .is-home .band :is(.steps > .has-art, .facts.has-art > *) > p { text-wrap: balance; } }
+
+/* "Read more", and the links under a section */
+.is-home .band-more > summary { min-height: 2.75rem; margin: 0 auto; padding-inline: 0.5rem; font-size: 1rem; }
+.is-home .band-more[open] > summary { margin-bottom: 0.25rem; }
+.is-home .band-more > p { font-size: 1rem; line-height: 1.5rem; text-align: start; }
+.is-home .band .band-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; }
+.is-home .band .band-links a { display: inline-block; padding-block: 0.625rem; font-size: 1rem; line-height: 1.5rem; text-align: center; }
+.is-home .band > .band-links + .band-more { margin-top: 0; }
+
+/* ── The steps: the picture, its number, a line ──────────────────────────── */
+body.is-home .steps { --gap: 2rem; --row-gap: 2rem; }
+.is-home .steps > li { position: relative; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-home .steps > li > .step-art-box {
+  margin: 0;
+  padding: 1rem 1rem 2rem;
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+.is-home .steps > li::before { width: 2.75rem; height: 2.75rem; margin-bottom: 0.75rem; font-size: 1.25rem; box-shadow: none; }
+.is-home .steps > li.has-art::before { margin-top: -1.375rem; box-shadow: 0 0 0 4px var(--page); }
+.is-home .steps > li > p { max-width: 20rem; }
+/* the wheel of the second picture turns as the page scrolls past it (the page
+   moves it, nothing plays by itself; where the browser cannot, it stands still) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .is-home .step-art-turn { animation: home-step-turn linear both; animation-timeline: view(); }
+    .is-home .steps > li:hover .step-art-turn { transform: none; }
+  }
+}
+@keyframes home-step-turn { from { rotate: -80deg; } to { rotate: 220deg; } }
+/* on a phone, the picture beside its line */
+@media (max-width: 639.98px) {
+  body.is-home .steps { --row-gap: 1.5rem; }
+  .is-home .steps > li.has-art { display: grid; grid-template: auto 1fr / 7rem minmax(0, 1fr); column-gap: 1rem; align-items: start; justify-items: start; text-align: start; }
+  .is-home .steps > li.has-art > * { grid-column: 2; }
+  .is-home .steps > li.has-art > .step-art-box { grid-column: 1; grid-row: 1 / span 2; align-self: start; justify-self: stretch; padding: 0.5rem; }
+  .is-home .steps > li.has-art::before {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -0.5rem;
+    inset-inline-start: -0.25rem;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+/* steps without a picture: the number beside its text, two by two */
+.is-home .steps > li:not(.has-art) { display: grid; grid-template: auto 1fr / 2.75rem minmax(0, 1fr); column-gap: 1rem; align-items: start; justify-items: start; text-align: start; }
+.is-home .steps > li:not(.has-art)::before { grid-row: 1 / span 2; margin: 0; }
+.is-home .steps > li:not(.has-art) > * { grid-column: 2; }
+.is-home .steps > li:not(.has-art) > p { max-width: 28rem; }
+@media (min-width: 768px) { body.is-home .band .steps:has(> li:nth-child(4):last-child) { --cols: 2; --gap: 3rem; } }
+
+/* ── The tools: white tiles, the chip beside the name ────────────────────── */
+body.is-home .band .tool-list { --cols: 1; --gap: 1rem; --row-gap: 0.5rem; }
+@media (min-width: 640px) { body.is-home .band .tool-list { --cols: 2; --row-gap: 1rem; } }
+@media (min-width: 1024px) { body.is-home .band .tool-list { --cols: 3; } }
+.is-home .tool-list > .tool {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 16px;
+  text-align: start;
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+.is-home .tool-list > .tool:is(:hover, :focus-visible) { translate: none; box-shadow: inset 0 0 0 2px var(--tool, hsl(var(--foreground) / 0.45)); }
+.dark .is-home .tool-list > .tool:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px var(--tool-hi, hsl(var(--foreground) / 0.5)); }
+.is-home .tool-name { font-size: 1rem; line-height: 1.25rem; }
+.is-home .tool-list > .tool .tool-desc { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; }
+.is-home .tools-more { width: 100%; }
+.is-home .tools-more[open] > summary { margin-bottom: 1rem; }
+.is-home .tools-more > .tool-list { margin-top: 0; }
+
+/* ── The test: the visitor's list, drawn ten thousand times (FairTest.tsx) ─ */
+/* (an island's own element takes no margin: the space is the test's) */
+.fair-test {
+  width: 100%;
+  max-width: 40rem;
+  margin: 2rem auto 0;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+.ft-rows { margin: 0; padding: 0; list-style: none; }
+.fair-test.is-named .ft-rows > li { display: grid; grid-template-columns: minmax(3rem, 7rem) minmax(0, 1fr) 3.5rem; column-gap: 0.75rem; align-items: center; height: 1.75rem; }
+.ft-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 600; text-align: end; color: hsl(var(--foreground)); }
+.ft-pct { font-size: 0.875rem; font-variant-numeric: tabular-nums; text-align: end; color: hsl(var(--muted-foreground)); }
+.is-done .ft-pct { font-weight: 600; color: hsl(var(--foreground)); }
+.ft-track { position: relative; display: block; align-self: stretch; }
+.ft-track > i { position: absolute; inset-block: 0.375rem; inset-inline-start: 0; width: calc(var(--v) * 100%); border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--c); }
+/* the share chance should give: one line through every bar when the chances are equal */
+.ft-track::after { content: ""; position: absolute; z-index: 1; inset-block: 0; inset-inline-start: calc(var(--x) * 100%); width: 2px; background: repeating-linear-gradient(to bottom, hsl(var(--foreground)) 0 4px, transparent 4px 7px); }
+.is-idle .ft-track > i { opacity: 0.35; }
+/* a long list: thin bars side by side, the line across them */
+.fair-test.is-many .ft-rows { display: flex; align-items: stretch; gap: 1px; height: 10rem; border-bottom: 2px solid hsl(var(--foreground)); }
+.fair-test.is-many .ft-rows > li { flex: 1 1 0; min-width: 0; }
+.fair-test.is-many .ft-track { height: 100%; }
+.fair-test.is-many .ft-track > i { inset-block: auto 0; inset-inline: 0; width: auto; height: calc(var(--v) * 100%); border-radius: 2px 2px 0 0; }
+.fair-test.is-many .ft-track::after { inset-block: auto calc(var(--x) * 100%); inset-inline: 0 -1px; width: auto; height: 2px; background: hsl(var(--foreground)); }
+.ft-go {
+  position: relative;
+  display: block;
+  min-height: 2.75rem;
+  margin: 1rem auto 0;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 12px;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.ft-go:hover { background: hsl(var(--foreground) / 0.06); }
+.ft-go:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.ft-go[aria-disabled="true"] { cursor: default; }
+.ft-count { display: none; position: absolute; inset: 0; place-items: center; font-variant-numeric: tabular-nums; }
+.is-run .ft-label { visibility: hidden; }
+.is-run .ft-count { display: grid; }
+.ft-note { max-width: 32rem; margin: 0.75rem auto 0; font-size: 0.875rem; line-height: 1.25rem; color: hsl(var(--muted-foreground)); text-align: center; text-wrap: balance; }
+@media (max-width: 639.98px) {
+  .fair-test { margin-top: 1.5rem; padding: 1rem; }
+  .fair-test.is-named .ft-rows > li { grid-template-columns: minmax(3rem, 5.5rem) minmax(0, 1fr) 3.25rem; column-gap: 0.5rem; }
+}
+
+/* ── The facts: a drawing, a title, two lines ────────────────────────────── */
+body.is-home .facts { --gap: 3rem; --row-gap: 2rem; }
+.is-home .facts > * { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-home .facts > *::before { content: none; }
+.is-home .facts > * > p { max-width: 20rem; margin-inline: auto; }
+.is-home .facts > * > p > .link-ink { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fact-art { display: block; width: 4.5rem; height: 4.5rem; margin: 0 auto 0.75rem; color: hsl(var(--foreground)); }
+@media (min-width: 768px) { body.is-home .band .facts:not(.has-art):has(> :nth-child(4):last-child) { --cols: 2; --row-gap: 2.5rem; } }
+.is-home .facts:not(.has-art) > * > p { max-width: 26rem; }
+@media (max-width: 639.98px) {
+  body.is-home .facts { --row-gap: 1.5rem; }
+  .is-home .facts.has-art > * { display: grid; grid-template: auto auto 1fr / 4.5rem minmax(0, 1fr); column-gap: 1rem; align-items: start; justify-items: start; text-align: start; }
+  .is-home .facts.has-art > * > * { grid-column: 2; }
+  .is-home .facts.has-art > * > .fact-art { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .is-home .facts.has-art > * > p { margin-inline: 0; }
+  .is-home .facts:not(.has-art) > * { text-align: start; }
+}
+
+/* ── Two cases side by side ──────────────────────────────────────────────── */
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem 3rem; max-width: 48rem; }
+.duo-side { text-align: center; }
+.duo-side > p { max-width: 22rem; margin-inline: auto; }
+.duo-art { display: block; width: 100%; max-width: 17rem; height: auto; margin: 0 auto 1rem; color: hsl(var(--foreground)); }
+@media (max-width: 639.98px) { .duo { row-gap: 1.5rem; } .duo-art { max-width: 14rem; margin-bottom: 0.5rem; } }
+
+/* ── The questions ───────────────────────────────────────────────────────── */
+.is-home .band > .faq { max-width: min(100%, 42rem); }
+.is-home .faq summary { align-items: center; min-height: 3.5rem; gap: 1rem; padding: 0.75rem 0; font-size: 1.125rem; line-height: 1.5rem; }
+.is-home .faq summary::after { font-size: 1.25rem; }
+.is-home .faq details > p { max-width: 36rem; margin: 0 0 1rem; font-size: 1rem; line-height: 1.5rem; }
+/* (the same line and the same arrow as "All the tools" and the other folds) */
+.is-home .faq > .faq-more > summary { gap: 0.375rem; font-size: 1rem; }
+.is-home .faq > .faq-more > summary::after { margin-top: -0.2rem; color: hsl(var(--foreground)); }
+.is-home .faq > .faq-more[open] > summary::after { margin-top: 0.2rem; }
+@media (max-width: 767.98px) { .is-home .faq summary { font-size: 1rem; } }
+
+/* ── The foot of the page ────────────────────────────────────────────────── */
+.is-home .site-footer { margin-top: 0; }
+.is-home .site-footer > div { padding-block: 3rem 2rem; }
+.is-home .site-footer .footer-brand { margin-bottom: 2rem; }
+.is-home .footer-families { gap: 2rem 1.5rem; margin-bottom: 1.5rem; }
+.is-home .footer-family > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.is-home .footer-family > summary::-webkit-details-marker { display: none; }
+.is-home .footer-family > summary > h2 { font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); }
+.is-home .footer-family > ul { font-size: 0.875rem; gap: 0.5rem; }
+.is-home .footer-family > ul.footer-platforms { gap: 0.25rem 1rem; margin-top: 1rem; padding-top: 0.75rem; }
+.is-home .footer-row { gap: 0.5rem 1.5rem; font-size: 0.875rem; }
+.is-home .footer-row + .footer-row { margin-top: 0.75rem; }
+.is-home .footer-copy { margin-top: 1rem; }
+/* on a computer the name of a family is a title: nothing to open */
+@media (min-width: 768px) { .is-home .footer-family > summary { pointer-events: none; margin-bottom: 0.75rem; } }
+
+/* a comment: one line, which opens the form */
+.is-home .footer-feedback { max-width: 34rem; margin-bottom: 1.5rem; }
+.fb-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  border: 1px solid var(--field-line);
+  border-radius: 999px;
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-align: center;
+  cursor: pointer;
+  list-style: none;
+}
+.is-home { --field-line: hsl(240 4% 54%); }
+.dark .is-home { --field-line: hsl(240 4% 50%); }
+.fb-fold > summary::-webkit-details-marker { display: none; }
+.fb-fold > summary:hover { background: hsl(var(--foreground) / 0.06); }
+.fb-fold > summary:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.fb-body { padding-top: 0.75rem; }
+.fb-body > p { text-align: center; }
+.fb-field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: hsl(var(--card));
+  font-size: 1rem;
+  color: hsl(var(--foreground));
+}
+.fb-field::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+.fb-field:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; }
+.fb-stars { flex-wrap: wrap; }
+.fb-stars > button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 10px; }
+.fb-stars > button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: -2px; }
+.fb-consent { min-height: 2.75rem; cursor: pointer; }
+.fb-consent > input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: hsl(var(--foreground)); }
+.fb-send { min-height: 2.75rem; }
+
+/* the languages */
+.is-home .lang-band { padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); font-size: 0.875rem; }
+.is-home .lang-band > details { width: 100%; }
+.is-home .lang-band-title { display: flex; justify-content: center; list-style: none; }
+.is-home .lang-band-title::-webkit-details-marker { display: none; }
+.is-home .lang-band ul { gap: 0.5rem 1.5rem; margin: 0.5rem auto 0; }
+@media (min-width: 768px) { .is-home .lang-band-title { pointer-events: none; } }
+
+/* a phone: every line of the foot is a target of 44 px, the lists fold */
+@media (max-width: 767.98px) {
+  .is-home .site-footer > div { padding-block: 2rem 1rem; }
+  .is-home .site-footer .footer-brand { margin-bottom: 1rem; }
+  .is-home .footer-families { display: block; margin-bottom: 1.5rem; border-bottom: 1px solid hsl(var(--border)); }
+  .is-home .footer-family { border-top: 1px solid hsl(var(--border)); }
+  .is-home :is(.footer-family > summary, .lang-band-title) { min-height: 3rem; cursor: pointer; }
+  .is-home .footer-family > summary > h2 { margin: 0; font-size: 1rem; }
+  .is-home :is(.footer-family > summary, .lang-band-title)::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.25rem 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+  }
+  .is-home :is(.footer-family, .lang-band > details)[open] > summary::after { rotate: 225deg; margin-top: 0.25rem; }
+  .is-home .footer-family > ul { padding-bottom: 0.75rem; gap: 0; }
+  .is-home .footer-family > ul.footer-platforms { gap: 0 1.5rem; margin-top: 0; padding-top: 0.5rem; }
+  .is-home .footer-family > ul > li { min-width: 2.75rem; }
+  .is-home .footer-row { gap: 0 1.5rem; }
+  .is-home .site-footer .footer-link { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+  .is-home .footer-row .footer-link { justify-content: center; }
+  .is-home .lang-band { padding-block: 0 calc(0.5rem + env(safe-area-inset-bottom)); }
+  .is-home .lang-band-title { align-items: center; font-size: 1rem; }
+  .is-home .lang-band ul { gap: 0 1.5rem; margin-top: 0; padding-bottom: 0.75rem; }
+  .is-home .lang-band :is(a, [aria-current]) { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
+}
+
+/* the cookie message: its two answers and its small tab, 44 px under a finger */
+@media (pointer: coarse) {
+  .is-home .consent-btn { height: 2.75rem; }
+  .is-home .consent-chip { min-width: 2.75rem; min-height: 2.75rem; }
+}

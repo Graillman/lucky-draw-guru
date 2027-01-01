@@ -2,7 +2,7 @@ import type { Translations } from '@/lib/i18n';
 
 /** Words of the elimination mode of the main wheel: each name drawn leaves the wheel, the last one left wins. */
 export interface ElimUi {
-  mode: string; hint: string;
+  hint: string;
   /** Banner of the ticket for the name that leaves. */
   out: string;
   /** What separates a label from its value, spaces included (": ", " : " with a narrow space in French, "：" in Japanese). */

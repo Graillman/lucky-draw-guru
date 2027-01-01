@@ -16,16 +16,16 @@
 // aleatoria online gratis y sin registro", "Ruleta de Nombres Online"). Each
 // address joins that word for the wheel to the word the tool shows for the
 // format (ELIM_UI), in the form of the site's other wheels in that language:
-// - es: "ruleta de eliminación" (the switch says "Modo eliminación").
+// - es: "ruleta de eliminación" (the switch says "Quitar al ganador tras cada giro").
 // - pt: "roleta de eliminação" (Brazilian wheels: "Roleta de Sorteio Online
-//   Grátis", "Roleta de Nomes Online Grátis"; the switch: "Modo eliminação").
+//   Grátis", "Roleta de Nomes Online Grátis"; the switch: "Remover o vencedor após cada giro").
 // - de: "Glücksrad mit Ausscheiden" (German wheels: "Glücksrad online
 //   erstellen und drehen", "Namens-Generator Glücksrad"; the switch:
-//   "Ausscheidungsmodus"). "Spiele mit / ohne Ausscheiden" is how German
+//   "Gewinner nach jeder Ziehung entfernen"). "Spiele mit / ohne Ausscheiden" is how German
 //   speakers sort party and school games; the address follows
 //   /gluecksrad-mit-prozent. ("Ausscheidung" alone also means excretion.)
 // - it: "ruota a eliminazione" (Italian wheels: "Gira la ruota online", "Ruota
-//   della fortuna", "Ruota dei nomi"; the switch: "Modalità eliminazione"),
+//   della fortuna", "Ruota dei nomi"; the switch: "Togli il vincitore dopo ogni giro"),
 //   "a eliminazione" being the Italian form for games and tournaments.
 //
 // Every sentence describes what the tool does (components/HomepageIsland.tsx,
@@ -90,7 +90,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     crumb: "Elimination Wheel",
     stepsTitle: "How the elimination wheel works",
     steps: [
-      { title: "Enter the names", text: "One name per line: type them, paste a list, or use Import for a file. Elimination mode is already on." },
+      { title: "Enter the names", text: "One name per line: type them, paste a list, or use Import for a file. “Remove the winner after each spin” is already on." },
       { title: "Spin the wheel", text: "The name it stops on is eliminated: it leaves the wheel and the list, and the ticket tells you how many are left." },
       { title: "Press Continue", text: "The next spin starts at once, with one name fewer. Repeat until a single name remains." },
       { title: "The last name wins", text: "The winner's ticket shows the final ranking: the winner first, then everyone else, from the last name eliminated to the first." },
@@ -123,11 +123,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Is the last name standing really chosen at random?", a: "Yes. Each spin draws one of the remaining names with crypto.getRandomValues(), the cryptographically secure generator built into your browser, and every name still on the wheel has the same chance. The wheel has no setting to protect a name or to send one out." },
       { q: "Does the order of elimination favour anyone?", a: "No. Every name has the same chance of each place: with 10 names, 1 chance in 10 of going out first and 1 in 10 of winning. Writing a name twice changes nothing: a repeated line counts once." },
-      { q: "Can the wheel run the whole elimination by itself?", a: "Yes. Under the “Elimination mode” switch, turn on “Keep spinning automatically”: press the spin button once, and the wheel eliminates the names one after the other until the winner. Each eliminated name stays on screen for a few seconds; “Pause”, on the ticket, stops the wait and “Continue” starts the next spin." },
+      { q: "Can the wheel run the whole elimination by itself?", a: "Yes. Under “Remove the winner after each spin”, turn on “Keep spinning automatically”: press the spin button once, and the wheel eliminates the names one after the other until the winner. Each eliminated name stays on screen for a few seconds; “Pause”, on the ticket, stops the wait and “Continue” starts the next spin." },
       { q: "Can I bring back the eliminated names?", a: "Yes, between two spins: a button under the list, for example “Put back the 3 eliminated names”, returns each one to its place. At the end of a run, “Start again” does it too." },
       { q: "Can I see the ranking again after closing the winner's ticket?", a: "Yes. A “Final ranking” link appears under the “Start again” button and reopens it, even after the page is reloaded. From the ticket you can copy the ranking or share it." },
       { q: "What if I write the same name twice?", a: "The repeated line counts once: the name has a single slice and the same chance as the others. The number above the list shows how many names are in play. For two people with the same first name, add an initial to tell them apart." },
-      { q: "Can I switch elimination off?", a: "Yes, with the “Elimination mode” switch under the list. The wheel then names a winner at each spin and no name leaves. The same switch is on the <a href=\"/\">main wheel</a>, where it is off until you turn it on." },
+      { q: "Can I switch elimination off?", a: "Yes, with the “Remove the winner after each spin” switch under the list. The wheel then names a winner at each spin and no name leaves. The same switch is on the <a href=\"/\">main wheel</a>, where it is off until you turn it on." },
       { q: "How long does a run take?", a: "One spin for each name eliminated: 7 spins for 8 names, 29 for a class of 30. For a much longer list, the <a href=\"/list-randomizer\">list randomizer</a> gives the complete order in one click." },
       { q: "Is it free?", a: "Yes, and there is no account to create. The site is paid for by advertising." },
     ],
@@ -154,7 +154,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     crumb: "Tirage au sort par élimination",
     stepsTitle: "Comment se déroule un tirage par élimination",
     steps: [
-      { title: "Entrez les noms", text: "Un nom par ligne\u202F: tapez-les, collez une liste ou utilisez «\u202FImporter\u202F» pour un fichier. Le mode élimination est déjà activé." },
+      { title: "Entrez les noms", text: "Un nom par ligne\u202F: tapez-les, collez une liste ou utilisez «\u202FImporter\u202F» pour un fichier. «\u202FRetirer le gagnant après chaque tirage\u202F» est déjà activé." },
       { title: "Lancez la roue", text: "Le nom sur lequel elle s'arrête est éliminé\u202F: il quitte la roue et la liste, et le ticket indique combien il en reste." },
       { title: "Cliquez sur «\u202FContinuer\u202F»", text: "Le lancer suivant part aussitôt, avec un nom de moins. Recommencez jusqu'à ce qu'il n'en reste qu'un." },
       { title: "Le dernier nom gagne", text: "Son ticket affiche le classement final\u202F: le gagnant d'abord, puis tous les autres, du dernier éliminé au premier." },
@@ -187,11 +187,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Le dernier nom restant est-il vraiment tiré au hasard\u202F?", a: "Oui. Chaque lancer tire l'un des noms restants avec crypto.getRandomValues(), le générateur cryptographique intégré à votre navigateur, et tous les noms encore sur la roue ont la même chance. La roue n'a aucun réglage pour protéger un nom ou en faire sortir un." },
       { q: "L'ordre d'élimination avantage-t-il quelqu'un\u202F?", a: "Non. Chaque nom a la même chance d'occuper chaque place\u202F: avec 10 noms, 1 chance sur 10 de sortir le premier et 1 sur 10 de gagner. Écrire un nom deux fois n'y change rien\u202F: une ligne répétée ne compte qu'une fois." },
-      { q: "La roue peut-elle enchaîner toute l'élimination seule\u202F?", a: "Oui. Sous l'interrupteur «\u202FMode élimination\u202F», activez «\u202FEnchaîner les lancers automatiquement\u202F»\u202F: un seul lancer, et la roue élimine les noms l'un après l'autre jusqu'au gagnant. Chaque nom éliminé reste affiché quelques secondes\u202F; «\u202FPause\u202F», sur le ticket, suspend l'enchaînement et «\u202FContinuer\u202F» lance le tirage suivant." },
+      { q: "La roue peut-elle enchaîner toute l'élimination seule\u202F?", a: "Oui. Sous l'interrupteur «\u202FRetirer le gagnant après chaque tirage\u202F», activez «\u202FEnchaîner les lancers automatiquement\u202F»\u202F: un seul lancer, et la roue élimine les noms l'un après l'autre jusqu'au gagnant. Chaque nom éliminé reste affiché quelques secondes\u202F; «\u202FPause\u202F», sur le ticket, suspend l'enchaînement et «\u202FContinuer\u202F» lance le tirage suivant." },
       { q: "Peut-on faire revenir les noms éliminés\u202F?", a: "Oui, entre deux lancers\u202F: sous la liste, un bouton (par exemple «\u202FRemettre les 3 noms éliminés\u202F») replace chacun à son rang. À la fin d'un tirage, «\u202FRecommencer\u202F» le fait aussi." },
       { q: "Peut-on revoir le classement après avoir fermé le ticket\u202F?", a: "Oui. Un lien «\u202FClassement final\u202F» apparaît sous le bouton «\u202FRecommencer\u202F» et le rouvre, même après un rechargement de la page. Depuis le ticket, vous pouvez copier le classement ou le partager." },
       { q: "Que se passe-t-il si j'écris deux fois le même nom\u202F?", a: "La ligne répétée ne compte qu'une fois\u202F: le nom n'a qu'une part et la même chance que les autres. Le nombre affiché au-dessus de la liste indique combien de noms sont en jeu. Pour deux personnes qui portent le même prénom, ajoutez une initiale pour les distinguer." },
-      { q: "Peut-on désactiver l'élimination\u202F?", a: "Oui, avec l'interrupteur «\u202FMode élimination\u202F», sous la liste. La roue désigne alors un gagnant à chaque lancer et aucun nom ne sort. Le même interrupteur se trouve sur la <a href=\"/tirage-au-sort\">roue principale</a>, où il reste désactivé tant que vous ne l'activez pas." },
+      { q: "Peut-on désactiver l'élimination\u202F?", a: "Oui, avec l'interrupteur «\u202FRetirer le gagnant après chaque tirage\u202F», sous la liste. La roue désigne alors un gagnant à chaque lancer et aucun nom ne sort. Le même interrupteur se trouve sur la <a href=\"/tirage-au-sort\">roue principale</a>, où il reste désactivé tant que vous ne l'activez pas." },
       { q: "Combien de temps dure un tirage\u202F?", a: "Un lancer par nom éliminé\u202F: 7 lancers pour 8 noms, 29 pour une classe de 30. Pour une liste bien plus longue, l'<a href=\"/ordre-de-passage-aleatoire\">ordre de passage aléatoire</a> donne le classement complet en un clic." },
       { q: "Est-ce gratuit\u202F?", a: "Oui, et il n'y a aucun compte à créer. Le site est financé par la publicité." },
     ],
@@ -251,11 +251,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "¿El último nombre que queda se elige de verdad al azar?", a: "Sí. Cada giro saca uno de los nombres que quedan con crypto.getRandomValues(), el generador criptográfico integrado en tu navegador, y todos los nombres que siguen en la ruleta tienen la misma probabilidad. La ruleta no tiene ningún ajuste para proteger un nombre ni para hacer que salga otro." },
       { q: "¿El orden de eliminación favorece a alguien?", a: "No. Cada nombre tiene la misma probabilidad de ocupar cada puesto: con 10 nombres, 1 posibilidad entre 10 de caer el primero y 1 entre 10 de ganar. Escribir un nombre en varias líneas tampoco cambia nada: las líneas idénticas cuentan como una sola." },
-      { q: "¿Puede la ruleta hacer sola toda la eliminación?", a: "Sí. Debajo del interruptor «Modo eliminación», activa «Seguir girando automáticamente»: pulsa una vez «Girar la ruleta» y la ruleta irá eliminando nombres, uno tras otro, hasta que solo quede el ganador. Cada nombre eliminado se queda unos segundos en pantalla; «Pausar», en el ticket, detiene la espera y «Continuar» lanza el siguiente giro." },
+      { q: "¿Puede la ruleta hacer sola toda la eliminación?", a: "Sí. Debajo del interruptor «Quitar al ganador tras cada giro», activa «Seguir girando automáticamente»: pulsa una vez «Girar la ruleta» y la ruleta irá eliminando nombres, uno tras otro, hasta que solo quede el ganador. Cada nombre eliminado se queda unos segundos en pantalla; «Pausar», en el ticket, detiene la espera y «Continuar» lanza el siguiente giro." },
       { q: "¿Puedo recuperar los nombres eliminados?", a: "Sí, entre dos giros: debajo de la lista, un botón (por ejemplo, «Devolver los 3 nombres eliminados») vuelve a poner cada uno en su sitio. Al terminar el sorteo, «Empezar de nuevo» hace lo mismo." },
       { q: "¿Puedo volver a ver la clasificación después de cerrar el ticket del ganador?", a: "Sí. Debajo del botón «Empezar de nuevo» aparece un enlace «Clasificación final» que la vuelve a abrir, incluso después de recargar la página. Desde el ticket puedes copiar la clasificación o compartirla." },
       { q: "¿Qué pasa si escribo el mismo nombre dos veces?", a: "Cuenta una sola vez: dos líneas idénticas son un único nombre para la ruleta, con una sola porción y la misma probabilidad que los demás. El contador que hay encima de la lista te dice cuántos nombres entran en el sorteo. Si hay dos personas con el mismo nombre, añade algo que las distinga, como la inicial del apellido: así serán dos nombres en la ruleta." },
-      { q: "¿Se puede desactivar la eliminación?", a: "Sí, con el interruptor «Modo eliminación», debajo de la lista. A partir de ahí la ruleta señala un ganador en cada giro y ningún nombre sale de ella. El mismo interruptor aparece en la <a href=\"/sorteo-online\">ruleta principal</a>, donde está apagado hasta que tú lo actives." },
+      { q: "¿Se puede desactivar la eliminación?", a: "Sí, con el interruptor «Quitar al ganador tras cada giro», debajo de la lista. A partir de ahí la ruleta señala un ganador en cada giro y ningún nombre sale de ella. El mismo interruptor aparece en la <a href=\"/sorteo-online\">ruleta principal</a>, donde está apagado hasta que tú lo actives." },
       { q: "¿Cuánto dura un sorteo por eliminación?", a: "Un giro por cada nombre eliminado: 7 giros para 8 nombres, 29 para una clase de 30. Para una lista mucho más larga, el <a href=\"/orden-aleatorio\">orden aleatorio</a> da la clasificación completa en un clic." },
       { q: "¿Es gratis?", a: "Sí, y no hay que crear ninguna cuenta. La web se financia con publicidad." },
     ],
@@ -294,7 +294,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { title: "Um nome sai a cada giro", text: "Cada giro sorteia um dos nomes que ainda estão na roleta, todos com a mesma chance, usando o gerador criptográfico do seu navegador (<code>crypto.getRandomValues</code>)." },
       { title: "Uma classificação, não só um vencedor", text: "A ordem de eliminação classifica a lista inteira: o último eliminado fica em segundo lugar, o penúltimo em terceiro, e assim por diante. Com um único sorteio, dá para distribuir vários prêmios." },
       { title: "Todo mundo pode voltar", text: "Abaixo da lista, um botão (por exemplo, “Devolver os 3 nomes eliminados”) põe cada nome de volta no seu lugar, entre dois giros. No fim do sorteio, “Recomeçar” faz a mesma coisa." },
-      { title: "A roleta pode girar sozinha", text: "Logo abaixo do “Modo eliminação”, ative “Continuar girando automaticamente”: depois de cada eliminação, o próximo giro começa sozinho, até sobrar um só nome. “Pausar”, no bilhete, interrompe a espera." },
+      { title: "A roleta pode girar sozinha", text: "Logo abaixo de “Remover o vencedor após cada giro”, ative “Continuar girando automaticamente”: depois de cada eliminação, o próximo giro começa sozinho, até sobrar um só nome. “Pausar”, no bilhete, interrompe a espera." },
       { title: "O sorteio fica salvo", text: "Os nomes eliminados e a classificação final ficam salvos no seu navegador, no seu próprio aparelho. Recarregue a página ou feche a aba: o sorteio continua de onde você parou." },
     ],
     fairTitle: "Um sorteio por eliminação é justo?",
@@ -315,11 +315,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "O último nome que sobra é mesmo sorteado ao acaso?", a: "Sim. Cada giro sorteia um dos nomes restantes com crypto.getRandomValues(), o gerador criptográfico embutido no seu navegador, e todos os nomes que ainda estão na roleta têm a mesma chance. A roleta não tem nenhuma configuração para proteger um nome ou para fazer outro sair." },
       { q: "A ordem de eliminação favorece alguém?", a: "Não. Cada nome tem a mesma chance de ocupar cada posição: com 10 nomes, 1 chance em 10 de sair primeiro e 1 em 10 de ganhar. Escrever um nome duas vezes não muda nada: uma linha repetida conta uma vez só." },
-      { q: "A roleta consegue fazer a eliminação inteira sozinha?", a: "Sim. Logo abaixo do “Modo eliminação”, ative “Continuar girando automaticamente”: clique uma vez em “Girar a roleta” e ela vai eliminando os nomes, um depois do outro, até sobrar o vencedor. Cada nome eliminado fica alguns segundos na tela; “Pausar”, no bilhete, interrompe a espera e “Continuar” começa o próximo giro." },
+      { q: "A roleta consegue fazer a eliminação inteira sozinha?", a: "Sim. Logo abaixo de “Remover o vencedor após cada giro”, ative “Continuar girando automaticamente”: clique uma vez em “Girar a roleta” e ela vai eliminando os nomes, um depois do outro, até sobrar o vencedor. Cada nome eliminado fica alguns segundos na tela; “Pausar”, no bilhete, interrompe a espera e “Continuar” começa o próximo giro." },
       { q: "Dá para trazer de volta os nomes eliminados?", a: "Sim, entre dois giros: abaixo da lista, um botão (por exemplo, “Devolver os 3 nomes eliminados”) põe cada um de volta no seu lugar. No fim do sorteio, “Recomeçar” faz o mesmo." },
       { q: "Dá para ver a classificação de novo depois de fechar o bilhete do vencedor?", a: "Sim. Um link “Classificação final” aparece abaixo do botão “Recomeçar” e mostra a classificação de novo, mesmo depois de recarregar a página. No bilhete, você pode copiar a classificação ou compartilhá-la." },
       { q: "E se eu escrever o mesmo nome duas vezes?", a: "A linha repetida conta uma vez só: o nome tem uma única fatia e a mesma chance que os outros. O número que aparece acima da lista mostra quantos nomes estão no sorteio. Para duas pessoas com o mesmo nome, acrescente a inicial do sobrenome para diferenciar uma da outra." },
-      { q: "Dá para desligar a eliminação?", a: "Sim, é só desativar o “Modo eliminação”, abaixo da lista. A partir daí, a roleta aponta um vencedor a cada giro e nenhum nome sai dela. A mesma opção existe na <a href=\"/sorteio-online\">roleta principal</a>, onde fica desativada até você ativá-la." },
+      { q: "Dá para desligar a eliminação?", a: "Sim, é só desativar “Remover o vencedor após cada giro”, abaixo da lista. A partir daí, a roleta aponta um vencedor a cada giro e nenhum nome sai dela. A mesma opção existe na <a href=\"/sorteio-online\">roleta principal</a>, onde fica desativada até você ativá-la." },
       { q: "Quanto tempo dura um sorteio por eliminação?", a: "Um giro para cada nome eliminado: 7 giros para 8 nomes, 29 para uma turma de 30. Para uma lista bem mais longa, dá para <a href=\"/embaralhar-lista\">embaralhar a lista</a> e ter a classificação completa em um clique." },
       { q: "É grátis?", a: "Sim, e não precisa fazer cadastro. O site é mantido por anúncios." },
     ],
@@ -346,19 +346,19 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     crumb: "Glücksrad mit Ausscheiden",
     stepsTitle: "So funktioniert das Glücksrad mit Ausscheiden",
     steps: [
-      { title: "Namen eingeben", text: "Ein Name pro Zeile: Tipp die Namen ein, füg eine Liste ein oder lade über „Importieren“ eine Datei. Der Ausscheidungsmodus ist schon eingeschaltet." },
+      { title: "Namen eingeben", text: "Ein Name pro Zeile: Tipp die Namen ein, füg eine Liste ein oder lade über „Importieren“ eine Datei. „Gewinner nach jeder Ziehung entfernen“ ist schon eingeschaltet." },
       { title: "Rad drehen", text: "Der Name, auf dem es stehen bleibt, scheidet aus: Er verschwindet vom Rad und aus der Liste, und das Ticket zeigt, wie viele noch übrig sind." },
       { title: "Auf „Weiter“ klicken", text: "Die nächste Drehung startet sofort, mit einem Namen weniger. Wiederhol das, bis nur noch einer übrig ist." },
       { title: "Der letzte Name gewinnt", text: "Sein Ticket zeigt den Endstand: zuerst den Gewinner, dann alle anderen, vom zuletzt ausgeschiedenen Namen bis zum ersten." },
     ],
     runCaption: "Acht Namen, sieben Drehungen, ein Gewinner: Mit jeder Drehung verliert das Rad ein Feld.",
-    factsTitle: "Was der Ausscheidungsmodus genau macht",
+    factsTitle: "Was beim Ausscheiden genau passiert",
     factsLede: "Keine versteckte Regel: Das ist alles, was zwischen der ersten und der letzten Drehung passiert.",
     facts: [
       { title: "Pro Drehung scheidet ein Name aus", text: "Jede Drehung zieht einen der Namen, die noch auf dem Rad sind, und alle haben dieselbe Chance. Dafür sorgt der kryptografische Zufallsgenerator deines Browsers (<code>crypto.getRandomValues</code>)." },
       { title: "Eine Rangliste, nicht nur ein Gewinner", text: "Die Reihenfolge des Ausscheidens ordnet die ganze Liste: Der zuletzt ausgeschiedene Name landet auf Platz 2, der davor auf Platz 3 und so weiter. So vergibst du mit einer einzigen Auslosung mehrere Preise." },
       { title: "Alle können zurück", text: "Unter der Liste holt ein Knopf (zum Beispiel „Die 3 ausgeschiedenen Namen zurückholen“) jeden Namen zwischen zwei Drehungen an seinen Platz zurück. Am Ende einer Runde macht „Neu starten“ dasselbe." },
-      { title: "Das Rad dreht auch allein weiter", text: "Schalte direkt unter „Ausscheidungsmodus“ die Option „Automatisch weiterdrehen“ ein: Nach jedem Ausscheiden startet die nächste Drehung von selbst, bis nur noch ein Name übrig ist. „Pause“ auf dem Ticket hält das Warten an." },
+      { title: "Das Rad dreht auch allein weiter", text: "Schalte direkt unter „Gewinner nach jeder Ziehung entfernen“ die Option „Automatisch weiterdrehen“ ein: Nach jedem Ausscheiden startet die nächste Drehung von selbst, bis nur noch ein Name übrig ist. „Pause“ auf dem Ticket hält das Warten an." },
       { title: "Die Runde bleibt gespeichert", text: "Die ausgeschiedenen Namen und der Endstand werden in deinem Browser gespeichert, auf deinem eigenen Gerät. Lade die Seite neu oder schließ den Tab: Die Runde geht da weiter, wo du aufgehört hast." },
     ],
     fairTitle: "Ist eine Auslosung mit Ausscheiden fair?",
@@ -379,11 +379,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "Wird der letzte Name wirklich zufällig bestimmt?", a: "Ja. Jede Drehung zieht einen der übrigen Namen mit crypto.getRandomValues(), dem kryptografisch sicheren Zufallsgenerator in deinem Browser, und jeder Name, der noch auf dem Rad ist, hat dieselbe Chance. Das Rad hat keine Einstellung, die einen Namen schützt oder einen anderen gezielt ausscheiden lässt." },
       { q: "Bevorzugt die Reihenfolge des Ausscheidens jemanden?", a: "Nein. Jeder Name hat für jeden Platz dieselbe Chance: Bei 10 Namen scheidet er mit 1/10 als Erster aus und gewinnt mit 1/10. Einen Namen doppelt zu schreiben ändert nichts: Eine wiederholte Zeile zählt nur einmal." },
-      { q: "Kann das Rad die ganze Runde allein durchziehen?", a: "Ja. Schalte unter „Ausscheidungsmodus“ die Option „Automatisch weiterdrehen“ ein: Ein Klick auf „Rad drehen“, und das Rad lässt einen Namen nach dem anderen ausscheiden, bis der Gewinner feststeht. Jeder ausgeschiedene Name bleibt ein paar Sekunden zu sehen; „Pause“ auf dem Ticket hält das Warten an, und „Weiter“ startet die nächste Drehung." },
+      { q: "Kann das Rad die ganze Runde allein durchziehen?", a: "Ja. Schalte unter „Gewinner nach jeder Ziehung entfernen“ die Option „Automatisch weiterdrehen“ ein: Ein Klick auf „Rad drehen“, und das Rad lässt einen Namen nach dem anderen ausscheiden, bis der Gewinner feststeht. Jeder ausgeschiedene Name bleibt ein paar Sekunden zu sehen; „Pause“ auf dem Ticket hält das Warten an, und „Weiter“ startet die nächste Drehung." },
       { q: "Kann ich ausgeschiedene Namen zurückholen?", a: "Ja, zwischen zwei Drehungen: Unter der Liste holt ein Knopf (zum Beispiel „Die 3 ausgeschiedenen Namen zurückholen“) jeden an seinen Platz zurück. Am Ende einer Runde macht „Neu starten“ dasselbe." },
       { q: "Kann ich den Endstand noch einmal sehen, nachdem ich das Ticket geschlossen habe?", a: "Ja. Unter dem Knopf „Neu starten“ erscheint ein Link „Endstand“, der die Rangliste wieder öffnet, auch nachdem du die Seite neu geladen hast. Auf dem Ticket kannst du den Endstand kopieren oder teilen." },
       { q: "Was passiert, wenn ich denselben Namen zweimal eingebe?", a: "Die wiederholte Zeile zählt nur einmal: Der Name hat ein einziges Feld und dieselbe Chance wie alle anderen. Die Zahl über der Liste zeigt, wie viele Namen im Spiel sind. Haben zwei Personen denselben Vornamen, häng eine Initiale an, um sie zu unterscheiden." },
-      { q: "Kann ich das Ausscheiden abschalten?", a: "Ja, mit dem Schalter „Ausscheidungsmodus“ unter der Liste. Das Rad zieht dann bei jeder Drehung einen Gewinner, und kein Name scheidet aus. Denselben Schalter gibt es beim <a href=\"/zufallsgenerator\">Glücksrad auf der Startseite</a>; dort ist er aus, bis du ihn einschaltest." },
+      { q: "Kann ich das Ausscheiden abschalten?", a: "Ja, mit dem Schalter „Gewinner nach jeder Ziehung entfernen“ unter der Liste. Das Rad zieht dann bei jeder Drehung einen Gewinner, und kein Name scheidet aus. Denselben Schalter gibt es beim <a href=\"/zufallsgenerator\">Glücksrad auf der Startseite</a>; dort ist er aus, bis du ihn einschaltest." },
       { q: "Wie lange dauert eine Runde?", a: "Eine Drehung pro ausgeschiedenem Namen: 7 Drehungen bei 8 Namen, 29 bei einer Klasse mit 30 Schülern. Für eine viel längere Liste liefert das Tool <a href=\"/liste-mischen\">Liste mischen</a> die komplette Reihenfolge mit einem Klick." },
       { q: "Ist das kostenlos?", a: "Ja, und du musst kein Konto anlegen. Die Seite finanziert sich über Werbung." },
     ],
@@ -422,7 +422,7 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
       { title: "Un nome esce a ogni giro", text: "Ogni giro estrae uno dei nomi ancora sulla ruota, tutti con la stessa probabilità, grazie al generatore crittografico del tuo browser (<code>crypto.getRandomValues</code>)." },
       { title: "Una classifica, non solo un vincitore", text: "L'ordine di eliminazione mette in classifica tutto l'elenco: l'ultimo eliminato arriva secondo, il penultimo terzo, e così via. Con una sola estrazione puoi assegnare più premi." },
       { title: "Tutti possono rientrare", text: "Sotto l'elenco, un pulsante (per esempio «Rimetti i 3 nomi eliminati») rimette ogni nome al suo posto, tra un giro e l'altro. Alla fine dell'estrazione, «Ricomincia» fa la stessa cosa." },
-      { title: "La ruota può girare da sola", text: "Subito sotto «Modalità eliminazione», attiva «Continua a girare in automatico»: dopo ogni eliminazione il giro successivo parte da solo, finché resta un solo nome. «Pausa», sul biglietto, ferma l'attesa." },
+      { title: "La ruota può girare da sola", text: "Subito sotto «Togli il vincitore dopo ogni giro», attiva «Continua a girare in automatico»: dopo ogni eliminazione il giro successivo parte da solo, finché resta un solo nome. «Pausa», sul biglietto, ferma l'attesa." },
       { title: "L'estrazione resta salvata", text: "I nomi eliminati e la classifica finale vengono salvati nel tuo browser, sul tuo dispositivo. Ricarica la pagina o chiudi la scheda: ritrovi l'estrazione dove l'avevi lasciata." },
     ],
     fairTitle: "Un'estrazione a eliminazione è equa?",
@@ -443,11 +443,11 @@ export const ELIMINATION_PAGES: Record<ElimLang, EliminationPage> = {
     faq: [
       { q: "L'ultimo nome rimasto è davvero estratto a caso?", a: "Sì. Ogni giro estrae uno dei nomi rimasti con crypto.getRandomValues(), il generatore crittografico integrato nel tuo browser, e tutti i nomi ancora sulla ruota hanno la stessa probabilità. La ruota non ha nessuna impostazione per proteggere un nome o per farne uscire un altro." },
       { q: "L'ordine di eliminazione favorisce qualcuno?", a: "No. Ogni nome ha la stessa probabilità di occupare ogni posto: con 10 nomi, 1 su 10 di uscire per primo e 1 su 10 di vincere. Scrivere un nome due volte non cambia nulla: una riga ripetuta conta una sola volta." },
-      { q: "La ruota può fare da sola tutta l'eliminazione?", a: "Sì. Subito sotto «Modalità eliminazione», attiva «Continua a girare in automatico»: premi una volta «Gira la ruota» e i nomi verranno eliminati uno dopo l'altro, finché resta solo il vincitore. Ogni nome eliminato resta sullo schermo per qualche secondo; «Pausa», sul biglietto, ferma l'attesa e «Continua» fa partire il giro successivo." },
+      { q: "La ruota può fare da sola tutta l'eliminazione?", a: "Sì. Subito sotto «Togli il vincitore dopo ogni giro», attiva «Continua a girare in automatico»: premi una volta «Gira la ruota» e i nomi verranno eliminati uno dopo l'altro, finché resta solo il vincitore. Ogni nome eliminato resta sullo schermo per qualche secondo; «Pausa», sul biglietto, ferma l'attesa e «Continua» fa partire il giro successivo." },
       { q: "Posso far rientrare i nomi eliminati?", a: "Sì, tra un giro e l'altro: sotto l'elenco, un pulsante (per esempio «Rimetti i 3 nomi eliminati») rimette ognuno al suo posto. Alla fine dell'estrazione lo fa anche «Ricomincia»." },
       { q: "Posso rivedere la classifica dopo aver chiuso il biglietto del vincitore?", a: "Sì. Sotto il pulsante «Ricomincia» compare un link «Classifica finale» che la riapre, anche dopo aver ricaricato la pagina. Dal biglietto puoi copiare la classifica o condividerla." },
       { q: "Che succede se scrivo due volte lo stesso nome?", a: "La riga ripetuta conta una sola volta: il nome ha un solo spicchio e la stessa probabilità degli altri. Il numero sopra l'elenco indica quanti nomi sono in gioco. Per due persone con lo stesso nome, aggiungi l'iniziale del cognome per distinguerle." },
-      { q: "Posso disattivare l'eliminazione?", a: "Sì, con l'interruttore «Modalità eliminazione», sotto l'elenco. A quel punto la ruota indica un vincitore a ogni giro e nessun nome esce. Lo stesso interruttore si trova sulla <a href=\"/sorteggio-online\">ruota principale</a>, dove resta spento finché non lo attivi." },
+      { q: "Posso disattivare l'eliminazione?", a: "Sì, con l'interruttore «Togli il vincitore dopo ogni giro», sotto l'elenco. A quel punto la ruota indica un vincitore a ogni giro e nessun nome esce. Lo stesso interruttore si trova sulla <a href=\"/sorteggio-online\">ruota principale</a>, dove resta spento finché non lo attivi." },
       { q: "Quanto dura un'estrazione a eliminazione?", a: "Un giro per ogni nome eliminato: 7 giri per 8 nomi, 29 per una classe di 30. Per un elenco molto più lungo, l'<a href=\"/ordine-casuale\">ordine casuale</a> ti dà la classifica completa in un clic." },
       { q: "È gratis?", a: "Sì, e non c'è nessun account da creare. Il sito si mantiene con la pubblicità." },
     ],

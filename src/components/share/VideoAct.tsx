@@ -83,7 +83,7 @@ export function useWheelVideo({ lang, getSource, title, kind, soundOn, startSpin
     <VideoDialog w={w} result={null} title={title} onClose={() => setState("idle")} />
   ) : null;
 
-  return { tile, dialog, done, recording: state === "rec" };
+  return { tile, dialog, done, start, ready: state !== "rec" && canSpin, recording: state === "rec" };
 }
 
 function VideoDialog({ w, result, title, onClose }: { w: ReturnType<typeof videoWords>; result: VideoResult | null; title: string; onClose: () => void }) {

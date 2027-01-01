@@ -55,7 +55,7 @@ const ui: ExtraUI = {
   hub: ['QUAY', 'chạm vào', 'Quay vòng quay'],
   names: ['Linh', 'Minh', 'Anh', 'Huy', 'Trang', 'Nam', 'Mai', 'Khoa'],
   elim: {
-    mode: 'Chế độ loại dần', hint: 'Mỗi tên được quay trúng sẽ rời khỏi vòng quay. Tên còn lại cuối cùng sẽ thắng.', out: 'Bị loại', colon: ': ',
+    hint: 'Mỗi tên được quay trúng sẽ rời khỏi vòng quay. Tên còn lại cuối cùng sẽ thắng.', out: 'Bị loại', colon: ': ',
     left: (n) => `Còn lại: ${n}`, next: 'Tiếp tục', lastOut: (name) => `Bị loại cuối cùng: ${name}`, ranking: 'Xếp hạng chung cuộc',
     restart: 'Bắt đầu lại', restore: (n) => `Đưa lại các tên bị loại (${n})`, restored: 'Mọi tên đã trở lại vòng quay.', auto: 'Tự động quay tiếp', hold: 'Tạm dừng',
   },

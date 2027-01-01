@@ -55,7 +55,7 @@ const ui: ExtraUI = {
   hub: ['SNURRA', 'tryck här', 'Snurra hjulet'],
   names: ['Alice', 'William', 'Ella', 'Hugo', 'Astrid', 'Oscar', 'Saga', 'Elias'],
   elim: {
-    mode: 'Utslagningsläge', hint: 'Varje namn som dras lämnar hjulet. Den som blir kvar sist vinner.', out: 'Utslagen', colon: ': ',
+    hint: 'Varje namn som dras lämnar hjulet. Den som blir kvar sist vinner.', out: 'Utslagen', colon: ': ',
     left: (n) => `${n} kvar`, next: 'Fortsätt', lastOut: (name) => `Sist utslagen: ${name}`, ranking: 'Slutställning',
     restart: 'Börja om', restore: (n) => `Lägg tillbaka utslagna namn (${n})`, restored: 'Alla är tillbaka på hjulet.', auto: 'Fortsätt snurra automatiskt', hold: 'Pausa',
   },

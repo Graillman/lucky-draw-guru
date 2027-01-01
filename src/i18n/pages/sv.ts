@@ -7,16 +7,16 @@ const page: LocalePage = {
   sub: 'Skriv in namnen och snurra. Gratis, utan konto',
   stepsTitle: 'Så lottar du med lyckohjulet',
   steps: [
-    { t: 'Skriv in namnen', d: 'Ett namn eller alternativ per rad. Du kan också klistra in en lista du kopierat från Excel eller Google Kalkylark.' },
+    { t: 'Skriv in namnen', d: 'Ett namn eller alternativ per rad. Du kan också klistra in från Excel eller Google Kalkylark.' },
     { t: 'Snurra hjulet', d: 'Klicka mitt på hjulet eller på knappen. Hjulet snurrar, saktar in och stannar på ett namn.' },
-    { t: 'Ropa ut vinnaren', d: 'Vinnaren visas i stort format. ”Ta bort vinnaren och snurra” plockar bort namnet före nästa lottning, så ingen vinner två gånger.' },
+    { t: 'Ropa ut vinnaren', d: 'Vinnaren visas i stort format. ”Ta bort vinnaren och snurra” lottar fram nästa direkt.' },
   ],
   fairTitle: 'En rättvis lottning som går att förklara',
-  fairLede: 'När ett pris eller en tur hänger på resultatet räcker det inte med ”lita på mig”. Det här händer när du snurrar.',
+  fairLede: 'När ett pris eller en tur hänger på resultatet räcker det inte med ”lita på mig”.',
   fair: [
-    { t: 'Kryptografisk slump', d: 'Vinnaren väljs av webbläsarens kryptografiska slumpgenerator (crypto.getRandomValues). Före snurren finns inget resultat, och alla namn har samma chans.' },
-    { t: 'Listan stannar hos dig', d: 'Listan sparas i din webbläsare. Den når vår server bara om du delar eller publicerar hjulet: ”Dela” sparar en kopia bakom en kort länk så att mottagarna kan öppna samma hjul, och ”Publicera” skickar hjulet till galleriet. Delningsfönstret har också en länk som inte sparar något.' },
-    { t: 'Ett resultat som går att kontrollera', d: 'För utlottningar med priser finns sidan ”Officiell lottning”: den visar ett fingeravtryck före snurren och ger ett certifikat som vem som helst kan kontrollera.' },
+    { t: 'Kryptografisk slump', d: 'Före snurren finns inget resultat: webbläsarens kryptografiska slumpgenerator väljer.' },
+    { t: 'Listan stannar hos dig', d: 'Listan stannar i din webbläsare, om du inte själv väljer att dela eller publicera hjulet.' },
+    { t: 'Ett resultat som går att kontrollera', d: 'Vid utlottning av priser visar ”Officiell lottning” ett fingeravtryck före snurren och ger ett certifikat.' },
   ],
   toolsTitle: 'Fler hjul',
   tools: [
@@ -30,7 +30,7 @@ const page: LocalePage = {
   faqTitle: 'Vanliga frågor',
   faq: [
     { q: 'Hur lottar man online?', a: 'Skriv ett namn per rad i listan och klicka mitt på hjulet. Det stannar på ett slumpvis valt namn. Gratis och utan konto.' },
-    { q: 'Är lottningen verkligen slumpmässig?', a: 'Ja. Vinnaren väljs av webbläsarens kryptografiska slumpgenerator, inte av en förutsägbar formel. Alla namn har samma chans.' },
+    { q: 'Är lottningen verkligen slumpmässig?', a: 'Ja. Vinnaren väljs av webbläsarens kryptografiska slumpgenerator (crypto.getRandomValues), inte av en förutsägbar formel. Alla namn har samma chans, om du inte själv ändrar den.' },
     { q: 'Kan man lotta fram flera vinnare?', a: 'Ja. Efter varje snurr tar ”Ta bort vinnaren och snurra” bort namnet och snurrar igen: ingen vinner två gånger.' },
     { q: 'Skickas mina namn någonstans?', a: 'Bara om du delar eller publicerar hjulet. Annars stannar listan i din webbläsare. ”Dela” sparar en kopia bakom en kort länk så att de du skickar länken till kan öppna samma hjul, och ”Publicera” skickar hjulet till det offentliga galleriet. Delningsfönstret har också en länk som inte sparar något: där står namnen efter tecknet #, och den delen skickas inte till någon server.' },
     { q: 'Kan jag använda hjulet till en utlottning på Instagram?', a: 'Ja. Publicera villkoren och hur lottningen går till i förväg och spela in skärmen när du snurrar. Behöver du ett certifikat, använd sidan ”Officiell lottning”.' },

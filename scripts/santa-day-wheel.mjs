@@ -98,7 +98,7 @@ for (const lang of langs) {
   await wheel.waitForTimeout(1500);
   const got = await wheel.evaluate(() => ({
     list: (document.querySelector('.ws-panel textarea')?.value ?? '').split('\n').map((s) => s.trim()).filter(Boolean),
-    title: document.querySelector('.home-title.has-title')?.textContent.trim() ?? document.querySelector('.tool-title')?.textContent.trim() ?? null,
+    title: document.querySelector('.st-words')?.textContent.trim() ?? document.querySelector('.tool-title')?.textContent.trim() ?? null,
     wheel: !!document.querySelector('.ws-stage canvas'),
   }));
   say(res?.status() === 200 && got.wheel, 'the home page answers and shows a wheel');

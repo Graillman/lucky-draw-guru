@@ -3,9 +3,11 @@
 // wheel's paints (the number of columns follows the number of facts, so no row
 // has a hole; long texts get two columns). A long text keeps its point in view
 // and folds the rest behind "Read more". `layout` is still accepted from the
-// pages: both layouts are now this row.
+// pages: both layouts are now this row. With `art`, each fact stands under a
+// small drawing (FactArt). The "before" slot goes between the title and the facts.
 import { bandClasses, type Tint } from "./bandClasses";
 import { bandWords, splitLead } from "./bandWords";
+import FactArt, { type FactScene } from "./FactArt";
 interface Item { title: string; text?: string; href?: string; cta?: string }
 interface Props {
   title: string;
@@ -15,8 +17,10 @@ interface Props {
   tint?: Tint;
   id?: string;
   lang?: string;
+  /** One drawing per fact, in their order. */
+  art?: FactScene[];
 }
-const { title, lede, items, tint, id, lang } = Astro.props;
+const { title, lede, items, tint, id, lang, art } = Astro.props;
 const words = bandWords(lang, Astro.url);
 const plain = (h: string) => h.replace(/<[^>]*>/g, "");
 const wordy = items.some((it) => plain(it.text ?? "").length > 170);
@@ -24,11 +28,13 @@ const wordy = items.some((it) => plain(it.text ?? "").length > 170);
 <section class:list={bandClasses({ tint })} id={id}>
   <h2 class="band-title">{title}</h2>
   {lede && <p class="band-lede">{lede}</p>}
-  <div class:list={["facts", "facts-cols", wordy && "is-wordy"]}>
-    {items.map((it) => {
+  <slot name="before" />
+  <div class:list={["facts", "facts-cols", wordy && "is-wordy", art && "has-art"]}>
+    {items.map((it, i) => {
       const [lead, rest] = it.text ? splitLead(it.text, 160) : ["", ""];
       return (
         <div>
+          {art?.[i] && <span class="fact-art"><FactArt scene={art[i]} /></span>}
           <h3>{it.title}</h3>
           {lead && <p set:html={lead} />}
           {rest && (

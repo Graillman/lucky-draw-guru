@@ -1,0 +1,22 @@
+---
+// Two cases side by side, each with its drawing, its name and its text right
+// under it: with or without replacement (the comparison is read across, never
+// from a drawing to a paragraph further down).
+import { bandClasses, type Tint } from "./bandClasses";
+import ReplacementArt from "./ReplacementArt.astro";
+interface Side { title: string; text: string }
+interface Props { title: string; sides: [Side, Side]; tint?: Tint; id?: string }
+const { title, sides, tint, id } = Astro.props;
+---
+<section class:list={bandClasses({ tint })} id={id}>
+  <h2 class="band-title">{title}</h2>
+  <div class="duo">
+    {sides.map((s, i) => (
+      <div class="duo-side">
+        <ReplacementArt back={i === 1} />
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </div>
+    ))}
+  </div>
+</section>

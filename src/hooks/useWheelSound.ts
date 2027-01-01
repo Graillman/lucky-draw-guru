@@ -290,11 +290,23 @@ export function useWheelSound() {
       done = true;
       GESTURES.forEach((type) => window.removeEventListener(type, unlock, true));
     };
+    let queued = false;
     function unlock() {
-      if (done) return;
+      if (done || queued) return;
       // Not a gesture yet (a finger coming down on a phone): wait for the next event.
       const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
       if (activation && !activation.isActive) return;
+      // Opening the audio takes 20 to 90 ms on a phone: a moment later, so that the
+      // press shows on the button first (the gesture still counts by then). An iPhone
+      // wants it inside the gesture itself.
+      if (activation && !/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+        queued = true;
+        window.setTimeout(() => { queued = false; if (!done) open(); }, 60);
+        return;
+      }
+      open();
+    }
+    function open() {
       const ctx = getCtx();
       if (!ctx) { stop(); return; }
       // Older iPhones also wanted a sound started in the gesture: one silent sample.

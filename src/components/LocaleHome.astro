@@ -6,6 +6,8 @@ import Layout from '@/layouts/Layout.astro';
 import HeaderIsland from '@/components/HeaderIsland';
 import GlobalFooterIsland from '@/components/GlobalFooterIsland';
 import HomepageIsland from '@/components/HomepageIsland';
+import FairTest from '@/components/FairTest';
+import { titleEm } from '@/lib/titleWidth';
 import { LANG_META, HOME_ALTERNATES, type ExtraLang } from '@/i18n/langs';
 import { LOCALE_PAGES } from '@/i18n/pages';
 import BandSteps from '@/components/bands/BandSteps.astro';
@@ -15,6 +17,9 @@ import BandFaq from '@/components/bands/BandFaq.astro';
 import '@/styles/workspace.css';
 // The home tool's panel (HomepageIsland imports it too; the offline workshop reads the pages' own imports).
 import '@/styles/panel.css';
+import '@/styles/home-stage.css';
+import '@/styles/result-share.css';
+import '@/styles/home-page.css';
 
 interface Props { lang: ExtraLang }
 const { lang } = Astro.props;
@@ -56,13 +61,14 @@ const FREE_TAG: Record<string, string> = {
   vi: 'Miễn phí', ar: 'مجاني', th: 'ฟรี', hi: 'मुफ़्त', uk: 'Безкоштовно', sv: 'Gratis', cs: 'Zdarma', ro: 'Gratuit',
 };
 ---
-<Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir}>
+<Layout title={p.title} description={p.description} canonical={meta.home} locale={meta.locale} jsonLd={jsonLd} hreflangLinks={HOME_ALTERNATES} dir={meta.dir} home>
   <HeaderIsland client:load lang={lang} />
 
+  <main id="main">
   <div class="stage-band">
     <div class="stage-title max-w-7xl mx-auto px-4 pt-4 pb-1 text-center">
       <h1 class="home-h1">
-        <span class="home-h1-main">{p.h1}</span>
+        <span class="home-h1-main" style={`--h1-em:${titleEm(p.h1)}`}>{p.h1}</span>
         <span class="home-free" aria-hidden="true">{FREE_TAG[lang] ?? 'Free'}</span>
         <span class="home-h1-sub">{p.sub}</span>
       </h1>
@@ -74,13 +80,16 @@ const FREE_TAG: Record<string, string> = {
     <div class="page-body">
       <BandSteps lang={lang} title={p.stepsTitle} art steps={p.steps.map(({ t, d }) => ({ title: t, text: d }))} />
 
-      <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))} />
+      <BandLinks lang={lang} title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
 
-      <BandLinks title={p.toolsTitle} links={p.tools.map(({ href, t, d }) => ({ href, title: t, desc: d }))} />
+      <BandFacts lang={lang} id="how-the-draw-works" title={p.fairTitle} lede={p.fairLede} art={["chance", "device", "check"]} items={p.fair.map(({ t, d }) => ({ title: t, text: d }))}>
+        <FairTest client:visible={{ rootMargin: "800px" }} lang={lang} slot="before" />
+      </BandFacts>
 
       <BandFaq lang={lang} title={p.faqTitle} items={p.faq} />
     </div>
   </div>
+  </main>
 
-  <GlobalFooterIsland client:idle lang={lang} />
+  <GlobalFooterIsland client:idle lang={lang} home />
 </Layout>

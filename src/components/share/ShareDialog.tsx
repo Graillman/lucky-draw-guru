@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Mail, MessageSquare, Share2, Users, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronRight, Copy, Ellipsis, Mail, MessageSquare, Share2, Users, X } from "lucide-react";
 import { BrandIcon, BRAND_COLOR, type Brand } from "@/components/share/brandIcons";
 import { shareWords } from "@/i18n/share";
+import { leanWords } from "@/i18n/leanWords";
 import { createShareLink, type ShareEntry } from "@/lib/shareLinks";
 
 // The share window of every wheel: one short link (with a preview in chat
@@ -98,6 +99,20 @@ async function copyText(text: string, input: HTMLInputElement | null): Promise<b
   }
 }
 
+/** Another way to send the wheel (its video, its code for a site…), a row at the foot of the window. */
+export interface ShareDoor {
+  id: string;
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  disabled?: boolean;
+  /** A page (opened beside this one), or what the row does. */
+  href?: string;
+  onClick?: () => void;
+}
+/** With doors, the window shows this many apps, and the rest behind "More". */
+const FEW = 4;
+
 export interface ShareDialogProps {
   open: boolean;
   onClose: () => void;
@@ -111,9 +126,11 @@ export interface ShareDialogProps {
   fallbackUrl: string;
   /** Where the page can publish to the gallery, its way to start (a confirmation first). */
   onPublish?: () => void;
+  /** The home: the other ways to send the wheel are in this window too, and the apps are fewer at first. */
+  doors?: ShareDoor[];
 }
 
-export default function ShareDialog({ open, onClose, lang, title, entries, settings, fallbackUrl, onPublish }: ShareDialogProps) {
+export default function ShareDialog({ open, onClose, lang, title, entries, settings, fallbackUrl, onPublish, doors }: ShareDialogProps) {
   const w = shareWords(lang);
   const ref = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -125,6 +142,7 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
   const [touch, setTouch] = useState(false);
   // The window is only rendered in the browser (never on the server), so storage can be read here.
   const [mode, setMode] = useState<Mode>(savedMode);
+  const [allApps, setAllApps] = useState(false);
 
   useEffect(() => {
     setCanNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
@@ -192,10 +210,13 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
     try { await navigator.share({ title: text, text, url }); } catch { /* cancelled */ }
   }, [url, text]);
 
+  const apps = targetsFor(lang, w, touch, canNative);
+  const few = !!doors && !allApps;
+
   return (
     <dialog
       ref={ref}
-      className="share-dlg"
+      className={doors ? "share-dlg is-lean" : "share-dlg"}
       aria-labelledby="share-dlg-title"
       onClose={onClose}
       // A click on the backdrop (outside the window's box) closes it.
@@ -227,8 +248,8 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
         </div>
         <p className="share-dlg-note">{failed ? w.failed : mode === "local" ? w.longHint : w.note}</p>
 
-        <ul className="share-dlg-grid">
-          {targetsFor(lang, w, touch, canNative).map((t) => (
+        <ul className={`share-dlg-grid${few ? " is-few" : ""}`}>
+          {(few ? apps.slice(0, FEW) : apps).map((t) => (
             <li key={t.id}>
               {"href" in t ? (
                 <a
@@ -250,7 +271,16 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
               )}
             </li>
           ))}
-          {canNative && touch && (
+          {/* The rest: the phone's own share sheet when it has one, else the other apps. */}
+          {few && (
+            <li>
+              <button type="button" className="share-dlg-app" onClick={canNative && touch ? native : () => setAllApps(true)} disabled={canNative && touch && !ready}>
+                <span className="share-dlg-icon"><Ellipsis aria-hidden="true" /></span>
+                <span>{leanWords(lang).more}</span>
+              </button>
+            </li>
+          )}
+          {!doors && canNative && touch && (
             <li>
               <button type="button" className="share-dlg-app" onClick={native} disabled={!ready}>
                 <span className="share-dlg-icon"><Share2 aria-hidden="true" /></span>
@@ -284,6 +314,26 @@ export default function ShareDialog({ open, onClose, lang, title, entries, setti
             <button type="button" onClick={() => chooseMode("short")}>{w.makeShort}</button>
             <span>{w.note}</span>
           </div>
+        )}
+        {doors && doors.length > 0 && (
+          <ul className="share-dlg-doors">
+            {doors.map((d) => {
+              const inside = (
+                <>
+                  <span className="pn-chip" data-act={d.id} aria-hidden="true">{d.icon}</span>
+                  <span className="share-dlg-door-text"><b>{d.label}</b><span>{d.hint}</span></span>
+                  <ChevronRight className="share-dlg-door-go" aria-hidden="true" />
+                </>
+              );
+              return (
+                <li key={d.id}>
+                  {d.href
+                    ? <a className="share-dlg-door" data-act={d.id} href={d.href} target="_blank" rel="noopener">{inside}</a>
+                    : <button type="button" className="share-dlg-door" data-act={d.id} onClick={d.onClick} disabled={d.disabled}>{inside}</button>}
+                </li>
+              );
+            })}
+          </ul>
         )}
         {onPublish && (
           <div className="share-dlg-long">
