@@ -23,10 +23,17 @@ const FORMULA = /^'*[=+\-@\t\r]/;
 
 const cell = (s: string) => `"${(FORMULA.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
 
-/** The text of the file: the list as it stands, with its chances when `weighted`. */
+/**
+ * The text of the file: the list as it stands, with its chances when
+ * `weighted`. The chances are written as the page shows them, in percent
+ * (37.5 for 37,5 %), so that the column reads the same in a spreadsheet.
+ */
 export function wheelFileText(list: WheelFileEntry[], weighted: boolean): string {
+  const weight = (e: WheelFileEntry) => (Number.isFinite(e.weight) && e.weight >= 0 ? e.weight : 1);
+  const total = list.reduce((sum, e) => sum + weight(e), 0);
+  const share = (e: WheelFileEntry) => Number((total > 0 ? (weight(e) / total) * 100 : weight(e)).toFixed(6));
   const rows = weighted
-    ? [`${cell(WHEEL_FILE_HEAD)},${cell(WEIGHT_HEAD)}`, ...list.map((e) => `${cell(e.pseudo)},${Number.isFinite(e.weight) && e.weight >= 0 ? e.weight : 1}`)]
+    ? [`${cell(WHEEL_FILE_HEAD)},${cell(WEIGHT_HEAD)}`, ...list.map((e) => `${cell(e.pseudo)},${share(e)}`)]
     : [cell(WHEEL_FILE_HEAD), ...list.map((e) => cell(e.pseudo))];
   // The mark at the start tells a spreadsheet the accents are UTF-8.
   return `\uFEFF${rows.join("\r\n")}\r\n`;
