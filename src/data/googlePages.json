@@ -7,7 +7,7 @@
     "total: how many pages the site has, listed by Google or not. One more, or one fewer, and the build stops: the site gets better by improving the pages it has, not by adding some (the owner's rule, 1 January 2027). The number changes only with his written agreement, in the same commit as the page."
   ],
   "recheck": "2026-12-26",
-  "total": 269,
+  "total": 270,
   "pages": {
     "tools in English": [
       "/",
