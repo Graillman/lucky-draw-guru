@@ -254,6 +254,36 @@ const entriesOf = (names: readonly string[]): ParticipantEntry[] => names.map((p
 
 /** What the visitor made besides the first list, kept on this device as that list is: the title, the other wheels. */
 const TITLE_KEY = "rwp:title:home";
+// The results of the home come back after a reload, like its list and its
+// title: kept in the browser only, and gone with "Clear".
+const RESULTS_KEY = "rwp:results:home";
+/** What is written at most: the newest draws, within a size a browser always takes. */
+const RESULTS_SAVED = 200;
+const RESULTS_ROOM = 200_000;
+type Drawn = { names: string[]; at: number; color?: string };
+const resultsText = (history: Drawn[], count: number): string | null => {
+  if (history.length === 0) return null;
+  let kept = history.slice(0, RESULTS_SAVED);
+  let text = JSON.stringify({ n: count, h: kept });
+  // (a draw of ten thousand winners is long: older draws give way first)
+  while (text.length > RESULTS_ROOM && kept.length > 1) {
+    kept = kept.slice(0, Math.ceil(kept.length / 2));
+    text = JSON.stringify({ n: count, h: kept });
+  }
+  return text.length > RESULTS_ROOM ? null : text;
+};
+const readResults = (): { history: Drawn[]; count: number } | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(RESULTS_KEY) ?? "null") as { n?: unknown; h?: unknown } | null;
+    if (!v || !Array.isArray(v.h)) return null;
+    const history = (v.h as Drawn[]).filter((d) => !!d && Array.isArray(d.names) && d.names.length > 0 && d.names.every((n) => typeof n === "string")
+      && typeof d.at === "number" && Number.isFinite(d.at) && (d.color === undefined || typeof d.color === "string")).slice(0, RESULTS_SAVED)
+      .map((d) => (d.color === undefined ? { names: d.names, at: d.at } : { names: d.names, at: d.at, color: d.color }));
+    if (history.length === 0) return null;
+    const n = typeof v.n === "number" && Number.isFinite(v.n) ? Math.floor(v.n) : 0;
+    return { history, count: Math.max(n, history.length) };
+  } catch { return null; }
+};
 const WHEELS_KEY = "rwp:wheels:home";
 const keepOnDevice = (key: string, value: string | null) => {
   try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private mode, storage full */ }
@@ -328,12 +358,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [showConfetti, setShowConfetti] = useState(false);
   const [winners, setWinners] = useState<string[]>([]);
   const [drawTitle, setDrawTitle] = useState("");
-  // The draws of the visit, newest first (the last 20): who won, when, the paint of the slice.
-  const [history, setHistory] = useState<{ names: string[]; at: number; color?: string }[]>([]);
+  // The draws, newest first: who won, when, the paint of the slice. On the
+  // home they come back after a reload (RESULTS_KEY).
+  const [history, setHistory] = useState<Drawn[]>([]);
   const winnerHistory = useMemo(() => history.map((h) => h.names), [history]);
   const [resultsCopied, setResultsCopied] = useState(false);
-  // Number of draws since the visit began (or since the results were
-  // cleared): the history keeps only the last 20, the count goes on.
+  // Number of draws since the results were last cleared: the history keeps
+  // only the newest, the count goes on.
   const [drawCount, setDrawCount] = useState(0);
   const [hasInitialized, setHasInitialized] = useState(false);
   // A shared wheel is on its way (its list, its title, its look).
@@ -470,6 +501,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   useEffect(() => {
     if (!isLoaded || hasInitialized) return;
     setHasInitialized(true);
+    // The results are this device's own log: they come back whatever list the
+    // page opens with (its own, or a wheel received by a link).
+    if (!elimination) {
+      const kept = readResults();
+      if (kept) { setHistory(kept.history); setDrawCount(kept.count); }
+    }
 
     // The page's own example names, for whoever has no list yet.
     const giveExample = () => { setParticipants(defaultNames); setGiven(defaultNames.map((p) => p.pseudo)); };
@@ -562,6 +599,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   }, [isLoaded, hasInitialized]);
   // Kept on this device, as the first list is (hooks/useLocalStorageParticipants).
   useEffect(() => { if (hasInitialized && !elimination) keepOnDevice(TITLE_KEY, drawTitle.trim() || null); }, [drawTitle, hasInitialized, elimination]);
+  useEffect(() => { if (hasInitialized && !elimination) keepOnDevice(RESULTS_KEY, resultsText(history, drawCount)); }, [history, drawCount, hasInitialized, elimination]);
   useEffect(() => {
     if (!hasInitialized || elimination) return;
     keepOnDevice(WHEELS_KEY, extraWheels.length > 0 ? JSON.stringify(extraWheels.map((w) => w.participants.map((p) => p.pseudo))) : null);
