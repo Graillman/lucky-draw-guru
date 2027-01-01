@@ -200,7 +200,7 @@ function analyse(p) {
   p.title = titles[0] ? clean(titles[0].children.map((c) => c.text).join('')) : '';
   const descs = all(head, (n) => n.name === 'meta' && (n.attrs.name || '').toLowerCase() === 'description');
   p.description = descs[0] ? clean(descs[0].attrs.content || '') : '';
-  const robots = all(head, (n) => n.name === 'meta' && (n.attrs.name || '').toLowerCase() === 'robots').map((n) => n.attrs.content || '').join(',');
+  const robots = all(head, (n) => n.name === 'meta' && /^(robots|googlebot)$/i.test(n.attrs.name || '')).map((n) => n.attrs.content || '').join(',');
   p.noindex = /noindex/i.test(robots);
   p.refresh = all(head, (n) => n.name === 'meta' && /refresh/i.test(n.attrs['http-equiv'] || '')).length > 0;
   const canon = all(doc, (n) => n.name === 'link' && /(^|\s)canonical(\s|$)/i.test(n.attrs.rel || '') && inHead(n));

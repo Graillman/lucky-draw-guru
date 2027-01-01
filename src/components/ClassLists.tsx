@@ -602,8 +602,9 @@ export function useClassLists({ enabled, lang, names, setNames, isExample, busy,
           </button>
         </>
       ) : (
-        <button type="button" role="menuitem" className="cl-mi" data-cl="save" onClick={() => startForm("save")}>
-          <Plus aria-hidden="true" /><span className="cl-mi-text"><b>{w.saveAs}</b><small>{w.saveAsHint}</small></span>
+        // (the page's example is nobody's list: from it, the choice says what it does, a new class)
+        <button type="button" role="menuitem" className="cl-mi" data-cl={isExample ? "new" : "save"} onClick={() => startForm(isExample ? "new" : "save")}>
+          <Plus aria-hidden="true" /><span className="cl-mi-text"><b>{isExample ? w.newClass : w.saveAs}</b><small>{w.saveAsHint}</small></span>
         </button>
       )}
       <div className="cl-mi-sep" role="separator" />
