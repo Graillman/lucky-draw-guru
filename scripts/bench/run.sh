@@ -5,7 +5,7 @@ TOOLS="${TOOLS:-/opt/npm-tools/node_modules}"
 cd "$BENCH" || exit 1
 sh build.sh > /dev/null || exit 1
 bad=0
-for t in t1 t2 t4 t5 t6 t7; do
+for t in t1 t2 t4 t5 t6 t7 t8; do
   out="$(node "$t.mjs" 2>&1)"
   ok=$(printf '%s\n' "$out" | grep -c '^OK')
   ko=$(printf '%s\n' "$out" | grep -c '^ECHEC')
