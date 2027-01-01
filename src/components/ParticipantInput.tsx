@@ -138,6 +138,8 @@ const pastedLines = (raw: string, kept = false): string => {
  * weight the file gives, or else the one the name had in the list.
  */
 export function listFromImport(entries: ImportedEntry[], current: ParticipantEntry[], everyLine = false): ParticipantEntry[] {
+  // A wheel saved from this site comes back with the chances it was saved with.
+  const own = entries.some((e) => e.own);
   const seen = new Set<string>();
   const list: ParticipantEntry[] = [];
   for (const entry of entries) {
@@ -146,7 +148,7 @@ export function listFromImport(entries: ImportedEntry[], current: ParticipantEnt
     if (!pseudo || (!everyLine && seen.has(pseudo))) continue;
     seen.add(pseudo);
     const existing = current.find(p => p.pseudo === pseudo);
-    list.push({ pseudo, weight: entry.weight !== 1 ? entry.weight : existing?.weight ?? 1 });
+    list.push({ pseudo, weight: entry.weight !== 1 || own ? entry.weight : existing?.weight ?? 1 });
   }
   return list;
 }
@@ -658,11 +660,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     if (disabled) return 0;
     const parsed = listFromImport(entries, participants, everyLine);
     if (parsed.length > 0) {
-      emit(parsed, swapped);
-      setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
+      // A wheel saved with chances that differ comes back with them, shown.
+      if (onChances && entries.some((e) => e.own) && parsed.some((p) => p.weight !== parsed[0].weight)) takeChances(parsed);
+      else {
+        emit(parsed, swapped);
+        setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
+      }
     }
     return parsed.length;
-  }, [participants, emit, disabled, swapped, everyLine]);
+  }, [participants, emit, disabled, swapped, everyLine, onChances, takeChances]);
 
   importRef.current = handleFileImport;
 

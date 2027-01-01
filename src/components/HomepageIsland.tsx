@@ -50,6 +50,7 @@ import { leanWords } from "@/i18n/leanWords";
 import { guideWords } from "@/i18n/guideWords";
 import { videoWords } from "@/i18n/video";
 import { type SavedList, keepList, listName, readLists, writeLists } from "@/lib/recentLists";
+import { wheelFileName, wheelFileText } from "@/lib/wheelFile";
 import { sharedIdFromLocation, loadSharedWheel, leaveSharedAddress, settingOf } from "@/lib/shareLinks";
 import { cryptoRandom, cryptoRandomInts, cryptoWeightedPicks } from "@/lib/cryptoRandom";
 import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
@@ -191,6 +192,9 @@ const isExampleNames = (list: ParticipantEntry[]) => EXAMPLE_KEYS.has(list.map((
 /** (the same names with chances of their own are someone's work: kept) */
 const isUntouchedExample = (list: ParticipantEntry[]) => isExampleNames(list) && list.every((p) => p.weight === list[0].weight);
 /** The list is these names, in this order. */
+// "Save" (the list as a file), in the languages that have the word; the
+// same words as the class lists (i18n/classWords).
+const SAVE_WORD: Record<string, string> = { en: "Save", fr: "Enregistrer", es: "Guardar", pt: "Salvar", de: "Speichern", it: "Salva" };
 const sameNames = (list: ParticipantEntry[], names: readonly string[]) => list.length === names.length && list.every((p, k) => p.pseudo === names[k]);
 for (const u of Object.values(EXTRA_UI)) EXAMPLE_KEYS.add(u.names.join('|'));
 
@@ -599,6 +603,21 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setResultsCopied(true);
       window.setTimeout(() => setResultsCopied(false), 1800);
     }).catch(() => {});
+  };
+  // The list as a file (lib/wheelFile): "Import" opens it again entry for
+  // entry, with its chances when they differ.
+  const saveWord = SAVE_WORD[language];
+  const saveWheelFile = () => {
+    const list = activePanelParticipants.map((p) => ({ pseudo: p.pseudo, weight: p.weight }));
+    const text = wheelFileText(list, weighted && list.some((e) => e.weight !== list[0].weight));
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = wheelFileName(drawTitle);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   const downloadResults = () => {
     const csv = resultsCsv(winnerHistory, drawCount, language, ui.locale);
@@ -2008,6 +2027,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       {sortedAZ ? <ArrowDownZA aria-hidden="true" /> : <ArrowDownAZ aria-hidden="true" />}
                       <span>{pw.sort}</span>
                     </button>
+                    {saveWord && (
+                      <button type="button" className="pn-tool" data-tone="cobalt" data-act="save-file" onClick={saveWheelFile} disabled={activePanelParticipants.length < 2} title={`${saveWord} (.csv)`}>
+                        <Download aria-hidden="true" />
+                        <span>{saveWord}</span>
+                      </button>
+                    )}
                     {exampleChips}
                     {lists.length > 0 && totalWheels === 1 && (
                       <button type="button" className="pn-tool is-danger" disabled={busy} onClick={forgetLists}>

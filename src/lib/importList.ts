@@ -7,7 +7,10 @@
 // things: a name, an email, a number of tickets…) gives one entry per row:
 // the name column, and the weight column when there is one.
 
-export interface ImportedEntry { pseudo: string; weight: number }
+import { readWheelText } from "@/lib/wheelFile";
+
+/** `own`: the entry comes from a wheel this site saved (lib/wheelFile): it is taken as written, its weight included. */
+export interface ImportedEntry { pseudo: string; weight: number; own?: boolean }
 
 const MAX_ENTRIES = 1000;
 const MAX_NAME = 60;
@@ -379,5 +382,9 @@ export async function readListFile(file: File): Promise<ImportedEntry[]> {
   const isXlsx = /\.xlsx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   if (isXlsx || isZip) return tableToEntries(await readXlsx(data));
   const text = decodeText(bytes);
-  return text === null ? [] : parseListText(text);
+  if (text === null) return [];
+  // A wheel saved from the home (lib/wheelFile) is read as it was written.
+  const own = readWheelText(text, parseDelimited);
+  if (own) return own.map((e) => ({ ...e, own: true }));
+  return parseListText(text);
 }
