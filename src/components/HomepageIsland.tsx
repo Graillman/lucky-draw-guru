@@ -307,10 +307,12 @@ const sharedWheels = (extra: ExtraWheel[]): Record<string, unknown> => {
   return new TextEncoder().encode(JSON.stringify(x)).length <= 3000 ? { x } : {};
 };
 
-/** The lists as they stood before a change: what "Undo" puts back. `rest`: the other settings, when they all changed at once. */
+/** The lists as they stood before a change: what "Undo" puts back. `rest`: the other settings, when they all changed at once.
+ *  `results`: the results as they stood before "Clear results", which changes nothing else. */
 interface Kept {
   participants: ParticipantEntry[]; given: Given; extraWheels: ExtraWheel[]; activeWheel: number; weightedOn: boolean;
   rest?: { title: string; anim: AnimChoice; multiplierIdx: number; balls: number; look: CustomizeConfig; image: string | null; elimOn: boolean; elimOut: DrawnOut[] };
+  results?: { history: Drawn[]; count: number };
 }
 
 const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean }) => {
@@ -426,7 +428,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const busyRef = useRef(busy);
   busyRef.current = busy;
   // (written further down, read by what comes before: what was done, the way back)
-  const rememberRef = useRef<(did: Done) => void>(() => {});
+  const rememberRef = useRef<(did: Done, everything?: boolean, results?: Kept["results"]) => void>(() => {});
   const forgetRef = useRef<() => void>(() => {});
   const settledRef = useRef<() => void>(() => {});
   const missingRef = useRef<(wheel: number) => void>(() => {});
@@ -668,7 +670,13 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
-  const clearResults = () => { setHistory([]); setDrawCount(0); };
+  // The results stay on this device from one visit to the next: cleared by a slip of the finger,
+  // they come back with the same "Undo" as a name taken off, until the next change or spin.
+  const clearResults = () => {
+    if (history.length > 0) rememberRef.current({ say: rw.cleared }, false, { history, count: drawCount });
+    setHistory([]);
+    setDrawCount(0);
+  };
   // The panel's views: the list; the results, from the first one on (an empty
   // "Results" tab would be one more thing to read); the options.
   const [panelView, setPanelView] = useState<PanelView>("list");
@@ -1296,11 +1304,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [remark, setRemark] = useState<string | null>(null);
   // (once pressed, the line goes: it does not offer to undo what came before. Ctrl+Z does, step by step.)
   const [undone, setUndone] = useState(false);
-  const remember = (did: Done, everything = false) => {
+  const remember = (did: Done, everything = false, results?: Kept["results"]) => {
     // (a name taken off, then a title written: Undo brings the name back and leaves the title)
     const was: Kept = {
       participants, given, extraWheels, activeWheel, weightedOn,
       ...(everything ? { rest: { title: drawTitle, anim, multiplierIdx, balls: rouletteWinners, look: customizeConfig, image: wheelBgImage, elimOn, elimOut } } : {}),
+      ...(results ? { results } : {}),
     };
     setRemark(null);
     setUndone(false);
@@ -1319,6 +1328,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     setRemark(null);
     setUndone(true);
     setPast(past.slice(0, -1));
+    // (the results cleared: they come back, and nothing else has moved)
+    if (was.results) { setHistory(was.results.history); setDrawCount(was.results.count); return; }
     chancesFrom.current = "visitor";
     setParticipants(was.participants);
     setGiven(wanted && was.activeWheel === 0 ? null : was.given);

@@ -46,8 +46,12 @@ export const BAND_WORDS: Record<string, BandWords> = {
 /** The questions shown before "All questions": the six people ask most (the page lists them first). */
 export const FAQ_VISIBLE = 6;
 
+// One spelling per address, the same as layouts/Layout.astro: while the site is built, the
+// address of a page ends in ".html" (build.format is "file"), and "/x.html" is the page "/x".
+// Without this, no page was known by its address and every one of them got the English words.
 const clean = (href: string): string => {
   let p = href.replace(/^https?:\/\/(www\.)?realwheelpicker\.com/, '').replace(/[?#].*$/, '');
+  p = p.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '');
   if (p.length > 1) p = p.replace(/\/+$/, '');
   return p || '/';
 };
@@ -86,10 +90,32 @@ for (const [lang, map] of Object.entries(LOCAL_PATHS)) {
   }
 }
 
+// The pages none of the tables above knows: a second page of a tool in a language, a page of
+// text. (scripts/check-page-words.mjs stops the build when a page is missing here.)
+const OTHER_PAGES: Record<string, string[]> = {
+  fr: ['/comment-faire-un-tirage-au-sort', '/mentions-legales', '/tirage-aleatoire'],
+  es: ['/generador-de-nombres'],
+  tr: ['/sans-carki'],
+  pl: ['/losowanie-online'],
+  nl: ['/rad-van-fortuin'],
+  zh: ['/zhuanpan'],
+};
+for (const [lang, paths] of Object.entries(OTHER_PAGES)) {
+  for (const path of paths) if (!PATH_LANG.has(clean(path))) PATH_LANG.set(clean(path), lang);
+}
+
+// Held as it is: nothing changes on this page without its owner's word (it is the page
+// Google ranks first), and he has not given it for these words yet. It keeps the ones it
+// had while no address was known: the English ones. To release it, empty this list and the
+// same one in scripts/check-page-words.mjs.
+const HELD_PAGES = new Set(['/tirage-au-sort-pondere']);
+
 /** The language of the page: the one it says, else the one of its address, else English. */
 export function bandLang(lang?: string, url?: URL): string {
   if (lang && BAND_WORDS[lang]) return lang;
-  const fromPath = url ? PATH_LANG.get(clean(url.pathname)) : undefined;
+  const path = url ? clean(url.pathname) : undefined;
+  if (path && HELD_PAGES.has(path)) return 'en';
+  const fromPath = path ? PATH_LANG.get(path) : undefined;
   return fromPath && BAND_WORDS[fromPath] ? fromPath : 'en';
 }
 
