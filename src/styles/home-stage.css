@@ -701,6 +701,11 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
   .home-float .btn-launch:not(.is-skip):active:not(:disabled) { box-shadow: 0 1px 0 #b9851a, 0 10px 24px -6px rgb(0 0 0 / 0.5); }
   /* (while something is written, the keyboard has the room of the button) */
   .home-float[data-writing] > .home-float-go { display: none; }
+  /* The small "Cookies" tab of a cookie message left unanswered holds the same corner: it lay
+     over the first word of the line ("[Cookies] cleared. Undo") and over the button's edge.
+     What was asked for comes first; the tab is back as soon as the foot is free, and the link
+     in the footer opens the message at any time. */
+  body:has(.home-float > .pn-toast, .home-float:not([data-writing]) > .home-float-go) .consent-chip { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-float { animation: cz-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) both; }
