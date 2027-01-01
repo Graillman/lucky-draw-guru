@@ -56,7 +56,7 @@ import { EMBED_MAX_ENTRIES, embedQuery, isEmbedLang } from "@/lib/embedWheel";
 import { toast } from "sonner";
 import { Toaster } from "sonner";
 import { EXTRA_UI } from "@/i18n/extra";
-import { type DrawnOut, isDrawnOut, takeOut, putBack, namesOut } from "@/lib/drawnOut";
+import { type DrawnOut, isDrawnOut, takeOut, takeOutLine, withoutLines, putBack, namesOut } from "@/lib/drawnOut";
 import type { ElimUi } from "@/i18n/types";
 
 // Interface strings that used to be hard-coded (some in French on every
@@ -157,6 +157,8 @@ const NEXT_SPIN_S = 4.5;
 const NEW_DRAW_MS = 120_000;
 /** The wheel has stopped: its winner is read on it before the ticket comes over it. */
 const TICKET_BEAT_MS = 480;
+/** How many results the panel keeps, and its file with them (there were twenty: a class of thirty lost its first ten). */
+const RESULTS_KEPT = 1000;
 /** A press on Skip this soon after the spin began is the second click of a double click on the launch button: ignored. */
 const SKIP_GUARD_MS = 700;
 /** The section under the tool that explains the draw (an id on the page's band), where the home has no method page in its language. */
@@ -407,7 +409,12 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
 
   // Multi-wheel winner collection: wait for ALL wheels to finish
   const pendingWinnersRef = useRef<Map<number, string[]>>(new Map());
-  const [winnersForRemoval, setWinnersForRemoval] = useState<Array<{name: string, wheelIdx: number}>>([]);
+  // The line each wheel stopped on (a name may be written on several: the one drawn is the one that leaves).
+  const pendingLineRef = useRef<Map<number, number>>(new Map());
+  const [winnersForRemoval, setWinnersForRemoval] = useState<Array<{name: string, wheelIdx: number, at?: number}>>([]);
+  // Every line of the list is an entry (see ParticipantInput, everyLine). The pages of the
+  // elimination wheel say that a name written twice counts once, and keep that rule.
+  const everyLine = !elimination;
 
   // ── Elimination mode (one wheel): each name drawn leaves the wheel, the
   // last one left wins. `elimOut` holds the names out, in the order they
@@ -775,6 +782,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const elim = elimOn && totalWheels === 1;
   const elimNames = useMemo(() => namesOut(participants, elimOut), [participants, elimOut]);
   const outCount = elimNames.length;
+  // What "Put back" brings back: the names out, and the lines that left while their name stayed.
+  const backCount = outCount + elimOut.filter(e => e.twin && participants.some(p => p.pseudo === e.pseudo)).length;
   // The run is over: one name left (on one line or several), the others out.
   const elimDone = elim && outCount > 0 && participants.length > 0 && participants.every(p => p.pseudo === participants[0].pseudo);
   // A new list (a file, names typed over the old ones): the names out of the
@@ -911,6 +920,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   const [winStop, setWinStop] = useState<CardWheel | undefined>();
   const handleWheelComplete = useCallback((idx: number) => (selectedWinners: string[], color?: string, stop?: CardWheel) => {
     pendingWinnersRef.current.set(idx, [selectedWinners[0]]);
+    if (stop) pendingLineRef.current.set(idx, stop.index); else pendingLineRef.current.delete(idx);
     if (idx === 0 || !winColorRef.current) winColorRef.current = color;
     if (idx === 0) winStopRef.current = stop;
     setWheelIsSpinning(prev => {
@@ -922,6 +932,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   // The roulette hands over every winner at once, in the order the balls fell.
   const handleRouletteComplete = useCallback((selectedWinners: string[], color?: string, stop?: CardWheel) => {
     pendingWinnersRef.current.set(0, selectedWinners);
+    pendingLineRef.current.delete(0);
     winColorRef.current = color;
     winStopRef.current = stop;
     setWheelIsSpinning(prev => {
@@ -949,8 +960,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     const stop = winStopRef.current;
     winColorRef.current = undefined;
     winStopRef.current = undefined;
-    const removal = entries.flatMap(([idx, names]) => names.map(name => ({ wheelIdx: idx, name })));
+    const lines = new Map(pendingLineRef.current);
+    // (the first name of a wheel is the one under its pointer: its line is known)
+    const removal = entries.flatMap(([idx, names]) => names.map((name, k) => ({ wheelIdx: idx, name, at: k === 0 ? lines.get(idx) : undefined })));
     pendingWinnersRef.current.clear();
+    pendingLineRef.current.clear();
 
     // Elimination mode: the name drawn leaves the list. With one name left,
     // that name wins and the ticket shows the ranking. (Names are counted,
@@ -958,7 +972,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
     // that only repeats one name has nobody to eliminate.)
     const here = new Set(participants.map(p => p.pseudo));
     const leaving = elimOn && totalWheels === 1 && allWinners.length === 1 && here.size >= 2;
-    const survivor = leaving && here.size === 2 ? participants.find(p => p.pseudo !== allWinners[0])?.pseudo : undefined;
+    // Where every line is an entry, the line drawn leaves and the others of that name stay:
+    // nobody is out yet (one ticket of seven, one of two pupils of that name).
+    const lineOnly = leaving && everyLine && participants.filter(p => p.pseudo === allWinners[0]).length > 1;
+    const survivor = leaving && !lineOnly && here.size === 2 ? participants.find(p => p.pseudo !== allWinners[0])?.pseudo : undefined;
     const said = survivor ?? allWinners.join(", ");
     // (the names of this draw: the next one with the same list is one of a series)
     const drawnFrom = new Set(entries.flatMap(([idx]) => wheelEntries(idx).map(p => p.pseudo)));
@@ -974,10 +991,11 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       lastDrawRef.current = { names: drawnFrom, at: Date.now() };
       if (leaving) {
         const name = allWinners[0];
-        const { next, taken } = takeOut(participants, [name]);
+        const { next, taken } = everyLine ? takeOutLine(participants, name, lines.get(0)) : takeOut(participants, [name]);
         // A name typed back in the list was no longer out (it may be the one that leaves now).
-        const out = [...elimOut.filter(e => !here.has(e.pseudo)), ...taken];
-        const left = here.size - 1;
+        // (A line that left while others of its name stayed is still out.)
+        const out = [...elimOut.filter(e => e.twin || !here.has(e.pseudo)), ...taken];
+        const left = lineOnly ? here.size : here.size - 1;
         setElimOut(out);
         setParticipants(next);
         setElimTicket({ out: name, left, ranking: survivor ? [survivor, ...namesOut(next, out).reverse()] : null });
@@ -990,7 +1008,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
       setWinners(survivor ? [survivor] : allWinners);
       setWinnersForRemoval(leaving ? [] : removal);
       setSpinCount(increment());
-      setHistory(prev => [{ names: allWinners, at: at.getTime(), color: sliceColor }, ...prev].slice(0, 20));
+      setHistory(prev => [{ names: allWinners, at: at.getTime(), color: sliceColor }, ...prev].slice(0, RESULTS_KEPT));
       setDrawCount(n => n + 1);
       setDrawStamp({ at, entries: among });
       if (customizeConfig.speakWinner) speakName(said, language);
@@ -1135,22 +1153,29 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   }, [closeTicket, focusLaunch]);
 
   const handleRemoveFromModal = useCallback(() => {
-    winnersForRemoval.forEach(({ name, wheelIdx }) => {
-      if (wheelIdx === 0) {
-        setParticipants(prev => prev.filter(p => p.pseudo !== name));
-      } else {
-        const eIdx = wheelIdx - 1;
-        setExtraWheels(prev => {
-          const next = [...prev];
-          if (next[eIdx]) next[eIdx] = { participants: next[eIdx].participants.filter(p => p.pseudo !== name) };
-          return next;
-        });
-      }
-    });
+    // What the ticket takes off comes back with one press, like any other change: said at
+    // the foot of the list, and still there after the spin that starts with it.
+    if (winnersForRemoval.length > 0) {
+      rememberRef.current({ say: winnersForRemoval.length === 1 ? gw.removed(winnersForRemoval[0].name) : gw.removedN(winnersForRemoval.length), lasting: true });
+    }
+    // One line per name drawn (the line the wheel stopped on); on the pages where a name
+    // counts once, every line of that name, as before.
+    const without = (list: ParticipantEntry[], wheelIdx: number) => {
+      const gone = winnersForRemoval.filter((w) => w.wheelIdx === wheelIdx);
+      if (gone.length === 0) return list;
+      return everyLine ? withoutLines(list, gone) : list.filter(p => !gone.some((w) => w.name === p.pseudo));
+    };
+    setParticipants(prev => without(prev, 0));
+    if (winnersForRemoval.some((w) => w.wheelIdx > 0)) {
+      setExtraWheels(prev => prev.map((w, i) => {
+        const participants = without(w.participants, i + 1);
+        return participants === w.participants ? w : { participants };
+      }));
+    }
     setShowWinnerModal(false);
     setWinners([]);
     setWinnersForRemoval([]);
-  }, [winnersForRemoval, setParticipants]);
+  }, [winnersForRemoval, setParticipants, everyLine, gw]);
 
   // Elimination mode: the names out come back to their place in the list.
   const restoreElim = useCallback(() => {
@@ -1312,7 +1337,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   }, [floating]);
   // A spin starts: the list is as the visitor wants it.
   settledRef.current = () => {
-    forget();
+    // (what the ticket just took off stays offered through this spin: it started with it)
+    const last = past[past.length - 1];
+    if (last?.lasting) { setRemark(null); setPast([{ ...last, lasting: false }]); }
+    else forget();
     if (given && participants.some((p) => !given.includes(p.pseudo))) setGiven(null);
     if (extraWheels.some((w) => w.given && w.participants.some((p) => !w.given!.includes(p.pseudo)))) {
       setExtraWheels(extraWheels.map((w) => (w.given && w.participants.some((p) => !w.given!.includes(p.pseudo)) ? { ...w, given: null } : w)));
@@ -1689,6 +1717,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                     displaySize={totalWheels > 1 ? "var(--wheel-w)" : undefined}
                     spinDuration={spinSeconds}
                     drive="friction"
+                    fineNames
                     clickToSpinLabel={t.clickToSpin}
                     clickToSpinSub={t.clickToSpinSub}
                     // (the keys spin every wheel: said on none of them when there are several)
@@ -2026,6 +2055,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                 disabled={busy}
                 // "Alice 30 %": her slice takes 30 % of the wheel (one wheel).
                 onChances={totalWheels === 1 ? takeChances : undefined}
+                everyLine={everyLine}
                 paint={paint}
                 count={fmtCount((written ?? activePanelParticipants).length)}
                 labelEnd={
@@ -2033,7 +2063,7 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                   <ImportListButton
                     onImport={(entries) => {
                       if (busyRef.current) return;
-                      const list = listFromImport(entries, activePanelParticipants);
+                      const list = listFromImport(entries, activePanelParticipants, everyLine);
                       if (list.length === 0) return;
                       // (a file with a column of tickets or percentages: they are the chances)
                       if (totalWheels === 1 && list.some((p) => p.weight !== list[0].weight)) takeChances(list);
@@ -2105,10 +2135,10 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
                       />
                     </label>
                   )}
-                  {outCount > 0 && (
+                  {backCount > 0 && (
                     <button type="button" className="pn-link" onClick={restoreElim} disabled={busy}>
                       <RotateCcw aria-hidden="true" />
-                      {el.restore(outCount)}
+                      {el.restore(backCount)}
                     </button>
                   )}
                 </div>

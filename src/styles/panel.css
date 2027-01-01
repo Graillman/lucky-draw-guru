@@ -202,6 +202,12 @@
 }
 .pn-label { flex: 1 1 0; min-width: 0; font-size: 0.875rem; font-weight: 400; line-height: 1.125rem; text-wrap: balance; color: hsl(var(--muted-foreground)); }
 .pn-label b { font-weight: 700; color: hsl(var(--foreground)); }
+/* how a name is changed, in the words of the hand that does it: a finger taps (ParticipantInput) */
+.pn-label > .by-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .pn-label > .by-mouse { display: none; }
+  .pn-label > .by-touch { display: inline; }
+}
 .pn-label-row .import-list { position: relative; flex: none; margin-inline: auto -0.5rem; }
 .pn-import {
   display: inline-flex;

@@ -45,9 +45,11 @@ export function readChances(text: string, pasted = false): ChanceReading | null 
     if (new Set(read.map((r) => r.pseudo.toLowerCase())).size < read.length) return null;
     const sum = given.reduce((s, r) => s + (r.share ?? 0), 0);
     const others = read.length - given.length;
-    if (others > 0 && sum >= 100) return null;
-    // names without a share split what is left between them
-    const rest = others > 0 ? (100 - sum) / others : 0;
+    // names without a share split what is left between them. When nothing is left (the
+    // shares given make 100 already, or more), each starts at the average of those given,
+    // as a name added to a weighted list does: the list is not read by itself then
+    // (`sure` is false), the panel offers it, and the sliders show what each share becomes.
+    const rest = others === 0 ? 0 : sum < 100 ? (100 - sum) / others : sum / given.length;
     return {
       entries: read.map((r) => ({ pseudo: r.pseudo, weight: r.share ?? rest })),
       sure: others === 0 && Math.abs(sum - 100) <= 1,

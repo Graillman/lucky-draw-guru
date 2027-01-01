@@ -106,17 +106,44 @@ const IS_LIST = /\S\s*[\n,;]\s*\S/;
 // The names in the box, in order, each once.
 const namesIn = (text: string): string[] => [...new Set(text.split(SEPARATORS).map(l => l.trim()).filter(l => l.length > 0))];
 
+/** "Click a name to change it" (i18n/guideWords), for a screen that is touched. */
+const TAP_TO_CHANGE: Record<string, string> = {
+  en: "Tap a name to change it",
+  fr: "Appuyez sur un nom pour le changer",
+};
+
+// ── Every line is an entry (the home tool) ──
+// What is written is what is drawn: a name on seven lines has seven slices (a raffle where
+// tickets are lines, two pupils with the same first name), and a line is kept whole, its
+// comma too ("Dupont, Marie" is one pupil). Names separated by commas are split only where
+// a list arrives on a single line: a paste, the line that adds names.
+/** The lines of a text that hold something, as written. */
+const wholeLines = (text: string): string[] => text.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+/** Whether a name holds what separates two names elsewhere. */
+const HAS_SEPARATOR = /[,;]/;
+/**
+ * A pasted list as the lines of the field. Several lines: as they are. A single one
+ * ("Ann, Bob; Cy"): a name per line, unless `kept` (the list it joins is written
+ * "Surname, First name": this line is one more of them).
+ */
+const pastedLines = (raw: string, kept = false): string => {
+  const lines = wholeLines(raw.replace(/\r/g, "\n"));
+  if (lines.length !== 1 || kept) return lines.join("\n");
+  return lines[0].split(SEPARATORS).map(l => l.trim()).filter(l => l.length > 0).join("\n");
+};
+
 /**
  * A file's entries as the list of a box: one entry per row ("Smith, John"
  * stays one name: the box would split it at the comma), each name once, the
  * weight the file gives, or else the one the name had in the list.
  */
-export function listFromImport(entries: ImportedEntry[], current: ParticipantEntry[]): ParticipantEntry[] {
+export function listFromImport(entries: ImportedEntry[], current: ParticipantEntry[], everyLine = false): ParticipantEntry[] {
   const seen = new Set<string>();
   const list: ParticipantEntry[] = [];
   for (const entry of entries) {
-    const pseudo = entry.pseudo.replace(/\s*[,;]\s*/g, ' ');
-    if (!pseudo || seen.has(pseudo)) continue;
+    // (every line an entry: the row as written, as often as the file has it)
+    const pseudo = everyLine ? entry.pseudo.replace(/\s*[\r\n]+\s*/g, ' ').trim() : entry.pseudo.replace(/\s*[,;]\s*/g, ' ');
+    if (!pseudo || (!everyLine && seen.has(pseudo))) continue;
     seen.add(pseudo);
     const existing = current.find(p => p.pseudo === pseudo);
     list.push({ pseudo, weight: entry.weight !== 1 ? entry.weight : existing?.weight ?? 1 });
@@ -125,7 +152,7 @@ export function listFromImport(entries: ImportedEntry[], current: ParticipantEnt
 }
 
 /** A change of the list worth a word and a way back. `typing`: it came from the keyboard, and the visitor goes on writing. */
-export interface Done { say: string; typing?: boolean }
+export interface Done { say: string; typing?: boolean; /** Stays through the spin that starts with it (the ticket's "Remove the winner and spin again"). */ lasting?: boolean }
 
 const NO_NAMES: ReadonlySet<string> = new Set();
 
@@ -174,9 +201,15 @@ interface ParticipantInputProps {
    * otherwise a line under the list offers it. Left out: names are names.
    */
   onChances?: (entries: ParticipantEntry[]) => void;
+  /**
+   * In the panel: every line of the list is an entry of its own. A name written twice
+   * has two slices, and a line keeps its commas. Left out: each name counts once, and
+   * commas separate names (the pages that say so: giveaways, the elimination wheel).
+   */
+  everyLine?: boolean;
 }
 
-const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, count, paint, onChances, examplesLeft, notice = null, onSay }: ParticipantInputProps) => {
+const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPaste, exampleList = false, fill = false, disabled = false, examples, panel = false, labelEnd, count, paint, onChances, examplesLeft, notice = null, onSay, everyLine = false }: ParticipantInputProps) => {
   const { t, language } = useLanguage();
   const ux = listWords(language);
   const pw = panelWords(language);
@@ -224,6 +257,29 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
 
   // Parse textarea content to participants
   const parseParticipants = useCallback((text: string): ParticipantEntry[] => {
+    if (everyLine) {
+      // A line is an entry. What did not change keeps its chance: the lines before the
+      // change and those after it are the entries they were (two lines of one name may
+      // differ). Between them, a line rewritten keeps its place's chance, a line known
+      // there takes its own back, a new one starts at the average (1 out of the panel).
+      const lines = wholeLines(text);
+      const old = participants;
+      let head = 0;
+      while (head < lines.length && head < old.length && lines[head] === old[head].pseudo) head++;
+      let tail = 0;
+      while (tail < lines.length - head && tail < old.length - head && lines[lines.length - 1 - tail] === old[old.length - 1 - tail].pseudo) tail++;
+      const was = old.slice(head, old.length - tail);
+      const now = lines.slice(head, lines.length - tail);
+      const spare = new Map<string, ParticipantEntry[]>();
+      was.forEach((p) => { const same = spare.get(p.pseudo); if (same) same.push(p); else spare.set(p.pseudo, [p]); });
+      const start = panel ? startWeight(old) : 1;
+      const between = now.map((pseudo, i): ParticipantEntry => {
+        const known = spare.get(pseudo)?.shift();
+        if (known) return known;
+        return now.length === was.length ? { ...was[i], pseudo } : { pseudo, weight: start };
+      });
+      return [...old.slice(0, head), ...between, ...old.slice(old.length - tail)];
+    }
     // Split by newlines, commas or semicolons
     const lines = text.split(SEPARATORS).map(line => line.trim()).filter(line => line.length > 0);
     // Remove duplicates while preserving order
@@ -235,7 +291,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     const rewritten = unique.length === participants.length && unique.filter(n => !known.has(n)).length === 1;
     const start = panel ? startWeight(participants) : 1;
     return unique.map((pseudo, i) => ({ pseudo, weight: known.get(pseudo) ?? (panel && rewritten ? participants[i].weight : start) }));
-  }, [participants, panel]);
+  }, [participants, panel, everyLine]);
 
   // Handle textarea changes
   const handleTextareaChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -333,16 +389,17 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     // Cells copied from Excel or Google Sheets arrive separated by tabs: one
     // entry per row (the name column), not one per cell.
     if (raw.includes("\t")) {
-      const rows = parseListText(raw).map(r => r.pseudo.replace(/\s*[,;]\s*/g, ' ')).filter(Boolean);
+      const rows = parseListText(raw).map(r => (everyLine ? r.pseudo.replace(/\s*[\r\n]+\s*/g, ' ').trim() : r.pseudo.replace(/\s*[,;]\s*/g, ' '))).filter(Boolean);
       if (rows.length > 0) {
         const seen = new Set(base.map(l => l.toLowerCase()));
-        const added = rows.filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
+        // (every line an entry: the rows as they are, as often as the sheet has them)
+        const added = everyLine ? rows : rows.filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
         applyText([...base, ...added].join("\n"), base.length === 0 ? swapped : undefined);
         return true;
       }
     }
     return false;
-  }, [applyText, onSmartPaste, loadSheet, onChances, takeChances, swapped]);
+  }, [applyText, onSmartPaste, loadSheet, onChances, takeChances, swapped, everyLine]);
 
   // A list pasted over the example names replaces them. On a giveaway page the
   // page reads the paste first (comments, a page copy, a post's link).
@@ -354,14 +411,15 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     const before = box.value;
     // What stays in the box: the names outside the selection the paste replaces.
     const kept = box.selectionStart === box.selectionEnd ? before : before.slice(0, box.selectionStart) + "\n" + before.slice(box.selectionEnd);
-    const base = exampleList ? [] : kept.split(SEPARATORS).map(l => l.trim()).filter(Boolean);
+    const base = exampleList ? [] : everyLine ? wholeLines(kept) : kept.split(SEPARATORS).map(l => l.trim()).filter(Boolean);
     if (takePaste(raw, base)) { e.preventDefault(); return; }
     // (over the examples; in the panel, over the whole of one's own list too)
     if ((exampleList || (panel && base.length === 0)) && IS_LIST.test(raw)) {
       e.preventDefault();
-      applyText(raw.trim(), swapped);
+      // (every line an entry: names that come on one line, "Ann, Bob, Cy", take a line each)
+      applyText(everyLine ? pastedLines(raw) : raw.trim(), swapped);
     }
-  }, [exampleList, applyText, takePaste, disabled, panel, swapped]);
+  }, [exampleList, applyText, takePaste, disabled, panel, swapped, everyLine]);
 
   const sheetLine = sheet && (
     <div className="sheet-line" role="status">
@@ -394,7 +452,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
   useEffect(() => {
     const sent = sentRef.current;
     sentRef.current = null;
-    const fromText = namesIn(textareaValue);
+    const fromText = everyLine ? wholeLines(textareaValue) : namesIn(textareaValue);
     const names = participants.map(p => p.pseudo);
     const same = fromText.length === names.length && fromText.every((n, i) => n === names[i]);
     if (same) { setUsedCount(null); return; }
@@ -563,8 +621,11 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     if (disabled) return false;
     const base = exampleList ? [] : participants;
     const had = new Set(base.map((p) => p.pseudo.toLowerCase()));
-    const written = typed.split(SEPARATORS).map((n) => n.trim()).filter(Boolean);
-    const more = written.filter((n) => !had.has(n.toLowerCase()) && had.add(n.toLowerCase()));
+    // (every line an entry: in a list written "Surname, First name", what is typed is one more of them)
+    const kept = everyLine && base.some((p) => HAS_SEPARATOR.test(p.pseudo));
+    const written = (kept ? [typed] : typed.split(SEPARATORS)).map((n) => n.trim()).filter(Boolean);
+    // (and a name may be written again: another ticket, another pupil of that name)
+    const more = everyLine ? written : written.filter((n) => !had.has(n.toLowerCase()) && had.add(n.toLowerCase()));
     if (more.length === 0) {
       if (written[0]) onSay?.(gw.already(written[0]));
       return false;
@@ -580,7 +641,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
     const base = exampleList ? [] : participants.map((p) => p.pseudo);
     if (takePaste(raw, base)) return true;
     if (!IS_LIST.test(raw)) return false;
-    applyText([...base, raw.trim()].join("\n"), base.length === 0 ? swapped : undefined);
+    const pasted = everyLine ? pastedLines(raw, base.some((name) => HAS_SEPARATOR.test(name))) : raw.trim();
+    applyText([...base, pasted].join("\n"), base.length === 0 ? swapped : undefined);
     return true;
   };
   const emptyList = () => {
@@ -594,13 +656,13 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
   // column holds them. The file's list replaces the one in the box.
   const handleFileImport = useCallback((entries: ImportedEntry[]): number => {
     if (disabled) return 0;
-    const parsed = listFromImport(entries, participants);
+    const parsed = listFromImport(entries, participants, everyLine);
     if (parsed.length > 0) {
       emit(parsed, swapped);
       setTextareaValue(parsed.map(p => p.pseudo).join('\n'));
     }
     return parsed.length;
-  }, [participants, emit, disabled, swapped]);
+  }, [participants, emit, disabled, swapped, everyLine]);
 
   importRef.current = handleFileImport;
 
@@ -673,8 +735,8 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
   const panelTools = (
     <>
       <p className="sr-only" role="status">{notice?.say ?? ""}</p>
-      {/* (The same line twice counts once already.) Names that differ by their
-          capitals alone, "Léa" and "léa": offered then, and only then. */}
+      {/* A name that repeats another ("Léa" and "léa"; on the home tool, where every
+          line is an entry, the same name written again): offered then, and only then. */}
       {repeats > 0 && (
         <button type="button" className="pn-link" onClick={handleRemoveDuplicates} disabled={disabled}>
           {t.removeDuplicates} ({repeats})
@@ -714,7 +776,12 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
           />
         </>
       ) : (
-        <label htmlFor={fieldId} className="pn-label">{participants.length > 0 ? gw.change : pw.listLabel}</label>
+        <label htmlFor={fieldId} className="pn-label">
+          {participants.length === 0 ? pw.listLabel
+            // (a finger taps: said so where the page has the words for it)
+            : TAP_TO_CHANGE[language] ? <><span className="by-mouse">{gw.change}</span><span className="by-touch">{TAP_TO_CHANGE[language]}</span></>
+            : gw.change}
+        </label>
       )}
       {!oddsShown && labelEnd}
     </div>
@@ -737,6 +804,7 @@ const ParticipantInput = ({ mode, participants, onParticipantsChange, onSmartPas
           fieldLabel={isAdvanced ? pw.listLabel : undefined}
           disabled={disabled}
           paint={paint}
+          everyLine={everyLine}
           notice={notice}
           // (offered once the names are the visitor's: the examples leave by themselves)
           clear={participants.length > 0 && !exampleList ? { word: pw.clear, label: t.clearAll, onClear: emptyList } : undefined}

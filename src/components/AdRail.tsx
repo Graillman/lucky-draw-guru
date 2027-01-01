@@ -39,7 +39,7 @@ export default function AdRail({ lang, ready = true }: { lang: string; ready?: b
 
   // Asked for once, and only where the column is drawn.
   useEffect(() => {
-    if (!ready || asked.current || !window.matchMedia?.("(min-width: 1180px) and (min-height: 600px)").matches) return;
+    if (!ready || asked.current || !window.matchMedia?.("(min-width: 1280px) and (min-height: 600px)").matches) return;
     asked.current = true;
     if (isDemo()) { setState("demo"); return; }
     if (AD_SLOTS.rail) setState("asked");

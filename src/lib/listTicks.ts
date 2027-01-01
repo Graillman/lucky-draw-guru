@@ -27,10 +27,17 @@ function places(lines: string[]): { first: string[]; place: Map<string, number> 
 
 /**
  * The paint of each line of a field that holds `lines` (undefined: an empty line).
- * `paint(i, n)`: the colour of slice i of n (the names once each, in order).
+ * `paint(i, n)`: the colour of slice i of n (the names once each, in order; with
+ * `everyLine`, the lines that hold something, each its own slice).
  */
-export function linePaints(lines: string[], paint: (i: number, n: number) => string): (string | undefined)[] {
+export function linePaints(lines: string[], paint: (i: number, n: number) => string, everyLine = false): (string | undefined)[] {
   if (lines.length > MOST) return [];
+  if (everyLine) {
+    // A slice per line that holds something, in order (a name written twice has two).
+    const n = lines.filter((line) => line.trim()).length;
+    let i = 0;
+    return lines.map((line) => (line.trim() ? paint(i++, n) : undefined));
+  }
   const { first, place } = places(lines);
   return first.map((name) => (name ? paint(place.get(name)!, place.size) : undefined));
 }

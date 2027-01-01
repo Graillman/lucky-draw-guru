@@ -117,15 +117,17 @@ interface Props {
   ownColors?: string[];
 }
 
-function Slider({ label, value, min, max, step = 1, onChange, left, right }: {
+function Slider({ label, value, min, max, step = 1, onChange, left, right, shown }: {
   label: string; value: number; min: number; max: number; step?: number;
   onChange: (v: number) => void; left?: string; right?: string;
+  /** What is written beside the label. Left out: the value, then the word of the right end, as the window has always written it. */
+  shown?: string;
 }) {
   return (
     <div className="space-y-2">
       <div className="flex justify-between items-center">
         <label className="text-sm font-medium text-foreground">{label}</label>
-        <span className="text-xs text-muted-foreground tabular-nums">{value}{right ?? ""}</span>
+        <span className="text-xs text-muted-foreground tabular-nums">{shown ?? `${value}${right ?? ""}`}</span>
       </div>
       <input
         type="range" min={min} max={max} step={step} value={value}
@@ -381,6 +383,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, docked = fals
                   value={config.spinSoundVolume}
                   min={0} max={100}
                   onChange={v => set("spinSoundVolume", v)}
+                  shown={docked ? String(config.spinSoundVolume) : undefined}
                   left={t.customizeSilent} right={t.customizeLoud}
                 />
               )}
@@ -444,9 +447,11 @@ export function CustomizePanel({ config, onChange, onClose, extra, docked = fals
               <Slider
                 label={t.customizeSpinDuration}
                 value={config.spinDuration}
-                min={3} max={30}
+                // (beside the wheel, on the home tool: from 1 to 60 s, and the value said with its unit)
+                min={docked ? 1 : 3} max={docked ? 60 : 30}
                 onChange={v => onChange({ ...config, spinDuration: v, spinDurationSet: true })}
-                left="3s" right="30s"
+                left={docked ? "1\u00a0s" : "3s"} right={docked ? "60\u00a0s" : "30s"}
+                shown={docked ? `${config.spinDuration}\u00a0s` : undefined}
               />
             </div>
           )}
@@ -490,6 +495,7 @@ export function CustomizePanel({ config, onChange, onClose, extra, docked = fals
                   value={config.resultSoundVolume}
                   min={0} max={100}
                   onChange={v => set("resultSoundVolume", v)}
+                  shown={docked ? String(config.resultSoundVolume) : undefined}
                   left={t.customizeSilent} right={t.customizeLoud}
                 />
               )}

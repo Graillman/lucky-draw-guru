@@ -338,6 +338,14 @@ interface SpinningWheelProps {
    * A round wheel with its rim, alone on the stage, of 2 to 24 slices.
    */
   onWeigh?: (shares: number[]) => void;
+  /**
+   * Long lists (the home tool). A name is written whole down to 10.5 px before it is
+   * cut, whatever the size of the wheel: a hundred full names hold on a large wheel
+   * (the smallest lettering used to grow with the wheel, and cut them from about
+   * sixty). And past CROWDED slices the wheel keeps its colours: no divider is drawn
+   * between two slices too thin for a name. Left out: the lettering the wheel had.
+   */
+  fineNames?: boolean;
 }
 
 /** One slice as a skin sees it (angles in radians, clockwise from 12 o'clock). */
@@ -623,6 +631,8 @@ interface Look {
   patterns?: Record<string, SliceMotif>;
   percent: boolean;
   skin?: WheelSkin;
+  /** The lettering of long lists (SpinningWheelProps.fineNames). */
+  fine?: boolean;
 }
 
 /** The lettering of one slice (an empty text: none). */
@@ -639,6 +649,8 @@ const CROWDED = 300;
 /** The smallest lettering of a name too long for its slice, in CSS px: below
  *  it the name is cut and ends with "…" instead of shrinking to dust. */
 const READABLE_PX = 12;
+/** The same, for the lettering of long lists (fineNames): small print, still read without effort. */
+const FINE_PX = 10.5;
 /** In a skin's own face, a name is written whole down to this size rather than cut. */
 const LEAST_PX = 11;
 
@@ -671,8 +683,8 @@ function sliceLabels(ctx: Ctx2D, segs: Segment[], look: Look): SliceLabel[] {
   // (3 o'clock) reads level, left to right, as on a real prize wheel.
   const rOut = faceR - Math.round((look.skin?.labelInset ?? 12) * scale);
   const rMin = Math.max(sz * 0.1222 + 12 * scale, faceR * 0.27);
-  const minFs = Math.max(7, 9 * scale);
-  const readable = Math.max(READABLE_PX, minFs);
+  const minFs = look.fine ? Math.max(7, Math.min(9 * scale, FINE_PX)) : Math.max(7, 9 * scale);
+  const readable = look.fine ? FINE_PX : Math.max(READABLE_PX, minFs);
   const crowded = segs.length > CROWDED;
   // The shortest a name is ever cut to: a wide letter and "…".
   ctx.font = labelFace(look.skin, 100);
@@ -962,7 +974,7 @@ function drawHub(ctx: Ctx2D, look: Look) {
 /** What turns with the wheel over its paint: the shade under the rim, the
  *  dividers, the names, the rim and its pins (their glint is drawn per frame:
  *  drawGlints), and the hub when the canvas draws it. */
-function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look: Look, pins: number[]) {
+function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look: Look, pins: number[], lettered: SliceLabel[] | null = null) {
   const { center, faceR, rimW, radius, scale, border } = look;
   if (!look.picture) {
     // The face sits a little below the rim: a narrow shade along its edge.
@@ -981,7 +993,8 @@ function drawOver(ctx: Ctx2D, segs: Segment[], labels: SliceLabel[] | null, look
     // along the slices that carry a name.
     if (segs.length > 1) {
       const n = segs.length;
-      const named = n > CROWDED ? labels : null;
+      // (`lettered`: the names are drawn apart, on a bitmap of their own; which slices carry one is still known)
+      const named = n > CROWDED ? labels ?? (look.fine ? lettered : null) : null;
       const line = look.skin?.divider;
       ctx.strokeStyle = line?.color ?? 'rgba(255,251,242,0.9)';
       ctx.lineWidth = Math.max(1, (n > 40 ? 1 : line?.width ?? 1.6) * scale);
@@ -1308,7 +1321,7 @@ function buildLayers(prev: Layers | null, job: LayerJob): Layers | null {
   };
   const u = turn(blank(under, look.dpr));
   drawUnder(u, segs, look, job.motifs(u));
-  drawOver(turn(blank(over, look.dpr)), segs, null, look, pins);
+  drawOver(turn(blank(over, look.dpr)), segs, null, look, pins, labels);
   // The names on a bitmap of their own, over the dividers.
   let lettering: Surface | null = null;
   if (labels) {
@@ -1510,7 +1523,7 @@ export function SpinningWheel({
   size = 480, spinDuration = 7, clickToSpinLabel, clickToSpinSub, compact = false,
   wheelShape = 'circle', hubTheme = 'default', idleAnimation = true,
   centerSpinButton = true, displaySize, landOnIndex, hubLabel, frame, slicePatterns, keysHint = false, skin, onWeigh,
-  invite, skipToken, drive = 'coast',
+  invite, skipToken, drive = 'coast', fineNames = false,
 }: SpinningWheelProps) {
   const uiLang = useOptionalLanguage()?.language ?? "en";
   const hubText = hubLabel ?? HUB_TEXT[uiLang] ?? EXTRA_UI[uiLang]?.hub ?? HUB_TEXT.en;
@@ -1803,10 +1816,11 @@ export function SpinningWheel({
       patterns: slicePatterns,
       percent: percentOn,
       skin,
+      fine: fineNames,
     };
     const withPicture: Look = { ...plain, picture: true };
     // What the bitmaps depend on, besides the slices, the picture and the angle.
-    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, percentOn, fontReady, document.documentElement.lang, skin?.id ?? ''].join('|');
+    const key = [sz, dpr, wheelShape, borderStyle, showCenterSpin, hubTheme, themeColor, percentOn, fontReady, document.documentElement.lang, skin?.id ?? '', fineNames].join('|');
 
     const paint = (rotation: number) => {
       const canvas = canvasRef.current;
@@ -1969,7 +1983,7 @@ export function SpinningWheel({
         toWheel();
         drawUnder(ctx, segs, look, motifsFor(ctx));
         if (hl && flash && hl.alpha > 0) drawFlash(ctx, flash, look, hl.alpha);
-        drawOver(ctx, segs, null, look, pins);
+        drawOver(ctx, segs, null, look, pins, img ? null : named?.labels ?? null);
         if (!img && named) {
           ctx.globalAlpha = hl && flash ? 1 : namesAlpha;
           drawLabels(ctx, segs, named.labels, look);
@@ -2079,7 +2093,7 @@ export function SpinningWheel({
     // Initial draw — use the ref to avoid stale `rotation` state in the closure
     // (after a spin, rotation state catches up; we draw with whatever ref says now).
     drawRef.current(rotationRef.current);
-  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, percentOn, slicePatterns, skin]);
+  }, [dpr, fontReady, segments, participants.length, mode, themeColor, themeColorHalf, borderStyle, bgImgVersion, isAnimating, clickToSpinLabel, clickToSpinSub, wheelShape, hubTheme, canvasDisplaySize, showCenterSpin, percentOn, slicePatterns, skin, fineNames]);
 
   // Redraw when the controlled `rotation` state changes (after-spin sync,
   // initial render, deliberate setRotation calls). The spin animation itself

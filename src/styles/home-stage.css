@@ -22,7 +22,10 @@
    policies", games pages): the whole wheel is a button, so the same holds here.
    The format follows from it, with no script: 300 px wide where that leaves the
    wheel its room, 160 px otherwise. Its height follows the window's. Under
-   1180 px of window (a tablet on its side, held in the hands) there is no ad.
+   1280 px of window (a tablet on its side, a small laptop window) there is no
+   ad, and the list keeps first-screen.css's width: from 1180 to 1279 px the
+   wider list and its twin on the left took a tenth of the wheel (514 px for
+   571 at 1180 × 820), for a column that stood empty.
 
      window        wheel   ad          from the wheel
      1920 × 950     772    300 × 600   243 px
@@ -37,11 +40,11 @@
     --fs-band: max(40px, calc(var(--fs-above) + var(--fs-over) + 4px), calc(var(--fs-under) + 4px));
   }
 }
-@media screen and (min-width: 1180px) {
+@media screen and (min-width: 1280px) {
   /* first-screen.css's sides, with a list never narrower than 280 px */
   :root.fs-rail { --fs-side: clamp(17.5rem, min(22.5vw, calc((var(--fs-w) - 2 * var(--fs-gap) + 12px - 1.12 * var(--fs-dh)) / 2)), 26rem); }
 }
-@media screen and (min-width: 1180px) and (min-height: 600px) {
+@media screen and (min-width: 1280px) and (min-height: 600px) {
   :root.fs-rail {
     /* from the frame's edge to the wheel's rim, the wheel's own room taken off */
     --rail-room: calc((var(--fs-w) - var(--fs-d)) / 2 - 145px);
@@ -69,8 +72,14 @@
   /* a short window: 160 × 500, or 300 × 250 */
   .ad-rail-box { display: block; width: calc(160px + var(--rail-wide)); height: calc(500px - var(--rail-wide) * 25 / 14); }
 }
-@media screen and (min-width: 1180px) and (min-height: 700px) {
+@media screen and (min-width: 1280px) and (min-height: 700px) {
   .ad-rail-box { height: 600px; }
+}
+/* The cookie message (components/CookieConsentBanner.tsx) stands in that column, left of
+   the wheel: as wide as the column at most, so that it never covers the button at the
+   wheel's lower corner (at 1440 × 900 its 360 px hid half of "Sound"). */
+@media screen and (min-width: 1024px) {
+  :root.fs-rail .consent-banner { width: min(360px, var(--fs-side)); }
 }
 .ad-rail-word {
   font-size: 0.75rem;
@@ -531,9 +540,9 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
   .home-ws.has-rail > .ws-panel > .ws-panel-foot { padding-inline: 0; }
   .home-ws.has-rail > .ws-panel > .ws-panel-foot > * { margin-inline: 1rem; }
 }
-/* The panel of 248 px (windows of 1024 to 1179 px, a tablet on its side): 12 px at its
-   sides, all its parts on the same two lines. */
-@media screen and (min-width: 1024px) and (max-width: 1179.98px) {
+/* The panel of 248 px and a little more (windows of 1024 to 1279 px, a tablet on its side):
+   12 px at its sides, all its parts on the same two lines. */
+@media screen and (min-width: 1024px) and (max-width: 1279.98px) {
   .home-ws.has-rail > .ws-panel > .ws-panel-head { padding-inline: 0.5rem; }
   .home-ws.has-rail > .ws-panel > .ws-panel-body { padding-inline: 0.75rem; }
   .home-ws.has-rail > .ws-panel > .ws-panel-foot > * { margin-inline: 0.75rem; }
@@ -595,7 +604,7 @@ html[data-own] .home-ws[data-waiting] .pn-field { color: transparent; background
     .home-wheel > .ws-corners { inset-inline: calc(-1 * clamp(0px, 672px - 120%, min(var(--corners-out, 8.5rem), (100cqi - 100%) / 2))); }
   }
 }
-@media (max-height: 700px) and (min-width: 1180px) { .home-wheel { --corners-out: 5.25rem; } }
+@media (max-height: 700px) and (min-width: 1280px) { .home-wheel { --corners-out: 5.25rem; } }
 /* several wheels: the corners of the stage */
 .ws-stage.is-multi > .ws-corners { position: static; width: 100%; }
 @media screen and (min-width: 1024px) {

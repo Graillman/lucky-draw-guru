@@ -37,6 +37,8 @@ interface NamePaperProps {
   fieldLabel?: string;
   disabled: boolean;
   paint?: (i: number, n: number) => string;
+  /** Every line is an entry: a slice, and a paint, per line (see ParticipantInput). */
+  everyLine?: boolean;
   /** Said at the foot of the paper until the next change. */
   notice: Notice | null;
   /** Empties the list (offered on the last line while nothing is written there). */
@@ -54,7 +56,7 @@ interface NamePaperProps {
  *  - to add one, the line after the last, as in a phone's poll or reminders.
  * It stays one text field: selecting, pasting two hundred names, Ctrl+A work as in any text.
  */
-export function NamePaper({ words, text, onType, onPaste, onLeave, onRemoveLine, onAdd, onAddPaste, examples, fieldId, fieldLabel, disabled, paint, notice, clear, children }: NamePaperProps) {
+export function NamePaper({ words, text, onType, onPaste, onLeave, onRemoveLine, onAdd, onAddPaste, examples, fieldId, fieldLabel, disabled, paint, everyLine = false, notice, clear, children }: NamePaperProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const added = useRef<HTMLInputElement>(null);
@@ -80,7 +82,7 @@ export function NamePaper({ words, text, onType, onPaste, onLeave, onRemoveLine,
   const at = rows && rows.length === lines.length ? rows : undefined;
   const tops = useMemo(() => { let y = 0; return lines.map((_, i) => { const top = y; y += at?.[i] ?? 1; return top; }); }, [lines, at]);
   const tall = tops.length ? tops[tops.length - 1] + (at?.[lines.length - 1] ?? 1) : 1;
-  const paints = useMemo(() => (paint ? linePaints(lines, paint) : []), [lines, paint]);
+  const paints = useMemo(() => (paint ? linePaints(lines, paint, everyLine) : []), [lines, paint, everyLine]);
   const ticks = useMemo(() => listTicks(paints, at), [paints, at]);
 
   // ── The line one is on: under the mouse, else where the caret is ──

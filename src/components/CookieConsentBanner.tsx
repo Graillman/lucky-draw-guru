@@ -136,7 +136,7 @@ function CookieConsentBannerInner() {
       role="dialog"
       aria-label={t.cookieTitle}
       aria-live="polite"
-      className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto sm:rtl:left-auto sm:rtl:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
+      className="consent-banner fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto sm:rtl:left-auto sm:rtl:right-4 sm:w-[360px] z-[9999] p-3 rounded-2xl bg-card border border-border shadow-xl animate-fade-in"
     >
       {/* The first sentence on its own, the one with the link under it. (Google times the display of a
           page on its largest text: in one block, this card, which comes seconds later, was that text.) */}
