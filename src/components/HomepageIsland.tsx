@@ -10,7 +10,7 @@ import { StageTitle } from "@/components/StageTitle";
 import ImportListButton from "@/components/ImportListButton";
 import DrawButton from "@/components/DrawButton";
 import WinnerResult from "@/components/WinnerResult";
-import { SpinningWheel, WheelPoster, DEFAULT_COLORS, sliceColor } from "@/components/SpinningWheel";
+import { SpinningWheel, WheelPoster, DEFAULT_COLORS, sliceColor, sliceBand } from "@/components/SpinningWheel";
 import type { CardWheel } from "@/lib/shareCard";
 import { Roulette, rouletteMs } from "@/components/Roulette";
 import { wheelModeWords, readAnimChoice, saveAnimChoice, type AnimChoice } from "@/i18n/wheelModes";
@@ -1522,7 +1522,8 @@ const HomepageIslandInner = ({ elimination = false }: { elimination?: boolean })
   };
   // The paint of each slice, for the ticks of the list.
   const palette = WHEEL_THEMES[customizeConfig.theme]?.colors ?? DEFAULT_COLORS;
-  const paint = useCallback((i: number, n: number) => sliceColor(palette, i, n), [palette]);
+  // (the paint of a line is its slice's: in bands on a crowded wheel, as the wheel paints them)
+  const paint = useCallback((i: number, n: number) => sliceColor(palette, i, n, sliceBand(n)), [palette]);
   const exampleChips = (
     <div className="pn-examples" role="group" aria-label={bw.examples}>
       <span className="pn-lists-word" aria-hidden="true">{bw.examples}</span>

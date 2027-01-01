@@ -527,8 +527,10 @@ export const WheelPoster = () => {
 };
 
 // Colour of slice i of n: the palette in turn, except that the last slice never
-// takes the colour of the first one, which it touches.
-export function sliceColor(palette: string[], i: number, n: number): string {
+// takes the colour of the first one, which it touches. `band`: how many
+// neighbours share a colour (sliceBand: a crowded wheel is painted in bands).
+export function sliceColor(palette: string[], i: number, n: number, band = 1): string {
+  if (band > 1) { i = Math.floor(i / band); n = Math.ceil(n / band); }
   const k = palette.length;
   if (k > 2 && n > 1 && i === n - 1 && (n - 1) % k === 0) return palette[Math.floor(k / 2)];
   return palette[i % k];
@@ -646,6 +648,12 @@ interface SliceLabel { text: string; fs: number; dark: boolean; pct?: string; pf
  * the wheel is drawn as it always was.
  */
 const CROWDED = 300;
+/**
+ * On a crowded wheel (fineNames), how many neighbouring slices share a colour. A
+ * thousand slices of 2 px, each of another colour, blend into one dull brown; in
+ * bands of seven, about 150 around the wheel, the colours are seen again.
+ */
+export const sliceBand = (n: number): number => (n > CROWDED ? Math.ceil(n / 150) : 1);
 /** The smallest lettering of a name too long for its slice, in CSS px: below
  *  it the name is cut and ends with "…" instead of shrinking to dust. */
 const READABLE_PX = 12;
@@ -1613,14 +1621,14 @@ export function SpinningWheel({
       const segment = {
         pseudo: p.pseudo,
         weight,
-        color: sliceColor(COLORS, i, participants.length),
+        color: sliceColor(COLORS, i, participants.length, fineNames ? sliceBand(participants.length) : 1),
         startAngle: currentAngle,
         endAngle: currentAngle + segmentAngle,
       };
       currentAngle += segmentAngle;
       return segment;
     });
-  }, [participants, mode, colors, shares]);
+  }, [participants, mode, colors, shares, fineNames]);
 
   const bgImgRef = useRef<HTMLImageElement | null>(null);
   const [bgImgVersion, setBgImgVersion] = useState(0);
