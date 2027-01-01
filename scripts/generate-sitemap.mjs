@@ -4,7 +4,8 @@
 // - Only the pages Google may list (src/data/googlePages.json): no redirect stub, no
 //   page canonicalised to another URL, no noindex page. Each built page is read, so the
 //   sitemap always agrees with the pages themselves. The build stops when an address of
-//   that list is not such a page (mistyped, renamed, redirected, noindex).
+//   that list is not such a page (mistyped, renamed, redirected, noindex), and when the
+//   site has more or fewer pages than the number locked there ("total").
 // - hreflang alternates (xhtml:link) copied from each page's <link rel="alternate">,
 //   with a warning in the build log when a cluster is not reciprocal.
 // - lastmod: the date the page's visible content last changed. The live site's
@@ -150,7 +151,7 @@ pages.sort((a, b) => a.url.localeCompare(b.url));
 const listed = new Map(pages.map((p) => [p.url, p]));
 
 // The list and the pages agree, in both directions.
-const { pages: googlePages, recheck } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'googlePages.json'), 'utf8'));
+const { pages: googlePages, recheck, total } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'googlePages.json'), 'utf8'));
 const wanted = new Set(Object.values(googlePages).flat().map(toUrl));
 const missing = [...wanted].filter((u) => !listed.has(u));
 const extra = [...listed.keys()].filter((u) => !wanted.has(u));
@@ -188,6 +189,18 @@ for (const p of pages) {
 // lastmod
 const today = new Date().toISOString().slice(0, 10);
 const previous = await previousManifest();
+
+// The number of pages is locked (googlePages.json, "total"): better pages, not more of them.
+const online = new Set([...listed.keys(), ...Object.keys(elsewhere)]);
+if (online.size !== total) {
+  const before = Object.keys(previous?.pages ?? {});
+  const added = before.length ? [...online].filter((u) => !before.includes(u)) : [];
+  const gone = before.filter((u) => !online.has(u));
+  console.error(`The site would have ${online.size} pages; googlePages.json locks it at ${total}. No page is added or removed without the owner's written agreement.`);
+  if (added.length) console.error(`Added: ${added.join(', ')}`);
+  if (gone.length) console.error(`Gone: ${gone.join(', ')}`);
+  process.exit(1);
+}
 const lastmod = {};
 if (previous) {
   const prevDates = previous.lastmod && typeof previous.lastmod === 'object' ? previous.lastmod : {};
